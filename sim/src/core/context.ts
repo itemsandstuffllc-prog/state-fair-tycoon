@@ -42,6 +42,6 @@ export function makeContext(seed: number, year: number, day: number, weather: We
     day, dow: dayOfWeek(day), weather, washout,
     stormFrom: weather !== 'storm' ? 99 : washout ? 1 : start,
     stormTo: weather !== 'storm' ? 99 : washout ? 10 : start + length,
-    demandNoise, concertNoise, teenMood, rolls, press: 0,
+    demandNoise, concertNoise, teenMood, wind: stream(seed, 'wind', year, day)(), rolls, press: 0, shifted: 0,
   };
 }

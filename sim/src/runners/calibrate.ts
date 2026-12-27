@@ -5,7 +5,7 @@ import { defaultPolicy } from '../core/policy.ts';
 import { mean, quantile, share } from './stats.ts';
 
 const n = Number(process.argv[2] ?? 1000);
-const rs = Array.from({ length: n }, (_, i) => simulateSeason(newFair(i + 1), defaultPolicy()));
+const rs = Array.from({ length: n }, (_, i) => simulateSeason(newFair(i + 1, 'today'), defaultPolicy()));
 const fmt = (x: number) => Math.round(x).toLocaleString('en-US');
 const m = (f: (r: (typeof rs)[0]) => number) => mean(rs.map(f));
 console.log('visitors', fmt(m((r) => r.visitors)), 'p10/p90', rs.length ? [0.1, 0.9].map((q) => fmt(quantile(rs.map((r) => r.visitors), q))) : '');

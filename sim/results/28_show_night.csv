@@ -1,0 +1,11 @@
+day,show,exit crew,visitors,"stay, minutes",sales after 19:00 %,show line,exit queue line,satisfaction change,cost $,change in day profit $
+Tuesday,None,,76660,246,0,0,0,0,0,0
+Tuesday,Fireworks,lean,77059,258,8.5,4,-2.5,0.5,12625,-6497
+Tuesday,Fireworks,full,77059,258,8.5,4,0,3,14500,-8372
+Tuesday,Drone show,lean,77050,258,8.5,3.8,-2.4,1.2,29975,-23931
+Tuesday,Drone show,full,77050,258,8.5,3.8,0,3.6,31850,-25806
+Saturday,None,,115267,246,0,0,0,0,0,0
+Saturday,Fireworks,lean,117533,258,11.4,4,-4,-1.9,12625,15865
+Saturday,Fireworks,full,117533,258,11.4,4,0,2,14500,13990
+Saturday,Drone show,lean,117452,258,11.2,3.6,-3.7,-1.1,29550,-1881
+Saturday,Drone show,full,117452,258,11.2,3.6,0,2.5,31425,-3756

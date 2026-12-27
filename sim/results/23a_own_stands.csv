@@ -1,0 +1,16 @@
+day,own stands,price,sales per own stand,net per own stand,commission from a private stand there,sales per private outdoor stand,satisfaction change,change in day profit
+Slow day: rainy Tuesday,0,,,,,3565,0,0
+Slow day: rainy Tuesday,2,100%,5025,-884,746,3549,0.4,-2615
+Slow day: rainy Tuesday,4,100%,5024,-885,744,3532,0.8,-5252
+Slow day: rainy Tuesday,2,40%,9771,-2929,746,3498,0.8,-7606
+Slow day: rainy Tuesday,4,40%,9697,-2938,744,3430,1.6,-15226
+Ordinary Tuesday,0,,,,,5418,0,0
+Ordinary Tuesday,2,100%,7986,1041,1185,5387,0.4,447
+Ordinary Tuesday,4,100%,7614,799,1128,5367,0.8,127
+Ordinary Tuesday,2,40%,15495,-2213,1185,5300,0.8,-7605
+Ordinary Tuesday,4,40%,14658,-2318,1128,5200,1.5,-15245
+Busy day: fine Saturday,0,,,,,8202,0,0
+Busy day: fine Saturday,2,100%,12126,3732,1801,8150,0.4,4613
+Busy day: fine Saturday,4,100%,11480,3312,1702,8119,0.7,7806
+Busy day: fine Saturday,2,40%,23473,-1216,1801,8002,0.7,-8250
+Busy day: fine Saturday,4,40%,22015,-1398,1702,7839,1.4,-16102

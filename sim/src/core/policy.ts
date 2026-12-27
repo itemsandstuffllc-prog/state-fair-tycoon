@@ -1,8 +1,22 @@
 import { TUNABLES as T } from '../tunables.ts';
-import type { FairState, Policy } from './types.ts';
+import type { AssetId, FairState, Policy, StartKind } from './types.ts';
 
-/** The settings a player finds on day one. */
-export function defaultPolicy(): Policy {
+/** The settings a player finds on day one. The run-down fair opens with a lower gate, fewer shows and a smaller crew. */
+export function defaultPolicy(start: StartKind = 'today'): Policy {
+  const p = todayPolicy();
+  if (start === 'today') return p;
+  const R = T.starts.rundown;
+  p.gatePrice = R.gatePrice;
+  p.marketing = R.marketing;
+  p.concerts = [...R.concerts];
+  p.rvHookups = R.rvHookups;
+  p.carnival = R.carnival;
+  p.security.dayOfficers = Math.round(p.security.dayOfficers * R.officerScale);
+  p.security.night = p.security.night.map((n) => Math.round(n * R.officerScale));
+  return p;
+}
+
+function todayPolicy(): Policy {
   return {
     gatePrice: T.prices.adultGate,
     parkingPrice: T.prices.parking,
@@ -21,8 +35,6 @@ export function defaultPolicy(): Policy {
     closeHour: 14,
     beerCutoff: 13,
     parkAndRide: Array(12).fill(0),
-    seniorDay: null,
-    freeMorning: null,
     // Wed Thu Fri Sat Sun Mon Tue Wed Thu Fri Sat Sun
     concerts: ['mid', 'mid', 'mid', 'mid', 'local', 'none', 'mid', 'top', 'mid', 'mid', 'mid', 'none'],
     cooling: [0, 0, 0, 0, 0, 0],
@@ -31,6 +43,22 @@ export function defaultPolicy(): Policy {
     rvFee: T.rv.fee,
     sellParcelOnMiss: true,
     prepayLoan: false,
+    favorVariety: false,
+    replacePopups: false,
+    carnival: 2,
+    rideMix: null,
+    boothMix: null,
+    boothRent: 1,
+    ownStands: 0,
+    ownStandPrice: 1,
+    sponsorAssets: T.sponsors.assets.filter((a) => a.opening).map((a): AssetId => a.id),
+    sponsorYears: 1,
+    dealDays: [],
+    dealPrice: T.dealDay.defaultPrice,
+    show: 'none',
+    showDays: [],
+    exitStaff: 1,
+    calendar: Array(12).fill(null),
   };
 }
 

@@ -3,6 +3,7 @@ import { TUNABLES as T } from '../tunables.ts';
 import { BOTS } from '../bots.ts';
 import { makeContext, seasonContexts } from '../core/context.ts';
 import { simulateDay } from '../core/day.ts';
+import { isDealDay } from '../core/events.ts';
 import { newFair } from '../core/offseason.ts';
 import { defaultPolicy, parcelEffects } from '../core/policy.ts';
 import { fixedBot, runFair } from '../core/run.ts';
@@ -10,6 +11,9 @@ import type { RunResult } from '../core/run.ts';
 import { simulateSeason } from '../core/season.ts';
 import { foodMarkets, side } from '../core/vendors.ts';
 import type { DayContext, DayResult, FairState, Policy, SeasonResult, Weather } from '../core/types.ts';
+import { runEventsLab } from './events.ts';
+import { runGrowthLab } from './growth.ts';
+import { runThemesLab } from './themes.ts';
 import { mean, quantile, seeds, share } from './stats.ts';
 
 export type Cell = string | number;
@@ -20,17 +24,21 @@ export const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const sumAll = (m: number[][]) => m.flat().reduce((a, b) => a + b, 0);
 export const foodOf = (d: DayResult) => sumAll(d.food);
 export const serious = (d: { incidents: { kind: string }[] }) => d.incidents.some((i) => i.kind !== 'vandalism');
-const tweak = (f: (p: Policy) => void): Policy => { const p = defaultPolicy(); f(p); return p; };
+export const tweak = (f: (p: Policy) => void): Policy => { const p = defaultPolicy(); f(p); return p; };
 
-export function runDay(seed: number, p: Policy, c: DayContext, state: FairState = newFair(seed)): DayResult {
-  return simulateDay(state, p, foodMarkets(state, p), parcelEffects(state), c);
+export function runDay(seed: number, p: Policy, c: DayContext, state: FairState = newFair(seed, 'today')): DayResult {
+  return simulateDay(state, p, foodMarkets(state, p, isDealDay(p, c.day)), parcelEffects(state), c);
 }
 export const manyDays = (n: number, p: Policy, day: number, weather: Weather): DayResult[] =>
   seeds(n).map((s) => runDay(s, p, makeContext(s, 1, day, weather)));
 
-const avg = <X>(xs: X[], f: (x: X) => number) => mean(xs.map(f));
-const fiveYear = (r: RunResult) => r.years.reduce((a, y) => a + y.season.net, 0);
-const steady = (n: number, p: Policy, years = 5) => seeds(n).map((s) => runFair(s, fixedBot(p), years, undefined, true));
+export const avg = <X>(xs: X[], f: (x: X) => number) => mean(xs.map(f));
+/** Drops the daily detail of a finished run. Long experiments only need season totals, and the detail fills memory. */
+export const slim = (r: RunResult): RunResult => ({
+  ...r, years: r.years.map((l) => ({ ...l, season: { ...l.season, days: [], settlements: [], incidents: [] }, next: { ...l.next, vendors: [] } })),
+});
+export const fiveYear = (r: RunResult) => r.years.reduce((a, y) => a + y.season.net, 0);
+const steady = (n: number, p: Policy, years = 5) => seeds(n).map((s) => slim(runFair(s, fixedBot(p), years, newFair(s, 'today'), true)));
 
 /** Dollar value of losing 0.01 reputation: one season's attendance at the default margin per visitor. */
 export function reputationValue(base: SeasonResult[]): number {
@@ -45,7 +53,7 @@ export interface Lab { tables: Table[]; metrics: Record<string, number> }
 export function runLab(n = 1000): Lab {
   const tables: Table[] = [];
   const M: Record<string, number> = {};
-  const base = seeds(n).map((s) => simulateSeason(newFair(s), defaultPolicy()));
+  const base = seeds(n).map((s) => simulateSeason(newFair(s, 'today'), defaultPolicy()));
   const allDays = base.flatMap((r) => r.days);
 
   // 1. Baseline profit and loss
@@ -154,7 +162,7 @@ export function runLab(n = 1000): Lab {
   {
     const rows: Cell[][] = [];
     const runs = [0, 1, 2].map((lots) => seeds(n).flatMap((s) => {
-      const st = newFair(s), p = tweak((q) => { q.parkAndRide = Array(12).fill(lots); });
+      const st = newFair(s, 'today'), p = tweak((q) => { q.parkAndRide = Array(12).fill(lots); });
       return seasonContexts(s, 1).days.map((c) => runDay(s, p, c, st));
     }));
     for (const dow of [0, 1, 2, 3, 4, 5, 6]) {
@@ -189,9 +197,9 @@ export function runLab(n = 1000): Lab {
       columns: ['night', 'officers per zone', 'officers', 'vandalism %', 'brawl %', 'panic %', 'any serious %', 'peak tension', 'night security $', 'refunds and repairs $', 'lost sales $', 'reputation cost $', 'total cost $'], rows,
     });
     const plan: Cell[][] = [];
-    const sensible = tweak((p) => { p.security = BOTS.balanced.policy(newFair(1), null).security; });
+    const sensible = tweak((p) => { p.security = BOTS.balanced.policy(newFair(1, 'today'), null).security; });
     for (const [label, p] of [['No officers', tweak((q) => { q.security.night = Array(6).fill(0); q.security.dayOfficers = 0; })], ['Default, same every night', defaultPolicy()], ['Sensible, weighted to busy nights', sensible]] as const) {
-      const ss = seeds(n).map((s) => simulateSeason(newFair(s), p));
+      const ss = seeds(n).map((s) => simulateSeason(newFair(s, 'today'), p));
       const sat = manyDays(n, p, SATURDAY, 'fine'), tue = manyDays(n, p, TUESDAY, 'normal');
       plan.push([label, Math.round(avg(ss, (s) => s.costs.security)), +(100 * avg(ss, (s) => s.costs.security / s.totalCost)).toFixed(1), +(100 * share(tue.map(serious))).toFixed(1), +(100 * share(sat.map(serious))).toFixed(1), +avg(ss, (s) => s.incidents.filter((i) => i.kind !== 'vandalism').length).toFixed(2), +avg(ss, (s) => s.reputationHit).toFixed(3), Math.round(avg(ss, (s) => s.net))]);
       if (p === sensible) { M.satSensible = share(sat.map(serious)); M.sensibleShare = avg(ss, (s) => s.costs.security / s.totalCost); }
@@ -239,7 +247,7 @@ export function runLab(n = 1000): Lab {
   // 8. Promotions
   {
     const rows: Cell[][] = [];
-    const list: [string, (p: Policy) => void][] = [['Normal Tuesday', () => {}], ['Senior day, seniors free', (p) => { p.seniorDay = TUESDAY; }], ['Free entry 9:00 to 12:00', (p) => { p.freeMorning = TUESDAY; }], ['Both', (p) => { p.freeMorning = TUESDAY; p.seniorDay = TUESDAY; }]];
+    const list: [string, (p: Policy) => void][] = [['Normal Tuesday', () => {}], ['Senior day, seniors free', (p) => { p.calendar[TUESDAY] = 'senior'; }], ['Free entry 9:00 to 12:00', (p) => { p.calendar[TUESDAY] = 'freeMorning'; }], ['Both', (p) => { p.calendar[TUESDAY] = 'seniorMorning'; }]];
     const zero = manyDays(n, defaultPolicy(), TUESDAY, 'normal');
     for (const [label, f] of list) {
       const ds = manyDays(n, tweak(f), TUESDAY, 'normal');
@@ -285,7 +293,7 @@ export function runLab(n = 1000): Lab {
   {
     const rows: Cell[][] = [], cash: Cell[][] = [];
     for (const bot of Object.values(BOTS)) {
-      const rs = seeds(n).map((s) => runFair(s, bot, 8));
+      const rs = seeds(n).map((s) => slim(runFair(s, bot, 8, newFair(s, 'today'))));
       // First year the start-up loan reaches zero, whether or not a payment was missed on the way.
       const cleared = (r: RunResult) => r.years.find((y) => y.loanBalance <= 0)?.year ?? 99;
       const paid = (k: number) => share(rs.map((r) => cleared(r) <= k));
@@ -306,11 +314,11 @@ export function runLab(n = 1000): Lab {
   {
     const rows: Cell[][] = [];
     const m = Math.min(n, 600);
-    const policyFor = (id: string) => tweak((p) => { if (id === 'shuttle') p.parkAndRide = BOTS.balanced.policy(newFair(1), null).parkAndRide; });
+    const policyFor = (id: string) => tweak((p) => { if (id === 'shuttle') p.parkAndRide = BOTS.balanced.policy(newFair(1, 'today'), null).parkAndRide; });
     for (const def of T.parcels) {
       const p = policyFor(def.id);
       const go = (own: boolean) => seeds(m).map((s) => {
-        const st = newFair(s);
+        const st = newFair(s, 'today');
         if (own) { st.parcels = [{ id: def.id, opensYear: 1 }]; st.novelty += def.novelty; }
         return runFair(s, fixedBot(p), 5, st, true);
       });
@@ -329,7 +337,7 @@ export function runLab(n = 1000): Lab {
       snacks: avg(d, (x) => (x.food[0]![2]! + x.food[1]![2]!) / x.visitors), out: avg(d, (x) => x.food[0]!.reduce((a, b) => a + b, 0)), inn: avg(d, (x) => x.food[1]!.reduce((a, b) => a + b, 0)),
       rides: avg(d, (x) => x.rides), gear: avg(d, (x) => x.rainGear),
     });
-    const indoorStands = newFair(1).vendors.filter((v) => side(v) === 1).length, outdoor = newFair(1).vendors.length - indoorStands;
+    const indoorStands = newFair(1, 'today').vendors.filter((v) => side(v) === 1).length, outdoor = newFair(1, 'today').vendors.length - indoorStands;
     for (const [label, day] of [['Tuesday', TUESDAY], ['Saturday', SATURDAY]] as const) {
       const fine = st(manyDays(n, defaultPolicy(), day, 'fine'));
       for (const w of T.weather.kinds) {
@@ -360,7 +368,7 @@ export function runLab(n = 1000): Lab {
       const cells: Cell[] = [];
       for (const [day, w] of [[TUESDAY, 'normal'], [SATURDAY, 'fine']] as const) {
         const ds = seeds(m).map((s) => {
-          const state = newFair(s), p = defaultPolicy(), market = foodMarkets(state, p);
+          const state = newFair(s, 'today'), p = defaultPolicy(), market = foodMarkets(state, p);
           market.capacity = market.capacity.map((r) => r.map((x) => x * scale));
           return simulateDay(state, p, market, parcelEffects(state), makeContext(s, 1, day, w));
         });
@@ -398,11 +406,14 @@ export function runLab(n = 1000): Lab {
       const w = (f: (x: NonNullable<RunResult['years'][0]['winter']>) => number) => avg(rs, (r) => mean(r.years.slice(0, 3).map((y) => f(y.winter!))));
       const last = (f: (s: SeasonResult) => number) => avg(rs, (r) => f(r.years[3]!.season));
       M[key] = back;
-      return [label, +(100 * avg(rs, (r) => r.years[0]!.winter!.bigReturnRate)).toFixed(1), +(100 * back).toFixed(1), +w((x) => x.applicants).toFixed(0), +w((x) => x.hiredQuality).toFixed(2), Math.round(last((s) => s.settlements.length)), +last((s) => s.vendorQuality).toFixed(3), +last((s) => s.iconicCount).toFixed(1), Math.round(last((s) => s.revenue.foodCommission)), Math.round(last((s) => s.revenue.rvFees)), Math.round(avg(rs, (r) => r.years.reduce((a, y) => a + y.season.net, 0)))];
+      return [label, +(100 * avg(rs, (r) => r.years[0]!.winter!.bigReturnRate)).toFixed(1), +(100 * back).toFixed(1), +w((x) => x.applicants).toFixed(0), +w((x) => x.hiredQuality).toFixed(2), Math.round(last((s) => s.vendorCount)), +last((s) => s.vendorQuality).toFixed(3), +last((s) => s.iconicCount).toFixed(1), Math.round(last((s) => s.revenue.foodCommission)), Math.round(last((s) => s.revenue.rvFees)), Math.round(avg(rs, (r) => r.years.reduce((a, y) => a + y.season.net, 0)))];
     };
     const columns = ['setting', 'big vendors back, winter 1 %', 'big vendors back, 3-winter mean %', 'applicants', 'quality of vendors hired', 'vendors yr 4', 'vendor quality yr 4', 'iconic yr 4', 'commission yr 4', 'RV fees yr 4', 'four-season net'];
     tables.push({ id: '16a_rv_hookups', title: 'RV hookups (84 opening vendors need one)', columns, rows: [40, 55, 70, 84, 90, 110, 140].map((h) => row(tweak((p) => { p.rvHookups = h; }), `${h} hookups`, `rv${h}`)) });
     tables.push({ id: '16b_rv_fee', title: 'RV hookup fee at 90 hookups', columns, rows: [0, 300, 600, 1200, 2000, 3000, 4500].map((f) => row(tweak((p) => { p.rvFee = f; }), `$${f}`, `rvfee${f}`)) });
   }
-  return { tables, metrics: M };
+  const more = runGrowthLab(n);
+  const nights = runEventsLab(n);
+  const themes = runThemesLab(n);
+  return { tables: [...tables, ...more.tables, ...nights.tables, ...themes.tables], metrics: { ...M, ...more.metrics, ...nights.metrics, ...themes.metrics } };
 }

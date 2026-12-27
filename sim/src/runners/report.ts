@@ -2,11 +2,17 @@ import { TUNABLES as T } from '../tunables.ts';
 import type { Cell, Lab, Table } from './lab.ts';
 import { KNOWN_MISSES } from './targets.ts';
 import type { Target } from './targets.ts';
+import { addendumSections } from './report_addenda.ts';
 
-const show = (c: Cell): string => (typeof c !== 'number' ? c : c < 0 ? `-${Math.abs(c).toLocaleString('en-US')}` : c.toLocaleString('en-US'));
-const md = (columns: string[], rows: Cell[][]): string => [`| ${columns.join(' | ')} |`, `|${columns.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(show).join(' | ')} |`)].join('\n');
+export const show = (c: Cell): string => (typeof c !== 'number' ? c : c < 0 ? `-${Math.abs(c).toLocaleString('en-US')}` : c.toLocaleString('en-US'));
+export const md = (columns: string[], rows: Cell[][]): string => [`| ${columns.join(' | ')} |`, `|${columns.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(show).join(' | ')} |`)].join('\n');
 
-export function buildReport(lab: Lab, targets: Target[], n: number): string {
+/** Target rows that belong to the spec and Addendum 1. */
+const FIRST_TARGETS = 34;
+
+export function buildReport(lab: Lab, all: Target[], n: number): string {
+  // The first part of the report covers the spec and Addendum 1. Each later addendum has its own section and targets.
+  const targets = all.slice(0, FIRST_TARGETS);
   const m = lab.metrics;
   const table = (id: string) => lab.tables.find((t) => t.id === id)!;
   /** Cell by row label and column name. */
@@ -21,15 +27,24 @@ export function buildReport(lab: Lab, targets: Target[], n: number): string {
   const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
   const block = (t: Table, text = '') => `### ${t.title}\n\n${text ? `${text}\n\n` : ''}${md(t.columns, t.rows)}\n${t.note ? `\n${t.note}\n` : ''}`;
   const hits = targets.filter((t) => t.hit).length;
+  const group = (lo: number, hi: number) => all.filter((t) => { const k = parseInt(t.id, 10); return k >= lo && k <= hi; });
+  const parts: Cell[][] = [['1. Spec and Addendum 1', 1, 14], ['2. Growth: run-down start, grades, variety, halls, own stands, sponsors', 15, 24], ['3. Food deal day and closing show', 25, 33], ['4. Themed days', 34, 44]]
+    .map(([name, lo, hi]) => { const g = group(Number(lo), Number(hi)); return [name!, `${lo} to ${hi}`, `${g.filter((t) => t.hit).length} of ${g.length}`]; });
   const sec = table('06_security').rows;
   const cheapest = (night: string) => sec.filter((r) => r[0] === night).reduce((a, b) => (Number(b[12]) < Number(a[12]) ? b : a));
   const tue = cheapest('Quiet Tuesday'), sat = cheapest('Packed Saturday');
 
   return `# State Fair Tycoon balance report: Ohio, model v0
 
-Written by \`npm run experiments\` from ${n.toLocaleString('en-US')} seeds per distribution. Longer side tests use 400 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
+Written by \`npm run experiments\` from ${n.toLocaleString('en-US')} seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
+
+The report has four parts. Part 1 is the spec and Addendum 1, run in the \`today\` start with every later system neutral. Parts 2, 3 and 4 are Addenda 2, 3 and 4, each with its own targets table.
+
+${md(['part', 'targets', 'checks hit'], parts)}
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in \`src/tunables.ts\` are real-world numbers.
+
+# Part 1. The spec and Addendum 1
 
 ## Result
 
@@ -107,9 +122,9 @@ ${md(['setting', 'value', 'where it comes from'], [
 - **Extra ticketed nights share an audience.** Past ten nights each show draws less. Otherwise a mid act every night was always right.
 - **Other crews rent spare RV hookups**, which gives extra pads a use.
 
-## What the addendum changed
+## What Addendum 1 changed
 
-The addendum arrived before the simulation code was running, so its features were built in from the start. Tuning them did force these changes:
+Addendum 1 arrived before the simulation code was running, so its features were built in from the start. Tuning them did force these changes:
 
 - Stand capacity was cut about 5% so Saturday loses ${pct(m.lostSat!)} of meal sales to queues.
 - Heat exits, heat illness cost and station costs were set so two stations pay on hot days. The margin is thin: ${usd(m.cool_HotTuesday_2!)} on a hot Tuesday and ${usd(m.cool_HotSaturday_2!)} on a hot Saturday.
@@ -130,5 +145,6 @@ The addendum arrived before the simulation code was running, so its features wer
 1. **Give the player a cushion against storms**, such as rain insurance or a reserve fund. Weather is the largest cause of failure and has no counterplay yet.
 2. **Show vendor mood before winter.** Raising the rate looks like pure profit for a whole season. A midseason warning would make it a choice instead of a trap.
 3. **Tie growth to upkeep.** Make staff and patrol needs visible as crowds grow, then retest park and ride, the Armory Lot and Vendor Village at a larger fair.
-`;
+
+${addendumSections(lab, all)}`;
 }
