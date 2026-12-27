@@ -167,13 +167,13 @@ update_check_refresh() {
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
-  # Run directly, work from the project root, in session-start.sh's order: a
-  # cwd that is a project root wins, then CLAUDE_PROJECT_DIR, then this file's
+  # Run directly, work from the project root, in session-start.sh's order:
+  # CLAUDE_PROJECT_DIR wins, then a cwd that is a project root, then this file's
   # own location. Sourced, it leaves the caller's directory alone.
-  if [ -f "project.yaml" ] || { [ -d ".claude" ] && [ "${PWD##*/}" != ".claude" ]; }; then
-    CCGS_ROOT="$PWD"
-  elif [ -n "${CLAUDE_PROJECT_DIR:-}" ] && [ -d "${CLAUDE_PROJECT_DIR}" ] && case "${CLAUDE_PROJECT_DIR%/}" in */.claude|*\\.claude) false ;; *) true ;; esac; then
+  if [ -n "${CLAUDE_PROJECT_DIR:-}" ] && [ -d "${CLAUDE_PROJECT_DIR}" ] && case "${CLAUDE_PROJECT_DIR%/}" in */.claude|*\\.claude) false ;; *) true ;; esac; then
     CCGS_ROOT="$CLAUDE_PROJECT_DIR"
+  elif [ -f "project.yaml" ] || { [ -d ".claude" ] && [ "${PWD##*/}" != ".claude" ]; }; then
+    CCGS_ROOT="$PWD"
   else
     CCGS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)"
   fi
