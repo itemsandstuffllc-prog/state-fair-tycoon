@@ -1,0 +1,10 @@
+policy,season cost $,peak tension,serious incident %,unsupervised teens %,evening crowd %,day income %,complaints,five-season net change $
+No policy,0,95,31.9,0,0,0,0,0
+Better lighting,25000,94,31.1,0,0,0,0,3068
+Cameras,45000,92,27.4,0.4,0.4,0.08,0,297022
+Late teen activity,60000,89,23.5,-21.4,0.7,0.17,0,787347
+Beer stops at 20:00,0,93,29.5,0.2,0.1,-0.05,0,217319
+Bag checks and detectors,190000,95,20.6,0.9,0.9,0.16,22,-738992
+Chaperone rule after 18:00,45000,45,0.7,-58.7,-2.9,-0.85,63,751651
+Close at 22:00,0,94,25.8,-13.4,-12.8,-0.71,31,-128553
+"Chaperone, detectors and lights",260000,43,0.1,-58.7,-2.9,-0.84,84,-758950

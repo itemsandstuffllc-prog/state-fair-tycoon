@@ -1,0 +1,6 @@
+manager,paid by yr 3,yr 4,yr 5,yr 6,yr 8,paid by yr 5 with no miss,missed a payment in 5 yrs,back in debt after payoff,fired by yr 3,yr 4,yr 5,yr 8
+baseline,0,0,41.2,47.8,49.4,41.2,58.8,5.5,24.4,35.2,43.6,53.4
+cautious,0,0,36.4,44.3,46.1,36.4,63.6,8.3,28.2,39.4,46.9,57.4
+balanced,59.5,68.5,75.9,78.5,78.8,72.7,27.3,18.2,11.5,17.2,22.3,30.8
+greedy,0,0,0,0,0,0,100,0,88.2,100,100,100
+no_security,1,1,1,1,1,1,99,1,79.4,98.7,100,100

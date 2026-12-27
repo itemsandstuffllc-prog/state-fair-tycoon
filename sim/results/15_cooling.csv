@@ -1,0 +1,13 @@
+day,stations,stay hours,food and rides per head,drinks per head,satisfaction,heat events,net result $
+Hot Tuesday,0,3.71,12.45,3.4,71,2.02,0
+Hot Tuesday,2,3.8,12.57,3.33,73,1.31,1340
+Hot Tuesday,4,3.87,12.74,3.32,74.2,0.87,1383
+Hot Saturday,0,3.72,12.35,3.39,69.2,3.03,0
+Hot Saturday,2,3.8,12.47,3.33,70.9,2.05,3257
+Hot Saturday,4,3.88,12.63,3.33,72.1,1.39,5441
+Mild Tuesday,0,4.09,13.09,2.52,76.5,0,0
+Mild Tuesday,2,4.09,13.09,2.52,76.5,0,-5000
+Mild Tuesday,4,4.09,13.09,2.52,76.5,0,-10000
+Mild Saturday,0,4.1,12.83,2.52,69.6,0,0
+Mild Saturday,2,4.1,12.83,2.52,69.6,0,-5000
+Mild Saturday,4,4.1,12.83,2.52,69.6,0,-10000

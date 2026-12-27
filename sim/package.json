@@ -1,0 +1,14 @@
+{
+  "name": "state-fair-tycoon-sim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --noEmit && node --test --test-reporter=spec test/*.test.ts",
+    "experiments": "node src/runners/experiments.ts",
+    "calibrate": "node src/runners/calibrate.ts"
+  },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.6.0" }
+}

@@ -11,8 +11,6 @@
     "defaultMode": "default",
     "allow": [
       "Bash(dir *)",
-      "Bash(python -m pytest *)",
-      "Bash(py -m pytest *)",
       "Bash(bash .claude/scripts/artifact-check.sh *)",
       "Bash(bash .claude/scripts/adr-status.sh *)",
       "Bash(bash .claude/scripts/adr-dep-graph.sh *)",
@@ -24,7 +22,6 @@
       "Bash(bash .claude/scripts/md-section.sh list *)",
       "Bash(bash .claude/scripts/md-section.sh extract *)",
       "Bash(bash .claude/scripts/md-section.sh status *)",
-      "Bash(bash .claude/scripts/project-coherence.sh *)",
       "Bash(bash .claude/scripts/project-state.sh *)",
       "Bash(bash .claude/scripts/registry.sh *)",
       "Bash(bash .claude/scripts/review-receipts.sh check *)",
@@ -35,7 +32,6 @@
       "Bash(bash .claude/scripts/web-detect.sh *)",
       "Bash(bash .claude/scripts/write-guard.sh *)",
       "Bash(bash .claude/hooks/yaml-helper.sh resolve_config *)",
-      "Bash(bash .claude/hooks/yaml-helper.sh get_yaml_key *)",
       "Bash(bash .claude/hooks/yaml-helper.sh get_effective_yaml_key *)",
       "Bash(bash .claude/hooks/yaml-helper.sh resolve_setting *)",
       "Bash(bash .claude/hooks/yaml-helper.sh is_locally_overridable *)",
@@ -216,11 +212,6 @@
             "type": "command",
             "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-registry.sh\"; exit $? #> ; exit 0",
             "timeout": 15
-          },
-          {
-            "type": "command",
-            "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-write.sh\"; exit $? #> ; exit 0",
-            "timeout": 15
           }
         ]
       },
@@ -248,18 +239,6 @@
             "type": "command",
             "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-skill-change.sh\"; exit $? #> ; exit 0",
             "timeout": 5
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "permission_prompt|idle_prompt",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/notify.sh\"; exit $? #> ; exit 0",
-            "timeout": 10
           }
         ]
       }

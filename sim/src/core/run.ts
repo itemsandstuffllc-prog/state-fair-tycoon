@@ -1,0 +1,51 @@
+import { collectLoan, newFair, winter } from './offseason.ts';
+import { simulateSeason } from './season.ts';
+import type { FairState, ParcelId, Policy, SeasonResult, WinterReport } from './types.ts';
+
+/** A manager reads the state (and last season) and sets policy, then picks land in winter. */
+export interface Bot {
+  name: string;
+  policy(state: FairState, last: SeasonResult | null): Policy;
+  buy(state: FairState, last: SeasonResult): ParcelId[];
+}
+
+export interface YearLog {
+  year: number;
+  season: SeasonResult;
+  missed: boolean;
+  paid: number;
+  sold: ParcelId | null;
+  cash: number; // after the payment and any land purchase
+  loanBalance: number;
+  reputation: number; // going into the next season
+  winter: WinterReport | null;
+}
+
+export interface RunResult { years: YearLog[]; final: FairState }
+
+export function runFair(seed: number, bot: Bot, seasons: number, start?: FairState, ignoreLoan = false): RunResult {
+  let state = start ?? newFair(seed);
+  if (ignoreLoan) state = { ...state, cash: 1e9, loan: { balance: 0, payment: 0, yearsLeft: 0, misses: 0, paidOffYear: 0 } };
+  let last: SeasonResult | null = null;
+  const years: YearLog[] = [];
+  for (let i = 0; i < seasons && !state.fired; i++) {
+    const policy = bot.policy(state, last);
+    const season = simulateSeason(state, policy);
+    const c = collectLoan(state, season, policy);
+    let report: WinterReport | null = null;
+    state = c.state;
+    if (!state.fired) {
+      const w = winter(state, season, bot.policy(state, season), bot.buy(state, season));
+      state = w.state;
+      report = w.report;
+    }
+    years.push({
+      year: season.year, season, missed: c.missed, paid: c.paid, sold: c.sold, cash: state.cash,
+      loanBalance: state.loan.balance, reputation: state.reputation, winter: report,
+    });
+    last = season;
+  }
+  return { years, final: state };
+}
+
+export const fixedBot = (policy: Policy, name = 'fixed'): Bot => ({ name, policy: () => policy, buy: () => [] });
