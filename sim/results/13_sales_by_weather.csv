@@ -1,0 +1,11 @@
+day,weather,visitors,drinks per head,meals per head,snacks per head,all food per head,sales per outdoor stand,sales per indoor stand,ride sales,rain gear
+Tuesday,fine,80113,2.58,4.38,2.55,9.51,5679,5732,289527,0
+Tuesday,normal,76595,2.52,4.4,2.55,9.48,5414,5450,276757,0
+Tuesday,hot,67391,3.4,3.84,2.23,9.47,4685,5424,200949,0
+Tuesday,rain,73077,1.65,3.76,2.03,7.43,3562,8271,123171,58461
+Tuesday,storm,34629,1.24,2.55,1.43,5.22,1305,3007,55423,24240
+Saturday,fine,119759,2.57,4.11,2.54,9.22,8203,8569,429758,0
+Saturday,normal,115250,2.52,4.16,2.55,9.23,7903,8203,415242,0
+Saturday,hot,101078,3.39,3.75,2.23,9.37,6941,8139,301682,0
+Saturday,rain,109882,1.65,3.68,2.03,7.35,5324,12039,185794,87906
+Saturday,storm,52682,1.23,2.56,1.42,5.21,1988,4579,84237,36878
