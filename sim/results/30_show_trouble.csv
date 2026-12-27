@@ -1,0 +1,10 @@
+security,show,any serious incident %,serious incidents a night,"of those, from 20:00 on %",peak tension,mean evening crowd,day profit $
+No night officers,None,62.1,0.66,75.7,97,35244,1179362
+No night officers,Fireworks,83.7,1.17,82.3,98,40795,1123697
+No night officers,Drone show,82.6,1.15,82.2,98,40622,1108933
+Weighted plan,None,0,0,0,71,36756,1249134
+Weighted plan,Fireworks,3,0.03,86.7,96,43280,1260731
+Weighted plan,Drone show,2.8,0.03,85.7,96,43097,1243640
+"Weighted plan, a quarter fewer officers",None,3.9,0.04,69.2,84,36630,1252464
+"Weighted plan, a quarter fewer officers",Fireworks,16.2,0.16,90.7,98,42925,1249501
+"Weighted plan, a quarter fewer officers",Drone show,15.7,0.16,90.4,98,42735,1232468

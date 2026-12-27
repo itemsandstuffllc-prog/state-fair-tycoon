@@ -1,0 +1,115 @@
+import { TUNABLES as T } from '../tunables.ts';
+import { clamp, sum } from './rng.ts';
+import { hallEffect } from './halls.ts';
+import type { HallEffect } from './halls.ts';
+import { lineupIndex, rideMultipliers, smallChildChoice } from './rides.ts';
+import { clutter } from './sponsors.ts';
+import type { FairState, LotKind, Policy, ProjectId, Works } from './types.ts';
+
+const S = T.site;
+const KINDS: LotKind[] = ['prime', 'hall', 'back'];
+
+/** Season-long effects of the state of the grounds. All of them are neutral while the new systems are off. */
+export interface SiteEffects {
+  draw: number;
+  comfort: number;
+  /** Fixed costs against today's fair. */
+  cost: number;
+  /** Seasonal staff on the ground against today's 800. */
+  staff: number;
+  rentals: number;
+  /** Landmark satisfaction multiplier, and points lost to sponsor clutter. */
+  landmarks: number;
+  clutter: number;
+  /** Ride spending multiplier by segment. */
+  rides: number[];
+  /** Satisfaction a family loses when small children have too little to ride. */
+  familyRides: number;
+  hall: HallEffect;
+  /** Satisfaction lost to too many pop-ups, and the share of the food bonus cap that is left. */
+  shabby: number;
+  foodCap: number;
+  /** Satisfaction from the fair's own stands. */
+  ownStands: number;
+}
+
+/** Share of the real fair that is open, from lots, booths, landmarks and the carnival. */
+export function openShare(state: FairState): number {
+  const w = S.weights;
+  const lots = sum(KINDS.map((k) => state.lots[k])) / sum(KINDS.map((k) => T.vendors.openingLots[k]));
+  return w.lots * lots + w.booths * (T.halls.booths[state.hallStage]! / T.money.indoorBooths) + w.landmarks * state.landmarks
+    + w.carnival * Math.min(1, state.rides.length / T.rides.contracts[2].rides);
+}
+
+/** Works out the season-long effects of the grounds and the player's plan. */
+export function siteEffects(state: FairState, p: Policy): SiteEffects {
+  const O = T.ownStands, n = ownStandCount(p);
+  const ownStands = O.localBonus[0] * Math.min(1, n * O.localBonus[1]) + O.cheapBonus * n * clamp(1 - p.ownStandPrice, 0, 1);
+  if (!state.live) {
+    return { draw: 1, comfort: 1, cost: 1, staff: 1, rentals: 1, landmarks: 1, clutter: 0, rides: [1, 1, 1, 1], familyRides: 0, hall: hallEffect(state), shabby: 0, foodCap: 1, ownStands };
+  }
+  const open = openShare(state);
+  const booths = T.halls.booths[state.hallStage]! / T.money.indoorBooths;
+  const popups = state.vendors.filter((v) => v.tier === 'popup').length / Math.max(1, state.vendors.length);
+  const G = T.grades, F = T.rides.familyPenalty;
+  return {
+    draw: lineupIndex(state.rides) ** S.ridePull * booths ** S.hallPull * (1 - S.landmarkPull * (1 - state.landmarks)) * (1 - state.shunned),
+    comfort: S.comfortFloor + (1 - S.comfortFloor) * open,
+    cost: S.costFloor + S.costSite * open + S.costCrowd * state.crowdIndex ** S.costCrowdPower,
+    staff: S.staffFloor + (1 - S.staffFloor) * state.crowdIndex,
+    rentals: S.rentalsFloor + (1 - S.rentalsFloor) * booths,
+    landmarks: state.landmarks,
+    clutter: clutter(state.deals),
+    rides: rideMultipliers(state.rides),
+    familyRides: clamp(F[0] * (1 - smallChildChoice(state.rides)), 0, F[1]),
+    hall: hallEffect(state),
+    shabby: clamp(G.shabby[0] * (popups - G.shabbyFrom), 0, G.shabby[1]),
+    foodCap: 1 - (G.foodCapCut * Math.max(0, popups - G.shabbyFrom)) / (1 - G.shabbyFrom),
+    ownStands,
+  };
+}
+
+export const ownStandCount = (p: Policy): number => clamp(Math.round(p.ownStands), 0, T.ownStands.most);
+
+export const closedLots = (state: Pick<FairState, 'lots'>): number => sum(KINDS.map((k) => T.vendors.openingLots[k] - state.lots[k]));
+
+export const NO_WORKS: Works = { lots: 0, projects: [] };
+
+/** Which closed lots a repair order reopens. Prime, hall and back lots come back in proportion. */
+function lotOrder(state: Pick<FairState, 'lots'>, count: number): LotKind[] {
+  const lots = { ...state.lots };
+  const out: LotKind[] = [];
+  for (let i = 0; i < Math.min(count, closedLots(state)); i++) {
+    const k = KINDS.filter((x) => lots[x] < T.vendors.openingLots[x])
+      .reduce((a, b) => (lots[b] / T.vendors.openingLots[b] < lots[a] / T.vendors.openingLots[a] ? b : a));
+    lots[k]++;
+    out.push(k);
+  }
+  return out;
+}
+
+export const lotRepairCost = (state: Pick<FairState, 'lots'>, count: number): number =>
+  sum(lotOrder(state, count).map((k) => T.projects.lotRepair[k]));
+export const projectPrice = (id: ProjectId): number => T.projects.list.find((x) => x.id === id)!.price;
+
+/** Winter building work. Anything the fair cannot pay for, or cannot start yet, is skipped. */
+export function applyWorks(state: FairState, works: Works): Pick<FairState, 'cash' | 'lots' | 'hallStage' | 'landmarks' | 'projects'> {
+  let { hallStage, landmarks, cash } = state;
+  const projects = [...state.projects];
+  for (const id of works.projects) {
+    const def = T.projects.list.find((x) => x.id === id)!;
+    if (cash < def.price || projects.includes(id)) continue;
+    if ('hallStage' in def && def.hallStage !== hallStage + 1) continue;
+    cash -= def.price;
+    projects.push(id);
+    if ('hallStage' in def) hallStage = def.hallStage;
+    if ('landmarks' in def) landmarks = Math.min(1, landmarks + def.landmarks);
+  }
+  const lots = { ...state.lots };
+  for (const k of lotOrder(state, works.lots)) {
+    if (cash < T.projects.lotRepair[k]) break;
+    cash -= T.projects.lotRepair[k];
+    lots[k]++;
+  }
+  return { lots, hallStage, landmarks, projects, cash };
+}

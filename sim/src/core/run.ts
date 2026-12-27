@@ -1,12 +1,14 @@
 import { collectLoan, newFair, winter } from './offseason.ts';
 import { simulateSeason } from './season.ts';
-import type { FairState, ParcelId, Policy, SeasonResult, WinterReport } from './types.ts';
+import type { FairState, ParcelId, Policy, SeasonResult, WinterReport, Works } from './types.ts';
 
 /** A manager reads the state (and last season) and sets policy, then picks land in winter. */
 export interface Bot {
   name: string;
   policy(state: FairState, last: SeasonResult | null): Policy;
   buy(state: FairState, last: SeasonResult): ParcelId[];
+  /** Repairs to order this winter. Paid for before any land. */
+  works?(state: FairState, last: SeasonResult): Works;
 }
 
 export interface YearLog {
@@ -19,6 +21,8 @@ export interface YearLog {
   loanBalance: number;
   reputation: number; // going into the next season
   winter: WinterReport | null;
+  /** The fair as it will open next season. */
+  next: FairState;
 }
 
 export interface RunResult { years: YearLog[]; final: FairState }
@@ -35,13 +39,13 @@ export function runFair(seed: number, bot: Bot, seasons: number, start?: FairSta
     let report: WinterReport | null = null;
     state = c.state;
     if (!state.fired) {
-      const w = winter(state, season, bot.policy(state, season), bot.buy(state, season));
+      const w = winter(state, season, bot.policy(state, season), bot.buy(state, season), bot.works?.(state, season));
       state = w.state;
       report = w.report;
     }
     years.push({
       year: season.year, season, missed: c.missed, paid: c.paid, sold: c.sold, cash: state.cash,
-      loanBalance: state.loan.balance, reputation: state.reputation, winter: report,
+      loanBalance: state.loan.balance, reputation: state.reputation, winter: report, next: state,
     });
     last = season;
   }

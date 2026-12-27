@@ -1,8 +1,19 @@
 # State Fair Tycoon balance report: Ohio, model v0
 
-Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 400 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
+Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
+
+The report has four parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2, 3 and 4 are Addenda 2, 3 and 4, each with its own targets table.
+
+| part | targets | checks hit |
+|---|---|---|
+| 1. Spec and Addendum 1 | 1 to 14 | 34 of 34 |
+| 2. Growth: run-down start, grades, variety, halls, own stands, sponsors | 15 to 24 | 27 of 27 |
+| 3. Food deal day and closing show | 25 to 33 | 18 of 18 |
+| 4. Themed days | 34 to 44 | 17 of 17 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
+
+# Part 1. The spec and Addendum 1
 
 ## Result
 
@@ -439,9 +450,9 @@ Above $2,600 nobody rents a hookup, since lodging off site is cheaper, and the v
 - **Extra ticketed nights share an audience.** Past ten nights each show draws less. Otherwise a mid act every night was always right.
 - **Other crews rent spare RV hookups**, which gives extra pads a use.
 
-## What the addendum changed
+## What Addendum 1 changed
 
-The addendum arrived before the simulation code was running, so its features were built in from the start. Tuning them did force these changes:
+Addendum 1 arrived before the simulation code was running, so its features were built in from the start. Tuning them did force these changes:
 
 - Stand capacity was cut about 5% so Saturday loses 6.6% of meal sales to queues.
 - Heat exits, heat illness cost and station costs were set so two stations pay on hot days. The margin is thin: $1,340 on a hot Tuesday and $3,257 on a hot Saturday.
@@ -462,3 +473,794 @@ The addendum arrived before the simulation code was running, so its features wer
 1. **Give the player a cushion against storms**, such as rain insurance or a reserve fund. Weather is the largest cause of failure and has no counterplay yet.
 2. **Show vendor mood before winter.** Raising the rate looks like pure profit for a whole season. A midseason warning would make it a choice instead of a trap.
 3. **Tie growth to upkeep.** Make staff and patrol needs visible as crowds grow, then retest park and ride, the Armory Lot and Vendor Village at a larger fair.
+
+# Part 2. Addendum 2: run-down start, grades, variety, halls, own stands, sponsors
+
+## Targets 15 to 24
+
+27 of 27 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 15 | Regression: targets 1 to 14 in the today start | all 34 checks pass | 34 of 34 pass | hit |
+| 16a | Run-down season one: attendance against today | 55.0% to 70.0% | 56.7% | hit |
+| 16b | Run-down season one: net before the loan | -$0.20M to $0.30M | $0.16M | hit |
+| 17a | balanced reaches 90% of today by season 8 | at least 60.0% | 68.4% | hit |
+| 17b | baseline stays under 80% of today for ten seasons | at least 80.0% | 100.0% | hit |
+| 18a | Run-down: balanced pays off by season 6 | at least 65.0% | 85.0% | hit |
+| 18b | Run-down: baseline misses a payment | at least 60.0% | 71.0% | hit |
+| 18c | Run-down: greedy fired by season 4 | at least 60.0% | 67.0% | hit |
+| 19a | Grade 1 share in season one | at least 60.0% | 67.2% | hit |
+| 19b | balanced, season 6: grade 1 share | at most 20.0% | 7.4% | hit |
+| 19c | balanced, season 6: grade 4 stands | at least 8.0 | 8.7 | hit |
+| 19d | The climb is clearly slower at 25% commission | lower mean grade in season 6 than at 15% | 1.31 at 25%, 2.52 at 15%; grade 3 and 4 share 2.6% against 47.5% | hit |
+| 20a | Varied list against bunched: food per head | 5% to 15% more | Sat 11.9%, Tue 13.8% | hit |
+| 20b | Varied list against bunched: satisfaction | higher | Sat +1.1, Tue +2.9 | hit |
+| 21a | Matched lineup against mismatched: rides per head | 10% to 25% more | 12.9% | hit |
+| 21b | Second copies earn less than distinct rides | clearly less | $3.23 against $3.59 a head | hit |
+| 21c | Short on low-limit rides (designer refinement) | families spend less and score lower | family spend index 0.69, family line -1.1 | hit |
+| 22a | Highest-rent hall mix | most rent in season one, less five-season net than balanced | rent $0.54M against $0.49M; five-season net $0.58M against $2.59M | hit |
+| 22b | A category at half the hall, rain day: cost of saturation | at least 3 points, the same for all ten | 3.11 to 3.12 points | hit |
+| 23a | Own stand at market price, busy day | beats a private stand's commission | $3,732 against $1,801 | hit |
+| 23b | Own stand at market price, slow day | falls short of it | rainy Tue -$884 against $746; ordinary Tue $1,041 against $1,185 | hit |
+| 23c | Own stand at 40% of market price | loses money, lifts satisfaction | Sat -$1,216, Tue -$2,213 a stand; satisfaction +0.7 on Sat | hit |
+| 23d | Four low-priced stands and private vendors | lower return rate | 88.5% against 96.1% | hit |
+| 24a | Sponsorship in today with default deals | $0.45M to $0.55M | $0.50M in season one, $0.48M five-season mean | hit |
+| 24b | Run-down season one against that | at most 35.0% | 20.2% | hit |
+| 24c | A season with a serious incident: next year's sponsorship | 10% to 30% lower | fight on the Midway 20.0%, on Food Row 16.0%, panic 28.6% lower | hit |
+| 24d | Exclusive drink deal | more sponsorship, visibly fewer drink vendors back | +$120,001 a season; drink vendors back 88.6% against 95.4% | hit |
+
+Every CSV from experiments 1 to 16 is identical to the one made before this work. Two tests also hold the model to numbers taken from the earlier code.
+
+## What matters most
+
+1. **The rebuild takes most of a decade.** Attendance starts at 56.7% of today's. The balanced manager averages 75% in season five, 92.4% in season eight and 96.4% in season ten. It first reaches 90% in a median year of 7. It matches the real 2026 crowd within ten seasons in 41.2% of runs.
+2. **Cash is the brake in years one to three.** The full repair list costs $0.98M. Balanced cannot afford much of it until year three, once the loan and the first good seasons leave something over.
+3. **Commission sets the speed of the climb.** By season six 47.5% of stands are grade 3 or 4 at 15%, 15.9% at 20% and 2.6% at 25%.
+4. **Chasing rent backfires.** The highest-rent hall mix earns $53,000 more in year one and $2.01M less over five seasons.
+5. **A fair at the bottom needed a new rule.** Reputation cannot fall below 0.8, so a greedy manager starting there had nothing to lose and got rich. A share of the public now stays away after seasons worse than the floor. This is an addition for the designer to approve.
+
+| attendance, % of today | yr 1 | yr 2 | yr 4 | yr 6 | yr 8 | yr 10 |
+|---|---|---|---|---|---|---|
+| baseline | 56.7% | 55.9% | 61.2% | 65.3% | 66.1% | 66.2% |
+| cautious | 57.5% | 58.7% | 64.9% | 75.1% | 87.9% | 92.5% |
+| balanced | 56.8% | 58% | 66.8% | 84% | 92.4% | 96.4% |
+| greedy | 49.9% | 39.7% | 27.2% | fired | fired | fired |
+| no_security | 55.9% | 54.6% | 59.2% | 68.1% | 71.8% | 74% |
+
+Averages are over runs still going, so later years leave out managers who were fired.
+
+## Experiments
+
+### Run-down start, season one, nothing changed
+
+The do-nothing manager keeps the settings the old fair had: a $10 gate, a short concert list, 60% of today's officers and a $250,000 marketing budget.
+
+| line | mean | p10 | p90 | today start | % of today |
+|---|---|---|---|---|---|
+| Visitors | 582,440 | 527,677 | 621,562 | 1,026,874 | 56.7 |
+| Income: gate | 3,343,471 | 3,018,188 | 3,570,400 | 7,543,144 | 44.3 |
+| Income: parking | 1,078,347 | 976,956 | 1,150,778 | 1,899,823 | 56.8 |
+| Income: foodCommission | 404,201 | 352,115 | 441,910 | 1,428,330 | 28.3 |
+| Income: boothRent | 117,163 | 117,163 | 117,163 | 487,000 | 24.1 |
+| Income: rainGear | 17,013 | 0 | 41,418 | 30,033 | 56.6 |
+| Income: midwayShare | 372,156 | 294,625 | 436,547 | 1,155,197 | 32.2 |
+| Income: concerts | 623,408 | 587,960 | 656,920 | 2,190,010 | 28.5 |
+| Income: sponsorship | 100,764 | 100,764 | 100,764 | 500,000 | 20.2 |
+| Income: rentals | 1,095,000 | 1,095,000 | 1,095,000 | 2,200,000 | 49.8 |
+| Income: rvFees | 12,000 | 12,000 | 12,000 | 54,000 | 22.2 |
+| Total revenue | 7,163,524 | 6,632,966 | 7,554,903 | 17,487,536 | 41 |
+| Cost: wages | 607,488 | 607,488 | 607,488 | 867,840 | 70 |
+| Cost: security | 463,188 | 463,188 | 463,188 | 858,125 | 54 |
+| Cost: sanitation | 177,448 | 166,495 | 185,272 | 365,375 | 48.6 |
+| Cost: entertainment | 951,840 | 951,840 | 951,840 | 2,869,000 | 33.2 |
+| Cost: utilities | 1,541,730 | 1,500,657 | 1,571,072 | 3,670,155 | 42 |
+| Cost: marketing | 250,000 | 250,000 | 250,000 | 425,000 | 58.8 |
+| Cost: insurance | 220,980 | 220,980 | 220,980 | 580,000 | 38.1 |
+| Cost: overhead | 2,586,990 | 2,586,990 | 2,586,990 | 6,790,000 | 38.1 |
+| Cost: premiums | 182,880 | 182,880 | 182,880 | 480,000 | 38.1 |
+| Cost: incidents | 21,500 | 0 | 41,458 | 53,814 | 40 |
+| Total cost | 7,004,044 | 6,954,543 | 7,030,407 | 16,959,309 | 41.3 |
+| Net before loan | 159,479 | -333,676 | 526,886 | 528,227 | 30.2 |
+| Guest food spend | 2,649,256 | 2,304,818 | 2,900,358 | 9,336,995 | 28.4 |
+| Guest ride spend | 1,063,303 | 841,784 | 1,247,278 | 3,300,564 | 32.2 |
+| Satisfaction | 58 | 57 | 59 | 74 | 79.1 |
+
+### Ten seasons from the run-down start, by manager
+
+Even the do-nothing fair improves a little, because vendors who sell well move up on their own. It stalls near 66.2% of today's crowd with half its lots shut.
+
+| manager | season | runs still going % | visitors | % of today | net before loan | median cash | satisfaction | reputation | grade 1 | grade 2 | grade 3 | grade 4 | food items | lots open | booths open | landmarks | rides | sponsorship | parcels |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | 1 | 100 | 582,440 | 56.7 | 159,479 | 337,134 | 58.3 | 0.8 | 45 | 22 | 0 | 0 | 8 | 67 | 50 | 0.4 | 26 | 100,764 | 0 |
+| baseline | 2 | 100 | 574,133 | 55.9 | 117,773 | 70,571 | 58.5 | 0.8 | 44.1 | 21.6 | 1.3 | 0 | 8.9 | 67 | 50 | 0.4 | 26 | 84,899 | 0 |
+| baseline | 3 | 82.9 | 605,027 | 58.9 | 493,345 | 292,783 | 61.1 | 0.81 | 17.7 | 33.5 | 15.8 | 0 | 9.9 | 67 | 50 | 0.4 | 26 | 83,101 | 0 |
+| baseline | 4 | 64.9 | 628,267 | 61.2 | 584,943 | 484,043 | 61.1 | 0.82 | 11.5 | 36.7 | 18 | 0.8 | 10.9 | 67 | 50 | 0.4 | 26 | 98,601 | 0 |
+| baseline | 5 | 57.5 | 655,677 | 63.9 | 701,741 | 784,133 | 61.3 | 0.83 | 8 | 39 | 13.1 | 6.8 | 11.7 | 67 | 50 | 0.4 | 26 | 106,563 | 0 |
+| baseline | 6 | 53.9 | 670,224 | 65.3 | 639,743 | 1,307,256 | 61.6 | 0.83 | 6.4 | 40.6 | 10.8 | 9.2 | 12.5 | 67 | 50 | 0.4 | 26 | 121,879 | 0 |
+| baseline | 7 | 51.7 | 675,922 | 65.8 | 543,060 | 1,892,608 | 61.8 | 0.83 | 5 | 42 | 9 | 10.9 | 13.1 | 67 | 50 | 0.4 | 26 | 124,007 | 0 |
+| baseline | 8 | 51.5 | 678,685 | 66.1 | 494,379 | 2,358,650 | 61.9 | 0.83 | 4.2 | 42.8 | 8.1 | 11.9 | 13.8 | 67 | 50 | 0.4 | 26 | 128,960 | 0 |
+| baseline | 9 | 51.5 | 677,248 | 66 | 432,267 | 2,812,831 | 62 | 0.84 | 3.7 | 43.4 | 7.6 | 12.4 | 14.4 | 67 | 50 | 0.4 | 26 | 130,695 | 0 |
+| baseline | 10 | 51.4 | 679,298 | 66.2 | 431,922 | 3,213,982 | 62.3 | 0.84 | 3.3 | 43.7 | 7.2 | 12.7 | 15 | 67 | 50 | 0.4 | 26 | 128,685 | 0 |
+| cautious | 1 | 100 | 590,581 | 57.5 | -15,925 | 159,396 | 58.5 | 0.8 | 45 | 22 | 0 | 0 | 8 | 67 | 50 | 0.4 | 30 | 100,764 | 0 |
+| cautious | 2 | 100 | 602,715 | 58.7 | 254,749 | 119,723 | 59.7 | 0.8 | 30.6 | 32.6 | 3.8 | 0 | 14.7 | 67 | 50 | 0.4 | 33 | 87,753 | 0 |
+| cautious | 3 | 77.3 | 636,572 | 62 | 720,550 | 480,509 | 62.2 | 0.82 | 2.2 | 44.1 | 20.7 | 0 | 18.1 | 67 | 50 | 0.4 | 38 | 95,338 | 0 |
+| cautious | 4 | 67.6 | 666,891 | 64.9 | 777,083 | 848,929 | 63.1 | 0.84 | 0 | 34.8 | 29.9 | 2.3 | 18.9 | 69 | 55 | 0.44 | 40 | 113,600 | 0 |
+| cautious | 5 | 64.1 | 703,343 | 68.5 | 869,907 | 817,088 | 64.4 | 0.86 | 0.8 | 23.1 | 37.6 | 8.2 | 19.5 | 91 | 111 | 0.69 | 40 | 127,624 | 0 |
+| cautious | 6 | 61.8 | 770,962 | 75.1 | 950,580 | 1,003,485 | 67.5 | 0.89 | 10.3 | 28.8 | 39.5 | 12.4 | 20.5 | 118 | 182 | 0.91 | 40 | 160,618 | 0.1 |
+| cautious | 7 | 60.1 | 847,882 | 82.6 | 842,708 | 1,655,786 | 70.6 | 0.92 | 14.7 | 43.6 | 46.3 | 14.7 | 20.9 | 131 | 213 | 0.99 | 40 | 207,816 | 0.6 |
+| cautious | 8 | 59.8 | 902,347 | 87.9 | 586,425 | 1,787,788 | 72 | 0.95 | 6.8 | 52.4 | 56.6 | 15.3 | 21 | 133 | 218 | 1 | 40 | 280,203 | 1.2 |
+| cautious | 9 | 59.7 | 929,511 | 90.5 | 228,927 | 1,623,164 | 72.5 | 0.97 | 1.5 | 51.8 | 64.5 | 15.4 | 21 | 134 | 219 | 1 | 40 | 347,663 | 1.6 |
+| cautious | 10 | 59.5 | 949,861 | 92.5 | 100,431 | 1,518,779 | 72.7 | 0.98 | 0.6 | 49 | 68.8 | 15.6 | 21 | 134 | 220 | 1 | 40 | 383,639 | 1.9 |
+| balanced | 1 | 100 | 582,970 | 56.8 | 132,411 | 308,534 | 58.8 | 0.8 | 45 | 22 | 0 | 0 | 8 | 67 | 50 | 0.4 | 28 | 100,764 | 0 |
+| balanced | 2 | 100 | 595,215 | 58 | 454,240 | 321,734 | 59.8 | 0.81 | 30.8 | 32.6 | 3.8 | 0 | 14.8 | 69 | 53 | 0.43 | 32 | 93,131 | 0 |
+| balanced | 3 | 90.7 | 629,600 | 61.3 | 961,579 | 654,086 | 62.8 | 0.83 | 3.8 | 45 | 20.2 | 0 | 18.3 | 83 | 90 | 0.65 | 37 | 100,420 | 0 |
+| balanced | 4 | 87.3 | 685,551 | 66.8 | 1,139,214 | 616,483 | 66 | 0.86 | 7 | 43.6 | 31.3 | 2.2 | 20.2 | 112 | 167 | 0.89 | 40 | 121,568 | 0 |
+| balanced | 5 | 86.1 | 769,675 | 75 | 1,328,414 | 1,238,451 | 69.8 | 0.91 | 16.3 | 46.6 | 43.2 | 6.2 | 20.8 | 130 | 210 | 0.98 | 48 | 163,255 | 0.4 |
+| balanced | 6 | 85.1 | 862,715 | 84 | 1,396,526 | 1,986,207 | 72.7 | 0.95 | 9.7 | 57.4 | 53.9 | 8.7 | 20.9 | 134 | 219 | 1 | 53 | 246,527 | 1.2 |
+| balanced | 7 | 85 | 918,531 | 89.4 | 977,624 | 2,086,631 | 74.2 | 0.98 | 2.4 | 57.6 | 61.8 | 10.7 | 21 | 134 | 220 | 1 | 55 | 341,046 | 2 |
+| balanced | 8 | 84.7 | 949,242 | 92.4 | 949,688 | 2,105,636 | 73.9 | 0.99 | 0.5 | 51.8 | 66.9 | 13.3 | 21 | 134 | 220 | 1 | 55 | 401,800 | 2.9 |
+| balanced | 9 | 84.6 | 966,514 | 94.1 | 1,036,253 | 2,171,217 | 73.7 | 1 | 0.7 | 51.1 | 70.8 | 14.1 | 21 | 134 | 220 | 1 | 55 | 438,454 | 3.7 |
+| balanced | 10 | 84.2 | 989,917 | 96.4 | 1,165,132 | 2,260,474 | 74.1 | 1 | 1.3 | 55.1 | 73.3 | 14 | 21 | 134 | 220 | 1 | 55 | 458,038 | 4.6 |
+| greedy | 1 | 100 | 512,087 | 49.9 | 988,188 | 1,158,225 | 36.8 | 0.8 | 45 | 22 | 0 | 0 | 8 | 67 | 50 | 0.4 | 26 | 100,764 | 0 |
+| greedy | 2 | 100 | 407,336 | 39.7 | 78,254 | 748,507 | 31.3 | 0.8 | 51 | 16 | 0 | 0 | 12.5 | 67 | 50 | 0.4 | 26 | 74,052 | 0 |
+| greedy | 3 | 97.8 | 329,664 | 32.1 | -516,502 | 0 | 31.2 | 0.8 | 56.3 | 10.6 | 0 | 0 | 15.9 | 67 | 50 | 0.4 | 26 | 53,085 | 0 |
+| greedy | 4 | 85.9 | 279,475 | 27.2 | -826,968 | -672,593 | 30.7 | 0.8 | 61 | 4.5 | 0 | 0 | 18.3 | 67 | 50 | 0.4 | 26 | 37,190 | 0 |
+| greedy | 5 | 33 | 244,936 | 23.9 | -999,535 | -961,628 | 30.5 | 0.8 | 58.7 | 1.6 | 0 | 0 | 19 | 67 | 50 | 0.4 | 26 | 29,691 | 0 |
+| no_security | 1 | 100 | 574,422 | 55.9 | 156,321 | 289,722 | 53.5 | 0.8 | 45 | 22 | 0 | 0 | 8 | 68 | 51 | 0.42 | 27 | 100,764 | 0 |
+| no_security | 2 | 100 | 560,629 | 54.6 | 266,045 | 179,817 | 55 | 0.8 | 31.8 | 32.4 | 3.7 | 0 | 14.9 | 69 | 52 | 0.43 | 27 | 69,478 | 0 |
+| no_security | 3 | 84.2 | 577,200 | 56.2 | 705,010 | 484,117 | 57.8 | 0.8 | 5.9 | 44.7 | 18.3 | 0 | 18.1 | 74 | 67 | 0.53 | 28 | 66,633 | 0 |
+| no_security | 4 | 74.9 | 607,522 | 59.2 | 957,524 | 563,806 | 59.7 | 0.8 | 4.8 | 41.6 | 26.9 | 2 | 19.7 | 95 | 120 | 0.76 | 33 | 74,477 | 0 |
+| no_security | 5 | 72 | 650,307 | 63.3 | 992,013 | 635,952 | 62.5 | 0.81 | 17.3 | 39.1 | 34.4 | 4.7 | 20.5 | 121 | 188 | 0.93 | 38 | 82,475 | 0.1 |
+| no_security | 6 | 70.7 | 699,463 | 68.1 | 826,153 | 1,114,718 | 64.9 | 0.82 | 34 | 44.2 | 36.2 | 6.5 | 20.9 | 132 | 216 | 1 | 41 | 102,403 | 0.6 |
+| no_security | 7 | 70.2 | 725,770 | 70.7 | 485,305 | 1,301,398 | 66.4 | 0.82 | 36.9 | 50.4 | 37.9 | 6.7 | 21 | 134 | 219 | 1 | 44 | 119,981 | 1 |
+| no_security | 8 | 69.4 | 737,379 | 71.8 | 254,503 | 1,184,153 | 67.3 | 0.83 | 30.4 | 56.8 | 40 | 6.5 | 21 | 134 | 220 | 1 | 46 | 135,951 | 1.4 |
+| no_security | 9 | 68.6 | 746,336 | 72.7 | 178,849 | 1,153,630 | 67.8 | 0.83 | 23.4 | 61.9 | 42.5 | 6.2 | 21 | 134 | 220 | 1 | 49 | 142,599 | 1.7 |
+| no_security | 10 | 67.2 | 759,403 | 74 | 208,432 | 1,186,406 | 68.3 | 0.84 | 18.1 | 66 | 44.8 | 6 | 21 | 134 | 220 | 1 | 51 | 146,809 | 1.9 |
+
+### The `today` start with the new systems neutral and switched on
+
+Season one is the same to the dollar. After that the live fair earns more than the neutral one, mostly because its best vendors keep climbing: $0.50M against $0.01M in season eight. Experiments 1 to 16 use the neutral version.
+
+| systems | season | visitors | net | satisfaction | food per head | rides per head | grade 3 | grade 4 | sponsorship |
+|---|---|---|---|---|---|---|---|---|---|
+| neutral | 1 | 1,026,896 | 526,484 | 73.7 | 9.08 | 3.2 | 70 | 14 | 500,000 |
+| neutral | 3 | 1,012,380 | 355,710 | 73.7 | 9.08 | 3.2 | 73 | 14.1 | 499,119 |
+| neutral | 5 | 1,002,291 | 230,813 | 73.5 | 9.07 | 3.18 | 74 | 14.1 | 499,712 |
+| neutral | 8 | 983,942 | 14,698 | 73.4 | 9.05 | 3.18 | 76 | 13.6 | 498,676 |
+| on | 1 | 1,026,896 | 526,484 | 73.7 | 9.08 | 3.2 | 70 | 14 | 500,000 |
+| on | 3 | 1,021,900 | 536,563 | 73.6 | 9.1 | 3.25 | 71 | 16.6 | 461,748 |
+| on | 5 | 1,023,211 | 567,381 | 73.5 | 9.12 | 3.28 | 70 | 20 | 475,781 |
+| on | 8 | 1,018,039 | 500,456 | 73.4 | 9.14 | 3.27 | 66 | 23.3 | 464,272 |
+
+Default settings, no loan.
+
+### Loan and recovery from the run-down start, % of runs
+
+Balanced pays off by season six in 85.0% of runs and is fired within ten in 16.3%. Running without security is punished less here than at a full-size fair: 70.2% still pay off by season six, against 1.0% by year five in the `today` start. Small crowds make less trouble. Those runs then stall, and none reaches 90% of today by season eight.
+
+| manager | paid by yr 4 | yr 5 | yr 6 | yr 8 | missed a payment in 5 yrs | fired by yr 3 | yr 4 | yr 6 | yr 10 | 80% of today by yr 8 | 90% of today by yr 8 | 100% of today by yr 10 | median year at 90% | median year at 100% |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | 0 | 29 | 49.5 | 51.5 | 71 | 35.1 | 42.5 | 48.3 | 48.6 | 0 | 0 | 0 | not in 10 | not in 10 |
+| cautious | 0 | 28.8 | 59 | 60.1 | 71.2 | 32.4 | 35.9 | 39.9 | 41.7 | 54 | 30 | 8.8 | 10 | not in 10 |
+| balanced | 47.5 | 79.8 | 85 | 85 | 42.7 | 12.7 | 13.9 | 15 | 16.3 | 83.8 | 68.4 | 41.2 | 7 | not in 10 |
+| greedy | 0 | 0 | 0 | 0 | 100 | 14.1 | 67 | 100 | 100 | 0 | 0 | 0 | not in 10 | not in 10 |
+| no_security | 23.3 | 59.5 | 70.2 | 70.3 | 56.7 | 25.1 | 28 | 29.8 | 35.5 | 7 | 0 | 0 | not in 10 | not in 10 |
+
+### Share of stands at each grade, by commission
+
+In a rebuild the lowest rate tested earned the most. In the `today` start 17.5% was best over five seasons, because there the good vendors are already in place. Eight-season net here was $6.93M at 12.5%, $6.65M at 15%, $5.81M at 17.5%, $4.66M at 20% and $1.36M at 25%.
+
+| commission | season | grade 1 % | grade 2 % | grade 3 % | grade 4 % | mean grade | stands | signature stands | moved up that winter | food per head | commission income | visitors | net |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 12.5% | 1 | 67.2 | 32.8 | 0 | 0 | 1.33 | 67 | 0 | 0 | 4.58 | 341,255 | 583,232 | 69,935 |
+| 12.5% | 2 | 48.6 | 43.1 | 8.3 | 0 | 1.6 | 81 | 0 | 26.2 | 5.94 | 468,335 | 615,386 | 309,283 |
+| 12.5% | 3 | 15.7 | 57.8 | 26.5 | 0 | 2.11 | 95 | 0 | 15 | 7.31 | 638,067 | 681,933 | 1,072,760 |
+| 12.5% | 4 | 2.4 | 56.7 | 37.7 | 3.2 | 2.42 | 109 | 3.5 | 13.7 | 8.09 | 783,615 | 755,344 | 1,127,685 |
+| 12.5% | 5 | 0.2 | 45.8 | 47.8 | 6.2 | 2.6 | 123 | 7.6 | 9.9 | 8.55 | 925,388 | 844,272 | 1,429,852 |
+| 12.5% | 6 | 0.1 | 37.1 | 53.8 | 9 | 2.72 | 133 | 12 | 6.6 | 8.93 | 1,048,874 | 926,434 | 1,040,349 |
+| 12.5% | 7 | 0.1 | 34.2 | 53.7 | 12 | 2.78 | 132 | 15.8 | 7.2 | 8.98 | 1,112,911 | 988,110 | 1,064,195 |
+| 12.5% | 8 | 0 | 32.7 | 51.6 | 15.7 | 2.83 | 132 | 20.7 | 6.4 | 9.05 | 1,152,752 | 1,020,127 | 813,095 |
+| 15% | 1 | 67.2 | 32.8 | 0 | 0 | 1.33 | 67 | 0 | 0 | 4.55 | 405,153 | 583,232 | 133,832 |
+| 15% | 2 | 55 | 40.3 | 4.7 | 0 | 1.5 | 81 | 0 | 25.1 | 5.7 | 527,215 | 604,823 | 277,297 |
+| 15% | 3 | 28.6 | 52.8 | 18.6 | 0 | 1.9 | 95 | 0 | 14.1 | 6.87 | 697,849 | 663,840 | 944,984 |
+| 15% | 4 | 15.1 | 56.9 | 26.1 | 1.9 | 2.15 | 109 | 2 | 12.2 | 7.58 | 838,402 | 721,607 | 979,145 |
+| 15% | 5 | 4.7 | 57.3 | 34.3 | 3.7 | 2.37 | 123 | 4.5 | 9 | 8.12 | 998,938 | 802,173 | 1,330,158 |
+| 15% | 6 | 0.9 | 51.6 | 42 | 5.5 | 2.52 | 134 | 7.4 | 6.7 | 8.52 | 1,138,953 | 875,812 | 1,091,327 |
+| 15% | 7 | 0.2 | 45.9 | 46.4 | 7.5 | 2.61 | 133 | 9.9 | 7 | 8.61 | 1,216,752 | 938,840 | 1,055,054 |
+| 15% | 8 | 0.1 | 40.8 | 49.1 | 10 | 2.69 | 132 | 13.2 | 6 | 8.69 | 1,260,109 | 970,004 | 838,288 |
+| 17.5% | 1 | 67.2 | 32.8 | 0 | 0 | 1.33 | 67 | 0 | 0 | 4.51 | 467,931 | 583,232 | 196,610 |
+| 17.5% | 2 | 60 | 37.6 | 2.4 | 0 | 1.42 | 81 | 0 | 19.5 | 5.5 | 583,389 | 595,546 | 250,363 |
+| 17.5% | 3 | 41.9 | 46.3 | 11.8 | 0 | 1.7 | 95 | 0 | 12.2 | 6.45 | 739,721 | 643,828 | 801,577 |
+| 17.5% | 4 | 32.5 | 50.2 | 16.6 | 0.8 | 1.86 | 109 | 0.8 | 11.2 | 7.01 | 861,693 | 689,164 | 739,475 |
+| 17.5% | 5 | 23.4 | 53.4 | 21.5 | 1.7 | 2.02 | 123 | 2.1 | 8.4 | 7.49 | 1,000,059 | 748,321 | 1,042,931 |
+| 17.5% | 6 | 13.2 | 57.7 | 26.3 | 2.7 | 2.19 | 134 | 3.6 | 6.4 | 7.91 | 1,154,849 | 818,829 | 954,523 |
+| 17.5% | 7 | 2.8 | 59.5 | 33.9 | 3.9 | 2.39 | 134 | 5.2 | 5.8 | 8.15 | 1,268,649 | 879,350 | 1,041,715 |
+| 17.5% | 8 | 0.6 | 55.1 | 39 | 5.2 | 2.49 | 133 | 6.9 | 5.9 | 8.27 | 1,329,448 | 918,983 | 781,219 |
+| 20% | 1 | 67.2 | 32.8 | 0 | 0 | 1.33 | 67 | 0 | 0 | 4.48 | 529,513 | 583,232 | 258,193 |
+| 20% | 2 | 64 | 35 | 1 | 0 | 1.37 | 81 | 0 | 14.4 | 5.34 | 638,244 | 588,406 | 206,651 |
+| 20% | 3 | 52.7 | 40.2 | 7.1 | 0 | 1.54 | 95 | 0 | 10 | 6.1 | 778,282 | 628,074 | 643,284 |
+| 20% | 4 | 46.5 | 43.1 | 10.1 | 0.3 | 1.64 | 109 | 0.3 | 9.3 | 6.54 | 881,576 | 663,313 | 579,713 |
+| 20% | 5 | 40.6 | 46.2 | 12.6 | 0.6 | 1.73 | 123 | 0.7 | 7.2 | 6.91 | 991,000 | 705,589 | 730,126 |
+| 20% | 6 | 34.8 | 49.4 | 14.8 | 1.1 | 1.82 | 134 | 1.5 | 5.6 | 7.21 | 1,113,657 | 759,167 | 646,621 |
+| 20% | 7 | 21.7 | 57.8 | 18.9 | 1.5 | 2 | 134 | 2.1 | 5.2 | 7.44 | 1,228,839 | 812,414 | 848,848 |
+| 20% | 8 | 8.8 | 64.8 | 24.1 | 2.2 | 2.2 | 134 | 2.9 | 5.5 | 7.69 | 1,324,426 | 851,469 | 746,529 |
+| 25% | 1 | 67.2 | 32.8 | 0 | 0 | 1.33 | 67 | 0 | 0 | 4.4 | 648,718 | 583,232 | 377,397 |
+| 25% | 2 | 70.8 | 29.2 | 0 | 0 | 1.29 | 81 | 0 | 5.8 | 5.07 | 739,410 | 575,551 | 100,041 |
+| 25% | 3 | 69.9 | 28.1 | 2 | 0 | 1.32 | 95 | 0 | 4.7 | 5.46 | 826,328 | 596,961 | 384,435 |
+| 25% | 4 | 69.9 | 27.5 | 2.6 | 0 | 1.33 | 109 | 0 | 3.6 | 5.64 | 878,315 | 614,870 | 215,158 |
+| 25% | 5 | 70.4 | 27 | 2.6 | 0 | 1.32 | 123 | 0 | 2 | 5.75 | 931,998 | 639,572 | 277,833 |
+| 25% | 6 | 71.8 | 25.6 | 2.5 | 0 | 1.31 | 134 | 0 | 1.1 | 5.8 | 973,295 | 661,140 | -21,266 |
+| 25% | 7 | 70.5 | 26.9 | 2.6 | 0 | 1.32 | 134 | 0.1 | 1.1 | 5.78 | 1,000,368 | 682,344 | 54,044 |
+| 25% | 8 | 68.2 | 29 | 2.7 | 0.1 | 1.35 | 134 | 0.1 | 1.4 | 5.8 | 1,023,790 | 695,166 | -26,868 |
+
+Run-down start, the same repairs every winter for every rate (14 lots and one project), no loan, everything else as the balanced manager.
+
+### Food variety: the same 134 stands with a varied and a bunched list
+
+The bunched list has two items in each category: lemonade, ice cream, corn dogs, burgers, fries and funnel cakes.
+
+| day | list | stands | visitors | food per head | food line | satisfaction | commission |
+|---|---|---|---|---|---|---|---|
+| Tuesday | Varied, 21 items | 134 | 76,595 | 9.48 | 5 | 76.5 | 110,802 |
+| Tuesday | Bunched, 6 items | 134 | 74,412 | 8.33 | 3.5 | 73.6 | 94,633 |
+| Saturday | Varied, 21 items | 134 | 119,759 | 9.22 | 5 | 68.8 | 168,640 |
+| Saturday | Bunched, 6 items | 134 | 116,994 | 8.24 | 3.5 | 67.7 | 147,133 |
+
+### Ride lineups on a fine Saturday
+
+Ohio's real list is already close to the best mix for this crowd, so matching earns no more than the list itself. The mostly kiddie lineup earns less but pleases families a little more. A lineup short on low-limit rides cuts family ride spending by 31.4%.
+
+| lineup | thrill / family / kiddie | low-limit rides | lineup index | family spend index | teen spend index | choice for small children | rides per head | family line | satisfaction | fair share $ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ohio 2026 list | 24 / 14 / 17 | 28 | 1 | 1 | 1 | 1 | 3.59 | 0 | 68.8 | 150,415 |
+| Matched to the crowd | 28 / 16 / 11 | 23 | 1 | 0.94 | 1.06 | 0.94 | 3.59 | -0.22 | 68.6 | 150,575 |
+| Mismatched: mostly kiddie | 8 / 8 / 39 | 46 | 0.88 | 1.1 | 0.67 | 1.12 | 3.18 | 0 | 69.1 | 132,746 |
+| Short on low-limit rides | 45 / 8 / 2 | 14 | 0.94 | 0.69 | 1.19 | 0.71 | 3.35 | -1.06 | 67.9 | 139,974 |
+| Matched, 25 are second copies | 28 / 16 / 11 | 27 | 0.9 | 0.86 | 0.94 | 0.89 | 3.23 | -0.41 | 68.6 | 134,799 |
+| Budget outfit, 26 old rides | 8 / 7 / 11 | 17 | 0.58 | 0.64 | 0.53 | 0.67 | 2.09 | -1.21 | 68.2 | 86,016 |
+
+The matched mix is 50%, 30%, 20% thrill, family and kiddie. Low-limit rides admit guests under 42 inches.
+
+### Exhibit hall mixes, 220 booths
+
+The guest-pleasing mix beats the balanced one over five seasons ($2.92M against $2.59M), because the rent gap between categories is small beside the value of a happier crowd.
+
+| mix | booths | past saturation % | hall line, fine | hall line, rain | indoors, fine % | indoors, rain % | booth rent yr 1 | booth rent yr 5 | reputation after yr 5 | five-season net |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Highest rent | home 80, insurance 80, cookware 60 | 40 | -3.3 | -5.4 | 21.4 | 34.6 | 540,000 | 468,504 | 0.955 | 580,501 |
+| Guest-pleasing | cookware 44, candy 44, crafts 44, health 44, public 44 | 0 | 0.6 | 1 | 21.4 | 34.6 | 462,800 | 461,555 | 1.003 | 2,922,412 |
+| Balanced | home 28, insurance 22, outreach 24, cookware 20, cleaning 18, gadgets 24, candy 20, crafts 28, health 18, public 18 | 0 | 0 | 0 | 21.4 | 34.6 | 487,000 | 483,903 | 0.997 | 2,586,370 |
+
+The satisfaction columns are the hall line on a Saturday, against the default mix. Booth rent includes $234,000 of outdoor rent.
+
+### One category pushed past its saturation share
+
+The rule reads the same share and the same cost for every category. The total differs only because categories differ in appeal and pushiness.
+
+| category | rain day, 20% of booths | rain day, 35% | rain day, 50% | annoyance at 50%, rain | hall line at 50%, fine day |
+|---|---|---|---|---|---|
+| Home improvement | -0.1 | -1.8 | -3.6 | 3.11 | -2.3 |
+| Insurance and financial | -0.2 | -2 | -3.8 | 3.12 | -2.5 |
+| Outreach: churches, causes, parties | -0 | -1.6 | -3.3 | 3.11 | -2.1 |
+| Cookware demos | -0.1 | -1.7 | -3.4 | 3.11 | -1.9 |
+| Cleaning products | -0.1 | -1.7 | -3.4 | 3.11 | -2 |
+| As-seen-on-TV gadgets | -0 | -1.6 | -3.2 | 3.11 | -2 |
+| Bulk candy | 0.2 | -1 | -2.2 | 3.11 | -1.4 |
+| Crafts and local makers | 0.1 | -1.1 | -2.4 | 3.11 | -1.4 |
+| Health and massage | -0 | -1.6 | -3.1 | 3.11 | -1.9 |
+| Public agencies and schools | 0.1 | -1.3 | -2.7 | 3.11 | -1.6 |
+
+Change in satisfaction against the default mix. The annoyance column is the part that comes from saturation alone, and it is the same for every category.
+
+### State-run food stands by day
+
+An own stand at market price keeps the whole sale, so it wins on busy days and loses on wet ones. On an ordinary Tuesday it falls just short.
+
+| day | own stands | price | sales per own stand | net per own stand | commission from a private stand there | sales per private outdoor stand | satisfaction change | change in day profit |
+|---|---|---|---|---|---|---|---|---|
+| Slow day: rainy Tuesday | 0 |  |  |  |  | 3,565 | 0 | 0 |
+| Slow day: rainy Tuesday | 2 | 100% | 5,025 | -884 | 746 | 3,549 | 0.4 | -2,615 |
+| Slow day: rainy Tuesday | 4 | 100% | 5,024 | -885 | 744 | 3,532 | 0.8 | -5,252 |
+| Slow day: rainy Tuesday | 2 | 40% | 9,771 | -2,929 | 746 | 3,498 | 0.8 | -7,606 |
+| Slow day: rainy Tuesday | 4 | 40% | 9,697 | -2,938 | 744 | 3,430 | 1.6 | -15,226 |
+| Ordinary Tuesday | 0 |  |  |  |  | 5,418 | 0 | 0 |
+| Ordinary Tuesday | 2 | 100% | 7,986 | 1,041 | 1,185 | 5,387 | 0.4 | 447 |
+| Ordinary Tuesday | 4 | 100% | 7,614 | 799 | 1,128 | 5,367 | 0.8 | 127 |
+| Ordinary Tuesday | 2 | 40% | 15,495 | -2,213 | 1,185 | 5,300 | 0.8 | -7,605 |
+| Ordinary Tuesday | 4 | 40% | 14,658 | -2,318 | 1,128 | 5,200 | 1.5 | -15,245 |
+| Busy day: fine Saturday | 0 |  |  |  |  | 8,202 | 0 | 0 |
+| Busy day: fine Saturday | 2 | 100% | 12,126 | 3,732 | 1,801 | 8,150 | 0.4 | 4,613 |
+| Busy day: fine Saturday | 4 | 100% | 11,480 | 3,312 | 1,702 | 8,119 | 0.7 | 7,806 |
+| Busy day: fine Saturday | 2 | 40% | 23,473 | -1,216 | 1,801 | 8,002 | 0.7 | -8,250 |
+| Busy day: fine Saturday | 4 | 40% | 22,015 | -1,398 | 1,702 | 7,839 | 1.4 | -16,102 |
+
+Own stands replace private grade 3 stands on prime lots. One twelfth of the setup cost is charged to the day. The day change leaves out the later gain in reputation.
+
+### State-run stands held for five seasons
+
+At market price own stands add $284,013 (two) and $516,302 (four) over five seasons. The stands' own profit is $147,895 and $220,535 of that, before the commission the lost private stands would have paid. The rest most likely comes from the local-products bonus lifting reputation. That split was not tested on its own.
+
+| own stands | price | private vendors back % | drinks back % | meals back % | snacks back % | own stand profit a season | commission yr 5 | reputation after yr 5 | five-season net |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 |  | 96.1 | 95.7 | 96.7 | 95.9 | 0 | 1,404,897 | 0.997 | 2,586,370 |
+| 2 | 100% | 96.2 | 95.7 | 96.6 | 96 | 29,579 | 1,389,061 | 1.001 | 2,870,383 |
+| 4 | 100% | 96.1 | 95.7 | 96.5 | 96 | 44,107 | 1,376,033 | 1.006 | 3,102,672 |
+| 2 | 40% | 92.6 | 90.6 | 91.9 | 95.3 | -50,436 | 1,360,993 | 1.005 | 2,380,872 |
+| 4 | 40% | 88.5 | 89.1 | 86.9 | 90.3 | -108,870 | 1,307,999 | 1.012 | 1,918,533 |
+
+### Expected sponsorship for the five default assets, by crowd and reputation
+
+| crowd, % of today | reputation 0.8 | reputation 0.9 | reputation 1 | reputation 1.1 |
+|---|---|---|---|---|
+| 55% | 90,995 | 122,152 | 158,962 | 201,733 |
+| 70% | 143,885 | 193,151 | 251,357 | 318,987 |
+| 85% | 208,078 | 279,323 | 363,497 | 461,299 |
+| 100% | 283,355 | 380,375 | 495,000 | 576,545 |
+| 110% | 339,607 | 455,887 | 544,500 | 634,200 |
+
+### A serious incident and next year's sponsorship
+
+Each season is replayed from the same start with one event added, so only the event differs.
+
+| season | next year's sponsorship | change % | midway deal | deals signed | reputation |
+|---|---|---|---|---|---|
+| No serious incident | 487,443 | 0 | 116,924 | 4.83 | 1.002 |
+| One fight on the Midway | 389,924 | -20 | 78,812 | 4.61 | 0.987 |
+| One fight on Food Row (no sponsored asset there) | 409,627 | -16 | 98,515 | 4.61 | 0.987 |
+| One panic on the Midway | 347,982 | -28.6 | 70,464 | 4.43 | 0.942 |
+| A ride accident | 265,090 | -45.6 | 63,415 | 4.36 | 0.872 |
+
+### One-year against three-year deals
+
+Three-year deals cost $100,761 over six ordinary seasons. With a washed-out second season they come out $13,390 ahead. They work as insurance.
+
+| weather | deals | yr 1 | yr 2 | yr 3 | yr 4 | yr 5 | yr 6 | six-season total |
+|---|---|---|---|---|---|---|---|---|
+| Ordinary weather | 1 year | 500,000 | 474,573 | 461,748 | 469,984 | 475,781 | 466,915 | 2,849,001 |
+| Ordinary weather | 3 year | 465,000 | 465,000 | 465,000 | 437,085 | 457,741 | 458,414 | 2,748,240 |
+| Washed-out second season | 1 year | 500,000 | 474,573 | 363,465 | 457,740 | 453,098 | 455,724 | 2,704,601 |
+| Washed-out second season | 3 year | 465,000 | 465,000 | 465,000 | 425,699 | 448,004 | 449,288 | 2,717,991 |
+
+### What the fair sells: an exclusive drink deal and full naming rights
+
+The exclusive adds $120,001 a season and costs drink vendors and two drink items. It still comes out ahead over five seasons. Selling every naming right does not, once the clutter wears on guests.
+
+| on sale | sponsorship yr 1 | sponsorship, 5-yr mean | drink vendors back % | other vendors back % | drinks per head yr 1 | food items | landmark points | reputation after yr 5 | five-season net |
+|---|---|---|---|---|---|---|---|---|---|
+| Five default assets | 500,000 | 476,417 | 95.4 | 96 | 2.56 | 21 | 7 | 0.997 | 2,586,370 |
+| Defaults and an exclusive drink deal | 630,000 | 596,419 | 88.6 | 95.3 | 2.42 | 19 | 7 | 0.996 | 2,761,796 |
+| Every naming right, no exclusive | 650,000 | 596,726 | 95.2 | 95.9 | 2.56 | 21 | 5.5 | 0.983 | 2,535,710 |
+
+## New settings that matter most
+
+| setting | value | where it comes from |
+|---|---|---|
+| Lots open at the start | 67 of 134 | spec, about half |
+| Grade 1 stands at the start | 45 | design choice, over the 60% target |
+| Fixed cost share: site, crowd | 0.42, 0.58 | design choice. Sets how fast costs return as the fair grows |
+| Lot repair: back, hall, prime | $4,000, $6,000, $8,000 | design choice |
+| Yearly chance to climb from grade 1, 2, 3 | 0.8, 0.85, 0.95 | design choice, after two good seasons |
+| Take-home that counts as a good season | 1.05 of normal | design choice |
+| Crowd lost per unit below the reputation floor | 1.25 | design choice, added |
+| Draw of n stands selling one item | n^0.72 | design choice |
+| Ride spend by class strength | power 0.42 | design choice |
+| Saturation share, all categories | 20% | design choice |
+| Annoyance past saturation, all categories | 30 | design choice |
+| Own stand labor per day | $3,750 | design choice |
+| Sponsor offer: crowd power, reputation power | 1, 1.6 | design choice |
+| Booth rents | $900 to $1,450, mean $1,150 | inside Ohio's 2026 range of $900 to $1,500 |
+| Ride counts | 24 thrill, 14 family, 17 kiddie | Ohio 2026 list: 22, 12, 14 and 7 untagged |
+
+## How Addendum 2 was read, and what was added
+
+- **Neutral means switched off.** The `today` start has a switch for the new systems and it is off by default. With it on, season one is identical and later seasons drift as shown above. The run-down start always has it on.
+- **The run-down fair opens with cheaper settings.** A $13 gate would be overpriced for what is there, so it opens at $10, with fewer concerts and officers.
+- **Costs follow what is open and how big the crowd is.** Payroll grows at once with the crowd and shrinks slowly.
+- **A step up is likely after two good seasons, not certain.** It takes a second roll, and grade 3 or better needs an RV hookup.
+- **Better applicants can replace pop-ups** when no lot is free, if the player allows it. Otherwise a pop-up keeps its lot until it leaves or climbs.
+- **Saturation is one number for every category.** The addendum gives each category its own share. All ten hold the same value, so no kind of booth is singled out.
+- **The 7 untagged rides are classed by height limit**, as 2 thrill, 2 family and 3 kiddie.
+- **Minimum height works by group.** Families are 45% small children at 40 inches, 30% older children and 25% parents. Teens, adults and seniors each have one height. Many kiddie rides also turn away anyone over 48 or 54 inches.
+- **Real ride names live in `src/data/ohio_rides.ts`.** The budget carnival and later contracts use the same kinds of height limits with plain placeholder names. Ride ages are invented, since none are published.
+- **The hall line counts time in the exhibit buildings only**, not the concert hall.
+- **One sponsor covers all 12 days.** Day sponsorship is one asset, not 12.
+- **Ohio does not grant exclusive products to vendors** (2026 vendor manual), though its bottled water and ice come from contracted suppliers. The exclusive drink deal is a game choice.
+
+## What looked wrong or arbitrary in Addendum 2
+
+- **Some choices have a clear best answer.** Own stands at market price, the guest-pleasing hall mix and the exclusive drink deal all pay in the long run with little cost.
+- **Baseline survivors get rich.** The 51.4% of do-nothing runs that last ten seasons hold a median $3.21M. They are safe and stuck.
+- **Balanced sits on cash after season six** because land is bought one parcel a winter.
+- **Weather decides the first two years.** A do-nothing fair misses a payment in 71.0% of runs. Balanced does in 42.7%.
+- **Unknown real figures.** Ride ages, booth mix, sponsor prices, repair costs and vendor grades have no published source.
+
+## Questions for the designer, Addendum 2
+
+1. Is the "public stays away" rule right, or should reputation be allowed to fall below its floor in the run-down start?
+2. Balanced first reaches 90% of today in a median year of 7. Should it be slower?
+3. Should running without security hurt more at a small fair?
+4. Should hall rents spread wider than Ohio's real range, so that hard-sell booths tempt the player more?
+5. Should own stands cost management time or a capped number of lots, so they are not always worth having?
+
+# Part 3. Addendum 3: food deal day and closing show
+
+## Targets 25 to 33
+
+18 of 18 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 25 | Regression: no deal days and no show | all earlier targets pass | 61 of 61 pass | hit |
+| 26a | Thursday deal day at $3: visitors | up 6% to 12% | 7.6% | hit |
+| 26b | Thursday deal day: food purchases per head | up at least 15% | 27.7% | hit |
+| 26c | Thursday deal day: food spend per head | within 8% | -1.0% | hit |
+| 26d | Thursday deal day: satisfaction and day profit | both up | +1.6 points, $64,980 | hit |
+| 27 | Saturday deal day at $3 | under a third of the Thursday gain | $15,002 against $64,980 | hit |
+| 28a | Two deal days a season | beat none and twelve on five-season net | none $2.59M, two $3.00M, twelve -$0.08M | hit |
+| 28b | Four deal days: grade 3 and 4 return rate | visibly lower | grade 3 93.6% against 97.1%, grade 4 82.4% against 91.7% | hit |
+| 29 | Deal day satisfaction gain, varied against bunched list | clearly larger | +1.6 against +0.5 | hit |
+| 30a | Saturday fireworks, full crew: stay | 10 to 25 minutes longer | 12 minutes | hit |
+| 30b | Saturday fireworks, full crew: sales after 19:00 | up 5% to 12% | 11.4% | hit |
+| 30c | Saturday fireworks, full crew: satisfaction and day profit | up 1 to 3 points, profit up after cost | +2.0 points, $13,990 | hit |
+| 30d | Saturday fireworks, lean crew: satisfaction | under half the full-crew gain | -1.9 | hit |
+| 31 | Tuesday fireworks at $12,000 | do not pay on the day | -$8,372 full crew, -$6,497 lean | hit |
+| 32a | Fridays and Saturdays: season net | above none and above every night | none $0.58M, weekends $0.61M, nightly $0.48M | hit |
+| 32b | Every night: satisfaction | highest of the three | none 73.78, weekends 74.45, nightly 74.71 | hit |
+| 33a | Zero officers, Saturday show night: serious incident | at least 5 points above no show | 83.7% against 62.1% | hit |
+| 33b | Weighted plan, Saturday show night | at most 8% | fireworks 3.0%, drones 2.8% | hit |
+
+## What matters most
+
+1. **Two deal days are a treat, twelve are a trap.** Two Thursdays add $0.42M over five seasons. Twelve lose $2.67M, because only 32.5% of signature stands come back each winter, against 91.7% with none.
+2. **The fair keeps the gain and vendors pay for it.** On a $3 Thursday the fair is up $64,980 while a grade 4 stand's take-home falls from $2,275 to $1,149.
+3. **A closing show does raise satisfaction, if the exits work.** With a full exit crew fireworks add 2.0 points on a Saturday. With a lean crew the queue to leave turns that into -1.9.
+4. **Fridays and Saturdays are the right nights.** They pay for themselves. A show every night costs $102,746 in the first season for the highest satisfaction of the three.
+5. **A show without officers is dangerous.** Serious incidents go from 62.1% to 83.7% on a fine Saturday. Under the weighted plan they stay at 3.0%.
+
+## Experiments
+
+### Food deal day by price
+
+Purchases per head rise and the average sale falls, so spend per head barely moves. On a Saturday the lots are nearly full, so most of the extra draw has nowhere to park.
+
+| day | deal price | visitors | visitors % | purchases per head | food per head | lost to queues % | satisfaction | grade 2 take | grade 3 take | grade 4 take | change in day profit $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Thursday | No deal | 76,428 | 0 | 1.18 | 9.48 | 0.1 | 76.5 | 422 | 1,136 | 2,275 | 0 |
+| Thursday | $2 | 83,435 | 9.2 | 1.58 | 9.22 | 1.1 | 78.4 | 390 | 686 | 970 | 76,189 |
+| Thursday | $3 | 82,268 | 7.6 | 1.51 | 9.38 | 1 | 78.1 | 436 | 793 | 1,149 | 64,980 |
+| Thursday | $4 | 81,100 | 6.1 | 1.45 | 9.49 | 0.9 | 77.8 | 477 | 888 | 1,309 | 53,146 |
+| Thursday | $5 | 79,932 | 4.6 | 1.38 | 9.56 | 0.7 | 77.5 | 512 | 971 | 1,448 | 40,708 |
+| Saturday | No deal | 115,250 | 0 | 1.15 | 9.23 | 2.6 | 69.6 | 863 | 2,298 | 4,496 | 0 |
+| Saturday | $2 | 117,384 | 1.9 | 1.53 | 8.92 | 4.2 | 70.4 | 721 | 1,419 | 2,209 | 15,393 |
+| Saturday | $3 | 117,034 | 1.5 | 1.46 | 9.08 | 4.1 | 70.2 | 799 | 1,597 | 2,509 | 15,002 |
+| Saturday | $4 | 116,680 | 1.2 | 1.4 | 9.19 | 3.9 | 70 | 871 | 1,764 | 2,790 | 13,329 |
+| Saturday | $5 | 116,324 | 0.9 | 1.34 | 9.26 | 3.7 | 69.9 | 938 | 1,919 | 3,051 | 10,775 |
+
+Normal weather, the `today` fair. Vendor columns are one stand's take-home for the day after its costs. The opening roster has no grade 1 stands.
+
+### Deal days per season at $3
+
+| deal days | which days | visitors yr 1 | net yr 1 | grade 2 back % | grade 3 back % | grade 4 back % | grade 4 stands yr 5 | vendor quality yr 5 | reputation after yr 5 | net yr 5 | five-season net |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 |  | 1,026,896 | 526,484 | 96.2 | 97.1 | 91.7 | 20 | 0.686 | 0.997 | 567,381 | 2,586,370 |
+| 2 | Thu 2, Thu 9 | 1,038,018 | 648,621 | 96.3 | 96.8 | 90 | 17 | 0.68 | 1 | 596,162 | 3,003,837 |
+| 4 | Thu 2, Tue 7, Wed 8, Thu 9 | 1,039,208 | 660,951 | 95 | 93.6 | 82.4 | 13 | 0.667 | 0.999 | 453,362 | 2,611,534 |
+| 8 | Wed 1, Thu 2, Sun 5, Mon 6, Tue 7, Wed 8, Thu 9, Sun 12 | 1,040,335 | 669,897 | 91.9 | 85 | 61.3 | 5.7 | 0.632 | 0.992 | 80,630 | 1,456,528 |
+| 12 | Wed 1, Thu 2, Fri 3, Sat 4, Sun 5, Mon 6, Tue 7, Wed 8, Thu 9, Fri 10, Sat 11, Sun 12 | 1,039,729 | 655,406 | 87.6 | 71.2 | 32.5 | 1.6 | 0.59 | 0.977 | -291,849 | -81,919 |
+
+### The same deal Thursday with a varied and a bunched food list
+
+| list | extra visitors | purchases per head % | food per head change | deal line | satisfaction change | change in day profit $ |
+|---|---|---|---|---|---|---|
+| Varied, 21 items | 5,840 | 27.7 | -0.1 | 1.9 | 1.56 | 64,980 |
+| Bunched, 6 items | 5,657 | 20.6 | -0.55 | 0.54 | 0.48 | 56,472 |
+
+### One closing show, normal weather
+
+| day | show | exit crew | visitors | stay, minutes | sales after 19:00 % | show line | exit queue line | satisfaction change | cost $ | change in day profit $ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Tuesday | None |  | 76,660 | 246 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Tuesday | Fireworks | lean | 77,059 | 258 | 8.5 | 4 | -2.5 | 0.5 | 12,625 | -6,497 |
+| Tuesday | Fireworks | full | 77,059 | 258 | 8.5 | 4 | 0 | 3 | 14,500 | -8,372 |
+| Tuesday | Drone show | lean | 77,050 | 258 | 8.5 | 3.8 | -2.4 | 1.2 | 29,975 | -23,931 |
+| Tuesday | Drone show | full | 77,050 | 258 | 8.5 | 3.8 | 0 | 3.6 | 31,850 | -25,806 |
+| Saturday | None |  | 115,267 | 246 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Saturday | Fireworks | lean | 117,533 | 258 | 11.4 | 4 | -4 | -1.9 | 12,625 | 15,865 |
+| Saturday | Fireworks | full | 117,533 | 258 | 11.4 | 4 | -0 | 2 | 14,500 | 13,990 |
+| Saturday | Drone show | lean | 117,452 | 258 | 11.2 | 3.6 | -3.7 | -1.1 | 29,550 | -1,881 |
+| Saturday | Drone show | full | 117,452 | 258 | 11.2 | 3.6 | -0 | 2.5 | 31,425 | -3,756 |
+
+Weighted security plan. A lean crew is a quarter of the full one. Some booked drone shows are grounded by wind, and those nights are left in.
+
+### Closing show schedules, full exit crew
+
+Over five seasons every night still trails weekends ($2.94M against $3.47M). A drone show needs its sponsor to match fireworks.
+
+| schedule | nights | visitors yr 1 | show cost yr 1 | net yr 1 | satisfaction yr 1 | reputation after yr 5 | net yr 5 | five-season net |
+|---|---|---|---|---|---|---|---|---|
+| None | 0 | 1,027,504 | 0 | 582,481 | 73.78 | 0.999 | 653,581 | 2,983,569 |
+| Fireworks, Fridays and Saturdays | 4 | 1,034,291 | 53,720 | 608,547 | 74.45 | 1.001 | 802,095 | 3,474,918 |
+| Fireworks, every night | 12 | 1,032,947 | 160,960 | 479,736 | 74.71 | 1.005 | 710,727 | 2,943,273 |
+| Drone show, Fridays and Saturdays | 4 | 1,034,118 | 116,700 | 543,972 | 74.64 | 1.004 | 772,237 | 3,259,611 |
+| The same with a drone sponsor | 4 | 1,034,118 | 116,700 | 588,972 | 74.64 | 1.004 | 817,049 | 3,481,058 |
+
+Weighted security plan, everything else default.
+
+### Managers with and without deal days and shows, run-down start
+
+Balanced does better with events: 81.0% of runs reach 90% of today by season eight, against 70.3%. Greedy falls faster.
+
+| manager | events | paid by yr 6 % | fired by yr 4 % | 90% of today by yr 8 % | visitors yr 6 | satisfaction yr 6 | seasons with a show % |
+|---|---|---|---|---|---|---|---|
+| balanced | without | 86 | 12.5 | 70.3 | 863,638 | 72.7 | 0 |
+| balanced | with | 88.5 | 10.5 | 81 | 898,632 | 74.1 | 60 |
+| greedy | without | 0 | 68.5 | 0 | 228,447 | 30.1 | 0 |
+| greedy | with | 0 | 99 | 0 |  |  | 0 |
+
+Balanced runs two deal Thursdays and weekend fireworks once it holds ten times the season cost in cash. Greedy runs deal days every day.
+
+### Closing shows and night trouble, fine Saturday
+
+A quarter fewer officers is enough to turn a safe show night into a risky one.
+
+| security | show | any serious incident % | serious incidents a night | of those, from 20:00 on % | peak tension | mean evening crowd | day profit $ |
+|---|---|---|---|---|---|---|---|
+| No night officers | None | 62.1 | 0.66 | 75.7 | 97 | 35,244 | 1,179,362 |
+| No night officers | Fireworks | 83.7 | 1.17 | 82.3 | 98 | 40,795 | 1,123,697 |
+| No night officers | Drone show | 82.6 | 1.15 | 82.2 | 98 | 40,622 | 1,108,933 |
+| Weighted plan | None | 0 | 0 | 0 | 71 | 36,756 | 1,249,134 |
+| Weighted plan | Fireworks | 3 | 0.03 | 86.7 | 96 | 43,280 | 1,260,731 |
+| Weighted plan | Drone show | 2.8 | 0.03 | 85.7 | 96 | 43,097 | 1,243,640 |
+| Weighted plan, a quarter fewer officers | None | 3.9 | 0.04 | 69.2 | 84 | 36,630 | 1,252,464 |
+| Weighted plan, a quarter fewer officers | Fireworks | 16.2 | 0.16 | 90.7 | 98 | 42,925 | 1,249,501 |
+| Weighted plan, a quarter fewer officers | Drone show | 15.7 | 0.16 | 90.4 | 98 | 42,735 | 1,232,468 |
+
+### Shows lost to weather
+
+| show | schedule | nights booked | cancelled % | cancelled per season | seasons with at least one % | money lost per season $ | show cost per season $ |
+|---|---|---|---|---|---|---|---|
+| Fireworks | Fridays and Saturdays | 4 | 17.7 | 0.71 | 47 | 6,010 | 53,758 |
+| Fireworks | Every night | 12 | 18 | 2.16 | 75.7 | 18,343 | 161,052 |
+| Drone show | Fridays and Saturdays | 4 | 21.8 | 0.87 | 56.2 | 15,278 | 116,905 |
+| Drone show | Every night | 12 | 22.1 | 2.66 | 88 | 46,515 | 350,130 |
+
+Money lost is half the show price and the exit crew, which is on site by then.
+
+## New settings that matter most
+
+| setting | value | where it comes from |
+|---|---|---|
+| Default deal price | $3 | Ohio 2026 $3 Thursdays |
+| Extra visits on a $3 day | 7.8% for average price sensitivity | design choice, fitted to the target |
+| Extra cost per dollar sold on a deal day | 7.5% | design choice |
+| Extra chance to quit per deal day past two: grade 3, 4 | 1.2%, 2.1999999999999997% | design choice |
+| Fireworks and drone show, per night | $12,000, $30,000 | design choice, the spec's starting points. Neither needed changing |
+| Exit crew, per show night | $2,500 | design choice |
+| Guests held back in the last three hours | 56.00000000000001% of those leaving | design choice |
+| Extra evening arrivals, weekday and weekend | 3.5000000000000004%, 13% | design choice |
+| Drone sponsor | $45,000 | design choice, a season |
+
+## How Addendum 3 was read, and what was added
+
+- **The managers with events are a separate set.** Adding events to the original bots would have changed every loan result, so the earlier tables keep the original bots.
+- **Deal days fade.** Past two a season the extra draw thins, on top of the vendor effects.
+- **Full days replace, not add.** The extra draw shrinks once the lots pass 68% use and is gone at 97%.
+- **People spend less while they watch.** Food and ride sales in the show hour are cut to 60%. Without this, sales after 19:00 rose past the 12% limit.
+- **Show tests use the weighted security plan.** The default plan is thin on a Saturday, and with it a show night caused enough trouble to cancel its own profit in early tests.
+- **The exit crew is billed only on show nights** and defaults to full. A cancelled show still owes for it.
+- **Deal prices are held between $2 and $5.**
+
+## What looked wrong or arbitrary in Addendum 3
+
+- **A $2 deal beats $3 on day profit for the fair.** The model has no direct reason for the player to stop at $3 beyond vendor take-home.
+- **Year-one net keeps rising up to eight deal days.** Like commission, the damage shows only in later winters. The player needs a warning.
+- **The show line hits its cap on most fine nights**, so a bigger show would add nothing yet.
+- **No real figure exists for any show effect or cost.** The size of the Saturday gain is a guess that fits the target.
+
+## Questions for the designer, Addendum 3
+
+1. Should vendors complain during the season when deal days are too many, so the cost is visible before winter?
+2. Should the exit crew be a season-long hire that also helps on concert nights?
+3. Is it right that a show can lose satisfaction when the exits are understaffed?
+
+# Part 4. Addendum 4: themed days
+
+## Targets 34 to 44
+
+17 of 17 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 34 | Regression: no cards on the calendar | all earlier targets pass | 79 of 79 pass | hit |
+| 35a | Every discount card on a Tuesday: visitors | up 3% to 12% | senior 9.5%, family 10.1%, veterans 3.9%, college 6.1%, kids 5.0%, charity 10.7%, freeMorning 8.4% | hit |
+| 35b | Every discount card on a Tuesday: gate yield per head | lower | senior -16.7%, family -18.9%, veterans -4.0%, college -4.6%, kids -0.9%, charity -11.9%, freeMorning -13.9% | hit |
+| 35c | Family Discount Day: family share and ride purchases | share up at least 5 points, purchases per head up | +6.0 points, +39.3% | hit |
+| 36 | Shifted visits: share of the extra crowd taken from other days | 20% to 40% | senior 29.9%, family 29.9%, veterans 29.6%, college 29.6%, kids 29.6%, charity 29.9%, freeMorning 22.7% | hit |
+| 37a | Real 2026 calendar: season attendance and satisfaction | up 2% to 6%, satisfaction up | 2.5%, 73.69 to 74.35 | hit |
+| 37b | Real 2026 calendar: year-one net | within $200,000 either way | -$119,929 | hit |
+| 37c | Real 2026 calendar: after five seasons | higher reputation, five-season net not lower | reputation 0.997 to 1.003, net $2.59M to $2.68M | hit |
+| 38 | A discount card every day | gate per head down at least 15%, net at least $300,000 below the real calendar | -15.6%, -$884,168 | hit |
+| 39 | Placement: Family Discount Day | Monday beats Saturday on day profit | -$36,767 against -$122,502 | hit |
+| 40a | College Student Day: sales after 19:00 and beer | both up | sales 14.4%, beer 61.1% | hit |
+| 40b | College Student Day: late tension with zero officers | visibly higher | 20.7 against 16.8 | hit |
+| 40c | College Student Day under the weighted plan: serious incident | moves by at most 2 points | 1.7% against 0.2% | hit |
+| 41 | Senior Day on a hot day: heat events | more than a normal hot day, about normal with two stations | 3.14 against 2.02, 2.07 with two stations | hit |
+| 42 | Kids Day with few kiddie rides | under half the gain of a rich lineup | $305 against $39,996, 1,068 extra visitors against 4,688 | hit |
+| 43 | Repeats: draw of a second use | at most 70% of the first | Senior 55.2%, Family 55.2%, College 55.2% | hit |
+| 44 | Veterans and Military Day with zero officers: serious incident | 10% to 25% lower, unpatrolled Saturday above 45% | Sunday -22.3%, Saturday -15.3%; Saturday risk 52.6% | hit |
+
+Targets 37 and 38 pull against each other. Deeper discounts make the everyday-discount plan fail as intended but also drag down the real calendar. Both hold with the prices below, and target 38's gate figure passes narrowly.
+
+## What matters most
+
+1. **The real calendar is worth running.** Season attendance rises 2.5%. Year-one net falls $119,929. Five-season net ends $92,308 higher. With the two $3 Thursdays, $455,907 higher.
+2. **Discounts every day are ruinous.** Gate per head falls 15.6% and the first season loses $0.48M.
+3. **Few cards pay on the day.** On a Tuesday, Kids Day, College Student Day and Charity Drive Day make money and Veterans Day breaks about even. Senior Day and Family Discount Day buy goodwill and crowds at a loss.
+4. **Where a card goes matters.** Family Discount Day costs $36,767 on a Monday and $122,502 on a Saturday.
+5. **Veterans and Military Day calms the night without replacing officers.** With none on duty, the chance of a serious incident falls 22.3% on a Sunday and 15.3% on a Saturday, which still leaves 52.6%.
+
+## Experiments
+
+### Each theme card alone
+
+Senior Day and Free Morning run through the new cards and give the same numbers as experiment 8.
+
+| day | card | visitors | visitors % | families % | adults % | seniors % | teens % | gate per head | food per head | rides per head | ride purchases per head | satisfaction | change in day profit $ | taken from other days |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Tuesday | No card | 76,660 | 0 | 39.9 | 35.3 | 10.4 | 14.4 | 7.2 | 9.48 | 3.61 | 3.61 | 76.5 | 0 | 0 |
+| Tuesday | Senior Day | 83,921 | 9.5 | 36.3 | 33.9 | 16.6 | 13.1 | 6 | 9.18 | 3.34 | 3.34 | 77.9 | -34,027 | 2,174 |
+| Tuesday | Family Discount Day | 84,434 | 10.1 | 45.8 | 31.7 | 9.4 | 13.2 | 5.84 | 9.39 | 3.5 | 5.03 | 77.5 | -38,107 | 2,325 |
+| Tuesday | Veterans and Military Day | 79,674 | 3.9 | 39.5 | 36.6 | 10.3 | 13.6 | 6.91 | 9.49 | 3.54 | 3.54 | 78.9 | 2,578 | 892 |
+| Tuesday | College Student Day | 81,307 | 6.1 | 37.5 | 39.1 | 9.8 | 13.6 | 6.87 | 9.67 | 3.47 | 3.47 | 77 | 18,748 | 1,376 |
+| Tuesday | Kids Day | 80,505 | 5 | 42.8 | 33.6 | 9.9 | 13.7 | 7.14 | 9.46 | 3.62 | 3.91 | 77.4 | 30,422 | 1,138 |
+| Tuesday | Sensory Friendly Morning | 76,897 | 0.3 | 40.1 | 35.2 | 10.4 | 14.4 | 7.2 | 9.48 | 3.59 | 3.59 | 77.7 | -477 | 0 |
+| Tuesday | Charity Drive Day | 84,898 | 10.7 | 40.5 | 35.2 | 10.1 | 14.2 | 6.34 | 9.44 | 3.62 | 3.62 | 77.8 | 12,976 | 2,463 |
+| Tuesday | Cause Day | 76,660 | 0 | 39.9 | 35.3 | 10.4 | 14.4 | 7.2 | 9.48 | 3.61 | 3.61 | 77 | -1,000 | 0 |
+| Tuesday | Free Morning | 83,092 | 8.4 | 40.2 | 34.9 | 10.6 | 14.2 | 6.2 | 9.6 | 3.68 | 3.68 | 77.7 | -10,066 | 1,459 |
+| Saturday | No card | 115,250 | 0 | 40.6 | 34.5 | 10.6 | 14.3 | 7.39 | 9.23 | 3.6 | 3.6 | 69.6 | 0 | 0 |
+| Saturday | Senior Day | 119,684 | 3.8 | 38.9 | 33.9 | 13.5 | 13.7 | 6.39 | 9.07 | 3.47 | 3.47 | 69.2 | -80,479 | 1,516 |
+| Saturday | Family Discount Day | 119,936 | 4.1 | 43.4 | 32.8 | 10.1 | 13.7 | 6.04 | 9.14 | 3.45 | 4.97 | 68.5 | -123,140 | 1,635 |
+| Saturday | Veterans and Military Day | 117,229 | 1.7 | 40.4 | 35.2 | 10.6 | 13.9 | 7.08 | 9.22 | 3.58 | 3.58 | 71.4 | -17,939 | 560 |
+| Saturday | College Student Day | 118,228 | 2.6 | 39.5 | 36.3 | 10.3 | 13.9 | 7.03 | 9.33 | 3.51 | 3.51 | 68.9 | -20,432 | 1,178 |
+| Saturday | Kids Day | 117,743 | 2.2 | 41.9 | 33.7 | 10.4 | 13.9 | 7.32 | 9.2 | 3.59 | 3.87 | 69.4 | 11,363 | 822 |
+| Saturday | Sensory Friendly Morning | 115,407 | 0.1 | 40.7 | 34.5 | 10.6 | 14.2 | 7.39 | 9.22 | 3.58 | 3.58 | 70.7 | -1,718 | 0 |
+| Saturday | Charity Drive Day | 120,150 | 4.3 | 40.9 | 34.5 | 10.5 | 14.2 | 6.48 | 9.17 | 3.59 | 3.59 | 68.8 | -65,101 | 1,807 |
+| Saturday | Cause Day | 115,250 | 0 | 40.6 | 34.5 | 10.6 | 14.3 | 7.39 | 9.23 | 3.6 | 3.6 | 70.1 | -1,000 | 0 |
+| Saturday | Free Morning | 123,387 | 7.1 | 40.9 | 34.2 | 10.8 | 14.1 | 6.36 | 9.29 | 3.68 | 3.68 | 66.3 | -35,099 | 944 |
+
+Normal weather. Ride purchases are counted at normal prices, so a cheap wristband does not hide them. The last column is over the other eleven days of an ordinary-weather season.
+
+### Theme calendars over a season, today start
+
+The two weekday discounts alone cost more than they return. The free cards and the money-making ones carry the full calendar.
+
+| calendar | cards | visitors yr 1 | gate per head yr 1 | net yr 1 | satisfaction yr 1 | reputation after yr 5 | visitors yr 5 | net yr 5 | five-season net |
+|---|---|---|---|---|---|---|---|---|---|
+| No cards | 0 | 1,026,896 | 7.35 | 526,484 | 73.69 | 0.997 | 1,023,211 | 567,381 | 2,586,370 |
+| Real 2026 calendar | 10 | 1,052,589 | 7.01 | 406,555 | 74.35 | 1.003 | 1,072,932 | 695,411 | 2,678,678 |
+| Real calendar with its two $3 Thursdays | 10 | 1,063,897 | 7.01 | 528,580 | 74.6 | 1.006 | 1,073,375 | 699,067 | 3,042,277 |
+| A discount card every day | 12 | 1,052,333 | 6.2 | -477,613 | 74.04 | 1.001 | 1,063,277 | -299,375 | -2,050,025 |
+| Weekday discounts only (cautious) | 2 | 1,036,984 | 7.15 | 411,922 | 73.93 | 0.999 | 1,040,960 | 525,704 | 2,233,015 |
+| Balanced manager's own pick | 10 | 1,063,897 | 7.01 | 528,580 | 74.6 | 1.006 | 1,073,375 | 699,067 | 3,042,277 |
+
+Default settings, no loan. The balanced pick is the real calendar plus two deal Thursdays, so it equals the row above it.
+
+### Managers with events and theme cards, run-down start
+
+While its crowd is under 85% of today, balanced runs only the cards that cost little or pay for themselves, then moves to the full calendar. An early version that ran every discount from year one paid off its loan less often. The cautious manager still does that, and it hurts.
+
+| manager | uses | paid by yr 6 % | fired by yr 10 % | 90% of today by yr 8 % | visitors yr 6 | satisfaction yr 6 | mean net, yrs 1 to 6 |
+|---|---|---|---|---|---|---|---|
+| cautious | none | 58.8 | 42 | 29.8 | 772,541 | 67.6 | 669,128 |
+| cautious | cards | 43.3 | 58.2 | 23.7 | 773,590 | 66.7 | 584,072 |
+| balanced | none | 86 | 15.5 | 70.3 | 863,638 | 72.7 | 938,657 |
+| balanced | deals and shows | 88.5 | 13 | 81 | 898,632 | 74.1 | 959,378 |
+| balanced | deals, shows and cards | 87.7 | 14.2 | 83.5 | 918,184 | 74.6 | 947,345 |
+
+### Family Discount Day on a Monday and on a Saturday
+
+| day | lot use before % | extra visitors | extra turned away | gate change $ | food and ride sales change $ | satisfaction change | change in day profit $ | change in season net $ |
+|---|---|---|---|---|---|---|---|---|
+| Monday | 58.7 | 7,763 | 0 | -57,696 | 86,580 | 1 | -36,767 | -59,002 |
+| First Saturday | 96.2 | 4,772 | 572 | -127,005 | 33,271 | -1.1 | -122,502 | -128,357 |
+
+### Senior Day in the heat
+
+Older guests are more at risk, so two cooling stations only bring heat events back to a normal hot day.
+
+| case | visitors | seniors % | heat events | heat line | time in exhibit halls % | satisfaction | change in day profit $ |
+|---|---|---|---|---|---|---|---|
+| Normal hot Tuesday | 67,450 | 10.3 | 2.02 | -5.6 | 23.1 | 71 | 0 |
+| Senior Day, no cooling | 73,762 | 16.4 | 3.14 | -6.2 | 24.5 | 71.9 | -36,556 |
+| Senior Day, 2 stations | 73,762 | 16.4 | 2.07 | -4.1 | 24.5 | 74 | -31,988 |
+
+### College Student Day on a Thursday evening
+
+| security | day | visitors | adults % | sales after 19:00 | beer sales | mean evening crowd | mean tension from 20:00 | peak tension | serious incident % |
+|---|---|---|---|---|---|---|---|---|---|
+| No night officers | No card | 76,399 | 35.3 | 274,055 | 13,912 | 23,674 | 16.8 | 72 | 20.2 |
+| No night officers | College Student Day | 81,026 | 39.1 | 313,518 | 22,408 | 25,904 | 20.7 | 81 | 28.3 |
+| Weighted plan | No card | 76,404 | 35.3 | 278,167 | 13,955 | 23,798 | 4.4 | 30 | 0.2 |
+| Weighted plan | College Student Day | 81,035 | 39.1 | 320,583 | 22,528 | 26,100 | 6.7 | 42 | 1.7 |
+
+### Kids Day on a Tuesday by ride lineup
+
+The gain depends on rides that small children can use. A thrill-heavy lineup barely covers the setup cost.
+
+| lineup, thrill / family / kiddie | choice for small children | extra visitors | extra family members | ride sales change $ | satisfaction change | change in day profit $ | before the setup cost $ |
+|---|---|---|---|---|---|---|---|
+| Ohio 2026 mix, 24 / 14 / 17 | 1 | 3,844 | 3,915 | 14,285 | 0.9 | 30,422 | 36,422 |
+| Rich in kiddie rides, 15 / 12 / 28 | 1.09 | 4,688 | 4,773 | 19,238 | 0.9 | 39,996 | 45,996 |
+| Poor in kiddie rides, 45 / 8 / 2 | 0.71 | 1,068 | 1,088 | 1,833 | 1 | 305 | 6,305 |
+
+### Veterans and Military Day with no night officers
+
+The effect is presence and a different evening crowd. It never counts as officers and costs nothing in the security budget.
+
+| day | card | visitors | unsupervised teens | mean tension from 20:00 | peak tension | serious incident % | relative change % |
+|---|---|---|---|---|---|---|---|
+| Sunday | No card | 102,699 | 3,080 | 25.8 | 93 | 44.9 |  |
+| Sunday | Veterans and Military Day | 106,296 | 2,601 | 20.4 | 86 | 34.9 | -22.3 |
+| Saturday | No card | 119,631 | 3,575 | 34.6 | 97 | 62.1 |  |
+| Saturday | Veterans and Military Day | 120,474 | 3,049 | 29.1 | 95 | 52.6 | -15.3 |
+
+Fine weather. The daytime patrol stays on duty in every row.
+
+### Using the same card again
+
+Shifted visits also pull from the other card days, so a second use draws a little less than the 60% setting.
+
+| card | uses | 1st use, visitors % | 2nd % | 3rd % | 4th % | extra visitors, season | goodwill points | change in season net $ |
+|---|---|---|---|---|---|---|---|---|
+| Senior Day | 1 | 9.5 |  |  |  | 5,078 | 1.5 | -58,598 |
+| Senior Day | 2 | 9.3 | 5.1 |  |  | 8,130 | 2.4 | -118,502 |
+| Senior Day | 4 | 10 | 5.3 | 2.8 | 1.6 | 11,018 | 3.3 | -231,915 |
+| Family Discount Day | 1 | 10.1 |  |  |  | 5,438 | 1.2 | -64,386 |
+| Family Discount Day | 2 | 10 | 5.5 |  |  | 8,701 | 1.9 | -144,610 |
+| Family Discount Day | 4 | 10.7 | 5.7 | 3 | 1.7 | 11,791 | 2.6 | -328,634 |
+| College Student Day | 1 | 6.1 |  |  |  | 3,268 | 0.8 | 3,304 |
+| College Student Day | 2 | 6 | 3.3 |  |  | 5,181 | 1.3 | -6,939 |
+| College Student Day | 4 | 6.4 | 3.4 | 1.8 | 1 | 7,066 | 1.7 | -45,022 |
+
+Ordinary weather every day. Cards run from Monday to Thursday of the second week, so the days are alike.
+
+## New settings that matter most
+
+| setting | value | where it comes from |
+|---|---|---|
+| Share of extra visits taken from other days | 30% | design choice, inside the target range |
+| Draw of each further use of a card | 60% of the last | design choice |
+| Goodwill cap over a season | 9 points | design choice |
+| Family Discount Day, gate paid: families, adults | 70%, 88% | design choice around Ohio's $10 adults and free children |
+| Family Discount Day wristband | $20 until 17:00 | Ohio 2026 |
+| Veterans and Military Day calm | 15% fewer unsupervised teens, 1.7 tension an hour | design choice, designer's idea |
+| Senior Day heat risk | 1.42 times normal | design choice |
+
+## How Addendum 4 was read, and what was added
+
+- **Cards are data** in `themes.cards`, and the calendar holds one card a day. Experiment 8 also tested both old promotions on one day, so a combined card exists for that row only.
+- **Senior Day's knock-ons come from the crowd mix.** Seniors already arrive early, stay indoors and skip rides in the model. Only the heat risk is new.
+- **Shifted visits are worked out from the calendar before any weather**, so the order of play cannot change them.
+- **The real calendar here is the cards alone.** The $3 Thursdays are shown as a separate row, because they belong to Addendum 3. The first Thursday was also a kids' day in Ohio. One card a day means it holds the sensory morning only.
+- **The everyday-discount plan alternates Family Discount Day and Senior Day**, the two deepest cuts.
+- **"A heavy load on kiddie rides" is not modeled.** Rides have no queues or capacity yet.
+- **Health screenings and the free tribute concert** from Ohio's Senior Day are left out.
+
+## What looked wrong or arbitrary in Addendum 4
+
+- **Senior Day draws a lot.** It keeps the old 75% lift in seniors, which gives 9.5% more visitors. No real figure was found.
+- **Kids Day pays even on a Saturday**, so it may be too strong next to the other cards.
+- **Sensory Friendly Morning and Cause Day have almost no downside**, so a player will always use them. The goodwill cap is the only limit.
+
+## Questions for the designer, Addendum 4
+
+1. Should cards be scarce, for example a set number of discount days a season?
+2. Should Senior Day be a smaller draw, or cost less?
+3. Should some guests dislike a calendar with too many cause and sponsor days?
+
+## Next steps across Addenda 2 to 4
+
+1. **Give rides capacity and queues.** Family Discount Day and Kids Day should strain the kiddie rides, and today they cannot.
+2. **Show vendor mood during the season.** Commission, deal days and cheap own stands all look like free money until winter.
+3. **Test the systems together.** Each was tuned mostly on its own. The managers in the last tables of parts 3 and 4 are the only combined runs.

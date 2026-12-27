@@ -1,0 +1,6 @@
+deal days,which days,visitors yr 1,net yr 1,grade 2 back %,grade 3 back %,grade 4 back %,grade 4 stands yr 5,vendor quality yr 5,reputation after yr 5,net yr 5,five-season net
+0,,1026896,526484,96.2,97.1,91.7,20,0.686,0.997,567381,2586370
+2,"Thu 2, Thu 9",1038018,648621,96.3,96.8,90,17,0.68,1,596162,3003837
+4,"Thu 2, Tue 7, Wed 8, Thu 9",1039208,660951,95,93.6,82.4,13,0.667,0.999,453362,2611534
+8,"Wed 1, Thu 2, Sun 5, Mon 6, Tue 7, Wed 8, Thu 9, Sun 12",1040335,669897,91.9,85,61.3,5.7,0.632,0.992,80630,1456528
+12,"Wed 1, Thu 2, Fri 3, Sat 4, Sun 5, Mon 6, Tue 7, Wed 8, Thu 9, Fri 10, Sat 11, Sun 12",1039729,655406,87.6,71.2,32.5,1.6,0.59,0.977,-291849,-81919

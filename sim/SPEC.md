@@ -174,3 +174,177 @@ Four additions from the designer. Fold them into the model above. All numbers he
 12. Rushes: the lunch and dinner windows together carry at least 45% of meal sales. With the default stand count, 5% to 10% of meal sales are lost to queues on a Saturday and almost none on a weekday.
 13. Cooling stations pay for themselves on hot, busy days and do not on mild days.
 14. With too few hookups, the return rate of established and iconic vendors falls by a clearly visible margin.
+
+## Addendum 2: run-down start, vendor grades, variety, exhibit halls, state-run stands (December 27)
+
+Approved by the designer. Everything already built stays. All numbers here are design choices unless a research file gives an anchor. Real anchors for this addendum are in `docs/research/Top state fairs rides and vendors.md` and `docs/research/notes/fairs/ohio_north_carolina.md`.
+
+### B1. Two starting states
+
+- Add a start setting with two values. `today` is the fair as now modeled and stays the calibration reference: every existing target must still pass in it, with the new systems at neutral defaults. `rundown` becomes the game's default start.
+- `rundown`: the fair has been neglected. Reputation starts at its floor. Only about half the food lots are usable; the rest are closed until repaired, each for a repair cost. Food vendors are mostly grade 1 and 2 (see B2), with no signature stands. The carnival is a budget outfit with fewer, older rides. One exhibit hall is open at half its booths. Landmarks are present but tired and give a smaller bonus until restored. Crowds, revenue and running costs are all smaller, and costs grow as buildings and lots reopen.
+- The loan story is unchanged: about $2.0M already spent on basic repairs, five yearly payments.
+- Growth comes from reputation, reopening lots and buildings (capital projects cheaper than parcels), better vendors arriving and existing ones upgrading, a better carnival contract as attendance grows, and landmark restoration.
+- The real 2026 fair is the goal state. A sensible manager should reach it in roughly eight to ten seasons, not sooner.
+
+### B2. Vendor grades
+
+- Every food vendor has a visible grade from 1 to 4: 1 pop-up (tent, hand-painted sign), 2 plain trailer, 3 polished trailer, 4 signature stand. Map the existing tiers onto it: local is grade 2, established is grade 3, iconic is grade 4. Grade 1 is new.
+- Grade 1: lowest throughput and price power, adds little to the food offer, accepts almost any terms, needs no hookup. Too many of them cap the food bonus and add a small "looks shabby" penalty.
+- A vendor that earns well for two seasons running moves up one grade. Applicant grades depend on reputation, the sales a stand can expect, commission and hookups. High commission slows the climb.
+
+### B3. Food and ride variety
+
+- Each food vendor sells one item type from a list of about twenty, each mapped to the existing three categories. Vendors of the same item share that item's demand with a falling return for each duplicate. The number of distinct items raises the food offer bonus. An item new this year gets a bump that fades.
+- Rides have a class (thrill, family, kiddie), a model and an age. Guest types prefer different classes. A second copy of a model draws less, age lowers draw, a new ride gets a fading bump. The player shapes the lineup's mix within the carnival contract.
+- Real anchor: Ohio's 2026 midway list names 55 rides, tagged 22 thrill, 12 family, 14 kiddie and 7 untagged.
+
+### B4. Exhibit halls
+
+- Indoor merchandise booths get a category from about ten: home improvement, insurance and financial, outreach (churches, causes, political parties), cookware demos, cleaning products, as-seen-on-TV gadgets, bulk candy, crafts and local makers, health and massage, public agencies and schools.
+- Each category has: the rent it will pay, guest appeal, how pushy it is, how long it holds people indoors, and a saturation share. Past that share of a hall, each extra booth of the category adds annoyance. The rule is the same for every category.
+- Add an exhibit hall line to satisfaction, weighted by how much of the crowd is indoors, so it matters most in rain.
+- The player chooses the mix from applicants and sets rent. Hard-sell categories pay the most and please guests the least.
+- Real anchor: about 300 exhibitors in Ohio's marketplace building, indoor booths $900 to $1,500 (2026).
+
+### B5. State-run stands
+
+- The fair can run a few food stands itself, featuring local products. It takes all the sales and pays stock, labor and setup. The player sets the price level.
+- Effects: a satisfaction bonus for local products, no churn, and real downside risk on slow days. Priced well under the market, they take sales and mood from nearby private vendors selling the same category.
+- Real anchors: Ohio's Agriculture Center opened in 2026 with a Taste of Ohio Cafe and a 12.5% rate for its vendors. New York's 25 cent milk bar poured nearly 300,000 cups and its $1 potato booth sold 50,711 in 2026.
+
+### B6. Sponsorships
+
+- Replace the flat sponsorship line with deals signed in winter for one to three years. Sponsorable assets: naming rights for the midway, the chairlift, the concert hall, stages, gates and the kids' area; a sponsor for each day; category exclusives such as an official soft drink; and booth-plus-banner packages.
+- An asset's value scales with the crowd that passes it and with reputation. Sponsors watch attendance, satisfaction and bad press. A serious incident at or near a sponsored asset, or a fall in reputation, lowers renewal odds and the next offer. Longer deals pay less per year but hold through a bad season.
+- Trade-offs: an exclusive drink deal pays well but limits what drink vendors may sell, which lowers their mood and drink variety. Selling too large a share of the assets trims the landmark bonus slightly.
+- In `rundown` few sponsors are interested and offers are small. They grow with attendance and reputation.
+- Keep the `today` total at about the current $500,000 with default deals, so earlier targets are unaffected. Ohio's own sponsorship income is unpublished.
+- Real anchors: Iowa reported $1.8M of sponsorship in FY2025. Ohio's named assets in 2026 include a lottery-sponsored chairlift and a soft-drink-sponsored midway.
+
+### Extra experiments
+
+17. `rundown` start: season one profit and loss, and attendance, vendor grades, open lots and cash by year for each manager bot over ten seasons.
+18. Loan outcomes by bot in `rundown`.
+19. Grade climb: share of stands at each grade by year, at 12.5%, 15%, 17.5%, 20% and 25% commission.
+20. Variety: the same stand count with a varied list against a duplicated list.
+21. Ride lineup: mix matched to the crowd against a mismatched mix, and duplicates against distinct rides.
+22. Exhibit halls: highest-rent mix, guest-pleasing mix and a balanced mix, on fine and rain days and over five seasons. Also one category pushed past its saturation share.
+23. State-run stands: 0, 2 and 4 stands at market price and at a low price, on a slow day and a busy day, with the effect on private vendors.
+24. Sponsorships: income by attendance and reputation, the effect of a serious incident on next year's deals, one-year against three-year deals across a bad season, and an exclusive drink deal with its effect on drink vendors.
+
+### Extra targets
+
+15. Regression: all earlier targets still pass in `today`.
+16. `rundown` season one for the do-nothing manager: attendance 55% to 70% of today's, net before the loan between -$0.2M and +$0.3M.
+17. Arc: `balanced` reaches at least 90% of today's attendance by season eight in at least 60% of runs. `baseline` stays under 80% in at least 80% of runs.
+18. Loan in `rundown`: `balanced` pays off by season six in at least 65% of runs. `baseline` misses a payment in at least 60%. `greedy` is fired by season four in at least 60%.
+19. Grades: in season one at least 60% of stands are grade 1. Under `balanced`, by season six at most 20% are grade 1 and at least eight stands are grade 4. At 25% commission the climb is clearly slower.
+20. Variety: the varied list beats the duplicated one by 5% to 15% in food spend per head, and in satisfaction.
+21. Rides: the matched lineup beats the mismatched one by 10% to 25% in ride spend per head. Duplicates earn clearly less than distinct rides.
+22. Halls: the highest-rent mix earns the most rent in season one and less five-season net than the balanced mix. A category past its saturation share costs at least 3 satisfaction points on a rain day.
+23. State-run: at market price a stand beats the commission from a private stand in the same lot on a busy day and falls short on a slow day. At a low price it loses money directly and lifts satisfaction. Four low-priced stands lower the private vendor return rate.
+24. Sponsorships: in `today` with default deals the total is $0.45M to $0.55M. In `rundown` season one it is under 35% of that. A season with a serious incident lowers the next year's sponsorship by 10% to 30%. An exclusive drink deal raises sponsorship income and lowers the drink vendor return rate by a visible margin.
+
+Extend the manager bots so each has a sensible policy for the new choices. As before, if two targets fight, say which gave way and why.
+
+## Addendum 3: food deal day and closing show (December 27)
+
+Approved by the designer. Build this after Addendum 2 is complete and its tests pass. Everything already built stays. Both systems are off by default (no deal days, no show), so every earlier result is unchanged. All numbers here are design choices unless an anchor is given.
+
+### C1. Food deal day
+
+- A third promotion beside the senior day and the free morning. Before the season the player picks which days are deal days and one deal price from $2 to $5 (default $3). On a deal day every food vendor must sell a smaller portion of one of its items at that price.
+- Guests: attendance rises on the day, most for the price-sensitive groups. Guests buy more food items but smaller ones, so purchases per head rise and the average sale falls. Trying more stands raises the food offer bonus, scaled by the number of distinct item types on the grounds (B3), so a varied fair gains more from a deal day than a duplicated one.
+- Stands: more purchases load every stand at the rushes (A2). A fair short on stands loses part of the gain to queues.
+- Full days: when parking or the grounds are already at their cap, the deal mostly replaces full-price sales.
+- Vendors carry the cost. Deal portions have a thinner margin, so a vendor's take-home on a deal day is lower per dollar sold. The number of deal days and how low the price is feed the winter decision. Grade 1 and 2 stands get the most from the extra passing trade, grade 4 stands the least. A couple of deal days are tolerated. Many are not.
+- The fair gives up nothing at the gate, so its own result on a slow weekday should be positive. The trade-off is vendor goodwill, not day profit.
+- Real anchor: Ohio 2026 ran "$3 Thursdays" on both Thursdays (July 30 and August 6). The vendor manual requires every food vendor to offer a $3 item. The published list has 64 vendors and 102 items, mostly small or sample portions, with one vendor at $5. No sales figures are published. Roster: `docs/research/rosters/ohio_food_vendors.csv`.
+
+### C2. Closing show
+
+- The player can book a show for the end of the night: fireworks or a drone show, on no nights, on Fridays and Saturdays, or every night. Default start 22:00, about 15 minutes, inside the existing last hour.
+- Starting costs to tune from: fireworks $12,000 a night, drone show $30,000 a night. No real cost anchor has been found, so mark both clearly as design choices.
+- Staying: a share of the guests who would have left in the three hours before the show stay for it, which adds evening food, drink and ride sales. Evening arrivals rise a little on show nights, more on Friday and Saturday. The pull fades somewhat when the show runs every night.
+- Satisfaction: guests on the grounds at show time get a bonus as its own capped line item.
+- Exit surge: everyone leaves at once. Queues at the parking exits and the park and ride buses become a satisfaction penalty as its own line item. Parking and traffic staff shrink it. With lean staffing a good part of the show bonus is lost.
+- Night: more guests stay late, unsupervised teens included, and the crowd bunches in the viewing zones. Tension pressure in the last hours rises on show nights. With coverage that is manageable. Without security a show night must be worse than the same night with no show.
+- Weather: rain or a storm cancels the show and half the cost is still owed. A drone show has a small extra chance of a wind cancellation. Guests who stayed for a cancelled show take a small penalty.
+- Fireworks are loud: a small complaint count from livestock exhibitors and neighbours through the existing complaint channel. A drone show has no noise, costs more, and can carry a sponsor (a new sponsorable asset under B6 that offsets part of its cost).
+- Real anchors: the 2026 Ohio daily schedule has no fireworks, drone show or other nightly closing event. Last stage sets ran to about 20:00 to 20:30, gates closed at 21:00 and rides ran to 23:00. Texas 2026 ran a nightly parade and light show with fireworks. New York 2026 had closing-night fireworks. No published figure for the effect on guests was found.
+
+### Extra experiments
+
+25. Deal day: a normal-weather Thursday and Saturday at $2, $3, $4 and $5: visitors, food purchases per head, food spend per head, sales lost to queues, satisfaction, vendor take-home for the day by grade, change in the fair's day profit.
+26. Deal days per season: 0, 2, 4, 8 and 12 days at $3: season net, vendor return rate by grade, five-season net.
+27. Deal day and variety: the same deal day with the varied item list and with the duplicated list.
+28. Closing show, one night: none, fireworks and drone show on a Tuesday and a Saturday, with lean and with full exit staffing: stay length, sales after 19:00, the show and exit-queue satisfaction lines, change in day profit.
+29. Closing show schedule: none, Fridays and Saturdays, every night: season attendance, net, satisfaction, and reputation after five seasons.
+30. Closing show and night trouble: chance of a serious incident on a Saturday with and without a show, at zero officers and under the weighted security plan.
+31. Closing show and weather: share of booked shows cancelled, and cost lost, across seasons.
+
+### Extra targets
+
+25. Regression: with no deal days and no show, all earlier targets pass unchanged.
+26. Deal day on a Thursday at $3: visitors up 6% to 12%, food purchases per head up at least 15%, food spend per head within 8% of a normal Thursday, satisfaction up, and the fair's day profit up.
+27. Deal day on a Saturday at $3: the fair's gain is under a third of the Thursday gain, or negative.
+28. Deal days per season: two days beat none and beat twelve on five-season net. From about four days up, the return rate of grade 3 and 4 vendors falls by a visible margin.
+29. Variety: the deal day's satisfaction gain with the varied list is clearly larger than with the duplicated list.
+30. Fireworks on a Saturday with full exit staffing: average stay up 10 to 25 minutes, sales after 19:00 up 5% to 12%, satisfaction up 1 to 3 points net, and the day profit up after the show's cost. With lean exit staffing the satisfaction gain is under half of that.
+31. Fireworks on a Tuesday at the starting cost do not pay for themselves on the day.
+32. Schedule: Fridays and Saturdays beat both none and every night on season net. Every night gives the highest season satisfaction of the three.
+33. Night: with zero officers a Saturday show night has a serious incident chance at least 5 points above the same Saturday with no show. Under the weighted plan it stays at or under 8%.
+
+Give each manager bot a sensible policy: `baseline` uses neither, `balanced` runs two deal Thursdays and books fireworks on Fridays and Saturdays once it can afford them and has night coverage, `greedy` runs deal days every day. Not simulated, noted for the event deck: a vendor asking for an exception to the deal price.
+
+## Addendum 4: themed days (December 27)
+
+Approved by the designer. Build this after Addendum 3 is complete and its tests pass. Everything already built stays. With no cards on the calendar every earlier result is unchanged. All numbers here are design choices unless an anchor is given.
+
+### D1. Theme cards
+
+- Before the season the player may give each day one theme card. A day can also be a food deal day (C1) and carry a day sponsor (B6). Those stack with the card. The existing senior day and free morning become cards.
+- Each card is data, not code: who qualifies and what they pay, the hours it applies, a setup cost, how it shifts the crowd mix and arrival times, and its goodwill.
+- The cards:
+  - **Senior Day.** Seniors free. Earlier arrivals, more time indoors and in the halls, low ride spend, more heat risk.
+  - **Family Discount Day.** Lower adult price, children 12 and under free, a cheaper ride wristband until 17:00. More families, more ride purchases, a heavy load on kiddie rides, earlier departures.
+  - **Veterans and Military Day.** Free with ID for a small eligible share; the rest of their party pays. Small crowd effect, strong goodwill. Calmer nights (designer's addition): more adults in the evening crowd lowers the unsupervised teen share, and a visible uniformed presence (displays, an honor guard) adds a small, capped drop in evening tension in every zone. It is a help, not a substitute for security, and it works through presence only: these guests never act as staff.
+  - **College Student Day.** Reduced price with a student ID. More young adults, later arrivals, higher evening food and beer sales, more late pressure on tension.
+  - **Kids Day.** Cheap kiddie rides at midday. More families with small children. Its value depends on the kiddie ride count and the height limits in B3.
+  - **Sensory Friendly Morning.** Rides run without lights and sound until 14:00. A small audience, a small cost, goodwill. Thrill riders spend a little less that morning.
+  - **Charity Drive Day.** Bring a donation and the second ticket is free. More visitors, lower gate yield, goodwill.
+  - **Cause Day.** An awareness day with agency booths and no discount. Almost no cost, a small goodwill effect, no crowd effect.
+  - **Free Morning** (existing). Eligible groups free until noon.
+
+### D2. Rules
+
+- Shifted visits: part of a discount day's extra crowd would have come on another day. Take a share of the gain from the other days of the season.
+- Placement: discounts work on days with spare capacity. On a day already at its parking or grounds cap they replace full-price guests.
+- Repeats: a second use of the same card in a season draws less, and the goodwill from themed days has a season cap.
+- Knock-ons run through systems already built: cooling stations and heat events (A3), exhibit halls (B4), ride classes and height limits (B3), meal rushes (A2), beer sales and night tension.
+- Real anchor: Ohio 2026 named 10 of its 12 days. Opening Day, Wednesday: $2 rides at kids' attractions, 11:00 to 14:00. Thursday: Sensory Friendly Morning (quieter rides 9:00 to 14:00), a kids' day and a $3 Thursday. Friday and both Saturdays: cause or sponsor days with no discount. First Sunday: Veterans and Military Day, free with ID. Monday: Family Discount Day, $10 adults, children 12 and under free, $20 wristbands until 17:00. Tuesday: Senior Day, free senior ticket, health screenings and a free tribute concert. Second Thursday: College Student Day, $10 with ID, and a $3 Thursday. Second Friday: a charity drive with a buy-one-get-one ticket. No attendance figures by day are published. Notes: `docs/research/notes/design/ohio_daily_events_2026.md`.
+
+### Extra experiments
+
+32. Each card alone on a normal-weather Tuesday and Saturday: visitors, crowd mix by group, gate yield per head, food and ride spend per head, satisfaction, change in day profit, and visitors taken from other days.
+33. Calendars over a season in `today`: none, the real 2026 calendar, a discount card on every day, and the `balanced` bot's own pick: attendance, gate yield, net, satisfaction, reputation after five seasons, five-season net.
+34. Placement: Family Discount Day on the Monday against the first Saturday.
+35. Knock-ons: Senior Day on a hot day with 0 and 2 cooling stations; College Student Day evening sales and late tension with zero officers and under the weighted plan; Kids Day with a lineup rich in kiddie rides and one poor in them; Veterans and Military Day evening tension and serious incident chance with zero officers, on a Sunday and a Saturday, against the same day with no card.
+36. Repeats: the same card once, twice and four times in a season.
+
+### Extra targets
+
+34. Regression: with no cards, all earlier targets pass unchanged.
+35. Every discount card on a Tuesday raises visitors by 3% to 12% and lowers gate yield per head. Family Discount Day raises the family share by at least 5 points and ride purchases per head.
+36. Shifted visits: 20% to 40% of a discount day's extra visitors come from other days.
+37. The real 2026 calendar against none: season attendance up 2% to 6%, satisfaction up, year-one net within $200,000 either way, reputation after five seasons higher, five-season net not lower.
+38. A discount card on every day: gate yield per head down at least 15% and season net at least $300,000 below the real calendar.
+39. Placement: the Monday family day beats the Saturday one on day profit.
+40. College Student Day raises sales after 19:00 and beer sales, and raises late tension by a visible margin with zero officers. Under the weighted plan the serious incident chance moves by at most 2 points.
+41. Senior Day on a hot day has more heat events than a normal hot day with no cooling stations, and about the normal number with two.
+42. Kids Day with few kiddie rides gains under half of what it gains with a rich lineup.
+43. Repeats: the second use of a card in a season draws at most 70% of the first.
+44. Veterans and Military Day with zero officers: the serious incident chance that night is 10% to 25% lower than on the same day with no card (relative, not points). It never replaces coverage: an unpatrolled Saturday with the card stays above 45%.
+
+Bots: `baseline` uses no cards, `cautious` uses Senior Day and Family Discount Day on weekdays, `balanced` runs a calendar close to the real one, `greedy` uses none.

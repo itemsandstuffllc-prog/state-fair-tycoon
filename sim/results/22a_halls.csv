@@ -1,0 +1,4 @@
+mix,booths,past saturation %,"hall line, fine","hall line, rain","indoors, fine %","indoors, rain %",booth rent yr 1,booth rent yr 5,reputation after yr 5,five-season net
+Highest rent,"home 80, insurance 80, cookware 60",40,-3.3,-5.4,21.4,34.6,540000,468504,0.955,580501
+Guest-pleasing,"cookware 44, candy 44, crafts 44, health 44, public 44",0,0.6,1,21.4,34.6,462800,461555,1.003,2922412
+Balanced,"home 28, insurance 22, outreach 24, cookware 20, cleaning 18, gadgets 24, candy 20, crafts 28, health 18, public 18",0,0,0,21.4,34.6,487000,483903,0.997,2586370

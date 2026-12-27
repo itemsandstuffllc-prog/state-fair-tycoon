@@ -1,7 +1,7 @@
 export interface Target { id: string; name: string; goal: string; measured: string; hit: boolean; gap: string }
 
-/** Turns the lab's metrics into the spec's target list. */
-export function checkTargets(m: Record<string, number>): Target[] {
+/** Helpers that turn a metric into a target row. */
+function checker(m: Record<string, number>) {
   const out: Target[] = [];
   const num = (x: number, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   const usd = (x: number, d = 2) => `${x < 0 ? '-' : ''}$${num(Math.abs(x), d)}`;
@@ -14,6 +14,12 @@ export function checkTargets(m: Record<string, number>): Target[] {
     out.push({ id, name, goal, measured: f(x), hit, gap: hit ? '' : x < lo ? `${f(lo - x)} under` : `${f(x - hi)} over` });
   };
   const rule = (id: string, name: string, goal: string, measured: string, hit: boolean) => out.push({ id, name, goal, measured, hit, gap: hit ? '' : 'see measured value' });
+  return { out, num, usd, mil, pct, range, rule };
+}
+
+/** Targets 1 to 14: the spec and Addendum 1, measured in the `today` start with every later system neutral. */
+export function checkTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, range, rule } = checker(m);
 
   range('1a', 'Season attendance', 'visitors', 1_000_000, 1_050_000, num);
   range('1b', 'Fine Saturday attendance', 'fineSaturday', 115_000, 125_000, num);
@@ -53,6 +59,105 @@ export function checkTargets(m: Record<string, number>): Target[] {
   rule('13', 'Cooling stations (2)', 'pay on hot busy days, not on mild days', `hot Sat ${usd(m.cool_HotSaturday_2!, 0)}, hot Tue ${usd(m.cool_HotTuesday_2!, 0)}, mild Sat ${usd(m.cool_MildSaturday_2!, 0)}, mild Tue ${usd(m.cool_MildTuesday_2!, 0)}`, m.cool_HotSaturday_2! > 0 && m.cool_MildSaturday_2! < 0 && m.cool_MildTuesday_2! < 0);
   rule('14', 'Too few RV hookups', 'clearly lower return of established and iconic vendors', `40 hookups ${pct(m.rv40!)}, 70 hookups ${pct(m.rv70!)}, 90 hookups ${pct(m.rv90!)}`, m.rv40! < m.rv90! - 0.1);
   return out;
+}
+
+/** Targets 15 to 24, Addendum 2. `earlier` is the result of checkTargets on the same run. */
+export function checkGrowthTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, usd, mil, pct, range, rule } = checker(m);
+  const hits = earlier.filter((t) => t.hit).length;
+  rule('15', 'Regression: targets 1 to 14 in the today start', 'all 34 checks pass', `${hits} of ${earlier.length} pass`, earlier.length === 34 && hits === 34);
+  range('16a', 'Run-down season one: attendance against today', 'rd_visitors', 0.55, 0.7, pct);
+  range('16b', 'Run-down season one: net before the loan', 'rd_net', -200_000, 300_000, mil);
+  range('17a', 'balanced reaches 90% of today by season 8', 'rd_balanced_reach90', 0.6, Infinity, pct);
+  range('17b', 'baseline stays under 80% of today for ten seasons', 'rd_baseline_under80', 0.8, Infinity, pct);
+  range('18a', 'Run-down: balanced pays off by season 6', 'rd_balanced_paid6', 0.65, Infinity, pct);
+  range('18b', 'Run-down: baseline misses a payment', 'rd_baseline_missed', 0.6, Infinity, pct);
+  range('18c', 'Run-down: greedy fired by season 4', 'rd_greedy_fired4', 0.6, Infinity, pct);
+  range('19a', 'Grade 1 share in season one', 'rd_popups', 0.6, Infinity, pct);
+  range('19b', 'balanced, season 6: grade 1 share', 'rd_popups6', -Infinity, 0.2, pct);
+  range('19c', 'balanced, season 6: grade 4 stands', 'rd_signature6', 8, Infinity, (x) => x.toFixed(1));
+  rule('19d', 'The climb is clearly slower at 25% commission', 'lower mean grade in season 6 than at 15%', `${m.g250_mean6!.toFixed(2)} at 25%, ${m.g150_mean6!.toFixed(2)} at 15%; grade 3 and 4 share ${pct(m.g250_high6!)} against ${pct(m.g150_high6!)}`, m.g250_mean6! < m.g150_mean6! - 0.4 && m.g250_high6! < m.g150_high6! / 2);
+  rule('20a', 'Varied list against bunched: food per head', '5% to 15% more', `Sat ${pct(m.var_Saturday_food!)}, Tue ${pct(m.var_Tuesday_food!)}`, [m.var_Saturday_food!, m.var_Tuesday_food!].every((x) => x >= 0.05 && x <= 0.15));
+  rule('20b', 'Varied list against bunched: satisfaction', 'higher', `Sat +${m.var_Saturday_sat!.toFixed(1)}, Tue +${m.var_Tuesday_sat!.toFixed(1)}`, m.var_Saturday_sat! > 0.5 && m.var_Tuesday_sat! > 0.5);
+  rule('21a', 'Matched lineup against mismatched: rides per head', '10% to 25% more', pct(m.ride_matched! / m.ride_mismatch! - 1), m.ride_matched! / m.ride_mismatch! >= 1.1 && m.ride_matched! / m.ride_mismatch! <= 1.25);
+  rule('21b', 'Second copies earn less than distinct rides', 'clearly less', `${usd(m.ride_dups!)} against ${usd(m.ride_matched!)} a head`, m.ride_dups! < m.ride_matched! * 0.95);
+  rule('21c', 'Short on low-limit rides (designer refinement)', 'families spend less and score lower', `family spend index ${m.ride_tall_family!.toFixed(2)}, family line ${m.ride_tall_line!.toFixed(1)}`, m.ride_tall_family! < 0.9 && m.ride_tall_line! < -0.3);
+  rule('22a', 'Highest-rent hall mix', 'most rent in season one, less five-season net than balanced', `rent ${mil(m.hall_rent_rent!)} against ${mil(m.hall_balanced_rent!)}; five-season net ${mil(m.hall_rent_five!)} against ${mil(m.hall_balanced_five!)}`, m.hall_rent_rent! > Math.max(m.hall_balanced_rent!, m.hall_guest_rent!) && m.hall_rent_five! < m.hall_balanced_five!);
+  rule('22b', 'A category at half the hall, rain day: cost of saturation', 'at least 3 points, the same for all ten', `${m.sat_min!.toFixed(2)} to ${m.sat_max!.toFixed(2)} points`, m.sat_min! >= 3 && m.sat_max! - m.sat_min! < 0.1);
+  rule('23a', 'Own stand at market price, busy day', "beats a private stand's commission", `${usd(m.own_busy_2_100_net!, 0)} against ${usd(m.own_busy_2_100_rival!, 0)}`, m.own_busy_2_100_net! > m.own_busy_2_100_rival!);
+  rule('23b', 'Own stand at market price, slow day', 'falls short of it', `rainy Tue ${usd(m.own_slow_2_100_net!, 0)} against ${usd(m.own_slow_2_100_rival!, 0)}; ordinary Tue ${usd(m.own_mid_2_100_net!, 0)} against ${usd(m.own_mid_2_100_rival!, 0)}`, m.own_slow_2_100_net! < m.own_slow_2_100_rival!);
+  rule('23c', 'Own stand at 40% of market price', 'loses money, lifts satisfaction', `Sat ${usd(m.own_busy_2_40_net!, 0)}, Tue ${usd(m.own_mid_2_40_net!, 0)} a stand; satisfaction +${m.own_busy_2_40_sat!.toFixed(1)} on Sat`, m.own_busy_2_40_net! < 0 && m.own_mid_2_40_net! < 0 && m.own_slow_2_40_net! < 0 && m.own_busy_2_40_sat! > m.own_busy_2_100_sat!);
+  rule('23d', 'Four low-priced stands and private vendors', 'lower return rate', `${pct(m.own_return_4_40!)} against ${pct(m.own_return_0_100!)}`, m.own_return_4_40! < m.own_return_0_100! - 0.03);
+  rule('24a', 'Sponsorship in today with default deals', '$0.45M to $0.55M', `${mil(m.live_spons1!)} in season one, ${mil(m.live_sponsMean!)} five-season mean`, [m.live_spons1!, m.live_sponsMean!].every((x) => x >= 450_000 && x <= 550_000));
+  range('24b', 'Run-down season one against that', 'rd_sponsor', -Infinity, 0.35, pct);
+  rule('24c', "A season with a serious incident: next year's sponsorship", '10% to 30% lower', `fight on the Midway ${pct(m.spons_brawl!)}, on Food Row ${pct(m.spons_food!)}, panic ${pct(m.spons_panic!)} lower`, [m.spons_brawl!, m.spons_food!, m.spons_panic!].every((x) => x >= 0.1 && x <= 0.3));
+  rule('24d', 'Exclusive drink deal', 'more sponsorship, visibly fewer drink vendors back', `+${usd(m.deal_drinks_income! - m.deal_default_income!, 0)} a season; drink vendors back ${pct(m.deal_drinks_drinkBack!)} against ${pct(m.deal_default_drinkBack!)}`, m.deal_drinks_income! > m.deal_default_income! && m.deal_drinks_drinkBack! < m.deal_default_drinkBack! - 0.03);
+  return out;
+}
+
+/** Targets 25 to 33, Addendum 3. `earlier` is every target checked before it on the same run. */
+export function checkEventTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, usd, mil, pct, rule } = checker(m);
+  const missed = earlier.filter((t) => !t.hit).map((t) => t.id);
+  const signed = (x: number, d = 1) => `${x < 0 ? '-' : '+'}${Math.abs(x).toFixed(d)}`;
+  rule('25', 'Regression: no deal days and no show', 'all earlier targets pass', missed.length ? `missed: ${missed.join(', ')}` : `${earlier.length} of ${earlier.length} pass`, missed.length === 0);
+  const t = (k: string) => m[`deal_Thursday_3_${k}`]!;
+  rule('26a', 'Thursday deal day at $3: visitors', 'up 6% to 12%', pct(t('vis')), t('vis') >= 0.06 && t('vis') <= 0.12);
+  rule('26b', 'Thursday deal day: food purchases per head', 'up at least 15%', pct(t('items')), t('items') >= 0.15);
+  rule('26c', 'Thursday deal day: food spend per head', 'within 8%', pct(t('spend')), Math.abs(t('spend')) <= 0.08);
+  rule('26d', 'Thursday deal day: satisfaction and day profit', 'both up', `${signed(t('sat'))} points, ${usd(t('gain'), 0)}`, t('sat') > 0 && t('gain') > 0);
+  rule('27', 'Saturday deal day at $3', 'under a third of the Thursday gain', `${usd(m.deal_Saturday_3_gain!, 0)} against ${usd(t('gain'), 0)}`, m.deal_Saturday_3_gain! < t('gain') / 3);
+  rule('28a', 'Two deal days a season', 'beat none and twelve on five-season net', `none ${mil(m.deals0_five!)}, two ${mil(m.deals2_five!)}, twelve ${mil(m.deals12_five!)}`, m.deals2_five! > m.deals0_five! && m.deals2_five! > m.deals12_five!);
+  rule('28b', 'Four deal days: grade 3 and 4 return rate', 'visibly lower', `grade 3 ${pct(m.deals4_back3!)} against ${pct(m.deals0_back3!)}, grade 4 ${pct(m.deals4_back4!)} against ${pct(m.deals0_back4!)}`, m.deals4_back3! < m.deals0_back3! - 0.02 && m.deals4_back4! < m.deals0_back4! - 0.04);
+  rule('29', 'Deal day satisfaction gain, varied against bunched list', 'clearly larger', `${signed(m.dealvar_varied_sat!)} against ${signed(m.dealvar_bunched_sat!)}`, m.dealvar_varied_sat! > m.dealvar_bunched_sat! + 0.5);
+  const s = (k: string) => m[`show_Saturday_fireworks_full_${k}`]!;
+  rule('30a', 'Saturday fireworks, full crew: stay', '10 to 25 minutes longer', `${s('stay').toFixed(0)} minutes`, s('stay') >= 10 && s('stay') <= 25);
+  rule('30b', 'Saturday fireworks, full crew: sales after 19:00', 'up 5% to 12%', pct(s('late')), s('late') >= 0.05 && s('late') <= 0.12);
+  rule('30c', 'Saturday fireworks, full crew: satisfaction and day profit', 'up 1 to 3 points, profit up after cost', `${signed(s('sat'))} points, ${usd(s('profit'), 0)}`, s('sat') >= 1 && s('sat') <= 3 && s('profit') > 0);
+  rule('30d', 'Saturday fireworks, lean crew: satisfaction', 'under half the full-crew gain', signed(m.show_Saturday_fireworks_lean_sat!), m.show_Saturday_fireworks_lean_sat! < s('sat') / 2);
+  rule('31', 'Tuesday fireworks at $12,000', 'do not pay on the day', `${usd(m.show_Tuesday_fireworks_full_profit!, 0)} full crew, ${usd(m.show_Tuesday_fireworks_lean_profit!, 0)} lean`, m.show_Tuesday_fireworks_full_profit! < 0 && m.show_Tuesday_fireworks_lean_profit! < 0);
+  rule('32a', 'Fridays and Saturdays: season net', 'above none and above every night', `none ${mil(m.sched_none_net!)}, weekends ${mil(m.sched_weekend_net!)}, nightly ${mil(m.sched_nightly_net!)}`, m.sched_weekend_net! > m.sched_none_net! && m.sched_weekend_net! > m.sched_nightly_net!);
+  rule('32b', 'Every night: satisfaction', 'highest of the three', `none ${m.sched_none_sat!.toFixed(2)}, weekends ${m.sched_weekend_sat!.toFixed(2)}, nightly ${m.sched_nightly_sat!.toFixed(2)}`, m.sched_nightly_sat! > m.sched_weekend_sat! && m.sched_nightly_sat! > m.sched_none_sat!);
+  rule('33a', 'Zero officers, Saturday show night: serious incident', 'at least 5 points above no show', `${pct(m.night_none_fireworks!)} against ${pct(m.night_none_none!)}`, m.night_none_fireworks! >= m.night_none_none! + 0.05);
+  rule('33b', 'Weighted plan, Saturday show night', 'at most 8%', `fireworks ${pct(m.night_weighted_fireworks!)}, drones ${pct(m.night_weighted_drones!)}`, Math.max(m.night_weighted_fireworks!, m.night_weighted_drones!) <= 0.08);
+  return out;
+}
+
+/** Targets 34 to 44, Addendum 4. `earlier` is every target checked before it on the same run. */
+export function checkThemeTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m);
+  const missed = earlier.filter((t) => !t.hit).map((t) => t.id);
+  rule('34', 'Regression: no cards on the calendar', 'all earlier targets pass', missed.length ? `missed: ${missed.join(', ')}` : `${earlier.length} of ${earlier.length} pass`, missed.length === 0);
+  const cards = ['senior', 'family', 'veterans', 'college', 'kids', 'charity', 'freeMorning'];
+  const each = (k: string) => cards.map((c) => m[`card_${c}_Tuesday_${k}`]!);
+  rule('35a', 'Every discount card on a Tuesday: visitors', 'up 3% to 12%', cards.map((c, i) => `${c} ${pct(each('vis')[i]!)}`).join(', '), each('vis').every((x) => x >= 0.03 && x <= 0.12));
+  rule('35b', 'Every discount card on a Tuesday: gate yield per head', 'lower', cards.map((c, i) => `${c} ${pct(each('gate')[i]!)}`).join(', '), each('gate').every((x) => x < 0));
+  rule('35c', 'Family Discount Day: family share and ride purchases', 'share up at least 5 points, purchases per head up', `+${num(100 * m.card_family_Tuesday_family!, 1)} points, +${pct(m.card_family_Tuesday_rides!)}`, m.card_family_Tuesday_family! >= 0.05 && m.card_family_Tuesday_rides! > 0);
+  rule('36', 'Shifted visits: share of the extra crowd taken from other days', '20% to 40%', cards.map((c, i) => `${c} ${pct(each('taken')[i]!)}`).join(', '), each('taken').every((x) => x >= 0.2 && x <= 0.4));
+  const up = m.cal_real_vis! / m.cal_none_vis! - 1;
+  rule('37a', 'Real 2026 calendar: season attendance and satisfaction', 'up 2% to 6%, satisfaction up', `${pct(up)}, ${m.cal_none_sat!.toFixed(2)} to ${m.cal_real_sat!.toFixed(2)}`, up >= 0.02 && up <= 0.06 && m.cal_real_sat! > m.cal_none_sat!);
+  rule('37b', 'Real 2026 calendar: year-one net', 'within $200,000 either way', usd(m.cal_real_net! - m.cal_none_net!, 0), Math.abs(m.cal_real_net! - m.cal_none_net!) <= 200_000);
+  rule('37c', 'Real 2026 calendar: after five seasons', 'higher reputation, five-season net not lower', `reputation ${m.cal_none_rep!.toFixed(3)} to ${m.cal_real_rep!.toFixed(3)}, net ${mil(m.cal_none_five!)} to ${mil(m.cal_real_five!)}`, m.cal_real_rep! > m.cal_none_rep! && m.cal_real_five! >= m.cal_none_five!);
+  rule('38', 'A discount card every day', 'gate per head down at least 15%, net at least $300,000 below the real calendar', `${pct(m.cal_daily_yield! / m.cal_none_yield! - 1)}, ${usd(m.cal_daily_net! - m.cal_real_net!, 0)}`, m.cal_daily_yield! / m.cal_none_yield! - 1 <= -0.15 && m.cal_daily_net! <= m.cal_real_net! - 300_000);
+  rule('39', 'Placement: Family Discount Day', 'Monday beats Saturday on day profit', `${usd(m.place_mon!, 0)} against ${usd(m.place_sat!, 0)}`, m.place_mon! > m.place_sat!);
+  rule('40a', 'College Student Day: sales after 19:00 and beer', 'both up', `sales ${pct(m.college_none_card_late! / m.college_none_plain_late! - 1)}, beer ${pct(m.college_none_card_beer! / m.college_none_plain_beer! - 1)}`, m.college_none_card_late! > m.college_none_plain_late! && m.college_none_card_beer! > m.college_none_plain_beer!);
+  rule('40b', 'College Student Day: late tension with zero officers', 'visibly higher', `${num(m.college_none_card_tension!, 1)} against ${num(m.college_none_plain_tension!, 1)}`, m.college_none_card_tension! > m.college_none_plain_tension! * 1.15);
+  rule('40c', 'College Student Day under the weighted plan: serious incident', 'moves by at most 2 points', `${pct(m.college_weighted_card_risk!)} against ${pct(m.college_weighted_plain_risk!)}`, Math.abs(m.college_weighted_card_risk! - m.college_weighted_plain_risk!) <= 0.02);
+  rule('41', 'Senior Day on a hot day: heat events', 'more than a normal hot day, about normal with two stations', `${num(m.heat_senior0!, 2)} against ${num(m.heat_base!, 2)}, ${num(m.heat_senior2!, 2)} with two stations`, m.heat_senior0! > m.heat_base! * 1.1 && Math.abs(m.heat_senior2! / m.heat_base! - 1) <= 0.15);
+  rule('42', 'Kids Day with few kiddie rides', 'under half the gain of a rich lineup', `${usd(m.kids_poor!, 0)} against ${usd(m.kids_rich!, 0)}, ${num(m.kids_poor_vis!)} extra visitors against ${num(m.kids_rich_vis!)}`, m.kids_poor! < m.kids_rich! / 2 && m.kids_poor_vis! < m.kids_rich_vis! / 2);
+  const again = ['senior', 'family', 'college'].map((c) => m[`repeat_${c}`]!);
+  rule('43', 'Repeats: draw of a second use', 'at most 70% of the first', `Senior ${pct(again[0]!)}, Family ${pct(again[1]!)}, College ${pct(again[2]!)}`, again.every((x) => x <= 0.7));
+  const calm = (d: string) => m[`vets_${d}_card`]! / m[`vets_${d}_plain`]! - 1;
+  rule('44', 'Veterans and Military Day with zero officers: serious incident', '10% to 25% lower, unpatrolled Saturday above 45%', `Sunday ${pct(calm('Sunday'))}, Saturday ${pct(calm('Saturday'))}; Saturday risk ${pct(m.vets_Saturday_card!)}`, [calm('Sunday'), calm('Saturday')].every((x) => x <= -0.1 && x >= -0.25) && m.vets_Saturday_card! > 0.45);
+  return out;
+}
+
+/** Every target, in order. */
+export function allTargets(m: Record<string, number>): Target[] {
+  const first = checkTargets(m);
+  const second = [...first, ...checkGrowthTargets(m, first)];
+  const third = [...second, ...checkEventTargets(m, second)];
+  return [...third, ...checkThemeTargets(m, third)];
 }
 
 /** Targets that gave way, by id, with the reason. Empty means every target is met. */

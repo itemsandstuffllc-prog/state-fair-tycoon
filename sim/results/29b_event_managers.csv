@@ -1,0 +1,5 @@
+manager,events,paid by yr 6 %,fired by yr 4 %,90% of today by yr 8 %,visitors yr 6,satisfaction yr 6,seasons with a show %
+balanced,without,86,12.5,70.3,863638,72.7,0
+balanced,with,88.5,10.5,81,898632,74.1,60
+greedy,without,0,68.5,0,228447,30.1,0
+greedy,with,0,99,0,,,0

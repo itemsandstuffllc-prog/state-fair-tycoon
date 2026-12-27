@@ -12,6 +12,7 @@
  *   zones:    Gate Plaza, Food Row, Midway, Kiddieland and Park, Barns and Exhibits, Concert Hall
  *   hours:    14 values, 9:00 through 22:00 (each covers the hour that starts then)
  *   food:     drinks and frozen, meals, snacks and sweets
+ *   rides:    thrill, family, kiddie
  */
 export const TUNABLES = {
   calendar: {
@@ -172,14 +173,14 @@ export const TUNABLES = {
   vendors: {
     // Opening roster of 134 food locations. ANCHOR for the total (Ohio 2025); the splits are design choices.
     openingLots: { back: 80, prime: 40, hall: 14 },
-    tierCount: { local: 50, established: 70, iconic: 14 }, // design choice
+    tierCount: { popup: 0, local: 50, established: 70, iconic: 14 }, // design choice
     // Opening category pattern, repeated through each tier. design choice (0 drinks, 1 meals, 2 snacks).
-    categoryPattern: { local: [1, 2, 0, 2, 1, 0], established: [1, 0, 1, 2, 1, 0, 1, 2], iconic: [1, 2, 0, 1, 2, 1, 2] },
-    weight: { local: 0.5, established: 1.15, iconic: 1.9 }, // relative sales, design choice
-    capacityPerHour: { local: 585, established: 1_420, iconic: 2_180 }, // dollars per hour, design choice
+    categoryPattern: { popup: [1, 2, 0], local: [1, 2, 0, 2, 1, 0], established: [1, 0, 1, 2, 1, 0, 1, 2], iconic: [1, 2, 0, 1, 2, 1, 2] },
+    weight: { popup: 0.36, local: 0.5, established: 1.15, iconic: 1.9 }, // relative sales, design choice
+    capacityPerHour: { popup: 520, local: 585, established: 1_420, iconic: 2_180 }, // dollars per hour, design choice
     categorySpeed: [1.35, 1.0, 1.2], // drinks and snacks are quicker to serve than meals, design choice
     hallSpeed: 1.5, // design choice: counter service in the food halls
-    quality: { local: [0.56, 0.12], established: [0.63, 0.1], iconic: [0.88, 0.05] }, // mean, sd. design choice
+    quality: { popup: [0.44, 0.08], local: [0.56, 0.12], established: [0.63, 0.1], iconic: [0.88, 0.05] }, // mean, sd. design choice
     lotWeight: { back: 0.88, prime: 1.25, hall: 1.0 }, // sales by frontage, design choice
     defaultCommission: 0.15, // ANCHOR (Ohio 2026 outdoor food)
     hallOffset: 0.025, // ANCHOR (Ohio 2026 MarketPlace food court pays 17.5%; other halls 12.5% to 22%)
@@ -193,7 +194,8 @@ export const TUNABLES = {
     // DERIVED from this model's own calibration run (npm run calibrate prints it). Used as "a normal year".
     normalSales: [[2_330_000, 3_700_000, 2_180_000], [305_000, 520_000, 290_000]],
     // Reservation take-home as a share of the vendor's normal gross: mean, sd. design choice.
-    reservation: { local: [0.085, 0.022], established: [0.065, 0.02], iconic: [0.125, 0.02] },
+    reservation: { popup: [0.035, 0.01], local: [0.085, 0.022], established: [0.065, 0.02], iconic: [0.125, 0.02] },
+    reservationRange: [0.03, 0.18], // design choice: limits on any one vendor's demand
     memory: 0.65, // design choice: weight of last season versus older seasons
     baseAttrition: 0.02, // design choice, keeps unchanged-terms returns above 95% (ANCHOR: Indiana)
     leaveSteepness: 8, // design choice
@@ -369,11 +371,8 @@ export const TUNABLES = {
   },
 
   promotions: {
-    seniorLift: 0.75, // design choice: extra seniors on a free senior day
-    seniorCompanion: 0.25, // design choice: paying companions per extra senior
     freeMorningNew: 0.07, // design choice: extra visits, share of the day's demand
     freeMorningEligible: 0.35, // design choice: share of morning visitors in the groups let in free
-    goodwill: 1.5, // design choice: satisfaction added on a promotion day
     freeMorningShift: 0.07, // design choice: later visitors who move to the free window
     freeMorningHours: 3, // design choice: 9:00 to 12:00
   },
@@ -405,6 +404,7 @@ export const TUNABLES = {
     min: 0.8, max: 1.2, // spec
     perPoint: 0.014, // design choice: target reputation per satisfaction point
     adjust: 0.5, // design choice: share of the gap closed each winter
+    shunPer: 1.25, // design choice: crowd lost per unit that the target falls below `min`. Without it a fair on the floor has nothing to lose
   },
 
   novelty: {
@@ -448,4 +448,325 @@ export const TUNABLES = {
     { id: 'village', name: 'Vendor Village', price: 350_000, upkeep: 14_000, build: 0, novelty: 0,
       effect: 'Forty more RV hookups, better applicants, vendor lot moves off guest parking', hookups: 40, applicantQuality: 0.05, freesVendorLot: true },
   ],
+
+  // ---------------------------------------------------------------------------------------------
+  // Addendum 2. Everything below is neutral in the `today` start unless its systems are switched on.
+  // ---------------------------------------------------------------------------------------------
+
+  starts: {
+    default: 'rundown', // spec: the game's default start
+    todayVisitors: 1_027_000, // DERIVED: this model's own mean season in the `today` start
+    rundown: {
+      reputation: 0.8, // spec: starts at its floor
+      lots: { back: 40, prime: 20, hall: 7 }, // spec: about half of the 134 food lots
+      popups: 45, // design choice: of the 67 stands, so 67% are grade 1. The rest are grade 2
+      items: [0, 1, 6, 7, 8, 14, 15, 17], // design choice: the few items a neglected fair still has
+      hallStage: 0, // spec: one hall open at half its booths
+      landmarks: 0.4, // design choice: condition, 1.0 is fully restored
+      carnival: 0, // spec: a budget outfit
+      crowdIndex: 0.6, // design choice: payroll is sized for a crowd about 60% of today's
+      wear: 0.5, // design choice: older rides
+      rideMix: [0.3, 0.27, 0.43], // design choice: heavy on small rides
+      sponsors: ['midway', 'packages'], // design choice: the only takers at a neglected fair
+      // Opening settings a new manager inherits. design choice.
+      gatePrice: 10,
+      marketing: 250_000,
+      rvHookups: 20,
+      officerScale: 0.6,
+      concerts: ['local', 'none', 'local', 'mid', 'local', 'none', 'none', 'local', 'none', 'local', 'mid', 'none'],
+    },
+  },
+
+  // What it costs to run a smaller, partly closed fair. Fixed cost factor = floor + site x open share + crowd x crowd index^power.
+  site: {
+    costFloor: 0, // design choice
+    costSite: 0.42, // design choice: share that follows what is open
+    costCrowd: 0.58, // design choice: share that follows the size of the crowd
+    costCrowdPower: 2, // design choice
+    staffFloor: 0.25, // design choice: share of the 800 seasonal staff needed whatever the crowd
+    crowdFall: 0.15, // design choice: payroll grows at once with the crowd and shrinks this fast
+    weights: { lots: 0.35, booths: 0.25, landmarks: 0.15, carnival: 0.25 }, // design choice: open share
+    rentalsFloor: 0.35, // design choice: share of offseason rentals that needs no exhibit hall
+    comfortFloor: 0.8, // design choice: room to move with nothing repaired
+    landmarkPull: 0.04, // design choice: demand lost with every landmark in ruins
+    hallPull: 0.03, // design choice: demand elasticity to booths open
+    ridePull: 0.05, // design choice: demand elasticity to the ride lineup
+  },
+
+  // Capital projects. All prices are design choices, set below the cost of most parcels.
+  projects: {
+    lotRepair: { back: 4_000, prime: 8_000, hall: 6_000 }, // per closed lot
+    list: [
+      { id: 'dairy', name: 'Butter cow hall restoration', price: 60_000, landmarks: 0.2 },
+      { id: 'chairlift', name: 'Chairlift overhaul', price: 90_000, landmarks: 0.2 },
+      { id: 'park', name: 'Nature park restoration', price: 70_000, landmarks: 0.2 },
+      { id: 'hall1', name: 'Finish the first exhibit hall', price: 80_000, hallStage: 1 },
+      { id: 'hall2', name: 'Reopen the second exhibit hall', price: 160_000, hallStage: 2 },
+      { id: 'hall3', name: 'Reopen the third exhibit hall', price: 160_000, hallStage: 3 },
+    ],
+  },
+
+  // Vendor grades: popup is 1, local 2, established 3, iconic 4 (spec).
+  grades: {
+    popupOffer: 0.35, // design choice: a pop-up adds this share of a full stand to the food offer
+    shabbyFrom: 0.25, // design choice: share of grade 1 stands where the fair starts to look shabby
+    shabby: [5, 2.5], // design choice: satisfaction lost per unit of share above that, cap
+    foodCapCut: 0.6, // design choice: share of the food bonus cap lost if every stand were grade 1
+    goodYear: 1.05, // design choice: take-home against a normal year at 15% that counts as earning well
+    normalTake: 0.2, // DERIVED: 35% margin less a 15% fee
+    streak: 2, // spec: good seasons in a row before a step up
+    climb: [0.8, 0.85, 0.95], // design choice: yearly chance to step up from grade 1, 2, 3 once the streak is met
+    climbSpan: 0.35, // design choice: take-home above goodYear, in normal years, that gives the full chance
+    climbFee: 7, // design choice: exp(-slope * (fee - 15%)), less money to reinvest
+    qualityStep: 0.6, // design choice: share of the gap to the next grade's average quality closed by a step up
+    // Outside applicants by grade when the systems are on. design choice.
+    applicantItems: [0.3, 0.42, 0.28], // drinks, meals, snacks, as for the original applicants
+    popupRange: [0.03, 0.95], // design choice: limits on any grade share
+    popupShare: 0.6, // at reputation 0.8, a 15% fee and normal sales
+    popupRep: 3.5, // fewer per unit of reputation
+    popupSales: 0.12, // fewer per unit of sales per stand above normal
+    popupFee: 2.5, // more per unit of fee above 15%
+    polishedShare: 0.25, // grade 3 share of the rest at reputation 0.8
+    polishedRep: 1.0,
+    polishedFee: 3.0,
+    extraApplicants: 22, // pop-ups that turn up on top of the normal pool, whatever the fair's name
+  },
+
+  // Food items: name, category (0 drinks and frozen, 1 meals, 2 snacks and sweets). The list is a design choice.
+  // Lemonade, fries and food on a stick are among Ohio's real top sellers in 2026 (Top state fairs rides and vendors.md).
+  items: {
+    list: [
+      ['lemonade', 0], ['soda and slushes', 0], ['ice cream', 0], ['milkshakes', 0], ['beer and wine', 0], ['iced coffee and tea', 0],
+      ['corn dogs', 1], ['burgers', 1], ['pizza', 1], ['barbecue', 1], ['sausages', 1], ['chicken', 1], ['tacos', 1], ['gyros', 1],
+      ['fries', 2], ['funnel cakes', 2], ['kettle corn', 2], ['cotton candy', 2], ['donuts', 2], ['cheese curds', 2], ['cream puffs', 2],
+    ],
+    duplicate: 0.72, // design choice: n stands of one item draw n^0.72 as much as one
+    spread: 0.16, // design choice: how strongly a bunched list cuts a category's spending
+    offerPower: 0.09, // design choice: food offer index from the share of items on sale
+    newBump: 0.18, // design choice: extra draw of an item in its first year
+    newFade: 0.5, // design choice: share of the bump left each later year
+    curation: 0.25, // design choice: how much a missing item counts when the fair picks for variety
+  },
+
+  rides: {
+    classes: ['thrill', 'family', 'kiddie'],
+    // ANCHOR: 22 thrill, 12 family, 14 kiddie and 7 untagged of 55 (ohio_rides.csv, ohio_north_carolina.md). The untagged seven are
+    // classed by height limit as 2 thrill, 2 family and 3 kiddie (design choice). The rides themselves are in src/data/ohio_rides.ts.
+    today: [24, 14, 17],
+    // Heights in each segment: inches, share of the riders. Families are part small children, part older children, part parents. design choice.
+    heights: [[[40, 0.45], [50, 0.3], [66, 0.25]], [[67, 1]], [[65, 1]], [[64, 1]]],
+    lowLimit: 42, // design choice: riders shorter than this count as small children
+    familyPenalty: [9, 4], // design choice: satisfaction lost per unit of missing choice for small children, cap (weighted by family share)
+    // What each segment comes for: thrill, family, kiddie. design choice.
+    taste: [[0.15, 0.35, 0.5], [0.65, 0.3, 0.05], [0.1, 0.7, 0.2], [0.8, 0.18, 0.02]],
+    depth: 0.42, // design choice: spend follows class strength to this power
+    duplicate: 0.4, // design choice: a second copy draws this share of the first, a third the square of it
+    ageLoss: 0.025, // design choice: appeal lost per year of age
+    ageFloor: 0.4, // design choice
+    newBump: 0.3, // design choice
+    newFade: 0.5, // design choice
+    arrivalAge: 2, // design choice: a carnival swaps in nearly new rides
+    // Carnival contracts: rides, how many are swapped each winter, share of today's crowd it wants to see first, opening ages. design choice.
+    contracts: [
+      { name: 'budget', rides: 26, swaps: 1, crowd: 0, copies: 6, age: 16 },
+      { name: 'regional', rides: 40, swaps: 3, crowd: 0.6, copies: 2, age: 9 },
+      { name: 'major', rides: 55, swaps: 5, crowd: 0.75, copies: 0, age: 7 },
+    ],
+  },
+
+  halls: {
+    booths: [50, 100, 160, 220], // design choice: booths open at each stage. 220 is the `today` count above
+    /**
+     * Booth categories. Rents sit in the ANCHOR range of $900 to $1,500 (Ohio 2026) and average $1,150 over the default mix.
+     * Appeal, push and hold run 0 to 1. Pool is the most booths that ever apply. All design choices.
+     * Every category has the same saturation share and the same annoyance per booth past it.
+     */
+    categories: [
+      { id: 'home', name: 'Home improvement', rent: 1_450, appeal: 0.25, push: 0.8, hold: 0.3, saturation: 0.2, pool: 80 },
+      { id: 'insurance', name: 'Insurance and financial', rent: 1_400, appeal: 0.1, push: 0.85, hold: 0.2, saturation: 0.2, pool: 80 },
+      { id: 'outreach', name: 'Outreach: churches, causes, parties', rent: 900, appeal: 0.3, push: 0.5, hold: 0.3, saturation: 0.2, pool: 80 },
+      { id: 'cookware', name: 'Cookware demos', rent: 1_300, appeal: 0.6, push: 0.55, hold: 0.9, saturation: 0.2, pool: 70 },
+      { id: 'cleaning', name: 'Cleaning products', rent: 1_200, appeal: 0.45, push: 0.6, hold: 0.6, saturation: 0.2, pool: 70 },
+      { id: 'gadgets', name: 'As-seen-on-TV gadgets', rent: 1_300, appeal: 0.55, push: 0.65, hold: 0.6, saturation: 0.2, pool: 90 },
+      { id: 'candy', name: 'Bulk candy', rent: 1_000, appeal: 0.85, push: 0.1, hold: 0.4, saturation: 0.2, pool: 50 },
+      { id: 'crafts', name: 'Crafts and local makers', rent: 900, appeal: 0.9, push: 0.1, hold: 0.7, saturation: 0.2, pool: 80 },
+      { id: 'health', name: 'Health and massage', rent: 1_100, appeal: 0.5, push: 0.5, hold: 0.5, saturation: 0.2, pool: 60 },
+      { id: 'public', name: 'Public agencies and schools', rent: 900, appeal: 0.65, push: 0.1, hold: 0.6, saturation: 0.2, pool: 60 },
+    ],
+    todayMix: [28, 22, 24, 20, 18, 24, 20, 28, 18, 18], // design choice, 220 booths
+    pushCost: 0.5, // design choice: points of appeal undone by full pushiness
+    points: 10, // design choice: satisfaction per unit of hall score for a guest who spends the whole day indoors
+    annoyance: 30, // design choice: the same per unit of share past saturation, for every category
+    sizePower: 0.4, // design choice: a small hall is less of a day out
+    holdPull: 0.25, // design choice: how far demos slow departures of guests who are indoors
+    rentSlope: 1.6, // design choice: applicants lost per +100% rent over market
+    applicantPower: 2, // design choice: applicants follow reputation x crowd to this power
+  },
+
+  ownStands: {
+    categories: [1, 0, 1, 2], // design choice: what each new stand sells
+    weight: 1.45, // design choice: relative sales, as a grade 3 stand on a prime lot
+    quality: 0.75, // design choice
+    capacityPerHour: 1_420, // design choice, as a grade 3 stand
+    minPrice: 0.05, // design choice: floor that keeps the stock formula finite
+    stock: 0.35, // design choice: food cost as a share of market-price sales
+    laborPerDay: 3_750, // design choice
+    setup: 4_800, // design choice, per stand per season
+    newDemand: 0.35, // design choice: share of the sales won by a low price that is new spending. The rest comes from private stands
+    localBonus: [0.7, 0.25], // design choice: satisfaction from local products at full effect, share reached per stand
+    cheapBonus: 0.35, // design choice: satisfaction per stand at a price of zero
+    most: 8, // design choice
+    undercut: 0.09, // design choice: extra chance a rival in the category quits, per stand, at a price of zero
+  },
+
+  sponsors: {
+    /**
+     * Assets and what each earns a year at today's crowd and name. The five marked `opening` total $500,000.
+     * ANCHOR for the kinds of asset only: Ohio's 2026 map has a lottery-sponsored chairlift and a soft-drink-sponsored midway
+     * (ohio_north_carolina.md). Ohio's sponsorship income is unpublished. Iowa reported $1.8M in FY2025. Values are design choices.
+     */
+    assets: [
+      { id: 'midway', name: 'Midway naming rights', value: 120_000, zone: 2, opening: true },
+      { id: 'chairlift', name: 'Chairlift naming rights', value: 60_000, zone: 3, opening: true },
+      { id: 'hall', name: 'Concert hall naming rights', value: 110_000, zone: 5, opening: true },
+      { id: 'days', name: 'A sponsor for each day', value: 90_000, zone: -1, opening: true },
+      { id: 'packages', name: 'Booth and banner packages', value: 120_000, zone: 4, opening: true },
+      { id: 'stages', name: 'Free stage naming rights', value: 55_000, zone: 1, opening: false },
+      { id: 'gates', name: 'Gate naming rights', value: 50_000, zone: 0, opening: false },
+      { id: 'kids', name: "Kids' area naming rights", value: 45_000, zone: 3, opening: false },
+      { id: 'drinks', name: 'Official soft drink (exclusive)', value: 130_000, zone: -1, opening: false },
+      { id: 'drones', name: 'Drone show sponsor (needs a booked show)', value: 45_000, zone: -1, opening: false }, // Addendum 3
+    ],
+    crowdPower: 1.0, // design choice: offers follow the crowd
+    repPower: 1.6, // design choice
+    moodPer: 0.008, // design choice: per satisfaction point from the reference score
+    moodRange: [0.75, 1.15], // design choice
+    interest: 0.99, // design choice: chance a sponsor bids for an asset at today's crowd and name
+    interestPower: 0.9, // design choice: that chance follows crowd x reputation to this power
+    noiseSd: 0.06, // design choice
+    termDiscount: [1, 0.96, 0.93], // design choice: yearly pay on a one, two or three year deal
+    incidentHere: 0.28, // design choice: cut to the next offer after a fight or panic in the asset's own zone
+    incidentElsewhere: 0.1, // design choice: cut for any other asset
+    incidentInterest: 0.05, // design choice: chance of a bid lost after a serious incident
+    accidentCut: 0.25, // design choice: cut everywhere after a ride accident
+    crowdedShare: 0.75, // design choice: share of naming value sold before the fair feels like an ad
+    clutter: [6, 1.5], // design choice: landmark points lost per unit of share past that, cap
+    exclusiveSpend: 0.05, // design choice: drink sales lost under an exclusive
+    exclusiveItems: 2, // design choice: drink items that leave the menu
+    exclusiveLeave: 0.07, // design choice: extra chance a drink vendor quits
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  // Addendum 3. Off by default: no deal days and no closing show.
+  // ---------------------------------------------------------------------------------------------
+
+  // ANCHOR for the idea and the default price: Ohio 2026 ran a $3 item at every food vendor on both Thursdays
+  // (ohio_food_vendors.csv, 64 vendors and 102 items). No sales figures are published, so the effects are design choices.
+  dealDay: {
+    defaultPrice: 3, // ANCHOR (Ohio 2026)
+    prices: [2, 5], // spec: lowest and highest deal price a player can set
+    itemPrice: 8, // design choice: average price of a normal food purchase
+    maxDepth: 1.3, // design choice
+    lift: 0.078, // design choice: extra visits at $3 for a group of average price sensitivity
+    sensitivityPower: 1.5, // design choice: the price-sensitive groups respond most
+    freshDays: 2, // design choice: deal days a season before the draw thins
+    fade: 0.85, // design choice
+    share: 0.36, // design choice: share of purchases made at the deal price
+    moreItems: 0.29, // design choice: extra purchases per head at $3 with every kind of food on sale
+    varietyWeight: 0.4, // design choice: how much of that depends on variety
+    effort: 0.45, // design choice: kitchen time saved by a smaller portion, against its smaller price
+    // On a day already near its parking cap the draw mostly replaces full-price guests. Lot use where that starts, and where it is complete.
+    crowdedOut: [0.68, 0.97], // design choice
+    taste: 1.9, // design choice: satisfaction from trying more stands, with every kind of food on sale
+    thinMargin: 0.075, // design choice: extra cost per dollar sold on a deal day at $3
+    passing: { popup: 1.3, local: 1.15, established: 0.98, iconic: 0.86 }, // design choice: who gains from the passing trade
+    tolerated: 2, // spec: a couple of deal days are fine
+    leave: { popup: 0, local: 0.004, established: 0.012, iconic: 0.022 }, // design choice: extra chance to quit per day past that at $3
+  },
+
+  // The closing show. Every number is a design choice. No figure for cost or effect was found in the research.
+  show: {
+    hour: 13, // spec: 22:00
+    cost: { fireworks: 12_000, drones: 30_000 }, // design choice, the spec's starting points, kept
+    cancelShare: 0.5, // spec
+    droneWind: 0.05, // design choice: extra chance that wind grounds the drones
+    exitCrewCost: 2_500, // design choice: traffic and parking crew at full strength, per show night
+    stay: 0.56, // design choice: share of those leaving in the three hours before who stay on
+    stayFrom: 10, // spec: 19:00, three hours before
+    arrivals: [0.035, 0.13], // design choice: extra evening arrivals, Sunday to Thursday and Friday to Saturday
+    arrivalsFrom: 9, // design choice: 18:00
+    freshNights: 4, // design choice: nights a season before the pull fades
+    fade: 0.5, // design choice
+    showSpend: 0.6, // design choice: food and ride spending in the show hour, while people watch
+    bonus: [15, 4], // design choice: satisfaction per unit of the day's guests who see it, cap
+    letdown: 3, // design choice: the same, lost when a show is cancelled
+    viewing: [3, 0], // design choice: people gather in the park and the gate plaza
+    gather: 0.25, // design choice: share of other outdoor zones that moves there for the show
+    exitBase: 9_000, // design choice: guests the exits clear without a queue and with no crew
+    exitCrew: 28_000, // design choice: extra guests cleared with a full crew
+    leanCrew: 0.25, // design choice: what the experiments call lean exit staffing
+    exitQueue: [5, 4], // design choice: satisfaction lost per unit of overload at the exits, cap
+    pressureFrom: 11, // design choice: 20:00
+    pressure: 3, // design choice: tension per hour at comfort density on a show night
+    noise: { fireworks: 40, drones: 0 }, // design choice: complaints from livestock exhibitors and neighbours, per show
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  // Addendum 4. Off by default: no cards on the calendar.
+  // ---------------------------------------------------------------------------------------------
+
+  themes: {
+    shifted: 0.3, // design choice: share of a discount day's extra visits that come from other days of the season
+    repeat: 0.6, // design choice: draw and goodwill of each further use of a card in a season
+    goodwillCap: 9, // design choice: satisfaction points a season of themed days can add, summed over its days
+    crowdedOut: [0.8, 1.0], // design choice: parking use where a card starts to replace full-price guests, and where it does so fully
+    kidsFrom: 0.6, // design choice: small-child ride index at which Kids Day draws nobody
+    kidsMost: 1.4, // design choice
+    /**
+     * The cards. Prices and dates follow Ohio's 2026 special days where one exists (ANCHOR: ohio_daily_events_2026.md and SPEC.md).
+     * No attendance by day is published, so every effect is a design choice.
+     * lift: extra visits by segment. pays: gate paid against normal, by segment (0 is free). arrive: positive is later, negative earlier.
+     */
+    cards: {
+      senior: { // ANCHOR: free senior ticket on a Tuesday. Lift and goodwill are unchanged from the original senior day
+        name: 'Senior Day', discount: true, cost: 0, goodwill: 1.5, lift: [0, 0, 0.75, 0], pays: [1, 1, 0, 1],
+        bring: { from: 2, to: 1, per: 0.25 }, heatRisk: 1.42,
+      },
+      freeMorning: { // the original free morning, see `promotions`
+        name: 'Free Morning', discount: true, cost: 0, goodwill: 1.5, lift: [0, 0, 0, 0], pays: [1, 1, 1, 1], freeMorning: true,
+      },
+      seniorMorning: { // the two original promotions on one day, kept for experiment 8
+        name: 'Senior Day with a free morning', discount: true, cost: 0, goodwill: 1.5, lift: [0, 0, 0.75, 0], pays: [1, 1, 0, 1],
+        bring: { from: 2, to: 1, per: 0.25 }, heatRisk: 1.42, freeMorning: true,
+      },
+      family: { // ANCHOR: $10 adults, children 12 and under free, $20 wristbands until 17:00, on a Monday
+        name: 'Family Discount Day', discount: true, cost: 3_000, goodwill: 1.2, lift: [0.27, -0.01, -0.01, 0.01], pays: [0.7, 0.88, 0.95, 0.92],
+        rides: { price: 20 / 38, from: 0, to: 8, segments: [0, 1, 2, 3] }, leaveEarly: 0.12,
+      },
+      veterans: { // ANCHOR: free with ID on the first Sunday
+        name: 'Veterans and Military Day', discount: true, cost: 5_000, goodwill: 2.5, lift: [0.03, 0.09, 0.03, -0.02], pays: [0.98, 0.93, 0.9, 1],
+        calm: { teens: 0.15, presence: 1.7 },
+      },
+      college: { // ANCHOR: $10 with a student ID on the second Thursday
+        name: 'College Student Day', discount: true, cost: 3_000, goodwill: 0.8, lift: [0, 0.2, 0, 0], pays: [1, 0.87, 1, 0.98],
+        arrive: 0.13, eveningFood: 1.04, beer: 1.4, latePressure: 1,
+      },
+      kids: { // ANCHOR: $2 rides at the kids' attractions from 11:00 to 14:00 on opening day
+        name: 'Kids Day', discount: true, cost: 6_000, goodwill: 1, lift: [0.13, 0, 0, 0], pays: [0.98, 1, 1, 1], needsKiddieRides: true,
+        rides: { price: 0.6, from: 2, to: 5, segments: [0] },
+      },
+      sensory: { // ANCHOR: quieter rides from 9:00 to 14:00 on the first Thursday
+        name: 'Sensory Friendly Morning', discount: false, cost: 2_500, goodwill: 1.2, lift: [0.008, 0, 0, 0], pays: [1, 1, 1, 1],
+        quietRides: { to: 5, spend: 0.93 },
+      },
+      charity: { // ANCHOR: a donation brings a buy-one-get-one ticket on the second Friday
+        name: 'Charity Drive Day', discount: true, cost: 3_000, goodwill: 1.6, lift: [0.13, 0.12, 0.08, 0.1], pays: [0.87, 0.87, 0.9, 0.88],
+      },
+      cause: { // ANCHOR: awareness and sponsor days with no discount on a Friday and both Saturdays
+        name: 'Cause Day', discount: false, cost: 1_000, goodwill: 0.5, lift: [0, 0, 0, 0], pays: [1, 1, 1, 1],
+      },
+    },
+    // ANCHOR: Ohio 2026, one card for each named day (the first Thursday also had a kids' day). null is an unnamed day.
+    ohio2026: ['kids', 'sensory', 'cause', 'cause', 'veterans', 'family', 'senior', null, 'college', 'charity', 'cause', null],
+  },
 } as const;

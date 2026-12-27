@@ -22,11 +22,11 @@ const wild: Policy[] = [
   policy((p) => { p.commission = 0.08; p.gatePrice = 0; p.parkingPrice = 0; p.rvFee = 0; }),
   policy((p) => { p.security.night = [0, 0, 0, 0, 0, 0]; p.security.dayOfficers = 0; p.staff = { gate: 0.3, sanitation: 0, maintenance: 0 }; }),
   policy((p) => { p.parkAndRide = Array(12).fill(3); p.concerts = Array(12).fill('top'); p.cooling = [3, 3, 3, 3, 3, 3]; p.rvHookups = 0; }),
-  policy((p) => { p.chaperone = true; p.bagChecks = true; p.lights = true; p.cameras = true; p.lateActivity = true; p.closeHour = 11; p.freeMorning = 0; p.seniorDay = 0; }),
+  policy((p) => { p.chaperone = true; p.bagChecks = true; p.lights = true; p.cameras = true; p.lateActivity = true; p.closeHour = 11; p.calendar[0] = 'seniorMorning'; }),
 ];
 
 test('same seed gives the same run, a different seed does not', () => {
-  const a = runFair(42, BOTS.balanced, 5), b = runFair(42, BOTS.balanced, 5), c = runFair(43, BOTS.balanced, 5);
+  const a = runFair(42, BOTS.balanced, 5, newFair(42, 'today')), b = runFair(42, BOTS.balanced, 5, newFair(42, 'today')), c = runFair(43, BOTS.balanced, 5, newFair(43, 'today'));
   assert.deepEqual(a, b);
   assert.notDeepEqual(a, c);
 });
@@ -38,7 +38,7 @@ test('the core reads no clock, no global randomness and no files', () => {
 });
 
 test('simulating does not change the state it was given', () => {
-  const s = newFair(7), before = structuredClone(s), p = defaultPolicy();
+  const s = newFair(7, 'today'), before = structuredClone(s), p = defaultPolicy();
   const season = simulateSeason(s, p);
   const paid = collectLoan(s, season, p);
   winter(paid.state, season, p, ['armory']);
@@ -47,7 +47,7 @@ test('simulating does not change the state it was given', () => {
 
 test('money conserves: guest food spend = vendor take + fair commission', () => {
   for (const p of wild) for (let seed = 1; seed <= 15; seed++) {
-    for (const y of runFair(seed, fixedBot(p), 3, undefined, true).years) {
+    for (const y of runFair(seed, fixedBot(p), 3, newFair(seed, 'today'), true).years) {
       const s = y.season;
       near(s.foodSpend, sum(s.settlements.map((v) => v.take)) + sum(s.settlements.map((v) => v.commission)));
       near(s.revenue.foodCommission, sum(s.days.map((d) => d.foodCommission)));
@@ -61,7 +61,7 @@ test('money conserves: guest food spend = vendor take + fair commission', () => 
 test('no negative crowds, sales, costs or revenue under odd settings', () => {
   const ok = (x: number, what: string) => assert.ok(Number.isFinite(x) && x >= 0, `${what}: ${x}`);
   for (const p of wild) for (let seed = 1; seed <= 25; seed++) {
-    const s: SeasonResult = simulateSeason(newFair(seed), p);
+    const s: SeasonResult = simulateSeason(newFair(seed, 'today'), p);
     for (const [k, v] of Object.entries({ ...s.revenue, ...s.costs })) ok(v, k);
     for (const d of s.days) {
       [...d.hourlyCrowd, ...d.bySegment, ...d.food.flat(), ...d.foodLost, d.rides, d.gate, d.parking, d.turnedAway, d.eveningCrowd, d.concertTickets].forEach((x) => ok(x, 'day value'));
@@ -75,7 +75,7 @@ test('no negative crowds, sales, costs or revenue under odd settings', () => {
 test('cash changes by exactly the season result, the loan payment and land', () => {
   for (let seed = 1; seed <= 80; seed++) {
     let cash: number = T.loan.startCash;
-    for (const y of runFair(seed, BOTS.baseline, 5).years) {
+    for (const y of runFair(seed, BOTS.baseline, 5, newFair(seed, 'today')).years) {
       if (y.missed) break; // restructuring moves the shortfall into the loan
       assert.ok(y.paid >= 0);
       cash += y.season.net - y.paid;
@@ -89,7 +89,7 @@ test('loan: five equal payments clear it, a second miss ends the run', () => {
   let b: number = L.principal;
   for (let i = 0; i < L.years; i++) b = b * (1 + L.rate) - pay;
   near(b, 0, 1e-3);
-  const p = defaultPolicy(), s = newFair(1), season = { ...simulateSeason(s, p), net: -2_000_000 };
+  const p = defaultPolicy(), s = newFair(1, 'today'), season = { ...simulateSeason(s, p), net: -2_000_000 };
   const first = collectLoan(s, season, p);
   assert.ok(first.missed && !first.state.fired && first.state.cash >= 0);
   assert.ok(first.state.loan.balance > L.principal * (1 + L.rate));
@@ -97,7 +97,7 @@ test('loan: five equal payments clear it, a second miss ends the run', () => {
 });
 
 test('policy changes never reshuffle the weather', () => {
-  const kinds = (p: Policy) => runFair(9, fixedBot(p), 3, undefined, true).years.map((y) => y.season.days.map((d) => d.weather));
+  const kinds = (p: Policy) => runFair(9, fixedBot(p), 3, newFair(9, 'today'), true).years.map((y) => y.season.days.map((d) => d.weather));
   assert.deepEqual(kinds(wild[0]!), kinds(wild[1]!));
   assert.deepEqual(seasonContexts(5, 2), seasonContexts(5, 2));
 });

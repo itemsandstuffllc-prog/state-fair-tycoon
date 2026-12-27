@@ -5,10 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runLab } from '../src/runners/lab.ts';
-import { KNOWN_MISSES, checkTargets } from '../src/runners/targets.ts';
+import { KNOWN_MISSES, allTargets } from '../src/runners/targets.ts';
 
 const seeds = Number(process.env.TARGET_SEEDS ?? 500);
-for (const t of checkTargets(runLab(seeds).metrics)) {
+for (const t of allTargets(runLab(seeds).metrics)) {
   const known = KNOWN_MISSES[t.id];
   test(`target ${t.id}: ${t.name}`, known ? { todo: known } : {}, (ctx) => {
     ctx.diagnostic(`goal ${t.goal}; measured ${t.measured}`);

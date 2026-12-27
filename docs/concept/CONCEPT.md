@@ -3,7 +3,8 @@
 A management game where you run a state fair: twelve days a summer, a winter
 to plan the next one, and a board that wants to know how it went. You set the
 gate price, sign the vendors, book the acts, staff the grounds and get
-everyone home safely at night. Ohio is the first fair.
+everyone home safely at night. Ohio is the first fair. You take it over
+run-down and build it back up to the fair it really was in 2026.
 
 **State Fair Tycoon** is a working name. The game ships for desktop browsers
 first. A desktop app follows only if a browser cannot carry the load, and
@@ -24,7 +25,7 @@ Three cautions before anything else:
 
 | Label | Meaning |
 |---|---|
-| Sim | From the balance simulation, 1,000 seeds, or 400 to 600 for some longer tests. The CSV is named above each table and sits in `state-fair-tycoon/sim/results/` with `REPORT.md` |
+| Sim | From the balance simulation, 1,000 seeds, or 300 to 600 for some longer tests. The CSV is named above each table and sits in `state-fair-tycoon/sim/results/` with `REPORT.md` |
 | Real, with a year | From `State Fair Tycoon design research.md`, `Top state fairs rides and vendors.md` or the research notes behind them |
 | Design choice | A value we picked, listed in `sim/src/tunables.ts`. Change it freely |
 | **Proposed** | Not decided by Alex yet |
@@ -32,15 +33,28 @@ Three cautions before anything else:
 "Net" is before the loan payment.
 Multi-season price tables change one setting and hold it, with no loan.
 
+**Two fairs appear in the tables.** `rundown` is the game's start. `today` is the
+2026 fair as modeled, kept as the calibration reference. A table uses `today`
+unless it says otherwise. Compare rows inside a table, not across tables. The same
+default settings net $1,791,791 over five seasons in files 01 to 16, where the newer
+systems are neutral, and $2,586,370 in later files, where they are on.
+
 ---
 
 ## 1. The game
+
+**Where a run starts.** The default start is a run-down fair. Half its food lots
+are shut, most of its stands are pop-up tents, the carnival is small and old,
+one exhibit hall is half used, the landmarks are tired and reputation sits at its
+floor. You repair it, reopen it and win the crowd back. **The real 2026 fair is
+the goal state.** The loan story is unchanged: $2.0 million already spent on
+basic repairs, and five yearly payments to make. Section 3.14 has the rebuild.
 
 **The yearly loop**
 
 | Phase | What happens |
 |---|---|
-| Winter | Vendors return, counter or leave. Plan the season, buy land, meet the board |
+| Winter | Vendors return, counter or leave. Repair, plan the season, buy land, meet the board |
 | 12 fair days | Each day runs 14 hourly steps, 9:00 to 23:00 |
 | Day phase, 9:00 to 18:00 | Arrivals, parking, lunch, heat or rain, rides, exhibits |
 | Night phase, 18:00 to 23:00 | Dinner, concerts, more teens and adults, rising tension by zone |
@@ -54,8 +68,8 @@ start from last year's setup.
 
 | When | Controls |
 |---|---|
-| Winter only | Commission, vendor list, RV hookups and fee, concerts, midway deal, parcels, night rules |
-| Before opening | Gate and parking price, promotion days, staff levels, security plan, cooling stations |
+| Winter only | Repairs, commission, vendor list, RV hookups and fee, concerts, carnival contract, hall booth mix and rent, sponsor deals, parcels, night rules |
+| Before opening | Gate and parking price, theme cards, food deal days, closing shows, fair-run stands, staff levels, security plan, cooling stations |
 | During the fair | Move officers and staff, run buses, open a cool room, respond to a tense zone |
 
 Vendor terms lock at opening, as they largely do in Ohio. That stops a player
@@ -72,10 +86,20 @@ adults, seniors, teens). A few hundred visible guests are a sample of that crowd
   satisfaction, safety and profit, and offers targets. A bolder pledge earns a
   bigger capital budget.
 - **Proposed: ten seasons at one fair**, a board review at the end, then
-  optional endless play. Reason: a fixed end gives savings a purpose. The
-  simulation has only run to eight seasons, so ten needs its own test.
+  optional endless play. Reason: a fixed end gives savings a purpose. Ten seasons
+  now run from the run-down start, and the balanced manager ends them at 96.4%
+  of today's crowd on average.
 - **Proposed: the career ladder.** A good review leads to an offer from a
   bigger fair. Reason: it leads into the later fairs.
+
+**Proposed: three interface ideas.** None is built.
+
+- **Goals always on screen,** for right now, today and the whole run.
+- **Money you can see,** ticking up from the stand that earned it.
+- **A progress cue** when something is nearly done, such as a repair or a stand
+  about to move up a grade.
+
+Reason: the player always knows what to do next and what just worked.
 
 **Proposed: a relaxed setting.** Night trouble is softened or off, and a missed
 payment never ends the run. Reason: some players just want to run a fair.
@@ -96,7 +120,8 @@ analysis, which reported a small loss.
 
 ### Zones
 
-Comfort, lighting and officers are design choices from `tunables.ts`.
+The simulation runs on these six invented zones. Comfort, lighting and officers
+are design choices from `tunables.ts`.
 
 | Zone | Setting | Comfort capacity | Lighting (0 to 1) | Default night officers |
 |---|---|---|---|---|
@@ -107,7 +132,26 @@ Comfort, lighting and officers are design choices from `tunables.ts`.
 | Barns and Exhibits | Indoor | 11,500 | 0.70 | 9 |
 | Concert Hall | Indoor | 6,500 | 0.80 | 12 |
 
-The real site is 360 acres. Building positions still need tracing from its map.
+The real site is 360 acres. `ohio_map_layout.md`, in the design research notes,
+holds a written reading of the official 2026 map with relative positions. **North
+is on the left of the printed map,** so turn it 90 degrees clockwise for a
+north-up game map. It has no scale bar, so check sizes against aerial images.
+
+**Proposed: use the fair's own districts as the zones.** The map already divides
+the grounds into eight named districts and parks. Reason: the borders are already
+drawn, and visitors know the names. Town Square becomes a seventh zone, or one zone
+would cover a quarter to a third of the grounds south of 17th Avenue. **The
+simulation still runs on the original six.**
+
+| Real area | Game zone it replaces |
+|---|---|
+| Cardinal District, plus a small second plaza at OHIO Gate | Gate Plaza |
+| Main Street District, the Food Highway | Food Row |
+| Both midway areas of the Midway District | Midway |
+| Kiddieland, Central Park, Carousel District, Natural Resources Park | Kiddieland and Park |
+| Town Square District, with the Ohio Showcase and misting park | New |
+| Livestock District, Bricker and the outlying halls | Barns and Exhibits |
+| Celeste Center | Concert Hall |
 
 ### Fixed landmarks
 
@@ -116,13 +160,14 @@ Players cannot move or sell these.
 | Landmark | Real facts | Status |
 |---|---|---|
 | Butter cow, Dairy Building | Shown since 1903; more than 2,200 lb of butter; about 500,000 visitors a year | Confirmed |
-| SkyGlider | Half-mile ride from 1969; $5 one way, $8 round trip (2026) | **A chairlift, not a gondola.** Owner needs checking |
+| SkyGlider | Half-mile ride from 1969; $5 one way, $8 round trip (2026). North end in the Cardinal District, between Cardinal Stage and Rhodes Center. South end where Town Square, Central Park and Kiddieland meet | **A chairlift, not a gondola.** Owner needs checking |
 | Smokey Bear, Natural Resources Park | At the fair since 1959; 14 feet tall; 8-acre park | Confirmed |
-| Carousel, Town Square | New in 2026; 32 figures; $3; about 26,000 rides | Confirmed |
+| Carousel, Carousel District | Near OHIO Gate on 11th Avenue. New in 2026; 32 figures; $3; about 26,000 rides | Confirmed |
 | Celeste Center | 10,200 seats, indoor | Confirmed |
-| Giant Slide | Opened in 1969 | **Unconfirmed for 2026.** Missing from the ride page and map text. No source says it was removed |
+| Giant Slide | Opened in 1969. On the 2022 map it stands at the north edge of Kiddieland, beside the SkyGlider's south station | **In the game, by Alex's decision,** at its 2022 spot. Whether it still stood in 2026 is unconfirmed: it is not on the 2026 map, which names no individual midway rides, or on the carnival's 2026 list, which covers only the carnival's own 55 rides |
 
-In the sim, landmarks add a flat 7 satisfaction points. Chairlift and carousel
+In the sim, fully restored landmarks add a flat 7 satisfaction points. The
+run-down fair starts with them at 40% condition. Chairlift, carousel and slide
 ticket income is not modeled yet.
 
 ### Lots
@@ -135,6 +180,9 @@ ticket income is not modeled yet.
 | **Food total** | **134** | Real, 2025 |
 | Outdoor merchandise booths | 180 | Design choice |
 | Indoor merchandise booths | 220 | Design choice |
+
+These are the `today` counts. The run-down fair opens with 67 food lots and 50
+indoor booths. The rest reopen as you pay for repairs.
 
 ### Eight parcels
 
@@ -161,6 +209,25 @@ eight-season run with 2.6 parcels on average, so land stays a choice.
 **Proposed: retune the Armory Lot and Vendor Village so every parcel pays back
 in under ten years.** Reason: a parcel that cannot pay back within a run is a
 trap. Vendor Village already passes at 9.5 years, but only just.
+
+**Proposed: rename South Midway to Clara Street Midway.** Reason: the open land
+that fits this parcel lies east of the midway, along Clara Street, not south of
+it. The other names fit the map well enough, with one exception: the Armory Lot
+cannot be located on it (question 12).
+
+### Smaller ideas from the map
+
+**Proposed, none simulated.**
+
+- **Shuttle loop.** A free ride around the edge of the grounds. The real one has
+  eight stops and runs every 15 to 20 minutes.
+- **Small attractions.** Camel rides cost $10 and floating water bubbles $12 in
+  2026. Pig races and the petting zoo were free, so they work as crowd pullers.
+- **Guest services to place.** First aid, lost children posts, stroller rental, a
+  quiet room and nursing stations. The real map marks first aid only in the north.
+- **Misting park.** A landmark-size version of a cooling station (3.6).
+- **Sponsor names on assets.** The midway, chairlift, concert hall and Food Highway
+  all carry one. This feeds sponsorships (3.18).
 
 ### Weather
 
@@ -244,7 +311,7 @@ looks good while reputation slips.
 was free in 2024. It runs free shuttles from Columbus State and, on Saturdays,
 an Ohio State lot. Ride time, cost and ridership were not found.
 
-### 3.2 Gate price and promotions
+### 3.2 Gate price, deal days and theme cards
 
 **Rule.** Guests judge the gate against what the fair offers. A price above
 that value costs visitors now and reputation later.
@@ -264,40 +331,119 @@ Sim: `04a_gate_price.csv`.
 A 25% rise costs 8.6% of visitors in year one. The first season rewards up to
 about $18. Five seasons reward $13 to $14.
 
-**Promotions**, normal-weather Tuesday, sim: `08_promotions.csv`.
+**Food deal day.** On a deal day every food vendor sells a small portion of one
+item at a price you set, $2 to $5. Guests buy more, smaller things. The fair gives
+up nothing at the gate. The vendors carry the cost.
 
-| Day | Visitors | Food and rides per head | Satisfaction | Change in day profit |
+Sim: `25_deal_day.csv`, normal weather. Take-home is one grade 4 stand's day.
+
+| Day | Deal | Visitors | Purchases per head | Spend per head | Grade 4 take-home | Change in day profit |
+|---|---|---|---|---|---|---|
+| Thursday | None | 76,428 | 1.18 | $9.48 | $2,275 | $0 |
+| Thursday | $3 | 82,268 | 1.51 | $9.38 | $1,149 | $64,980 |
+| Saturday | $3 | 117,034 | 1.46 | $9.08 | $2,509 | $15,002 |
+
+A Saturday gains little because the lots are nearly full. At $2 a Thursday earns the
+fair more, $76,189, and the grade 4 stand less, $970. Sim: `26_deal_days.csv`,
+at $3.
+
+| Deal days a season | Grade 3 back | Grade 4 back | Net, year 1 | Five-season net |
 |---|---|---|---|---|
-| Normal | 76,595 | $13.09 | 76.5 | $0 |
-| Senior day, seniors free | 83,850 | $12.52 | 77.9 | -$33,995 |
-| Free morning, 9:00 to 12:00 | 83,021 | $13.28 | 77.7 | -$10,054 |
-| Both | 91,010 | $12.69 | 76.9 | -$59,777 |
+| 0 | 97.1% | 91.7% | $526,484 | $2,586,370 |
+| **2** | 96.8% | 90.0% | $648,621 | **$3,003,837** |
+| 4 | 93.6% | 82.4% | $660,951 | $2,611,534 |
+| 12 | 71.2% | 32.5% | $655,406 | -$81,919 |
 
-Promotions buy goodwill and attendance, not profit. The free morning covers
-eligible groups only, 35% of morning visitors. Letting everyone in free lost
-about $145,000 in one day in an early test.
+Two deal days are a treat. Twelve are a trap, and year one hides it. A varied
+food list gains 1.56 satisfaction points from a deal Thursday, a bunched list
+0.48 (`27_deal_variety.csv`).
 
-**Player decides:** gate price, promotion type and day.
+**Theme cards.** Each day can hold one card, set before the season. It changes who
+comes, what they pay and when they arrive. A deal day and a day sponsor stack with
+it. Part of a discount day's extra crowd would have come on another day anyway,
+about 30% for most cards.
+
+Sim: `32_cards.csv`, normal weather, against no card.
+
+| Card | Visitors, Tuesday | Gate per head, Tuesday | Tuesday profit | Saturday profit |
+|---|---|---|---|---|
+| No card | 76,660 | $7.20 | $0 | $0 |
+| Senior Day | +9.5% | $6.00 | -$34,027 | -$80,479 |
+| Family Discount Day | +10.1% | $5.84 | -$38,107 | -$123,140 |
+| Free Morning, 9:00 to 12:00 | +8.4% | $6.20 | -$10,066 | -$35,099 |
+| Charity Drive Day | +10.7% | $6.34 | $12,976 | -$65,101 |
+| College Student Day | +6.1% | $6.87 | $18,748 | -$20,432 |
+| Kids Day | +5.0% | $7.14 | $30,422 | $11,363 |
+| Veterans and Military Day | +3.9% | $6.91 | $2,578 | -$17,939 |
+| Sensory Friendly Morning | +0.3% | $7.20 | -$477 | -$1,718 |
+| Cause Day | 0% | $7.20 | -$1,000 | -$1,000 |
+
+Every card lifts satisfaction on a Tuesday, so the ones that lose money still buy
+goodwill. The free morning covers eligible groups only, 35% of morning visitors.
+Letting everyone in free lost about $145,000 in one day in an early test. Senior Day
+and a free morning together cost $59,777 (`08_promotions.csv`).
+
+Over a season, sim: `33a_calendars.csv`.
+
+| Calendar | Visitors, year 1 | Net, year 1 | Reputation after year 5 | Five-season net |
+|---|---|---|---|---|
+| No cards | 1,026,896 | $526,484 | 0.997 | $2,586,370 |
+| Ohio's real 2026 calendar | 1,052,589 | $406,555 | 1.003 | $2,678,678 |
+| The same with its two $3 Thursdays | 1,063,897 | $528,580 | 1.006 | $3,042,277 |
+| A discount every day | 1,052,333 | -$477,613 | 1.001 | -$2,050,025 |
+
+- **Placement.** Family Discount Day costs $36,767 on a Monday and $122,502 on the
+  first Saturday, where it replaces full-price guests (`34_placement.csv`).
+- **Repeats.** A second use in the same season draws 55.2% as much as the first
+  (`36_repeats.csv`, `targets.csv`).
+- **Heat.** Senior Day on a hot Tuesday lifts heat events from 2.02 to 3.14. Two
+  cooling stations bring them back to 2.07 (`35a_senior_heat.csv`).
+- **Rides.** Kids Day gains $39,996 with a lineup rich in kiddie rides and $305
+  with a poor one (`35c_kids_day.csv`).
+
+Two cards move the night in opposite directions. Sim: `35b_college_night.csv` and
+`35d_veterans_night.csv`, no night officers.
+
+| Card and night | Mean tension from 20:00 | Serious incident |
+|---|---|---|
+| College Student Day, Thursday | 16.8 to 20.7 | 20.2% to 28.3% |
+| Veterans and Military Day, Sunday | 25.8 to 20.4 | 44.9% to 34.9% |
+| Veterans and Military Day, Saturday | 34.6 to 29.1 | 62.1% to 52.6% |
+
+College Student Day also lifts sales after 19:00 by 14.4%. With the weighted
+officer plan its risk is only 1.7%. The Veterans and Military Day effect works
+through presence alone: a calmer evening crowd, displays and an honor guard.
+These guests never act as staff or security, and the card never replaces officers.
+
+**Player decides:** gate price, the card for each day, how many deal days and at
+what price.
 
 **Real anchors, 2026.** $13 adult, $10 youth and senior, $9 advance, and a free
-Senior Day for guests 60 and over. No morning-only free entry turned up at any
-fair.
+Senior Day for guests 60 and over. Ohio named 10 of its 12 days. The
+Monday had $10 adults, free entry for children 12 and under and $20 wristbands
+until 17:00. $3 Thursdays ran on both Thursdays, with 64 vendors and 102 items. No
+sales or attendance by day were published, so every card and deal effect is a
+design choice. No morning-only free entry turned up at any fair.
 
-### 3.3 Vendors and commission
+### 3.3 Vendors, grades and commission
 
-**Rule (the core system).** Food vendors pay a share of sales. Merchandise pays flat rent. Each
-winter a vendor compares last season's take-home with what it needs, then
-returns, asks for better terms or leaves. A higher rate also pushes up menu
-prices, which cuts sales and mood.
+**Rule (the core system).** Food vendors pay a share of sales. Merchandise pays
+flat rent. Each winter a vendor compares last season's take-home with what it
+needs, then returns, asks for better terms or leaves. A higher rate also pushes up
+menu prices, which cuts sales and mood.
 
-| Tier | Opening count | Character |
-|---|---|---|
-| Local | 50 | Low volume, new foods |
-| Established | 70 | High volume, reliable, needs an RV hookup |
-| Iconic | 14 | Draws guests by itself, picky about terms, needs a hookup |
+Every food stand shows a grade. A stand that earns well for two seasons in a row
+will probably move up one.
 
-Tier counts are design choices. Sim: `03_commission.csv`, each rate held for
-five seasons.
+| Grade | Tier | Count, `today` | Count, run-down | Character |
+|---|---|---|---|---|
+| 1, pop-up | Pop-up | 0 | 45 | Tent and hand-painted sign. Slow, takes almost any terms, needs no hookup |
+| 2, plain trailer | Local | 50 | 22 | Low volume, new foods |
+| 3, polished trailer | Established | 70 | 0 | High volume, reliable, needs an RV hookup |
+| 4, signature stand | Iconic | 14 | 0 | Draws guests by itself, picky about terms, needs a hookup |
+
+Too many pop-ups cap the food bonus and make the fair look shabby. All counts are
+design choices. Sim: `03_commission.csv`, `today`, each rate held for five seasons.
 
 | Rate | Fee income, yr 1 | Vendors back, winter 1 | Vendors, yr 5 | Iconic after 2 winters | Food per head, yr 5 | Net, yr 1 | Net, yr 5 | Five-season net |
 |---|---|---|---|---|---|---|---|---|
@@ -316,9 +462,25 @@ contracts are already signed. The bill arrives after the first winter.
 Two cautions on the 17.5% result:
 
 - **It depends on the run length.** In year five, 15% earns more than 17.5%.
-  Over ten seasons the best rate may be lower. Not tested.
+  Over ten seasons the best rate may be lower. Not tested on this fair.
 - **It is partly built in.** New iconic stands ignore any fair above 17.5%,
   which is a design choice.
+
+**In a rebuild, commission sets the speed of the climb.** Sim: `19_grades.csv` and
+`REPORT.md`, run-down start, same repairs at every rate, no loan.
+
+| Rate | Grade 1 share, season 6 | Mean grade, season 6 | Grade 4 stands, season 8 | Eight-season net |
+|---|---|---|---|---|
+| **12.5%** | 0.1% | 2.72 | 20.7 | **$6.93M** |
+| 15% | 0.9% | 2.52 | 13.2 | $6.65M |
+| 17.5% | 13.2% | 2.19 | 6.9 | $5.81M |
+| 20% | 34.8% | 1.82 | 2.9 | $4.66M |
+| 25% | 71.8% | 1.31 | 0.1 | $1.36M |
+
+**So the best rate changes with the fair.** While rebuilding, the lowest rate tested
+earned the most. At the `today` fair 17.5% won over five seasons, because the good
+vendors are already there. Go low to grow, then raise it with care. Rates under
+12.5% were not tested in a rebuild.
 
 **Player decides:** the rate, any premium for prime lots, which counter-offers
 to accept, and whom to sign from the applicant list. The slider runs from 10%
@@ -334,12 +496,13 @@ to 30%.
   Reason: the trap should be a choice, not a surprise.
 - **Proposed: greed stays harsh but is warned.** The order is vendor mood, then
   board letters, then falling reputation. Reason: the greedy manager is fired by
-  year four in every run, and players need to see why.
+  year four in every `today` run, and players need to see why.
 
 **Real anchors.** In 2026 Ohio took 15% outdoors and 12.5% to 22% in its food
 halls. North Carolina moved from footage rent to 15% in 2026, and a vendor of
-nearly 70 years left. Minnesota operators described keeping about 20% at a 15%
-fee (about 2018). Over 95% of Indiana's vendors return each year.
+nearly 70 years left. No published source for vendor grades was found. Minnesota
+operators described keeping about 20% at a 15% fee (about 2018). Over 95% of
+Indiana's vendors return each year.
 
 ### 3.4 Rushes and queues
 
@@ -447,18 +610,35 @@ quality more than money, because locals fill the empty lots.
 **Real anchors.** Ohio charged a flat $600 for vendor camping in 2026. No hookup
 count is published, so 90 is a design choice.
 
-### 3.8 Rides and the midway contract
+### 3.8 Rides and the carnival contract
 
 **Rule.** The fair does not own most rides. A carnival brings them and pays a
 share. Rides wear, inspections restore them, a breakdown costs sales, and a
-serious accident is rare but costs reputation. Age, wear and duplicates should
-all lower a ride's draw.
+serious accident is rare but costs reputation. Each ride is a thrill, family or
+kiddie ride with an age and a minimum height. Guest types want different classes.
+Age and second copies lower the draw, and a new ride gets a bump that fades. A
+better carnival signs once the crowd is big enough.
 
 | Sim result, default season | Value |
 |---|---|
 | Guest ride spending | $3,300,564, or $3.21 a head |
 | Fair's 35% share | $1,155,197 |
 | Share, bad season to good (P10 to P90) | $916,336 to $1,353,254 |
+
+The lineup matters as much as the count. Sim: `21_rides.csv`, fine Saturday.
+
+| Lineup | Thrill, family, kiddie | Ride spend per head | Family spending index |
+|---|---|---|---|
+| Ohio's 2026 list | 24, 14, 17 | $3.59 | 1.00 |
+| Mostly kiddie | 8, 8, 39 | $3.18 | 1.10 |
+| Short on rides for small children | 45, 8, 2 | $3.35 | 0.69 |
+| Run-down fair's 26 old rides | 8, 7, 11 | $2.09 | 0.64 |
+
+Ohio's real list is already close to the best mix, so there is little to gain by
+reshuffling it. With 25 second copies in a 55-ride lineup, spend falls to $3.23. The
+55 names sit in a swappable data file, `ohio_rides.ts`. Ride
+ages are invented. **Rides have no queues or capacity yet,** so Family Discount Day
+and Kids Day do not strain the kiddie rides as they should.
 
 **Proposed: the midway is one winter choice.** Reason: it is a clear decision
 with two different kinds of work. Ohio starts with one carnival, as in real
@@ -469,17 +649,24 @@ life.
 | Income | A share of ride sales, possibly a guarantee | A share from each owner, more upside |
 | Work | Adjust the lineup | Choose, place and renew every ride |
 | Risk | One partner to lose | Gaps in the lineup |
-| Simulated? | Yes | **No. Needs a model and a test** |
+| Simulated? | Yes, as a contract that grows from 26 to 55 rides | **No. Needs a model and a test** |
+
+**Proposed: sign one outfit, then pick a few extras.** Each winter the player signs
+a budget or a premium carnival and adds a handful of rides by hand, such as a
+headliner or a second kiddie train. Reason: it keeps the lineup choice without
+making anyone book 55 rides. The contract sizes are simulated. The extras are not
+(question 9).
 
 **Player decides:** the deal, wristband price, maintenance level and, later, a
 touring headliner ride.
 
 **Real anchors.** Talley Amusements runs Ohio's midway: more than 60 rides by
-the fair's count, 55 named on Talley's 2026 list, and a $38 wristband. Ohio's
+the fair's count, 55 named on Talley's 2026 list (22 thrill, 12 family, 14 kiddie,
+7 untagged), and a $38 wristband. Ohio's
 share is unpublished, so 35% is borrowed from a contract in Orange County,
 California. Texas, Minnesota, Iowa and Wisconsin run independent midways.
 
-### 3.9 Concerts
+### 3.9 Concerts, stages and the closing show
 
 **Rule.** A concert ticket includes fair admission, so ticket holders skip the
 gate. Acts pay through the friends who come along and the money spent inside.
@@ -495,20 +682,70 @@ Sim: `09_concerts.csv`, against no concert that day.
 | Packed Saturday | Mid | 5,577 | $1,785 | 5,440 | $15,801 |
 | Packed Saturday | Top | 9,668 | -$33,565 | 8,174 | -$32,338 |
 
-A mid act beats a top act every day tested. A star on a packed Saturday pushes
-out paying guests who cannot park. Past ten ticketed nights, shows split the same audience.
+A mid act beats a top act every day tested. A star on a packed Saturday pushes out
+paying guests who cannot park. Past ten ticketed nights, shows split the same
+audience.
 
 **Proposed: give headliners a purpose.** A top act should lift reputation and
 press for the season, and sell more seats once Grandstand Field is built.
 Reason: as modeled, the top tier never beats a mid act, so booking a star is
 always a mistake. Not simulated yet (question 15).
 
-**Player decides:** act tier for each night and which nights stay dark.
+**The closing show.** Fireworks or drones at 22:00, about 15 minutes, on no nights,
+Fridays and Saturdays, or every night. Guests stay for it and spend. Then everyone
+leaves at once, and an exit crew keeps the lots moving. Fireworks cost $12,000 a
+night, drones $30,000 and a full crew $2,500, all design choices.
+
+Sim: `28_show_night.csv`, normal weather, weighted officer plan. Sales are after
+19:00. Profit is after the cost of the show.
+
+| Night | Show | Exit crew | Sales | Satisfaction | Change in day profit |
+|---|---|---|---|---|---|
+| Tuesday | Fireworks | Full | +8.5% | +3.0 | -$8,372 |
+| Saturday | Fireworks | Full | +11.4% | +2.0 | $13,990 |
+| Saturday | Fireworks | Lean | +11.4% | **-1.9** | $15,865 |
+| Saturday | Drones | Full | +11.2% | +2.5 | -$3,756 |
+
+A lean crew, a quarter of the full one, earns slightly more that night and turns a
+happy crowd into an angry queue. Weekend drones need a sponsor to match fireworks.
+Sim: `29a_show_schedule.csv`, full crew.
+
+| Closing show | Net, year 1 | Satisfaction, year 1 | Five-season net |
+|---|---|---|---|
+| None | $582,481 | 73.78 | $2,983,569 |
+| **Fireworks, Fridays and Saturdays** | $608,547 | 74.45 | **$3,474,918** |
+| Fireworks, every night | $479,736 | 74.71 | $2,943,273 |
+
+A show needs officers. Sim: `30_show_trouble.csv`, fine Saturday, any serious
+incident.
+
+| Security | No show | Fireworks |
+|---|---|---|
+| No night officers | 62.1% | 83.7% |
+| Weighted plan | 0.0% | 3.0% |
+| Weighted plan, a quarter fewer officers | 3.9% | 16.2% |
+
+Weather cancels 17.7% of weekend fireworks and 21.8% of weekend drone shows, and
+half the price is still owed, plus the crew (`31_show_weather.csv`).
+
+**Proposed: a stage timeline.** The player drags set times for each stage. Shows
+that overlap split the audience. Good gaps pull the crowd past vendors on the way to
+the next one. Reason: Ohio already staggers its stages this way. Not simulated.
+
+**Proposed: a day with a shape.** Livestock in the morning, shows in the afternoon,
+a concert in the evening, rides late. Guests leave when nothing is on. Reason: it
+gives every hour a job. Ohio's own scheduled starts peak from 1 to 3 p.m. Not
+simulated.
+
+**Player decides:** act tier for each night, which nights stay dark, the closing
+show schedule and the size of the exit crew.
 
 **Real anchors.** Ohio's advance concert tickets include admission. In 2022 it
 had nearly 54,000 ticket buyers over ten concerts. Iowa's grandstand earned $8.33
 million against $7.97 million in costs (FY2025). What Ohio pays its acts was not
-found, so the act costs are design choices.
+found, so the act costs are design choices. Ohio's 2026 schedule has no nightly
+closing show. Texas ran a nightly one and New York had closing-night fireworks. **No
+real figure was found for any effect of a show on guests, sales or safety.**
 
 ### 3.10 Staff and satisfaction
 
@@ -531,6 +768,9 @@ Main lines, all design choices from `tunables.ts`.
 | | | Parking price | 8 |
 | | | Full lots | 5 |
 | | | Ride downtime | 5 |
+
+The newer systems add their own lines: pop-up clutter, small-child ride choice,
+hall mix, deal days, theme cards, the closing show and the exit queue.
 
 Reputation runs from 0.8 to 1.2, multiplies demand and moves each winter.
 
@@ -620,10 +860,12 @@ any incident record.
 ### 3.12 The loan, the board and land
 
 **Rule.** The run opens with a $2.0 million loan at 8%, already spent on
-start-up costs, and $600,000 in cash. All are design choices.
+basic repairs, and $600,000 in cash. All are design choices.
 
 - **Payment:** five equal yearly payments of about $501,000, calculated from
-  those terms. An average default season nets $528,227, so it barely covers one.
+  those terms. An average season at the `today` fair nets $528,227, so it barely
+  covers one. The first run-down season nets $159,479, so the opening cash has to
+  cover the rest.
 - **First miss:** the balance is restructured with 10% added and an extra year.
   If you own land, the most expensive parcel is sold at 70% of its price.
 - **Second miss:** you are fired. Clearing the loan wipes the slate.
@@ -653,6 +895,7 @@ offers a choice with a cost. The number per season is open.
 | Ride fails inspection | Ohio's tighter rules after the 2017 accident | Wear and accidents are in the sim |
 | Livestock illness limits the barns | H5N1 rules ended live calf births at Minnesota, 2024 | Card only |
 | Famous vendor threatens to leave | North Carolina, 2026 | Counter-offers are in the sim |
+| Vendor asks for an exception to the deal price | One vendor on Ohio's $3 Thursday list sold a $5 item, 2026 | **Proposed.** Card only |
 
 **Proposed: start with five invented cards** from the research idea bank. None
 is a claim about a real fair. Reason: each year gets its own story.
@@ -664,13 +907,171 @@ is a claim about a real fair. Reason: each year gets its own story.
 - **Closing-night table.** Hand out rebates, bonuses and invitations to return.
 - **Food of the year.** Feature one wild new item as a deal and a risk.
 
+### 3.14 The run-down start and the rebuild
+
+**Rule.** The fair starts at the bottom and grows by repairs, better vendors, a
+better carnival and a rising name. Repairs are winter projects, cheaper than most
+land: closed food lots, exhibit halls and tired landmarks. The full repair list costs
+$0.98 million. Running costs grow as the site reopens and the crowd returns.
+
+The managers are the five in section 4, with settings scaled to the smaller fair.
+Attendance as a share of today's. Sim: `17b_rundown_arc.csv`, 1,000 seeds, runs
+still going.
+
+| Manager | Year 1 | Year 2 | Year 4 | Year 6 | Year 8 | Year 10 |
+|---|---|---|---|---|---|---|
+| Balanced | 56.8% | 58.0% | 66.8% | 84.0% | 92.4% | 96.4% |
+| Cautious | 57.5% | 58.7% | 64.9% | 75.1% | 87.9% | 92.5% |
+| No security | 55.9% | 54.6% | 59.2% | 68.1% | 71.8% | 74.0% |
+| Baseline | 56.7% | 55.9% | 61.2% | 65.3% | 66.1% | 66.2% |
+| Greedy | 49.9% | 39.7% | 27.2% | Fired | Fired | Fired |
+
+Loan and recovery. Sim: `18_rundown_loans.csv`.
+
+| Manager | Loan paid by year 6 | Missed a payment in 5 years | Fired by year 4 | 90% of today by year 8 |
+|---|---|---|---|---|
+| Balanced | 85.0% | 42.7% | 13.9% | 68.4% |
+| Cautious | 59.0% | 71.2% | 35.9% | 30.0% |
+| No security | 70.2% | 56.7% | 28.0% | 0.0% |
+| Baseline | 49.5% | 71.0% | 42.5% | 0.0% |
+| Greedy | 0.0% | 100.0% | 67.0% | 0.0% |
+
+- **Cash is the brake** in years one to three. Then the climb is quick: balanced
+  first reaches 90% of today in a median of seven seasons.
+- **Doing nothing stalls** near two thirds of today's crowd.
+- **Skipping security is punished less here,** because small crowds make less
+  trouble. Those runs stall instead of ending (question 18).
+- **Events help.** In a smaller test, balanced reached 90% by year eight in 70.3% of
+  runs without them, 81.0% with two deal Thursdays and weekend fireworks, and 83.5%
+  with theme cards too (`29b_event_managers.csv`, `33b_theme_managers.csv`).
+
+**One rule was added during the build.** Reputation cannot fall below its floor, and
+the run-down fair starts there, so a greedy manager had nothing to lose and got
+rich. Now part of the public stays away after a season worse than the floor
+(question 16).
+
+**Player decides:** what to repair first, and how much cash to keep for the loan.
+
+**Real anchors.** Ohio's rebuild cost $460 million and is finished. Every repair
+price here is a design choice.
+
+### 3.15 Food variety
+
+**Rule.** Each stand sells one of 21 item types. Stands with the same item share its
+demand, with a smaller return for each extra one. More kinds of food lift the food
+bonus, and an item new this year gets a bump that fades.
+
+Sim: `20_variety.csv`, 134 stands either way. Saturday shows the same pattern.
+
+| Day | List | Visitors | Food spend per head | Satisfaction |
+|---|---|---|---|---|
+| Tuesday | 21 items | 76,595 | $9.48 | 76.5 |
+| Tuesday | 6 items | 74,412 | $8.33 | 73.6 |
+
+**Player decides:** which applicants to sign, and whether a lot goes to a tenth fry
+stand or the only gyro.
+
+**Real anchors.** On the fair's 2026 $3 Thursday list of 64 vendors, 13 chose some
+kind of fries, 5 pizza, 4 corn dogs and 4 fried Oreos. Duplicates are normal at a
+real fair.
+
+**Proposed: reward one-of-a-kind stands more than repeats are punished.** Reason: a
+fair with ten fry stands is an ordinary fair, not a badly run one. The balance
+between the two has not been tested.
+
+### 3.16 Exhibit halls
+
+**Rule.** Indoor booths come in ten categories, from crafts to home improvement.
+Each has a rent, an appeal and a level of pushiness. The hall counts most when the
+crowd is indoors, so mostly in rain. Past 20% of the hall, more of one category
+annoys guests. **That saturation rule is the same number for every category,
+churches, causes and political parties included.**
+
+Sim: `22a_halls.csv`, 220 booths. Points are the hall's effect on satisfaction.
+
+| Mix | Points, fine | Points, rain | Booth rent, year 1 | Five-season net |
+|---|---|---|---|---|
+| Highest rent | -3.3 | -5.4 | $540,000 | $580,501 |
+| Balanced | 0.0 | 0.0 | $487,000 | $2,586,370 |
+| Guest-pleasing | 0.6 | 1.0 | $462,800 | $2,922,412 |
+
+Chasing rent earns $53,000 more in year one and $2.01 million less over five. Any
+category at half the hall costs about 3.1 points on a rain day from saturation
+alone (`22b_saturation.csv`).
+
+**Player decides:** the booth mix and the rent.
+
+**Real anchors.** About 300 commercial exhibitors, and indoor booths at $900 to
+$1,500 (2026). The real booth mix is not published.
+
+### 3.17 Fair-run stands
+
+**Rule.** The fair can run a few food stands itself, selling local products. It keeps
+the whole sale and pays for stock, labor and setup. Guests like them. Priced far
+under the market, they take trade from private vendors nearby.
+
+Sim: `23a_own_stands.csv`, two stands, one stand's result for the day.
+
+| Day | At market price | Commission from a private stand there | At 40% of market price |
+|---|---|---|---|
+| Fine Saturday | $3,732 | $1,801 | -$1,216 |
+| Ordinary Tuesday | $1,041 | $1,185 | -$2,213 |
+| Rainy Tuesday | -$884 | $746 | -$2,929 |
+
+Over five seasons four stands at market price lift net from $2,586,370 to
+$3,102,672, so they are nearly always right (question 19). Four at 40% drop it to
+$1,918,533, and private vendors back fall from 96.1% to 88.5%
+(`23b_own_stands_seasons.csv`).
+
+**Player decides:** how many, what price, and which lots to give up.
+
+**Real anchors.** In Ohio farm commodity groups run the local-product stands. The
+dairy, cattlemen's and poultry associations are on the 2026 vendor list, and several
+share the Taste of Ohio Cafe in the Agriculture Center. New York's 25 cent milk bar
+poured nearly 300,000 cups in 2026.
+
+**Proposed: describe these stands as run by farm groups in partnership with the
+fair.** Reason: that is how Ohio does it.
+
+### 3.18 Sponsorships
+
+**Rule.** Sponsors sign in winter for one to three years: naming rights, a sponsor
+for each day, banner packages, or an exclusive soft drink. Offers follow the crowd
+and the fair's name. The `today` fair earns $500,000 in its first season, the
+run-down fair $100,764.
+
+Sim: `24b_sponsor_incident.csv`, `24c_deal_length.csv` and `24d_exclusive.csv`.
+
+| Choice or event | Result |
+|---|---|
+| One fight on the Midway | Next year's sponsorship down 20.0% |
+| One panic on the Midway | Down 28.6% |
+| Three-year deals, six ordinary seasons | $100,761 less than one-year deals |
+| Three-year deals, second season washed out | $13,390 more |
+| Exclusive drink deal | $120,001 more a season. Drink vendors back 88.6%, against 95.4% |
+| Exclusive drink deal, five-season net | $2,761,796, against $2,586,370 |
+| Every naming right sold, no exclusive | $2,535,710. The fair starts to feel like an ad |
+
+**Player decides:** what to sell, to whom and for how long.
+
+**Real anchors.** Iowa reported $1.8 million of sponsorship in FY2025. Ohio's income
+is unpublished. Ohio does not grant exclusive products to vendors, so the drink deal
+is a game choice. Real sponsor names are placeholders, like every other real name.
+
+**Proposed: end the season with a livestock auction.** On the last day, animals from
+the youth shows sell to sponsors. The total depends on how well you treated those
+sponsors all year. Reason: it gives twelve days a finale and makes sponsor relations
+visible. Ohio's Sale of Champions closed the 2026 fair and raised $396,500. Not
+simulated.
+
 ---
 
 ## 4. A season in numbers
 
-### The default season
+### The default season at today's fair
 
-Every setting left alone. Sim: `01_baseline_pnl.csv`.
+This is the reference season, not the one a new player sees. Every setting left
+alone. Sim: `01_baseline_pnl.csv`.
 
 | Line | Mean | P10 | P90 |
 |---|---|---|---|
@@ -713,9 +1114,40 @@ The model runs richer than Ohio on that last line, and the gap cannot be pinned
 down because Ohio publishes no revenue by line. FY2024 ran from July 2023 to June
 2024, so it most likely holds the 2023 fair, whose prices still need checking.
 
-### Five managers
+### Season one at the run-down fair
 
-Scripted players ran the fair for up to eight seasons. Sim: `11a_loans.csv` and
+Every setting left alone, with the cheaper habits the old fair had, such as a $10
+gate. Sim: `17a_rundown_pnl.csv`.
+
+| Line | Mean | Share of today |
+|---|---|---|
+| **Visitors** | 582,440 | 56.7% |
+| Gate | $3,343,471 | 44.3% |
+| Midway share | $372,156 | 32.2% |
+| Sponsorship | $100,764 | 20.2% |
+| **Total revenue** | **$7,163,524** | 41.0% |
+| **Total cost** | **$7,004,044** | 41.3% |
+| **Net before loan** | **$159,479** | 30.2% |
+
+### Ten seasons of rebuilding
+
+The balanced manager from the run-down start. Sim: `17b_rundown_arc.csv`, means over
+runs still going, except cash.
+
+| Season | Visitors | Net before loan | Median cash | Food lots open | Grade 4 stands | Sponsorship |
+|---|---|---|---|---|---|---|
+| 1 | 582,970 | $132,411 | $308,534 | 67 | 0 | $100,764 |
+| 3 | 629,600 | $961,579 | $654,086 | 83 | 0 | $100,420 |
+| 5 | 769,675 | $1,328,414 | $1,238,451 | 130 | 6.2 | $163,255 |
+| 8 | 949,242 | $949,688 | $2,105,636 | 134 | 13.3 | $401,800 |
+| 10 | 989,917 | $1,165,132 | $2,260,474 | 134 | 14.0 | $458,038 |
+
+It matches today's crowd within ten seasons in 41.2% of runs. Section 3.14 compares
+all five managers.
+
+### Five managers at today's fair
+
+Scripted players ran the `today` fair for up to eight seasons. Sim: `11a_loans.csv` and
 `11b_cash.csv`.
 
 | Manager | How it plays |
@@ -750,8 +1182,8 @@ partly because it bought nothing.
 ## 5. Technology and build
 
 **The core exists.** The simulation is plain TypeScript: pure functions, seeded,
-no file access, no runtime dependencies. It has 43 passing tests, 9 of the core
-and 34 balance targets. The same seed and choices always give the same fair. It
+no file access, no runtime dependencies. It has 135 passing tests, 39 of the core
+and 96 balance targets. The same seed and choices always give the same fair. It
 becomes the game core.
 
 | Layer | Choice | Notes |
@@ -774,9 +1206,44 @@ that stepped and whole days match.
 - **Proposed:** marquee signs stay readable from all four headings, by facing
   the camera or repeating on each side. Settle this in the style test.
 
-**Performance is unknown.** A 3D test scene with a built-in frame rate benchmark
-is being made. Its results are pending. They decide the visible guest count and
-whether a desktop app is needed.
+**The look: approved, with more detail to come.** Alex approved the overhead 3D
+direction on December 27, with one request: more detail, so the fair looks more
+natural.
+
+**Proposed detail pass.** Reason: the style test is clean but bare.
+
+- **Ground:** grass, worn paths and patched asphalt in place of flat color.
+- **Planting and props:** trees, benches, bins, light poles, string lights, banners.
+- **Stands:** menus, coolers, a line at the counter, small differences between
+  neighbors.
+- **Guests:** more sizes, groups and strollers.
+- **Placement:** slightly off the grid, so nothing looks stamped.
+- **Wear:** the run-down fair shows faded paint, weeds and cracked asphalt, and
+  repairs visibly freshen it.
+
+Detail costs frame time, so the benchmark is rerun after the pass.
+
+**Performance: a browser is enough on the three machines tested.** The 3D style test
+ran its benchmark from 250 to 6,000 visible guests, by day and night. Results:
+`experiments/3d-style-test/benchmarks.md`. Every average sat at the display's cap.
+
+| Machine | Average fps | Lowest "slowest 1%" fps | CPU and GPU time, 6,000 guests at night |
+|---|---|---|---|
+| Desktop, RTX 4080 SUPER | 180.0 | 175.1 | 3.6 ms |
+| Desktop, Radeon RX 5500 (about 2019) | 59.9 | 58.1 | 5.0 ms |
+| iPhone 17 Pro, Safari | 59.9 to 60.0 | 49.2 | CPU 1.7 ms. Safari hides GPU time |
+
+A 60 fps frame allows 16.7 ms.
+
+- **The crowd is cheap.** Draw calls stay at 25 to 27 at every guest count.
+- **The fixed scene is the cost,** mostly shadows and lighting. On weak hardware,
+  lower shadow quality first, not guest count.
+- **Untested:** a laptop with integrated graphics, an older phone, a long phone
+  session with its heat and battery drain, and a full-screen run on the RX 5500.
+
+**Proposed pass bar: 60 fps with 1,000 visible guests at night on a laptop with
+integrated graphics.** It waits for your decision (question 13). The RX 5500 takes
+3.7 ms a frame at that load, but it is a dedicated card.
 
 **Saving.** A save holds the seed, the player's choices and the fair's state,
 written at the end of each day. Safari can erase a site's saved data after seven
@@ -784,20 +1251,24 @@ days of browser use without a visit, so export and import of a save file belong
 in the first playable build.
 
 **Repository.** `itemsandstuffllc-prog/state-fair-tycoon`, created from the
-Claude Code Game Studios template. Its hooks stay off until these changes from
-`Game Studios template review.md` are made:
+Claude Code Game Studios template. The GitHub copy was compared with the reviewed
+template file by file and matched. The changes that `Game Studios template
+review.md` called for are in the first pull request
+(`setup/harden-template-and-import`). The template's hooks stay off in any copy
+that does not have them.
 
-1. Turn off the update check, the one hook that uses the network.
-2. Remove the Notification hook.
-3. Make hooks prefer the project folder over the current folder.
-4. Remove the grants in three skills that let any shell command run unprompted.
-5. Remove the pytest and `get_yaml_key` rules.
-6. Remove `validate-write.sh`, or accept its warnings.
-7. Delete `CODEOWNERS` and `FUNDING.yml`.
+1. The update check, the one hook that uses the network, is turned off.
+2. The Notification hook is removed.
+3. Hooks prefer the project folder over the current folder.
+4. The grants in three skills that let any shell command run unprompted are gone.
+5. The pytest and `get_yaml_key` rules are removed.
+6. `validate-write.sh` no longer runs as a hook.
+7. `CODEOWNERS` and `FUNDING.yml` are deleted.
 
-Keep game data in `assets/data/`, because the template's commit check only reads
-JSON there. Compare the GitHub copy with the reviewed one first; the review could
-not confirm they match.
+Left alone on purpose: most skills still write files without asking, and the
+prototype skill can still run a few git commands unprompted. The review lists
+them. Keep game data in `assets/data/`, because the template's commit check only
+reads JSON there.
 
 **Each fair is data (proposed).** Five settings and a set of rosters describe a
 fair. Reason: one engine can then run every fair, and new ones become content
@@ -857,16 +1328,17 @@ No calendar dates until phase 1 gives a basis for them.
 
 | Phase | What gets built | Exit test |
 |---|---|---|
-| **0. Research and simulation** (done) | Reports, rosters, balance model | 34 of 34 balance targets hit; 43 tests pass |
-| **1. 3D style test and art rules** | Test scene, stand kit, one ride, one landmark, day and night, four headings | Benchmark results recorded on Alex's desktop. Browser or desktop app decided. Alex approves the look. Art rules on one page |
+| **0. Research and simulation** (done) | Reports, rosters, balance model | 96 of 96 balance target checks hit; 135 tests pass |
+| **1. 3D style test and art rules** | Test scene, stand kit, one ride, one landmark, day and night, four headings | Benchmark results recorded, done on three machines, with a laptop on integrated graphics still to run. Browser chosen on those results. Alex approved the look on December 27 and asked for more detail; the detail pass and a benchmark rerun are still to do. Art rules on one page |
 | **2. A playable Ohio season** | Twelve days on the real map, prices, vendors, staff, security, daily report, save export | A default season in the game matches the headless core exactly for the same seed. A new player can say why attendance moved, from the report alone |
-| **3. The multi-year loop** | Winter, contracts, loan, board, parcels, storm protection, warnings | A ten-season run finishes. All 34 targets are rerun and any change is explained. No tester is fired without having seen a warning |
+| **3. The multi-year loop** | Winter, repairs, contracts, loan, board, parcels, storm protection, warnings | A ten-season run finishes. All 96 target checks are rerun and any change is explained. No tester is fired without having seen a warning |
 | **4. Content and polish** | Event deck, sound, full rosters, relaxed setting, endless play | Strangers finish year one without help. The legal read is done and every name is cleared or swapped |
 | **5. Phones** | Portrait layout, touch, store builds | Saves survive a restart and an app update. Google's 12-tester run is complete |
 
 **Order inside phase 3.** Add storm protection and sales-based tolerance to the
-simulation first, rerun the tables, then build the screens. Expect the loan
-results in section 4 to move.
+simulation first, along with ride queues and vendor mood. Test the newer systems
+together, rerun the tables, then build the screens. Expect the loan results in
+sections 3.14 and 4 to move.
 
 Other fairs come after phase 4. **Proposed:** make Texas the second. Its coupons,
 many ride owners and 24-day run would test the data format hardest.
@@ -877,8 +1349,9 @@ many ride owners and 24-day run would test the data format hardest.
 
 One line each. The default applies if you skip it.
 
-1. **Giant Slide:** include it, leave it out, or ask the fair? Default: leave it
-   out until confirmed.
+1. **Giant Slide:** decided. It stays in the game as a fixed landmark, at the
+   north edge of Kiddieland beside the SkyGlider's south station, where the 2022
+   map shows it. Still open: whether it was there in 2026.
 2. **Which ten fairs?** By attendance: Texas, Minnesota, Iowa, Arizona, Tulsa,
    Ohio, North Carolina, New York, Washington, Wisconsin. For variety, the
    research swaps Tulsa and Washington for the Big E and Indiana. Default: the
@@ -890,21 +1363,45 @@ One line each. The default applies if you skip it.
 5. **Storm protection:** insurance, a forgiven payment, or both? Default: both.
 6. **Forgiveness trigger:** any storm day, or weekend storms only? Weekday storms
    alone still give a losing year 40.9% of the time. Default: any storm day.
-7. **Run length:** ten seasons, or eight, which is already tested? Default: ten.
+7. **Run length:** ten seasons, or eight? Both are now simulated. Default: ten.
 8. **Being fired:** any second miss, as simulated, or only two misses in a row?
    Default: any second miss.
-9. **Midway:** one carnival to start, with ride-by-ride booking later? Default:
-   yes.
+9. **Midway:** sign one carnival, budget or premium, and pick a few extra rides,
+   instead of booking every ride? Default: yes.
 10. **Game price:** pay once with paid fair packs? Default: yes.
 11. **Park and ride, detectors and chaperone rule:** Ohio already has all three.
     Start them off so the player chooses? Default: off.
 12. **Armory Lot:** cheaper, bigger, or replaced? Ohio already opened the real
-    one. Default: replaced.
-13. **Performance target:** which computer and what frame rate count as a pass?
-    No default. Needed for phase 1.
+    one, and the 2026 map does not show where it is. Do you know the spot?
+    Default: replaced.
+13. **Performance target:** is 60 fps with 1,000 visible guests at night, on a
+    laptop with integrated graphics, the right bar? The three machines tested so
+    far pass. Default: yes, and test one such laptop in phase 1.
 14. **Board areas:** four, or add agriculture and neighbors? Default: four.
 15. **Headliners:** should a top act earn a reputation bump so it is worth
     booking? As modeled a mid act always does better. Default: yes.
+16. **The stay-away rule:** the build added it so that greed cannot pay at a fair
+    with no name to lose. Part of the public stays away after a season worse than
+    the reputation floor. Keep it? Default: keep it.
+17. **Speed of the rebuild:** balanced play first reaches 90% of today's crowd in
+    a median of seven seasons. Too fast? Default: keep it, with ten seasons to
+    play.
+18. **No security at a small fair:** should it hurt more? 70.2% of those runs
+    still pay off the loan by year six. Default: yes, a little.
+19. **Three easy answers:** fair-run stands at market price, the guest-pleasing
+    hall mix and the exclusive drink deal are nearly always right. Add a cost or a
+    limit? Default: yes, starting with a cap on fair-run stands.
+20. **Vendor mood:** show it during the season, so harm from commission, deal days
+    and cheap fair-run stands is visible before winter? Default: yes.
+21. **Theme cards:** make discounts scarce, trim Senior Day's 9.5% draw, and let
+    too many cause and sponsor days annoy some guests? Default: yes to a limit on
+    discount days, and hold the other two for playtests.
+22. **Deal price floor:** a $2 deal beats $3 for the fair on the day. Set a floor,
+    or leave it to the vendors' reaction? Default: leave it, once mood is visible.
+23. **Exit crew:** a season-long hire that also helps on concert nights? Default:
+    yes. As simulated, it is hired only for show nights.
+24. **Real districts as zones:** replace the six invented zones with the fair's
+    own, plus Town Square? Default: yes, then rerun the targets.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
@@ -916,6 +1413,8 @@ or a public records request, improves the model right away.
 | Bus cost | $20,500 per lot per day | Decides whether park and ride pays |
 | Ohio's midway share | 35% of ride sales | $1,155,197 a season |
 | Teen share of the crowd | 14%, with 55% unsupervised after 18:00 | The main driver of night tension |
+| Sponsorship income | $500,000 a season | Sets the scale of every deal |
+| Crowd on each special day | Senior Day draws 9.5% more | Sizes every theme card |
 
 ---
 
@@ -923,7 +1422,14 @@ or a public records request, improves the model right away.
 
 ### Balance targets
 
-34 of 34 hit. Sim: `targets.csv`.
+96 of 96 checks hit. Sim: `targets.csv`. All 135 tests pass.
+
+**What a hit means.** The design team set every target, and the model was tuned to
+meet it. A hit shows the game can behave as designed. It does not show that it
+matches a real fair. Most of the newer numbers are design choices with no published
+anchor, and the newer systems were tuned mostly one at a time.
+
+**Targets 1 to 14:** 34 checks, `today`, newer systems neutral.
 
 | Id | Target | Goal | Measured |
 |---|---|---|---|
@@ -962,10 +1468,37 @@ or a public records request, improves the model right away.
 | 13 | Two cooling stations | Pay when hot, not when mild | $3,257 hot Saturday; -$5,000 mild |
 | 14 | Too few hookups | Clearly fewer big vendors return | 40: 80.5%; 90: 96.5% |
 
+**Targets 15 to 44:** 62 checks. A sample is below; the rest are in the file. 15, 25
+and 34 confirm that nothing earlier moved.
+
+| Id | Target | Goal | Measured |
+|---|---|---|---|
+| 16a, 16b | Run-down season one | 55% to 70% of today's crowd; net -$0.20M to $0.30M | 56.7%; $0.16M |
+| 17a | Balanced at 90% of today by season 8 | At least 60% | 68.4% |
+| 18a | Run-down: balanced pays off by season 6 | At least 65% | 85.0% |
+| 33a, 33b | Show night, serious incident | At least 5 points worse with no officers; at most 8% with the weighted plan | 83.7% against 62.1%; 3.0% |
+| 37a, 37b | Real 2026 calendar | Visitors up 2% to 6%; net within $200,000 | 2.5%; -$119,929 |
+| 44 | Veterans and Military Day, no officers | Risk 10% to 25% lower | Sunday -22.3%, Saturday -15.3% |
+
+### What the simulation does not cover
+
+- **Ride queues and capacity.** Family Discount Day and Kids Day do not strain the
+  kiddie rides.
+- **The newer systems tuned together.** The only combined runs are the managers with
+  deal days, shows and cards.
+- **The real layout.** It still uses six invented zones.
+- **Senior Day's extras.** Ohio's health screenings and free tribute concert are left
+  out.
+- **Chairlift and carousel ticket income,** and a season-long lift from headliners.
+- **Storm protection, the board's targets, live night responses** and booking rides
+  one at a time.
+- **Every paragraph marked Proposed,** unless it says otherwise.
+
 ### Tunables that matter most
 
 All live in `sim/src/tunables.ts`. Every one is a design choice except overhead,
-which is derived from Ohio's FY2024 agency payroll.
+which is derived from Ohio's FY2024 agency payroll, and the $3 deal price, which is
+Ohio's own.
 
 | Setting | Value | Note |
 |---|---|---|
@@ -983,3 +1516,10 @@ which is derived from Ohio's FY2024 agency payroll.
 | Starting cash | $600,000 | |
 | Year-round overhead | $6,790,000 | Derived |
 | Offseason rentals, net | $2,200,000 | |
+| Lot repair: back, hall, prime | $4,000, $6,000, $8,000 | |
+| Yearly chance to climb from grade 1, 2, 3 | 0.8, 0.85, 0.95 | After two good seasons |
+| Crowd lost per unit below the reputation floor | 1.25 | The added stay-away rule |
+| Saturation share, every hall category | 20% | One number for all |
+| Default deal price | $3 | Ohio, 2026 |
+| Extra chance to quit per deal day past two: grade 3, 4 | 1.2%, 2.2% | |
+| Extra visits taken from other days | 30% | |

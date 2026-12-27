@@ -1,9 +1,15 @@
 export type Weather = 'fine' | 'normal' | 'hot' | 'rain' | 'storm';
-export type Tier = 'local' | 'established' | 'iconic';
+/** Grades 1 to 4 in order: pop-up, plain trailer, polished trailer, signature stand. */
+export type Tier = 'popup' | 'local' | 'established' | 'iconic';
 export type LotKind = 'back' | 'prime' | 'hall';
 export type ConcertTier = 'none' | 'local' | 'mid' | 'top';
 export type IncidentKind = 'vandalism' | 'brawl' | 'panic';
 export type ParcelId = 'armory' | 'campground' | 'shuttle' | 'southmidway' | 'frontage' | 'grandstand' | 'farm' | 'village';
+
+export type StartKind = 'today' | 'rundown';
+export type ProjectId = 'dairy' | 'chairlift' | 'park' | 'hall1' | 'hall2' | 'hall3';
+export type AssetId = 'midway' | 'chairlift' | 'hall' | 'days' | 'packages' | 'stages' | 'gates' | 'kids' | 'drinks' | 'drones';
+export type ShowKind = 'none' | 'fireworks' | 'drones';
 
 /** Everything the player decides before a season. */
 export interface Policy {
@@ -34,8 +40,6 @@ export interface Policy {
   beerCutoff: number;
   /** Park-and-ride lots running on each of the 12 days. */
   parkAndRide: number[];
-  seniorDay: number | null;
-  freeMorning: number | null;
   concerts: ConcertTier[];
   /** Cooling stations per zone, and whether they only run on hot days. */
   cooling: number[];
@@ -44,7 +48,80 @@ export interface Policy {
   rvFee: number;
   sellParcelOnMiss: boolean;
   prepayLoan: boolean;
+  // Addendum 2. These act only while the new systems are on (FairState.live).
+  /** Pick newcomers for items the fair does not have yet. */
+  favorVariety: boolean;
+  /** Give a pop-up's lot to a better applicant when no lot is free. */
+  replacePopups: boolean;
+  /** Best carnival contract to ask for: 0 budget, 1 regional, 2 major. */
+  carnival: number;
+  /** Wanted share of thrill, family and kiddie rides. Null keeps the current mix. */
+  rideMix: number[] | null;
+  /** Wanted share of booths by category. Null keeps the default mix. */
+  boothMix: number[] | null;
+  /** Booth rent against market. */
+  boothRent: number;
+  /** Food stands the fair runs itself, and their menu price against market. */
+  ownStands: number;
+  ownStandPrice: number;
+  /** Sponsorable assets on offer in winter, and the length of new deals. */
+  sponsorAssets: AssetId[];
+  sponsorYears: 1 | 2 | 3;
+  // Addendum 3. Off by default.
+  /** Days (0 to 11) on which every food vendor sells a small portion at the deal price. */
+  dealDays: number[];
+  dealPrice: number;
+  /** Closing show at 22:00 on the listed days. */
+  show: ShowKind;
+  showDays: number[];
+  /** Traffic and parking crew on show nights. 0 is none, 1 is a full crew. */
+  exitStaff: number;
+  // Addendum 4. Empty by default.
+  /** One theme card or none for each of the 12 days. */
+  calendar: (CardId | null)[];
 }
+
+export type CardId = 'senior' | 'freeMorning' | 'seniorMorning' | 'family' | 'veterans' | 'college' | 'kids' | 'sensory' | 'charity' | 'cause';
+
+/** A themed day, as data. Hours are indexes, 0 is 9:00. Arrays are by segment. */
+export interface ThemeCard {
+  readonly name: string;
+  /** True when it cuts prices, so part of its crowd comes from other days. */
+  readonly discount: boolean;
+  readonly cost: number;
+  readonly goodwill: number;
+  readonly lift: readonly number[];
+  readonly pays: readonly number[];
+  /** Paying guests who come along with the extra ones. */
+  readonly bring?: { readonly from: number; readonly to: number; readonly per: number };
+  /** The original free morning window. */
+  readonly freeMorning?: boolean;
+  /** Ride price against normal, for some segments and hours. */
+  readonly rides?: { readonly price: number; readonly from: number; readonly to: number; readonly segments: readonly number[] };
+  /** Rides without lights and sound: thrill riders spend a little less until that hour. */
+  readonly quietRides?: { readonly to: number; readonly spend: number };
+  readonly needsKiddieRides?: boolean;
+  /** Tilts arrivals over the day. Positive is later. */
+  readonly arrive?: number;
+  /** Extra leaving rate of families from 17:00. */
+  readonly leaveEarly?: number;
+  /** Food spending after 18:00, and beer sales, against normal. */
+  readonly eveningFood?: number;
+  readonly beer?: number;
+  /** Tension per hour from 20:00 at comfort density. */
+  readonly latePressure?: number;
+  /** Calmer nights: share fewer unsupervised teens, and tension eased per hour by a uniformed presence. */
+  readonly calm?: { readonly teens: number; readonly presence: number };
+  /** Heat illness risk against a normal crowd. */
+  readonly heatRisk?: number;
+}
+
+/** Repairs ordered in winter. They finish before the next season. */
+export interface Works { lots: number; projects: ProjectId[] }
+
+export interface Ride { cls: number; model: number; name: string; /** Heights admitted, inches. */ min: number; max: number; age: number; /** Seasons since it joined this lineup, 99 for an old hand. */ since: number }
+
+export interface Deal { asset: AssetId; amount: number; yearsLeft: number }
 
 export interface Vendor {
   id: number;
@@ -61,6 +138,10 @@ export interface Vendor {
   /** Smoothed sales as a share of a normal year. */
   trend: number;
   hasHookup: boolean;
+  /** Index into the item list. */
+  item: number;
+  /** Good seasons in a row. */
+  streak: number;
 }
 
 export interface Loan {
@@ -87,6 +168,26 @@ export interface FairState {
   underConstruction: boolean;
   loan: Loan;
   fired: boolean;
+  start: StartKind;
+  /** True when grades, variety, lineup, halls and sponsor deals act. Off in the `today` start by default. */
+  live: boolean;
+  lots: Record<LotKind, number>;
+  /** 0 to 3, how much exhibit hall space is open. */
+  hallStage: number;
+  /** Landmark condition, 0 to 1. */
+  landmarks: number;
+  projects: ProjectId[];
+  /** Crowd the payroll is sized for, as a share of today's. */
+  crowdIndex: number;
+  carnival: number;
+  /** Share of the public that stays away after seasons worse than the reputation floor can show. */
+  shunned: number;
+  rides: Ride[];
+  /** Booths let, by category. */
+  booths: number[];
+  deals: Deal[];
+  /** Seasons since each food item arrived, -1 when nobody sells it. */
+  itemAge: number[];
 }
 
 export interface DayContext {
@@ -99,10 +200,14 @@ export interface DayContext {
   demandNoise: number;
   concertNoise: number;
   teenMood: number[];
+  /** Uniform draw for the wind at show time. */
+  wind: number;
   /** Uniform draws for incidents: [night hour][zone] pairs of (does it happen, which kind). */
   rolls: number[][];
   /** Demand share lost to bad press. */
   press: number;
+  /** Demand share that moved to a discount day of the same season. */
+  shifted: number;
 }
 
 export interface Incident { day: number; hour: number; zone: number; kind: IncidentKind; cost: number }
@@ -110,7 +215,9 @@ export interface Incident { day: number; hour: number; zone: number; kind: Incid
 export type SatisfactionLine =
   | 'start' | 'landmarks' | 'shows' | 'food' | 'clean' | 'fineDay' | 'extras'
   | 'crowding' | 'gateQueue' | 'foodQueue' | 'litter' | 'heat' | 'price' | 'menuPrice'
-  | 'parkingPrice' | 'fullLots' | 'rides' | 'patrols' | 'incidents' | 'busRide' | 'complaints';
+  | 'parkingPrice' | 'fullLots' | 'rides' | 'patrols' | 'incidents' | 'busRide' | 'complaints'
+  | 'shabby' | 'halls' | 'ownStands' | 'familyRides'
+  | 'dealDay' | 'show' | 'exitQueue';
 
 export interface DayResult {
   day: number;
@@ -131,7 +238,17 @@ export interface DayResult {
   foodHourly: number[][]; // [category][hour]
   foodLost: number[]; // demand lost to queues by category
   mealQueueMinutes: number; // worst hour
+  /** Food purchases, small portions included. */
+  foodItems: number;
   rides: number;
+  ridesHourly: number[];
+  /** Ride spending at normal prices, a count of rides taken. */
+  rideUnits: number;
+  /** Beer sold after 18:00, part of drink sales. */
+  beer: number;
+  /** Mean tension over the zones from 20:00. */
+  lateTension: number;
+  themeCost: number;
   rainGear: number;
   gate: number;
   parking: number;
@@ -154,19 +271,30 @@ export interface DayResult {
   /** Fair income from the day (commission at the day's blended rate) less the costs that depend on the day. */
   contribution: number;
   foodCommission: number;
+  /** The fair's own stands: sales, and stock plus labor. */
+  ownSales: number;
+  ownCost: number;
+  /** Share of guest-hours spent indoors. */
+  indoorShare: number;
+  show: 'none' | 'on' | 'cancelled';
+  showCost: number;
 }
 
 export interface RevenueLines {
   gate: number; parking: number; foodCommission: number; boothRent: number; rainGear: number; midwayShare: number;
   concerts: number; sponsorship: number; rentals: number; camping: number; rvFees: number;
+  ownStands: number;
 }
 export interface CostLines {
   wages: number; security: number; sanitation: number; entertainment: number; buses: number; utilities: number;
   marketing: number; insurance: number; overhead: number; premiums: number; cooling: number; policies: number;
   incidents: number; parcelUpkeep: number;
+  ownStands: number;
+  show: number;
+  themes: number;
 }
 
-export interface VendorSettlement { id: number; gross: number; commission: number; take: number }
+export interface VendorSettlement { id: number; gross: number; commission: number; take: number; /** Extra cost of deal portions, not part of the split. */ dealCost: number }
 
 export interface SeasonResult {
   year: number;
@@ -184,6 +312,9 @@ export interface SeasonResult {
   net: number;
   vendorCount: number;
   iconicCount: number;
+  /** Stands at grade 1, 2, 3 and 4. */
+  grades: number[];
+  itemCount: number;
   vendorQuality: number;
   settlements: VendorSettlement[];
   incidents: Incident[];
@@ -202,4 +333,10 @@ export interface WinterReport {
   /** Return rate of established and iconic vendors. */
   bigReturnRate: number;
   leftIconic: number;
+  /** Vendors that moved up a grade. */
+  climbed: number;
+  /** Return rate of vendors by category: drinks, meals, snacks. */
+  returnByCategory: number[];
+  /** Return rate of vendors by grade. */
+  returnByGrade: number[];
 }
