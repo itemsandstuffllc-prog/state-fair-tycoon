@@ -164,11 +164,11 @@ Players cannot move or sell these.
 | Smokey Bear, Natural Resources Park | At the fair since 1959; 14 feet tall; 8-acre park | Confirmed |
 | Carousel, Carousel District | Near OHIO Gate on 11th Avenue. New in 2026; 32 figures; $3; about 26,000 rides | Confirmed |
 | Celeste Center | 10,200 seats, indoor | Confirmed |
-| Giant Slide | Opened in 1969 | **Unconfirmed for 2026.** Not on the official map, but the map names no individual midway rides. Not on the carnival's 2026 list either, but that lists the carnival's own 55 rides, two portable slides among them, and would not list a fair-owned slide |
+| Giant Slide | Opened in 1969. On the 2022 map it stands at the north edge of Kiddieland, beside the SkyGlider's south station | **In the game, by Alex's decision,** at its 2022 spot. Whether it still stood in 2026 is unconfirmed: it is not on the 2026 map, which names no individual midway rides, or on the carnival's 2026 list, which covers only the carnival's own 55 rides |
 
 In the sim, fully restored landmarks add a flat 7 satisfaction points. The
-run-down fair starts with them at 40% condition. Chairlift and carousel ticket
-income is not modeled yet.
+run-down fair starts with them at 40% condition. Chairlift, carousel and slide
+ticket income is not modeled yet.
 
 ### Lots
 
@@ -1206,6 +1206,23 @@ that stepped and whole days match.
 - **Proposed:** marquee signs stay readable from all four headings, by facing
   the camera or repeating on each side. Settle this in the style test.
 
+**The look: approved, with more detail to come.** Alex approved the overhead 3D
+direction on December 27, with one request: more detail, so the fair looks more
+natural.
+
+**Proposed detail pass.** Reason: the style test is clean but bare.
+
+- **Ground:** grass, worn paths and patched asphalt in place of flat color.
+- **Planting and props:** trees, benches, bins, light poles, string lights, banners.
+- **Stands:** menus, coolers, a line at the counter, small differences between
+  neighbors.
+- **Guests:** more sizes, groups and strollers.
+- **Placement:** slightly off the grid, so nothing looks stamped.
+- **Wear:** the run-down fair shows faded paint, weeds and cracked asphalt, and
+  repairs visibly freshen it.
+
+Detail costs frame time, so the benchmark is rerun after the pass.
+
 **Performance: a browser is enough on the three machines tested.** The 3D style test
 ran its benchmark from 250 to 6,000 visible guests, by day and night. Results:
 `experiments/3d-style-test/benchmarks.md`. Every average sat at the display's cap.
@@ -1236,9 +1253,9 @@ in the first playable build.
 **Repository.** `itemsandstuffllc-prog/state-fair-tycoon`, created from the
 Claude Code Game Studios template. The GitHub copy was compared with the reviewed
 template file by file and matched. The changes that `Game Studios template
-review.md` called for are made on the setup branch, in the first pull request.
-Until that is merged the main branch is still the unchanged template, and its
-hooks stay off.
+review.md` called for are in the first pull request
+(`setup/harden-template-and-import`). The template's hooks stay off in any copy
+that does not have them.
 
 1. The update check, the one hook that uses the network, is turned off.
 2. The Notification hook is removed.
@@ -1312,7 +1329,7 @@ No calendar dates until phase 1 gives a basis for them.
 | Phase | What gets built | Exit test |
 |---|---|---|
 | **0. Research and simulation** (done) | Reports, rosters, balance model | 96 of 96 balance target checks hit; 135 tests pass |
-| **1. 3D style test and art rules** | Test scene, stand kit, one ride, one landmark, day and night, four headings | Benchmark results recorded, done on three machines, with a laptop on integrated graphics still to run. Browser or desktop app decided. Alex approves the look. Art rules on one page |
+| **1. 3D style test and art rules** | Test scene, stand kit, one ride, one landmark, day and night, four headings | Benchmark results recorded, done on three machines, with a laptop on integrated graphics still to run. Browser chosen on those results. Alex approved the look on December 27 and asked for more detail; the detail pass and a benchmark rerun are still to do. Art rules on one page |
 | **2. A playable Ohio season** | Twelve days on the real map, prices, vendors, staff, security, daily report, save export | A default season in the game matches the headless core exactly for the same seed. A new player can say why attendance moved, from the report alone |
 | **3. The multi-year loop** | Winter, repairs, contracts, loan, board, parcels, storm protection, warnings | A ten-season run finishes. All 96 target checks are rerun and any change is explained. No tester is fired without having seen a warning |
 | **4. Content and polish** | Event deck, sound, full rosters, relaxed setting, endless play | Strangers finish year one without help. The legal read is done and every name is cleared or swapped |
@@ -1332,9 +1349,9 @@ many ride owners and 24-day run would test the data format hardest.
 
 One line each. The default applies if you skip it.
 
-1. **Giant Slide:** include it, leave it out, or ask the fair? The map and the
-   carnival's ride list cannot settle it. If you know whether it still stood in
-   2026, that does. Default: leave it out until confirmed.
+1. **Giant Slide:** decided. It stays in the game as a fixed landmark, at the
+   north edge of Kiddieland beside the SkyGlider's south station, where the 2022
+   map shows it. Still open: whether it was there in 2026.
 2. **Which ten fairs?** By attendance: Texas, Minnesota, Iowa, Arizona, Tulsa,
    Ohio, North Carolina, New York, Washington, Wisconsin. For variety, the
    research swaps Tulsa and Washington for the Big E and Indiana. Default: the
