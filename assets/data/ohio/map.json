@@ -1,0 +1,2717 @@
+{
+  "about": {
+    "title": "State Fair Tycoon: Ohio fairgrounds layout",
+    "date": "2026-12-27",
+    "units": "meters (approximate)",
+    "coordinates": "[east, north]. North is up. The origin [0, 0] is the southwest corner of the area the printed map covers. Polygons are open rings: do not repeat the first point.",
+    "transform": "The printed 2026 map has north on its left. Turned 90 degrees clockwise. From the layout note's grid (x runs 0 to 10 north to south, y runs 0 to 8 east to west): east = (8 - y) * 0.713 * 180, north = (10 - x) * 180.",
+    "scale": {
+      "metersPerGridColumn": 180,
+      "approximate": true,
+      "basis": "The map has no scale bar. The site-boundary outline is set to 360 acres, which gives 180 m per grid column.",
+      "check": "The SkyGlider line comes out at about 720 m; it is described as a half-mile ride, about 805 m. Treat all distances as good to about 15 percent, and building sizes as drawn sizes."
+    },
+    "names": "nameKey is the real name as printed on the map, for lookup only. Swap in the invented name for display. Proposals and unnamed things carry a plain working name. label is a short name for the sketch.",
+    "confidence": "high = printed and clearly placed; medium = shape or spot is simplified; low = a guess or a proposal with little support. source \"proposal\" means the map does not show it.",
+    "fields": "legend is the printed legend entry, as district-number. zone null means outside every game zone. setting is a reading of how the building is drawn, \"unknown\" where that cannot be told.",
+    "readFrom": "docs/research/notes/design/ohio_map_layout.md",
+    "buildingSizes": "Building footprints were traced from the visitor map, which draws buildings larger than life. On December 27, 2026 each was shrunk about its centre to a published size where one exists and by a typical factor where none does. The traced outline is kept as tracedPolygon, and size records the basis and confidence. See docs/research/notes/design/ohio_building_sizes.md."
+  },
+  "bounds": {
+    "frame": {
+      "width": 1027,
+      "height": 1800,
+      "note": "The rectangle the printed map covers. Origin is its southwest corner."
+    },
+    "site": {
+      "id": "site-boundary",
+      "nameKey": "Ohio Expo Center grounds, as drawn",
+      "source": "proposal",
+      "confidence": "low",
+      "polygon": [[674, 1800], [674, 1066], [1010, 1066], [1010, 54], [110, 54], [77, 367], [44, 684], [12, 1066], [0, 1066], [0, 1800]],
+      "note": "Drawn from the outer edge of the fairground land on the map, north lots included. Leaves out the Highway Patrol Academy, the Ohio History Center and its lot. The map cuts off the north and northwest edges, so the true boundary is not known there. The scale assumes this outline is 360 acres."
+    },
+    "gatedGrounds": [
+      {
+        "id": "grounds-north",
+        "nameKey": "Cardinal District grounds",
+        "source": "map 2026",
+        "confidence": "medium",
+        "polygon": [[554, 1620], [554, 1476], [674, 1476], [674, 1080], [199, 1080], [199, 1273], [331, 1273], [331, 1476], [434, 1476], [434, 1620]],
+        "note": "Edge of the colored district on the map. No fence line is drawn."
+      },
+      {
+        "id": "grounds-south",
+        "nameKey": "Grounds south of 17th Avenue",
+        "source": "map 2026",
+        "confidence": "medium",
+        "polygon": [[1010, 1053], [1010, 54], [110, 54], [77, 367], [44, 684], [13, 1053]],
+        "note": "From 17th Avenue to 11th Avenue and Clara Street to the railroad. No fence line is drawn."
+      }
+    ],
+    "streets": [
+      {
+        "id": "street-17th-avenue",
+        "nameKey": "17TH AVENUE",
+        "source": "map 2026",
+        "confidence": "high",
+        "line": [[0, 1067], [1027, 1067]],
+        "note": "Cuts the fair in two. No crosswalk, bridge or tunnel is drawn."
+      },
+      {
+        "id": "street-11th-avenue",
+        "nameKey": "11TH AVENUE",
+        "source": "map 2026",
+        "confidence": "high",
+        "line": [[0, 25], [1027, 25]]
+      },
+      {
+        "id": "street-clara",
+        "nameKey": "CLARA STREET",
+        "source": "map 2026",
+        "confidence": "high",
+        "line": [[1019, 1053], [1019, 40]]
+      },
+      {
+        "id": "street-plaza",
+        "nameKey": "PLAZA",
+        "source": "map 2026",
+        "confidence": "high",
+        "line": [[886, 1080], [886, 1449], [853, 1485], [681, 1571], [562, 1625]],
+        "note": "The name is printed only near 17th Avenue. The bend to the northwest is the same road as drawn."
+      },
+      {
+        "id": "street-north-road",
+        "nameKey": "Unnamed road north of 17th Avenue",
+        "source": "map 2026",
+        "confidence": "medium",
+        "line": [[681, 1800], [681, 1080]],
+        "note": "Drawn with no name. It lines up with Velma Avenue south of 17th."
+      },
+      {
+        "id": "street-korbel",
+        "nameKey": "KORBEL AVENUE",
+        "source": "map 2026",
+        "confidence": "high",
+        "line": [[142, 1800], [142, 1080]],
+        "note": "Partly hidden by the symbol key."
+      },
+      {
+        "id": "street-lausche-lane",
+        "nameKey": "LAUSCHE LANE",
+        "source": "map 2026",
+        "confidence": "high",
+        "line": [[329, 1476], [329, 1278]]
+      },
+      {
+        "id": "street-ohio-avenue",
+        "nameKey": "OHIO AVENUE",
+        "source": "map 2026",
+        "confidence": "high",
+        "line": [[375, 108], [327, 72], [122, 72]]
+      },
+      {
+        "id": "street-viaduct-way",
+        "nameKey": "VIADUCT WAY",
+        "source": "map 2026",
+        "confidence": "high",
+        "line": [[94, 364], [122, 72]]
+      }
+    ],
+    "railroad": {
+      "id": "railroad",
+      "nameKey": "RAILROAD",
+      "source": "map 2026",
+      "confidence": "high",
+      "line": [[0, 1051], [23, 684], [55, 367], [94, 0]]
+    }
+  },
+  "gates": [
+    {
+      "id": "gate-1",
+      "nameKey": "CARDINAL GATE 1",
+      "source": "map 2026",
+      "confidence": "medium",
+      "type": "walking",
+      "at": [488, 1620],
+      "note": "North Entrance. The arch is drawn across the plaza block; the gate line is placed at the block's north edge. Designer, December 27: this is the main gate, and it is the grand one, with tall steel towers, a long canopy carrying the fair's name in big letters that guests walk under, and ticket booths between the towers. The real lettered gate may stand elsewhere. The map does not have to be exact.",
+      "main": true,
+      "style": "grand-gate"
+    },
+    {
+      "id": "gate-2",
+      "nameKey": "GATE 2",
+      "source": "map 2026",
+      "confidence": "high",
+      "type": "unmarked",
+      "at": [674, 1323],
+      "note": "Both shuttles pass through."
+    },
+    {
+      "id": "gate-17th-avenue",
+      "nameKey": "17TH AVENUE GATE",
+      "source": "map 2026",
+      "confidence": "high",
+      "type": "walking",
+      "at": [728, 1053],
+      "note": "East Entrance. No number is printed."
+    },
+    {
+      "id": "gate-7",
+      "nameKey": "GATE 7",
+      "source": "map 2026",
+      "confidence": "high",
+      "type": "vehicle",
+      "at": [946, 54],
+      "note": "Opens to Natural Resources Park."
+    },
+    {
+      "id": "gate-8",
+      "nameKey": "OHIO GATE 8",
+      "source": "map 2026",
+      "confidence": "high",
+      "type": "walking",
+      "at": [456, 54],
+      "note": "South Entrance."
+    },
+    {
+      "id": "gate-9",
+      "nameKey": "GATE 9",
+      "source": "map 2026",
+      "confidence": "high",
+      "type": "vehicle",
+      "at": [231, 54],
+      "note": "Opens to Ohio Avenue, behind the livestock barns."
+    },
+    {
+      "id": "gate-10",
+      "nameKey": "GATE 10",
+      "source": "map 2026",
+      "confidence": "high",
+      "type": "unmarked",
+      "at": [144, 1053],
+      "note": "Livestock road, northwest corner."
+    },
+    {
+      "id": "gate-11",
+      "nameKey": "GATE 11",
+      "source": "map 2026",
+      "confidence": "high",
+      "type": "unmarked",
+      "at": [221, 1053],
+      "note": "Opens to Mallway."
+    }
+  ],
+  "zones": [
+    {
+      "id": "gate-plaza",
+      "nameKey": "CARDINAL DISTRICT",
+      "source": "proposal",
+      "confidence": "medium",
+      "simZone": "Gate Plaza",
+      "setting": "outdoor",
+      "districts": [
+        "CARDINAL DISTRICT",
+        "CAROUSEL DISTRICT (gate plaza only)"
+      ],
+      "polygons": [
+        [[554, 1620], [554, 1476], [674, 1476], [674, 1080], [199, 1080], [199, 1273], [331, 1273], [331, 1476], [434, 1476], [434, 1620]],
+        [[524, 180], [524, 54], [379, 54], [379, 153], [443, 153], [443, 180]]
+      ],
+      "note": "Two pieces: the Cardinal District, and a small second plaza inside OHIO Gate."
+    },
+    {
+      "id": "food-row",
+      "nameKey": "MAIN STREET DISTRICT",
+      "source": "proposal",
+      "confidence": "medium",
+      "simZone": "Food Row",
+      "setting": "outdoor",
+      "districts": [
+        "MAIN STREET DISTRICT (without Bricker)"
+      ],
+      "polygons": [
+        [[524, 1053], [524, 576], [454, 554], [429, 605], [429, 684], [441, 720], [441, 943], [457, 943], [457, 1053]]
+      ]
+    },
+    {
+      "id": "midway",
+      "nameKey": "MIDWAY DISTRICT",
+      "source": "proposal",
+      "confidence": "medium",
+      "simZone": "Midway",
+      "setting": "outdoor",
+      "districts": [
+        "MIDWAY DISTRICT (without Celeste Center and the Agriculture Center)"
+      ],
+      "polygons": [
+        [[1010, 1053], [1010, 680], [773, 680], [742, 517], [644, 517], [644, 576], [524, 576], [524, 711], [639, 711], [639, 904], [524, 904], [524, 1053]]
+      ]
+    },
+    {
+      "id": "kiddieland-and-park",
+      "nameKey": "CAROUSEL DISTRICT",
+      "source": "proposal",
+      "confidence": "medium",
+      "simZone": "Kiddieland and Park",
+      "setting": "outdoor",
+      "districts": [
+        "CAROUSEL DISTRICT",
+        "CENTRAL PARK",
+        "NATURAL RESOURCES PARK"
+      ],
+      "polygons": [
+        [[429, 605], [454, 554], [436, 486], [418, 450], [434, 396], [459, 356], [511, 353], [524, 310], [524, 180], [443, 180], [443, 153], [379, 153], [379, 54], [234, 54], [234, 193], [353, 193], [334, 367], [261, 367], [261, 450], [290, 450], [290, 605]],
+        [[757, 396], [905, 225], [946, 54], [524, 54], [524, 119], [728, 119], [728, 310], [735, 310], [735, 396]]
+      ],
+      "note": "Two pieces, split by the three halls: Kiddieland, Central Park and the carousel plaza to the west; Natural Resources Park and an open strip to the east."
+    },
+    {
+      "id": "town-square",
+      "nameKey": "TOWN SQUARE DISTRICT",
+      "source": "proposal",
+      "confidence": "medium",
+      "simZone": "Kiddieland and Park",
+      "setting": "outdoor",
+      "districts": [
+        "TOWN SQUARE DISTRICT"
+      ],
+      "polygons": [
+        [[742, 517], [726, 410], [735, 396], [735, 310], [524, 310], [511, 353], [459, 356], [434, 396], [418, 450], [436, 486], [454, 554], [524, 576], [644, 576], [644, 517]]
+      ],
+      "note": "New seventh zone, carved out of the simulation's Kiddieland and Park."
+    },
+    {
+      "id": "barns-and-exhibits",
+      "nameKey": "LIVESTOCK DISTRICT",
+      "source": "proposal",
+      "confidence": "medium",
+      "simZone": "Barns and Exhibits",
+      "setting": "indoor",
+      "districts": [
+        "LIVESTOCK DISTRICT",
+        "Bricker Marketplace",
+        "Ohio Agriculture Center",
+        "Machinery Social Hall, Fair Flea Market, Rabbit & Poultry"
+      ],
+      "polygons": [
+        [[457, 1053], [457, 943], [441, 943], [441, 720], [429, 684], [429, 605], [290, 605], [290, 450], [261, 450], [261, 367], [334, 367], [353, 193], [234, 193], [234, 54], [110, 54], [77, 367], [44, 684], [13, 1053]],
+        [[1010, 680], [1010, 400], [755, 400], [735, 396], [726, 410], [742, 517], [773, 680]],
+        [[728, 310], [728, 119], [524, 119], [524, 310]]
+      ],
+      "note": "Three pieces: the livestock side with Bricker, the Agriculture Center, and the three halls near OHIO Gate."
+    },
+    {
+      "id": "concert-hall",
+      "nameKey": "WCOL Celeste Center Concerts",
+      "source": "proposal",
+      "confidence": "medium",
+      "simZone": "Concert Hall",
+      "setting": "indoor",
+      "districts": [
+        "MIDWAY DISTRICT (Celeste Center only)"
+      ],
+      "polygons": [
+        [[639, 904], [639, 711], [524, 711], [524, 904]]
+      ]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "kasich-hall",
+      "nameKey": "Kasich Hall",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Kasich Hall",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": "gate-plaza",
+      "legend": "cardinal-6",
+      "polygon": [[571, 1254], [571, 1136], [647, 1136], [647, 1254]],
+      "tracedPolygon": [[549, 1287], [549, 1103], [669, 1103], [669, 1287]],
+      "size": {
+        "meters": [76, 118],
+        "shrunkBy": [0.64, 0.64],
+        "basis": "Published exhibit floor, 75,000 sq ft, plus 30% for the lobby, meeting rooms and cafe.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "lausche-youth-space",
+      "nameKey": "Lausche Youth Exploration Space, Presented by The Ohio Soybean Council",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Lausche",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": "gate-plaza",
+      "legend": "cardinal-5",
+      "polygon": [[356, 1427], [356, 1324], [408, 1324], [408, 1427]],
+      "tracedPolygon": [[334, 1471], [334, 1280], [430, 1280], [430, 1471]],
+      "size": {
+        "meters": [52, 103],
+        "shrunkBy": [0.54, 0.54],
+        "basis": "Published event floor, 52,000 sq ft, plus 10%.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "first-aid-building",
+      "nameKey": "FIRST AID",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "First Aid",
+      "kind": "service",
+      "setting": "indoor",
+      "zone": "gate-plaza",
+      "polygon": [[581, 1378], [581, 1352], [610, 1352], [610, 1378]],
+      "tracedPolygon": [[563, 1393], [563, 1337], [628, 1337], [628, 1393]],
+      "size": {
+        "meters": [29, 26],
+        "shrunkBy": [0.45, 0.45],
+        "basis": "No published size. Small service buildings are drawn the most oversized on the visitor map, so this one is shrunk to 45% each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "cardinal-gate-restrooms",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Restrooms",
+      "kind": "service",
+      "setting": "indoor",
+      "zone": "gate-plaza",
+      "polygon": [[537, 1453], [537, 1440], [550, 1440], [550, 1453]],
+      "note": "Small hut with a restroom symbol, no printed name.",
+      "tracedPolygon": [[529, 1460], [529, 1433], [558, 1433], [558, 1460]],
+      "size": {
+        "meters": [13, 13],
+        "shrunkBy": [0.45, 0.45],
+        "basis": "No published size. Small service buildings are drawn the most oversized on the visitor map, so this one is shrunk to 45% each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "cardinal-stage",
+      "nameKey": "Cardinal Stage",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Cardinal Stage",
+      "kind": "stage",
+      "setting": "outdoor",
+      "zone": "gate-plaza",
+      "legend": "cardinal-8",
+      "polygon": [[522, 1129], [522, 1094], [542, 1094], [542, 1129]],
+      "tracedPolygon": [[516, 1139], [516, 1084], [548, 1084], [548, 1139]],
+      "size": {
+        "meters": [20, 35],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "rhodes-center",
+      "nameKey": "RHODES CENTER",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Rhodes Center",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": "gate-plaza",
+      "public": false,
+      "polygon": [[366, 1201], [366, 1175], [309, 1175], [309, 1180], [278, 1180], [278, 1188], [307, 1188], [307, 1195], [278, 1195], [278, 1208], [307, 1208], [307, 1221], [318, 1221], [318, 1201]],
+      "note": "Faded on the map.",
+      "tracedPolygon": [[417, 1206], [417, 1136], [293, 1136], [293, 1148], [227, 1148], [227, 1172], [289, 1172], [289, 1190], [227, 1190], [227, 1226], [289, 1226], [289, 1260], [313, 1260], [313, 1206]],
+      "size": {
+        "meters": [88, 46],
+        "shrunkBy": [0.47, 0.37],
+        "basis": "Read off the venue floor plan: two halls 96 ft and 138 ft long and 70 to 72 ft wide, beside a cafeteria 100 ft by 65 ft.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/buildings-and-floorplans/rhodes-center",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "ffa-building",
+      "nameKey": "FFA",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "FFA",
+      "kind": "other",
+      "setting": "indoor",
+      "zone": "gate-plaza",
+      "public": false,
+      "polygon": [[352, 1249], [352, 1228], [380, 1228], [380, 1249]],
+      "note": "Faded on the map. Not in the layout note's footprint table; measured by eye from a close-up.",
+      "tracedPolygon": [[343, 1255], [343, 1222], [389, 1222], [389, 1255]],
+      "size": {
+        "meters": [28, 21],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "celeste-center",
+      "nameKey": "WCOL Celeste Center Concerts",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Celeste Center",
+      "kind": "concert hall",
+      "setting": "indoor",
+      "zone": "concert-hall",
+      "legend": "midway-3",
+      "polygon": [[544, 859], [544, 754], [616, 754], [616, 859]],
+      "tracedPolygon": [[527, 884], [527, 729], [633, 729], [633, 884]],
+      "size": {
+        "meters": [72, 105],
+        "shrunkBy": [0.68, 0.68],
+        "basis": "Published open floor, 60,000 sq ft, plus 35% for backstage, lobby and walls. The allowance is a guess.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "the-barnyard",
+      "nameKey": "The Barnyard",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "The Barnyard",
+      "kind": "barn",
+      "setting": "unknown",
+      "zone": "midway",
+      "legend": "midway-4",
+      "polygon": [[549, 671], [549, 611], [594, 611], [594, 671]],
+      "note": "Pig races and petting zoo. Drawn as a block; the map does not say if it is roofed.",
+      "tracedPolygon": [[535, 688], [535, 594], [608, 594], [608, 688]],
+      "size": {
+        "meters": [45, 60],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "agriculture-center",
+      "nameKey": "Ohio Agriculture Center, Presented by Nationwide®",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Agriculture Center",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "midway-6",
+      "polygon": [[951, 577], [951, 460], [878, 460], [878, 452], [823, 452], [823, 505], [850, 505], [850, 588], [890, 588], [890, 577]],
+      "note": "L-shaped. Four small unnamed boxes at its southwest corner are left off.",
+      "tracedPolygon": [[991, 612], [991, 423], [873, 423], [873, 410], [783, 410], [783, 495], [827, 495], [827, 630], [892, 630], [892, 612]],
+      "size": {
+        "meters": [128, 136],
+        "shrunkBy": [0.62, 0.62],
+        "basis": "Published total, 177,491 sq ft, of which 100,760 is exhibit floor. Taken as 85% on the ground. The share is a guess.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "brown-sheep-building",
+      "nameKey": "Brown Sheep Building, Presented by Kubota",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Brown Sheep",
+      "kind": "barn",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "livestock-1",
+      "polygon": [[270, 1034], [270, 966], [417, 966], [417, 1034]],
+      "tracedPolygon": [[234, 1051], [234, 949], [453, 949], [453, 1051]],
+      "size": {
+        "meters": [147, 68],
+        "shrunkBy": [0.67, 0.67],
+        "basis": "Published event floor, 104,000 sq ft, plus 5% for walls.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "bricker-marketplace",
+      "nameKey": "Bricker Marketplace",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Bricker",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "main-street-2",
+      "polygon": [[278, 910], [278, 796], [409, 796], [409, 910]],
+      "note": "In the Main Street District on the map. The zone plan groups it with the exhibit halls.",
+      "tracedPolygon": [[248, 936], [248, 770], [439, 770], [439, 936]],
+      "size": {
+        "meters": [131, 114],
+        "shrunkBy": [0.69, 0.69],
+        "basis": "Published event floor, 155,000 sq ft, plus 5% for walls.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "practice-ring",
+      "nameKey": "PRACTICE RING",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Practice Ring",
+      "kind": "arena",
+      "setting": "unknown",
+      "zone": "barns-and-exhibits",
+      "public": false,
+      "polygon": [[290, 762], [290, 730], [411, 730], [411, 762]],
+      "note": "Faded on the map.",
+      "tracedPolygon": [[268, 767], [268, 725], [433, 725], [433, 767]],
+      "size": {
+        "meters": [121, 32],
+        "shrunkBy": [0.74, 0.74],
+        "basis": "Published size of the paddock, 40,660 sq ft. That the paddock is this ring is our matching.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "taft-coliseum",
+      "nameKey": "Taft Coliseum",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Taft Coliseum",
+      "kind": "arena",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "livestock-2",
+      "polygon": [[288, 700], [288, 626], [388, 626], [388, 700]],
+      "tracedPolygon": [[264, 718], [264, 608], [412, 608], [412, 718]],
+      "size": {
+        "meters": [100, 74],
+        "shrunkBy": [0.68, 0.68],
+        "basis": "Published arena floor only, 25,200 sq ft. Multiplied by 3.2 for seating, concourses and wings, which is a guess.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "gilligan-complex",
+      "nameKey": "Gilligan Complex",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Gilligan Complex",
+      "kind": "barn",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "livestock-3",
+      "polygon": [[172, 911], [189, 737], [184, 724], [113, 720], [105, 795], [100, 900], [118, 908]],
+      "tracedPolygon": [[201, 1010], [235, 657], [225, 630], [80, 621], [64, 774], [54, 986], [90, 1004]],
+      "size": {
+        "meters": [89, 191],
+        "shrunkBy": [0.49, 0.49],
+        "basis": "Published south half, 70,000 sq ft, doubled, plus 10%.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "dairy-building",
+      "nameKey": "Butter Cow & Dairy Building",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Dairy Building",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "livestock-5",
+      "polygon": [[230, 590], [230, 551], [273, 551], [273, 590]],
+      "tracedPolygon": [[217, 601], [217, 540], [286, 540], [286, 601]],
+      "size": {
+        "meters": [43, 39],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "cooper-arena",
+      "nameKey": "Cooper Arena",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Cooper Arena",
+      "kind": "arena",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "livestock-6",
+      "polygon": [[105, 592], [105, 554], [189, 554], [189, 592]],
+      "tracedPolygon": [[86, 601], [86, 545], [208, 545], [208, 601]],
+      "size": {
+        "meters": [84, 38],
+        "shrunkBy": [0.7, 0.7],
+        "basis": "Published arena floor only, 14,212 sq ft. Multiplied by 2.5 for seating and walls, which is a guess.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "voinovich-livestock-center",
+      "nameKey": "Voinovich Livestock Center",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Voinovich",
+      "kind": "barn",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "livestock-7",
+      "polygon": [[138, 495], [138, 412], [225, 412], [225, 495]],
+      "tracedPolygon": [[105, 527], [105, 380], [258, 380], [258, 527]],
+      "size": {
+        "meters": [87, 83],
+        "shrunkBy": [0.57, 0.57],
+        "basis": "Published event floor, 71,000 sq ft, plus 10% for the annex and rooms.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "oneill-swine-building",
+      "nameKey": "O'Neill Swine Building",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "O'Neill Swine",
+      "kind": "barn",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "livestock-8",
+      "polygon": [[146, 334], [146, 246], [233, 246], [233, 334]],
+      "tracedPolygon": [[127, 353], [127, 227], [252, 227], [252, 353]],
+      "size": {
+        "meters": [87, 88],
+        "shrunkBy": [0.7, 0.7],
+        "basis": "Published event floor, 78,000 sq ft, plus 5% for walls.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "denny-hales-arena",
+      "nameKey": "DENNY HALES ARENA",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Denny Hales Arena",
+      "kind": "arena",
+      "setting": "unknown",
+      "zone": "barns-and-exhibits",
+      "public": false,
+      "polygon": [[278, 342], [278, 250], [317, 250], [317, 342]],
+      "note": "Faded on the map.",
+      "tracedPolygon": [[264, 360], [264, 232], [331, 232], [331, 360]],
+      "size": {
+        "meters": [39, 92],
+        "shrunkBy": [0.58, 0.71],
+        "basis": "Published outer size, 300 ft by 128 ft.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "ohio-showcase",
+      "nameKey": "Ohio Showcase",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Ohio Showcase",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": "town-square",
+      "legend": "town-square-1",
+      "polygon": [[550, 533], [550, 502], [593, 502], [593, 533]],
+      "tracedPolygon": [[506, 565], [506, 470], [637, 470], [637, 565]],
+      "size": {
+        "meters": [43, 31],
+        "shrunkBy": [0.32, 0.32],
+        "basis": "No building size is published, only rooms of 1,866, 4,868 and 4,293 sq ft. Taken as about 14,000 sq ft on the ground, which is a guess.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "machinery-social-hall",
+      "nameKey": "Machinery Social Hall",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Machinery Social",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "carousel-3",
+      "polygon": [[572, 290], [572, 259], [680, 259], [680, 290]],
+      "style": "historic-open-pavilion",
+      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
+      "tracedPolygon": [[531, 302], [531, 247], [721, 247], [721, 302]],
+      "size": {
+        "meters": [108, 31],
+        "shrunkBy": [0.57, 0.57],
+        "basis": "Published floor of the North Commercial pavilion, 36,288 sq ft. Which pavilion is which is our matching.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "fair-flea-market",
+      "nameKey": "Fair Flea Market",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Flea Market",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "carousel-4",
+      "polygon": [[576, 228], [576, 205], [676, 205], [676, 228]],
+      "style": "historic-open-pavilion",
+      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
+      "tracedPolygon": [[531, 239], [531, 194], [721, 194], [721, 239]],
+      "size": {
+        "meters": [100, 23],
+        "shrunkBy": [0.53, 0.53],
+        "basis": "Published floor of the South Commercial pavilion, 25,740 sq ft. Which pavilion is which is our matching.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "rabbit-and-poultry",
+      "nameKey": "Rabbit & Poultry",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Rabbit & Poultry",
+      "kind": "barn",
+      "setting": "indoor",
+      "zone": "barns-and-exhibits",
+      "legend": "carousel-5",
+      "polygon": [[574, 176], [574, 143], [678, 143], [678, 176]],
+      "style": "historic-open-pavilion",
+      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
+      "tracedPolygon": [[531, 189], [531, 130], [721, 130], [721, 189]],
+      "size": {
+        "meters": [104, 33],
+        "shrunkBy": [0.55, 0.55],
+        "basis": "Published floor of the Poultry Pavilion, 36,288 sq ft. Which pavilion is which is our matching.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "cox-fine-arts",
+      "nameKey": "Cox Fine Arts",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Cox Fine Arts",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": "kiddieland-and-park",
+      "legend": "carousel-8",
+      "polygon": [[387, 240], [387, 185], [422, 185], [422, 240]],
+      "note": "A small gallery surrounded by the Carousel District, so it stays in that zone rather than becoming an island of Barns and Exhibits.",
+      "tracedPolygon": [[376, 256], [376, 169], [433, 169], [433, 256]],
+      "size": {
+        "meters": [35, 55],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "admin-building",
+      "nameKey": "ADMIN",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Admin",
+      "kind": "service",
+      "setting": "indoor",
+      "zone": "kiddieland-and-park",
+      "public": false,
+      "polygon": [[343, 583], [343, 559], [356, 559], [356, 583]],
+      "note": "Faded on the map. Not in the footprint table; measured by eye.",
+      "tracedPolygon": [[336, 598], [336, 544], [363, 544], [363, 598]],
+      "size": {
+        "meters": [13, 24],
+        "shrunkBy": [0.45, 0.45],
+        "basis": "No published size. Small service buildings are drawn the most oversized on the visitor map, so this one is shrunk to 45% each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "maintenance-office",
+      "nameKey": "MAINT. OFFICE",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Maint. Office",
+      "kind": "service",
+      "setting": "indoor",
+      "zone": "kiddieland-and-park",
+      "public": false,
+      "polygon": [[281, 160], [281, 126], [314, 126], [314, 160]],
+      "note": "Faded on the map.",
+      "tracedPolygon": [[261, 180], [261, 106], [334, 106], [334, 180]],
+      "size": {
+        "meters": [33, 34],
+        "shrunkBy": [0.45, 0.45],
+        "basis": "No published size. Small service buildings are drawn the most oversized on the visitor map, so this one is shrunk to 45% each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "maintenance-complex",
+      "nameKey": "MAINTENANCE COMPLEX",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Maintenance",
+      "kind": "service",
+      "setting": "indoor",
+      "zone": null,
+      "public": false,
+      "polygon": [[938, 325], [938, 269], [964, 269], [964, 325]],
+      "note": "Faded on the map, on plain gray land in no district.",
+      "tracedPolygon": [[923, 360], [923, 234], [979, 234], [979, 360]],
+      "size": {
+        "meters": [26, 56],
+        "shrunkBy": [0.45, 0.45],
+        "basis": "No published size. Small service buildings are drawn the most oversized on the visitor map, so this one is shrunk to 45% each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "ohio-history-center",
+      "nameKey": "Ohio History Center",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "History Center",
+      "kind": "hall",
+      "setting": "indoor",
+      "zone": null,
+      "legend": "cardinal-1",
+      "polygon": [[816, 1630], [816, 1581], [867, 1581], [867, 1630]],
+      "note": "Outside the gates, reached by its own shuttle. Listed under the Cardinal District in the legend.",
+      "tracedPolygon": [[801, 1645], [801, 1566], [882, 1566], [882, 1645]],
+      "size": {
+        "meters": [51, 49],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "ohio-village",
+      "nameKey": "OHIO VILLAGE",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Ohio Village",
+      "kind": "other",
+      "setting": "outdoor",
+      "zone": null,
+      "legend": "cardinal-1",
+      "polygon": [[821, 1765], [833, 1708], [773, 1708], [723, 1738], [733, 1776]],
+      "note": "A group of small buildings, given here as one outline. It runs to the edge of the map.",
+      "tracedPolygon": [[847, 1778], [866, 1688], [770, 1688], [690, 1735], [706, 1796]],
+      "size": {
+        "meters": [110, 68],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "highway-patrol-academy",
+      "nameKey": "HIGHWAY PATROL ACADEMY",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Highway Patrol Academy",
+      "kind": "other",
+      "setting": "indoor",
+      "zone": null,
+      "public": false,
+      "polygon": [[739, 1366], [739, 1206], [836, 1206], [836, 1366]],
+      "note": "A neighbor, not part of the fair.",
+      "tracedPolygon": [[710, 1413], [710, 1159], [865, 1159], [865, 1413]],
+      "size": {
+        "meters": [97, 160],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "butter-cow",
+      "nameKey": "Butter Cow & Dairy Building",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Butter cow",
+      "building": "dairy-building",
+      "zone": "barns-and-exhibits",
+      "at": [252, 571]
+    },
+    {
+      "id": "skyglider",
+      "nameKey": "Ohio Lottery SkyGlider",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "SkyGlider",
+      "zone": null,
+      "legend": [
+        "cardinal-9",
+        "town-square-3"
+      ],
+      "stations": [
+        {
+          "id": "skyglider-north-station",
+          "nameKey": "Ohio Lottery SkyGlider",
+          "source": "map 2026",
+          "confidence": "high",
+          "label": "SkyGlider north",
+          "zone": "gate-plaza",
+          "at": [488, 1152]
+        },
+        {
+          "id": "skyglider-south-station",
+          "nameKey": "Ohio Lottery SkyGlider",
+          "source": "map 2026",
+          "confidence": "high",
+          "label": "SkyGlider south",
+          "zone": "town-square",
+          "at": [475, 432]
+        }
+      ],
+      "line": [[488, 1152], [475, 432]],
+      "lineConfidence": "low",
+      "note": "The stations are read from the map. The cable is a straight line between them, which is our choice: the map draws it loosely, bowed east over the west edges of Celeste Center and The Barnyard.",
+      "boarding": "ground level; the line slopes up after each station and down into the next (Alex, December 27)"
+    },
+    {
+      "id": "smokey-bear",
+      "nameKey": "Smokey Bear",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Smokey Bear",
+      "legend": "natural-resources-3",
+      "zone": "kiddieland-and-park",
+      "at": [809, 180]
+    },
+    {
+      "id": "carousel",
+      "nameKey": "Ohio Children's Carousel",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Carousel",
+      "legend": "carousel-6",
+      "zone": "kiddieland-and-park",
+      "at": [488, 216]
+    },
+    {
+      "id": "concert-hall-landmark",
+      "nameKey": "WCOL Celeste Center Concerts",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Celeste Center",
+      "building": "celeste-center",
+      "zone": "concert-hall",
+      "at": [580, 806]
+    },
+    {
+      "id": "giant-slide",
+      "nameKey": "Giant Slide",
+      "source": "map 2022",
+      "confidence": "high",
+      "label": "Giant Slide",
+      "zone": "kiddieland-and-park",
+      "at": [403, 425],
+      "note": "North edge of Kiddieland beside the SkyGlider south station, on the Kiddieland side. From the 2022 map and confirmed by Alex (December 27). Its length runs parallel with the chairlift (Alex). Not on the 2026 map. In the game by the designer's decision.",
+      "orientation": "parallel to the chairlift line",
+      "direction": "top at the south end; riders face north going down, toward the food row; no outside stairs, riders enter at ground level; just west of the chairlift's south station (Alex, December 27, correcting an earlier reading of his photo)"
+    },
+    {
+      "id": "big-red-bird",
+      "nameKey": "Giant red bird statue",
+      "source": "designer",
+      "confidence": "low",
+      "label": "Big red bird",
+      "zone": "kiddieland-and-park",
+      "at": [786, 224],
+      "note": "Alex, December 27: a giant red bird statue stands in the nature park, in the same area as the bear figure. The exact spot is ours. The game's statue is our own design."
+    }
+  ],
+  "rideAreas": [
+    {
+      "id": "midway-main",
+      "nameKey": "Mountain Dew Midway",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Midway, main",
+      "legend": "midway-1",
+      "zone": "midway",
+      "polygon": [[841, 968], [841, 688], [764, 688], [733, 526], [657, 526], [690, 1035], [773, 1035]],
+      "note": "Open ground between the shuttle road and Velma Avenue. No single ride is named."
+    },
+    {
+      "id": "midway-small",
+      "nameKey": "Mountain Dew Midway",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Midway, small",
+      "legend": "midway-2",
+      "zone": "midway",
+      "polygon": [[536, 1049], [536, 949], [661, 949], [661, 1049]],
+      "note": "The drawing here may show a slide or another ride. It has no label."
+    },
+    {
+      "id": "kiddieland",
+      "nameKey": "Kiddieland",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Kiddieland",
+      "legend": "carousel-1",
+      "zone": "kiddieland-and-park",
+      "polygon": [[413, 445], [426, 392], [457, 349], [475, 306], [471, 270], [352, 270], [340, 371], [264, 371], [264, 445]]
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-cardinal",
+      "nameKey": "Cardinal Stage",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Cardinal Stage",
+      "building": "cardinal-stage",
+      "zone": "gate-plaza",
+      "at": [531, 1112]
+    },
+    {
+      "id": "stage-celeste",
+      "nameKey": "WCOL Celeste Center Concerts",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Celeste Center",
+      "building": "celeste-center",
+      "zone": "concert-hall",
+      "at": [580, 806]
+    },
+    {
+      "id": "stage-gazebo",
+      "nameKey": "Workit Health Gazebo Stage",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Gazebo Stage",
+      "legend": "main-street-3",
+      "zone": "food-row",
+      "at": [475, 639]
+    },
+    {
+      "id": "stage-town-square",
+      "nameKey": "Town Square Amphitheater",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Town Square Amph.",
+      "legend": "town-square-6",
+      "zone": "town-square",
+      "at": [603, 378]
+    },
+    {
+      "id": "stage-odnr",
+      "nameKey": "ODNR Amphitheater",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Nature Amphitheater",
+      "legend": "natural-resources-6",
+      "zone": "kiddieland-and-park",
+      "at": [821, 142],
+      "note": "Marker position only."
+    },
+    {
+      "id": "stage-central-park-lawn",
+      "nameKey": "Central Park Lawn",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Central Park Lawn",
+      "legend": "central-park-1",
+      "zone": "kiddieland-and-park",
+      "at": [416, 571],
+      "note": "A lawn used for special events and performances, not a built stage. Marker position only."
+    }
+  ],
+  "attractions": [
+    {
+      "id": "fair-history",
+      "nameKey": "Ohio State Fair History",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Fair History",
+      "legend": "cardinal-7",
+      "zone": "gate-plaza",
+      "at": [591, 1150],
+      "building": "kasich-hall"
+    },
+    {
+      "id": "milk-a-cow",
+      "nameKey": "Milk-A-Cow",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Milk-A-Cow",
+      "legend": "midway-5",
+      "zone": "barns-and-exhibits",
+      "at": [930, 550],
+      "building": "agriculture-center"
+    },
+    {
+      "id": "animal-life-center",
+      "nameKey": "OVMA Animal Life & Learning Center",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Vets and baby animals",
+      "legend": "midway-7",
+      "zone": "barns-and-exhibits",
+      "at": [873, 479],
+      "building": "agriculture-center"
+    },
+    {
+      "id": "taste-of-ohio-cafe",
+      "nameKey": "Taste of Ohio Café",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Taste of Ohio Café",
+      "legend": "midway-8",
+      "zone": "barns-and-exhibits",
+      "at": [843, 479],
+      "building": "agriculture-center"
+    },
+    {
+      "id": "schmidts-restaurant",
+      "nameKey": "Schmidt's 1886 Restaurant",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "1886 Restaurant",
+      "legend": "livestock-4",
+      "zone": "barns-and-exhibits",
+      "at": [175, 735],
+      "building": "gilligan-complex"
+    },
+    {
+      "id": "ohio-food-court",
+      "nameKey": "Ohio Food Court",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Ohio Food Court",
+      "legend": "town-square-2",
+      "zone": "town-square",
+      "at": [562, 506],
+      "building": "ohio-showcase"
+    },
+    {
+      "id": "selfie-trail",
+      "nameKey": "Bojangles Selfie Trail Station",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Selfie Trail",
+      "legend": "main-street-4",
+      "zone": "food-row",
+      "at": [462, 572]
+    },
+    {
+      "id": "misting-park",
+      "nameKey": "Glacial Misting Park",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Misting Park",
+      "legend": "town-square-5",
+      "zone": "town-square",
+      "at": [693, 360]
+    },
+    {
+      "id": "play-zone",
+      "nameKey": "Town Square Play Zone",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Play Zone",
+      "legend": "town-square-7",
+      "zone": "town-square",
+      "at": [533, 338]
+    },
+    {
+      "id": "camel-rides",
+      "nameKey": "Camel Rides",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Camel Rides",
+      "legend": "carousel-2",
+      "zone": "kiddieland-and-park",
+      "at": [439, 304]
+    },
+    {
+      "id": "glassblowing",
+      "nameKey": "Glassblowing Demos",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Glassblowing",
+      "legend": "carousel-7",
+      "zone": "kiddieland-and-park",
+      "at": [441, 239]
+    },
+    {
+      "id": "brutus-buckeye",
+      "nameKey": "Brutus Buckeye",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Brutus figure",
+      "legend": "carousel-9",
+      "zone": "gate-plaza",
+      "at": [508, 167]
+    },
+    {
+      "id": "nature-gift-shop",
+      "nameKey": "ODNR State Fair Gift Shop",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Nature gift shop",
+      "legend": "natural-resources-1",
+      "zone": "kiddieland-and-park",
+      "at": [762, 257]
+    },
+    {
+      "id": "learn-to-kayak",
+      "nameKey": "Learn to Kayak",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Kayak pond",
+      "legend": "natural-resources-2",
+      "zone": "kiddieland-and-park",
+      "at": [848, 248]
+    },
+    {
+      "id": "nature-pavilion",
+      "nameKey": "ODNR Discovery Pavilion",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Discovery Pavilion",
+      "legend": "natural-resources-4",
+      "zone": "kiddieland-and-park",
+      "at": [861, 169]
+    },
+    {
+      "id": "nature-playground",
+      "nameKey": "ODNR Playground",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Nature playground",
+      "legend": "natural-resources-5",
+      "zone": "kiddieland-and-park",
+      "at": [907, 146]
+    },
+    {
+      "id": "youth-fishing",
+      "nameKey": "Youth Fishing",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "Youth Fishing",
+      "legend": "natural-resources-7",
+      "zone": "kiddieland-and-park",
+      "at": [796, 79]
+    },
+    {
+      "id": "target-range",
+      "nameKey": "AirSoft Shooting & Archery Range",
+      "source": "map 2026",
+      "confidence": "low",
+      "label": "Target range",
+      "legend": "natural-resources-8",
+      "zone": "kiddieland-and-park",
+      "at": [882, 68],
+      "note": "The printed marker overlaps the edge of 11th Avenue. Moved inside the grounds."
+    },
+    {
+      "id": "helicopter-rides",
+      "nameKey": "Helicopter Rides",
+      "source": "designer",
+      "confidence": "medium",
+      "label": "Helicopter rides",
+      "zone": "midway",
+      "at": [930, 862],
+      "note": "Alex (December 27): helicopter rides take off from the land along Clara Street, east of the midway. The 2022 map also lists helicopter rides. The exact pad position is approximate."
+    },
+    {
+      "id": "nature-park-entrance",
+      "nameKey": "Nature park entrance",
+      "source": "designer",
+      "confidence": "low",
+      "label": "Nature park gate",
+      "zone": "kiddieland-and-park",
+      "at": [740, 292],
+      "note": "A stone and timber arch on the path into the nature park. The exact spot is ours."
+    },
+    {
+      "id": "bird-house",
+      "nameKey": "Bird house",
+      "source": "designer",
+      "confidence": "low",
+      "label": "Bird house",
+      "zone": "kiddieland-and-park",
+      "at": [768, 300],
+      "note": "Alex, December 27: near the entrance to the nature park. The exact spot is ours. No map with positions was found. A walk-through frame of timber and mesh. New on the real grounds in 2026."
+    },
+    {
+      "id": "butterfly-house",
+      "nameKey": "Butterfly house",
+      "source": "designer",
+      "confidence": "low",
+      "label": "Butterfly house",
+      "zone": "kiddieland-and-park",
+      "at": [796, 286],
+      "note": "Alex, December 27: near the entrance to the nature park. The exact spot is ours. No map with positions was found. New on the real grounds in 2026."
+    }
+  ],
+  "water": [
+    {
+      "id": "pond-large",
+      "nameKey": "Large pond (no printed name)",
+      "source": "map 2026",
+      "confidence": "medium",
+      "polygon": [[886, 131], [901, 108], [892, 90], [860, 76], [802, 86], [783, 117], [785, 144], [815, 126], [853, 135]]
+    },
+    {
+      "id": "pond-small",
+      "nameKey": "Small pond (no printed name)",
+      "source": "map 2026",
+      "confidence": "low",
+      "polygon": [[862, 238], [873, 227], [873, 205], [844, 205], [842, 230]],
+      "note": "Mostly hidden behind the tower drawing."
+    }
+  ],
+  "foodSpine": {
+    "id": "food-spine",
+    "nameKey": "WNCI Food Highway",
+    "source": "map 2026",
+    "confidence": "high",
+    "label": "Food Highway",
+    "legend": "main-street-1",
+    "zone": "food-row",
+    "line": [[488, 1053], [483, 576]],
+    "polygon": [[518, 1053], [518, 580], [459, 567], [434, 608], [436, 684], [447, 720], [447, 936], [462, 943], [462, 1053]],
+    "sides": [
+      "spine-south-east",
+      "spine-south-west"
+    ]
+  },
+  "walkways": [
+    {
+      "id": "spine-north-east",
+      "nameKey": "Main path, east side (no printed name)",
+      "source": "map 2026",
+      "confidence": "medium",
+      "line": [[488, 1620], [488, 1476], [522, 1395], [506, 1323], [522, 1242], [507, 1152], [508, 1080]]
+    },
+    {
+      "id": "spine-north-west",
+      "nameKey": "Main path, west side (no printed name)",
+      "source": "map 2026",
+      "confidence": "medium",
+      "line": [[488, 1620], [488, 1476], [459, 1422], [475, 1332], [462, 1242], [452, 1170], [468, 1080]]
+    },
+    {
+      "id": "avenue-crossing",
+      "nameKey": "17th Avenue crossing (road closed during the fair)",
+      "source": "designer",
+      "confidence": "medium",
+      "line": [[488, 1080], [488, 1053]],
+      "note": "Alex (December 27): 17th Avenue is closed during the fair, so guests walk across it. The exact line of the crossing is still approximate."
+    },
+    {
+      "id": "spine-south-east",
+      "nameKey": "Food Highway, east side",
+      "source": "map 2026",
+      "confidence": "medium",
+      "line": [[506, 1053], [495, 954], [511, 846], [516, 720], [511, 612], [495, 567], [488, 504], [506, 459], [511, 353], [513, 288], [517, 225], [488, 162], [456, 54]]
+    },
+    {
+      "id": "spine-south-west",
+      "nameKey": "Food Highway, west side",
+      "source": "map 2026",
+      "confidence": "medium",
+      "line": [[471, 1053], [452, 936], [462, 792], [449, 702], [434, 612], [454, 554], [439, 486], [421, 446], [434, 396], [465, 342], [483, 295], [470, 248], [447, 198], [447, 144], [456, 54]]
+    },
+    {
+      "id": "velma-avenue",
+      "nameKey": "VELMA AVENUE",
+      "source": "map 2026",
+      "confidence": "high",
+      "line": [[678, 1053], [648, 522]]
+    },
+    {
+      "id": "mallway",
+      "nameKey": "MALLWAY",
+      "source": "map 2026",
+      "confidence": "high",
+      "line": [[221, 1053], [249, 666], [252, 605]]
+    },
+    {
+      "id": "livestock-gateway",
+      "nameKey": "LIVESTOCK GATEWAY",
+      "source": "map 2026",
+      "confidence": "high",
+      "line": [[449, 942], [231, 942]]
+    },
+    {
+      "id": "butter-cow-court",
+      "nameKey": "BUTTER COW COURT",
+      "source": "map 2026",
+      "confidence": "high",
+      "line": [[290, 534], [64, 534]]
+    },
+    {
+      "id": "town-square-path",
+      "nameKey": "Town Square path (no printed name)",
+      "source": "map 2026",
+      "confidence": "medium",
+      "line": [[728, 405], [699, 369], [661, 364], [635, 396], [629, 459]]
+    },
+    {
+      "id": "park-path-gate",
+      "nameKey": "NATURAL RESOURCES PARK",
+      "source": "proposal",
+      "confidence": "low",
+      "width": 5,
+      "line": [[699, 369], [740, 292], [743, 287], [748, 286.5]],
+      "note": "December 28, 2026: the route is ours. The printed map shows no paths in the park. It joins the park gate to the nearest walkway outside. Width is in metres."
+    },
+    {
+      "id": "park-path-butterfly-house",
+      "nameKey": "NATURAL RESOURCES PARK",
+      "source": "proposal",
+      "confidence": "low",
+      "width": 5,
+      "line": [[748, 286.5], [760, 285.3], [776.5, 283.6], [781.7, 289.6]],
+      "note": "December 28, 2026: the route is ours. The printed map shows no paths in the park. It ends at the side of the butterfly house's forecourt. Width is in metres."
+    },
+    {
+      "id": "park-path-bird-house",
+      "nameKey": "NATURAL RESOURCES PARK",
+      "source": "proposal",
+      "confidence": "low",
+      "width": 4,
+      "line": [[748, 286.5], [751, 291], [751, 303], [760.5, 307.5]],
+      "note": "December 28, 2026: the route is ours. The printed map shows no paths in the park. It ends in front of the bird house. Width is in metres."
+    },
+    {
+      "id": "park-path-ponds",
+      "nameKey": "NATURAL RESOURCES PARK",
+      "source": "proposal",
+      "confidence": "low",
+      "width": 5,
+      "line": [[760, 285.3], [770, 262], [777.5, 240], [777.5, 226], [790, 200], [801, 187], [802, 168], [806, 152], [812, 149]],
+      "note": "December 28, 2026: the route is ours. The printed map shows no paths in the park. It passes the statue and the giant ear of corn, and ends beside the pond stage. Width is in metres."
+    },
+    {
+      "id": "cattle-yard-path",
+      "nameKey": "Voinovich Livestock Center",
+      "source": "proposal",
+      "confidence": "low",
+      "width": 5,
+      "line": [[126, 534], [126, 393.5], [130, 389.5], [230, 389.5], [234, 393.5], [234, 534]],
+      "note": "December 28, 2026: the route is ours. The printed map shows no path here. It leaves the walkway north of the livestock center, runs along the fence of the cattle yards on its south side, and comes back on the other side. Width is in metres."
+    }
+  ],
+  "transport": {
+    "shuttles": [
+      {
+        "id": "fair-shuttle",
+        "nameKey": "CASE IH FAIRGROUNDS SHUTTLES",
+        "source": "map 2026",
+        "confidence": "high",
+        "everyMinutes": [15, 20],
+        "loop": true,
+        "direction": null,
+        "line": [[681, 1046], [776, 1046], [852, 972], [852, 679], [1005, 679], [1005, 398], [757, 398], [738, 383], [738, 121], [475, 121], [379, 108], [348, 234], [336, 365], [90, 365], [26, 1026], [196, 1026], [196, 1273], [411, 1273], [513, 1264], [548, 1298], [552, 1325], [681, 1325]],
+        "stops": [
+          {
+            "id": "fair-shuttle-stop-1",
+            "nameKey": "CASE IH FAIRGROUNDS SHUTTLES, stop 1",
+            "source": "map 2026",
+            "confidence": "high",
+            "number": 1,
+            "at": [548, 1298]
+          },
+          {
+            "id": "fair-shuttle-stop-2",
+            "nameKey": "CASE IH FAIRGROUNDS SHUTTLES, stop 2",
+            "source": "map 2026",
+            "confidence": "high",
+            "number": 2,
+            "at": [411, 1273]
+          },
+          {
+            "id": "fair-shuttle-stop-3",
+            "nameKey": "CASE IH FAIRGROUNDS SHUTTLES, stop 3",
+            "source": "map 2026",
+            "confidence": "high",
+            "number": 3,
+            "at": [196, 1026]
+          },
+          {
+            "id": "fair-shuttle-stop-4",
+            "nameKey": "CASE IH FAIRGROUNDS SHUTTLES, stop 4",
+            "source": "map 2026",
+            "confidence": "high",
+            "number": 4,
+            "at": [311, 365]
+          },
+          {
+            "id": "fair-shuttle-stop-5",
+            "nameKey": "CASE IH FAIRGROUNDS SHUTTLES, stop 5",
+            "source": "map 2026",
+            "confidence": "high",
+            "number": 5,
+            "at": [545, 121]
+          },
+          {
+            "id": "fair-shuttle-stop-6",
+            "nameKey": "CASE IH FAIRGROUNDS SHUTTLES, stop 6",
+            "source": "map 2026",
+            "confidence": "high",
+            "number": 6,
+            "at": [738, 317]
+          },
+          {
+            "id": "fair-shuttle-stop-7",
+            "nameKey": "CASE IH FAIRGROUNDS SHUTTLES, stop 7",
+            "source": "map 2026",
+            "confidence": "high",
+            "number": 7,
+            "at": [864, 679]
+          },
+          {
+            "id": "fair-shuttle-stop-8",
+            "nameKey": "CASE IH FAIRGROUNDS SHUTTLES, stop 8",
+            "source": "map 2026",
+            "confidence": "high",
+            "number": 8,
+            "at": [681, 1046]
+          }
+        ],
+        "note": "Direction of travel is not shown on the map."
+      },
+      {
+        "id": "history-shuttle",
+        "nameKey": "HISTORY CENTER SHUTTLE",
+        "source": "map 2026",
+        "confidence": "high",
+        "everyMinutes": [20, 20],
+        "loop": true,
+        "direction": null,
+        "line": [[540, 1145], [540, 1296], [557, 1316], [681, 1316], [681, 1571], [853, 1485], [879, 1449], [879, 1224], [963, 1305], [970, 1332], [924, 1404], [907, 1476], [901, 1562]],
+        "stops": [
+          {
+            "id": "history-shuttle-stop-1",
+            "nameKey": "HISTORY CENTER SHUTTLE, stop 1",
+            "source": "map 2026",
+            "confidence": "high",
+            "number": 1,
+            "at": [540, 1145]
+          },
+          {
+            "id": "history-shuttle-stop-2",
+            "nameKey": "HISTORY CENTER SHUTTLE, stop 2",
+            "source": "map 2026",
+            "confidence": "high",
+            "number": 2,
+            "at": [901, 1562]
+          }
+        ],
+        "loopNote": "Drawn as one line out and back."
+      }
+    ],
+    "rideShare": {
+      "id": "ride-share",
+      "nameKey": "Ride Share Location",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Ride share",
+      "legend": "carousel-12",
+      "zone": "gate-plaza",
+      "at": [398, 65]
+    },
+    "trolley": {
+      "id": "hay-wagon-trolley",
+      "nameKey": "Tractor and hay wagon trolley",
+      "source": "designer",
+      "confidence": "medium",
+      "label": "Hay wagon trolley",
+      "parking": "north-parking-area",
+      "loop": true,
+      "line": [[488, 1625], [558, 1625], [558, 1782], [146, 1782], [146, 1552], [430, 1552], [430, 1625]],
+      "stops": [
+        {
+          "id": "trolley-stop-cardinal-gate",
+          "nameKey": "Trolley stop",
+          "source": "designer",
+          "confidence": "high",
+          "at": [488, 1625],
+          "note": "Drop-off by the main gate, confirmed by Alex."
+        },
+        {
+          "id": "trolley-stop-north-lots",
+          "nameKey": "Trolley stop",
+          "source": "proposal",
+          "confidence": "low",
+          "at": [430, 1782]
+        },
+        {
+          "id": "trolley-stop-far-west",
+          "nameKey": "Trolley stop",
+          "source": "proposal",
+          "confidence": "low",
+          "at": [146, 1665]
+        },
+        {
+          "id": "trolley-stop-center-lots",
+          "nameKey": "Trolley stop",
+          "source": "proposal",
+          "confidence": "low",
+          "at": [308, 1552]
+        }
+      ],
+      "note": "Alex (December 27): the tractor and hay wagon runs in the north lot and drops off by the main gate. The lot and the drop-off are confirmed. The route drawn through the lot is still our guess."
+    }
+  },
+  "parking": [
+    {
+      "id": "north-parking-area",
+      "nameKey": "NORTH PARKING AREA",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "North Parking",
+      "polygons": [
+        [[673, 1800], [673, 1584], [562, 1631], [562, 1800]],
+        [[673, 1570], [673, 1483], [562, 1483], [562, 1616]],
+        [[151, 1800], [151, 1634], [426, 1634], [426, 1800]],
+        [[151, 1616], [151, 1559], [426, 1559], [426, 1616]],
+        [[151, 1544], [151, 1483], [426, 1483], [426, 1544]],
+        [[6, 1800], [6, 1685], [135, 1685], [135, 1800]]
+      ],
+      "note": "Many lots with no names or space counts. The symbol key hides part of the western end, and the map edge cuts off the north side."
+    },
+    {
+      "id": "accessible-parking",
+      "nameKey": "ACCESSIBLE PARKING",
+      "source": "map 2026",
+      "confidence": "high",
+      "label": "Accessible",
+      "polygons": [
+        [[436, 1800], [436, 1634], [552, 1634], [552, 1800]]
+      ]
+    },
+    {
+      "id": "history-center-lot",
+      "nameKey": "Lot marked P beside the History Center (no printed name)",
+      "source": "map 2026",
+      "confidence": "medium",
+      "label": "P lot",
+      "polygons": [
+        [[1022, 1800], [1022, 1350], [963, 1372], [934, 1458], [919, 1584], [947, 1800]]
+      ],
+      "note": "Marked P, with no name. Curved edges simplified."
+    }
+  ],
+  "guestServices": [
+    {
+      "id": "first-aid",
+      "nameKey": "FIRST AID",
+      "source": "map 2026",
+      "confidence": "high",
+      "kind": "first-aid",
+      "label": "First aid",
+      "building": "first-aid-building",
+      "zone": "gate-plaza",
+      "at": [595, 1366],
+      "note": "The only one on the map. None is marked south of 17th Avenue."
+    },
+    {
+      "id": "lost-kids-north",
+      "nameKey": "Lost Kids/Highway Patrol",
+      "source": "map 2026",
+      "confidence": "high",
+      "kind": "lost-kids",
+      "label": "Lost kids, patrol",
+      "legend": "cardinal-2",
+      "zone": "gate-plaza",
+      "at": [456, 1447]
+    },
+    {
+      "id": "lost-kids-south",
+      "nameKey": "Lost Kids/Highway Patrol",
+      "source": "map 2026",
+      "confidence": "high",
+      "kind": "lost-kids",
+      "label": "Lost kids, patrol",
+      "legend": "carousel-11",
+      "zone": "gate-plaza",
+      "at": [456, 149]
+    },
+    {
+      "id": "stroller-rental-north",
+      "nameKey": "Scooter & Stroller Rental",
+      "source": "map 2026",
+      "confidence": "high",
+      "kind": "rental",
+      "label": "Stroller rental",
+      "legend": "cardinal-3",
+      "zone": "gate-plaza",
+      "at": [454, 1397]
+    },
+    {
+      "id": "stroller-rental-south",
+      "nameKey": "Scooter & Stroller Rental",
+      "source": "map 2026",
+      "confidence": "high",
+      "kind": "rental",
+      "label": "Stroller rental",
+      "legend": "carousel-10",
+      "zone": "gate-plaza",
+      "at": [510, 133]
+    },
+    {
+      "id": "fair-merch-north",
+      "nameKey": "Ohio State Fair Merch",
+      "source": "map 2026",
+      "confidence": "high",
+      "kind": "official-merch",
+      "label": "Fair merch",
+      "legend": "cardinal-4",
+      "zone": "gate-plaza",
+      "at": [461, 1361]
+    },
+    {
+      "id": "fair-merch-south",
+      "nameKey": "Ohio State Fair Merchandise",
+      "source": "map 2026",
+      "confidence": "high",
+      "kind": "official-merch",
+      "label": "Fair merch",
+      "legend": "town-square-4",
+      "zone": "town-square",
+      "at": [685, 488]
+    },
+    {
+      "id": "information-1",
+      "nameKey": "INFORMATION",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "information",
+      "zone": "gate-plaza",
+      "at": [524, 1463]
+    },
+    {
+      "id": "information-2",
+      "nameKey": "INFORMATION",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "information",
+      "zone": "kiddieland-and-park",
+      "at": [410, 528]
+    },
+    {
+      "id": "information-3",
+      "nameKey": "INFORMATION",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "information",
+      "zone": "gate-plaza",
+      "at": [490.5, 141],
+      "note": "Moved about 8 m on December 28, 2026 to stand beside the walkway and not on it."
+    },
+    {
+      "id": "restroom-1",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "gate-plaza",
+      "at": [544, 1447],
+      "building": "cardinal-gate-restrooms"
+    },
+    {
+      "id": "restroom-2",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "gate-plaza",
+      "at": [592, 1226],
+      "building": "kasich-hall"
+    },
+    {
+      "id": "restroom-3",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "gate-plaza",
+      "at": [369, 1336],
+      "building": "lausche-youth-space"
+    },
+    {
+      "id": "restroom-4",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [942, 516],
+      "building": "agriculture-center"
+    },
+    {
+      "id": "restroom-5",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [862, 543],
+      "building": "agriculture-center"
+    },
+    {
+      "id": "restroom-6",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "concert-hall",
+      "at": [563, 854],
+      "building": "celeste-center"
+    },
+    {
+      "id": "restroom-7",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "concert-hall",
+      "at": [563, 757],
+      "building": "celeste-center"
+    },
+    {
+      "id": "restroom-8",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "town-square",
+      "at": [591, 519],
+      "building": "ohio-showcase"
+    },
+    {
+      "id": "restroom-9",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [410, 1018],
+      "building": "brown-sheep-building"
+    },
+    {
+      "id": "restroom-10",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [275, 985],
+      "building": "brown-sheep-building"
+    },
+    {
+      "id": "restroom-11",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [402, 870],
+      "building": "bricker-marketplace"
+    },
+    {
+      "id": "restroom-12",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [402, 824],
+      "building": "bricker-marketplace"
+    },
+    {
+      "id": "restroom-13",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [302, 901],
+      "building": "bricker-marketplace"
+    },
+    {
+      "id": "restroom-14",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [246.5, 817],
+      "note": "Moved about 4 m on December 28, 2026 to stand beside the walkway and not on it."
+    },
+    {
+      "id": "restroom-15",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [127, 797],
+      "building": "gilligan-complex"
+    },
+    {
+      "id": "restroom-16",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [371, 641],
+      "building": "taft-coliseum"
+    },
+    {
+      "id": "restroom-17",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [305, 641],
+      "building": "taft-coliseum"
+    },
+    {
+      "id": "restroom-18",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [269, 569],
+      "building": "dairy-building"
+    },
+    {
+      "id": "restroom-19",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [163, 592],
+      "building": "cooper-arena"
+    },
+    {
+      "id": "restroom-20",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [217, 480],
+      "building": "voinovich-livestock-center"
+    },
+    {
+      "id": "restroom-21",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "barns-and-exhibits",
+      "at": [216, 257],
+      "building": "oneill-swine-building"
+    },
+    {
+      "id": "restroom-22",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "kiddieland-and-park",
+      "at": [768, 364]
+    },
+    {
+      "id": "restroom-23",
+      "nameKey": "RESTROOMS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "restroom",
+      "zone": "kiddieland-and-park",
+      "at": [902, 186]
+    },
+    {
+      "id": "changing-station-1",
+      "nameKey": "UNIVERSAL CHANGING STATION",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "changing-station",
+      "zone": "gate-plaza",
+      "at": [600, 1356],
+      "building": "first-aid-building"
+    },
+    {
+      "id": "changing-station-2",
+      "nameKey": "UNIVERSAL CHANGING STATION",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "changing-station",
+      "zone": "barns-and-exhibits",
+      "at": [862, 556],
+      "building": "agriculture-center"
+    },
+    {
+      "id": "changing-station-3",
+      "nameKey": "UNIVERSAL CHANGING STATION",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "changing-station",
+      "zone": "town-square",
+      "at": [591, 511],
+      "building": "ohio-showcase"
+    },
+    {
+      "id": "changing-station-4",
+      "nameKey": "UNIVERSAL CHANGING STATION",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "changing-station",
+      "zone": "barns-and-exhibits",
+      "at": [248, 795],
+      "note": "Moved about 5 m on December 28, 2026 to stand beside the walkway and not on it."
+    },
+    {
+      "id": "changing-station-5",
+      "nameKey": "UNIVERSAL CHANGING STATION",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "changing-station",
+      "zone": "barns-and-exhibits",
+      "at": [356, 641],
+      "building": "taft-coliseum"
+    },
+    {
+      "id": "changing-station-6",
+      "nameKey": "UNIVERSAL CHANGING STATION",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "changing-station",
+      "zone": "barns-and-exhibits",
+      "at": [269, 556],
+      "building": "dairy-building"
+    },
+    {
+      "id": "nursing-station-1",
+      "nameKey": "INFANT CARE & NURSING STATIONS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "nursing-station",
+      "zone": "gate-plaza",
+      "at": [399, 1335],
+      "building": "lausche-youth-space"
+    },
+    {
+      "id": "nursing-station-2",
+      "nameKey": "INFANT CARE & NURSING STATIONS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "nursing-station",
+      "zone": "gate-plaza",
+      "at": [592, 1213],
+      "building": "kasich-hall"
+    },
+    {
+      "id": "nursing-station-3",
+      "nameKey": "INFANT CARE & NURSING STATIONS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "nursing-station",
+      "zone": "barns-and-exhibits",
+      "at": [596, 287],
+      "building": "machinery-social-hall"
+    },
+    {
+      "id": "nursing-station-4",
+      "nameKey": "INFANT CARE & NURSING STATIONS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "nursing-station",
+      "zone": "kiddieland-and-park",
+      "at": [357, 289]
+    },
+    {
+      "id": "wheelchair-charging-1",
+      "nameKey": "WHEELCHAIR CHARGING",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "wheelchair-charging",
+      "zone": "gate-plaza",
+      "at": [399, 1347],
+      "building": "lausche-youth-space"
+    },
+    {
+      "id": "wheelchair-charging-2",
+      "nameKey": "WHEELCHAIR CHARGING",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "wheelchair-charging",
+      "zone": "gate-plaza",
+      "at": [592, 1241],
+      "building": "kasich-hall"
+    },
+    {
+      "id": "wheelchair-charging-3",
+      "nameKey": "WHEELCHAIR CHARGING",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "wheelchair-charging",
+      "zone": "barns-and-exhibits",
+      "at": [862, 530],
+      "building": "agriculture-center"
+    },
+    {
+      "id": "wheelchair-charging-4",
+      "nameKey": "WHEELCHAIR CHARGING",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "wheelchair-charging",
+      "zone": "concert-hall",
+      "at": [546, 803],
+      "building": "celeste-center"
+    },
+    {
+      "id": "wheelchair-charging-5",
+      "nameKey": "WHEELCHAIR CHARGING",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "wheelchair-charging",
+      "zone": "town-square",
+      "at": [556, 519],
+      "building": "ohio-showcase"
+    },
+    {
+      "id": "wheelchair-charging-6",
+      "nameKey": "WHEELCHAIR CHARGING",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "wheelchair-charging",
+      "zone": "barns-and-exhibits",
+      "at": [402, 885],
+      "building": "bricker-marketplace"
+    },
+    {
+      "id": "wheelchair-charging-7",
+      "nameKey": "WHEELCHAIR CHARGING",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "wheelchair-charging",
+      "zone": "barns-and-exhibits",
+      "at": [203, 469],
+      "building": "voinovich-livestock-center"
+    },
+    {
+      "id": "wheelchair-charging-8",
+      "nameKey": "WHEELCHAIR CHARGING",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "wheelchair-charging",
+      "zone": "kiddieland-and-park",
+      "at": [848, 152]
+    },
+    {
+      "id": "quiet-room-1",
+      "nameKey": "QUIET ROOM",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "quiet-room",
+      "zone": "concert-hall",
+      "at": [563, 838],
+      "building": "celeste-center"
+    },
+    {
+      "id": "quiet-room-2",
+      "nameKey": "QUIET ROOM",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "quiet-room",
+      "zone": "town-square",
+      "at": [585, 529],
+      "building": "ohio-showcase"
+    },
+    {
+      "id": "beer-and-wine-1",
+      "nameKey": "OHIO BEER & WINE",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "beer-and-wine",
+      "zone": "gate-plaza",
+      "at": [524, 1128],
+      "building": "cardinal-stage"
+    },
+    {
+      "id": "beer-and-wine-2",
+      "nameKey": "OHIO BEER & WINE",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "beer-and-wine",
+      "zone": "barns-and-exhibits",
+      "at": [834, 495],
+      "building": "agriculture-center"
+    },
+    {
+      "id": "beer-and-wine-3",
+      "nameKey": "OHIO BEER & WINE",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "beer-and-wine",
+      "zone": "concert-hall",
+      "at": [577, 757],
+      "building": "celeste-center"
+    },
+    {
+      "id": "beer-and-wine-4",
+      "nameKey": "OHIO BEER & WINE",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "beer-and-wine",
+      "zone": "town-square",
+      "at": [580, 505],
+      "building": "ohio-showcase"
+    },
+    {
+      "id": "beer-and-wine-5",
+      "nameKey": "OHIO BEER & WINE",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "beer-and-wine",
+      "zone": "barns-and-exhibits",
+      "at": [646, 286],
+      "building": "machinery-social-hall"
+    },
+    {
+      "id": "beer-and-wine-6",
+      "nameKey": "OHIO BEER & WINE",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "beer-and-wine",
+      "zone": "barns-and-exhibits",
+      "at": [446, 951],
+      "note": "Moved about 8 m on December 28, 2026 to stand beside the walkway and not on it."
+    },
+    {
+      "id": "beer-and-wine-7",
+      "nameKey": "OHIO BEER & WINE",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "beer-and-wine",
+      "zone": "barns-and-exhibits",
+      "at": [321, 901],
+      "building": "bricker-marketplace"
+    },
+    {
+      "id": "beer-and-wine-8",
+      "nameKey": "OHIO BEER & WINE",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "beer-and-wine",
+      "zone": "barns-and-exhibits",
+      "at": [412, 613]
+    },
+    {
+      "id": "beer-and-wine-9",
+      "nameKey": "OHIO BEER & WINE",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "beer-and-wine",
+      "zone": "barns-and-exhibits",
+      "at": [187, 740],
+      "building": "gilligan-complex"
+    },
+    {
+      "id": "ride-credits-1",
+      "nameKey": "RIDE WRISTBANDS & CREDITS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "ride-credits",
+      "zone": "midway",
+      "at": [700, 983]
+    },
+    {
+      "id": "ride-credits-2",
+      "nameKey": "RIDE WRISTBANDS & CREDITS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "ride-credits",
+      "zone": "midway",
+      "at": [686, 768]
+    },
+    {
+      "id": "ride-credits-3",
+      "nameKey": "RIDE WRISTBANDS & CREDITS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "ride-credits",
+      "zone": "midway",
+      "at": [670, 539]
+    },
+    {
+      "id": "ride-credits-4",
+      "nameKey": "RIDE WRISTBANDS & CREDITS",
+      "source": "map 2026",
+      "confidence": "medium",
+      "kind": "ride-credits",
+      "zone": "kiddieland-and-park",
+      "at": [412.5, 447],
+      "note": "Moved about half a meter on December 28, 2026 to stand beside the walkway and not on it."
+    }
+  ],
+  "foodLots": [
+    {
+      "id": "food-highway-east-side",
+      "nameKey": "Food Highway, east side",
+      "source": "proposal",
+      "confidence": "medium",
+      "count": 20,
+      "kind": "prime",
+      "zone": "food-row",
+      "line": [[512.7, 1035], [512, 1028.5], [510.8, 906.5], [519.7, 846.8], [524.7, 720], [519.7, 611]],
+      "note": "The map shows this strip as fair food. The lot count per side is ours. Line moved on December 28, 2026 so that every stand stands beside the east walkway and off it, by up to about 13 m."
+    },
+    {
+      "id": "food-highway-west-side",
+      "nameKey": "Food Highway, west side",
+      "source": "proposal",
+      "confidence": "medium",
+      "count": 20,
+      "kind": "prime",
+      "zone": "food-row",
+      "line": [[443.3, 935], [453.3, 792.3], [440.4, 703.3], [427.5, 626]],
+      "note": "The map shows this strip as fair food. The lot count per side is ours. Line moved on December 28, 2026 so that every stand stands beside the west walkway and off it, by up to about 100 m; it now starts south of the side road, where the walkway leaves room in this zone."
+    },
+    {
+      "id": "velma-midway-side",
+      "nameKey": "Velma Avenue, midway side",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 24,
+      "kind": "back-row",
+      "zone": "midway",
+      "line": [[684.2, 1008], [658.2, 549]],
+      "note": "The midway is listed with food. Kept on the east side so the Velma parcel can open the west side. Line moved west on December 28, 2026, by about 9 m, so that every stand has its front at the edge of the walkway."
+    },
+    {
+      "id": "midway-main-food",
+      "nameKey": "Main midway, north road edge",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 12,
+      "kind": "back-row",
+      "zone": "midway",
+      "line": [[832, 945], [832, 711]],
+      "note": "The midway is listed with food; no spots are shown."
+    },
+    {
+      "id": "midway-small-food",
+      "nameKey": "Small midway edge",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 6,
+      "kind": "back-row",
+      "zone": "midway",
+      "line": [[642, 936], [545, 936]],
+      "note": "The small midway is listed with food; no spots are shown."
+    },
+    {
+      "id": "kiddieland-food",
+      "nameKey": "Kiddieland edge",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 14,
+      "kind": "back-row",
+      "zone": "kiddieland-and-park",
+      "line": [[372, 436], [276, 436], [276, 374]],
+      "note": "Kiddieland is listed with food; no spots are shown. Line made 8 m longer at its south end on December 28, 2026 so that the stands at the corner do not crowd each other, which moved stands by up to about 8 m."
+    },
+    {
+      "id": "town-square-food",
+      "nameKey": "Town Square paths",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 14,
+      "kind": "back-row",
+      "zone": "town-square",
+      "line": [[687, 358.6], [661.3, 355.2], [654.8, 357.8], [626.6, 392.6], [620.2, 459]],
+      "note": "No food is listed here outdoors. Suggested in the layout note. Line moved on December 28, 2026 to run beside the walkway on its west and south side, and made longer to fit 14 full-size stands, which moved stands by up to about 103 m."
+    },
+    {
+      "id": "mallway-food",
+      "nameKey": "Mallway",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 6,
+      "kind": "back-row",
+      "zone": "barns-and-exhibits",
+      "line": [[222.7, 909], [239, 684]],
+      "note": "No food is listed here. Suggested in the layout note. Line moved west on December 28, 2026, by about 8 m, so that every stand stands beside the walkway and off it."
+    },
+    {
+      "id": "carousel-plaza-food",
+      "nameKey": "Carousel plaza",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 4,
+      "kind": "back-row",
+      "zone": "kiddieland-and-park",
+      "line": [[503.1, 328], [504.3, 287.6], [504.9, 278]],
+      "note": "No food is listed here. Our suggestion, to serve OHIO Gate traffic. Line moved north on December 28, 2026, by up to about 29 m, so that every stand stands beside the walkway and clear of the sales booths."
+    },
+    {
+      "id": "bricker-food-court",
+      "nameKey": "Bricker food court",
+      "source": "proposal",
+      "confidence": "medium",
+      "count": 6,
+      "kind": "indoor",
+      "zone": "barns-and-exhibits",
+      "building": "bricker-marketplace",
+      "at": [319, 885],
+      "note": "The legend lists a food court in this hall."
+    },
+    {
+      "id": "agriculture-center-food-court",
+      "nameKey": "Agriculture Center food court",
+      "source": "proposal",
+      "confidence": "medium",
+      "count": 5,
+      "kind": "indoor",
+      "zone": "barns-and-exhibits",
+      "building": "agriculture-center",
+      "at": [902, 521],
+      "note": "The legend lists a food court in this hall."
+    },
+    {
+      "id": "ohio-showcase-food-court",
+      "nameKey": "Ohio Food Court",
+      "source": "proposal",
+      "confidence": "medium",
+      "count": 3,
+      "kind": "indoor",
+      "zone": "town-square",
+      "building": "ohio-showcase",
+      "at": [565, 519],
+      "note": "The legend lists the Ohio Food Court in this hall."
+    }
+  ],
+  "merchandise": [
+    {
+      "id": "cardinal-paths-booths",
+      "nameKey": "Cardinal District paths",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 60,
+      "kind": "outdoor",
+      "zone": "gate-plaza",
+      "line": [[488, 1386], [488, 1188]],
+      "note": "Suggested in the layout note."
+    },
+    {
+      "id": "ohio-gate-booths",
+      "nameKey": "OHIO Gate plaza",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 20,
+      "kind": "outdoor",
+      "zone": "gate-plaza",
+      "line": [[513, 81], [475, 81]],
+      "note": "Our suggestion for the second gate plaza."
+    },
+    {
+      "id": "carousel-plaza-booths",
+      "nameKey": "Carousel plaza",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 50,
+      "kind": "outdoor",
+      "zone": "kiddieland-and-park",
+      "line": [[492, 279], [492, 238]],
+      "note": "Suggested in the layout note."
+    },
+    {
+      "id": "livestock-gateway-booths",
+      "nameKey": "Livestock Gateway",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 30,
+      "kind": "outdoor",
+      "zone": "barns-and-exhibits",
+      "line": [[424, 942], [257, 942]],
+      "note": "Suggested in the layout note."
+    },
+    {
+      "id": "town-square-booths",
+      "nameKey": "Town Square lawn",
+      "source": "proposal",
+      "confidence": "low",
+      "count": 20,
+      "kind": "outdoor",
+      "zone": "town-square",
+      "line": [[712, 504], [706, 414]],
+      "note": "Our suggestion, beside the official merchandise stand."
+    },
+    {
+      "id": "bricker-booths",
+      "nameKey": "Bricker Marketplace",
+      "source": "proposal",
+      "confidence": "medium",
+      "count": 160,
+      "kind": "indoor",
+      "zone": "barns-and-exhibits",
+      "building": "bricker-marketplace",
+      "at": [319, 833],
+      "note": "The legend lists shopping here. The count is ours."
+    },
+    {
+      "id": "flea-market-booths",
+      "nameKey": "Fair Flea Market",
+      "source": "proposal",
+      "confidence": "medium",
+      "count": 60,
+      "kind": "indoor",
+      "zone": "barns-and-exhibits",
+      "building": "fair-flea-market",
+      "at": [655, 217],
+      "note": "The legend lists collectibles here. The count is ours."
+    }
+  ],
+  "parcels": [
+    {
+      "id": "south-midway",
+      "nameKey": "South Midway",
+      "source": "proposal",
+      "confidence": "medium",
+      "label": "South Midway",
+      "number": 1,
+      "zone": "midway",
+      "nearZone": "midway",
+      "polygon": [[862, 1035], [862, 689], [997, 689], [997, 1035]],
+      "note": "The unnamed blocks along Clara Street. They lie EAST of the midway, not south of it. The concept doc suggests the name Clara Street Midway. Alex (December 27): this is where the helicopter rides take off.",
+      "currentUse": "helicopter rides take off here"
+    },
+    {
+      "id": "velma-food-frontage",
+      "nameKey": "Velma Food Frontage",
+      "source": "proposal",
+      "confidence": "medium",
+      "label": "Velma Food Frontage",
+      "number": 2,
+      "zone": "midway",
+      "nearZone": "midway",
+      "polygon": [[662, 900], [646, 583], [616, 583], [616, 707], [642, 707], [642, 900]],
+      "note": "Strip on the west side of Velma Avenue, by Celeste Center and The Barnyard."
+    },
+    {
+      "id": "discovery-farm",
+      "nameKey": "Discovery Farm",
+      "source": "proposal",
+      "confidence": "medium",
+      "label": "Discovery Farm",
+      "number": 3,
+      "zone": "barns-and-exhibits",
+      "nearZone": "barns-and-exhibits",
+      "polygon": [[226, 212], [226, 83], [126, 83], [113, 212]],
+      "note": "Open land south of the O'Neill Swine Building, beside Gate 9."
+    },
+    {
+      "id": "korbel-campground",
+      "nameKey": "Korbel Campground",
+      "source": "proposal",
+      "confidence": "medium",
+      "label": "Korbel Campground",
+      "number": 4,
+      "zone": null,
+      "nearZone": "gate-plaza",
+      "polygon": [[15, 1386], [15, 1089], [131, 1089], [131, 1386]],
+      "note": "Gray land west of Korbel Avenue. The symbol key hides part of it. Outside the gates. Alex (December 27): the fair already uses this land.",
+      "inUseByFair": true
+    },
+    {
+      "id": "grandstand-field",
+      "nameKey": "Grandstand Field",
+      "source": "proposal",
+      "confidence": "low",
+      "label": "Grandstand Field",
+      "number": 5,
+      "zone": null,
+      "nearZone": "kiddieland-and-park",
+      "polygon": [[1001, 385], [1001, 72], [950, 72], [916, 230], [783, 385]],
+      "note": "Gray land around the Maintenance Complex, which would have to move."
+    },
+    {
+      "id": "north-shuttle-lot",
+      "nameKey": "North Shuttle Lot",
+      "source": "proposal",
+      "confidence": "medium",
+      "label": "North Shuttle Lot",
+      "number": 6,
+      "zone": null,
+      "nearZone": "gate-plaza",
+      "polygon": [[1022, 1800], [1022, 1350], [963, 1372], [934, 1458], [919, 1584], [947, 1800]],
+      "note": "The P lot by the History Center. Same land as parking area history-center-lot. Alex (December 27): the fair already uses this land.",
+      "inUseByFair": true
+    },
+    {
+      "id": "vendor-village",
+      "nameKey": "Vendor Village",
+      "source": "proposal",
+      "confidence": "low",
+      "label": "Vendor Village",
+      "number": 7,
+      "zone": null,
+      "nearZone": "gate-plaza",
+      "polygon": [[244, 1469], [244, 1282], [321, 1282], [321, 1469]],
+      "note": "Gray land west of Lausche Lane. The symbol key hides what lies further west."
+    },
+    {
+      "id": "armory-lot",
+      "nameKey": "Armory Lot",
+      "source": "proposal",
+      "confidence": "low",
+      "label": "Armory Lot",
+      "number": 8,
+      "zone": null,
+      "nearZone": "gate-plaza",
+      "polygon": null,
+      "note": "Cannot be located: the map does not identify an armory lot. No geometry on purpose."
+    }
+  ]
+}

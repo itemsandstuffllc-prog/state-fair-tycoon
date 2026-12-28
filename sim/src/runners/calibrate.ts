@@ -12,8 +12,8 @@ console.log('visitors', fmt(m((r) => r.visitors)), 'p10/p90', rs.length ? [0.1, 
 console.log('net', fmt(m((r) => r.net)), [0.1, 0.5, 0.9].map((q) => fmt(quantile(rs.map((r) => r.net), q))), 'loss rate', share(rs.map((r) => r.net < 0)));
 console.log('sat', m((r) => r.satisfaction).toFixed(2));
 console.log('per head: gate', (m((r) => r.revenue.gate) / m((r) => r.visitors)).toFixed(2), 'food', (m((r) => r.foodSpend) / m((r) => r.visitors)).toFixed(2), 'rides', (m((r) => r.rideSpend) / m((r) => r.visitors)).toFixed(2));
-for (const k of Object.keys(rs[0]!.revenue) as (keyof (typeof rs)[0]['revenue'])[]) console.log('  +', k, fmt(m((r) => r.revenue[k])));
-for (const k of Object.keys(rs[0]!.costs) as (keyof (typeof rs)[0]['costs'])[]) console.log('  -', k, fmt(m((r) => r.costs[k])));
+for (const k of Object.keys(rs[0]!.revenue) as (keyof (typeof rs)[0]['revenue'])[]) console.log('  +', k, fmt(m((r) => (r.revenue[k] ?? 0))));
+for (const k of Object.keys(rs[0]!.costs) as (keyof (typeof rs)[0]['costs'])[]) console.log('  -', k, fmt(m((r) => (r.costs[k] ?? 0))));
 console.log('market sales', [0, 1].map((s) => [0, 1, 2].map((c) => fmt(m((r) => r.days.reduce((a, d) => a + d.food[s]![c]!, 0))))));
 for (const w of ['fine', 'normal', 'hot', 'rain', 'storm'] as const) {
   const d = rs.flatMap((r) => r.days).filter((x) => x.weather === w);

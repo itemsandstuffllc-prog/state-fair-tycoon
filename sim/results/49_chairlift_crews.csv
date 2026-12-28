@@ -1,0 +1,9 @@
+day,crew at each station,rides,tickets sold,ticket sales $,sales lost to the line $,sales below a crew of 5 %,"longest wait, min",crew wages $,net for the day $,"ride line score, all rides"
+Normal Tuesday,2,4096,2902,18426,3888,17.4,20,588,17838,-0.1
+Normal Tuesday,3,4988,3514,22313,0,0,0,881,21432,-0.01
+Normal Tuesday,4,4988,3514,22313,0,0,0,1175,21138,-0.01
+Normal Tuesday,5,4988,3514,22313,0,0,0,1469,20844,-0.01
+Fine Saturday,2,4332,3065,19461,16725,46.2,20,587,18874,-1.49
+Fine Saturday,3,6230,4412,28016,8169,22.6,20,881,27135,-1.48
+Fine Saturday,4,7879,5583,35453,731,2,20,1175,34278,-1.44
+Fine Saturday,5,8098,5699,36188,0,0,0,1468,34720,-1.39

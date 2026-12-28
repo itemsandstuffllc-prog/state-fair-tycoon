@@ -1,0 +1,19 @@
+{
+  "size": { "wide": 1.7, "long": 2.5 },
+  "clear": { "way": 0.8, "thing": 0.6, "serving": 7, "hut": { "wide": 5.6, "deep": 4.6, "front": 4 } },
+  "paint": { "roof": "#f4efe2", "seats": "#e9dcc0", "tires": "#2b2d33", "trim": "#33363d", "metal": "#d9dee1", "hubs": "#c3c8ca", "lights": "#fff0c8", "load": "#d9b95f" },
+  "bodies": ["#2f7f86", "#c8402f", "#e0a92e", "#3f8a55"],
+  "spots": [
+    { "by": "service", "id": "information-1" },
+    { "by": "service", "id": "restroom-14" },
+    { "by": "service", "id": "wheels-wagons-rental-2" },
+    { "by": "service", "id": "ride-credits-2" },
+    { "by": "service", "id": "ride-credits-2" },
+    { "by": "row", "id": "snack-street-east-side", "stand": 6 },
+    { "by": "row", "id": "mallway-food", "stand": 2 },
+    { "by": "row", "id": "midway-main-food", "stand": 5 },
+    { "by": "gate", "id": "gate-2" },
+    { "by": "gate", "id": "gate-8" },
+    { "by": "gate", "id": "gate-11" }
+  ]
+}

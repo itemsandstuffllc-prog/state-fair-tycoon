@@ -1,0 +1,94 @@
+import { dayAddress } from './day/address.ts';
+import { dayCosts, dayIncome, nightNotes, satisfactionItems, total, weatherText } from './day-report.ts';
+import { formatCount, formatDay, formatMoney, formatPercent, formatPoints } from './format.ts';
+import { COST_LABELS, REVENUE_LABELS } from './labels.ts';
+import type { MoneyLine } from './day-report.ts';
+import type { PlayedDay, SeasonRun } from './season-run.ts';
+import type { Settings } from './settings.ts';
+
+/** How many of the day's income lines get a column of their own. The rest share one. */
+const MAIN_LINES = 5;
+
+/** Makes an element with some attributes and children. Text is always set as text, never as markup. */
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, attributes: Record<string, string> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  node.append(...children);
+  return node;
+}
+
+/** A two column list of names and values. */
+function pairs(items: readonly { label: string; text: string }[]): HTMLElement {
+  return el('dl', { class: 'pairs' }, ...items.map((i) => el('div', {}, el('dt', {}, i.label), el('dd', {}, i.text))));
+}
+
+/** Money lines as a list, largest first, without the empty ones. */
+function moneyList(title: string, lines: readonly MoneyLine[]): HTMLElement {
+  const shown = lines.filter((l) => Math.round(l.amount) !== 0).sort((a, b) => b.amount - a.amount);
+  return el('section', {}, el('h3', {}, title), pairs([...shown, { label: 'Total', amount: total(lines) }].map((l) => ({ label: l.label, text: formatMoney(l.amount) }))));
+}
+
+/** The names of the day table's columns, in order. */
+function columns(day: PlayedDay): string[] {
+  return ['Day', 'Weather', 'Guests', ...dayIncome(day.result).slice(0, MAIN_LINES).map((l) => l.label), 'Other', 'Day costs', 'Day net', 'Satisfaction', 'Night'];
+}
+
+/** The table that days are added to. The table takes its columns from the first day. */
+export class DayTable {
+  readonly element = el('table', { role: 'table' });
+  private readonly body = el('tbody', { role: 'rowgroup' });
+  private readonly settings: Settings | null;
+
+  /** Given a season's `settings`, each day's name opens that day of the same season on the grounds page. Without them the name is plain text, as on the grounds page itself. */
+  constructor(settings: Settings | null = null) { this.settings = settings; }
+
+  /** Adds one day: its row, and a closed row under it with the details. */
+  add(day: PlayedDay): void {
+    const { result } = day;
+    const names = columns(day);
+    if (!this.element.tHead) {
+      const head = el('thead', { role: 'rowgroup' }, el('tr', { role: 'row' }, ...names.map((n) => el('th', { scope: 'col', role: 'columnheader' }, n))));
+      this.element.append(head, this.body);
+    }
+    const income = dayIncome(result), costs = dayCosts(result), name = formatDay(result.day, result.dow);
+    const detailId = `day-${result.day}-detail`;
+    const score = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': detailId, 'aria-label': `Satisfaction ${result.satisfaction.toFixed(1)}, show details` }, result.satisfaction.toFixed(1));
+    const cells: (Node | string)[] = [
+      this.settings ? el('a', { href: dayAddress(this.settings, result.day), title: 'Watch this day on the grounds' }, name) : name, weatherText(day.context), formatCount(result.visitors),
+      ...income.slice(0, MAIN_LINES).map((l) => formatMoney(l.amount)), formatMoney(total(income.slice(MAIN_LINES))),
+      formatMoney(total(costs)), formatMoney(result.contribution), score,
+      el('ul', {}, ...nightNotes(day).map((note) => el('li', {}, note))),
+    ];
+    const row = el('tr', { role: 'row', class: 'day' }, ...cells.map((cell, i) => i === 0
+      ? el('th', { scope: 'row', role: 'rowheader' }, cell)
+      : el('td', { role: 'cell', 'data-label': names[i]!, ...(i >= 2 && i < names.length - 1 ? { class: 'number' } : {}) }, cell)));
+    const detail = el('tr', { role: 'row', class: 'detail', id: detailId, hidden: '' }, el('td', { role: 'cell', colspan: String(names.length) },
+      el('div', { class: 'lists' },
+        el('section', {}, el('h3', {}, 'What made the score'), pairs([...satisfactionItems(result).map((s) => ({ label: s.label, text: formatPoints(s.points) })), { label: 'Score out of 100', text: result.satisfaction.toFixed(1) }])),
+        moneyList('Income', income), moneyList('Day costs', costs))));
+    score.addEventListener('click', () => {
+      detail.hidden = !detail.hidden;
+      score.setAttribute('aria-expanded', String(!detail.hidden));
+    });
+    this.body.append(row, detail);
+  }
+}
+
+/** The season summary: the main figures, then the full books on demand. */
+export function seasonSummary(run: SeasonRun): HTMLElement {
+  const { season, loan, opening } = run;
+  const loanText = loan.ended ? 'Missed. The lender ends the run.' : loan.missed ? `Missed. ${formatMoney(loan.paid)} paid.` : formatMoney(loan.paid);
+  const figures = [
+    { label: 'Attendance', text: formatCount(season.visitors) },
+    { label: 'Net before the loan', text: formatMoney(season.net) },
+    { label: 'Loan payment', text: loanText },
+    { label: 'Cash at the end', text: formatMoney(run.cashAfter), note: `Started with ${formatMoney(opening.cash)}` },
+    { label: 'Reputation', text: formatPercent(run.reputationAfter, 1), note: `Started at ${formatPercent(opening.reputation, 1)}` },
+    { label: 'Satisfaction', text: season.satisfaction.toFixed(1), note: 'Out of 100' },
+  ];
+  const revenue = Object.entries(season.revenue).map(([k, amount]) => ({ label: REVENUE_LABELS[k as keyof typeof REVENUE_LABELS], amount }));
+  const costs = Object.entries(season.costs).map(([k, amount]) => ({ label: COST_LABELS[k as keyof typeof COST_LABELS], amount }));
+  return el('div', {},
+    el('dl', { class: 'figures' }, ...figures.map((f) => el('div', {}, el('dt', {}, f.label), el('dd', {}, f.text), ...(f.note ? [el('dd', { class: 'note' }, f.note)] : [])))),
+    el('details', {}, el('summary', {}, 'All income and costs for the season'), el('div', { class: 'lists' }, moneyList('Income', revenue), moneyList('Costs', costs))));
+}

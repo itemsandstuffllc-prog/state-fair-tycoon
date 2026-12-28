@@ -1,0 +1,19 @@
+start,commission,deal days,grade 1 mood,grade 1 left %,grade 2 mood,grade 2 left %,grade 3 mood,grade 3 left %,grade 4 mood,grade 4 left %
+today,15%,0,,,97,3,98,2,94,6
+today,15%,2,,,97,3,98,2,92,8
+today,15%,12,,,89,11,78,22,24,75
+today,20%,0,,,93,7,96,4,84,17
+today,20%,2,,,92,7,95,5,78,23
+today,20%,12,,,71,29,51,48,2,97
+today,25%,0,,,78,22,87,13,59,42
+today,25%,2,,,75,26,82,17,48,52
+today,25%,12,,,29,71,12,88,0,100
+rundown,15%,0,98,2,97,3,,,,
+rundown,15%,2,98,2,97,3,,,,
+rundown,15%,12,98,2,84,17,,,,
+rundown,20%,0,98,2,95,5,,,,
+rundown,20%,2,98,2,94,6,,,,
+rundown,20%,12,95,5,70,30,,,,
+rundown,25%,0,98,2,90,10,,,,
+rundown,25%,2,97,3,88,12,,,,
+rundown,25%,12,88,12,42,57,,,,

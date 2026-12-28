@@ -1,0 +1,4 @@
+{
+  "open": { "width": 900, "height": 620 },
+  "choices": { "animals": ["realistic", "modeled", "code"], "guests": ["realistic", "code"], "crowd": ["low", "medium", "high", "top"] }
+}

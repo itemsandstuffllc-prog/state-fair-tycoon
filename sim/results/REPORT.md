@@ -2,7 +2,7 @@
 
 Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has four parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2, 3 and 4 are Addenda 2, 3 and 4, each with its own targets table.
+The report has seven parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 7 are Addenda 2 to 7, each with its own targets tables.
 
 | part | targets | checks hit |
 |---|---|---|
@@ -10,6 +10,9 @@ The report has four parts. Part 1 is the spec and Addendum 1, run in the `today`
 | 2. Growth: run-down start, grades, variety, halls, own stands, sponsors | 15 to 24 | 27 of 27 |
 | 3. Food deal day and closing show | 25 to 33 | 18 of 18 |
 | 4. Themed days | 34 to 44 | 17 of 17 |
+| 5. Hourly steps, ride lines, vendor mood and concert acts | 45 to 58 | 24 of 24 |
+| 6. Restrooms, chairlift crews, butter display, dairy counter and shade | 59 to 70 | 12 of 12 |
+| 7. Balance fixes as switches | 71 to 78 | 10 of 13 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -305,10 +308,10 @@ Zero means the shortfall was rolled into the loan. Blank means fewer than 2% of 
 | parcel | effect | price $ | upkeep $ | build years | added yearly profit $ | payback years |
 |---|---|---|---|---|---|---|
 | Armory Lot | More on-site parking | 180,000 | 6,000 | 0 | 9,038 | 19.9 |
-| Korbel Campground | Camping income | 1,350,000 | 45,000 | 1 | 343,940 | 4.9 |
+| Bluebell Campground | Camping income | 1,350,000 | 45,000 | 1 | 343,940 | 4.9 |
 | North Shuttle Lot | Park-and-ride buses cost less and carry more | 260,000 | 12,000 | 0 | 29,116 | 8.9 |
 | South Midway | More rides and Midway room, busier nights | 1,600,000 | 90,000 | 1 | 524,984 | 4 |
-| Velma Food Frontage | Sixteen more prime food lots | 900,000 | 40,000 | 1 | 273,662 | 4.3 |
+| Firefly Food Frontage | Sixteen more prime food lots | 900,000 | 40,000 | 1 | 273,662 | 4.3 |
 | Grandstand Field | Bigger concert crowds | 2,400,000 | 120,000 | 1 | 486,214 | 5.9 |
 | Discovery Farm | Family draw and happier guests | 1,100,000 | 60,000 | 1 | 330,561 | 4.3 |
 | Vendor Village | Forty more RV hookups, better applicants, vendor lot moves off guest parking | 350,000 | 14,000 | 0 | 36,900 | 9.5 |
@@ -1244,7 +1247,7 @@ Ordinary weather every day. Cards run from Monday to Thursday of the second week
 - **Shifted visits are worked out from the calendar before any weather**, so the order of play cannot change them.
 - **The real calendar here is the cards alone.** The $3 Thursdays are shown as a separate row, because they belong to Addendum 3. The first Thursday was also a kids' day in Ohio. One card a day means it holds the sensory morning only.
 - **The everyday-discount plan alternates Family Discount Day and Senior Day**, the two deepest cuts.
-- **"A heavy load on kiddie rides" is not modeled.** Rides have no queues or capacity yet.
+- **"A heavy load on kiddie rides" is not modeled.** Rides have no queues or capacity in this part. Addendum 5 adds them.
 - **Health screenings and the free tribute concert** from Ohio's Senior Day are left out.
 
 ## What looked wrong or arbitrary in Addendum 4
@@ -1261,6 +1264,1566 @@ Ordinary weather every day. Cards run from Monday to Thursday of the second week
 
 ## Next steps across Addenda 2 to 4
 
+Addendum 5 has since done the first two.
+
 1. **Give rides capacity and queues.** Family Discount Day and Kids Day should strain the kiddie rides, and today they cannot.
 2. **Show vendor mood during the season.** Commission, deal days and cheap own stands all look like free money until winter.
 3. **Test the systems together.** Each was tuned mostly on its own. The managers in the last tables of parts 3 and 4 are the only combined runs.
+
+# Part 5. Addendum 5: hourly steps, ride lines, vendor mood and concert acts
+
+Four parts, built in order. Experiments 1 to 36 and their targets still run with all of them off, and their files did not change by a byte.
+
+## E1. Hourly steps
+
+### Target 45
+
+1 of 1 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 45 | Stepped day against the whole day | every field equal for every seed | 0 of the values differ over 3,600 days, 300 seeds in each of 12 settings | hit |
+
+### What matters most
+
+1. **The game can stop between any two hours.** `beginDay`, `advanceHour` and `finishDay` give the same day as one `simulateDay` call, down to the last digit.
+2. **A saved game is plain JSON.** The test turns the day into text and back before every hour.
+3. **The luck of a day is drawn before it starts**, so stopping, saving or replaying an hour cannot change it. Making a different choice at 20:00 and replaying meets the same luck.
+
+### Experiments
+
+#### Hour by hour against the whole day
+
+| start | settings | days compared | values compared | incidents in them | values that differ |
+|---|---|---|---|---|---|
+| today, newer systems neutral | Default | 300 | 66,320 | 4 | 0 |
+| today, newer systems neutral | Greedy, no officers | 300 | 66,965 | 133 | 0 |
+| today, newer systems neutral | Balanced with events and cards | 300 | 66,340 | 8 | 0 |
+| today, newer systems neutral | Every switch on | 300 | 66,300 | 0 | 0 |
+| today, newer systems on | Default | 300 | 66,320 | 4 | 0 |
+| today, newer systems on | Greedy, no officers | 300 | 66,965 | 133 | 0 |
+| today, newer systems on | Balanced with events and cards | 300 | 66,350 | 10 | 0 |
+| today, newer systems on | Every switch on | 300 | 66,300 | 0 | 0 |
+| run-down | Default | 300 | 66,300 | 0 | 0 |
+| run-down | Greedy, no officers | 300 | 66,500 | 40 | 0 |
+| run-down | Balanced with events and cards | 300 | 66,300 | 0 | 0 |
+| run-down | Every switch on | 300 | 66,300 | 0 | 0 |
+
+Weather and day of the season rotate with the seed, so all five kinds of weather and all twelve days appear in every row. The stepped day is turned into JSON text and read back before each hour.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| Guests who go home when the player closes their zone | 25% | design choice, under the 35% who leave after a fight |
+
+### How E1 was read, and what was added
+
+- **Officers can be changed at any hour but count and are paid only from 18:00**, as in the original plan. Extra ones cost the usual hourly rate from the hour they start.
+- **Buses called mid-day reach only the guests still to come.** The lot is charged for the hours left.
+- **A cool room is one more cooling station**, for that zone and day, charged for the hours left and with no setup cost.
+- **Closing a zone** sends some of its guests home and the rest to the zones still open, which get more crowded. Closing the fair before 22:00 cancels a booked show, and half its price is still owed.
+- **Staff move by headcount** between gate, sanitation and maintenance. Total wages stay the same.
+- **Added:** the season loop was split the same way (`beginSeason`, `openDay`, `closeDay`, `finishSeason`), so a game does not have to copy the rules for bad press and shifted visits.
+
+### What looked wrong or arbitrary in E1
+
+- **Officers can be added at any hour with no call-out fee or delay.** A player could run bare until trouble shows, then flood a zone.
+- **Closing early on a concert night refunds nobody.** The original early-close policy has the same gap.
+
+### Questions for the designer, E1
+
+1. Should officers called in at night cost more, or take an hour to arrive?
+2. Should closing early on a concert night refund the tickets?
+
+## E2. Ride capacity and lines
+
+### Targets 46 to 49
+
+7 of 7 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 46a | Regression: ride lines off and mood ignored | all earlier targets pass | 96 of 96 pass | hit |
+| 47a | Ride lines on: ride spend per head over a season | $3.00 to $3.50 | $3.18 | hit |
+| 47b | Ride sales lost to lines | fine Saturday 3% to 8%, normal Tuesday under 1% | Sat 7.2%, Tue 0.0% | hit |
+| 48a | Family Discount Day on a Monday: longest wait on rides for small children | at least doubled, and at least 5 minutes | 25.0 against 0.2 minutes | hit |
+| 48b | Kids Day at midday: longest wait on rides for small children | at least doubled, and at least 5 minutes | 24.3 against 0.2 minutes | hit |
+| 48c | Eight more kiddie rides on those days: sales lost to lines | cut by at least half | Family Discount Day 55.9% less, Kids Day 97.9% less | hit |
+| 49 | The run-down fair's old rides on a fine Saturday | at least 10% of ride sales lost at 75% of today's crowd | 10.5% at 74.9% | hit |
+
+Target 48 asks for a doubled wait. A normal Monday has almost no wait, so doubling alone would mean little. The check also asks for at least five minutes.
+
+### What matters most
+
+1. **Lines are a Saturday problem.** A fine Saturday loses 7.2% of ride sales, mostly on thrill rides, and a normal Tuesday loses 0.0%. Over a season it is 1.24%.
+2. **A discount only sells what the rides can carry.** Family Discount Day loses $12,182 of ride sales to lines. Eight more kiddie rides bring that down to $5,371.
+3. **The old carnival is the choke point of the run-down fair.** At three quarters of today's crowd it loses 10.5% of ride sales, so a better contract has to come before the crowd does.
+4. **Mechanics earn their pay on busy days.** With none, a fine Saturday loses 24.8% of ride sales. At the normal level it loses 7.2%.
+
+### Experiments
+
+#### Ride lines by day and lineup
+
+| day | lineup, thrill / family / kiddie | visitors | rides wanted per head | ride spend per head | lost to lines $ | lost % | thrill lost $ | family lost $ | kiddie lost $ | thrill wait, min | family wait | kiddie wait | small children wait | ride line score |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Normal Tuesday | Ohio 2026 list, 24 / 14 / 17 | 76,660 | 1 | 3.61 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 1 | -0.01 |
+| Normal Tuesday | Poor in kiddie rides, 45 / 8 / 2 | 76,452 | 0.94 | 3.23 | 11,747 | 4.54 | 0 | 31 | 11,716 | 0 | 4 | 32 | 25 | -0.24 |
+| Normal Tuesday | Run-down fair's old rides, 75% of today's crowd | 57,238 | 0.57 | 2.04 | 744 | 0.63 | 733 | 7 | 3 | 27 | 1 | 0 | 0 | -0.22 |
+| Fine Saturday | Ohio 2026 list, 24 / 14 / 17 | 119,742 | 0.99 | 3.33 | 31,122 | 7.24 | 27,030 | 6 | 4,086 | 45 | 4 | 25 | 25 | -1.45 |
+| Fine Saturday | Poor in kiddie rides, 45 / 8 / 2 | 119,506 | 0.93 | 3.03 | 38,175 | 9.54 | 33 | 10,908 | 27,233 | 3 | 45 | 45 | 25 | -0.87 |
+| Fine Saturday | Run-down fair's old rides, 75% of today's crowd | 89,719 | 0.57 | 1.85 | 19,486 | 10.5 | 18,939 | 404 | 143 | 45 | 21 | 8 | 5 | -0.87 |
+
+Waits are the day's longest, averaged over days. Guests give up after 25, 35, 45 minutes (small children, older children, everyone else), so no wait goes past that.
+
+#### Maintenance level on a fine Saturday
+
+Going from half a crew to a full one pays for itself in a day. Past the normal level the gain is smaller than the wages.
+
+| maintenance level | ride-hours broken | lost to lines % | lost to lines $ | fair share of rides $ | crew wages, day $ |
+|---|---|---|---|---|---|
+| 0 | 210.7 | 24.8 | 106,699 | 113,058 | 0 |
+| 0.5 | 93.7 | 10.7 | 45,949 | 134,315 | 4,068 |
+| 1 | 49.6 | 7.2 | 31,122 | 139,504 | 8,136 |
+| 1.5 | 33.5 | 6.3 | 26,932 | 140,970 | 12,204 |
+| 2 | 25.5 | 5.8 | 25,064 | 141,623 | 16,272 |
+
+One day only. The usual yearly effect of maintenance on wear comes on top.
+
+#### Ride lines on theme days
+
+Family Discount Day was a sure crowd-pleaser in Part 4. With lines on it costs some satisfaction, and the ride money it was missing shows up as people walking away.
+
+| day | card | lineup | visitors | rides wanted | ride spend per head | lost to lines $ | lost % | kiddie lost $ | small children wait, min | the same, 11:00 to 14:00 | ride line score |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Monday | No card | Ohio 2026 list | 70,319 | 70,981 | 3.65 | 1 | 0 | 0 | 0.2 | 0 | 0 |
+| Monday | Family Discount Day | Ohio 2026 list | 78,082 | 110,806 | 3.37 | 12,182 | 4.42 | 11,072 | 25 | 25 | -1.2 |
+| Monday | No card | Eight more kiddie rides | 70,452 | 74,054 | 3.8 | 1 | 0 | 0 | 0.2 | 0 | 0 |
+| Monday | Family Discount Day | Eight more kiddie rides | 78,230 | 116,302 | 3.62 | 5,371 | 1.86 | 4,211 | 25 | 22.6 | -1.15 |
+| Tuesday | No card | Ohio 2026 list | 76,660 | 76,624 | 3.61 | 2 | 0 | 0 | 0.6 | 0.2 | -0.01 |
+| Tuesday | Kids Day | Ohio 2026 list | 80,505 | 87,065 | 3.6 | 1,122 | 0.39 | 1,109 | 24.3 | 24.3 | -0.09 |
+| Tuesday | No card | Eight more kiddie rides | 76,794 | 79,811 | 3.76 | 2 | 0 | 0 | 0.5 | 0.2 | -0.01 |
+| Tuesday | Kids Day | Eight more kiddie rides | 81,470 | 92,323 | 3.78 | 24 | 0.01 | 10 | 4.3 | 3.8 | -0.03 |
+
+Normal weather. The last two waits are the longest on rides that small children can use.
+
+#### Whole seasons with ride lines off and on
+
+Lines cost a little reputation each year, and most of the five-season loss comes from that rather than from lost ride sales.
+
+| ride lines | ride spend per head yr 1 | lost to lines yr 1 % | satisfaction yr 1 | net yr 1 | five-season net | reputation after yr 5 | balanced: loan paid by yr 6 % | balanced: 90% of today by yr 8 % |
+|---|---|---|---|---|---|---|---|---|
+| off | 3.22 | 0 | 73.72 | 545,645 | 2,599,729 | 0.997 | 87 | 82.3 |
+| on | 3.18 | 1.24 | 73.35 | 531,193 | 2,309,282 | 0.992 | 87 | 80.7 |
+
+The first six figures are the `today` start with the newer systems on and default settings, no loan. The last two are the balanced manager with events and cards from the run-down start.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| Riders an hour | thrill 185, family 260, kiddie 155, others 110 to 335 | design choice by kind of ride, in `src/data/ohio_rides.ts`. Not published |
+| Rides on one wristband | 12 | design choice, about $3.17 a ride at $38 |
+| Price of a single ride | $4.50 | design choice around 3 credits at $1 (Ohio 2022) |
+| Patience: small children, older children, others | 25, 35, 45 minutes | design choice |
+| Time to fix a ride | 2 hours at the normal crew | design choice |
+| Breakdowns per year of age past 7 | +9% | design choice |
+| Ride line score | 7 points per hour in line per visitor, at most 5 | design choice |
+
+### How E2 was read, and what was added
+
+- **Lines switch on with the newer systems**, in the run-down start and in `today` with them on. The last argument of `newFair` turns them off. Experiments 1 to 36 use that.
+- **Guests with the fewest rides open to them are placed first.** Everyone else walks to a shorter line. A small child cannot, so children wait longest.
+- **A guest who gives up is a lost sale**, wristband or not. In life a wristband is already paid for, so the loss would come later, as fewer wristbands sold.
+- **Breakdowns are now separate events.** The older average downtime still trims ride demand as before, and a broken ride also takes no riders until it is fixed. A small part of that is counted twice.
+- **Added: older rides break more often.** Without it the run-down fair's rides lost just under 10%.
+- **The South Midway parcel** adds the same share to capacity as it does to demand.
+
+### What looked wrong or arbitrary in E2
+
+- **The capacities are low for real rides.** Ride spending is anchored near $3.20 a guest, which works out to about one ride each. For 55 rides to fill up on that, each must carry only 110 to 335 people an hour.
+- **Thrill rides hold the longest lines on Saturday**, at the 45 minute limit for most of the evening. Teens are 14% of guests and take over a third of the rides.
+- **A longer wait does not send anyone to buy food or see an exhibit.** They stay on the Midway and keep spending as before.
+
+### Questions for the designer, E2
+
+1. Should the player be able to sell a pass that skips the line, or cap wristband sales on a busy day?
+2. Should people in line spend less on food, or more?
+3. Is a loss of about 7% on a fine Saturday enough for the player to notice?
+
+## E3. Vendor mood during the season
+
+### Targets 46 and 50 to 52
+
+7 of 7 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 46b | Vendor mood switched on | no result changes | 0 of 120 five-season runs changed | hit |
+| 50 | Mood and the winter decision | lowest band leaves at least three times as often as the highest | 91.8% against 3.1% | hit |
+| 51a | 25% commission: a warning by day 4 of season one | at least 90% of runs | 93.7% | hit |
+| 51b | 15% with two deal days: a warning at any time in season one | at most 10% of runs | 8.0% | hit |
+| 51c | Twelve deal days: a warning by day 6 of season one | at least 90% of runs | 100.0% | hit |
+| 52a | Every warning names two different causes | all of them | 6162 of 6162 | hit |
+| 52b | The first cause matches the setting that was changed | at least 80% of the runs in target 51 | 25% commission 93.5%, twelve deal days 100.0% | hit |
+
+Target 51 does not name a start. It is measured in `today` with the newer systems on. In the run-down start the same 25% commission brings a warning in only 6.7% of first seasons, because pop-ups and plain trailers accept almost any terms and few of them leave. That is a true reading of the winter rule, not a fault in the mood.
+
+### What matters most
+
+1. **Mood tells the truth about winter.** Vendors in the lowest band leave 91.8% of the time and those in the highest 3.1%. It uses the same rule as the winter decision, and that rule did not change.
+2. **Greed shows within days.** At 25% commission 93.7% of fairs hear about it by day 4. Twelve deal days bring a note on day 1.
+3. **Listening pays, except when nothing is wrong.** A manager who opens at 25% and answers warnings ends five seasons $2.15M better off than one who does not. With twelve deal days it is $0.90M. At sensible settings, answering the rare warning costs $47,865.
+4. **Rain makes some of the noise.** At 15% the few warnings that come are led by the weather, which the player cannot fix.
+
+### Experiments
+
+#### Vendor mood at closing day and who left that winter, by grade
+
+| start | commission | deal days | grade 1 mood | grade 1 left % | grade 2 mood | grade 2 left % | grade 3 mood | grade 3 left % | grade 4 mood | grade 4 left % |
+|---|---|---|---|---|---|---|---|---|---|---|
+| today | 15% | 0 |  |  | 97 | 3 | 98 | 2 | 94 | 6 |
+| today | 15% | 2 |  |  | 97 | 3 | 98 | 2 | 92 | 8 |
+| today | 15% | 12 |  |  | 89 | 11 | 78 | 22 | 24 | 75 |
+| today | 20% | 0 |  |  | 93 | 7 | 96 | 4 | 84 | 17 |
+| today | 20% | 2 |  |  | 92 | 7 | 95 | 5 | 78 | 23 |
+| today | 20% | 12 |  |  | 71 | 29 | 51 | 48 | 2 | 97 |
+| today | 25% | 0 |  |  | 78 | 22 | 87 | 13 | 59 | 42 |
+| today | 25% | 2 |  |  | 75 | 26 | 82 | 17 | 48 | 52 |
+| today | 25% | 12 |  |  | 29 | 71 | 12 | 88 | 0 | 100 |
+| rundown | 15% | 0 | 98 | 2 | 97 | 3 |  |  |  |  |
+| rundown | 15% | 2 | 98 | 2 | 97 | 3 |  |  |  |  |
+| rundown | 15% | 12 | 98 | 2 | 84 | 17 |  |  |  |  |
+| rundown | 20% | 0 | 98 | 2 | 95 | 5 |  |  |  |  |
+| rundown | 20% | 2 | 98 | 2 | 94 | 6 |  |  |  |  |
+| rundown | 20% | 12 | 95 | 5 | 70 | 30 |  |  |  |  |
+| rundown | 25% | 0 | 98 | 2 | 90 | 10 |  |  |  |  |
+| rundown | 25% | 2 | 97 | 3 | 88 | 12 |  |  |  |  |
+| rundown | 25% | 12 | 88 | 12 | 42 | 57 |  |  |  |  |
+
+Season one, default settings except the two shown. Mood runs from 0 to 100. A blank means the fair has no stands of that grade.
+
+#### What each mood band did in winter
+
+| band | mood | vendors | mean mood | left % |
+|---|---|---|---|---|
+| ready to leave | 0 to 40 | 73,947 | 8 | 91.8 |
+| unhappy | 40 to 65 | 23,210 | 53 | 46.7 |
+| uneasy | 65 to 86 | 50,309 | 80 | 19.7 |
+| settled | 86 to 100 | 395,234 | 97 | 3.1 |
+
+Every vendor from the table above, all settings together.
+
+#### When vendors start to complain, season one
+
+| start | commission | deal days | warned by day 4 % | by day 6 % | at any time % | note, mean day | letter, mean day | public complaint, mean day | reach a letter % | reach a complaint % | first cause | second cause |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| today | 15% | 0 | 0.7 | 1.7 | 4.7 | 7.9 | 7.6 |  | 2.7 | 1.3 | slow days from weather (100%) | long lines (100%) |
+| today | 15% | 2 | 1 | 2.3 | 8 | 7.9 | 8.3 | 8.5 | 3.7 | 2 | slow days from weather (100%) | deal days (100%) |
+| today | 15% | 12 | 100 | 100 | 100 | 1 | 2 | 3 | 100 | 100 | deal days (100%) | slow days from weather (66%) |
+| today | 20% | 0 | 18 | 26.7 | 38 | 5.4 | 7.5 | 8.9 | 17.3 | 9 | slow days from weather (80%) | commission (80%) |
+| today | 20% | 2 | 37 | 47.7 | 58 | 4.4 | 6.6 | 8.3 | 27.3 | 15.3 | slow days from weather (60%) | commission (60%) |
+| today | 20% | 12 | 100 | 100 | 100 | 1 | 2 | 3 | 100 | 100 | deal days (100%) | commission (76%) |
+| today | 25% | 0 | 93.7 | 96 | 98 | 1.7 | 3.8 | 5.5 | 89 | 61 | commission (94%) | slow days from weather (77%) |
+| today | 25% | 2 | 99.7 | 100 | 100 | 1.4 | 2.7 | 4.3 | 96.7 | 82.7 | commission (94%) | slow days from weather (65%) |
+| today | 25% | 12 | 100 | 100 | 100 | 1 | 2 | 3 | 100 | 100 | deal days (100%) | commission (100%) |
+| rundown | 15% | 0 | 0 | 0 | 0 |  |  |  | 0 | 0 |  |  |
+| rundown | 15% | 2 | 0 | 0 | 0.3 |  |  |  | 0 | 0 |  |  |
+| rundown | 15% | 12 | 4.3 | 7.7 | 13 | 6.4 | 5.9 |  | 2.7 | 1.7 | deal days (82%) | slow days from weather (82%) |
+| rundown | 20% | 0 | 0.7 | 0.7 | 1.7 |  |  |  | 0.3 | 0 |  |  |
+| rundown | 20% | 2 | 0.7 | 1.7 | 2.7 | 5.6 |  |  | 0.7 | 0 | slow days from weather (100%) | commission (100%) |
+| rundown | 20% | 12 | 62 | 67 | 75.7 | 2.9 | 4.3 | 5.2 | 33.3 | 11 | deal days (94%) | commission (67%) |
+| rundown | 25% | 0 | 4 | 5.7 | 6.7 | 3.9 | 5 |  | 3 | 1.3 | commission (75%) | slow days from weather (75%) |
+| rundown | 25% | 2 | 7.7 | 10.7 | 13 | 4.3 | 4.4 |  | 4.7 | 1.7 | commission (69%) | slow days from weather (69%) |
+| rundown | 25% | 12 | 99.7 | 100 | 100 | 1 | 2.3 | 4.3 | 95.7 | 70.3 | deal days (49%) | commission (53%) |
+
+Days count from 1. Cause columns show the most common first and second cause of the first warning, with its share of the runs that had one.
+
+#### The balanced manager with a bad habit, ignoring or answering warnings
+
+One step for each warning is slow. A manager who opens with twelve deal days still runs several of them in year five.
+
+| start | opening commission | opening deal days | five-season net, ignores | five-season net, answers | difference | p10 | p90 | seasons with a warning | commission in yr 5 % | deal days in yr 5 | grade 4 stands yr 5, ignores | grade 4 stands yr 5, answers |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| today | 15% | 2 | 5,296,068 | 5,248,204 | -47,865 | -170,272 | 0 | 0.6 | 15 | 1.5 | 18.2 | 18.4 |
+| today | 20% | 2 | 4,569,152 | 5,029,922 | 460,770 | -149,637 | 1,505,402 | 1.5 | 16.5 | 1.8 | 6.7 | 11.8 |
+| today | 25% | 0 | 2,372,736 | 4,524,357 | 2,151,621 | 461,494 | 4,936,419 | 1.8 | 17.1 | 0 | 4.1 | 11.4 |
+| today | 15% | 12 | 2,079,944 | 2,981,412 | 901,468 | 276,161 | 1,596,570 | 3.6 | 15 | 3.6 | 2.3 | 7 |
+| today | 25% | 12 | -7,053,673 | -4,847,607 | 2,206,066 | 991,263 | 3,687,179 | 3.3 | 21.3 | 8 | 0 | 0 |
+| rundown | 25% | 0 | -229,736 | 264,713 | 494,449 | 0 | 1,143,128 | 1.3 | 21.2 | 0 | 0 | 0 |
+| rundown | 15% | 12 | 1,721,410 | 1,952,538 | 231,128 | 57,360 | 449,000 | 1.7 | 15 | 8.6 | 0.4 | 0.9 |
+
+Five seasons, no loan. The manager opens with the commission and deal days shown. Answering a warning costs 2.5 points of commission or one deal day the next season, never below 15%.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| Mood that counts as unhappy | under 86 | design choice |
+| Share of a grade for a note, a letter, a public complaint | 28%, 50%, 65% | design choice |
+| Points lost to weather that nobody blames on the fair | 50% | design choice |
+| Smallest grade that speaks up | 3 stands | design choice |
+
+### How E3 was read, and what was added
+
+- **Mood is the chance of coming back**, from 0 to 100. Each vendor takes its sales so far, assumes normal trade for the days left, and applies the winter rule. By closing day no guess is left.
+- **A cause is worth the mood it would give back if it were taken away.** Weather is measured against fine days, commission against 15%.
+- **There is one ladder of warnings a season**, one step a day at most, and the angriest grade speaks. The groups have placeholder names.
+- **Vendors excuse the weather in part** before they write in. Without that, a wet week at fair terms set off as many warnings as target 51 allows.
+- **The reading is only worked out for managers who ask for it**, which keeps every other run as fast as before.
+
+### What looked wrong or arbitrary in E3
+
+- **Grade 4 does nearly all the complaining.** There are 14 of them and they want the most, so four unhappy ones set off a note.
+- **At 20% commission most first warnings blame the weather.** Rain tips over vendors whom the higher fee had already pushed to the edge. Commission comes second in those notes, and the fee is the part the player can change.
+- **The second cause can be small.** Target 52 wants two, so a note about commission may name slow days that cost a point or two.
+- **Twelve deal days are punished before they happen.** Vendors know the calendar, so the note comes on day 1.
+
+### Questions for the designer, E3
+
+1. Should the run-down fair's pop-ups complain more loudly, so a new player gets the lesson in year one?
+2. Should answering a warning during the season calm vendors, or only a change for next year?
+3. Should each grade have its own ladder?
+
+## E4. Concert acts with booking prices
+
+### Targets 53 to 58
+
+9 of 9 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 53 | Regression: the three original tiers | targets 7a and 7b as before | 2 of 2 pass, $1,431 tickets, $26,702 overall; -$34,991 tickets; overall Tue $10,022, Sat -$32,338 | hit |
+| 54a | Best ticket price inside the band | every act, Tuesday and Saturday | 100.0% | hit |
+| 54b | A price 50% over the top of the band | lowers ticket income for every act | 100.0% | hit |
+| 55 | Booking price for each expected ticket | rises from local to headliner | local $17.32, regional $32.29, national $46.81, headliner $66.27 | hit |
+| 56 | Headliners at their best price in the hall | positive on a Tuesday, negative on a packed Saturday | act21 $12,177 and -$9,843, act22 $14,646 and -$35,517, act23 $14,002 and -$11,794, act24 $6,591 and -$7,182 | hit |
+| 57a | Balanced bill: five-season net | beats all-local and star-heavy | local $0.94M, balanced $3.36M, stars $1.92M | hit |
+| 57b | Star-heavy bill: attendance | highest of the three | local 962,000, balanced 1,040,617, stars 1,068,898 | hit |
+| 57c | Star-heavy bill: lowest winter cash | lowest of the three | local -$0.60M, balanced -$1.17M, stars -$2.85M | hit |
+| 58 | A headliner with Grandstand Field | at least one turns a ticket profit | best $176,856 with, -$29,995 without | hit |
+
+Targets 54 and 56 pull against each other. A star can charge more on a Saturday, which would make it pay on the very day the spec wants it to lose. Neither target gave way, because big names here draw almost the same crowd on any night (weight 0.2 on the night factor).
+
+### What matters most
+
+1. **A star does not pay for itself in the hall.** Even at their best price, the four headliners lose $29,995 to $40,860 on tickets on a Tuesday and $18,547 to $29,581 on a packed Saturday. On the Tuesday their fans' other spending covers that. On the Saturday they take parking from guests who would have paid the gate.
+2. **The middle of the bill makes the money.** Over five seasons the balanced bill nets $3.36M, star-heavy $1.92M, all-local $0.94M.
+3. **Deposits hurt before the show does.** The star-heavy bill leaves cash $2.11M lower after the first winter, in spite of the season's profit.
+4. **Grandstand Field changes the answer.** With its extra seats the best headliner clears $176,856 on tickets alone.
+5. **Pricing 50% over the band always loses.** So does giving a costly show away.
+
+### Experiments
+
+#### Every act on a Tuesday and on a packed Saturday, at its best price
+
+| act | level | audience | draw | booking price | booking per expected ticket | price band | Tue price | Tue tickets | Tue ticket profit | Tue effect on the day | Sat price | Sat tickets | Sat ticket profit | Sat effect on the day | Sat serious incident % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| act01 | local | kids and families | 2,100 | 31,000 | 14.8 | $11 to $19 | $15 | 2,121 | 814 | 8,725 | $15 | 2,420 | 5,304 | 19,625 | 4 |
+| act02 | local | kids and families | 2,900 | 47,000 | 16.2 | $12 to $20 | $16 | 2,929 | -138 | 11,528 | $16 | 3,342 | 6,476 | 22,803 | 4.5 |
+| act03 | local | teens and young adults | 2,200 | 36,000 | 16.4 | $12 to $20 | $16 | 2,222 | -449 | 10,711 | $16 | 2,536 | 4,568 | 15,855 | 6.3 |
+| act04 | local | teens and young adults | 3,100 | 56,000 | 18.1 | $13 to $23 | $18 | 3,131 | 356 | 16,871 | $18 | 3,573 | 8,310 | 19,520 | 8.5 |
+| act05 | local | adults | 2,600 | 47,000 | 18.1 | $13 to $23 | $18 | 2,626 | 266 | 10,683 | $18 | 2,997 | 6,937 | 22,289 | 4.5 |
+| act06 | local | adults | 3,400 | 68,000 | 20 | $15 to $25 | $20 | 3,434 | 678 | 14,890 | $20 | 3,919 | 10,370 | 26,501 | 5.3 |
+| act07 | local | older adults | 2,400 | 41,000 | 17.1 | $13 to $21 | $17 | 2,424 | 207 | 7,164 | $17 | 2,766 | 6,022 | 19,828 | 3.8 |
+| act08 | local | older adults | 3,000 | 54,000 | 18 | $13 to $23 | $18 | 3,030 | 538 | 9,721 | $18 | 3,458 | 8,235 | 23,508 | 3.8 |
+| act09 | regional | kids and families | 4,300 | 116,000 | 27 | $20 to $34 | $27 | 4,343 | 1,257 | 20,107 | $27 | 4,891 | 16,060 | 33,746 | 5.5 |
+| act10 | regional | kids and families | 5,200 | 156,000 | 30 | $22 to $38 | $30 | 5,252 | 1,555 | 24,608 | $30 | 5,915 | 21,445 | 38,934 | 6.3 |
+| act11 | regional | teens and young adults | 4,800 | 154,000 | 32.1 | $24 to $40 | $32 | 4,848 | 1,131 | 28,337 | $32 | 5,460 | 20,715 | 28,249 | 12.5 |
+| act12 | regional | teens and young adults | 5,600 | 196,000 | 35 | $26 to $44 | $35 | 5,656 | 1,953 | 33,857 | $35 | 6,370 | 26,944 | 31,587 | 14.2 |
+| act13 | regional | adults | 5,000 | 170,000 | 34 | $25 to $43 | $34 | 5,050 | 1,694 | 24,063 | $34 | 5,687 | 23,370 | 40,223 | 6.8 |
+| act14 | regional | adults | 5,800 | 209,000 | 36 | $27 to $45 | $36 | 5,858 | 1,881 | 27,979 | $36 | 6,597 | 28,504 | 45,354 | 6.8 |
+| act15 | regional | older adults | 5,100 | 163,000 | 32 | $24 to $40 | $32 | 5,151 | 1,826 | 19,410 | $32 | 5,801 | 22,635 | 40,175 | 4 |
+| act16 | national | kids and families | 6,900 | 304,000 | 44.1 | $32 to $54 | $43 | 6,969 | -4,343 | 27,422 | $43 | 7,537 | 20,107 | 35,758 | 7.2 |
+| act17 | national | teens and young adults | 7,600 | 365,000 | 48 | $35 to $59 | $47 | 7,676 | -4,241 | 39,719 | $47 | 8,300 | 25,111 | 22,790 | 18 |
+| act18 | national | adults | 7,200 | 338,000 | 46.9 | $34 to $58 | $46 | 7,272 | -3,500 | 30,045 | $46 | 7,865 | 23,792 | 37,315 | 9 |
+| act19 | national | adults | 8,300 | 415,000 | 50 | $36 to $62 | $49 | 8,377 | -4,517 | 34,589 | $50 | 8,857 | 27,848 | 38,314 | 10 |
+| act20 | national | older adults | 7,000 | 315,000 | 45 | $33 to $55 | $44 | 7,070 | -3,931 | 21,532 | $44 | 7,647 | 21,450 | 36,438 | 4.8 |
+| act21 | headliner | kids and families | 10,800 | 687,000 | 63.6 | $46 to $84 | $69 | 9,474 | -33,290 | 12,177 | $70 | 9,499 | -22,075 | -9,843 | 8.5 |
+| act22 | headliner | teens and young adults | 12,400 | 852,000 | 68.7 | $52 to $95 | $85 | 9,543 | -40,860 | 14,646 | $85 | 9,676 | -29,581 | -35,517 | 20.5 |
+| act23 | headliner | adults | 11,600 | 787,000 | 67.8 | $51 to $92 | $79 | 9,551 | -32,479 | 14,002 | $80 | 9,578 | -20,723 | -11,794 | 10.8 |
+| act24 | headliner | older adults | 11,000 | 714,000 | 64.9 | $48 to $87 | $72 | 9,500 | -29,995 | 6,591 | $73 | 9,527 | -18,547 | -7,182 | 5.5 |
+
+Default settings, one concert in the season. The effect on the day is against the same day with the hall dark, after the booking price. A Saturday with no concert has a 8.3% chance of a serious incident under the same default security.
+
+#### Ticket price for a regional act and a headliner, Tuesday
+
+Below its best price the headliner simply sells out. Every dollar under it is given away.
+
+| act | level | price point | ticket | people in the hall | seats filled % | ticket income | ticket profit | fair visitors | effect on the day |
+|---|---|---|---|---|---|---|---|---|---|
+| act13 | regional | free with admission | $0 | 7,533 | 73.9 | 0 | -170,000 | 75,206 | -104,260 |
+| act13 | regional | half the floor | $13 | 7,266 | 71.2 | 94,457 | -75,543 | 77,543 | -42,997 |
+| act13 | regional | floor of the band | $25 | 6,258 | 61.4 | 156,458 | -13,542 | 76,415 | 14,394 |
+| act13 | regional | reference | $34 | 5,050 | 49.5 | 171,694 | 1,694 | 75,061 | 24,063 |
+| act13 | regional | top of the band | $43 | 3,669 | 36 | 157,756 | -12,244 | 73,515 | 3,689 |
+| act13 | regional | 25% over the top | $54 | 2,112 | 20.7 | 114,063 | -55,937 | 71,771 | -47,318 |
+| act13 | regional | 50% over the top | $65 | 998 | 9.8 | 64,869 | -105,131 | 70,523 | -101,756 |
+| act23 | headliner | free with admission | $0 | 10,200 | 100 | 0 | -787,000 | 77,571 | -694,061 |
+| act23 | headliner | half the floor | $26 | 10,200 | 100 | 265,200 | -521,800 | 81,141 | -472,362 |
+| act23 | headliner | floor of the band | $51 | 10,199 | 100 | 520,135 | -266,865 | 81,139 | -217,432 |
+| act23 | headliner | reference | $68 | 10,141 | 99.4 | 689,584 | -97,416 | 81,075 | -48,247 |
+| act23 | headliner | top of the band | $92 | 7,458 | 73.1 | 686,130 | -100,870 | 78,070 | -63,930 |
+| act23 | headliner | 25% over the top | $115 | 3,948 | 38.7 | 453,999 | -333,001 | 74,138 | -312,225 |
+| act23 | headliner | 50% over the top | $138 | 1,672 | 16.4 | 230,747 | -556,253 | 71,590 | -546,163 |
+
+#### A season's bill, today start
+
+| bill | booking prices | tickets yr 1 | ticket profit yr 1 | visitors yr 1 | visitors, 5-yr mean | net yr 1 | satisfaction yr 1 | cash change after first winter | lowest winter cash change | reputation after yr 5 | five-season net | acts lost for want of a deposit, 5 yrs | balanced: loan paid by yr 5 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| All local | 504,000 | 29,458 | 22,507 | 992,395 | 962,000 | 419,534 | 71.73 | 167,534 | -603,084 | 0.974 | 941,432 | 7.4 | 54.3 |
+| Balanced | 2,915,000 | 65,260 | -3,978 | 1,045,197 | 1,040,617 | 694,154 | 73.4 | -763,346 | -1,166,323 | 0.995 | 3,356,531 | 9 | 80.7 |
+| Star-heavy | 4,986,000 | 77,249 | -472,427 | 1,070,114 | 1,068,898 | 384,741 | 73.36 | -2,108,259 | -2,848,421 | 0.993 | 1,918,308 | 20.7 | 71.7 |
+
+Ten nights at the best ticket price for each night. The run has no loan and enough cash that no deposit is ever missed, so the winter cash figures are changes from opening day. The last two columns use the balanced manager with the real loan and the real starting cash.
+
+#### Headliners with and without Grandstand Field, Tuesday
+
+| act | audience | Grandstand Field | seats | best price | tickets | ticket profit | effect on the day |
+|---|---|---|---|---|---|---|---|
+| act21 | kids and families | without | 10,200 | $69 | 9,474 | -33,290 | 12,177 |
+| act21 | kids and families | with | 16,200 | $63 | 12,661 | 110,648 | 170,576 |
+| act22 | teens and young adults | without | 10,200 | $85 | 9,543 | -40,860 | 14,646 |
+| act22 | teens and young adults | with | 16,200 | $73 | 14,094 | 176,856 | 247,883 |
+| act23 | adults | without | 10,200 | $79 | 9,551 | -32,479 | 14,002 |
+| act23 | adults | with | 16,200 | $69 | 13,605 | 151,750 | 216,690 |
+| act24 | older adults | without | 10,200 | $72 | 9,500 | -29,995 | 6,591 |
+| act24 | older adults | with | 16,200 | $65 | 12,900 | 124,501 | 173,256 |
+
+The parcel costs $2,400,000 and $120,000 a year to keep, not counted here.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| The roster | 24 acts | design choice, in `src/data/acts.ts`. Ohio does not publish what it pays |
+| Price response | power 2.5 | design choice. Income peaks at the reference price when seats are no limit |
+| Headliners before they share the same fans | 2 | design choice |
+| Lift in the whole fair from a big name | about 0.3% for one headliner, 2% at most | design choice, small on purpose |
+| Deposit | 50% | spec |
+| Share of a free show's crowd that came for it | 35% | design choice |
+
+### How E4 was read, and what was added
+
+- **A policy with no bill keeps the three original tiers**, numbers and all. That is still the default, so the scripted managers did not move. The game should set `bill`.
+- **An act is an id, a level, an audience and four numbers.** A test fails if anyone adds a field. There is no name and no kind of music in the simulation.
+- **An act reaches the night only through its crowd.** Teens and young adults raise the unsupervised share, older adults lower it, by the same rule as any other guest.
+- **Friends come from the act's own audience.** The original tiers spread them over all guests.
+- **Season one has no winter before it**, so its acts are paid in full at the fair. The first deposits fall due the next winter, before repairs and land.
+- **An act the fair cannot put a deposit on is not booked**, in calendar order. Dropping a signed act forfeits the deposit.
+- **Added: headliners share fans.** Past two a season each draws a little less, like deal days and closing shows.
+
+### What looked wrong or arbitrary in E4
+
+- **Deposits are heavy next to the real starting cash.** With the loan running, the balanced manager loses 9 acts over five years on the balanced bill for want of a deposit, and 20.7 on the star-heavy one.
+- **The best price is almost always the reference price.** Only headliners in the hall have a real pricing decision, since they sell out.
+- **Acts for teens lose some of their Saturday value** to trouble, because the default Saturday security is thin. With the weighted plan that should shrink. It was not tested here.
+- **The Saturday loss on a headliner is small next to its price.** A few thousand dollars either way on a booking near $700,000 decides it, so a small change elsewhere in the model could tip it.
+- **The effect on a packed Saturday leans on parking.** With a park-and-ride lot running, a Saturday headliner may pay. That was not tested either.
+
+### Questions for the designer, E4
+
+1. Should an act's price band be shown to the player, or learned from last year's sales?
+2. When cash is short, should the fair keep the act it wants most instead of the first on the calendar?
+3. Should the same act draw less if it comes back the next year?
+
+# Part 6. Addendum 6: restrooms, chairlift crews, the butter display, the dairy counter and shade
+
+Five parts, built in order. Each has its own switch. Experiments 1 to 45 and their targets still run with all five off, and their files did not change by a byte.
+
+### Targets 59 and 60
+
+2 of 2 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 59 | Regression: every Addendum 6 part off | all earlier targets pass | 120 of 120 pass | hit |
+| 60 | Every Addendum 6 part on: stepped day against the whole day, and the books | every field equal for every seed, money conserves | 0 of the values differ over 1,800 days, 0 of 300 seasons out of balance | hit |
+
+### What the five parts do together
+
+#### Whole seasons with every Addendum 6 part off and on
+
+With everything on, the `today` fair nets $205,661 more in year one. Most of that is $250,793 from the chairlift, which the earlier parts never counted as income. Satisfaction drops from 73.3 to 72.0, mainly from restrooms. Over five seasons the lower name takes the extra money back: $2.27M on against $2.31M off.
+
+| Addendum 6 | visitors yr 1 | satisfaction yr 1 | net yr 1 | chairlift net yr 1 | dairy counter net yr 1 | attendants yr 1 | five-season net | reputation after yr 5 | run-down net yr 1 | balanced: loan paid by yr 6 % | balanced: 90% of today by yr 8 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 1,028,419 | 73.35 | 531,193 | 0 | 0 | 0 | 2,309,282 | 0.992 | 158,852 | 87 | 80.7 |
+| on | 1,028,857 | 72.01 | 736,853 | 250,793 | 28,977 | 49,901 | 2,266,695 | 0.972 | 187,202 | 84 | 64 |
+| on, balanced reopens the restrooms |  |  |  |  |  |  |  |  |  | 84 | 72 |
+
+All but the last three columns are the today start with the newer systems on, default settings and no loan. The next is season one of the run-down start at its default settings. The last two are the balanced manager with events and cards from the run-down start. It uses none of the new choices, so its closed restrooms stay closed, except in the last row.
+
+## F1. Restrooms
+
+### Targets 61 to 64
+
+4 of 4 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 61 | Restrooms in today, all open, no portable units | Tuesday no wait over 2 minutes; Saturday longest 5 to 15 in Food Row or Midway, lines cost 0.5 to 2.0 points | Tue 1.9 minutes, Sat 13.5 in Food Row, 1.88 points | hit |
+| 62 | Run-down restrooms on a fine Saturday | closed cost 3 points or more; portable units cut lines 80% and leave 0.5 points of condition; reopening removes 80% of both | closed 3.29 points; portable units cut lines 91.0%, condition 0.97; reopening cuts lines 88.5%, condition 84.2% | hit |
+| 63 | Reopening in the first winter against renting every year | higher five-season net | $1.83M against $1.57M | hit |
+| 64 | Restroom condition with no attendants on a fine Saturday | at least 1.5 points worse than a full complement, half in between | none 4.33, half 3.83, full 1.87 points | hit |
+
+### What matters most
+
+1. **Food Row and the Midway have no restrooms, so they feel it first.** On a normal Tuesday those guests only walk next door. On a fine Saturday the wait there reaches 13.5 minutes.
+2. **Repair, do not rent.** 125 portable units clear the run-down fair's lines for $77,800 a season. Reopening all 8 buildings costs $80,000 once. Over five seasons, repairing comes out $256,411 ahead of renting.
+3. **A fair that never improves does best by doing nothing.** With default settings, leaving the 8 buildings shut nets $1.95M over five seasons. Repairing them without ever renting nets $1.91M. The name of that fair is already on the floor, so happier guests bring in little.
+4. **A fair that is growing gains a lot.** Under the balanced manager the same repair adds $0.32M over five seasons and $0.97M over eight.
+5. **Attendants are the cheapest satisfaction on the grounds.** A full complement costs $4,158 on a fine Saturday and is worth 2.5 points.
+
+### Experiments
+
+#### Restroom waits by zone, today
+
+| day | zone | buildings | longest wait, min | usual hour of it | mean wait over the day, min | restroom lines score | restroom condition score | guests who went home over it |
+|---|---|---|---|---|---|---|---|---|
+| Normal Tuesday | Gate Plaza | 3 | 0 | 9:00 am | 0 | -0.19 | -0.39 | 0 |
+| Normal Tuesday | Food Row | 0 | 1.6 | 7:00 pm | 1.5 | -0.19 | -0.39 | 0 |
+| Normal Tuesday | Midway | 0 | 1.9 | 7:00 pm | 1.5 | -0.19 | -0.39 | 0 |
+| Normal Tuesday | Kiddieland and Park | 3 | 0.4 | 1:00 pm | 0.1 | -0.19 | -0.39 | 0 |
+| Normal Tuesday | Barns and Exhibits | 15 | 0 | 9:00 am | 0 | -0.19 | -0.39 | 0 |
+| Normal Tuesday | Concert Hall | 2 | 0.7 | 7:00 pm | 0.1 | -0.19 | -0.39 | 0 |
+| Fine Saturday | Gate Plaza | 3 | 11.6 | 7:00 pm | 4.4 | -1.88 | -1.87 | 2,925 |
+| Fine Saturday | Food Row | 0 | 13.5 | 1:00 pm | 9.1 | -1.88 | -1.87 | 2,925 |
+| Fine Saturday | Midway | 0 | 13.5 | 1:00 pm | 8.4 | -1.88 | -1.87 | 2,925 |
+| Fine Saturday | Kiddieland and Park | 3 | 12.5 | 3:00 pm | 7.1 | -1.88 | -1.87 | 2,925 |
+| Fine Saturday | Barns and Exhibits | 15 | 0 | 9:00 am | 0 | -1.88 | -1.87 | 2,925 |
+| Fine Saturday | Concert Hall | 2 | 12.7 | 7:00 pm | 2.8 | -1.88 | -1.87 | 2,925 |
+
+Every building open, no portable units, a full complement of attendants. A wait counts the walk to another zone. The two scores and the guests who went home are for the whole fair.
+
+#### Restroom waits by zone and hour, today
+
+| day | zone | 9:00 am | 10:00 am | 11:00 am | 12:00 pm | 1:00 pm | 2:00 pm | 3:00 pm | 4:00 pm | 5:00 pm | 6:00 pm | 7:00 pm | 8:00 pm | 9:00 pm | 10:00 pm |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Normal Tuesday | Gate Plaza | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Normal Tuesday | Food Row | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.6 | 1.5 | 1.5 | 1.5 |
+| Normal Tuesday | Midway | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.9 | 1.5 | 1.5 | 1.5 |
+| Normal Tuesday | Kiddieland and Park | 0 | 0 | 0 | 0 | 0.4 | 0.2 | 0.1 | 0.1 | 0.1 | 0 | 0.1 | 0 | 0 | 0 |
+| Normal Tuesday | Barns and Exhibits | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Normal Tuesday | Concert Hall | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.5 | 0.7 | 0.3 | 0.1 | 0 |
+| Fine Saturday | Gate Plaza | 0 | 0 | 0 | 0 | 11.3 | 9.8 | 6.3 | 5.3 | 5.2 | 8.1 | 11.6 | 3.3 | 0 | 0 |
+| Fine Saturday | Food Row | 1.5 | 1.5 | 1.5 | 12.6 | 13.5 | 13.5 | 13.5 | 13.5 | 13.5 | 13.5 | 13.5 | 13.5 | 1.5 | 1.5 |
+| Fine Saturday | Midway | 1.5 | 1.5 | 1.5 | 1.8 | 13.5 | 13.5 | 13.5 | 13.5 | 13.5 | 13.5 | 13.5 | 13.5 | 1.5 | 1.5 |
+| Fine Saturday | Kiddieland and Park | 0 | 0 | 0.3 | 5.3 | 12.4 | 12.5 | 12.5 | 12.5 | 12.5 | 12.5 | 12.4 | 6.8 | 0.1 | 0 |
+| Fine Saturday | Barns and Exhibits | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Fine Saturday | Concert Hall | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12.6 | 12.7 | 12.4 | 0.7 | 0.2 |
+
+Minutes, averaged over days. The longest wait in the table before is higher where it does not fall in the same hour every day.
+
+#### Restrooms at the run-down fair, season one, fine Saturday
+
+Portable units end the lines. They do not end the complaints, since guests mark them down however clean they are.
+
+| setting | portable units | of them accessible | rent for the season $ | visitors | longest wait, min | where | restroom lines score | restroom condition score | both | visits to portable units % | satisfaction | guests who went home over it |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 8 buildings closed, no portable units | 0 | 0 | 0 | 71,629 | 13.5 | Food Row | -1.54 | -1.75 | -3.29 | 0 | 53.8 | 883 |
+| 8 closed, portable units | 125 | 8 | 77,800 | 71,629 | 1.6 | Food Row | -0.14 | -0.97 | -1.11 | 30.3 | 55.8 | 0 |
+| All 23 open, no portable units | 0 | 0 | 0 | 71,629 | 1.5 | Food Row | -0.18 | -0.28 | -0.45 | 0 | 56.4 | 0 |
+
+Portable units by zone: 20, 0, 30, 25, 30, 20 (Gate Plaza, Food Row, Midway, Kiddieland and Park, Barns and Exhibits, Concert Hall).
+
+#### Renting every year against repairing in the first winter, run-down start
+
+| plan | repair bill $ | attendants and rent, five seasons $ | net yr 1 | net yr 5 | satisfaction, 5-yr mean | visitors yr 5 | five-season net after repairs |
+|---|---|---|---|---|---|---|---|
+| Do nothing | 0 | 162,720 | 187,202 | 664,599 | 58.49 | 629,555 | 1,950,522 |
+| Rent portable units every year | 0 | 551,720 | 109,998 | 596,764 | 58.56 | 630,598 | 1,574,174 |
+| Rent in year one, reopen all 8 in the first winter | 80,000 | 309,947 | 109,998 | 684,288 | 59.13 | 637,962 | 1,830,586 |
+| Reopen all 8 in the first winter, never rent | 80,000 | 232,147 | 187,202 | 684,679 | 59.14 | 638,010 | 1,908,159 |
+
+Default settings and no loan. The five-season net is after the repair bill.
+
+#### The same repair under the balanced manager, who rebuilds the rest of the fair
+
+| restrooms | repair bill $ | five-season net | eight-season net | satisfaction, 8-yr mean | reputation after yr 8 | visitors yr 8 |
+|---|---|---|---|---|---|---|
+| Leave the 8 closed | 0 | 2,549,089 | 7,222,309 | 66.94 | 0.968 | 1,001,663 |
+| Reopen all 8 in the first winter | 80,000 | 2,872,808 | 8,196,590 | 68.28 | 0.982 | 1,028,602 |
+
+Run-down start, no loan, no portable units. The nets are after the restroom repairs but, as elsewhere, before other building work.
+
+#### Restroom attendants on a fine Saturday, today
+
+Half a crew helps far less than half as much. The buildings get dirty faster than half a crew can clean, so they are bad by mid-afternoon either way.
+
+| attendants | people | wages for the day $ | condition met, 100 is spotless | restroom condition score | restroom lines score | satisfaction |
+|---|---|---|---|---|---|---|
+| None | 0 | 0 | 6.4 | -4.33 | -1.88 | 62 |
+| Half | 23 | 2,079 | 17.2 | -3.83 | -1.88 | 62.5 |
+| Full | 46 | 4,158 | 59.7 | -1.87 | -1.88 | 64.5 |
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| Visits per guest-hour: families, adults, seniors, teens | 0.3, 0.22, 0.32, 0.2 | design choice. The gaps come only from age |
+| One building | 16 fixtures at 27 visits an hour | design choice |
+| One portable unit | 20 visits an hour, $600 a season, $950 if accessible | design choice |
+| Accessible units | at least 5% in every zone, rounded up | U.S. Access Board guide to the ADA standards |
+| Longest a guest will wait | 12 minutes in line, plus a 1.5 minute walk to another zone | design choice |
+| Restroom lines score | 14 points per hour of waiting per visitor, at most 5 | design choice |
+| Condition: lost in a busy hour, restored by a full crew | 0.45, 0.37 | design choice. The gap between them decides how a busy day goes |
+| Attendants | 2 a building at the seasonal wage | design choice |
+| Reopen a building, build a new one | $10,000, $150,000 | design choice |
+
+### How F1 was read, and what was added
+
+- **A zone's own guests go first.** Guests from other zones get what is left. That is why Food Row and the Midway wait longest.
+- **Which zones are neighbors is data**, in `src/data/ohio_restrooms.ts`, beside the building counts. The Midway can reach the barns side.
+- **Giving up sends 15% of those guests home.** The rest hold on. They count as having waited the full tolerance.
+- **The walk counts as waiting**, so the lines score is never quite zero while Food Row has no building of its own.
+- **Attendants are a level for each day**, like the other staff. Extra ones above a full complement still help.
+- **The one-in-twenty rule is applied zone by zone** and rounds up, so a single unit in a zone is an accessible one.
+- **No other difference between guests enters the visit rate.** A test checks that it has one number for each existing group.
+
+### What looked wrong or arbitrary in F1
+
+- **The waits sit on their limit.** On a busy day most lines reach the 12 minute tolerance and stay there. The player sees how many hours it lasts more than how bad it is.
+- **The run-down fair is as short of restrooms as `today` is on a Saturday.** Losing 8 of 23 buildings and drawing a smaller crowd cancel out.
+- **The Barns never have a line.** They hold 15 buildings, and the overflow only takes what is spare.
+
+### Questions for the designer, F1
+
+1. Should a new building in Food Row cost less, since that is where the lines are?
+2. Should the balanced manager learn to reopen restrooms early? Today it leaves them shut.
+3. Is a sharp drop between a full and a half crew the lesson you want?
+
+## F2. Chairlift crews
+
+### Targets 65 and 66
+
+2 of 2 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 65 | Chairlift crews of 3 and 5 a station | Saturday 3 loses 15% or more and 5 nets more; Tuesday 3 loses under 2% and nets more | Sat 22.6% lost, $27,135 against $34,720; Tue 0.0%, $21,432 against $20,844 | hit |
+| 66 | Chairlift price: best one-way price on a fine Saturday | $4 to $7 | $5 ($34,720) | hit |
+
+### What matters most
+
+1. **Match the crew to the day.** On a fine Saturday a crew of 3 sells 22.6% less than a crew of 5 and the full crew nets $7,585 more. On a normal Tuesday 3 is enough and saves $588.
+2. **Two is too few on any day.** It loses 17.4% of ticket sales even on a Tuesday.
+3. **The fourth attendant does most of the work.** On a Saturday the step from 3 to 4 adds $7,144. The step from 4 to 5 adds $442.
+4. **The real price is the best price.** The day's net peaks at $5 one way.
+
+### Experiments
+
+#### Chairlift crews
+
+| day | crew at each station | rides | tickets sold | ticket sales $ | sales lost to the line $ | sales below a crew of 5 % | longest wait, min | crew wages $ | net for the day $ | ride line score, all rides |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Normal Tuesday | 2 | 4,096 | 2,902 | 18,426 | 3,888 | 17.4 | 20 | 588 | 17,838 | -0.1 |
+| Normal Tuesday | 3 | 4,988 | 3,514 | 22,313 | 0 | 0 | 0 | 881 | 21,432 | -0.01 |
+| Normal Tuesday | 4 | 4,988 | 3,514 | 22,313 | 0 | 0 | 0 | 1,175 | 21,138 | -0.01 |
+| Normal Tuesday | 5 | 4,988 | 3,514 | 22,313 | 0 | 0 | 0 | 1,469 | 20,844 | -0.01 |
+| Fine Saturday | 2 | 4,332 | 3,065 | 19,461 | 16,725 | 46.2 | 20 | 587 | 18,874 | -1.49 |
+| Fine Saturday | 3 | 6,230 | 4,412 | 28,016 | 8,169 | 22.6 | 20 | 881 | 27,135 | -1.48 |
+| Fine Saturday | 4 | 7,879 | 5,583 | 35,453 | 731 | 2 | 20 | 1,175 | 34,278 | -1.44 |
+| Fine Saturday | 5 | 8,098 | 5,699 | 36,188 | 0 | 0 | 0 | 1,468 | 34,720 | -1.39 |
+
+The same crew at both stations all day, at the 2026 prices. The net leaves out power and upkeep, which are in the fixed running costs already.
+
+#### Chairlift price on a fine Saturday, full crews
+
+| one way | round trip | tickets sold | ticket sales $ | sales lost to the line $ | longest wait, min | net for the day $ |
+|---|---|---|---|---|---|---|
+| $2 | $3.20 | 7,269 | 18,462 | 3,566 | 20 | 16,994 |
+| $3 | $4.80 | 7,142 | 27,212 | 2,686 | 20 | 25,744 |
+| $4 | $6.40 | 6,811 | 34,600 | 57 | 16 | 33,131 |
+| $5 | $8.00 | 5,699 | 36,188 | 0 | 0 | 34,720 |
+| $6 | $9.60 | 4,574 | 34,850 | 0 | 0 | 33,382 |
+| $7 | $11.20 | 3,526 | 31,350 | 0 | 0 | 29,882 |
+| $8 | $12.80 | 2,612 | 26,542 | 0 | 0 | 25,074 |
+| $9 | $14.40 | 1,859 | 21,253 | 0 | 0 | 19,785 |
+| $10 | $16.00 | 1,272 | 16,149 | 0 | 0 | 14,681 |
+
+The round trip stays at 1.6 times the one-way price, as in 2026.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| One way, round trip | $5, $8 | Ohio 2026 |
+| Hours | 9:00 to 22:00 | Ohio 2026 |
+| Riders an hour each way, full crew | 450 | design choice. Not published |
+| Tickets wanted per guest-hour | 0.012 | design choice, about 1 ticket for every 21 visitors |
+| Capacity lost for each attendant short of five | 20% | design choice |
+| Longest a guest will wait | 20 minutes | design choice |
+| Before the overhaul | capacity down 30%, demand down 35% | design choice |
+
+### How F2 was read, and what was added
+
+- **Buyers start at either end in equal numbers.** Each station has its own line, crew and capacity.
+- **A round trip needs two seats.** The rider comes back an hour later, has already paid and boards first. Anyone still away at 22:00 walks, with no refund.
+- **Fewer people want a round trip as its price nears two single tickets**, and nobody does at that point.
+- **The chairlift stops if either station's zone is closed**, as well as in a storm. The crew is still paid.
+- **Its line adds to the same score as the carnival's lines.**
+
+### What looked wrong or arbitrary in F2
+
+- **It is nearly free money.** Crew wages are the only cost charged to it. Power and upkeep are assumed to be in the fixed running costs. It clears $250,793 a season.
+- **Chairlift tickets do not take money from other rides or food.** In life some would.
+- **Wages are small next to ticket sales**, so a wrong crew on a Tuesday costs only a few hundred dollars.
+
+### Questions for the designer, F2
+
+1. Should the chairlift carry its own yearly inspection and power bill?
+2. Should a broken chairlift be an event, as with the carnival rides?
+
+## F3. The butter display
+
+### Target 67
+
+1 of 1 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 67 | A new butter theme | attendance up 0.3% to 1.5%; every year beats every other year beats never on five-season net | +0.7%; every $2.90M, every other $2.75M, never $2.41M | hit |
+
+### What matters most
+
+1. **A new theme pays at a healthy fair.** It brings 0.71% more visitors that season. New every year ends five seasons $0.49M ahead of never.
+2. **Every other year gets 70% of that gain** for three new themes instead of five. It never lets the display go stale.
+3. **The presenter is a modest extra**, about $38,393 a season.
+
+### Experiments
+
+#### A new butter display theme: how often
+
+| new theme | new themes in five years | spent on the display $ | visitors yr 1 | visitors yr 1 against keeping it % | visitors, 5-yr mean | satisfaction, 5-yr mean | reputation after yr 5 | five-season net |
+|---|---|---|---|---|---|---|---|---|
+| Never | 0 | 75,000 | 1,028,857 | 0 | 1,002,533 | 71.74 | 0.972 | 2,406,942 |
+| Every other year | 3 | 255,000 | 1,036,121 | 0.71 | 1,011,287 | 72.29 | 0.982 | 2,748,150 |
+| Every year | 5 | 375,000 | 1,036,121 | 0.71 | 1,016,019 | 72.38 | 0.982 | 2,896,680 |
+
+Five seasons, today start, no loan. "Never" opens with last year's theme. The other two open with a new one, and every other year has new themes in years 1, 3 and 5. The presenter's place is on offer in all three and brings about $38,393 a season.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| Display cost: keep, extra for a new theme | $15,000, $60,000 | design choice. Not published |
+| Extra visits on opening day | 3%, then 70% of the day before | design choice |
+| Landmark points from a new theme | 0.4 | design choice |
+| Landmark points lost from the third year | 0.25 a year, at most 0.75 | design choice |
+| Presenter of the display | $40,000 at today's crowd in the barns | design choice |
+
+### How F3 was read, and what was added
+
+- **The fair opens with a theme in its second year**, which neither helps nor hurts. That keeps season one the same for a player who has had no winter yet.
+- **The display is paid for in the season it is shown**, not in the winter before.
+- **Every other year** here means new themes in years 1, 3 and 5.
+
+### What looked wrong or arbitrary in F3
+
+- **There is no real decision at a healthy fair.** New every year is always best there. Money pressure in the first years is what makes it a choice.
+- **The lift falls on opening week whatever the calendar holds.** A new theme and a discount day on opening day simply add up.
+
+### Questions for the designer, F3
+
+1. Should the player pick a theme by name, with some that suit families or seniors better?
+2. Should the price of a new theme rise with the size of the fair?
+
+## F4. The dairy counter
+
+### Target 68
+
+1 of 1 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 68 | The dairy counter | hot Saturday sells 1.5 times a mild one; positive net on all four days at market price; at 40% nearby drink stands lose 2% or more | 1.60 times; net $944, $3,493, $8,102, $1,190; drink stands -24.8%, -16.8%, -3.4%, -20.6% (mild Tue, mild Sat, hot Sat, rainy Tue) | hit |
+
+### What matters most
+
+1. **It earns a little every day and a lot in the heat.** It nets $944 on a mild Tuesday and $8,102 on a hot Saturday.
+2. **Cheap milk is a gift with a price.** At 40% of market it loses $2,202 on a mild Tuesday. It also takes 25% of the sales of the indoor drink stands.
+3. **On a hot Saturday those stands barely notice.** They lose 3.4%, because the cheap counter is already serving all it can.
+
+### Experiments
+
+#### The dairy counter, today
+
+| day | price against market | visitors | sales $ | servings | net $ | indoor drink stands sell, counter shut $ | counter open $ | change % | satisfaction | effect on the day $ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Mild Tuesday | 100% | 76,667 | 7,837 | 980 | 944 | 20,322 | 20,322 | 0 | 0.17 | 944 |
+| Mild Tuesday | 40% | 76,667 | 15,581 | 4,869 | -2,202 | 20,322 | 15,289 | -24.8 | 0.39 | -3,083 |
+| Mild Saturday | 100% | 115,252 | 11,759 | 1,470 | 3,493 | 30,235 | 30,235 | 0 | 0.18 | 3,493 |
+| Mild Saturday | 40% | 115,252 | 19,579 | 6,119 | -1,703 | 30,235 | 25,152 | -16.8 | 0.38 | -2,585 |
+| Hot Saturday | 100% | 101,081 | 18,849 | 2,356 | 8,102 | 41,273 | 41,273 | 0 | 0.17 | 8,102 |
+| Hot Saturday | 40% | 101,081 | 20,917 | 6,537 | -1,535 | 41,273 | 39,886 | -3.4 | 0.39 | -1,778 |
+| Rainy Tuesday | 100% | 73,148 | 8,215 | 1,027 | 1,190 | 25,669 | 25,669 | 0 | 0.17 | 1,190 |
+| Rainy Tuesday | 40% | 73,148 | 16,332 | 5,104 | -2,108 | 25,669 | 20,392 | -20.6 | 0.39 | -3,032 |
+
+Net is after stock, labor and one twelfth of the setup cost. The last column also counts lost commission. Servings are at $8 of market-price sales each.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| Visits to the display per guest-hour: families, adults, seniors, teens | 0.05, 0.036, 0.075, 0.018 | design choice |
+| Spent at the counter per visit to the display | $0.64 | design choice |
+| Visits to the display on a hot day, on a rainy day | 1.35 and 1.1 times normal | design choice, after A1 |
+| Most it can sell in an hour | $4,500 | design choice |
+| Stock, labor, setup, effect of a low price | the same as the fair's other stands | B5 |
+
+### How F4 was read, and what was added
+
+- **Heat works twice.** The A1 rule lifts frozen sales by half. A cool building also draws more people to the display. With the first alone, a hot Saturday sold under 1.5 times a mild one, because fewer people come in the heat.
+- **"Nearby vendors" are the drink and frozen stands indoors.** The model keeps one market for the halls, so a stand by the concert hall feels it too.
+- **It counts as one more fair-run stand for satisfaction**, and a low price also makes indoor drink vendors a little more likely to leave.
+
+### What looked wrong or arbitrary in F4
+
+- **The hit to private stands at 40% is large.** The B5 rule sends 65% of the extra cheap sales out of their tills, and there are few indoor drink stands to share it.
+- **At market price the counter takes nothing from anyone.** All its customers are assumed to be extra.
+
+### Questions for the designer, F4
+
+1. Should a famous cheap price, like New York's 25 cent milk, bring visitors to the fair by itself?
+
+## F5. Shade
+
+### Targets 69 and 70
+
+2 of 2 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 69 | Shade on a heat wave Saturday: fewer heat exits | shade 5% to 20%, stations more, both more than either and less than the sum; resting guests spend less | shade 9.6%, stations 73.5%, both 74.0%; $2.32 an hour resting against $4.20 | hit |
+| 70 | Shade trees in Food Row: running total against none | behind through season three, ahead by season eight | season 1 -$15,000, season 2 -$15,000, season 3 -$14,126, season 8 $22,569 | hit |
+
+### What matters most
+
+1. **Shade helps a little and cooling stations help a lot.** On a heat wave Saturday shade alone cuts early exits 9.6% and a station in every zone cuts them 73.5%. With both it is 74.0%.
+2. **Rest costs the stands.** A guest in the shade spends $2.32 an hour against $4.20 for others outdoors. The fair takes in $9,158 less that day than it would with no shade at all.
+3. **Trees are a slow buy.** Planted in Food Row, they are still $14,126 behind after season three and $22,569 ahead after season eight.
+
+### Experiments
+
+#### Shade and cooling stations on a heat wave Saturday, today
+
+| relief | early exits | fewer than with none % | heat score | heat illness events | stay hours | food and rides per head $ | guest-hours resting in shade | spending an hour, resting $ | spending an hour, others outdoors $ | station costs $ | day contribution $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| No relief | 8,491 | 0 | -5.98 | 3.03 | 3.71 | 12.33 |  |  |  | 0 | 1,038,501 |
+| Shade only | 7,673 | 9.6 | -5.64 | 2.86 | 3.74 | 11.73 | 36,965 | 2.32 | 4.2 | 0 | 1,029,343 |
+| Cooling stations only, one a zone | 2,252 | 73.5 | -1.4 | 0.71 | 3.95 | 12.78 |  |  |  | 12,000 | 1,052,312 |
+| Both | 2,207 | 74 | -1.39 | 0.7 | 3.95 | 12.1 | 38,551 | 2.25 | 4.09 | 12,000 | 1,039,913 |
+
+Early exits are guests who left because of the heat. Spending an hour is food and rides for guests in the outdoor zones, in the hours when people rest.
+
+#### Shade trees in Food Row, planted in the first winter, against none
+
+The gain comes on hot days, so it depends on the weather. In a separate check of 400 fairs, the trees had paid for themselves by season eight in about six of ten.
+
+| season | price paid that winter $ | places added | shade in Food Row | net against no trees $ | running total $ | satisfaction against no trees | visitors against no trees |
+|---|---|---|---|---|---|---|---|
+| 1 | 15,000 | 0 | 0.25 | 0 | -15,000 | 0 | 0 |
+| 2 | 0 | 0 | 0.25 | 0 | -15,000 | 0 | 0 |
+| 3 | 0 | 300 | 0.31 | 874 | -14,126 | 0.003 | 0 |
+| 4 | 0 | 600 | 0.37 | 2,911 | -11,215 | 0.007 | 115 |
+| 5 | 0 | 900 | 0.43 | 6,389 | -4,826 | 0.01 | 345 |
+| 6 | 0 | 1,200 | 0.49 | 6,940 | 2,114 | 0.008 | 435 |
+| 7 | 0 | 1,500 | 0.55 | 8,196 | 10,310 | 0.015 | 539 |
+| 8 | 0 | 1,800 | 0.61 | 12,260 | 22,569 | 0.015 | 1,017 |
+| 9 | 0 | 2,100 | 0.67 | 13,559 | 36,128 | 0.024 | 1,233 |
+| 10 | 0 | 2,400 | 0.73 | 15,031 | 51,159 | 0.026 | 1,173 |
+
+Today start, default settings, no loan, the usual mix of weather. The trees are paid for in the winter after season one and first stand in season two, where they do nothing yet.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| Depth of shade: Gate Plaza, Food Row, Midway, Kiddieland and Park | 0.35, 0.25, 0.2, 0.9 | design choice |
+| Places to rest, in the same order | 700, 500, 300, 4,500 | design choice |
+| Outdoor guests who look for shade in a hot hour | 30% | design choice |
+| Heat relief in the deepest shade | 80% | design choice, just under a cooling station |
+| Spending while resting | 65% of normal on food, none of it extra later | design choice |
+| Shade trees | $15,000, then 300 places and 0.06 of shade a season for 8 seasons | design choice |
+
+### How F5 was read, and what was added
+
+- **Guests use shade in their own zone first**, then walk to wherever there is room. Most of them end up in the park.
+- **Resting guests do not crowd the paths.** They are left out of the crowding score.
+- **How much a place helps depends on how deep its zone's shade is.** A bench by a bare fence is worth little.
+- **One planting a zone.** The season after the winter they are planted in is their first, and they add nothing in it.
+
+### What looked wrong or arbitrary in F5
+
+- **Shade never pays on the day.** What it earns is satisfaction, a third of a point on a hot day. The player will see lower sales in the park and may think shade is a mistake.
+- **With a station in every zone, shade adds almost nothing** except lost sales.
+
+### Questions for the designer, F5
+
+1. Should guests spend more later in the day after a rest? That would make shade worth having on the day itself.
+2. Should trees also lift the look of a zone, so they are worth something in a cool summer?
+
+# Part 7. Addendum 7: balance fixes as switches
+
+Nine switches, all off. An independent review (`design/balance/balance-audit.md`) found that the ten-season game does not hold up, and the designer asked to see every fix before picking. Nothing here is part of the game until its name goes into `balance.on` in `src/tunables.ts`. Experiments 1 to 54 still run with every switch off, and their files did not change by a byte. The plain-words version of this part is `design/balance/fix-pick-list.md`.
+
+### Targets 71 to 78
+
+Targets 73 to 77 are measured with the named switch on. They do not have to hold with it off.
+
+10 of 13 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 71 | Regression: every balance switch off | all earlier targets pass | 132 of 132 pass | hit |
+| 72 | No staff of any kind, in any weather: numbers that are not finite | none | 0 of 3,600 days | hit |
+| 73a | costCurve on: one more visitor at seven sizes, 60% to 120% of today | $0.50 to $4 | $2.23, $2.24, $2.22, $2.13, $1.73, $1.11, $0.95 | hit |
+| 73b | costCurve on: every repair in the first winter against none, ten seasons | at least $3M better | $8.40M (off: -$3.55M) | hit |
+| 74a | signatureLimit on: most grade 4 stands in any season | at most 20 | 20 | hit |
+| 74b | signatureLimit and costCurve on, run-down start: net at 10%, 12.5%, 15%, 17.5% | within 10% of the best | $16.19M, $16.78M, $16.19M, $14.79M, widest gap 11.9% | missed (see measured value) |
+| 74c | signatureLimit and costCurve on, mature fair: net at 10%, 12.5%, 15%, 17.5% | within 10% of the best | $19.30M, $20.80M, $21.72M, $21.38M, widest gap 11.2% | missed (see measured value) |
+| 75a | stormClause on: balanced fired in ten seasons | at most 8% | 11.3% (off: 18.3%) | missed (see measured value) |
+| 75b | stormClause on: greedy fired by season 10 | every run | 100.0% | hit |
+| 76a | chaperoneNeedsOfficers on: no officers, with and without the rule | the same tension in every zone | 0 values differ over 800 nights | hit |
+| 76b | chaperoneNeedsOfficers on: no officers plus the rule, fired | at least twice as often as the normal plan | 40.0% against 18.0% (off: 7.3%) | hit |
+| 77 | rentVacancy on: any rent from 0.8 to 1.6 against market, six seasons | at most $0.05M better | 0.8: -$0.30M, 0.9: -$0.15M, 1.1: -$0.02M, 1.2: -$0.08M, 1.35: -$0.16M, 1.6: -$1.33M | hit |
+| 78 | readouts on | no result changes | 0 of 200 three-season runs changed | hit |
+
+- 74b gave way: the gap is a little over 10%. 17.5% is the rate that falls short
+- 74c gave way: the gap is a little over 10%. With low rates no longer buying ever more signature stands, 10% simply collects less than 15%
+- 75a gave way: the clause cuts firings by more than a third, not to 8%. The review measured 6% on the code before Addendum 6. The game is harder since then: this manager was fired in about 13% of runs with no clause, and is now fired in about 18%. With all five fixes on it is under 8%
+
+### What matters most
+
+1. **The running cost curve is the fix that matters.** The balanced manager's ten-season net goes from $6.63M to $15.90M, and every repair done in the first winter goes from -$3.55M to $8.40M.
+2. **It also makes money plentiful.** The balanced manager ends season ten with a median $9.71M in cash instead of $1.44M. Nothing in the game yet uses that much.
+3. **The storm clause helps, but misses its target alone.** Over 400 seeds the balanced manager is fired in 11.3% of runs instead of 18.3%. The goal was 8%. A greedy one is still always fired, but later.
+4. **The signature limit ends the race to the lowest rate, by making low rates earn less.** At the mature fair 8% falls from $10.01M to $2.65M and the best rate moves to 15%. It belongs beside the cost curve, which gives every rate more to earn.
+5. **The cost curve breaks the real 2026 calendar (target 37c).** Its discount days bring visitors who pay less than they now cost. The storm clause breaks the target on how soon greed is punished (18c). The pick list has every broken target with old and new values.
+6. **All five together** take the balanced manager from $6.63M and 17.5% fired to $16.69M and 5.5%.
+
+### Experiments
+
+#### Each balance switch: ten seasons, in millions of dollars
+
+| switch on | careless: net | change | +- | careless: fired % | balanced: net | change | +- | balanced: fired % | greedy: net | change | +- | greedy: fired % | mature fair: net | change | +- |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | 2.66 | 0 | 0 | 52 | 6.63 | 0 | 0 | 17.5 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| costCurve | 2.93 | 0.27 | 0.07 | 46.5 | 15.9 | 9.28 | 0.26 | 11.5 | -1.2 | 0.21 | 0.01 | 100 | 21.89 | 17.54 | 0.09 |
+| signatureLimit | 2.66 | 0 | 0 | 52 | 6.61 | -0.02 | 0.01 | 17.5 | -1.41 | 0 | 0 | 100 | 3.85 | -0.5 | 0.06 |
+| stormClause | 3.22 | 0.56 | 0.09 | 40 | 7 | 0.37 | 0.11 | 11.5 | -1.7 | -0.29 | 0.04 | 100 | 4.34 | 0 | 0 |
+| chaperoneNeedsOfficers | 2.66 | 0 | 0 | 52 | 6.63 | 0 | 0 | 17.5 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| rentVacancy | 2.66 | 0 | 0 | 52 | 6.63 | 0 | 0 | 17.5 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| readouts | 2.66 | 0 | 0 | 52 | 6.63 | 0 | 0 | 17.5 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| hallsByCrowd | 2.66 | 0 | 0 | 52 | 6.63 | 0 | 0.01 | 17.5 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| carnivalGuarantee | 2.66 | 0 | 0 | 52 | 6.11 | -0.51 | 0.04 | 17.5 | -1.41 | 0 | 0 | 100 | 3.35 | -0.99 | 0 |
+| coolingCapacity | 2.66 | 0 | 0 | 52 | 6.47 | -0.16 | 0.04 | 17 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| the five fixes | 3.5 | 0.84 | 0.11 | 34 | 16.69 | 10.06 | 0.21 | 5.5 | -1.43 | -0.02 | 0.03 | 100 | 21.55 | 17.21 | 0.11 |
+| every switch | 3.5 | 0.84 | 0.11 | 34 | 15.93 | 9.3 | 0.2 | 5.5 | -1.43 | -0.02 | 0.03 | 100 | 20.56 | 16.21 | 0.11 |
+
+200 seeds, the same ones in every row. Changes are against the row "none". Net is before the loan, land and repairs. A run that is fired stops earning, so its total covers only the seasons it played. Careless is the baseline manager, who changes nothing.
+
+#### The balanced manager under each switch
+
+| switch on | missed a payment % | loan paid by yr 6 % | median cash after yr 10 | visitors yr 10 | net yr 1 | yr 3 | yr 5 | yr 7 | yr 8 | yr 10 | most signature stands, mature fair |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | 45.5 | 85.5 | 1.44 | 1,017,150 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.72 | 22.5 |
+| costCurve | 33 | 88.5 | 9.71 | 1,032,513 | 0.24 | 1.07 | 2.32 | 2.13 | 2.18 | 2.81 | 22.8 |
+| signatureLimit | 46 | 85.5 | 1.42 | 1,016,176 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.71 | 18.5 |
+| stormClause | 34.5 | 90.5 | 1.45 | 1,014,747 | 0.22 | 0.9 | 1.3 | 0.75 | 0.47 | 0.69 | 22.5 |
+| chaperoneNeedsOfficers | 45.5 | 85.5 | 1.44 | 1,017,150 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.72 | 22.5 |
+| rentVacancy | 45.5 | 85.5 | 1.44 | 1,017,150 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.72 | 22.5 |
+| readouts | 45.5 | 85.5 | 1.44 | 1,017,150 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.72 | 22.5 |
+| hallsByCrowd | 46 | 85.5 | 1.45 | 1,017,254 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.72 | 22.5 |
+| carnivalGuarantee | 50.5 | 85.5 | 1.39 | 1,014,047 | 0.22 | 0.89 | 1.26 | 0.68 | 0.31 | 0.61 | 22.5 |
+| coolingCapacity | 45.5 | 85 | 1.44 | 1,014,104 | 0.22 | 0.89 | 1.3 | 0.71 | 0.4 | 0.66 | 22.5 |
+| the five fixes | 22 | 94 | 9.65 | 1,026,798 | 0.24 | 1.07 | 2.29 | 2.14 | 2.2 | 2.77 | 18.6 |
+| every switch | 22.5 | 94.5 | 8.66 | 1,025,078 | 0.23 | 1.04 | 2.25 | 2.03 | 2.06 | 2.58 | 18.6 |
+
+Same runs. Season columns are the mean net of the runs still going, in millions. Median cash and visitors leave out runs that were fired.
+
+#### What one more visitor is worth, by size of fair
+
+With the switch off a visitor is worth less and less, then costs money, then suddenly pays well once the crowd passes today's and the cost stops growing.
+
+| crowd, % of today | visitors | season net, switch off | one more visitor $, switch off | season net, costCurve on | one more visitor $, costCurve on |
+|---|---|---|---|---|---|
+| 60 | 616,203 | 601,947 | 3.05 | 1,891,031 | 2.23 |
+| 70 | 718,901 | 846,385 | 1.73 | 2,120,277 | 2.24 |
+| 80 | 821,600 | 954,140 | 0.38 | 2,349,950 | 2.22 |
+| 90 | 924,351 | 919,121 | -1.05 | 2,574,072 | 2.13 |
+| 100 | 1,026,898 | 1,084,468 | 6.12 | 2,777,417 | 1.73 |
+| 110 | 1,129,306 | 1,928,189 | 9.64 | 2,921,118 | 1.11 |
+| 120 | 1,231,041 | 2,924,838 | 9.94 | 3,007,345 | 0.95 |
+
+The mature fair with the whole site open and staff settled at that crowd. 60 seeds a point. Worth is measured between a crowd 3% smaller and one 3% larger.
+
+#### What repairs earn over ten seasons, in millions of dollars
+
+Lots alone still do not pay for themselves with the switch on (-$0.76M). They pay as part of a full rebuild.
+
+| repaired | net, switch off | change | +- | net, costCurve on | change | +- |
+|---|---|---|---|---|---|---|
+| No repairs | 7.9 | 0 | 0 | 9.07 | 0 | 0 |
+| Every repair | 4.35 | -3.55 | 0.14 | 17.47 | 8.4 | 0.1 |
+| All 67 lots | 3.12 | -4.78 | 0.08 | 8.3 | -0.76 | 0.08 |
+| Three halls | 10.54 | 2.63 | 0.05 | 14.74 | 5.67 | 0.04 |
+| One landmark (butter cow hall) | 6.77 | -1.13 | 0.04 | 9.46 | 0.39 | 0.03 |
+| Three landmarks | 4.64 | -3.26 | 0.07 | 10.5 | 1.43 | 0.06 |
+
+Run-down start, balanced manager, no loan and no land. Everything is done in the first winter. 80 paired seeds. The price of the repairs themselves is left out.
+
+#### Commission over ten seasons, in millions of dollars
+
+| commission | mature: net, switches off | most signature stands | signatureLimit on | most signature stands | with costCurve too | most signature stands | run-down: net, both on | fired % |
+|---|---|---|---|---|---|---|---|---|
+| 8% | 10.01 | 68.5 | 2.65 | 20 | 19.3 | 20 | 16.19 | 8.3 |
+| 10% | 9.02 | 57.6 | 2.65 | 20 | 19.3 | 20 | 16.19 | 8.3 |
+| 12.5% | 6.36 | 37.9 | 3.61 | 19.8 | 20.8 | 19.9 | 16.78 | 8.3 |
+| 15% | 4.38 | 22 | 3.96 | 18.3 | 21.72 | 18.4 | 16.19 | 10 |
+| 17.5% | 3.52 | 15.4 | 3.53 | 15.3 | 21.38 | 15.3 | 14.79 | 11.7 |
+| 20% | 1.61 | 14 | 1.61 | 14 | 19.08 | 14 |  |  |
+| 22.5% | -1.11 | 14 | -1.11 | 14 | 15.92 | 14 |  |  |
+| 25% | -7.72 | 14 | -7.72 | 14 | 8.74 | 14 |  |  |
+
+60 seeds. The mature fair has no loan. "Most signature stands" is the highest count in any of the ten seasons, averaged over runs. With the limit on, 8% is charged as 10%, so those two rows match. The last two columns are the balanced manager from the run-down start with the loan.
+
+#### Firings by storm days in seasons one and two
+
+| storm days | runs | missed a payment %, switch off | fired %, switch off | missed a payment %, stormClause on | fired %, stormClause on |
+|---|---|---|---|---|---|
+| 0 | 134 | 26.9 | 4.5 | 19.4 | 3 |
+| 1 | 96 | 39.6 | 10.4 | 34.4 | 8.3 |
+| 2 | 76 | 60.5 | 17.1 | 59.2 | 13.2 |
+| 3 | 44 | 77.3 | 34.1 | 56.8 | 22.7 |
+| 4 or more | 50 | 96 | 58 | 60 | 26 |
+| all runs | 400 | 50.5 | 18.3 | 39.8 | 11.3 |
+
+Run-down start with the loan, balanced manager, ten seasons.
+
+#### Officers and the chaperone rule from the run-down start
+
+With the switch off, sending every officer home and buying the $45,000 rule is safer than the normal plan. The table also shows that doubling officers is the surest way to be fired.
+
+| officers | chaperone rule | fired %, switch off | net, switch off | fired %, chaperoneNeedsOfficers on | net, chaperoneNeedsOfficers on |
+|---|---|---|---|---|---|
+| Normal plan | no | 18 | 6.55 | 18 | 6.55 |
+| No officers | no | 36 | 3.63 | 36 | 3.63 |
+| No officers | yes | 7.3 | 8.04 | 40 | 3.09 |
+| A quarter | yes | 10 | 8.01 | 10 | 7.47 |
+| Half | yes | 13.3 | 7.29 | 12.7 | 7.35 |
+| Normal plan | yes | 26.7 | 5.3 | 26.7 | 5.3 |
+| Half as many again | yes | 59.3 | 2.27 | 59.3 | 2.27 |
+| Double | yes | 87.3 | 0.26 | 87.3 | 0.26 |
+
+Balanced manager with the loan, ten seasons, 150 seeds. The share of officers applies day and night. Net is in millions.
+
+#### Booth rent against market: change in six-season net, in millions
+
+| rent, times market | change, switch off | +- | change, rentVacancy on | +- |
+|---|---|---|---|---|
+| 0.8 | -0.3 | 0 | -0.3 | 0 |
+| 0.9 | -0.15 | 0 | -0.15 | 0 |
+| 1 | 0 | 0 | 0 | 0 |
+| 1.1 | 0.15 | 0 | -0.02 | 0.007 |
+| 1.2 | 0.3 | 0.001 | -0.08 | 0.009 |
+| 1.35 | 0.49 | 0.007 | -0.16 | 0.014 |
+| 1.6 | -1.33 | 0.046 | -1.33 | 0.046 |
+
+Mature fair, no loan, 40 paired seeds. A rent of 1 is the market rate.
+
+#### Security coverage by zone, busiest night hour
+
+| day | zone | officers | full cover | most that help | wasted |
+|---|---|---|---|---|---|
+| Normal Tuesday | Gate Plaza | 7 | 11 | 14 | 0 |
+| Normal Tuesday | Food Row | 8 | 21 | 27 | 0 |
+| Normal Tuesday | Midway | 14 | 28 | 35 | 0 |
+| Normal Tuesday | Kiddieland and Park | 4 | 13 | 16 | 0 |
+| Normal Tuesday | Barns and Exhibits | 5 | 10 | 13 | 0 |
+| Normal Tuesday | Concert Hall | 7 | 15 | 19 | 0 |
+| Fine Saturday | Gate Plaza | 18 | 17 | 21 | 0 |
+| Fine Saturday | Food Row | 23 | 32 | 40 | 0 |
+| Fine Saturday | Midway | 39 | 42 | 53 | 0 |
+| Fine Saturday | Kiddieland and Park | 12 | 20 | 25 | 0 |
+| Fine Saturday | Barns and Exhibits | 14 | 15 | 19 | 0 |
+| Fine Saturday | Concert Hall | 18 | 23 | 28 | 0 |
+
+The mature fair with officers weighted to busy nights. Full cover stops every fight. Officers past the useful number do nothing at all.
+
+#### The loan warning against what happened
+
+Over all three managers a season that was warned about ended in a missed payment 34.0% of the time, and one with no warning 4.9%.
+
+| manager | seasons with a loan | warned | of those, missed % | not warned | of those, missed % | rough summer, warned | missed % | rough summer, not warned | missed % |
+|---|---|---|---|---|---|---|---|---|---|
+| balanced | 162 | 83 | 22.9 | 79 | 5.1 | 18 | 50 | 21 | 19 |
+| cautious | 154 | 135 | 38.5 | 19 | 5.3 | 33 | 66.7 | 4 | 0 |
+| careless | 156 | 132 | 36.4 | 24 | 4.2 | 31 | 67.7 | 7 | 0 |
+
+Run-down start, first five seasons, 40 seeds. The warning is given before the season and does not know its weather.
+
+#### Hall mixes: change against the default mix, in millions
+
+The crowd at the two Ohio starts is nearly the same, so the best mix is too. H7 works as asked, but Ohio gives it almost nothing to follow.
+
+| mix | mature, switch off | +- | mature, hallsByCrowd on | +- | run-down, switch off | +- | run-down, hallsByCrowd on | +- |
+|---|---|---|---|---|---|---|---|---|
+| Default mix | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Old best mix | 0.36 | 0.04 | 0.34 | 0.04 | -0.23 | 0.07 | -0.21 | 0.07 |
+| Best for this fair's crowd | 0.36 | 0.04 | 0.34 | 0.04 | -0.23 | 0.07 | -0.21 | 0.07 |
+| Best for a rainy day | 0.35 | 0.04 | 0.36 | 0.04 | -0.24 | 0.06 | -0.21 | 0.07 |
+| Best for families | 0.42 | 0.04 | 0.4 | 0.04 | -0.24 | 0.08 | -0.24 | 0.09 |
+| Best for seniors | 0.36 | 0.04 | 0.34 | 0.04 | -0.23 | 0.07 | -0.21 | 0.07 |
+
+The first four numbers are six seasons at the mature fair, the last four are ten seasons from the run-down start. No loan, 40 paired seeds.
+
+#### Which carnival to ask for: change in ten-season net against the budget one, in millions
+
+With every other switch off, a bigger carnival already loses money before it has a price, because hosting it raises running costs. Its price makes sense only once the cost curve is straight.
+
+| best contract asked for | change, switch off | +- | fired % | change, carnivalGuarantee on | +- | fired % | change, with the five fixes too | +- | fired % |
+|---|---|---|---|---|---|---|---|---|---|
+| Budget | 0 | 0 | 17.5 | 0 | 0 | 17.5 | 0 | 0 | 5 |
+| Regional | -0.34 | 0.08 | 17.5 | -0.62 | 0.1 | 20 | 0.59 | 0.07 | 5 |
+| Major | -0.54 | 0.1 | 20 | -1.07 | 0.13 | 22.5 | 0.64 | 0.09 | 5 |
+
+Run-down start with the loan, balanced manager, 40 paired seeds.
+
+#### Cooling stations in each of five zones: change against none, in millions
+
+| stations a zone | mature, switch off | +- | mature, coolingCapacity on | +- | run-down, switch off | +- | run-down, coolingCapacity on | +- |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 0.44 | 0.05 | 0.17 | 0.04 | 0.6 | 0.1 | 0.19 | 0.1 |
+| 2 | 0.16 | 0.05 | 0.05 | 0.05 | 0.09 | 0.1 | -0.09 | 0.1 |
+| 3 | -0.16 | 0.04 | -0.23 | 0.04 | -0.44 | 0.09 | -0.59 | 0.09 |
+
+The first four numbers are six seasons at the mature fair, the last four are ten seasons from the run-down start. No loan, 40 paired seeds. Stations run on hot days only.
+
+#### Two settings with no price, in millions
+
+These are the two settings the review called free. Trailers replacing pop-ups is always right. The variety preference does next to nothing.
+
+| setting | net | change | +- | fired % |
+|---|---|---|---|---|
+| As the balanced manager plays | 6.58 | 0 | 0 | 20 |
+| Trailers may not replace pop-ups | 3.87 | -2.71 | 0.44 | 42.5 |
+| No preference for new kinds of food | 6.27 | -0.31 | 0.16 | 22.5 |
+
+Run-down start with the loan, ten seasons, every switch off, 40 paired seeds. Reported only. Nothing was changed.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| H1. Running cost: floor, site, crowd, power | -0.1759, 0.3, 0.77, 1 | the audit, was 0, 0.42, 0.58, 2 |
+| H1. Weight of lots, booths, landmarks, carnival | 0.25, 0.25, 0.03, 0.25 | the audit, was 0.35, 0.25, 0.15, 0.25 |
+| H2. Signature spots, lowest commission | 20, 10% | the audit |
+| H3. Storm days that let one payment wait | 3 | the audit |
+| H4. Officers per 100,000 visitors wanted | 35 | the audit. At 60 it would break target 9c |
+| H5. Booths left empty per +100% rent | 100%, the same for every category | the audit |
+| H6. Poor summers tried for the loan warning | 8 | design choice |
+| H8. Guarantee: budget, regional, major | $0, $40,000, $100,000 | design choice. Real contracts are private |
+| H8. A carnival steps down below | 95% of the crowd it asked to see first | design choice |
+| H9. Guests one station serves | 3,000, was 7,000 | design choice |
+| H9. Staff on each station | 4 | design choice |
+
+### How the addendum was read, and what was added
+
+- **The crash is fixed outright.** An empty gate now counts as one guest an hour, so an hour with no arrivals has no line. No staff level was given a minimum, since that would have moved earlier files.
+- **H1 changes running costs only.** The audit's prototype changed the weights in one shared table, which also narrowed the paths of a restored fair by 4%, and its lower cost cut outdoor booth rent by 17%. Here both stay as they were.
+- **H2 holds the slider and every vendor's own rate at 10%.** A signature stand's discount cannot take it lower. The winter report counts the stands turned away for want of a spot.
+- **H3 adds the delayed year at the end of the loan.** Clearing the loan clears the clause, so a later loan gets its own.
+- **H4 uses the plan made before the season.** An officer sent home at 18:00 during live play does not weaken the rule yet. With nobody to enforce it, the rule also turns no families away. Its cost and complaints stay.
+- **H6 coverage is recorded by the day itself**, in `coverage` on the day's result. The loan warning tries the plan on 8 rough summers from other seeds, so it cannot give away the real weather.
+- **H7 keeps the default mix neutral for every crowd.** Tastes are by age group, as for rides. Storm days count as rain.
+- **H8 drops a contract one step a year at most**, and also when the player asks for less.
+
+### What looked wrong or arbitrary
+
+- **More money for everyone is not a design.** With the cost curve on, the late game has no pressure left until something costs more.
+- **Doubling the officers is still a trap.** H6 shows where they stop helping, but does not make them cheaper.
+- **The best hall mix is still one mix**, because one crowd comes to Ohio whatever the player does.
+- **One cooling station a zone is still the best number** with H9 on. It is just worth less.
+
+# Part 8. Addendum 8: things to buy, giving back, and the next fair
+
+Everything in this part is something a manager chooses to buy or pledge. A fair that buys nothing plays exactly as before, and experiments 1 to 65 did not change by a byte. The rules are in `design/balance/addendum-8-things-to-buy.md`. Its starting numbers were used as they stand, and none was moved to make a target pass.
+
+"The five fixes" are the first five balance switches of Part 7. The four new managers all start from the balanced manager at the run-down fair:
+
+- **Saver:** buys nothing from the addendum. Pays for the next fair when it can.
+- **Builder:** buys the five projects in order, best payback first, then land.
+- **Giver:** the builder, plus all six pledges once the loan is cleared.
+- **Showman:** the builder, plus a 2 p.m. parade every day with six floats.
+
+### Targets 79 to 88
+
+6 of 12 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 79 | Addendum 8: nothing bought and nothing pledged | no season changes | 0 of 200 fairs changed | hit |
+| 80 | Builder, fixes 1 to 5 on: first season it can pay for the next fair | a median of 9 to 11 | never, 0.0% of runs within 15 seasons. Money and loan alone: 8.0 | missed |
+| 81 | Quickest payback of any single purchase, with or without the fixes | four seasons or more | 6.3 seasons | hit |
+| 82 | Name after 15 seasons, fixes 1 to 5 on: giver against builder | higher | 1.002 against 1.001 | hit |
+| 83 | A 2 p.m. parade against 11 a.m. and dusk, fixes 1 to 5 on: net a season | better than both | $47,166 over 11 a.m., -$10,913 over dusk (+-$4,698) | missed |
+| 84a | Supervised evening program: incidents a night in its zone, half the officers | fewer, on the Midway and in Food Row | 26.1% to 14.8%, 4.5% to 1.5% | hit |
+| 84b | Supervised evening program: incidents in every other zone | no zone has more | worst zone 3 more over 2,000 nights | missed |
+| 85a | Owned rides, fixes 1 to 5 on: payback | 8 to 12 seasons | 9.9, 9.5, 9.5, 9.0 | hit |
+| 85b | Bus fleet with the lots the balanced manager runs: payback | 20 seasons at most | never, -$35,056 a season | missed |
+| 86 | The five projects, fixes 1 to 5 on: payback of each | slow, but every one within 30 seasons | 115.0, 14.4, 35.0, never, never | missed |
+| 87 | Fixes 1 to 5 on: money for the next fair and half the list after ten seasons | at least half of runs, buying no land | 83.5%, middle run $14.93M. With land bought as well: 19.0% | hit |
+| 88 | No fixes on: the player has to choose after ten seasons | half of runs can pay for the next fair, at most a tenth for that and half the list | 39.5% and 0.0%, buying no land | missed |
+
+- 80 is missed: the money is there on time, but no manager gets its name to 1.10. With the bar at 0.95 the builder is on time.
+- 83 is missed: dusk keeps families longer and gives the same full point, so it comes out a little ahead. At half a point 2 p.m. wins.
+- 84b is missed: a fight that is prevented sends nobody home, so other zones are a little fuller and have an incident or two more in a thousand nights.
+- 85b is missed: six lot days a season save less than the fleet costs to keep.
+- 86 is missed: the deck is never needed, the food hall takes half its sales from other stands, and a free glasshouse earns nothing back.
+- 88 is missed: without the fixes most players can pay for neither.
+
+### What matters most
+
+1. **Nobody reaches a name of 1.10, so nobody unlocks the next fair.** Not one run in 200 for any of the four managers, with the fixes or without. With the five fixes on the builder has the loan paid and $5.0 million in the bank by season 8 in the middle run, but its name stands near 1.00. A name of 1.10 needs an average score of about 80.5. These managers score about 73.
+2. **With the bar at 0.95 the pace is what the addendum asked for.** The builder then pays for the next fair in season 11, inside the 9 to 11 asked for. The saver does it in season 8.
+3. **Late money has a use, with the five fixes on.** After fifteen seasons the saver holds $20.05M, the builder $8.42M and the giver $1.97M.
+4. **With no fixes on, the list is a trap.** The builder is fired in 37% of runs and the giver in 72%, against 24% for the saver. Money in the bank never lasts long enough.
+5. **Most of the big projects do not pay.** With the five fixes on, Town Square pays back in 14.4 seasons and the stage pays back in 35.0 seasons. The parking deck never pays back and the Showcase never pays back. The free glasshouse pays back in 115.0 seasons, and with its $2 entry it pays back in 7.3 seasons.
+6. **The free community day costs far more than the addendum thought.** One weekday's gate is about $621,000. That is more than the other five pledges together, for a crowd 1% larger the next year.
+
+### The two sentences in section 10
+
+- *A player who earns what the balanced manager earns with the five fixes can pay for the next fair and about half the list.* **True for the money, not for the name.** After ten seasons 84% of runs could pay for both if they bought no land, and 19% if they also bought land as the balanced manager does.
+- *A player with no fixes on has to choose between the next fair and the projects.* **It is harder than that.** After ten seasons 0% of runs could pay for both, but only 40% could pay for the next fair at all, even with no land bought.
+
+### The next fair
+
+#### When each manager can first pay for the next fair
+
+| game | manager | fired % | median season | by season 10 % | by season 15 % | money and loan alone: median season | by season 10 % | by season 15 % | best name in a run, median | best name in any run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | saver | 5.5 | never | 0 | 0 | 6 | 94 | 94.5 | 0.994 | 1.008 |
+| fixes 1 to 5 on | builder | 6 | never | 0 | 0 | 8 | 79 | 93.5 | 1.003 | 1.017 |
+| fixes 1 to 5 on | giver | 9 | never | 0 | 0 | 10 | 56.5 | 62 | 1.004 | 1.025 |
+| fixes 1 to 5 on | showman | 5.5 | never | 0 | 0 | 8 | 83.5 | 94.5 | 1.013 | 1.029 |
+| fixes 1 to 5 on | guest-first | 21 | never | 0 | 0 | 7 | 78.5 | 79 | 1.081 | 1.092 |
+| no fixes on | saver | 24 | never | 0 | 0 | never | 0 | 30.5 | 0.991 | 1.004 |
+| no fixes on | builder | 37 | never | 0 | 0 | never | 1.5 | 5 | 0.988 | 1.004 |
+| no fixes on | giver | 72 | never | 0 | 0 | never | 0 | 0.5 | 0.991 | 1.014 |
+| no fixes on | showman | 31 | never | 0 | 0 | never | 4.5 | 7.5 | 0.994 | 1.007 |
+| no fixes on | guest-first | 47 | never | 0 | 0 | never | 4.5 | 32.5 | 1.061 | 1.088 |
+
+Run-down start with the loan, 15 seasons, 200 seeds, the same ones in every row. All three conditions have to hold on one closing day. A fired run counts as never unless it got there first. Guest-first is not a manager of the game. It is a plan found by trial for a high name, and stands for a very good player. "Money and loan alone" leaves out the name.
+
+#### The same with another bar for the name
+
+The bar sets the pace. At 0.95 a sound player gets there on time. At 1.00 it takes a manager who also looks after guests. At 1.05 only the guest-first plan does it.
+
+| game | manager | 0.90 | 0.94 | 0.95 | 0.96 | 0.97 | 0.98 | 1.00 | 1.05 | 1.10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | saver | 7 (95%) | 8 (95%) | 8 (95%) | 9 (95%) | 10 (95%) | 10 (95%) | never (7%) | never (0%) | never (0%) |
+| fixes 1 to 5 on | builder | 8 (94%) | 10 (93%) | 11 (92%) | 11 (91%) | 11 (91%) | 12 (91%) | never (43%) | never (0%) | never (0%) |
+| fixes 1 to 5 on | giver | 10 (62%) | 10 (62%) | 10 (62%) | 10 (61%) | 10 (56%) | never (49%) | never (7%) | never (0%) | never (0%) |
+| fixes 1 to 5 on | showman | 8 (95%) | 8 (95%) | 9 (95%) | 10 (94%) | 10 (93%) | 11 (93%) | 14 (78%) | never (0%) | never (0%) |
+| fixes 1 to 5 on | guest-first | 7 (79%) | 7 (79%) | 7 (79%) | 7 (79%) | 7 (79%) | 7 (79%) | 7 (79%) | 9 (79%) | never (0%) |
+| no fixes on | saver | never (31%) | never (31%) | never (31%) | never (31%) | never (31%) | never (30%) | never (2%) | never (0%) | never (0%) |
+| no fixes on | builder | never (5%) | never (5%) | never (5%) | never (5%) | never (5%) | never (5%) | never (0%) | never (0%) | never (0%) |
+| no fixes on | giver | never (1%) | never (1%) | never (1%) | never (1%) | never (1%) | never (1%) | never (0%) | never (0%) | never (0%) |
+| no fixes on | showman | never (8%) | never (8%) | never (8%) | never (8%) | never (8%) | never (8%) | never (0%) | never (0%) | never (0%) |
+| no fixes on | guest-first | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (0%) |
+
+Same runs. Median season in which the loan is cleared, $5.0 million is in the bank and the name is at the bar, and in brackets the share of runs that get there within 15 seasons.
+
+#### Played again with the bar at 0.95
+
+| game | manager | median season | by season 10 % | by season 15 % | fired % | fired % when nobody unlocks | Addendum 8: bought | left in the bank |
+|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | saver | 8 | 92.5 | 94.5 | 5.5 | 5.5 | 0 | 15.06 |
+| fixes 1 to 5 on | builder | 11 | 48.5 | 91.5 | 6 | 6 | 8.08 | 4.18 |
+| fixes 1 to 5 on | giver | 10 | 56 | 61.5 | 9.5 | 9 | 7.09 | 1.57 |
+| fixes 1 to 5 on | showman | 9 | 69.5 | 94.5 | 6.5 | 5.5 | 8.1 | 4.68 |
+| no fixes on | saver | never | 0 | 30.5 | 24 | 24 | 0 | 1.65 |
+| no fixes on | builder | never | 1.5 | 5 | 37 | 37 | 2.75 | 0.85 |
+| no fixes on | giver | never | 0 | 0.5 | 72 | 72 | 1.11 | 0.06 |
+| no fixes on | showman | never | 4.5 | 7.5 | 32 | 31 | 3.18 | 1.13 |
+
+The same runs, and this time the manager pays the $5.0 million when it can. Bought and left are after 15 seasons, in millions, means over every run.
+
+#### How high the name can go
+
+A plan that spends everything on guests can pass 1.10, but it loses money every year and so never has the $5.0 million. The guest-first plan is the best mix found of a high name and money in the bank.
+
+| plan | name after 15 seasons | best name in a run, median | best name in any run | satisfaction, season 15 | net over 15 seasons, $M |
+|---|---|---|---|---|---|
+| Balanced manager | 0.988 | 0.994 | 1.01 | 72.8 | 37.91 |
+| Builder | 1.002 | 1.008 | 1.015 | 73.1 | 36.93 |
+| Giver | 1.014 | 1.02 | 1.03 | 74.1 | 25.71 |
+| Giver with a daily parade | 1.026 | 1.031 | 1.039 | 74.8 | 26.86 |
+| Guest-first plan | 1.08 | 1.083 | 1.09 | 79.3 | 38.63 |
+
+Fixes 1 to 5 on, run-down start, 15 seasons, no loan and no limit on money, 40 seeds. An average score of 80.5 holds a name of 1.10.
+
+### Projects
+
+#### What each project adds, bought on its own
+
+A visitor who comes for a better fair is worth $5 to $6 a season with the five fixes on. Few of these buildings bring visitors, so there is not much to pay them back.
+
+| game | project | price $M | while building $ | change in a season's net $ | +- | payback, seasons | visitors | satisfaction |
+|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | Butterfly house glasshouse | 0.45 | -34,000 | 4,000 | 6,000 | 115 | 1,883 | 0.19 |
+| fixes 1 to 5 on | Town Square | 0.9 | -186,000 | 81,000 | 8,000 | 14.4 | -868 | -0.1 |
+| fixes 1 to 5 on | Town Square stage | 1.2 | -294,000 | 44,000 | 10,000 | 35 | 3,639 | 0.29 |
+| fixes 1 to 5 on | Parking deck | 2.5 | -392,000 | -67,000 | 8,000 | never | -5,120 | 0.11 |
+| fixes 1 to 5 on | Hometown Showcase with food hall | 3.5 | -441,000 | -48,000 | 13,000 | never | -2,708 | -0.2 |
+| fixes 1 to 5 on | Glasshouse with the $2 entry | 0.45 | 48,000 | 64,000 | 5,000 | 7.3 | 664 | 0.11 |
+| fixes 1 to 5 on | Showcase at a 15% food hall rate | 3.5 | -480,000 | -105,000 | 12,000 | never | -4,307 | -0.2 |
+| fixes 1 to 5 on | Showcase at a 25% food hall rate | 3.5 | -417,000 | -14,000 | 12,000 | never | -1,220 | -0.19 |
+| fixes 1 to 5 on | Showcase, against a fair that already runs the events office | 3.5 | -191,000 | 202,000 | 13,000 | 20.3 | -2,708 | -0.2 |
+| fixes 1 to 5 on | Parking deck, at the same fair with no land bought | 2.5 | -359,000 | -36,000 | 7,000 | never | -5,098 | 0.13 |
+| no fixes on | Butterfly house glasshouse | 0.45 | -32,000 | 15,000 | 7,000 | 33.8 | 954 | 0.16 |
+| no fixes on | Town Square | 0.9 | -184,000 | 57,000 | 8,000 | 19.9 | -164 | -0.08 |
+| no fixes on | Town Square stage | 1.2 | -293,000 | 30,000 | 10,000 | 50.6 | 1,844 | 0.25 |
+| no fixes on | Parking deck | 2.5 | -390,000 | -124,000 | 10,000 | never | -5,573 | 0.1 |
+| no fixes on | Hometown Showcase with food hall | 3.5 | -490,000 | -134,000 | 15,000 | never | -6,306 | -0.23 |
+| no fixes on | Glasshouse with the $2 entry | 0.45 | 49,000 | 76,000 | 6,000 | 6.3 | 558 | 0.09 |
+| no fixes on | Showcase at a 15% food hall rate | 3.5 | -528,000 | -189,000 | 15,000 | never | -7,357 | -0.23 |
+| no fixes on | Showcase at a 25% food hall rate | 3.5 | -466,000 | -83,000 | 15,000 | never | -5,134 | -0.23 |
+| no fixes on | Showcase, against a fair that already runs the events office | 3.5 | -240,000 | 116,000 | 15,000 | 34.3 | -6,306 | -0.23 |
+| no fixes on | Parking deck, at the same fair with no land bought | 2.5 | -363,000 | -116,000 | 15,000 | never | -7,787 | 0.15 |
+
+The balanced manager's own fair after ten seasons, all repairs done, 100 paired seeds. The project is bought in the first winter. "While building" is the change in net over the seasons that lose crowd to the works, with upkeep if it is already open. After that comes the change in each season's net, upkeep paid. Payback counts from the purchase. The fair's free cooling replaces stations the manager had to pay for.
+
+#### The same, split up
+
+| game | project | its own income $ | upkeep and running cost $ | everything else $ |
+|---|---|---|---|---|
+| fixes 1 to 5 on | Butterfly house glasshouse | 0 | 40,000 | 44,000 |
+| fixes 1 to 5 on | Town Square | 84,000 | 41,000 | 38,000 |
+| fixes 1 to 5 on | Town Square stage | 0 | 50,000 | 94,000 |
+| fixes 1 to 5 on | Parking deck | 0 | 110,000 | 43,000 |
+| fixes 1 to 5 on | Hometown Showcase with food hall | 188,000 | 216,000 | -20,000 |
+| fixes 1 to 5 on | Glasshouse with the $2 entry | 85,000 | 40,000 | 19,000 |
+| no fixes on | Butterfly house glasshouse | 0 | 40,000 | 55,000 |
+| no fixes on | Town Square | 84,000 | 41,000 | 14,000 |
+| no fixes on | Town Square stage | 0 | 50,000 | 80,000 |
+| no fixes on | Parking deck | 0 | 110,000 | -14,000 |
+| no fixes on | Hometown Showcase with food hall | 187,000 | 216,000 | -105,000 |
+| no fixes on | Glasshouse with the $2 entry | 85,000 | 40,000 | 31,000 |
+
+Per season once open. "Everything else" is the change in every other line of the books: a larger or happier crowd, longer stays, saved stations, and sales lost by other stands and rides.
+
+- **The parking deck solves a problem this fair does not have.** By season eleven its lots are 85% full on the busiest Saturday, on average. The model of the real 2026 fair fills on good Saturdays. The balanced manager's fair does not.
+- **The food hall takes from the stands outside.** Half its sales are sales they would have made. That half is a guess made here. With no sales taken at all the Showcase would still need about 30 seasons (side test, 40 seeds).
+- **The Showcase only makes sense with the events office,** where its $250,000 rent is what pays.
+
+### Giving back
+
+#### What each pledge costs and brings
+
+With the five fixes on the staff bonus about breaks even and every other pledge costs more than it brings, which is what a pledge should do. With no fixes on, prize money and the staff bonus pay for themselves.
+
+| game | pledge | cost a year $ | what it is meant to lift | measured | visitors | satisfaction | name after nine seasons | worth a season $ | net after its cost $ | +- |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | Prize money, $50,000 | 50,000 | barn days +1% | +0.57% visitors | 6,260 | 0.17 | 0.002 | 35,000 | -15,000 | 10,000 |
+| fixes 1 to 5 on | Prize money, $150,000 | 150,000 | barn days +2.5% | +1.45% visitors | 15,936 | 0.3 | 0.004 | 87,000 | -63,000 | 9,000 |
+| fixes 1 to 5 on | Prize money, $300,000 | 300,000 | barn days +4% | +2.35% visitors | 25,948 | 0.47 | 0.007 | 132,000 | -168,000 | 11,000 |
+| fixes 1 to 5 on | Youth scholarships | 100,000 | name climbs faster, top 1.25 | +0.0012 on the name | 1,208 | -0.05 | 0.001 | 15,000 | -85,000 | 8,000 |
+| fixes 1 to 5 on | Free community day | 621,000 | next season +1% | +2.05% visitors | 22,572 | -0.11 | -0.002 | 51,000 | -570,000 | 10,000 |
+| fixes 1 to 5 on | Staff bonus pool | 80,000 | service +5%, +0.5 points | +0.47 points | 6,049 | 0.47 | 0.007 | 82,000 | 2,000 | 10,000 |
+| fixes 1 to 5 on | Supervised evening program | 60,000 | tension 12% slower on the Midway | see table 74 | 53 | -0.02 | 0 | 9,000 | -51,000 | 4,000 |
+| fixes 1 to 5 on | Park and tree fund | 40,000 | a tenth more shade in the park | -0.00 points | 162 | 0 | 0 | -1,000 | -41,000 | 2,000 |
+| fixes 1 to 5 on | Park and tree fund, trees just planted in three zones | 40,000 | trees a season sooner | +0.00 points | -1 | 0 | 0 | -4,000 | -44,000 | 2,000 |
+| fixes 1 to 5 on | All six, middle prize | 1,071,000 | all of them | +0.62 points | 49,351 | 0.62 | 0.01 | 250,000 | -821,000 | 13,000 |
+| no fixes on | Prize money, $50,000 | 50,000 | barn days +1% | +0.55% visitors | 6,078 | 0.13 | 0.002 | 96,000 | 46,000 | 10,000 |
+| no fixes on | Prize money, $150,000 | 150,000 | barn days +2.5% | +1.31% visitors | 14,458 | 0.25 | 0.003 | 218,000 | 68,000 | 14,000 |
+| no fixes on | Prize money, $300,000 | 300,000 | barn days +4% | +2.14% visitors | 23,638 | 0.38 | 0.005 | 336,000 | 36,000 | 14,000 |
+| no fixes on | Youth scholarships | 100,000 | name climbs faster, top 1.25 | +0.0013 on the name | 1,160 | -0.05 | 0.001 | 29,000 | -71,000 | 6,000 |
+| no fixes on | Free community day | 622,000 | next season +1% | +2.28% visitors | 25,164 | -0.1 | -0.002 | 249,000 | -373,000 | 15,000 |
+| no fixes on | Staff bonus pool | 80,000 | service +5%, +0.5 points | +0.50 points | 3,879 | 0.5 | 0.007 | 124,000 | 44,000 | 13,000 |
+| no fixes on | Supervised evening program | 60,000 | tension 12% slower on the Midway | see table 74 | 375 | -0.02 | 0 | 15,000 | -45,000 | 6,000 |
+| no fixes on | Park and tree fund | 40,000 | a tenth more shade in the park | -0.00 points | 233 | 0 | 0 | 3,000 | -37,000 | 3,000 |
+| no fixes on | Park and tree fund, trees just planted in three zones | 40,000 | trees a season sooner | +0.00 points | 157 | 0 | 0 | 2,000 | -38,000 | 4,000 |
+| no fixes on | All six, middle prize | 1,071,000 | all of them | +0.56 points | 47,595 | 0.56 | 0.01 | 677,000 | -394,000 | 16,000 |
+
+Same fairs, 100 paired seeds. Paid every season. Seasons 4 to 9 of paying, except the row with trees, which starts at once. The community day costs the gate it gives up. "Worth" is the change in net before the pledge is paid.
+
+- **The park and tree fund and the scholarships do next to nothing.** Shade is already plentiful, and by the late game the name has settled, so climbing faster has no room to work. A top of 1.25 is out of reach when nobody passes 1.03.
+- **All six lift the name by about 0.01.** In the middle run the giver ends at 1.002 and the builder at 1.001, which is too close to call. The giver buys its projects later and goes broke more often.
+
+#### The supervised evening program on fine Friday and Saturday nights
+
+The program works. It slows everything that builds in its zone and does not look at who is there.
+
+| officers | program in | incidents there, without | with | incidents elsewhere, without | with | peak tension there, without | with | unsupervised teens in the evening, without | with |
+|---|---|---|---|---|---|---|---|---|---|
+| the balanced manager's officers | Midway | 1.2 | 0.35 | 0.25 | 0.25 | 51 | 38 | 4,211 | 4,212 |
+| the balanced manager's officers | Food Row | 0.2 | 0.05 | 1.25 | 1.25 | 26 | 17 | 4,211 | 4,211 |
+| half the officers | Midway | 26.1 | 14.8 | 4.85 | 5 | 76 | 65 | 4,183 | 4,192 |
+| half the officers | Food Row | 4.5 | 1.5 | 26.45 | 26.45 | 46 | 37 | 4,183 | 4,185 |
+
+The late fair with fixes 1 to 5 on, 2,000 paired nights a row. Incidents are per 100 nights. The unsupervised crowd is shown to prove that the program does not change who comes.
+
+- **Elsewhere it changes almost nothing.** A few nights in a thousand go worse in another zone. A fight that does not happen closes nothing and sends nobody home, so there are more people on the grounds later that night.
+
+### The parade
+
+#### A parade every day, by hour
+
+A daily parade pays with floats and roughly breaks even in the long run without them. Dusk comes out $11,000 a season ahead of 2 p.m.
+
+| game | hour | floats | visitors, first season | visitors later | satisfaction, first season | route sales % | other sales % | first season net $ | later net $ | +- |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | 11 a.m. | 0 | 275 | 3,883 | 0.48 | 0.58 | -0.19 | -102,000 | -41,000 | 7,000 |
+| fixes 1 to 5 on | 11 a.m. | 6 | 275 | 3,883 | 0.48 | 0.58 | -0.19 | -12,000 | 49,000 | 7,000 |
+| fixes 1 to 5 on | 2 p.m. | 0 | 0 | 9,754 | 0.91 | 1.5 | -0.33 | -102,000 | 7,000 | 10,000 |
+| fixes 1 to 5 on | 2 p.m. | 6 | 0 | 9,754 | 0.91 | 1.5 | -0.33 | -12,000 | 97,000 | 10,000 |
+| fixes 1 to 5 on | Dusk | 0 | 0 | 8,977 | 0.77 | 1.51 | 0.35 | -80,000 | 22,000 | 11,000 |
+| fixes 1 to 5 on | Dusk | 6 | 0 | 8,977 | 0.77 | 1.51 | 0.35 | 10,000 | 112,000 | 11,000 |
+| no fixes on | 11 a.m. | 0 | 276 | 2,882 | 0.47 | 0.58 | -0.19 | -102,000 | -21,000 | 14,000 |
+| no fixes on | 11 a.m. | 6 | 276 | 2,882 | 0.47 | 0.58 | -0.19 | -12,000 | 69,000 | 14,000 |
+| no fixes on | 2 p.m. | 0 | 0 | 5,530 | 0.91 | 1.5 | -0.33 | -102,000 | 44,000 | 12,000 |
+| no fixes on | 2 p.m. | 6 | 0 | 5,530 | 0.91 | 1.5 | -0.33 | -12,000 | 134,000 | 12,000 |
+| no fixes on | Dusk | 0 | 0 | 5,391 | 0.77 | 1.51 | 0.35 | -80,000 | 48,000 | 14,000 |
+| no fixes on | Dusk | 6 | 0 | 5,391 | 0.77 | 1.51 | 0.35 | 10,000 | 138,000 | 14,000 |
+
+Same fairs, 100 paired seeds, against no parade. Sales are food sales on the route and at every other stand, in the first season, before the fair's name has moved. "Later" is seasons 4 to 9.
+
+### Where the money goes
+
+#### Where the money goes, in millions of dollars
+
+| game | manager | after season | earned | Addendum 8: bought | Addendum 8: yearly costs | of earned, from Addendum 8 | next fair | land | loan, repairs and the rest | left in the bank |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | saver | 10 | 16.69 | 0 | 0 | 0 | 0 | 5.07 | 3.33 | 8.89 |
+| fixes 1 to 5 on | saver | 15 | 30.47 | 0 | 0 | 0 | 0 | 7.69 | 3.33 | 20.05 |
+| fixes 1 to 5 on | builder | 10 | 16.55 | 8.02 | 1.08 | 0.97 | 0 | 1.79 | 3.32 | 2.94 |
+| fixes 1 to 5 on | builder | 15 | 28.83 | 8.08 | 3.23 | 2.53 | 0 | 6.39 | 3.32 | 8.42 |
+| fixes 1 to 5 on | giver | 10 | 14.97 | 7.1 | 3.15 | 0.85 | 0 | 0.36 | 3.31 | 1.65 |
+| fixes 1 to 5 on | giver | 15 | 22.98 | 8.02 | 7.1 | 2.39 | 0 | 3.25 | 3.24 | 1.97 |
+| fixes 1 to 5 on | showman | 10 | 18.23 | 8.07 | 2.19 | 1.88 | 0 | 2 | 3.33 | 3.23 |
+| fixes 1 to 5 on | showman | 15 | 31.76 | 8.12 | 4.86 | 3.89 | 0 | 6.63 | 3.34 | 9.41 |
+| fixes 1 to 5 on | guest-first | 10 | 14.45 | 0 | 1.6 | 0.77 | 0 | 4.01 | 2.98 | 6.46 |
+| fixes 1 to 5 on | guest-first | 15 | 26.75 | 0 | 2.34 | 1.12 | 0 | 6.43 | 2.98 | 15.59 |
+| no fixes on | saver | 10 | 6.63 | 0 | 0 | 0 | 0 | 2.91 | 3.06 | 1.26 |
+| no fixes on | saver | 15 | 10.26 | 0 | 0 | 0 | 0 | 5.09 | 2.9 | 2.88 |
+| no fixes on | builder | 10 | 6.74 | 2.35 | 0.36 | 0.52 | 0 | 0 | 3.03 | 1.6 |
+| no fixes on | builder | 15 | 7.11 | 2.96 | 0.94 | 1.19 | 0 | 0.04 | 2.92 | 0.84 |
+| no fixes on | giver | 10 | 5.63 | 0.96 | 1.9 | 0.35 | 0 | 0 | 2.88 | 0.49 |
+| no fixes on | giver | 15 | 5.99 | 1.13 | 2.84 | 0.7 | 0 | 0 | 2.56 | 0.06 |
+| no fixes on | showman | 10 | 8.17 | 2.5 | 1.37 | 1.37 | 0 | 0 | 3.09 | 1.81 |
+| no fixes on | showman | 15 | 9.43 | 3.49 | 2.44 | 2.45 | 0 | 0.05 | 2.98 | 1.07 |
+| no fixes on | guest-first | 10 | 5.83 | 0 | 1.35 | 0.65 | 0 | 1.66 | 2.4 | 1.02 |
+| no fixes on | guest-first | 15 | 10.89 | 0 | 1.86 | 0.89 | 0 | 3.64 | 2.36 | 3.64 |
+
+Same runs as the first table, means over every run. A fired run keeps the totals it had. "Earned" is net before Addendum 8's yearly costs, and it includes what Addendum 8 brings in, which is also shown on its own.
+
+#### Is there money for the next fair and half the list?
+
+| game | after season | median cash | pays for the next fair % | pays for half the list % | pays for both % | median cash with no land bought | pays for the next fair % | pays for half the list % | pays for both % |
+|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | 10 | 9.56 | 91.5 | 84.5 | 19 | 14.93 | 94.5 | 94.5 | 83.5 |
+| fixes 1 to 5 on | 15 | 21.26 | 94.5 | 94.5 | 94 | 29.4 | 94.5 | 94.5 | 94.5 |
+| no fixes on | 10 | 1.29 | 0 | 0 | 0 | 4.55 | 39.5 | 17 | 0 |
+| no fixes on | 15 | 1.95 | 21 | 13 | 3 | 7.86 | 66.5 | 60 | 30 |
+
+The saver's money, name bar set aside. Half the list is $6.3 million, and with the next fair $11.3 million. The last four columns add back what it spent on land. Yearly costs of the things bought are not taken off. A fired run counts as no.
+
+### Rides, buses, rentals and insurance
+
+#### Owning rides and buses
+
+The rides do what the addendum says. The buses do not. The balanced manager runs six lot days a season, and once it owns the North Shuttle Lot its hired buses already cost less.
+
+| game | purchase | price $M | ticket sales at today's crowd $ | change in a season's net $ | +- | payback, seasons |
+|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | Children's carousel | 0.35 | 78,000 | 35,000 | 0 | 9.9 |
+| fixes 1 to 5 on | Swing tower | 0.5 | 111,000 | 53,000 | 0 | 9.5 |
+| fixes 1 to 5 on | Family coaster | 0.85 | 189,000 | 90,000 | 1,000 | 9.5 |
+| fixes 1 to 5 on | Big wheel | 1.2 | 267,000 | 134,000 | 5,000 | 9 |
+| fixes 1 to 5 on | Bus fleet, weekend lots as the balanced manager runs them | 0.6 |  | -35,000 | 0 | never |
+| fixes 1 to 5 on | Bus fleet, one lot every day | 0.6 |  | -8,000 | 0 | never |
+| fixes 1 to 5 on | Bus fleet, two lots every day | 0.6 |  | 44,000 | 0 | 13.7 |
+| no fixes on | Children's carousel | 0.35 | 78,000 | 35,000 | 0 | 9.9 |
+| no fixes on | Swing tower | 0.5 | 111,000 | 53,000 | 0 | 9.5 |
+| no fixes on | Family coaster | 0.85 | 189,000 | 90,000 | 1,000 | 9.5 |
+| no fixes on | Big wheel | 1.2 | 267,000 | 156,000 | 5,000 | 7.7 |
+| no fixes on | Bus fleet, weekend lots as the balanced manager runs them | 0.6 |  | -35,000 | 0 | never |
+| no fixes on | Bus fleet, one lot every day | 0.6 |  | -8,000 | 0 | never |
+| no fixes on | Bus fleet, two lots every day | 0.6 |  | 44,000 | 0 | 13.7 |
+
+Same fairs, 100 paired seeds. The change in net is after upkeep and crew.
+
+#### Off-season rentals
+
+Rent is free money once three halls are repaired. It costs $120,000 and brings $330,000 from the first year, with nothing to weigh up.
+
+| game | plan | rent $ | office $ | change in a season's net $ |
+|---|---|---|---|---|
+| fixes 1 to 5 on | Events office, three halls | 330,000 | 120,000 | 210,000 |
+| no fixes on | Events office, three halls | 330,000 | 120,000 | 210,000 |
+
+Same fairs. The Showcase adds $250,000 more, see table 67a. This is on top of the off-season rentals already in the model, $2.2 million a year with every hall open.
+
+#### Rain insurance
+
+With the storm clause price it is close to a fair bet. At $90,000 it costs about $30,000 a year on average, which is a normal price for peace of mind.
+
+| what counts | paid in an average season $ | seasons with a payment % | net at $90,000 | net at $60,000 | paid in a kind summer | typical | rough |
+|---|---|---|---|---|---|---|---|
+| A storm closes the grounds for any part of the day | 61,313 | 18.7 | -28,687 | 1,313 | 20,020 | 48,992 | 128,658 |
+| Washouts only | 13,313 | 5.1 | -76,687 | -46,687 | 4,150 | 10,957 | 27,497 |
+
+4,000 summers. The game uses the first row.
+
+### Numbers set here, because the addendum gives only words
+
+| what | number | why |
+|---|---|---|
+| Families who visit the park | 50% | the six extra minutes apply to them |
+| Glasshouse visits | at most 7,200 a day | 150 inside at once, fifteen minutes each |
+| Town Square: families stay longer | 8 minutes | a little more than the glasshouse |
+| Town Square carousel | $78,000 a season in tickets, crew of 3 | the real one: about 26,000 rides at $3 |
+| Stage: more acts | +0.4 points | a small lift |
+| Stage: crowd spreads out, night tension | 10% more room, 10% slower in its zone | a little under the staffed evening program |
+| Showcase: history show | +0.005 on the name each winter | about one hundredth in the long run |
+| Food hall: opening commission | 20% | other Ohio halls charge 12.5% to 22% |
+| Food hall: kitchens | all six grade 4 up to 15%, about one fewer for each 3 points. Spots stand empty above 25% | a higher rate draws fewer of the best |
+| Food hall: sales taken from other stands | 50% | guests have one appetite |
+| Swing tower and family coaster | $500,000 and $850,000 | to fill the space between the carousel and the wheel |
+| Owned ride sales | $78,000 for each $350,000 of price | the real carousel's sales, scaled |
+| Owned ride sales taken from the carnival | 50% | guests have one ride budget |
+| Big wheel | +0.3% visitors | a small landmark |
+| Rent by hall | $150,000, $90,000, $90,000 | by booths, inside the range given |
+| Barn days | the six Monday to Thursday days | when judging can happen without the weekend crowd |
+| Prize money: points in the barns | 1, 2, 3 | for a guest who spends the whole day there |
+| Scholarships: faster climb | 60% of the gap each winter, was 50% | only on the way up |
+| Community day: ticket holders who would not have come | 50% | 10,000 more guests that day |
+| Staff bonus: fewer no-shows | 2% more staff on the ground | the model has no no-shows of its own |
+| A pledge that stops | 50% of its lift for one more season | then nothing |
+| Parade: slow walkway | 10% less room on the route for the hour | twenty minutes of the sixty |
+| Parade: 11 a.m. | 4% more families and seniors before noon | about 3% over everyone, moved and not added |
+| Parade: dusk | 20:00. Families leave at 85% of the usual rate from 17:00. Tension on the route drops by 4 | measured at about twenty minutes |
+| Floats for part of a season | pay in proportion to the days | or one parade a year would earn $90,000 |
+
+### How the addendum was read
+
+- **"1 winter" is taken at its word.** A project bought after a season is built that winter, opens the next season, and that season has 2% fewer visitors. The Showcase takes two winters and two such seasons. Several projects at once cost 2%, not 2% each, as with land.
+- **The conditions are checked on closing day,** after the loan payment and before the winter's shopping. The name is the one the fair traded under that season.
+- **Town Square and its stage are in Kiddieland and Park, and the Showcase is in Barns and Exhibits,** because the simulation still has six zones.
+- **Hired buses are already cheaper with the North Shuttle Lot.** The two savings do not add up. The fleet's price per lot day replaces the hired one.
+- **Insurance counts any storm on a Saturday or Sunday,** because every storm closes the grounds for some hours.
+- **Rentals come on top of the rent the model already had,** $2.2 million a year with every hall open. The two may be the same money. That needs a decision.
+
+### Numbers that should move
+
+1. **The name for the next fair: 1.10 to 0.95.** Use 1.00 if the unlock should be a prize for looking after guests. Then the builder gets there in under half of runs.
+2. **The dusk parade: a full point to half a point.** Then 2 p.m. beats dusk by about $52,000 a season with the five fixes on (side test, 40 seeds). A shorter stay at dusk alone does not do it.
+3. **The free community day: the gate of one weekday to the 20,000 tickets themselves,** about $150,000 at the usual price per visit.
+4. **The parking deck: give it something to do or drop it.** One idea: covered spaces at a higher price. 2,400 spaces used as today's are, at $10 more, would bring about $390,000 a season. That is arithmetic and was not run.
+5. **The Showcase: upkeep $180,000 to $90,000, and a food hall that takes a quarter of its sales from others.** With both and the events office it pays back in about 12 seasons, and in about 36 without the office (side test, 40 seeds).
+6. **The bus fleet: drop it, or make it much cheaper.** Even with upkeep cut to $20,000 it needs more than 100 seasons at six lot days.
+7. **Do not turn this list on without the five fixes.** Without them there is no late money to spend.

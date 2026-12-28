@@ -8,7 +8,7 @@ export type ParcelId = 'armory' | 'campground' | 'shuttle' | 'southmidway' | 'fr
 
 export type StartKind = 'today' | 'rundown';
 export type ProjectId = 'dairy' | 'chairlift' | 'park' | 'hall1' | 'hall2' | 'hall3';
-export type AssetId = 'midway' | 'chairlift' | 'hall' | 'days' | 'packages' | 'stages' | 'gates' | 'kids' | 'drinks' | 'drones';
+export type AssetId = 'midway' | 'chairlift' | 'hall' | 'days' | 'packages' | 'stages' | 'gates' | 'kids' | 'drinks' | 'drones' | 'butter';
 export type ShowKind = 'none' | 'fireworks' | 'drones';
 
 /** Everything the player decides before a season. */
@@ -79,7 +79,109 @@ export interface Policy {
   // Addendum 4. Empty by default.
   /** One theme card or none for each of the 12 days. */
   calendar: (CardId | null)[];
+  // Addendum 5. Null by default.
+  /** An act and a ticket price, or nothing, for each of the 12 nights. Null keeps the three original tiers in `concerts`. */
+  bill: (Booking | null)[] | null;
+  // Addendum 6. Each acts only while its part is on (FairState.parts).
+  /** Portable restroom units rented for the season, by zone. The model makes one in twenty an accessible unit. */
+  portables: number[];
+  /** Restroom attendants on each of the 12 days. 0 is none, 1 is a full complement for the buildings that are open. */
+  attendants: number[];
+  chairlift: ChairliftPlan;
+  /** Winter: pay for a new butter display theme for the coming fair. False keeps last year's. */
+  newButterTheme: boolean;
+  /** The counter inside the dairy building, and its price against market. */
+  dairy: { open: boolean; price: number };
+  // Addendum 7. Filled in by the house rules (core/balance.ts), never by the player.
+  /** Lowest rate any vendor pays. Left out, it is `vendors.minRate`. */
+  rateFloor?: number;
+  // Addendum 8. Left out until the manager uses any of it.
+  extras?: ExtrasPlan;
 }
+
+/** The five building projects of Addendum 8. */
+export type BigProjectId = 'glasshouse' | 'square' | 'stage' | 'deck' | 'showcase';
+export type OwnRideId = 'carousel' | 'swings' | 'coaster' | 'wheel';
+export type PledgeId = 'prizes' | 'scholarships' | 'community' | 'bonus' | 'evening' | 'trees';
+export type ParadeTime = 'morning' | 'afternoon' | 'dusk';
+
+/** What a manager pays for season by season under Addendum 8. Anything left out is not done. */
+export interface ExtrasPlan {
+  pledges?: {
+    /** Prize money: size 1, 2 or 3. */
+    prizes?: 1 | 2 | 3;
+    scholarships?: boolean;
+    /** The weekday that is free, 0 to 11. A Saturday or Sunday does not count. */
+    community?: number;
+    bonus?: boolean;
+    /** The zone with the supervised evening program. */
+    evening?: number;
+    trees?: boolean;
+  };
+  /** A parade on the listed days. The afternoon one is the default. */
+  parade?: { time: ParadeTime; days: number[]; floats: number };
+  /** Charge to go into the glasshouse. */
+  glassFee?: boolean;
+  /** Commission in the food hall. */
+  hallRate?: number;
+  /** The events office, which rents out repaired halls outside fair season. */
+  office?: boolean;
+  insurance?: boolean;
+}
+
+/** What a fair owns or has pledged under Addendum 8. Left out of the state until there is something in it. */
+export interface Purchases {
+  projects: { id: BigProjectId; /** First season it is open. */ opensYear: number }[];
+  rides: OwnRideId[];
+  buses: boolean;
+  /** For each pledge: the last season it was paid, seasons in a row up to then, and its size or zone. */
+  pledges: Partial<Record<PledgeId, { last: number; run: number; size: number }>>;
+  /** The season after which the next fair was unlocked. */
+  unlocked: number | null;
+  /** One-time money spent so far, the unlock left out. */
+  spent: number;
+}
+
+/** What Addendum 8 adds to a day. */
+export interface ExtrasDay {
+  /** True when a parade ran. A storm at its hour calls it off, and the crew is still paid. */
+  parade: boolean; paradeCost: number;
+  /** Food sold on the parade route, and by every other stand. */
+  routeFood: number; otherFood: number;
+  glassVisits: number; glassSales: number;
+  hallSales: number; hallCommission: number; /** Sales that other stands lost to the hall. */ hallTaken: number;
+  air: number;
+  /** Ticket sales of rides the fair owns. */
+  rideSales: number;
+  /** Gate income given up on the community day. */
+  forgone: number;
+}
+
+/** A season's books for Addendum 8. Its two totals are the `extras` lines in revenue and costs. */
+export interface ExtrasBooks {
+  income: { hall: number; glasshouse: number; rides: number; floats: number; rentals: number; insurance: number };
+  costs: { projects: number; air: number; rides: number; buses: number; pledges: number; parade: number; office: number; insurance: number };
+  /** Gate income given up on the community day. Not a cost line: the gate line is lower by this much. */
+  forgone: number;
+  /** Pledges paid this season, with their size or zone. */
+  pledged: Partial<Record<PledgeId, number>>;
+}
+
+/** Ticket prices, and the crew at the Kiddieland and Cardinal Gate stations on each of the 12 days. */
+export interface ChairliftPlan { oneWay: number; roundTrip: number; crew: [number, number][] }
+
+/** The five parts of Addendum 6, each with its own switch. */
+export type GroundsPart = 'restrooms' | 'chairlift' | 'butter' | 'dairy' | 'shade';
+export type GroundsParts = Record<GroundsPart, boolean>;
+
+/** The balance switches of Addendum 7. All off by default. */
+export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
+  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity';
+export type BalanceSwitches = Record<BalanceSwitch, boolean>;
+
+/** A price of 0 makes the show free with admission. */
+export interface Booking { act: string; price: number }
+export interface PaidBooking { day: number; act: string; /** Deposit paid last winter. */ paid: number }
 
 export type CardId = 'senior' | 'freeMorning' | 'seniorMorning' | 'family' | 'veterans' | 'college' | 'kids' | 'sensory' | 'charity' | 'cause';
 
@@ -117,9 +219,19 @@ export interface ThemeCard {
 }
 
 /** Repairs ordered in winter. They finish before the next season. */
-export interface Works { lots: number; projects: ProjectId[] }
+export interface Works {
+  lots: number; projects: ProjectId[];
+  /** Closed restroom buildings to reopen, and new ones to build, by zone. */
+  reopenRestrooms?: number[]; buildRestrooms?: number[];
+  /** An outdoor zone to plant with shade trees. */
+  plantTrees?: number;
+  // Addendum 8.
+  /** Pay for the next fair, if its three conditions hold. Settled before anything else is bought. */
+  unlock?: boolean;
+  big?: BigProjectId[]; ownRides?: OwnRideId[]; buses?: boolean;
+}
 
-export interface Ride { cls: number; model: number; name: string; /** Heights admitted, inches. */ min: number; max: number; age: number; /** Seasons since it joined this lineup, 99 for an old hand. */ since: number }
+export interface Ride { cls: number; model: number; name: string; /** Riders an hour while it runs. */ perHour: number; /** Heights admitted, inches. */ min: number; max: number; age: number; /** Seasons since it joined this lineup, 99 for an old hand. */ since: number }
 
 export interface Deal { asset: AssetId; amount: number; yearsLeft: number }
 
@@ -150,6 +262,8 @@ export interface Loan {
   yearsLeft: number;
   misses: number;
   paidOffYear: number | null;
+  /** Set once the storm clause has been used on this loan. */
+  deferred?: boolean;
 }
 
 export interface FairState {
@@ -188,6 +302,22 @@ export interface FairState {
   deals: Deal[];
   /** Seasons since each food item arrived, -1 when nobody sells it. */
   itemAge: number[];
+  /** True when rides have an hourly capacity and lines (Addendum 5). Follows `live` unless set apart. */
+  rideLines: boolean;
+  /** Acts signed last winter with a deposit. Null before the first winter, and while the bill is not in use. */
+  bookings: PaidBooking[] | null;
+  /** Which parts of Addendum 6 act. They follow `live` unless set apart. */
+  parts: GroundsParts;
+  /** Restroom buildings open by zone, and how many of them the player had built. */
+  restrooms: { open: number[]; built: number[] };
+  /** Seasons the butter display's theme has already been shown: 0 is new this year. */
+  butterAge: number;
+  /** Shade trees by zone, with the first season they stood. */
+  trees: { zone: number; planted: number }[];
+  /** Which balance fixes of Addendum 7 act. */
+  balance: BalanceSwitches;
+  /** Addendum 8. Left out while nothing from it has been bought or pledged. */
+  bought?: Purchases;
 }
 
 export interface DayContext {
@@ -217,7 +347,35 @@ export type SatisfactionLine =
   | 'crowding' | 'gateQueue' | 'foodQueue' | 'litter' | 'heat' | 'price' | 'menuPrice'
   | 'parkingPrice' | 'fullLots' | 'rides' | 'patrols' | 'incidents' | 'busRide' | 'complaints'
   | 'shabby' | 'halls' | 'ownStands' | 'familyRides'
-  | 'dealDay' | 'show' | 'exitQueue';
+  | 'dealDay' | 'show' | 'exitQueue' | 'rideQueue';
+/** Lines that are only there while restrooms are on. */
+export type RestroomLine = 'restroomLines' | 'restroomCondition';
+
+/** What Addendum 6 adds to a day. A part that is off is null. */
+export interface GroundsDay {
+  /** Guests who left early because of the heat. */
+  heatExits: number;
+  restrooms: {
+    visits: number;
+    /** Minutes from needing a restroom to reaching one, by [zone][hour]: the walk to another zone plus the line. */
+    waits: number[][];
+    /** Guests who went home over it. */
+    leftEarly: number;
+    /** Average condition met by those who used a building, 0 to 1, and the share of all visits made to portable units. */
+    condition: number; portableShare: number;
+    attendantCost: number;
+  } | null;
+  chairlift: {
+    /** Trips up or down the line, tickets sold, ticket sales, and sales lost to the line. */
+    rides: number; tickets: number; sales: number; lost: number;
+    waits: number[]; crewCost: number;
+  } | null;
+  dairy: { sales: number; cost: number; /** Sales that nearby private drink vendors lost to a low price. */ taken: number } | null;
+  shade: {
+    /** Hours guests spent resting in shade, and food and ride dollars an hour from those guests and from everyone else outdoors at the time. */
+    restHours: number; restSpend: number; otherSpend: number;
+  } | null;
+}
 
 export interface DayResult {
   day: number;
@@ -232,7 +390,7 @@ export interface DayResult {
   eveningCrowd: number; // mean guests on the grounds, 18:00 to 23:00
   eveningUnsupervised: number;
   satisfaction: number;
-  satisfactionLines: Record<SatisfactionLine, number>;
+  satisfactionLines: Record<SatisfactionLine, number> & Partial<Record<RestroomLine, number>>;
   /** Guest spending on food by [side][category]. */
   food: number[][];
   foodHourly: number[][]; // [category][hour]
@@ -244,6 +402,15 @@ export interface DayResult {
   ridesHourly: number[];
   /** Ride spending at normal prices, a count of rides taken. */
   rideUnits: number;
+  // Addendum 5. All zero while ride lines are off.
+  /** Rides guests set out to take, and ride spending lost to lines by class: thrill, family, kiddie. */
+  rideAttempts: number;
+  rideLost: number[];
+  /** Minutes in line by [class][hour], and by hour on the slowest rides for small children. */
+  rideWaits: number[][];
+  smallWaits: number[];
+  /** Ride-hours lost to breakdowns. */
+  rideOutages: number;
   /** Beer sold after 18:00, part of drink sales. */
   beer: number;
   /** Mean tension over the zones from 20:00. */
@@ -255,6 +422,8 @@ export interface DayResult {
   concertTickets: number;
   concertRevenue: number;
   concertCost: number;
+  /** People in the hall. The same as tickets sold unless the show was free. */
+  hallGuests: number;
   busCost: number;
   busRiders: number;
   securityCost: number;
@@ -278,12 +447,29 @@ export interface DayResult {
   indoorShare: number;
   show: 'none' | 'on' | 'cancelled';
   showCost: number;
+  /** Left out altogether while every part of Addendum 6 is off. */
+  grounds?: GroundsDay;
+  /** How well the grounds were patrolled. Only there with the `readouts` switch on. */
+  coverage?: Coverage;
+  /** Only there when something from Addendum 8 is at work. */
+  extras?: ExtrasDay;
+}
+
+/** Officers on duty against the most that can do any good. Nothing in the simulation reads it. */
+export interface Coverage {
+  /** By [zone][hour from 18:00]. `full` stops all incidents, and officers past `useful` add nothing. Zero when nobody is there. */
+  officers: number[][]; full: number[][]; useful: number[][];
+  /** The daytime patrol against the busiest hour before 18:00. */
+  day: { officers: number; useful: number };
 }
 
 export interface RevenueLines {
   gate: number; parking: number; foodCommission: number; boothRent: number; rainGear: number; midwayShare: number;
   concerts: number; sponsorship: number; rentals: number; camping: number; rvFees: number;
   ownStands: number;
+  chairlift: number; dairy: number;
+  /** Everything Addendum 8 earns. Left out when none of it is in use. */
+  extras?: number;
 }
 export interface CostLines {
   wages: number; security: number; sanitation: number; entertainment: number; buses: number; utilities: number;
@@ -292,6 +478,11 @@ export interface CostLines {
   ownStands: number;
   show: number;
   themes: number;
+  restrooms: number; chairlift: number; butter: number; dairy: number;
+  /** The yearly guarantee to the carnival. Zero unless `carnivalGuarantee` is on. */
+  carnival: number;
+  /** Everything Addendum 8 costs in a season. One-time prices are not in it, like land. */
+  extras?: number;
 }
 
 export interface VendorSettlement { id: number; gross: number; commission: number; take: number; /** Extra cost of deal portions, not part of the split. */ dealCost: number }
@@ -320,6 +511,47 @@ export interface SeasonResult {
   incidents: Incident[];
   accident: boolean;
   reputationHit: number;
+  /** Deposits for this season's acts that left the bank before it began. Counted in the costs, so given back to cash once. */
+  prepaid: number;
+  /** Only filled in for managers that read it. Nothing in the simulation uses it. */
+  mood?: SeasonMood;
+  extras?: ExtrasBooks;
+}
+
+/** Why a vendor is unhappy. */
+export type MoodCause = 'commission' | 'dealDays' | 'cheapStand' | 'noHookup' | 'longLines' | 'weather';
+
+export interface VendorMood {
+  id: number;
+  tier: Tier;
+  /** 0 to 100. 100 is sure to come back. */
+  mood: number;
+  /** Mood points each cause takes away on its own, largest first. Causes that take nothing are left out. */
+  causes: { cause: MoodCause; points: number }[];
+}
+
+/** Warnings come in this order, one step a day at most. */
+export type WarningKind = 'note' | 'letter' | 'complaint';
+export interface MoodWarning {
+  day: number;
+  kind: WarningKind;
+  /** The grade of stand it speaks for, 1 to 4, and what to call the group. */
+  grade: number;
+  from: string;
+  /** Share of that grade that is unhappy. */
+  unhappy: number;
+  /** The two largest causes, largest first. */
+  causes: [MoodCause, MoodCause];
+}
+
+export interface SeasonMood {
+  /** After each day: average mood, and the share of unhappy vendors in each grade (0 for a grade with no stands). */
+  days: { day: number; mood: number; unhappy: number[] }[];
+  /** Every vendor at closing day. */
+  vendors: VendorMood[];
+  warnings: MoodWarning[];
+  /** The settings that vendors were living with. */
+  plan: { commission: number; dealDays: number[] };
 }
 
 export interface WinterReport {
@@ -339,4 +571,8 @@ export interface WinterReport {
   returnByCategory: number[];
   /** Return rate of vendors by grade. */
   returnByGrade: number[];
+  /** Acts left unsigned because the deposit was out of reach. */
+  actsDropped: number;
+  /** Signature stands, or trailers ready to become one, turned down this winter because every signature spot is taken. Only with `signatureLimit` on. */
+  signatureFull?: number;
 }

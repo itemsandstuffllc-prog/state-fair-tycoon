@@ -1,0 +1,9 @@
+act,audience,Grandstand Field,seats,best price,tickets,ticket profit,effect on the day
+act21,kids and families,without,10200,$69,9474,-33290,12177
+act21,kids and families,with,16200,$63,12661,110648,170576
+act22,teens and young adults,without,10200,$85,9543,-40860,14646
+act22,teens and young adults,with,16200,$73,14094,176856,247883
+act23,adults,without,10200,$79,9551,-32479,14002
+act23,adults,with,16200,$69,13605,151750,216690
+act24,older adults,without,10200,$72,9500,-29995,6591
+act24,older adults,with,16200,$65,12900,124501,173256

@@ -1,0 +1,7 @@
+{
+  "open": 72, "shut": 80,
+  "near": 14, "part": 0.3, "hold": 1.15,
+  "seconds": 0.5,
+  "least": 0.14,
+  "clear": 20
+}

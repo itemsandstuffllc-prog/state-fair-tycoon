@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>People test: State Fair Tycoon</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/grounds/grounds.css">
+<link rel="stylesheet" href="./src/people/people.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="A paved square with people, from above. Drag or use the arrow keys to move. Q and E turn, plus and minus zoom, H goes home."></canvas>
+<header class="card">
+  <h1>People test</h1>
+  <a href="./index.html">Season report</a>
+  <div id="counts" class="set" role="group" aria-labelledby="counts-title"><span id="counts-title">People</span></div>
+  <button id="clothes" type="button" aria-pressed="true" title="Give everybody clothes in colors of their own, or leave them as they were made">Clothes colors</button>
+  <button id="motion" type="button" aria-pressed="true" title="Let the people move or hold still">Motion</button>
+  <div class="pair" role="group" aria-label="Time of day">
+    <button id="day" type="button" aria-pressed="true">Day</button>
+    <button id="night" type="button" aria-pressed="false">Night</button>
+  </div>
+</header>
+<aside>
+  <div id="foot">
+    <p id="readout" class="card"></p>
+    <button id="credits-open" type="button">Credits</button>
+  </div>
+</aside>
+<div id="controls" class="card" role="group" aria-label="Camera">
+  <button type="button" data-do="left" aria-label="Turn left" title="Turn left (Q)">&#8634;</button>
+  <button type="button" data-do="up" aria-label="Move up" title="Move up">&#8593;</button>
+  <button type="button" data-do="right" aria-label="Turn right" title="Turn right (E)">&#8635;</button>
+  <button type="button" data-do="west" aria-label="Move left" title="Move left">&#8592;</button>
+  <button type="button" data-do="home" title="Back to the middle (H)">Home</button>
+  <button type="button" data-do="east" aria-label="Move right" title="Move right">&#8594;</button>
+  <button type="button" data-do="out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
+  <button type="button" data-do="down" aria-label="Move down" title="Move down">&#8595;</button>
+  <button type="button" data-do="in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+</div>
+<p id="notice" class="card" role="status">Bringing in the people.</p>
+<dialog id="credits" class="card" aria-labelledby="credits-title">
+  <h2 id="credits-title">Credits</h2>
+  <p>These parts of the game were made by other people.</p>
+  <dl></dl>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script type="module" src="./src/people/main.ts"></script>
+</body>
+</html>

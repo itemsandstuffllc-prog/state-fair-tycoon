@@ -1,0 +1,71 @@
+import { BOTS } from '@sim/bots.ts';
+import { advanceHour, dayOver } from '@sim/core/day.ts';
+import { collectLoan, newFair, winter } from '@sim/core/offseason.ts';
+import { beginSeason, closeDay, finishSeason, openDay } from '@sim/core/season.ts';
+import type { DayState } from '@sim/core/day.ts';
+import type { SeasonState } from '@sim/core/season.ts';
+import type { DayContext, DayResult, FairState, SeasonResult } from '@sim/core/types.ts';
+import type { Settings } from './settings.ts';
+
+/** One finished day, with the weather it was dealt. */
+export interface PlayedDay {
+  result: DayResult;
+  context: DayContext;
+  /** Whether the season's rare serious ride accident happened today or yesterday. */
+  accident: 'none' | 'today' | 'yesterday';
+}
+
+/** A finished season one, settled with the lender. */
+export interface SeasonRun {
+  settings: Settings;
+  /** The fair as it opened. */
+  opening: FairState;
+  season: SeasonResult;
+  loan: { paid: number; missed: boolean; /** Still owed. */ balance: number; /** True when the lender ends the run. */ ended: boolean };
+  /** Cash on closing day after the loan payment, before any winter spending. */
+  cashAfter: number;
+  /** Reputation going into the next season. */
+  reputationAfter: number;
+}
+
+/** Ways to follow a season while it runs. Neither can change it. */
+export interface RunHooks {
+  /** Called with each day as it ends. */
+  onDay?(day: PlayedDay): void;
+  /** Awaited after each day, so the page can draw. */
+  pause?(): Promise<void>;
+}
+
+/** Books a day whose hours have all been played, and gives the season a day later with the day's report. */
+export function bookDay(progress: SeasonState, day: DayState): { progress: SeasonState; played: PlayedDay } {
+  const next = closeDay(progress, day), result = next.days.at(-1)!, since = next.accident ? result.day - next.accidentDay : -1;
+  return { progress: next, played: { result, context: next.contexts[result.day]!, accident: since === 0 ? 'today' : since === 1 ? 'yesterday' : 'none' } };
+}
+
+/** Plays season one a day at a time with the simulation's own steps, then settles the loan. */
+export async function playSeason(settings: Settings, hooks: RunHooks = {}): Promise<SeasonRun> {
+  const bot = BOTS[settings.manager];
+  const opening = newFair(settings.seed, settings.start);
+  const policy = bot.policy(opening, null);
+
+  let progress = beginSeason(opening, policy);
+  for (let left = progress.contexts.length; left > 0; left--) {
+    let day = openDay(opening, policy, progress);
+    while (!dayOver(day)) day = advanceHour(day);
+    const booked = bookDay(progress, day);
+    progress = booked.progress;
+    hooks.onDay?.(booked.played);
+    await hooks.pause?.();
+  }
+
+  const season = finishSeason(opening, policy, progress);
+  const { state, paid, missed } = collectLoan(opening, season, policy);
+  // Reputation settles in winter. The rest of what winter does belongs to season two and is dropped here.
+  const next = state.fired ? state : winter(state, season, bot.policy(state, season), bot.buy(state, season), bot.works?.(state, season)).state;
+  return {
+    settings, opening, season,
+    loan: { paid, missed, balance: state.loan.balance, ended: state.fired },
+    cashAfter: state.cash,
+    reputationAfter: next.reputation,
+  };
+}

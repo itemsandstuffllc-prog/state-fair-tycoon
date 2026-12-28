@@ -1,0 +1,28 @@
+{
+  "sun": { "rise": 6.4, "set": 20.8, "highest": 68, "lowest": 13, "moonFrom": 20.95 },
+  "still": {
+    "from": [-0.572, 0.724, 0.386], "away": [0.8, 0.12, -0.58],
+    "day": { "sun": "#ffe9c2", "sunPower": 3.1, "sky": "#c6dcf6", "ground": "#8d7f5a", "skyPower": 1.6, "fill": "#b4cdea", "fillPower": 0.42, "haze": "#c9d6d2", "night": 0, "top": "#6fa9e0", "low": "#d6e6f2" },
+    "night": { "sun": "#8fb0d8", "sunPower": 0.55, "sky": "#48678f", "ground": "#1c2433", "skyPower": 0.95, "fill": "#4a6690", "fillPower": 0.2, "haze": "#22344c", "night": 1, "top": "#0d1830", "low": "#24365a" }
+  },
+  "hours": [
+    { "at": 9, "sun": "#ffd292", "sunPower": 3.9, "sky": "#c9d9ee", "ground": "#8d7f5a", "skyPower": 1.4, "fill": "#b4cdea", "fillPower": 0.42, "haze": "#d9d8c4", "night": 0, "top": "#7fb4e2", "low": "#f1e3c4" },
+    { "at": 11, "sun": "#ffeccb", "sunPower": 3.3, "sky": "#c6dcf6", "ground": "#8d7f5a", "skyPower": 1.55, "fill": "#b4cdea", "fillPower": 0.42, "haze": "#ccd8d2", "night": 0, "top": "#6aa7e2", "low": "#d9e8f3" },
+    { "at": 13.6, "sun": "#fff3dc", "sunPower": 3.25, "sky": "#c6dcf6", "ground": "#8d7f5a", "skyPower": 1.65, "fill": "#b4cdea", "fillPower": 0.42, "haze": "#c9d6d8", "night": 0, "top": "#5f9fe0", "low": "#cfe3f3" },
+    { "at": 16.5, "sun": "#ffe6ba", "sunPower": 3.5, "sky": "#c6dcf6", "ground": "#8d7f5a", "skyPower": 1.55, "fill": "#b4cdea", "fillPower": 0.42, "haze": "#cdd6cc", "night": 0, "top": "#6aa5de", "low": "#dce7ee" },
+    { "at": 18.5, "sun": "#ffc981", "sunPower": 4.5, "sky": "#cdd0e2", "ground": "#93805a", "skyPower": 1.35, "fill": "#a9bfe2", "fillPower": 0.4, "haze": "#dccba6", "night": 0, "top": "#7b9fd0", "low": "#f3d9a8" },
+    { "at": 19.7, "sun": "#ffab5e", "sunPower": 4.9, "sky": "#c4b9d2", "ground": "#8a6c50", "skyPower": 1.25, "fill": "#8f9fcc", "fillPower": 0.36, "haze": "#d9ae86", "night": 0.12, "top": "#7584ba", "low": "#f6b873" },
+    { "at": 20.5, "sun": "#ff8a50", "sunPower": 2.2, "sky": "#8f8cb8", "ground": "#5d4c4c", "skyPower": 1.0, "fill": "#6f7eb0", "fillPower": 0.3, "haze": "#94767c", "night": 0.5, "top": "#4a5690", "low": "#e88a5e" },
+    { "at": 20.95, "sun": "#a88aa0", "sunPower": 0.12, "sky": "#6272a4", "ground": "#332f3f", "skyPower": 0.95, "fill": "#5870a0", "fillPower": 0.24, "haze": "#48506a", "night": 0.8, "top": "#26335e", "low": "#8a6680" },
+    { "at": 21.6, "sun": "#8fb0d8", "sunPower": 0.55, "sky": "#48678f", "ground": "#1c2433", "skyPower": 0.95, "fill": "#4a6690", "fillPower": 0.2, "haze": "#22344c", "night": 1, "top": "#0d1830", "low": "#24365a" }
+  ],
+  "weather": {
+    "fine": { "sun": 1, "sky": 1, "tint": "#ffffff", "share": 0, "haze": 1, "lamps": 0 },
+    "normal": { "sun": 0.9, "sky": 1.05, "tint": "#d5dbe0", "share": 0.14, "haze": 1, "lamps": 0 },
+    "hot": { "sun": 1.1, "sky": 1, "tint": "#f4d394", "share": 0.45, "haze": 1.5, "lamps": 0 },
+    "rain": { "sun": 0.24, "sky": 0.98, "tint": "#93a3b0", "share": 0.72, "haze": 1.5, "lamps": 0.2 },
+    "storm": { "sun": 0.07, "sky": 0.7, "tint": "#5c6b7c", "share": 0.85, "haze": 1.8, "lamps": 0.55 }
+  },
+  "stormSky": "normal",
+  "stormEase": 0.6
+}

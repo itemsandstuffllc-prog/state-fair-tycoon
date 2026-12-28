@@ -59,6 +59,12 @@ function todayPolicy(): Policy {
     showDays: [],
     exitStaff: 1,
     calendar: Array(12).fill(null),
+    bill: null,
+    portables: [0, 0, 0, 0, 0, 0],
+    attendants: Array(12).fill(1),
+    chairlift: { oneWay: T.chairlift.oneWay, roundTrip: T.chairlift.roundTrip, crew: Array.from({ length: 12 }, () => [T.chairlift.fullCrew, T.chairlift.fullCrew]) },
+    newButterTheme: false,
+    dairy: { open: true, price: 1 },
   };
 }
 
@@ -68,7 +74,7 @@ export interface ParcelEffects {
   teenPull: number; foodLots: number; grandstand: boolean; satisfaction: number; hookups: number; applicantQuality: number; freesVendorLot: boolean; upkeep: number;
 }
 
-export function parcelEffects(state: Pick<FairState, 'parcels' | 'year'>): ParcelEffects {
+export function parcelEffects(state: Pick<FairState, 'parcels' | 'year' | 'bought'>): ParcelEffects {
   const e: ParcelEffects = {
     spaces: 0, camping: 0, busDiscount: 0, busCapacity: 0, rideBoost: 0, midwayComfort: 0, teenPull: 0, foodLots: 0,
     grandstand: false, satisfaction: 0, hookups: 0, applicantQuality: 0, freesVendorLot: false, upkeep: 0,
@@ -86,5 +92,8 @@ export function parcelEffects(state: Pick<FairState, 'parcels' | 'year'>): Parce
     if ('satisfaction' in def) e.satisfaction += def.satisfaction;
     if ('hookups' in def) { e.hookups += def.hookups; e.applicantQuality += def.applicantQuality; e.freesVendorLot = true; }
   }
+  // Addendum 8: the parking deck, and buses the fair owns. The shuttle lot's saving is on hired buses, so the two do not add up.
+  if (state.bought?.projects.some((x) => x.id === 'deck' && x.opensYear <= state.year)) e.spaces += T.later.deck.spaces;
+  if (state.bought?.buses) e.busDiscount = Math.max(e.busDiscount, 1 - T.later.buses.lotCost / T.access.parkAndRide.lotCost);
   return e;
 }

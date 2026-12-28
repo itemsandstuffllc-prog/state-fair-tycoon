@@ -1,0 +1,153 @@
+import { Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Object3D, PlaneGeometry, Sphere, Vector3 } from 'three';
+import type { Material } from 'three';
+import { trolleyRoute } from './layout.ts';
+import type { Ride } from './layout.ts';
+import type { GroundsMap } from './map.ts';
+import { LIT_TURNERS, stripGeometry, stripMaterial, turningLights } from './lights.ts';
+import { kitGeometry, material, shadeMaterial } from './materials.ts';
+import type { Parts } from './buildings.ts';
+import { cableHeight, chairAt, chairCount, dropHeight, trolleyAt, turnAt } from './motion.ts';
+import type { Pose } from './motion.ts';
+import { CABINS, HUB, turner, turnersOf } from './rides.ts';
+import type { Turner } from './rides.ts';
+import { lengthOf } from './shapes.ts';
+import { MOTION, STYLE } from './style.ts';
+import { chair, liftWheel, tractor, wagon } from './vehicles.ts';
+
+/** Where one copy is at a second. Spin is a turn about the axis it looks along, as a big wheel has. */
+interface Place extends Pose { spin?: number; scale?: number }
+
+/** One kind of moving thing: a mesh with a copy for each, and where each copy is at any second. */
+interface Mover { mesh: InstancedMesh; at: (index: number, seconds: number) => Place }
+
+/** A soft patch of shade under a moving thing: how wide and deep it is. */
+interface Shade { size: readonly [number, number]; at: (seconds: number) => Pose }
+
+/** Everything that moves. Each picture only sets where the copies are. No shape is ever built or sent again. */
+export class Movers {
+  /** The meshes to put in the scene. */
+  readonly meshes: InstancedMesh[];
+  /** The light strips on what turns. They are out of the picture by day. */
+  readonly lights: InstancedMesh[] = [];
+  private readonly movers: Mover[] = [];
+  private readonly strips: Mover[] = [];
+  private readonly shades: Shade[] = [];
+  private readonly shade: InstancedMesh;
+  private readonly spot = new Object3D();
+  private posed = -1;
+  private lit = false;
+  private readonly glow: Material;
+
+  /** Builds the rides' moving parts, the chairlift, and the tractor with its wagon. */
+  constructor(map: GroundsMap, rides: readonly Ride[], glow: Material = stripMaterial()) {
+    this.glow = glow;
+    this.spot.rotation.order = 'YXZ';
+    const skin = material('mixed'), turners = turnersOf(map, rides);
+    for (const kind of ['wheel', 'tower', 'carousel', 'swing', 'spinner', 'loop']) this.addRides(kind, turners.filter((t) => t.kind === kind), skin);
+    const lift = map.landmarks.find((l) => l.line)?.line;
+    if (lift) {
+      const n = chairCount(lift), { canopies, apart } = STYLE.lift, length = lengthOf(lift);
+      this.add(chair(), skin, n, (i, t) => chairAt(lift, i, n, t), (i) => [canopies[(i * 3 + (i >> 2)) % canopies.length]!, '#ffffff']);
+      // The wheels turn with the cable.
+      const ends = [lift[0]!, lift.at(-1)!];
+      this.add(liftWheel(), skin, 2, (i, t) => ({ x: ends[i]![0], y: cableHeight(0, length), z: ends[i]![1], turn: -(t * MOTION.chairs.speed) / apart }));
+      for (let i = 0; i < n; i++) this.shades.push({ size: [2.6, 2.2], at: (t) => { const p = chairAt(lift, i, n, t); return { ...p, y: p.y - 1.5 }; } });
+    }
+    const route = trolleyRoute(map);
+    if (route) {
+      const at = (behind: number) => (t: number): Pose => { const p = trolleyAt(route, t, behind); return { x: p.at[0], y: 0, z: p.at[1], turn: p.turn }; };
+      for (const [shape, behind, size] of [[tractor(), 0, [3.6, 5.4]], [wagon(), MOTION.trolley.hitch, [4, 7.6]]] as const) { this.add(shape, skin, 1, (_, t) => at(behind)(t)); this.shades.push({ size, at: (t) => ({ ...at(behind)(t), y: 0.6 }) }); }
+    }
+    for (const t of turners.filter((q) => q.kind === 'tower')) this.shades.push({ size: [8, 8], at: (s) => ({ x: t.at[0], y: dropHeight(s, t.share), z: t.at[1], turn: 0 }) });
+    this.shade = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shadeMaterial(MOTION.shadow.power), this.shades.length);
+    this.meshes = [...this.movers.map((m) => m.mesh), this.shade];
+    for (const mesh of [...this.meshes, ...this.lights]) { mesh.instanceMatrix.setUsage(DynamicDrawUsage); mesh.frustumCulled = mesh.boundingSphere !== null; }
+  }
+
+  private add(parts: Parts, skin: Material, count: number, at: Mover['at'], tints?: (index: number) => readonly [string, string], casts = false): void {
+    const geometry = kitGeometry(parts), mesh = new InstancedMesh(geometry, skin, count), c = new Color();
+    (['tintA', 'tintB'] as const).forEach((name, k) => {
+      const values = new Float32Array(count * 3).fill(1);
+      if (tints) for (let i = 0; i < count; i++) c.set(tints(i)[k]!).toArray(values, i * 3);
+      geometry.setAttribute(name, new InstancedBufferAttribute(values, 3));
+    });
+    // The picture of the shadows is only drawn when the view moves. Round things keep the same shadow as they turn, so they may be in it. They do not take shadow, or their own would lie still on them.
+    mesh.castShadow = casts;
+    mesh.receiveShadow = !casts;
+    this.movers.push({ mesh, at });
+  }
+
+  /** Leaves a mesh of rides out of the picture while none of them is in view. They never leave their places, so one round space holds them all. */
+  private bound(mesh: InstancedMesh, list: readonly Turner[]): void {
+    const spots = list.map((t) => new Vector3(t.at[0], HUB.wheel, t.at[1])), ball = new Sphere().setFromPoints(spots);
+    ball.radius += STYLE.rideReach;
+    mesh.boundingSphere = ball;
+    mesh.frustumCulled = true;
+  }
+
+  private addRides(kind: string, list: readonly Turner[], skin: Material): void {
+    if (list.length === 0) return;
+    const first = this.movers.length, lit = this.strips.length;
+    this.addRideParts(kind, list, skin);
+    for (const m of [...this.movers.slice(first), ...this.strips.slice(lit)]) this.bound(m.mesh, list);
+  }
+
+  private addRideParts(kind: string, list: readonly Turner[], skin: Material): void {
+    const upright = kind in HUB, middle = upright ? HUB[kind as keyof typeof HUB] : 0;
+    const at: Mover['at'] = (i, t) => {
+      const r = list[i]!, turn = turnAt(kind, t, r.share), y = kind === 'tower' ? dropHeight(t, r.share) : middle;
+      return { x: r.at[0], y, z: r.at[1], turn: upright ? r.turn : r.turn + turn, spin: upright ? turn : 0, scale: r.scale };
+    };
+    this.add(turner(kind), skin, list.length, at, (i) => [list[i]!.main, list[i]!.second], kind !== 'tower' && kind !== 'loop');
+    if (LIT_TURNERS.includes(kind)) {
+      const mesh = new InstancedMesh(stripGeometry(turningLights(kind)), this.glow, list.length);
+      mesh.visible = false;
+      this.lights.push(mesh);
+      this.strips.push({ mesh, at });
+    }
+    if (kind !== 'wheel') return;
+    // The cabins go round with the wheel but always hang straight down.
+    const { reach, count } = CABINS, colors = ['#c8402f', '#e0a92e', '#2f7f86', '#7b5aa0', '#3f8a55'];
+    this.add(turner('cabin'), skin, list.length * count, (i, t) => {
+      const r = list[Math.floor(i / count)]!, a = turnAt(kind, t, r.share) + ((i % count) / count) * 2 * Math.PI, out = Math.cos(a) * reach;
+      return { x: r.at[0] + Math.cos(r.turn) * out, y: middle + Math.sin(a) * reach, z: r.at[1] - Math.sin(r.turn) * out, turn: r.turn };
+    }, (i) => [colors[i % colors.length]!, '#ffffff']);
+  }
+
+  /** Turns the light strips on or off. While they are off they cost nothing. */
+  light(on: boolean): void {
+    if (on === this.lit) return;
+    this.lit = on;
+    for (const mesh of this.lights) mesh.visible = on;
+    // They were not kept in step while they were off.
+    this.posed = -1;
+  }
+
+  /** Puts everything where it is at a second. */
+  pose(seconds: number): void {
+    if (seconds === this.posed) return;
+    this.posed = seconds;
+    const o = this.spot;
+    for (const { mesh, at } of this.lit ? [...this.movers, ...this.strips] : this.movers) {
+      for (let i = 0; i < mesh.count; i++) {
+        const p = at(i, seconds);
+        o.position.set(p.x, p.y, p.z);
+        o.rotation.set(0, p.turn, p.spin ?? 0);
+        o.scale.setScalar(p.scale ?? 1);
+        o.updateMatrix();
+        mesh.setMatrixAt(i, o.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    const [east, south] = MOTION.shadow.sun as [number, number];
+    this.shades.forEach(({ size, at }, i) => {
+      const p = at(seconds);
+      o.position.set(p.x + east * p.y, 0.07, p.z + south * p.y);
+      o.rotation.set(0, p.turn, 0);
+      o.scale.set(size[0], 1, size[1]);
+      o.updateMatrix();
+      this.shade.setMatrixAt(i, o.matrix);
+    });
+    this.shade.instanceMatrix.needsUpdate = true;
+  }
+}

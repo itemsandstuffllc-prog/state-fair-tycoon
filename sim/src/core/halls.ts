@@ -1,6 +1,6 @@
 import { TUNABLES as T } from '../tunables.ts';
 import { clamp, sum } from './rng.ts';
-import type { FairState, Policy } from './types.ts';
+import type { FairState, Policy, Weather } from './types.ts';
 
 const H = T.halls;
 
@@ -34,17 +34,42 @@ export interface HallEffect {
   perIndoor: number;
   /** Multiplier on the leaving rate of guests who are indoors. */
   leave: number;
+  /** The booths let. Only with `hallsByCrowd` on, when each day is scored for the crowd that came. */
+  booths?: number[];
 }
 
 /** What the booth mix does to guests. Zero for the default mix with every hall open. */
-export function hallEffect(state: Pick<FairState, 'booths' | 'live'>): HallEffect {
+export function hallEffect(state: Pick<FairState, 'booths' | 'live'> & Partial<Pick<FairState, 'balance'>>): HallEffect {
   if (!state.live) return { perIndoor: 0, leave: 1 };
   const size = (sum(state.booths) / T.money.indoorBooths) ** H.sizePower;
   const hold = (booths: readonly number[]) => sum(booths.map((b, i) => b * H.categories[i]!.hold)) / Math.max(1, sum(booths));
   return {
     perIndoor: H.points * (mixScore(state.booths) * size - mixScore(H.todayMix)) - H.annoyance * overSaturation(state.booths),
     leave: clamp(1 - H.holdPull * (hold(state.booths) * size - hold(H.todayMix)), 0.7, 1.3),
+    ...(state.balance?.hallsByCrowd ? { booths: state.booths } : {}),
   };
+}
+
+/** What a day's guests make of one booth in each category: liking less pushiness. `crowd` is guests by segment, in any unit. */
+export function boothScores(crowd: readonly number[], weather: Weather): number[] {
+  // Weighted by how much of its time each group spends in the exhibit halls.
+  const inside = (sum(crowd) > 0 ? crowd : T.segments.share).map((n, s) => n * T.segments.zoneDay[s as 0][4]), all = sum(inside);
+  const wet = weather === 'rain' || weather === 'storm';
+  return H.crowd.map((c, i) => (sum(c.likes.map((x, s) => x * inside[s]!)) / all) * (wet ? c.rain : 1) - H.pushCost * H.categories[i]!.push);
+}
+
+/** With `hallsByCrowd` on: satisfaction for a guest who spent the whole day in the halls, for this crowd and weather, against the default mix. */
+export function hallDay(booths: readonly number[], crowd: readonly number[], weather: Weather): number {
+  const score = boothScores(crowd, weather), mean = (b: readonly number[]) => sum(b.map((n, i) => n * score[i]!)) / Math.max(1, sum(b));
+  return H.points * (mean(booths) * (sum(booths) / T.money.indoorBooths) ** H.sizePower - mean(H.todayMix)) - H.annoyance * overSaturation(booths);
+}
+
+/** The booths a crowd likes best, stopping at the saturation share and at how many of each apply. */
+export function bestMix(places: number, crowd: readonly number[], weather: Weather): number[] {
+  const score = boothScores(crowd, weather), out = H.categories.map(() => 0);
+  let left = places;
+  for (const i of out.map((_, k) => k).sort((a, b) => score[b]! - score[a]!)) { out[i] = Math.min(left, H.categories[i]!.pool, Math.floor(H.categories[i]!.saturation * places)); left -= out[i]!; }
+  return out;
 }
 
 /** Rent from indoor booths at market reputation. */
@@ -56,10 +81,14 @@ export function boothApplicants(reputation: number, crowd: number, rent: number)
   return H.categories.map((c) => Math.floor(c.pool * interest));
 }
 
-/** Winter: lets the open booths to applicants, following the player's mix. Booths nobody wants stay empty. */
-export function winterBooths(p: Policy, stage: number, reputation: number, crowd: number): number[] {
+/**
+ * Winter: lets the open booths to applicants, following the player's mix. Booths nobody wants stay empty. With `vacancy` on, rent over
+ * market also leaves the same share of every category empty.
+ */
+export function winterBooths(p: Policy, stage: number, reputation: number, crowd: number, vacancy = false): number[] {
   const applicants = boothApplicants(reputation, crowd, p.boothRent);
-  return apportion(p.boothMix ?? H.todayMix, openBooths(stage)).map((want, i) => Math.min(want, applicants[i]!));
+  const taken = vacancy ? clamp(1 - H.vacancy * Math.max(0, p.boothRent - 1), 0, 1) : 1;
+  return apportion(p.boothMix ?? H.todayMix, openBooths(stage)).map((want, i) => Math.min(Math.round(want * taken), applicants[i]!));
 }
 
 /** The mix that chases rent: open booths go to the best payers, limited by how many of each apply. */

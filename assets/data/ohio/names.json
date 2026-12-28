@@ -1,0 +1,5323 @@
+{
+ "about": {
+  "file": "Display names for State Fair Tycoon, Ohio. Swappable: the game reads names from here.",
+  "date": "2026-12-27",
+  "rules": "Real fair, vendor, ride and sponsor names are not cleared, so every display name is invented. No real company, brand, school, team, band, show or character names and no near-misses of famous ones, except the concert parodies, which play on an act's name only, stay friendly and never touch looks, life, beliefs or behavior, song titles or lyrics. Nothing demeaning; cuisines are named plainly. Warm, short, a little corny, readable on a small sign; marquee signs are 16 characters or fewer; no duplicates within a section.",
+  "real_names": "Only in fields called real (places, rides and concert_acts). Strip those fields to ship without them. concert_lineup_sources and csv_row are research references.",
+  "concert_parodies": "Not legally reviewed. Level and audience are judgments.",
+  "concert_lineup_sources": {
+   "2022": [
+    "https://www.yahoo.com/now/ohio-state-fair-2022-summer-100012844.html",
+    "https://www.wkbn.com/news/ohio/ohio-state-fair-2022-concert-series-and-show-lineup/",
+    "https://www.nbc4i.com/news/local-news/columbus/ohio-state-fair-one-week-away-what-you-need-to-know/"
+   ],
+   "2023": [
+    "https://www.nbc4i.com/news/local-news/columbus/clint-black-concert-added-to-complete-ohio-state-fair-lineup/"
+   ],
+   "2024": [
+    "https://www.ohiomagazine.com/travel/article/ohio-state-fair-show-times"
+   ],
+   "2025": [
+    "https://myfox28columbus.com/news/local/ohio-state-fair-announces-new-concerts-including-trace-adkins-and-taylor-swift-tribute-kidz-bob-foreignere-warren-zeiders-morris-day-and-the-time-tauren-wells-80s-tpain-ajr-trace-adkins-summer-ohio-expo-center",
+    "https://abc6onyourside.com/news/local/ohio-state-fair-announces-final-concert-and-free-events-lineup-quinn-xcii-chelsea-cutler-wcol-celeste-center-band-choir-livestock-auction-sale-of-champions"
+   ],
+   "2026": [
+    "https://www.ohiostatefair.com/events",
+    "https://ohiostatefair.s3.us-east-1.amazonaws.com/marketing/web_dailyschedules.pdf"
+   ]
+  }
+ },
+ "plain_words": {
+  "note": "Plain words that are also real place names here. The simulation uses them for its zones, so the build's real-name check lets them through. The map still shows the invented name.",
+  "words": [
+   "Kiddieland"
+  ]
+ },
+ "fair_names": [
+  {
+   "id": "fair-golden-ear-state-fair",
+   "name": "Golden Ear State Fair",
+   "reason": "Sweet corn and a blue ribbon in three words; makes an easy logo.",
+   "recommended": true
+  },
+  {
+   "id": "fair-big-porch-state-fair",
+   "name": "Big Porch State Fair",
+   "reason": "Sounds like neighbors sitting around on a summer evening.",
+   "recommended": false
+  },
+  {
+   "id": "fair-heartland-harvest-fair",
+   "name": "Heartland Harvest Fair",
+   "reason": "Says Midwest and farming without pointing at any one state.",
+   "recommended": false
+  },
+  {
+   "id": "fair-great-cardinal-state-fair",
+   "name": "Great Cardinal State Fair",
+   "reason": "Nods to Ohio's state bird, a friendly red mascot color built in.",
+   "recommended": false
+  },
+  {
+   "id": "fair-seven-rivers-state-fair",
+   "name": "Seven Rivers State Fair",
+   "reason": "Calm, place-like name that still works if the game moves to other states.",
+   "recommended": false
+  }
+ ],
+ "places": [
+  {
+   "id": "district-redbird-district",
+   "type": "district",
+   "real": "CARDINAL DISTRICT",
+   "name": "Redbird District",
+   "district": "CARDINAL DISTRICT"
+  },
+  {
+   "id": "place-buckboard-history-hall",
+   "type": "place",
+   "real": "Ohio History Center",
+   "name": "Buckboard History Hall",
+   "legend": [
+    "CARDINAL DISTRICT 1"
+   ]
+  },
+  {
+   "id": "place-found-friends-post",
+   "type": "place",
+   "real": "Lost Kids/Highway Patrol",
+   "name": "Found Friends Post",
+   "legend": [
+    "CARDINAL DISTRICT 2",
+    "CAROUSEL DISTRICT 11"
+   ]
+  },
+  {
+   "id": "place-wheels-and-wagons-rental",
+   "type": "place",
+   "real": "Scooter & Stroller Rental",
+   "name": "Wheels & Wagons Rental",
+   "legend": [
+    "CARDINAL DISTRICT 3",
+    "CAROUSEL DISTRICT 10"
+   ]
+  },
+  {
+   "id": "place-fair-keepsake-shop",
+   "type": "place",
+   "real": "Ohio State Fair Merch",
+   "name": "Fair Keepsake Shop",
+   "legend": [
+    "CARDINAL DISTRICT 4"
+   ]
+  },
+  {
+   "id": "place-young-sprouts-discovery-barn",
+   "type": "place",
+   "real": "Lausche Youth Exploration Space, Presented by The Ohio Soybean Council",
+   "name": "Young Sprouts Discovery Barn",
+   "legend": [
+    "CARDINAL DISTRICT 5"
+   ]
+  },
+  {
+   "id": "place-maple-hall",
+   "type": "place",
+   "real": "Kasich Hall",
+   "name": "Maple Hall",
+   "legend": [
+    "CARDINAL DISTRICT 6"
+   ]
+  },
+  {
+   "id": "place-fair-memories-room",
+   "type": "place",
+   "real": "Ohio State Fair History",
+   "name": "Fair Memories Room",
+   "legend": [
+    "CARDINAL DISTRICT 7"
+   ]
+  },
+  {
+   "id": "place-redbird-stage",
+   "type": "place",
+   "real": "Cardinal Stage",
+   "name": "Redbird Stage",
+   "legend": [
+    "CARDINAL DISTRICT 8"
+   ]
+  },
+  {
+   "id": "place-treetop-glider",
+   "type": "place",
+   "real": "Ohio Lottery SkyGlider",
+   "name": "Treetop Glider",
+   "legend": [
+    "CARDINAL DISTRICT 9",
+    "TOWN SQUARE DISTRICT 3"
+   ]
+  },
+  {
+   "id": "district-whirligig-district",
+   "type": "district",
+   "real": "MIDWAY DISTRICT",
+   "name": "Whirligig District",
+   "district": "MIDWAY DISTRICT"
+  },
+  {
+   "id": "place-whirligig-midway",
+   "type": "place",
+   "real": "Mountain Dew Midway",
+   "name": "Whirligig Midway",
+   "legend": [
+    "MIDWAY DISTRICT 1",
+    "MIDWAY DISTRICT 2"
+   ]
+  },
+  {
+   "id": "place-starlight-pavilion",
+   "type": "place",
+   "real": "WCOL Celeste Center Concerts",
+   "name": "Starlight Pavilion",
+   "legend": [
+    "MIDWAY DISTRICT 3"
+   ]
+  },
+  {
+   "id": "place-cluck-and-oink-yard",
+   "type": "place",
+   "real": "The Barnyard",
+   "name": "Cluck & Oink Yard",
+   "legend": [
+    "MIDWAY DISTRICT 4"
+   ]
+  },
+  {
+   "id": "place-try-a-pail-milking",
+   "type": "place",
+   "real": "Milk-A-Cow",
+   "name": "Try-a-Pail Milking",
+   "legend": [
+    "MIDWAY DISTRICT 5"
+   ]
+  },
+  {
+   "id": "place-harvest-center",
+   "type": "place",
+   "real": "Ohio Agriculture Center, Presented by Nationwide®",
+   "name": "Harvest Center",
+   "legend": [
+    "MIDWAY DISTRICT 6"
+   ]
+  },
+  {
+   "id": "place-critter-care-corner",
+   "type": "place",
+   "real": "OVMA Animal Life & Learning Center",
+   "name": "Critter Care Corner",
+   "legend": [
+    "MIDWAY DISTRICT 7"
+   ]
+  },
+  {
+   "id": "place-farm-breakfast-cafe",
+   "type": "place",
+   "real": "Taste of Ohio Café",
+   "name": "Farm Breakfast Café",
+   "legend": [
+    "MIDWAY DISTRICT 8"
+   ]
+  },
+  {
+   "id": "district-big-barn-district",
+   "type": "district",
+   "real": "LIVESTOCK DISTRICT",
+   "name": "Big Barn District",
+   "district": "LIVESTOCK DISTRICT"
+  },
+  {
+   "id": "place-woolly-barn",
+   "type": "place",
+   "real": "Brown Sheep Building, Presented by Kubota",
+   "name": "Woolly Barn",
+   "legend": [
+    "LIVESTOCK DISTRICT 1"
+   ]
+  },
+  {
+   "id": "place-oakwood-coliseum",
+   "type": "place",
+   "real": "Taft Coliseum",
+   "name": "Oakwood Coliseum",
+   "legend": [
+    "LIVESTOCK DISTRICT 2"
+   ]
+  },
+  {
+   "id": "place-long-stable-complex",
+   "type": "place",
+   "real": "Gilligan Complex",
+   "name": "Long Stable Complex",
+   "legend": [
+    "LIVESTOCK DISTRICT 3"
+   ]
+  },
+  {
+   "id": "place-the-1892-supper-hall",
+   "type": "place",
+   "real": "Schmidt's 1886 Restaurant",
+   "name": "The 1892 Supper Hall",
+   "legend": [
+    "LIVESTOCK DISTRICT 4"
+   ]
+  },
+  {
+   "id": "place-butter-sculpture-and-dairy-barn",
+   "type": "place",
+   "real": "Butter Cow & Dairy Building",
+   "name": "Butter Sculpture & Dairy Barn",
+   "legend": [
+    "LIVESTOCK DISTRICT 5"
+   ]
+  },
+  {
+   "id": "place-clover-arena",
+   "type": "place",
+   "real": "Cooper Arena",
+   "name": "Clover Arena",
+   "legend": [
+    "LIVESTOCK DISTRICT 6"
+   ]
+  },
+  {
+   "id": "place-prairie-stock-center",
+   "type": "place",
+   "real": "Voinovich Livestock Center",
+   "name": "Prairie Stock Center",
+   "legend": [
+    "LIVESTOCK DISTRICT 7"
+   ]
+  },
+  {
+   "id": "place-happy-hog-barn",
+   "type": "place",
+   "real": "O'Neill Swine Building",
+   "name": "Happy Hog Barn",
+   "legend": [
+    "LIVESTOCK DISTRICT 8"
+   ]
+  },
+  {
+   "id": "district-courthouse-row-district",
+   "type": "district",
+   "real": "MAIN STREET DISTRICT",
+   "name": "Courthouse Row District",
+   "district": "MAIN STREET DISTRICT"
+  },
+  {
+   "id": "place-snack-street",
+   "type": "place",
+   "real": "WNCI Food Highway",
+   "name": "Snack Street",
+   "legend": [
+    "MAIN STREET DISTRICT 1"
+   ]
+  },
+  {
+   "id": "place-red-brick-marketplace",
+   "type": "place",
+   "real": "Bricker Marketplace",
+   "name": "Red Brick Marketplace",
+   "legend": [
+    "MAIN STREET DISTRICT 2"
+   ]
+  },
+  {
+   "id": "place-lattice-gazebo-stage",
+   "type": "place",
+   "real": "Workit Health Gazebo Stage",
+   "name": "Lattice Gazebo Stage",
+   "legend": [
+    "MAIN STREET DISTRICT 3"
+   ]
+  },
+  {
+   "id": "place-snapshot-trail-stop",
+   "type": "place",
+   "real": "Bojangles Selfie Trail Station",
+   "name": "Snapshot Trail Stop",
+   "legend": [
+    "MAIN STREET DISTRICT 4"
+   ]
+  },
+  {
+   "id": "district-painted-pony-district",
+   "type": "district",
+   "real": "CAROUSEL DISTRICT",
+   "name": "Painted Pony District",
+   "district": "CAROUSEL DISTRICT"
+  },
+  {
+   "id": "place-little-acorn-land",
+   "type": "place",
+   "real": "Kiddieland",
+   "name": "Little Acorn Land",
+   "legend": [
+    "CAROUSEL DISTRICT 1"
+   ]
+  },
+  {
+   "id": "place-humpback-rides",
+   "type": "place",
+   "real": "Camel Rides",
+   "name": "Humpback Rides",
+   "legend": [
+    "CAROUSEL DISTRICT 2"
+   ]
+  },
+  {
+   "id": "place-tractor-shed-social-hall",
+   "type": "place",
+   "real": "Machinery Social Hall",
+   "name": "Tractor Shed Social Hall",
+   "legend": [
+    "CAROUSEL DISTRICT 3"
+   ]
+  },
+  {
+   "id": "place-attic-treasures-market",
+   "type": "place",
+   "real": "Fair Flea Market",
+   "name": "Attic Treasures Market",
+   "legend": [
+    "CAROUSEL DISTRICT 4"
+   ]
+  },
+  {
+   "id": "place-hutch-and-coop-pavilion",
+   "type": "place",
+   "real": "Rabbit & Poultry",
+   "name": "Hutch & Coop Pavilion",
+   "legend": [
+    "CAROUSEL DISTRICT 5"
+   ]
+  },
+  {
+   "id": "place-painted-pony-carousel",
+   "type": "place",
+   "real": "Ohio Children's Carousel",
+   "name": "Painted Pony Carousel",
+   "legend": [
+    "CAROUSEL DISTRICT 6"
+   ]
+  },
+  {
+   "id": "place-hot-glass-workshop",
+   "type": "place",
+   "real": "Glassblowing Demos",
+   "name": "Hot Glass Workshop",
+   "legend": [
+    "CAROUSEL DISTRICT 7"
+   ]
+  },
+  {
+   "id": "place-willow-art-gallery",
+   "type": "place",
+   "real": "Cox Fine Arts",
+   "name": "Willow Art Gallery",
+   "legend": [
+    "CAROUSEL DISTRICT 8"
+   ]
+  },
+  {
+   "id": "place-giant-pumpkin-photo-spot",
+   "type": "place",
+   "real": "Brutus Buckeye",
+   "name": "Giant Pumpkin Photo Spot",
+   "legend": [
+    "CAROUSEL DISTRICT 9"
+   ]
+  },
+  {
+   "id": "place-hop-in-pickup-spot",
+   "type": "place",
+   "real": "Ride Share Location",
+   "name": "Hop-In Pickup Spot",
+   "legend": [
+    "CAROUSEL DISTRICT 12"
+   ]
+  },
+  {
+   "id": "district-woods-and-waters-park",
+   "type": "district",
+   "real": "NATURAL RESOURCES PARK",
+   "name": "Woods & Waters Park",
+   "district": "NATURAL RESOURCES PARK"
+  },
+  {
+   "id": "place-trailhead-gift-shop",
+   "type": "place",
+   "real": "ODNR State Fair Gift Shop",
+   "name": "Trailhead Gift Shop",
+   "legend": [
+    "NATURAL RESOURCES PARK 1"
+   ]
+  },
+  {
+   "id": "place-first-paddle-pond",
+   "type": "place",
+   "real": "Learn to Kayak",
+   "name": "First Paddle Pond",
+   "legend": [
+    "NATURAL RESOURCES PARK 2"
+   ]
+  },
+  {
+   "id": "place-the-giant-ear-of-corn",
+   "type": "place",
+   "real": "Smokey Bear",
+   "name": "The Giant Ear of Corn",
+   "legend": [
+    "NATURAL RESOURCES PARK 3"
+   ]
+  },
+  {
+   "id": "place-acorn-discovery-pavilion",
+   "type": "place",
+   "real": "ODNR Discovery Pavilion",
+   "name": "Acorn Discovery Pavilion",
+   "legend": [
+    "NATURAL RESOURCES PARK 4"
+   ]
+  },
+  {
+   "id": "place-treehouse-playground",
+   "type": "place",
+   "real": "ODNR Playground",
+   "name": "Treehouse Playground",
+   "legend": [
+    "NATURAL RESOURCES PARK 5"
+   ]
+  },
+  {
+   "id": "place-timber-amphitheater",
+   "type": "place",
+   "real": "ODNR Amphitheater",
+   "name": "Timber Amphitheater",
+   "legend": [
+    "NATURAL RESOURCES PARK 6"
+   ]
+  },
+  {
+   "id": "place-little-anglers-pond",
+   "type": "place",
+   "real": "Youth Fishing",
+   "name": "Little Anglers Pond",
+   "legend": [
+    "NATURAL RESOURCES PARK 7"
+   ]
+  },
+  {
+   "id": "place-bullseye-target-range",
+   "type": "place",
+   "real": "AirSoft Shooting & Archery Range",
+   "name": "Bullseye Target Range",
+   "legend": [
+    "NATURAL RESOURCES PARK 8"
+   ]
+  },
+  {
+   "id": "district-clocktower-square-district",
+   "type": "district",
+   "real": "TOWN SQUARE DISTRICT",
+   "name": "Clocktower Square District",
+   "district": "TOWN SQUARE DISTRICT"
+  },
+  {
+   "id": "place-hometown-showcase",
+   "type": "place",
+   "real": "Ohio Showcase",
+   "name": "Hometown Showcase",
+   "legend": [
+    "TOWN SQUARE DISTRICT 1"
+   ]
+  },
+  {
+   "id": "place-home-cooking-court",
+   "type": "place",
+   "real": "Ohio Food Court",
+   "name": "Home Cooking Court",
+   "legend": [
+    "TOWN SQUARE DISTRICT 2"
+   ]
+  },
+  {
+   "id": "place-square-souvenir-shop",
+   "type": "place",
+   "real": "Ohio State Fair Merchandise",
+   "name": "Square Souvenir Shop",
+   "legend": [
+    "TOWN SQUARE DISTRICT 4"
+   ]
+  },
+  {
+   "id": "place-cool-breeze-misting-park",
+   "type": "place",
+   "real": "Glacial Misting Park",
+   "name": "Cool Breeze Misting Park",
+   "legend": [
+    "TOWN SQUARE DISTRICT 5"
+   ]
+  },
+  {
+   "id": "place-clocktower-amphitheater",
+   "type": "place",
+   "real": "Town Square Amphitheater",
+   "name": "Clocktower Amphitheater",
+   "legend": [
+    "TOWN SQUARE DISTRICT 6"
+   ]
+  },
+  {
+   "id": "place-hopscotch-play-zone",
+   "type": "place",
+   "real": "Town Square Play Zone",
+   "name": "Hopscotch Play Zone",
+   "legend": [
+    "TOWN SQUARE DISTRICT 7"
+   ]
+  },
+  {
+   "id": "district-shade-tree-park",
+   "type": "district",
+   "real": "CENTRAL PARK",
+   "name": "Shade Tree Park",
+   "district": "CENTRAL PARK"
+  },
+  {
+   "id": "place-picnic-lawn",
+   "type": "place",
+   "real": "Central Park Lawn",
+   "name": "Picnic Lawn",
+   "legend": [
+    "CENTRAL PARK 1"
+   ]
+  },
+  {
+   "id": "gate-redbird-gate",
+   "type": "gate",
+   "real": "CARDINAL GATE 1",
+   "name": "Redbird Gate"
+  },
+  {
+   "id": "gate-sunrise-gate",
+   "type": "gate",
+   "real": "17TH AVENUE GATE",
+   "name": "Sunrise Gate"
+  },
+  {
+   "id": "gate-homecoming-gate",
+   "type": "gate",
+   "real": "OHIO GATE 8",
+   "name": "Homecoming Gate"
+  },
+  {
+   "id": "place-fairgrounds-as-drawn",
+   "type": "place",
+   "real": "Ohio Expo Center grounds, as drawn",
+   "name": "Fairgrounds, as drawn",
+   "invented": "Fairgrounds, as drawn",
+   "generic": true
+  },
+  {
+   "id": "place-redbird-district-grounds",
+   "type": "place",
+   "real": "Cardinal District grounds",
+   "name": "Redbird District grounds",
+   "invented": "Redbird District grounds"
+  },
+  {
+   "id": "place-grounds-south-of-sunrise-avenue",
+   "type": "place",
+   "real": "Grounds south of 17th Avenue",
+   "name": "Grounds south of Sunrise Avenue",
+   "invented": "Grounds south of Sunrise Avenue"
+  },
+  {
+   "id": "street-sunrise-avenue",
+   "type": "street",
+   "real": "17TH AVENUE",
+   "name": "Sunrise Avenue",
+   "invented": "Sunrise Avenue"
+  },
+  {
+   "id": "street-haywagon-avenue",
+   "type": "street",
+   "real": "11TH AVENUE",
+   "name": "Haywagon Avenue",
+   "invented": "Haywagon Avenue"
+  },
+  {
+   "id": "street-cornflower-street",
+   "type": "street",
+   "real": "CLARA STREET",
+   "name": "Cornflower Street",
+   "invented": "Cornflower Street"
+  },
+  {
+   "id": "street-plaza",
+   "type": "street",
+   "real": "PLAZA",
+   "name": "Plaza",
+   "invented": "Plaza",
+   "generic": true
+  },
+  {
+   "id": "street-unnamed-road-north-of-sunrise-avenue",
+   "type": "street",
+   "real": "Unnamed road north of 17th Avenue",
+   "name": "Unnamed road north of Sunrise Avenue",
+   "invented": "Unnamed road north of Sunrise Avenue"
+  },
+  {
+   "id": "street-bluebell-avenue",
+   "type": "street",
+   "real": "KORBEL AVENUE",
+   "name": "Bluebell Avenue",
+   "invented": "Bluebell Avenue"
+  },
+  {
+   "id": "street-sprout-lane",
+   "type": "street",
+   "real": "LAUSCHE LANE",
+   "name": "Sprout Lane",
+   "invented": "Sprout Lane"
+  },
+  {
+   "id": "street-meadowlark-avenue",
+   "type": "street",
+   "real": "OHIO AVENUE",
+   "name": "Meadowlark Avenue",
+   "invented": "Meadowlark Avenue"
+  },
+  {
+   "id": "street-trestle-way",
+   "type": "street",
+   "real": "VIADUCT WAY",
+   "name": "Trestle Way",
+   "invented": "Trestle Way"
+  },
+  {
+   "id": "place-railroad",
+   "type": "place",
+   "real": "RAILROAD",
+   "name": "Railroad",
+   "invented": "Railroad",
+   "generic": true
+  },
+  {
+   "id": "gate-gate-2",
+   "type": "gate",
+   "real": "GATE 2",
+   "name": "Gate 2",
+   "invented": "Gate 2",
+   "generic": true
+  },
+  {
+   "id": "gate-gate-7",
+   "type": "gate",
+   "real": "GATE 7",
+   "name": "Gate 7",
+   "invented": "Gate 7",
+   "generic": true
+  },
+  {
+   "id": "gate-gate-9",
+   "type": "gate",
+   "real": "GATE 9",
+   "name": "Gate 9",
+   "invented": "Gate 9",
+   "generic": true
+  },
+  {
+   "id": "gate-gate-10",
+   "type": "gate",
+   "real": "GATE 10",
+   "name": "Gate 10",
+   "invented": "Gate 10",
+   "generic": true
+  },
+  {
+   "id": "gate-gate-11",
+   "type": "gate",
+   "real": "GATE 11",
+   "name": "Gate 11",
+   "invented": "Gate 11",
+   "generic": true
+  },
+  {
+   "id": "service-first-aid",
+   "type": "service",
+   "real": "FIRST AID",
+   "name": "First aid",
+   "invented": "First aid",
+   "generic": true
+  },
+  {
+   "id": "service-restrooms",
+   "type": "service",
+   "real": "RESTROOMS",
+   "name": "Restrooms",
+   "invented": "Restrooms",
+   "generic": true
+  },
+  {
+   "id": "place-hickory-center",
+   "type": "place",
+   "real": "RHODES CENTER",
+   "name": "Hickory Center",
+   "invented": "Hickory Center"
+  },
+  {
+   "id": "place-young-growers-hall",
+   "type": "place",
+   "real": "FFA",
+   "name": "Young Growers Hall",
+   "invented": "Young Growers Hall"
+  },
+  {
+   "id": "place-practice-ring",
+   "type": "place",
+   "real": "PRACTICE RING",
+   "name": "Practice ring",
+   "invented": "Practice ring",
+   "generic": true
+  },
+  {
+   "id": "place-sycamore-arena",
+   "type": "place",
+   "real": "DENNY HALES ARENA",
+   "name": "Sycamore Arena",
+   "invented": "Sycamore Arena"
+  },
+  {
+   "id": "place-admin-office",
+   "type": "place",
+   "real": "ADMIN",
+   "name": "Admin office",
+   "invented": "Admin office",
+   "generic": true
+  },
+  {
+   "id": "place-maintenance-office",
+   "type": "place",
+   "real": "MAINT. OFFICE",
+   "name": "Maintenance office",
+   "invented": "Maintenance office",
+   "generic": true
+  },
+  {
+   "id": "place-maintenance-complex",
+   "type": "place",
+   "real": "MAINTENANCE COMPLEX",
+   "name": "Maintenance complex",
+   "invented": "Maintenance complex",
+   "generic": true
+  },
+  {
+   "id": "place-buckboard-village",
+   "type": "place",
+   "real": "OHIO VILLAGE",
+   "name": "Buckboard Village",
+   "invented": "Buckboard Village"
+  },
+  {
+   "id": "place-road-trooper-academy",
+   "type": "place",
+   "real": "HIGHWAY PATROL ACADEMY",
+   "name": "Road Trooper Academy",
+   "invented": "Road Trooper Academy"
+  },
+  {
+   "id": "place-giant-slide",
+   "type": "place",
+   "real": "Giant Slide",
+   "name": "Giant slide",
+   "invented": "Giant slide",
+   "generic": true
+  },
+  {
+   "id": "place-helicopter-rides",
+   "type": "place",
+   "real": "Helicopter Rides",
+   "name": "Helicopter rides",
+   "invented": "Helicopter rides",
+   "generic": true
+  },
+  {
+   "id": "place-large-pond",
+   "type": "place",
+   "real": "Large pond (no printed name)",
+   "name": "Large pond",
+   "invented": "Large pond",
+   "generic": true
+  },
+  {
+   "id": "place-small-pond",
+   "type": "place",
+   "real": "Small pond (no printed name)",
+   "name": "Small pond",
+   "invented": "Small pond",
+   "generic": true
+  },
+  {
+   "id": "walkway-main-path-east-side",
+   "type": "walkway",
+   "real": "Main path, east side (no printed name)",
+   "name": "Main path, east side",
+   "invented": "Main path, east side",
+   "generic": true
+  },
+  {
+   "id": "walkway-main-path-west-side",
+   "type": "walkway",
+   "real": "Main path, west side (no printed name)",
+   "name": "Main path, west side",
+   "invented": "Main path, west side",
+   "generic": true
+  },
+  {
+   "id": "walkway-sunrise-avenue-crossing",
+   "type": "walkway",
+   "real": "17th Avenue crossing (road closed during the fair)",
+   "name": "Sunrise Avenue crossing",
+   "invented": "Sunrise Avenue crossing"
+  },
+  {
+   "id": "walkway-snack-street-east-side",
+   "type": "walkway",
+   "real": "Food Highway, east side",
+   "name": "Snack Street, east side",
+   "invented": "Snack Street, east side"
+  },
+  {
+   "id": "walkway-snack-street-west-side",
+   "type": "walkway",
+   "real": "Food Highway, west side",
+   "name": "Snack Street, west side",
+   "invented": "Snack Street, west side"
+  },
+  {
+   "id": "street-firefly-avenue",
+   "type": "street",
+   "real": "VELMA AVENUE",
+   "name": "Firefly Avenue",
+   "invented": "Firefly Avenue"
+  },
+  {
+   "id": "walkway-mallway",
+   "type": "walkway",
+   "real": "MALLWAY",
+   "name": "Mallway",
+   "invented": "Mallway",
+   "generic": true
+  },
+  {
+   "id": "walkway-big-barn-gateway",
+   "type": "walkway",
+   "real": "LIVESTOCK GATEWAY",
+   "name": "Big Barn Gateway",
+   "invented": "Big Barn Gateway"
+  },
+  {
+   "id": "walkway-butter-sculpture-court",
+   "type": "walkway",
+   "real": "BUTTER COW COURT",
+   "name": "Butter Sculpture Court",
+   "invented": "Butter Sculpture Court"
+  },
+  {
+   "id": "walkway-clocktower-square-path",
+   "type": "walkway",
+   "real": "Town Square path (no printed name)",
+   "name": "Clocktower Square path",
+   "invented": "Clocktower Square path"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES",
+   "name": "Fair Loop Shuttles",
+   "invented": "Fair Loop Shuttles"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-1",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 1",
+   "name": "Fair Loop Shuttles, stop 1",
+   "invented": "Fair Loop Shuttles, stop 1"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-2",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 2",
+   "name": "Fair Loop Shuttles, stop 2",
+   "invented": "Fair Loop Shuttles, stop 2"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-3",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 3",
+   "name": "Fair Loop Shuttles, stop 3",
+   "invented": "Fair Loop Shuttles, stop 3"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-4",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 4",
+   "name": "Fair Loop Shuttles, stop 4",
+   "invented": "Fair Loop Shuttles, stop 4"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-5",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 5",
+   "name": "Fair Loop Shuttles, stop 5",
+   "invented": "Fair Loop Shuttles, stop 5"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-6",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 6",
+   "name": "Fair Loop Shuttles, stop 6",
+   "invented": "Fair Loop Shuttles, stop 6"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-7",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 7",
+   "name": "Fair Loop Shuttles, stop 7",
+   "invented": "Fair Loop Shuttles, stop 7"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-8",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 8",
+   "name": "Fair Loop Shuttles, stop 8",
+   "invented": "Fair Loop Shuttles, stop 8"
+  },
+  {
+   "id": "shuttle-history-hall-shuttle",
+   "type": "shuttle",
+   "real": "HISTORY CENTER SHUTTLE",
+   "name": "History Hall Shuttle",
+   "invented": "History Hall Shuttle"
+  },
+  {
+   "id": "shuttle-history-hall-shuttle-stop-1",
+   "type": "shuttle",
+   "real": "HISTORY CENTER SHUTTLE, stop 1",
+   "name": "History Hall Shuttle, stop 1",
+   "invented": "History Hall Shuttle, stop 1"
+  },
+  {
+   "id": "shuttle-history-hall-shuttle-stop-2",
+   "type": "shuttle",
+   "real": "HISTORY CENTER SHUTTLE, stop 2",
+   "name": "History Hall Shuttle, stop 2",
+   "invented": "History Hall Shuttle, stop 2"
+  },
+  {
+   "id": "place-hay-wagon-trolley",
+   "type": "place",
+   "real": "Tractor and hay wagon trolley",
+   "name": "Hay wagon trolley",
+   "invented": "Hay wagon trolley",
+   "generic": true
+  },
+  {
+   "id": "place-trolley-stop",
+   "type": "place",
+   "real": "Trolley stop",
+   "name": "Trolley stop",
+   "invented": "Trolley stop",
+   "generic": true
+  },
+  {
+   "id": "parking-north-parking-area",
+   "type": "parking",
+   "real": "NORTH PARKING AREA",
+   "name": "North parking area",
+   "invented": "North parking area",
+   "generic": true
+  },
+  {
+   "id": "parking-accessible-parking",
+   "type": "parking",
+   "real": "ACCESSIBLE PARKING",
+   "name": "Accessible parking",
+   "invented": "Accessible parking",
+   "generic": true
+  },
+  {
+   "id": "parking-lot-p-by-buckboard-history-hall",
+   "type": "parking",
+   "real": "Lot marked P beside the History Center (no printed name)",
+   "name": "Lot P by Buckboard History Hall",
+   "invented": "Lot P by Buckboard History Hall"
+  },
+  {
+   "id": "service-information",
+   "type": "service",
+   "real": "INFORMATION",
+   "name": "Information",
+   "invented": "Information",
+   "generic": true
+  },
+  {
+   "id": "service-universal-changing-station",
+   "type": "service",
+   "real": "UNIVERSAL CHANGING STATION",
+   "name": "Universal changing station",
+   "invented": "Universal changing station",
+   "generic": true
+  },
+  {
+   "id": "service-infant-care-and-nursing",
+   "type": "service",
+   "real": "INFANT CARE & NURSING STATIONS",
+   "name": "Infant care and nursing",
+   "invented": "Infant care and nursing",
+   "generic": true
+  },
+  {
+   "id": "service-wheelchair-charging",
+   "type": "service",
+   "real": "WHEELCHAIR CHARGING",
+   "name": "Wheelchair charging",
+   "invented": "Wheelchair charging",
+   "generic": true
+  },
+  {
+   "id": "service-quiet-room",
+   "type": "service",
+   "real": "QUIET ROOM",
+   "name": "Quiet room",
+   "invented": "Quiet room",
+   "generic": true
+  },
+  {
+   "id": "service-beer-and-wine",
+   "type": "service",
+   "real": "OHIO BEER & WINE",
+   "name": "Beer and wine",
+   "invented": "Beer and wine",
+   "generic": true
+  },
+  {
+   "id": "service-ride-wristbands-and-credits",
+   "type": "service",
+   "real": "RIDE WRISTBANDS & CREDITS",
+   "name": "Ride wristbands and credits",
+   "invented": "Ride wristbands and credits",
+   "generic": true
+  },
+  {
+   "id": "lot-firefly-avenue-midway-side",
+   "type": "lot",
+   "real": "Velma Avenue, midway side",
+   "name": "Firefly Avenue, midway side",
+   "invented": "Firefly Avenue, midway side"
+  },
+  {
+   "id": "lot-main-midway-north-road-edge",
+   "type": "lot",
+   "real": "Main midway, north road edge",
+   "name": "Main midway, north road edge",
+   "invented": "Main midway, north road edge",
+   "generic": true
+  },
+  {
+   "id": "lot-small-midway-edge",
+   "type": "lot",
+   "real": "Small midway edge",
+   "name": "Small midway edge",
+   "invented": "Small midway edge",
+   "generic": true
+  },
+  {
+   "id": "lot-little-acorn-land-edge",
+   "type": "lot",
+   "real": "Kiddieland edge",
+   "name": "Little Acorn Land edge",
+   "invented": "Little Acorn Land edge"
+  },
+  {
+   "id": "lot-clocktower-square-paths",
+   "type": "lot",
+   "real": "Town Square paths",
+   "name": "Clocktower Square paths",
+   "invented": "Clocktower Square paths"
+  },
+  {
+   "id": "lot-carousel-plaza",
+   "type": "lot",
+   "real": "Carousel plaza",
+   "name": "Carousel plaza",
+   "invented": "Carousel plaza",
+   "generic": true
+  },
+  {
+   "id": "lot-red-brick-food-court",
+   "type": "lot",
+   "real": "Bricker food court",
+   "name": "Red Brick food court",
+   "invented": "Red Brick food court"
+  },
+  {
+   "id": "lot-harvest-center-food-court",
+   "type": "lot",
+   "real": "Agriculture Center food court",
+   "name": "Harvest Center food court",
+   "invented": "Harvest Center food court"
+  },
+  {
+   "id": "lot-redbird-district-paths",
+   "type": "lot",
+   "real": "Cardinal District paths",
+   "name": "Redbird District paths",
+   "invented": "Redbird District paths"
+  },
+  {
+   "id": "lot-homecoming-gate-plaza",
+   "type": "lot",
+   "real": "OHIO Gate plaza",
+   "name": "Homecoming Gate plaza",
+   "invented": "Homecoming Gate plaza"
+  },
+  {
+   "id": "lot-clocktower-square-lawn",
+   "type": "lot",
+   "real": "Town Square lawn",
+   "name": "Clocktower Square lawn",
+   "invented": "Clocktower Square lawn"
+  },
+  {
+   "id": "parcel-south-midway",
+   "type": "parcel",
+   "real": "South Midway",
+   "name": "South Midway",
+   "invented": "South Midway"
+  },
+  {
+   "id": "parcel-firefly-food-frontage",
+   "type": "parcel",
+   "real": "Velma Food Frontage",
+   "name": "Firefly Food Frontage",
+   "invented": "Firefly Food Frontage"
+  },
+  {
+   "id": "parcel-discovery-farm",
+   "type": "parcel",
+   "real": "Discovery Farm",
+   "name": "Discovery Farm",
+   "invented": "Discovery Farm"
+  },
+  {
+   "id": "parcel-bluebell-campground",
+   "type": "parcel",
+   "real": "Korbel Campground",
+   "name": "Bluebell Campground",
+   "invented": "Bluebell Campground"
+  },
+  {
+   "id": "parcel-grandstand-field",
+   "type": "parcel",
+   "real": "Grandstand Field",
+   "name": "Grandstand Field",
+   "invented": "Grandstand Field"
+  },
+  {
+   "id": "parcel-north-shuttle-lot",
+   "type": "parcel",
+   "real": "North Shuttle Lot",
+   "name": "North Shuttle Lot",
+   "invented": "North Shuttle Lot"
+  },
+  {
+   "id": "parcel-vendor-village",
+   "type": "parcel",
+   "real": "Vendor Village",
+   "name": "Vendor Village",
+   "invented": "Vendor Village"
+  },
+  {
+   "id": "parcel-armory-lot",
+   "type": "parcel",
+   "real": "Armory Lot",
+   "name": "Armory Lot",
+   "invented": "Armory Lot"
+  },
+  {
+   "id": "place-nature-park-gate",
+   "type": "place",
+   "real": "Nature park entrance",
+   "name": "Nature Park Gate",
+   "invented": "Nature Park Gate",
+   "generic": true
+  },
+  {
+   "id": "place-songbird-walk",
+   "type": "place",
+   "real": "Bird house",
+   "name": "Songbird Walk",
+   "invented": "Songbird Walk"
+  },
+  {
+   "id": "place-butterfly-house",
+   "type": "place",
+   "real": "Butterfly house",
+   "name": "Butterfly House",
+   "invented": "Butterfly House",
+   "generic": true
+  },
+  {
+   "id": "place-the-big-redbird",
+   "type": "place",
+   "real": "Giant red bird statue",
+   "name": "The Big Redbird",
+   "invented": "The Big Redbird"
+  }
+ ],
+ "food_stands": [
+  {
+   "id": "stand-lemon-stop",
+   "name": "Lemon Stop",
+   "sign": "LEMON STOP",
+   "item": "lemonade",
+   "grade": 2,
+   "set": "today",
+   "in_3d_test": true,
+   "note": "3D style test stand"
+  },
+  {
+   "id": "stand-pucker-up-lemonade",
+   "name": "Pucker Up Lemonade",
+   "sign": "PUCKER UP",
+   "item": "lemonade",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-squeeze-box",
+   "name": "The Squeeze Box",
+   "sign": "THE SQUEEZE BOX",
+   "item": "lemonade",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-sunbonnet-sips",
+   "name": "Sunbonnet Sips",
+   "sign": "SUNBONNET SIPS",
+   "item": "lemonade",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-lemon-silo",
+   "name": "Lemon Silo",
+   "sign": "LEMON SILO",
+   "item": "lemonade",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-porch-swing-lemonade",
+   "name": "Porch Swing Lemonade",
+   "sign": "PORCH SWING",
+   "item": "lemonade",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-zest-in-show",
+   "name": "Zest in Show",
+   "sign": "ZEST IN SHOW",
+   "item": "lemonade",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-twisted-rind",
+   "name": "Twisted Rind",
+   "sign": "TWISTED RIND",
+   "item": "lemonade",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-shake-up-station",
+   "name": "Shake-Up Station",
+   "sign": "SHAKE-UP STATION",
+   "item": "lemonade",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-grandma-dots-lemonade",
+   "name": "Grandma Dot's Lemonade",
+   "sign": "GRANDMA DOT'S",
+   "item": "lemonade",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-yellow-umbrella",
+   "name": "Yellow Umbrella",
+   "sign": "YELLOW UMBRELLA",
+   "item": "lemonade",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-lemon-weathervane",
+   "name": "The Lemon Weathervane",
+   "sign": "LEMON VANE",
+   "item": "lemonade",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-tart-cart",
+   "name": "Tart Cart",
+   "sign": "TART CART",
+   "item": "lemonade",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-lemon-lantern",
+   "name": "Lemon Lantern",
+   "sign": "LEMON LANTERN",
+   "item": "lemonade",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-frosty-funnel-slush",
+   "name": "Frosty Funnel Slush",
+   "sign": "FROSTY SLUSH",
+   "item": "soda and slushes",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-brain-chill-depot",
+   "name": "Brain Chill Depot",
+   "sign": "BRAIN CHILL",
+   "item": "soda and slushes",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-fizz-barn",
+   "name": "Fizz Barn",
+   "sign": "FIZZ BARN",
+   "item": "soda and slushes",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-cherry-chiller",
+   "name": "Cherry Chiller",
+   "sign": "CHERRY CHILLER",
+   "item": "soda and slushes",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-pop-top-pavilion",
+   "name": "Pop Top Pavilion",
+   "sign": "POP TOP",
+   "item": "soda and slushes",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-summer-sippers",
+   "name": "Summer Sippers",
+   "sign": "SUMMER SIPPERS",
+   "item": "soda and slushes",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-root-beer-rocker",
+   "name": "Root Beer Rocker",
+   "sign": "ROOT BEER ROCKER",
+   "item": "soda and slushes",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-cold-scoop",
+   "name": "Cold Scoop",
+   "sign": "COLD SCOOP",
+   "item": "ice cream",
+   "grade": 3,
+   "set": "today",
+   "in_3d_test": true,
+   "note": "3D style test stand"
+  },
+  {
+   "id": "stand-moo-moon-creamery",
+   "name": "Moo Moon Creamery",
+   "sign": "MOO MOON",
+   "item": "ice cream",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-brain-freeze-barn",
+   "name": "Brain Freeze Barn",
+   "sign": "BRAIN FREEZE",
+   "item": "ice cream",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-melting-pail",
+   "name": "The Melting Pail",
+   "sign": "THE MELTING PAIL",
+   "item": "ice cream",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-sprinkle-silo",
+   "name": "Sprinkle Silo",
+   "sign": "SPRINKLE SILO",
+   "item": "ice cream",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-cone-zone-corner",
+   "name": "Cone Zone Corner",
+   "sign": "CONE ZONE",
+   "item": "ice cream",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-hayride-ice-cream",
+   "name": "Hayride Ice Cream",
+   "sign": "HAYRIDE SCOOPS",
+   "item": "ice cream",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-buttercup-scoops",
+   "name": "Buttercup Scoops",
+   "sign": "BUTTERCUP SCOOPS",
+   "item": "ice cream",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-sundae-best",
+   "name": "Sundae Best",
+   "sign": "SUNDAE BEST",
+   "item": "ice cream",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-shimmy-shake-barn",
+   "name": "Shimmy Shake Barn",
+   "sign": "SHIMMY SHAKES",
+   "item": "milkshakes",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-thick-straw",
+   "name": "The Thick Straw",
+   "sign": "THE THICK STRAW",
+   "item": "milkshakes",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-cloverfield-malts",
+   "name": "Cloverfield Malts",
+   "sign": "CLOVER MALTS",
+   "item": "milkshakes",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-hops-hollow-tent",
+   "name": "Hops Hollow Tent",
+   "sign": "HOPS HOLLOW",
+   "item": "beer and wine",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-rusty-plow-taproom",
+   "name": "Rusty Plow Taproom",
+   "sign": "RUSTY PLOW",
+   "item": "beer and wine",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-vine-and-silo",
+   "name": "Vine & Silo",
+   "sign": "VINE & SILO",
+   "item": "beer and wine",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-thirsty-scarecrow",
+   "name": "The Thirsty Scarecrow",
+   "sign": "DRY SCARECROW",
+   "item": "beer and wine",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-rooster-roast",
+   "name": "Rooster Roast",
+   "sign": "ROOSTER ROAST",
+   "item": "iced coffee and tea",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-sweet-tea-porch",
+   "name": "Sweet Tea Porch",
+   "sign": "SWEET TEA PORCH",
+   "item": "iced coffee and tea",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-early-bird-cold-brew",
+   "name": "Early Bird Cold Brew",
+   "sign": "EARLY BIRD BREW",
+   "item": "iced coffee and tea",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-percolator-wagon",
+   "name": "The Percolator Wagon",
+   "sign": "PERCOLATOR",
+   "item": "iced coffee and tea",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-dapper-dog-on-a-stick",
+   "name": "Dapper Dog on a Stick",
+   "sign": "DAPPER DOGS",
+   "item": "corn dogs",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-golden-dip-dogs",
+   "name": "Golden Dip Dogs",
+   "sign": "GOLDEN DIP",
+   "item": "corn dogs",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-stick-with-me",
+   "name": "Stick With Me",
+   "sign": "STICK WITH ME",
+   "item": "corn dogs",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-batter-box",
+   "name": "The Batter Box",
+   "sign": "THE BATTER BOX",
+   "item": "corn dogs",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-pup-tent-corn-dogs",
+   "name": "Pup Tent Corn Dogs",
+   "sign": "PUP TENT DOGS",
+   "item": "corn dogs",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-husky-dipper",
+   "name": "Husky Dipper",
+   "sign": "HUSKY DIPPER",
+   "item": "corn dogs",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-corn-dog-corral",
+   "name": "Corn Dog Corral",
+   "sign": "CORN DOG CORRAL",
+   "item": "corn dogs",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-double-dunk-dogs",
+   "name": "Double Dunk Dogs",
+   "sign": "DOUBLE DUNK",
+   "item": "corn dogs",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-crispy-coat-co-op",
+   "name": "Crispy Coat Co-op",
+   "sign": "CRISPY COAT",
+   "item": "corn dogs",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-hand-dipped-hanks",
+   "name": "Hand Dipped Hank's",
+   "sign": "HANK'S DIPPED",
+   "item": "corn dogs",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-dog-days-dips",
+   "name": "Dog Days Dips",
+   "sign": "DOG DAZE DIPS",
+   "item": "corn dogs",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-wooden-handle",
+   "name": "The Wooden Handle",
+   "sign": "WOODEN HANDLE",
+   "item": "corn dogs",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-crackle-dog-shack",
+   "name": "Crackle Dog Shack",
+   "sign": "CRACKLE DOG",
+   "item": "corn dogs",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-patty-wagon-palace",
+   "name": "Patty Wagon Palace",
+   "sign": "PATTY PALACE",
+   "item": "burgers",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-sizzle-shed",
+   "name": "The Sizzle Shed",
+   "sign": "THE SIZZLE SHED",
+   "item": "burgers",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-smashed-spatula",
+   "name": "Smashed Spatula",
+   "sign": "SMASHED SPATULA",
+   "item": "burgers",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-griddle-fiddle",
+   "name": "Griddle Fiddle",
+   "sign": "GRIDDLE FIDDLE",
+   "item": "burgers",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-prize-steer-burgers",
+   "name": "Prize Steer Burgers",
+   "sign": "PRIZE STEER",
+   "item": "burgers",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-bun-in-the-barn",
+   "name": "Bun in the Barn",
+   "sign": "BUN IN THE BARN",
+   "item": "burgers",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-flat-top-freds",
+   "name": "Flat Top Fred's",
+   "sign": "FLAT TOP FRED'S",
+   "item": "burgers",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-cattle-call-burgers",
+   "name": "Cattle Call Burgers",
+   "sign": "CATTLE CALL",
+   "item": "burgers",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-barnside-pizza",
+   "name": "Barnside Pizza",
+   "sign": "BARNSIDE PIZZA",
+   "item": "pizza",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-pie-in-the-silo",
+   "name": "Pie in the Silo",
+   "sign": "PIE IN THE SILO",
+   "item": "pizza",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-slice-of-summer",
+   "name": "Slice of Summer",
+   "sign": "SLICE OF SUMMER",
+   "item": "pizza",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-pizza-paddle",
+   "name": "The Pizza Paddle",
+   "sign": "THE PIZZA PADDLE",
+   "item": "pizza",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-crust-harvest",
+   "name": "Crust Harvest",
+   "sign": "CRUST HARVEST",
+   "item": "pizza",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-pepperoni-pasture",
+   "name": "Pepperoni Pasture",
+   "sign": "PEPPERONI PATCH",
+   "item": "pizza",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-big-cheese-slices",
+   "name": "Big Cheese Slices",
+   "sign": "BIG CHEESE",
+   "item": "pizza",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-tractor-wheel-pizza",
+   "name": "Tractor Wheel Pizza",
+   "sign": "TRACTOR WHEELS",
+   "item": "pizza",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-stretch-and-toss",
+   "name": "Stretch & Toss",
+   "sign": "STRETCH & TOSS",
+   "item": "pizza",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-nonnas-fair-oven",
+   "name": "Nonna's Fair Oven",
+   "sign": "NONNA'S OVEN",
+   "item": "pizza",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-pit-and-plate",
+   "name": "Pit and Plate",
+   "sign": "PIT AND PLATE",
+   "item": "barbecue",
+   "grade": 3,
+   "set": "today",
+   "in_3d_test": true,
+   "note": "3D style test stand"
+  },
+  {
+   "id": "stand-smoke-signal-bbq",
+   "name": "Smoke Signal BBQ",
+   "sign": "SMOKE SIGNAL",
+   "item": "barbecue",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-sticky-napkin",
+   "name": "The Sticky Napkin",
+   "sign": "STICKY NAPKIN",
+   "item": "barbecue",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-low-and-slow-joe",
+   "name": "Low and Slow Joe",
+   "sign": "LOW & SLOW JOE",
+   "item": "barbecue",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-sauce-boss-barn",
+   "name": "Sauce Boss Barn",
+   "sign": "SAUCE BOSS",
+   "item": "barbecue",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-blue-smoke-ridge",
+   "name": "Blue Smoke Ridge",
+   "sign": "BLUE SMOKE RIDGE",
+   "item": "barbecue",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-peppers-and-snap",
+   "name": "Peppers & Snap",
+   "sign": "PEPPERS & SNAP",
+   "item": "sausages",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-brat-hatch",
+   "name": "The Brat Hatch",
+   "sign": "THE BRAT HATCH",
+   "item": "sausages",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-kettle-kraut",
+   "name": "Kettle Kraut",
+   "sign": "KETTLE KRAUT",
+   "item": "sausages",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-old-mill-sausage",
+   "name": "Old Mill Sausage",
+   "sign": "OLD MILL LINKS",
+   "item": "sausages",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-grill-haus-wagon",
+   "name": "Grill Haus Wagon",
+   "sign": "GRILL HAUS",
+   "item": "sausages",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-cluckin-good-coop",
+   "name": "Cluckin' Good Coop",
+   "sign": "CLUCKIN' GOOD",
+   "item": "chicken",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-crispy-rooster",
+   "name": "The Crispy Rooster",
+   "sign": "CRISPY ROOSTER",
+   "item": "chicken",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-tender-timber",
+   "name": "Tender Timber",
+   "sign": "TENDER TIMBER",
+   "item": "chicken",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-wingding-coop",
+   "name": "Wingding Coop",
+   "sign": "WINGIN' IT",
+   "item": "chicken",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-hen-house-kitchen",
+   "name": "Hen House Kitchen",
+   "sign": "HEN HOUSE",
+   "item": "chicken",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-golden-nest-fry",
+   "name": "Golden Nest Fry",
+   "sign": "GOLDEN NEST",
+   "item": "chicken",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-sunday-supper-chicken",
+   "name": "Sunday Supper Chicken",
+   "sign": "SUNDAY SUPPER",
+   "item": "chicken",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-taco-trailhead",
+   "name": "Taco Trailhead",
+   "sign": "TACO TRAILHEAD",
+   "item": "tacos",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-tortilla-turnstile",
+   "name": "Tortilla Turnstile",
+   "sign": "TORTILLA TURN",
+   "item": "tacos",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-salsa-corner-tacos",
+   "name": "Salsa Corner Tacos",
+   "sign": "SALSA CORNER",
+   "item": "tacos",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-marigold-taqueria",
+   "name": "Marigold Taqueria",
+   "sign": "MARIGOLD TACOS",
+   "item": "tacos",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-walking-taco-wagon",
+   "name": "Walking Taco Wagon",
+   "sign": "WALKING TACOS",
+   "item": "tacos",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-olive-branch-gyros",
+   "name": "The Olive Branch Gyros",
+   "sign": "OLIVE BRANCH",
+   "item": "gyros",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-blue-door-greek-kitchen",
+   "name": "Blue Door Greek Kitchen",
+   "sign": "BLUE DOOR GREEK",
+   "item": "gyros",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-tzatziki-trailer",
+   "name": "Tzatziki Trailer",
+   "sign": "TZATZIKI TRAILER",
+   "item": "gyros",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-fry-shack",
+   "name": "Fry Shack",
+   "sign": "FRY SHACK",
+   "item": "fries",
+   "grade": 3,
+   "set": "today",
+   "in_3d_test": true,
+   "note": "3D style test stand"
+  },
+  {
+   "id": "stand-spud-silo",
+   "name": "Spud Silo",
+   "sign": "SPUD SILO",
+   "item": "fries",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-salty-tuber",
+   "name": "The Salty Tuber",
+   "sign": "THE SALTY TUBER",
+   "item": "fries",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-curly-q-fries",
+   "name": "Curly Q Fries",
+   "sign": "CURLY Q FRIES",
+   "item": "fries",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-ribbon-cut-fries",
+   "name": "Ribbon Cut Fries",
+   "sign": "RIBBON CUT FRIES",
+   "item": "fries",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-vinegar-and-salt-co",
+   "name": "Vinegar & Salt Co",
+   "sign": "VINEGAR & SALT",
+   "item": "fries",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-bucket-o-spuds",
+   "name": "Bucket o' Spuds",
+   "sign": "BUCKET O' SPUDS",
+   "item": "fries",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-crinkle-creek",
+   "name": "Crinkle Creek",
+   "sign": "CRINKLE CREEK",
+   "item": "fries",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-fresh-dug-fries",
+   "name": "Fresh Dug Fries",
+   "sign": "FRESH DUG FRIES",
+   "item": "fries",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-spiral-spud-works",
+   "name": "Spiral Spud Works",
+   "sign": "SPIRAL SPUDS",
+   "item": "fries",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-sweet-spud-wagon",
+   "name": "Sweet Spud Wagon",
+   "sign": "SWEET SPUDS",
+   "item": "fries",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-loaded-wagon-fries",
+   "name": "Loaded Wagon Fries",
+   "sign": "LOADED WAGON",
+   "item": "fries",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-hot-basket-fries",
+   "name": "Hot Basket Fries",
+   "sign": "HOT BASKET",
+   "item": "fries",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-prize-spud-kitchen",
+   "name": "Prize Spud Kitchen",
+   "sign": "PRIZE SPUDS",
+   "item": "fries",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-funnel-cloud-cakes",
+   "name": "Funnel Cloud Cakes",
+   "sign": "FUNNEL CLOUD",
+   "item": "funnel cakes",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-powdered-porch",
+   "name": "Powdered Porch",
+   "sign": "POWDERED PORCH",
+   "item": "funnel cakes",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-loop-de-dough",
+   "name": "Loop de Dough",
+   "sign": "LOOP DE DOUGH",
+   "item": "funnel cakes",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-sugar-sifter",
+   "name": "The Sugar Sifter",
+   "sign": "SUGAR SIFTER",
+   "item": "funnel cakes",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-dough-tornado",
+   "name": "Dough Tornado",
+   "sign": "DOUGH TORNADO",
+   "item": "funnel cakes",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-snowdrift-funnels",
+   "name": "Snowdrift Funnels",
+   "sign": "SNOWDRIFT",
+   "item": "funnel cakes",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-batter-bucket-cakes",
+   "name": "Batter Bucket Cakes",
+   "sign": "BATTER BUCKET",
+   "item": "funnel cakes",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-corn-barn",
+   "name": "Corn Barn",
+   "sign": "CORN BARN",
+   "item": "kettle corn",
+   "grade": 3,
+   "set": "today",
+   "in_3d_test": true,
+   "note": "3D test sells roasted corn; nearest sim item is kettle corn"
+  },
+  {
+   "id": "stand-kettle-drum-corn",
+   "name": "Kettle Drum Corn",
+   "sign": "KETTLE DRUM",
+   "item": "kettle corn",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-sweet-and-salty-sacks",
+   "name": "Sweet & Salty Sacks",
+   "sign": "SWEET SALTY SACK",
+   "item": "kettle corn",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-copper-pot-corn",
+   "name": "Copper Pot Corn",
+   "sign": "COPPER POT CORN",
+   "item": "kettle corn",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-sugar-cloud",
+   "name": "Sugar Cloud",
+   "sign": "SUGAR CLOUD",
+   "item": "cotton candy",
+   "grade": 2,
+   "set": "today",
+   "in_3d_test": true,
+   "note": "3D style test stand"
+  },
+  {
+   "id": "stand-spun-sunshine",
+   "name": "Spun Sunshine",
+   "sign": "SPUN SUNSHINE",
+   "item": "cotton candy",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-pink-pillow-puffs",
+   "name": "Pink Pillow Puffs",
+   "sign": "PINK PILLOWS",
+   "item": "cotton candy",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-apple-cart",
+   "name": "Apple Cart",
+   "sign": "APPLE CART",
+   "item": "donuts",
+   "grade": 3,
+   "set": "today",
+   "in_3d_test": true,
+   "note": "3D test sells caramel apples; no apple item in sim, filed under donuts"
+  },
+  {
+   "id": "stand-little-ring-bakery",
+   "name": "Little Ring Bakery",
+   "sign": "LITTLE RINGS",
+   "item": "donuts",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-dunked-ring-donuts",
+   "name": "Dunked Ring Donuts",
+   "sign": "DUNKED RINGS",
+   "item": "donuts",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-squeaky-wheel-curds",
+   "name": "Squeaky Wheel Curds",
+   "sign": "SQUEAKY WHEEL",
+   "item": "cheese curds",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-curd-corral",
+   "name": "Curd Corral",
+   "sign": "CURD CORRAL",
+   "item": "cheese curds",
+   "grade": 2,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-melty-milk-can",
+   "name": "The Melty Milk Can",
+   "sign": "MELTY MILK CAN",
+   "item": "cheese curds",
+   "grade": 3,
+   "set": "today"
+  },
+  {
+   "id": "stand-the-puff-parlor",
+   "name": "The Puff Parlor",
+   "sign": "THE PUFF PARLOR",
+   "item": "cream puffs",
+   "grade": 4,
+   "set": "today"
+  },
+  {
+   "id": "stand-twist-and-salt",
+   "name": "Twist and Salt",
+   "sign": "TWIST AND SALT",
+   "item": "funnel cakes",
+   "grade": 2,
+   "set": "today",
+   "in_3d_test": true,
+   "note": "3D test sells pretzels; no pretzel item in sim, filed under funnel cakes"
+  },
+  {
+   "id": "popup-lemons-4-sale",
+   "name": "Lemons 4 Sale",
+   "sign": "LEMONS 4 SALE",
+   "item": "lemonade",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-ade-in-a-cooler",
+   "name": "Ade in a Cooler",
+   "sign": "COOLER ADE",
+   "item": "lemonade",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-big-jug-lemonade",
+   "name": "Big Jug Lemonade",
+   "sign": "BIG JUG",
+   "item": "lemonade",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-kid-sister-lemonade",
+   "name": "Kid Sister Lemonade",
+   "sign": "LIL SIS LEMONS",
+   "item": "lemonade",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-ice-cold-pop",
+   "name": "Ice Cold Pop",
+   "sign": "ICE COLD POP",
+   "item": "soda and slushes",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-cooler-o-cans",
+   "name": "Cooler o' Cans",
+   "sign": "COOLER O CANS",
+   "item": "soda and slushes",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-scoops-out-back",
+   "name": "Scoops Out Back",
+   "sign": "SCOOPS OUT BACK",
+   "item": "ice cream",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-chest-freezer-treats",
+   "name": "Chest Freezer Treats",
+   "sign": "FREEZER TREATS",
+   "item": "ice cream",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-blender-on-a-table",
+   "name": "Blender on a Table",
+   "sign": "SHAKES HERE",
+   "item": "milkshakes",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-lawn-chair-tap",
+   "name": "Lawn Chair Tap",
+   "sign": "LAWN CHAIR TAP",
+   "item": "beer and wine",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-jars-of-sun-tea",
+   "name": "Jars of Sun Tea",
+   "sign": "SUN TEA",
+   "item": "iced coffee and tea",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-dogs-on-sticks",
+   "name": "Dogs on Sticks",
+   "sign": "DOGS ON STICKS",
+   "item": "corn dogs",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-dip-n-fry-tent",
+   "name": "Dip n Fry Tent",
+   "sign": "DIP N FRY",
+   "item": "corn dogs",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-uncle-rays-dogs",
+   "name": "Uncle Ray's Dogs",
+   "sign": "UNCLE RAY'S",
+   "item": "corn dogs",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-pot-of-hot-oil-dogs",
+   "name": "Pot of Hot Oil Dogs",
+   "sign": "FRESH DUNKED",
+   "item": "corn dogs",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-crate-stand-corn-dogs",
+   "name": "Crate Stand Corn Dogs",
+   "sign": "CRATE DOGS",
+   "item": "corn dogs",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-hot-dogs-dunked",
+   "name": "Hot Dogs Dunked",
+   "sign": "DUNKED DOGS",
+   "item": "corn dogs",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-the-folding-table",
+   "name": "The Folding Table",
+   "sign": "CORN DOGS $",
+   "item": "corn dogs",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-burgers-yep",
+   "name": "Burgers Yep",
+   "sign": "BURGERS YEP",
+   "item": "burgers",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-charcoal-charlies",
+   "name": "Charcoal Charlie's",
+   "sign": "CHARLIE'S GRILL",
+   "item": "burgers",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-grill-in-the-grass",
+   "name": "Grill in the Grass",
+   "sign": "GRASS GRILL",
+   "item": "burgers",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-pizza-by-the-slice",
+   "name": "Pizza by the Slice",
+   "sign": "BY THE SLICE",
+   "item": "pizza",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-cardboard-box-pizza",
+   "name": "Cardboard Box Pizza",
+   "sign": "BOX PIZZA",
+   "item": "pizza",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-toaster-oven-slices",
+   "name": "Toaster Oven Slices",
+   "sign": "HOT SLICES",
+   "item": "pizza",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-drum-smoker-dan",
+   "name": "Drum Smoker Dan",
+   "sign": "DAN'S SMOKER",
+   "item": "barbecue",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-ribs-till-gone",
+   "name": "Ribs Till Gone",
+   "sign": "RIBS TIL GONE",
+   "item": "barbecue",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-brats-n-such",
+   "name": "Brats N Such",
+   "sign": "BRATS N SUCH",
+   "item": "sausages",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-big-skillet-sausage",
+   "name": "Big Skillet Sausage",
+   "sign": "BIG SKILLET",
+   "item": "sausages",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-aunt-jos-fried-bird",
+   "name": "Aunt Jo's Fried Bird",
+   "sign": "JO'S FRIED BIRD",
+   "item": "chicken",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-chicken-in-a-sack",
+   "name": "Chicken in a Sack",
+   "sign": "SACK O CHICKEN",
+   "item": "chicken",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-tacos-right-here",
+   "name": "Tacos Right Here",
+   "sign": "TACOS HERE",
+   "item": "tacos",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-tailgate-tacos",
+   "name": "Tailgate Tacos",
+   "sign": "TAILGATE TACOS",
+   "item": "tacos",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-gyros-under-the-tarp",
+   "name": "Gyros Under the Tarp",
+   "sign": "TARP GYROS",
+   "item": "gyros",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-taters-cut-here",
+   "name": "Taters Cut Here",
+   "sign": "TATERS CUT HERE",
+   "item": "fries",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-grease-n-salt",
+   "name": "Grease n Salt",
+   "sign": "GREASE N SALT",
+   "item": "fries",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-paper-cone-fries",
+   "name": "Paper Cone Fries",
+   "sign": "CONE O FRIES",
+   "item": "fries",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-fries-from-a-van",
+   "name": "Fries From a Van",
+   "sign": "VAN FRIES",
+   "item": "fries",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-spuds-cheap-ish",
+   "name": "Spuds Cheap-ish",
+   "sign": "SPUDS",
+   "item": "fries",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-bag-o-fries",
+   "name": "Bag o' Fries",
+   "sign": "BAG O FRIES",
+   "item": "fries",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-squiggle-cakes",
+   "name": "Squiggle Cakes",
+   "sign": "SQUIGGLE CAKES",
+   "item": "funnel cakes",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-moms-fry-pan-cakes",
+   "name": "Mom's Fry Pan Cakes",
+   "sign": "MOM'S FRY CAKES",
+   "item": "funnel cakes",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-pop-pot-corn",
+   "name": "Pop Pot Corn",
+   "sign": "POP POT",
+   "item": "kettle corn",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-sugar-fluff-cart",
+   "name": "Sugar Fluff Cart",
+   "sign": "SUGAR FLUFF",
+   "item": "cotton candy",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-hole-in-one-donuts",
+   "name": "Hole in One Donuts",
+   "sign": "DONUT HOLES",
+   "item": "donuts",
+   "grade": 1,
+   "set": "popup"
+  },
+  {
+   "id": "popup-curds-in-a-cup",
+   "name": "Curds in a Cup",
+   "sign": "CURDS IN A CUP",
+   "item": "cheese curds",
+   "grade": 1,
+   "set": "popup"
+  }
+ ],
+ "rides": [
+  {
+   "id": "ride-visitor-from-beyond",
+   "name": "Visitor from Beyond",
+   "real": "Alien Abduction",
+   "set": "today",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "spinning thrill ride",
+   "kind_source": "guess",
+   "csv_row": 1
+  },
+  {
+   "id": "ride-honey-bear-hop",
+   "name": "Honey Bear Hop",
+   "real": "Bear Affair",
+   "set": "today",
+   "class": "Family",
+   "height": "42 in minimum",
+   "kind": "family spin ride",
+   "kind_source": "guess",
+   "csv_row": 2
+  },
+  {
+   "id": "ride-the-big-splashdown",
+   "name": "The Big Splashdown",
+   "real": "Big Kahuna",
+   "set": "today",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "large swinging thrill ride",
+   "kind_source": "guess",
+   "csv_row": 3
+  },
+  {
+   "id": "ride-puddle-bumpers",
+   "name": "Puddle Bumpers",
+   "real": "Bumper Boats",
+   "generic": true,
+   "set": "today",
+   "class": "Family",
+   "height": "none listed",
+   "kind": "water ride",
+   "kind_source": "research file",
+   "csv_row": 4
+  },
+  {
+   "id": "ride-the-grand-sunflower-wheel",
+   "name": "The Grand Sunflower Wheel",
+   "real": "Century Wheel",
+   "set": "today",
+   "class": "Family",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "Ferris wheel",
+   "kind_source": "research file",
+   "csv_row": 5
+  },
+  {
+   "id": "ride-little-whistle-express",
+   "name": "Little Whistle Express",
+   "real": "Choo Choo Express",
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in with adult; 44 in alone",
+   "kind": "train",
+   "kind_source": "research file",
+   "csv_row": 6
+  },
+  {
+   "id": "ride-the-sentinel",
+   "name": "The Sentinel",
+   "real": "Defender",
+   "set": "today",
+   "class": "Thrill",
+   "height": "55 in minimum",
+   "kind": "tall spinning thrill ride",
+   "kind_source": "guess",
+   "csv_row": 7
+  },
+  {
+   "id": "ride-cellar-drop",
+   "name": "Cellar Drop",
+   "real": "Downdraft",
+   "set": "today",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "drop-and-spin thrill ride",
+   "kind_source": "guess",
+   "csv_row": 8
+  },
+  {
+   "id": "ride-baby-wyvern-flyers",
+   "name": "Baby Wyvern Flyers",
+   "real": "Dragons",
+   "generic": true,
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in minimum; 54 in maximum",
+   "kind": "small flying ride",
+   "kind_source": "guess",
+   "csv_row": 9
+  },
+  {
+   "id": "ride-backroad-buggy-bounce",
+   "name": "Backroad Buggy Bounce",
+   "real": "Dune Buggy Jump",
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in minimum",
+   "kind": "bouncing kiddie ride",
+   "kind_source": "guess",
+   "csv_row": 10
+  },
+  {
+   "id": "ride-dusty-gulch-railroad",
+   "name": "Dusty Gulch Railroad",
+   "real": "El Paso Train",
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in minimum; 48 in maximum",
+   "kind": "train",
+   "kind_source": "research file",
+   "csv_row": 11
+  },
+  {
+   "id": "ride-tiny-tiller-tractors",
+   "name": "Tiny Tiller Tractors",
+   "real": "Farm Tractors",
+   "generic": true,
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in minimum; 54 in maximum",
+   "kind": "",
+   "kind_source": "guess",
+   "csv_row": 12
+  },
+  {
+   "id": "ride-burlap-blitz-slide",
+   "name": "Burlap Blitz Slide",
+   "real": "Fast Trax Slide",
+   "set": "today",
+   "class": "Family",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "slide",
+   "kind_source": "research file",
+   "csv_row": 13
+  },
+  {
+   "id": "ride-floppy-ear-flyers",
+   "name": "Floppy Ear Flyers",
+   "real": "Flying Elephants",
+   "generic": true,
+   "set": "today",
+   "class": null,
+   "height": "36 in with adult; 48 in alone",
+   "kind": "flying kiddie ride",
+   "kind_source": "guess",
+   "csv_row": 14
+  },
+  {
+   "id": "ride-gunny-sack-slide",
+   "name": "Gunny Sack Slide",
+   "real": "Fun Slide",
+   "generic": true,
+   "set": "today",
+   "class": "Family",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "slide",
+   "kind_source": "research file",
+   "csv_row": 15
+  },
+  {
+   "id": "ride-snappy-swamp-friends",
+   "name": "Snappy Swamp Friends",
+   "real": "Gators",
+   "generic": true,
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in minimum; 54 in maximum",
+   "kind": "kiddie go-round",
+   "kind_source": "guess",
+   "csv_row": 16
+  },
+  {
+   "id": "ride-far-out-wagon",
+   "name": "Far Out Wagon",
+   "real": "Groovy Bus",
+   "set": "today",
+   "class": "Kiddie",
+   "height": "39 in minimum; 54 in maximum",
+   "kind": "swinging kiddie bus",
+   "kind_source": "guess",
+   "csv_row": 17
+  },
+  {
+   "id": "ride-power-chord",
+   "name": "Power Chord",
+   "real": "Hard Rock",
+   "set": "today",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "loud swinging thrill ride",
+   "kind_source": "guess",
+   "csv_row": 18
+  },
+  {
+   "id": "ride-creaky-manor",
+   "name": "Creaky Manor",
+   "real": "Haunted House",
+   "generic": true,
+   "set": "today",
+   "class": "Thrill",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "dark ride",
+   "kind_source": "research file",
+   "csv_row": 19
+  },
+  {
+   "id": "ride-whirlybird-kids",
+   "name": "Whirlybird Kids",
+   "real": "Helicopters",
+   "generic": true,
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "kiddie helicopter ride",
+   "kind_source": "guess",
+   "csv_row": 20
+  },
+  {
+   "id": "ride-corkscrew-sky",
+   "name": "Corkscrew Sky",
+   "real": "Helix 360",
+   "set": "today",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "looping thrill ride",
+   "kind_source": "guess",
+   "csv_row": 21
+  },
+  {
+   "id": "ride-copper-wyrm-coaster",
+   "name": "Copper Wyrm Coaster",
+   "real": "Iron Dragon Coaster",
+   "set": "today",
+   "class": "Thrill",
+   "height": "48 in with adult; 52 in alone",
+   "kind": "roller coaster",
+   "kind_source": "research file",
+   "csv_row": 22
+  },
+  {
+   "id": "ride-boogie-barn-funhouse",
+   "name": "Boogie Barn Funhouse",
+   "real": "Jukebox Fun House",
+   "set": "today",
+   "class": "Thrill",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "funhouse",
+   "kind_source": "research file",
+   "csv_row": 23
+  },
+  {
+   "id": "ride-kickstand-kids",
+   "name": "Kickstand Kids",
+   "real": "Jumping Cycles",
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in minimum; 54 in maximum",
+   "kind": "kiddie motorcycle ride",
+   "kind_source": "guess",
+   "csv_row": 24
+  },
+  {
+   "id": "ride-peanut-parade",
+   "name": "Peanut Parade",
+   "real": "Jumping Jumbos",
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "elephant-style kiddie flyer",
+   "kind_source": "guess",
+   "csv_row": 25
+  },
+  {
+   "id": "ride-box-kite-soar",
+   "name": "Box Kite Soar",
+   "real": "Kite Flyer",
+   "set": "today",
+   "class": null,
+   "height": "42 in minimum",
+   "kind": "flying ride",
+   "kind_source": "guess",
+   "csv_row": 26
+  },
+  {
+   "id": "ride-the-long-way-down",
+   "name": "The Long Way Down",
+   "real": "Mega Drop",
+   "set": "today",
+   "class": "Thrill",
+   "height": "54 in minimum",
+   "kind": "drop tower",
+   "kind_source": "research file",
+   "csv_row": 27
+  },
+  {
+   "id": "ride-city-mouse-maze",
+   "name": "City Mouse Maze",
+   "real": "Metro Maze",
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "walk-through maze",
+   "kind_source": "research file",
+   "csv_row": 28
+  },
+  {
+   "id": "ride-banana-grove-maze",
+   "name": "Banana Grove Maze",
+   "real": "Monkey Maze",
+   "set": "today",
+   "class": "Family",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "walk-through maze",
+   "kind_source": "research file",
+   "csv_row": 29
+  },
+  {
+   "id": "ride-mud-bog-rigs",
+   "name": "Mud Bog Rigs",
+   "real": "Monster Trucks",
+   "generic": true,
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "kiddie truck ride",
+   "kind_source": "guess",
+   "csv_row": 30
+  },
+  {
+   "id": "ride-comet-cage",
+   "name": "Comet Cage",
+   "real": "Orbitor",
+   "set": "today",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "spinning thrill ride",
+   "kind_source": "guess",
+   "csv_row": 31
+  },
+  {
+   "id": "ride-lantern-garden-express",
+   "name": "Lantern Garden Express",
+   "real": "Orient Express",
+   "set": "today",
+   "class": "Family",
+   "height": "36 in with adult; 48 in alone",
+   "kind": "family train or coaster",
+   "kind_source": "guess",
+   "csv_row": 32
+  },
+  {
+   "id": "ride-four-wheel-frolic",
+   "name": "Four Wheel Frolic",
+   "real": "Quadzilla",
+   "set": "today",
+   "class": "Family",
+   "height": "32 in with adult; 42 in alone",
+   "kind": "family off-road ride",
+   "kind_source": "guess",
+   "csv_row": 33
+  },
+  {
+   "id": "ride-hoop-of-embers",
+   "name": "Hoop of Embers",
+   "real": "Ring of Fire",
+   "set": "today",
+   "class": null,
+   "height": "48 in minimum",
+   "kind": "full-loop thrill ride",
+   "kind_source": "guess",
+   "csv_row": 34
+  },
+  {
+   "id": "ride-sock-hop-cruisers",
+   "name": "Sock Hop Cruisers",
+   "real": "Rock N Cars",
+   "set": "today",
+   "class": "Family",
+   "height": "42 in with adult; 48 in alone",
+   "kind": "family car ride",
+   "kind_source": "guess",
+   "csv_row": 35
+  },
+  {
+   "id": "ride-stinger-swirl",
+   "name": "Stinger Swirl",
+   "real": "Scorpion",
+   "generic": true,
+   "set": "today",
+   "class": "Thrill",
+   "height": "42 in with adult; 48 in alone",
+   "kind": "spinning ride",
+   "kind_source": "research file",
+   "csv_row": 36
+  },
+  {
+   "id": "ride-high-seas-swing",
+   "name": "High Seas Swing",
+   "real": "Ships Ahoy",
+   "set": "today",
+   "class": "Family",
+   "height": "42 in minimum",
+   "kind": "swinging family ride",
+   "kind_source": "guess",
+   "csv_row": 37
+  },
+  {
+   "id": "ride-cloudline-cruiser",
+   "name": "Cloudline Cruiser",
+   "real": "Skyliner",
+   "set": "today",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "high spinning thrill ride",
+   "kind_source": "guess",
+   "csv_row": 38
+  },
+  {
+   "id": "ride-eight-leg-jig",
+   "name": "Eight Leg Jig",
+   "real": "Spider",
+   "generic": true,
+   "set": "today",
+   "class": "Thrill",
+   "height": "42 in with adult; 48 in alone",
+   "kind": "arm spinning ride",
+   "kind_source": "guess",
+   "csv_row": 39
+  },
+  {
+   "id": "ride-top-spinner-frenzy",
+   "name": "Top Spinner Frenzy",
+   "real": "Spinout",
+   "set": "today",
+   "class": null,
+   "height": "52 in minimum (page also shows a 48 in maximum that looks like a typo)",
+   "kind": "spinning thrill ride",
+   "kind_source": "guess",
+   "csv_row": 40
+  },
+  {
+   "id": "ride-thunderhead-run",
+   "name": "Thunderhead Run",
+   "real": "Storm",
+   "generic": true,
+   "set": "today",
+   "class": null,
+   "height": "42 in with adult; 48 in alone",
+   "kind": "",
+   "kind_source": "guess",
+   "csv_row": 41
+  },
+  {
+   "id": "ride-dizzy-gravy-boats",
+   "name": "Dizzy Gravy Boats",
+   "real": "Tea Cups",
+   "generic": true,
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in minimum",
+   "kind": "spinning cup ride",
+   "kind_source": "guess",
+   "csv_row": 42
+  },
+  {
+   "id": "ride-barrel-roll-twirl",
+   "name": "Barrel Roll Twirl",
+   "real": "Thunder Fest",
+   "set": "today",
+   "class": "Thrill",
+   "height": "42 in with adult; 52 in alone",
+   "kind": "tilting spin ride",
+   "kind_source": "guess",
+   "csv_row": 43
+  },
+  {
+   "id": "ride-prairie-twirl",
+   "name": "Prairie Twirl",
+   "real": "Tilt-A-Whirl",
+   "set": "today",
+   "class": "Thrill",
+   "height": "42 in with adult; 48 in alone",
+   "kind": "family spin ride",
+   "kind_source": "guess",
+   "csv_row": 44
+  },
+  {
+   "id": "ride-cyclone-cellar",
+   "name": "Cyclone Cellar",
+   "real": "Tornado",
+   "generic": true,
+   "set": "today",
+   "class": "Family",
+   "height": "44 in with adult; 48 in alone",
+   "kind": "spinning thrill ride",
+   "kind_source": "guess",
+   "csv_row": 45
+  },
+  {
+   "id": "ride-tumbleweed",
+   "name": "Tumbleweed",
+   "real": "Twister",
+   "generic": true,
+   "set": "today",
+   "class": "Thrill",
+   "height": "42 in minimum",
+   "kind": "spinning thrill ride",
+   "kind_source": "guess",
+   "csv_row": 46
+  },
+  {
+   "id": "ride-goofy-hound-coaster",
+   "name": "Goofy Hound Coaster",
+   "real": "Wacky Dog",
+   "set": "today",
+   "class": "Family",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "small family coaster",
+   "kind_source": "guess",
+   "csv_row": 47
+  },
+  {
+   "id": "ride-topsy-turvy-shack",
+   "name": "Topsy Turvy Shack",
+   "real": "Wacky Shack",
+   "set": "today",
+   "class": "Thrill",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "funhouse",
+   "kind_source": "research file",
+   "csv_row": 48
+  },
+  {
+   "id": "ride-prairie-swings",
+   "name": "Prairie Swings",
+   "real": "Wave Swinger",
+   "set": "today",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "swing ride",
+   "kind_source": "research file",
+   "csv_row": 49
+  },
+  {
+   "id": "ride-puddle-duck-boats",
+   "name": "Puddle Duck Boats",
+   "real": "Wet Boats",
+   "set": "today",
+   "class": "Kiddie",
+   "height": "36 in minimum; 48 in maximum",
+   "kind": "water ride",
+   "kind_source": "research file",
+   "csv_row": 50
+  },
+  {
+   "id": "ride-weathervane-whirl",
+   "name": "Weathervane Whirl",
+   "real": "Windjammer",
+   "set": "today",
+   "class": null,
+   "height": "36 in minimum",
+   "kind": "",
+   "kind_source": "guess",
+   "csv_row": 51
+  },
+  {
+   "id": "ride-bubbles-the-whale",
+   "name": "Bubbles the Whale",
+   "real": "Winky the Whale",
+   "set": "today",
+   "class": null,
+   "height": "32 in minimum",
+   "kind": "",
+   "kind_source": "guess",
+   "csv_row": 52
+  },
+  {
+   "id": "ride-weightless-wonder-drum",
+   "name": "Weightless Wonder Drum",
+   "real": "Zero Gravity",
+   "set": "today",
+   "class": "Thrill",
+   "height": "42 in minimum; 77 in maximum",
+   "kind": "gravity spin ride",
+   "kind_source": "guess",
+   "csv_row": 53
+  },
+  {
+   "id": "ride-the-big-stitch",
+   "name": "The Big Stitch",
+   "real": "Zipper",
+   "generic": true,
+   "set": "today",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "vertical flipping cage ride",
+   "kind_source": "guess",
+   "csv_row": 54
+  },
+  {
+   "id": "ride-zig-zag-zoom",
+   "name": "Zig Zag Zoom",
+   "real": "Zumur",
+   "set": "today",
+   "class": "Thrill",
+   "height": "42 in minimum",
+   "kind": "fast spinning thrill ride",
+   "kind_source": "guess",
+   "csv_row": 55
+  },
+  {
+   "id": "ride-rusty-rooster-coaster",
+   "name": "Rusty Rooster Coaster",
+   "set": "rundown",
+   "class": "Family",
+   "height": "42 in minimum",
+   "kind": "roller coaster",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-the-squeaky-wheel",
+   "name": "The Squeaky Wheel",
+   "set": "rundown",
+   "class": "Family",
+   "height": "36 in with adult; 48 in alone",
+   "kind": "Ferris wheel",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-grandpas-merry-go-round",
+   "name": "Grandpa's Merry-Go-Round",
+   "set": "rundown",
+   "class": "Kiddie",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "carousel",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-tin-can-twirl",
+   "name": "Tin Can Twirl",
+   "set": "rundown",
+   "class": "Family",
+   "height": "36 in minimum",
+   "kind": "spinning cup ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-old-smoky-train",
+   "name": "Old Smoky Train",
+   "set": "rundown",
+   "class": "Kiddie",
+   "height": "36 in minimum; 54 in maximum",
+   "kind": "train",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-bumpy-barrels",
+   "name": "Bumpy Barrels",
+   "set": "rundown",
+   "class": "Family",
+   "height": "42 in minimum",
+   "kind": "barrel spin ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-the-rattletrap",
+   "name": "The Rattletrap",
+   "set": "rundown",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "tilting spin ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-pony-cart-circle",
+   "name": "Pony Cart Circle",
+   "set": "rundown",
+   "class": "Kiddie",
+   "height": "36 in minimum; 48 in maximum",
+   "kind": "kiddie go-round",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-paint-chip-swings",
+   "name": "Paint Chip Swings",
+   "set": "rundown",
+   "class": "Family",
+   "height": "42 in minimum",
+   "kind": "swing ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-little-red-trucks",
+   "name": "Little Red Trucks",
+   "set": "rundown",
+   "class": "Kiddie",
+   "height": "36 in minimum; 54 in maximum",
+   "kind": "kiddie truck ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-crooked-house",
+   "name": "Crooked House",
+   "set": "rundown",
+   "class": "Family",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "funhouse",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-spooky-shed",
+   "name": "Spooky Shed",
+   "set": "rundown",
+   "class": "Thrill",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "dark ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-kettle-spin",
+   "name": "Kettle Spin",
+   "set": "rundown",
+   "class": "Family",
+   "height": "42 in minimum",
+   "kind": "spinning ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-junior-jets",
+   "name": "Junior Jets",
+   "set": "rundown",
+   "class": "Kiddie",
+   "height": "36 in minimum; 54 in maximum",
+   "kind": "kiddie flying ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-the-patched-slide",
+   "name": "The Patched Slide",
+   "set": "rundown",
+   "class": "Family",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "slide",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-duck-tub-float",
+   "name": "Duck Tub Float",
+   "set": "rundown",
+   "class": "Kiddie",
+   "height": "36 in minimum; 48 in maximum",
+   "kind": "water ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-hay-baler",
+   "name": "Hay Baler",
+   "set": "rundown",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "spinning thrill ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-bouncy-buckboard",
+   "name": "Bouncy Buckboard",
+   "set": "rundown",
+   "class": "Kiddie",
+   "height": "36 in minimum; 54 in maximum",
+   "kind": "bouncing kiddie ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-the-lopsided-looper",
+   "name": "The Lopsided Looper",
+   "set": "rundown",
+   "class": "Thrill",
+   "height": "48 in minimum",
+   "kind": "swinging thrill ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-frog-pond-hoppers",
+   "name": "Frog Pond Hoppers",
+   "set": "rundown",
+   "class": "Kiddie",
+   "height": "36 in minimum; 54 in maximum",
+   "kind": "kiddie hop ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-teeter-ship",
+   "name": "Teeter Ship",
+   "set": "rundown",
+   "class": "Family",
+   "height": "42 in minimum",
+   "kind": "swinging ship",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-mirror-shack",
+   "name": "Mirror Shack",
+   "set": "rundown",
+   "class": "Family",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "walk-through maze",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-wobble-bus",
+   "name": "Wobble Bus",
+   "set": "rundown",
+   "class": "Kiddie",
+   "height": "36 in minimum; 54 in maximum",
+   "kind": "swinging kiddie bus",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-old-iron-octopus",
+   "name": "Old Iron Octopus",
+   "set": "rundown",
+   "class": "Thrill",
+   "height": "42 in with adult; 48 in alone",
+   "kind": "arm spinning ride",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-sputter-cars",
+   "name": "Sputter Cars",
+   "set": "rundown",
+   "class": "Family",
+   "height": "42 in with adult; 48 in alone",
+   "kind": "bumper cars",
+   "kind_source": "invented"
+  },
+  {
+   "id": "ride-lucky-ladybugs",
+   "name": "Lucky Ladybugs",
+   "set": "rundown",
+   "class": "Kiddie",
+   "height": "36 in with adult; 42 in alone",
+   "kind": "small family coaster",
+   "kind_source": "invented"
+  }
+ ],
+ "sponsors": [
+  {
+   "id": "sponsor-fizzwell-soda",
+   "name": "Fizzwell Soda",
+   "category": "soft drink",
+   "fits_assets": [
+    "drinks",
+    "midway"
+   ]
+  },
+  {
+   "id": "sponsor-gingham-pop-works",
+   "name": "Gingham Pop Works",
+   "category": "soft drink",
+   "fits_assets": [
+    "drinks",
+    "kids"
+   ]
+  },
+  {
+   "id": "sponsor-three-creeks-credit-union",
+   "name": "Three Creeks Credit Union",
+   "category": "bank or credit union",
+   "fits_assets": [
+    "hall",
+    "packages"
+   ]
+  },
+  {
+   "id": "sponsor-plowshare-savings-bank",
+   "name": "Plowshare Savings Bank",
+   "category": "bank or credit union",
+   "fits_assets": [
+    "days",
+    "gates"
+   ]
+  },
+  {
+   "id": "sponsor-harrow-and-sons-implement",
+   "name": "Harrow & Sons Implement",
+   "category": "farm equipment dealer",
+   "fits_assets": [
+    "packages",
+    "gates"
+   ]
+  },
+  {
+   "id": "sponsor-green-furrow-equipment",
+   "name": "Green Furrow Equipment",
+   "category": "farm equipment dealer",
+   "fits_assets": [
+    "days",
+    "stages"
+   ]
+  },
+  {
+   "id": "sponsor-pantry-lane-markets",
+   "name": "Pantry Lane Markets",
+   "category": "grocery chain",
+   "fits_assets": [
+    "days",
+    "stages"
+   ]
+  },
+  {
+   "id": "sponsor-bushel-basket-foods",
+   "name": "Bushel Basket Foods",
+   "category": "grocery chain",
+   "fits_assets": [
+    "kids",
+    "packages"
+   ]
+  },
+  {
+   "id": "sponsor-dutch-hollow-motors",
+   "name": "Dutch Hollow Motors",
+   "category": "car dealer",
+   "fits_assets": [
+    "gates",
+    "packages"
+   ]
+  },
+  {
+   "id": "sponsor-sunny-acre-auto-group",
+   "name": "Sunny Acre Auto Group",
+   "category": "car dealer",
+   "fits_assets": [
+    "days",
+    "midway"
+   ]
+  },
+  {
+   "id": "sponsor-cornfield-wireless",
+   "name": "Cornfield Wireless",
+   "category": "phone company",
+   "fits_assets": [
+    "midway",
+    "drones"
+   ]
+  },
+  {
+   "id": "sponsor-haymow-mobile",
+   "name": "Haymow Mobile",
+   "category": "phone company",
+   "fits_assets": [
+    "stages",
+    "drones"
+   ]
+  },
+  {
+   "id": "sponsor-steady-barn-insurance",
+   "name": "Steady Barn Insurance",
+   "category": "insurance agency",
+   "fits_assets": [
+    "hall",
+    "chairlift"
+   ]
+  },
+  {
+   "id": "sponsor-porchlight-mutual",
+   "name": "Porchlight Mutual",
+   "category": "insurance agency",
+   "fits_assets": [
+    "days",
+    "kids"
+   ]
+  },
+  {
+   "id": "sponsor-96-3-the-haymaker",
+   "name": "96.3 The Haymaker",
+   "category": "radio station",
+   "fits_assets": [
+    "stages",
+    "hall"
+   ]
+  },
+  {
+   "id": "sponsor-kettle-ridge-radio",
+   "name": "Kettle Ridge Radio",
+   "category": "radio station",
+   "fits_assets": [
+    "stages",
+    "days"
+   ]
+  },
+  {
+   "id": "sponsor-maple-bend-regional-health",
+   "name": "Maple Bend Regional Health",
+   "category": "hospital",
+   "fits_assets": [
+    "kids",
+    "days"
+   ]
+  },
+  {
+   "id": "sponsor-good-neighbor-childrens-clinic",
+   "name": "Good Neighbor Children's Clinic",
+   "category": "hospital",
+   "fits_assets": [
+    "kids"
+   ]
+  },
+  {
+   "id": "sponsor-clover-cash-draw",
+   "name": "Clover Cash Draw",
+   "category": "lottery-style game",
+   "fits_assets": [
+    "chairlift",
+    "midway"
+   ]
+  },
+  {
+   "id": "sponsor-ridgepole-family-builders",
+   "name": "Ridgepole Family Builders",
+   "category": "home builder",
+   "fits_assets": [
+    "hall",
+    "packages"
+   ]
+  },
+  {
+   "id": "sponsor-brightfield-power-co-op",
+   "name": "Brightfield Power Co-op",
+   "category": "electric utility",
+   "fits_assets": [
+    "drones",
+    "hall"
+   ]
+  },
+  {
+   "id": "sponsor-scoop-and-pail-dairy",
+   "name": "Scoop & Pail Dairy",
+   "category": "dairy",
+   "fits_assets": [
+    "kids",
+    "stages"
+   ]
+  },
+  {
+   "id": "sponsor-flapjack-flour-mills",
+   "name": "Flapjack Flour Mills",
+   "category": "food maker",
+   "fits_assets": [
+    "days",
+    "packages"
+   ]
+  },
+  {
+   "id": "sponsor-bramble-hardware",
+   "name": "Bramble Hardware",
+   "category": "hardware chain",
+   "fits_assets": [
+    "gates",
+    "packages"
+   ]
+  }
+ ],
+ "exhibit_booths": [
+  {
+   "id": "booth-gutter-guys-of-maple-bend",
+   "name": "Gutter Guys of Maple Bend",
+   "category": "home"
+  },
+  {
+   "id": "booth-sunroom-sisters",
+   "name": "Sunroom Sisters",
+   "category": "home"
+  },
+  {
+   "id": "booth-dry-cellar-company",
+   "name": "Dry Cellar Company",
+   "category": "home"
+  },
+  {
+   "id": "booth-sturdy-sill-windows",
+   "name": "Sturdy Sill Windows",
+   "category": "home"
+  },
+  {
+   "id": "booth-deck-and-porch-depot",
+   "name": "Deck & Porch Depot",
+   "category": "home"
+  },
+  {
+   "id": "booth-porchlight-mutual-booth",
+   "name": "Porchlight Mutual Booth",
+   "category": "insurance"
+  },
+  {
+   "id": "booth-steady-barn-coverage",
+   "name": "Steady Barn Coverage",
+   "category": "insurance"
+  },
+  {
+   "id": "booth-nest-egg-planners",
+   "name": "Nest Egg Planners",
+   "category": "insurance"
+  },
+  {
+   "id": "booth-rainy-day-advisors",
+   "name": "Rainy Day Advisors",
+   "category": "insurance"
+  },
+  {
+   "id": "booth-fencepost-financial",
+   "name": "Fencepost Financial",
+   "category": "insurance"
+  },
+  {
+   "id": "booth-helping-hands-fellowship",
+   "name": "Helping Hands Fellowship",
+   "category": "outreach"
+  },
+  {
+   "id": "booth-little-white-steeple-church",
+   "name": "Little White Steeple Church",
+   "category": "outreach"
+  },
+  {
+   "id": "booth-friends-of-the-river",
+   "name": "Friends of the River",
+   "category": "outreach"
+  },
+  {
+   "id": "booth-neighbors-for-libraries",
+   "name": "Neighbors for Libraries",
+   "category": "outreach"
+  },
+  {
+   "id": "booth-county-civic-party-tent",
+   "name": "County Civic Party Tent",
+   "category": "outreach"
+  },
+  {
+   "id": "booth-skillet-sam-demos",
+   "name": "Skillet Sam Demos",
+   "category": "cookware"
+  },
+  {
+   "id": "booth-the-never-stick-pan-man",
+   "name": "The Never-Stick Pan Man",
+   "category": "cookware"
+  },
+  {
+   "id": "booth-copper-kettle-kitchen",
+   "name": "Copper Kettle Kitchen",
+   "category": "cookware"
+  },
+  {
+   "id": "booth-quick-chop-knife-works",
+   "name": "Quick Chop Knife Works",
+   "category": "cookware"
+  },
+  {
+   "id": "booth-waterless-cooker-wares",
+   "name": "Waterless Cooker Wares",
+   "category": "cookware"
+  },
+  {
+   "id": "booth-sparkle-cloth-company",
+   "name": "Sparkle Cloth Company",
+   "category": "cleaning"
+  },
+  {
+   "id": "booth-mop-magic-demos",
+   "name": "Mop Magic Demos",
+   "category": "cleaning"
+  },
+  {
+   "id": "booth-spotless-spout",
+   "name": "Spotless Spout",
+   "category": "cleaning"
+  },
+  {
+   "id": "booth-grime-time-solutions",
+   "name": "Grime Time Solutions",
+   "category": "cleaning"
+  },
+  {
+   "id": "booth-squeegee-queen",
+   "name": "Squeegee Queen",
+   "category": "cleaning"
+  },
+  {
+   "id": "booth-whiz-bang-peelers",
+   "name": "Whiz-Bang Peelers",
+   "category": "gadgets"
+  },
+  {
+   "id": "booth-the-handy-doodad",
+   "name": "The Handy Doodad",
+   "category": "gadgets"
+  },
+  {
+   "id": "booth-miracle-hose-hut",
+   "name": "Miracle Hose Hut",
+   "category": "gadgets"
+  },
+  {
+   "id": "booth-clever-clamp-co",
+   "name": "Clever Clamp Co",
+   "category": "gadgets"
+  },
+  {
+   "id": "booth-wonder-wrench-world",
+   "name": "Wonder Wrench World",
+   "category": "gadgets"
+  },
+  {
+   "id": "booth-scoop-a-pound-sweets",
+   "name": "Scoop-a-Pound Sweets",
+   "category": "candy"
+  },
+  {
+   "id": "booth-the-taffy-barrel",
+   "name": "The Taffy Barrel",
+   "category": "candy"
+  },
+  {
+   "id": "booth-gumdrop-wagon",
+   "name": "Gumdrop Wagon",
+   "category": "candy"
+  },
+  {
+   "id": "booth-fudge-by-the-slab",
+   "name": "Fudge by the Slab",
+   "category": "candy"
+  },
+  {
+   "id": "booth-jellybean-junction",
+   "name": "Jellybean Junction",
+   "category": "candy"
+  },
+  {
+   "id": "booth-quilted-acre",
+   "name": "Quilted Acre",
+   "category": "crafts"
+  },
+  {
+   "id": "booth-whittle-and-grain",
+   "name": "Whittle & Grain",
+   "category": "crafts"
+  },
+  {
+   "id": "booth-beeswax-hollow",
+   "name": "Beeswax Hollow",
+   "category": "crafts"
+  },
+  {
+   "id": "booth-lazy-loom-weavers",
+   "name": "Lazy Loom Weavers",
+   "category": "crafts"
+  },
+  {
+   "id": "booth-button-box-crafts",
+   "name": "Button Box Crafts",
+   "category": "crafts"
+  },
+  {
+   "id": "booth-happy-feet-massagers",
+   "name": "Happy Feet Massagers",
+   "category": "health"
+  },
+  {
+   "id": "booth-back-porch-recliners",
+   "name": "Back Porch Recliners",
+   "category": "health"
+  },
+  {
+   "id": "booth-the-cozy-cushion",
+   "name": "The Cozy Cushion",
+   "category": "health"
+  },
+  {
+   "id": "booth-stretch-easy-wellness",
+   "name": "Stretch Easy Wellness",
+   "category": "health"
+  },
+  {
+   "id": "booth-calm-corner-massage",
+   "name": "Calm Corner Massage",
+   "category": "health"
+  },
+  {
+   "id": "booth-county-extension-table",
+   "name": "County Extension Table",
+   "category": "public"
+  },
+  {
+   "id": "booth-maple-bend-career-school",
+   "name": "Maple Bend Career School",
+   "category": "public"
+  },
+  {
+   "id": "booth-department-of-parks-booth",
+   "name": "Department of Parks Booth",
+   "category": "public"
+  },
+  {
+   "id": "booth-prairie-state-tech-college",
+   "name": "Prairie State Tech College",
+   "category": "public"
+  },
+  {
+   "id": "booth-volunteer-fire-company",
+   "name": "Volunteer Fire Company",
+   "category": "public"
+  }
+ ],
+ "concert_acts": [
+  {
+   "id": "act-the-juice-box-jamboree",
+   "real": {
+    "name": "KIDZ BOP",
+    "years": [
+     2022,
+     2023,
+     2024,
+     2025
+    ]
+   },
+   "parody": "Kidz Popcorn",
+   "invented": "The Juice Box Jamboree",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "kids and families"
+  },
+  {
+   "id": "act-the-porch-steps",
+   "real": {
+    "name": "Generation Radio",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "Generation Radish",
+   "invented": "The Porch Steps",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-iron-highway",
+   "real": {
+    "name": "Foreigner",
+    "years": [
+     2022,
+     2025
+    ]
+   },
+   "parody": "The Forager",
+   "invented": "Iron Highway",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-dj-silo-slim",
+   "real": {
+    "name": "Nelly",
+    "years": [
+     2022,
+     2026
+    ]
+   },
+   "parody": "Whoa Nelly",
+   "invented": "DJ Silo Slim",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-cole-harbor",
+   "real": {
+    "name": "Breland",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "Breadland",
+   "invented": "Cole Harbor",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-velvet-avenue",
+   "real": {
+    "name": "Dru Hill",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "Drumstick Hill",
+   "invented": "Velvet Avenue",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-marcus-vale",
+   "real": {
+    "name": "Raheem DeVaughn",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "Raheem DeLawn",
+   "invented": "Marcus Vale",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-caleb-stonebridge",
+   "real": {
+    "name": "Zach Williams",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "Snack Williams",
+   "invented": "Caleb Stonebridge",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-lantern-hill",
+   "real": {
+    "name": "We The Kingdom",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "We The Kettledrum",
+   "invented": "Lantern Hill",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-the-moonlight-harmonics",
+   "real": {
+    "name": "The Drifters",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "The Sifters",
+   "invented": "The Moonlight Harmonics",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-wade-harlan",
+   "real": {
+    "name": "Scotty McCreery",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "Scotty McCreamery",
+   "invented": "Wade Harlan",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-laugh-track-benny",
+   "real": {
+    "name": "Gabriel Iglesias",
+    "years": [
+     2022,
+     2024
+    ]
+   },
+   "parody": "Gabriel Igloosias",
+   "invented": "Laugh Track Benny",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-mc-cold-front",
+   "real": {
+    "name": "Ice Cube",
+    "years": [
+     2022,
+     2024
+    ]
+   },
+   "parody": "Shaved Ice",
+   "invented": "MC Cold Front",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-old-dusty-rhodes-road",
+   "real": {
+    "name": "Willie Nelson",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "Wheelie Nelson",
+   "invented": "Old Dusty Rhodes Road",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-eli-marsh",
+   "real": {
+    "name": "Noah Guthrie",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "Noah Gotpie",
+   "invented": "Eli Marsh",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-the-groove-porch",
+   "real": {
+    "name": "Lakeside",
+    "years": [
+     2022
+    ]
+   },
+   "parody": "Cakeside",
+   "invented": "The Groove Porch",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-brass-tractor",
+   "real": {
+    "name": "Con Funk Shun",
+    "years": [
+     2022,
+     2025
+    ]
+   },
+   "parody": "Corn Funk Shun",
+   "invented": "Brass Tractor",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-hollis-ridge",
+   "real": {
+    "name": "Clint Black",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Clint Blackberry",
+   "invented": "Hollis Ridge",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-josie-fern",
+   "real": {
+    "name": "Emily Ann Roberts",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Emily Ann Rhubarb",
+   "invented": "Josie Fern",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-static-orchard",
+   "real": {
+    "name": "Third Eye Blind",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Third Pie Bind",
+   "invented": "Static Orchard",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-copper-lemon",
+   "real": {
+    "name": "The Main Squeeze",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "The Main Cheese",
+   "invented": "Copper Lemon",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-darnell-rivers",
+   "real": {
+    "name": "Keith Sweat",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Keith Sweet",
+   "invented": "Darnell Rivers",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-silk-meridian",
+   "real": {
+    "name": "Ginuwine",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Genuine Twine",
+   "invented": "Silk Meridian",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-lil-porch-swing",
+   "real": {
+    "name": "Yung Gravy",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Yum Gravy",
+   "invented": "Lil Porch Swing",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-neon-pancake",
+   "real": {
+    "name": "bbno$",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "bbq$",
+   "invented": "Neon Pancake",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-morning-bell",
+   "real": {
+    "name": "Casting Crowns",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Casting Crullers",
+   "invented": "Morning Bell",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-four-sharp-suits",
+   "real": {
+    "name": "1964 The Tribute",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "1964 The Tater Tribute",
+   "invented": "Four Sharp Suits",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-mc-thunder-barn",
+   "real": {
+    "name": "Ludacris",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Ludicrispy",
+   "invented": "MC Thunder Barn",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-paper-comet",
+   "real": {
+    "name": "Styx",
+    "years": [
+     2023,
+     2026
+    ]
+   },
+   "parody": "Corn Stix",
+   "invented": "Paper Comet",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-gravel-road-boogie",
+   "real": {
+    "name": "Foghat",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Froghat",
+   "invented": "Gravel Road Boogie",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-cody-lanternfield",
+   "real": {
+    "name": "Tyler Hubbard",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Tiller Hubbard",
+   "invented": "Cody Lanternfield",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-grady-pike",
+   "real": {
+    "name": "Matt Stell",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Matt Stall",
+   "invented": "Grady Pike",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-chuckle-chester",
+   "real": {
+    "name": "Jeff Dunham",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Jeff Done-Ham",
+   "invented": "Chuckle Chester",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-juniper-moss",
+   "real": {
+    "name": "Lindsey Stirling",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Lindsey Stirring",
+   "invented": "Juniper Moss",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "kids and families"
+  },
+  {
+   "id": "act-the-kitchen-sink-band",
+   "real": {
+    "name": "Walk Off The Earth",
+    "years": [
+     2023
+    ]
+   },
+   "parody": "Walk Off The Hearth",
+   "invented": "The Kitchen Sink Band",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "kids and families"
+  },
+  {
+   "id": "act-long-fence-line",
+   "real": {
+    "name": "Alabama",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Alabanana",
+   "invented": "Long Fence Line",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-tess-calloway",
+   "real": {
+    "name": "Jade Eagleson",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Jade Beagleson",
+   "invented": "Tess Calloway",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-harbor-static",
+   "real": {
+    "name": "Stone Temple Pilots",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Scone Temple Pilots",
+   "invented": "Harbor Static",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-northbound-sparrows",
+   "real": {
+    "name": "Soul Asylum",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "",
+   "invented": "Northbound Sparrows",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults",
+   "parody_note": "Every pun tried stayed on the idea of an asylum, which is not kind."
+  },
+  {
+   "id": "act-the-porch-light-four",
+   "real": {
+    "name": "Boyz II Men",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Boyz II Hen",
+   "invented": "The Porch Light Four",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-giggles-mcgraw",
+   "real": {
+    "name": "Preacher Lawson",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Peacher Lawson",
+   "invented": "Giggles McGraw",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-los-vientos-del-valle",
+   "real": {
+    "name": "La Zenda Norteña",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "La Merienda Norteña",
+   "invented": "Los Vientos del Valle",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-hope-ellery",
+   "real": {
+    "name": "Lauren Daigle",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Lauren Bagel",
+   "invented": "Hope Ellery",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-dean-valentine",
+   "real": {
+    "name": "Stephen Sanchez",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Stephen Sundaes",
+   "invented": "Dean Valentine",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-tin-roof-club",
+   "real": {
+    "name": "Ray Bull",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Hay Bull",
+   "invented": "Tin Roof Club",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-the-buckle-street-funk",
+   "real": {
+    "name": "Ohio Players",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Ohio Layers",
+   "invented": "The Buckle Street Funk",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-satellite-social",
+   "real": {
+    "name": "Midnight Star",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Midnight Steer",
+   "invented": "Satellite Social",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-boone-hatcher",
+   "real": {
+    "name": "Jamey Johnson",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Jamey Jamjar",
+   "invented": "Boone Hatcher",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-the-loose-fenceposts",
+   "real": {
+    "name": "Southall",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "Southstall",
+   "invented": "The Loose Fenceposts",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-sunset-porch-revue",
+   "real": {
+    "name": "Hotel California",
+    "years": [
+     2024
+    ]
+   },
+   "parody": "",
+   "invented": "Sunset Porch Revue",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults",
+   "parody_note": "The act's name is also a song title, so a pun on it would echo the song."
+  },
+  {
+   "id": "act-rhett-callow",
+   "real": {
+    "name": "Warren Zeiders",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Warren Cider",
+   "invented": "Rhett Callow",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-callie-brooks",
+   "real": {
+    "name": "Hailey Whitters",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Hailey Fritters",
+   "invented": "Callie Brooks",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-the-pocket-watch-revue",
+   "real": {
+    "name": "Morris Day and The Time",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Morris Hay and The Thyme",
+   "invented": "The Pocket Watch Revue",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-sparkle-singalong",
+   "real": {
+    "name": "Let's Sing Taylor",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Let's Sing Trailer",
+   "invented": "Sparkle Singalong",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "kids and families"
+  },
+  {
+   "id": "act-micah-rise",
+   "real": {
+    "name": "Tauren Wells",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Tauren Waffles",
+   "invented": "Micah Rise",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-levi-meadows",
+   "real": {
+    "name": "Josiah Queen",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Josiah Bean",
+   "invented": "Levi Meadows",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-the-neon-scrunchies",
+   "real": {
+    "name": "Sixteen Candles",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Sixteen Kettles",
+   "invented": "The Neon Scrunchies",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-aunt-peg-tells-all",
+   "real": {
+    "name": "Leanne Morgan",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Lean-To Morgan",
+   "invented": "Aunt Peg Tells All",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-young-harvest",
+   "real": {
+    "name": "T-Pain",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Tee-Pane",
+   "invented": "Young Harvest",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-dj-hayloft",
+   "real": {
+    "name": "DJ Montay",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "DJ Monte Cristo",
+   "invented": "DJ Hayloft",
+   "level": "local",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-june-atlas",
+   "real": {
+    "name": "Quinn XCII",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Quinn XCOW",
+   "invented": "June Atlas",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-wren-holloway",
+   "real": {
+    "name": "Chelsea Cutler",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Chelsea Cutlet",
+   "invented": "Wren Holloway",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-basement-atlas",
+   "real": {
+    "name": "AJR",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "AJRye",
+   "invented": "Basement Atlas",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-postcard-summer",
+   "real": {
+    "name": "Valley",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Valley-Ho",
+   "invented": "Postcard Summer",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-buck-carver",
+   "real": {
+    "name": "Trace Adkins",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Trace Napkins",
+   "invented": "Buck Carver",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-jody-pratt",
+   "real": {
+    "name": "Alex Miller",
+    "years": [
+     2025
+    ]
+   },
+   "parody": "Alex Mulberry",
+   "invented": "Jody Pratt",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-ray-sunfield",
+   "real": {
+    "name": "Don Felder",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Don Fiddler",
+   "invented": "Ray Sunfield",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-the-silly-orange-show",
+   "real": {
+    "name": "Be Like Blippi Tour",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Be Like Biscuit Tour",
+   "invented": "The Silly Orange Show",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "kids and families"
+  },
+  {
+   "id": "act-velour-voltage",
+   "real": {
+    "name": "S.O.S. Band",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "The S.O.S. Sauce Band",
+   "invented": "Velour Voltage",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-the-shine-machine",
+   "real": {
+    "name": "Dazz Band",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Razz Berry Band",
+   "invented": "The Shine Machine",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-clara-vale-band",
+   "real": {
+    "name": "Alison Krauss & Union Station",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Alison Crouton & Onion Station",
+   "invented": "Clara Vale Band",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-curtis-dell",
+   "real": {
+    "name": "Sammy Kershaw",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Sammy Kernelshaw",
+   "invented": "Curtis Dell",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-far-harbor",
+   "real": {
+    "name": "for KING + COUNTRY",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "for CORN + COUNTY",
+   "invented": "Far Harbor",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-arena-lights-revue",
+   "real": {
+    "name": "Journey from the Heart",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Turkey from the Heart",
+   "invented": "Arena Lights Revue",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-goofy-gus-live",
+   "real": {
+    "name": "\"Weird Al\" Yankovic",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Weird Pal Yankapeach",
+   "invented": "Goofy Gus Live",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "kids and families"
+  },
+  {
+   "id": "act-the-velvet-lantern-revue",
+   "real": {
+    "name": "Tusk",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Husk",
+   "invented": "The Velvet Lantern Revue",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-colt-ransom",
+   "real": {
+    "name": "Bailey Zimmerman",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Hay Bailey Zimmerman",
+   "invented": "Colt Ransom",
+   "level": "headliner",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-sadie-corbin",
+   "real": {
+    "name": "Chandler Walters",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Chandelier Walters",
+   "invented": "Sadie Corbin",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-junction-nine",
+   "real": {
+    "name": "Blues Traveler",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Bleu Cheese Traveler",
+   "invented": "Junction Nine",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-juniper-road",
+   "real": {
+    "name": "Gin Blossoms",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Grin Blossoms",
+   "invented": "Juniper Road",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-second-shift-parade",
+   "real": {
+    "name": "Spin Doctors",
+    "years": [
+     2026
+    ]
+   },
+   "parody": "Spin Tractors",
+   "invented": "Second Shift Parade",
+   "level": "national",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-pickaway-pickers-county-band",
+   "real": null,
+   "parody": "",
+   "invented": "Pickaway Pickers County Band",
+   "level": "local",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-brass-hats-community-band",
+   "real": null,
+   "parody": "",
+   "invented": "Brass Hats Community Band",
+   "level": "local",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-granny-mabels-fiddle-circle",
+   "real": null,
+   "parody": "",
+   "invented": "Granny Mabel's Fiddle Circle",
+   "level": "local",
+   "level_is_judgment": true,
+   "audience": "kids and families"
+  },
+  {
+   "id": "act-night-of-a-thousand-jukeboxes-tribute",
+   "real": null,
+   "parody": "",
+   "invented": "Night of a Thousand Jukeboxes Tribute",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  },
+  {
+   "id": "act-big-hair-saturday-80s-tribute",
+   "real": null,
+   "parody": "",
+   "invented": "Big Hair Saturday 80s Tribute",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-boots-and-fringe-country-tribute",
+   "real": null,
+   "parody": "",
+   "invented": "Boots and Fringe Country Tribute",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-professor-bubbles-kids-show",
+   "real": null,
+   "parody": "",
+   "invented": "Professor Bubbles Kids Show",
+   "level": "local",
+   "level_is_judgment": true,
+   "audience": "kids and families"
+  },
+  {
+   "id": "act-mr-drowsy-the-hypnotist",
+   "real": null,
+   "parody": "",
+   "invented": "Mr. Drowsy the Hypnotist",
+   "level": "local",
+   "level_is_judgment": true,
+   "audience": "adults"
+  },
+  {
+   "id": "act-kazoo-kazam-magic-hour",
+   "real": null,
+   "parody": "",
+   "invented": "Kazoo Kazam Magic Hour",
+   "level": "local",
+   "level_is_judgment": true,
+   "audience": "kids and families"
+  },
+  {
+   "id": "act-the-barnyard-ventriloquist-revue",
+   "real": null,
+   "parody": "",
+   "invented": "The Barnyard Ventriloquist Revue",
+   "level": "local",
+   "level_is_judgment": true,
+   "audience": "kids and families"
+  },
+  {
+   "id": "act-garage-door-heroes",
+   "real": null,
+   "parody": "",
+   "invented": "Garage Door Heroes",
+   "level": "local",
+   "level_is_judgment": true,
+   "audience": "teens and young adults"
+  },
+  {
+   "id": "act-polka-dot-polka-band",
+   "real": null,
+   "parody": "",
+   "invented": "Polka Dot Polka Band",
+   "level": "regional",
+   "level_is_judgment": true,
+   "audience": "older adults"
+  }
+ ]
+}

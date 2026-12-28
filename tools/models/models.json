@@ -1,0 +1,15 @@
+{
+ "note": "What the bake makes from each source file. The livestock here keeps the bought pack's own shape: only the rabbit does so now, and all other animals are in bodies.json. Scale makes each one larger than the pack has it, because everything a guest looks at on the grounds is drawn a little large, so it reads from the game's camera. Speed is the pack's own walking speed in metres a second, before scaling. Rates say how many moments of a second each clip keeps. Slack is how far, in metres, a surface may move while triangles that lie flat side by side are drawn together: the pack's eyes are cut into hundreds that nobody can see. Parts smaller than small, as a share of the animal's height, are left out of the lighter animals. Keep names the colours of the eyes, the red comb and the beaks, which always stay (the sheep has a size of its own, for the lumps of its fleece), and legs the bones, ears too, that keep all their parts. Palettes are the three looks, in order.",
+ "unit": 0.002,
+ "livestock": {
+  "unit": 0.001, "turn": 0.0005, "slack": 0.0012, "small": 0.075, "keep": ["#f6f0e4", "#1d1d1f", "#d8362b", "#e8962a", "#f0a830", "#f0902a"], "legs": "Leg|Shin|Hoof|Foot|Paw|Ear",
+  "rates": {"Idle": 8, "Walk": 30, "Eat": 10, "Call": 8},
+  "palettes": ["Textures/FA_Palette.png", "Textures/FA_Palette_B.png", "Textures/FA_Palette_C.png"],
+  "animals": {
+   "rabbit": {"file": "Rabbit.glb", "scale": 1.45, "speed": 0.258}
+  }
+ },
+ "things": {
+  "cart": {"file": "model.obj", "length": 2.4, "turn": 90, "parts": {"mat21": "body", "mat17": "tires", "mat22": "seats", "mat16": "metal", "mat12": "lights", "mat15": "load", "mat9": "load", "mat18": "load"}, "splits": [{"from": "body", "to": "roof", "low": [null, 1.55, null]}, {"from": "tires", "to": "trim", "low": [null, 0.5, null]}, {"from": "seats", "to": "hubs", "high": [null, 0.48, null]}, {"from": "body", "to": "hubs", "low": [0.6, null, null], "high": [null, 0.42, null]}, {"from": "body", "to": "hubs", "high": [-0.6, 0.42, null]}]}
+ }
+}

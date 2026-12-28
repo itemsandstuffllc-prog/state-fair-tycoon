@@ -9,20 +9,53 @@ Needs Node 22.18 or newer, which runs TypeScript directly.
 ```
 npm install
 npm test                 # type check, unit tests, then one test per balance target
-npm run experiments      # writes results/*.csv and results/REPORT.md (about 8 minutes)
+npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
 npm run calibrate        # prints the default season beside the anchors
+node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
 
-`npm test` takes about 7 minutes. `TARGET_SEEDS=1000 npm test` checks the targets with as many seeds as the report. The default is 500. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
+`npm test` takes about 30 minutes. `TARGET_SEEDS=1000 npm test` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
 
 ## Two starts
 
 `newFair(seed)` gives the game's default start, `rundown`: a neglected fair with half its food lots shut, mostly pop-up stands, a small old carnival, one half-used exhibit hall and tired landmarks. `defaultPolicy('rundown')` gives the settings that go with it.
 
-`newFair(seed, 'today')` gives the real 2026 fair as first modeled. It is the calibration reference for targets 1 to 14. Vendor grades, food and ride variety, exhibit halls and sponsor deals are held neutral there. `newFair(seed, 'today', true)` switches them on. Season one is then identical and later seasons drift.
+`newFair(seed, 'today')` gives the real 2026 fair as first modeled. It is the calibration reference for targets 1 to 14. Vendor grades, food and ride variety, exhibit halls and sponsor deals are held neutral there. `newFair(seed, 'today', true)` switches them on. Ride lines come on with them. `newFair(seed, 'today', true, false)` leaves the lines out, and season one is then identical to the plain start, with later seasons drifting. That comparison also needs the parts of Addendum 6 off, see below.
 
-Food deal days, closing shows and theme cards are off in both starts until the policy asks for them.
+Restrooms, the chairlift, the butter display, the dairy counter and shade follow the newer systems too: on in `rundown`, off in the plain `today`, on in `newFair(seed, 'today', true)`. A fifth argument sets them apart. `false` turns all five off, and a list such as `['restrooms', 'shade']` turns on only those. `src/runners/earlier.ts` holds the starts that each earlier addendum was measured with.
+
+A sixth argument turns on balance fixes from Addendum 7, see below.
+
+Food deal days, closing shows, theme cards and the bill of concert acts are off in both starts until the policy asks for them. A policy with no `bill` keeps the three original concert tiers.
+
+## Balance switches
+
+Addendum 7 holds nine fixes from the balance review, each with its own switch in `FairState.balance`. All of them are off. `newFair(seed, 'rundown', true, true, true, ['costCurve', 'stormClause'])` turns on the two that it names. To make one part of the game, add its name to `balance.on` in `src/tunables.ts`. Every new fair then starts with it, and the fingerprints in `test/regression.test.ts` have to be taken again.
+
+| Switch | What it does |
+|---|---|
+| `costCurve` | Running costs follow the crowd in a straight line with no cap, and lots and landmarks cost less to keep open |
+| `signatureLimit` | At most 20 signature stands, and no commission under 10% |
+| `stormClause` | One loan payment can wait a year after a season with three storm days or more |
+| `chaperoneNeedsOfficers` | The chaperone rule works only as far as officers are there to check |
+| `rentVacancy` | Booth rent over market leaves the same share of every category empty |
+| `readouts` | Records security coverage in `coverage` on each day. `loanWarning(state, policy)` in `src/core/readouts.ts` works with or without it. No outcome changes |
+| `hallsByCrowd` | Which booths guests like depends on who came and on rain |
+| `carnivalGuarantee` | The two larger carnivals cost a yearly guarantee and can be lost after a poor season |
+| `coolingCapacity` | A cooling station serves 3,000 guests in a zone and needs staff |
+
+The numbers behind each are in `../design/balance/fix-pick-list.md` and Part 7 of the report.
+
+## Things to buy
+
+Addendum 8 gives late money a use. None of it acts until a manager buys or pledges it, and a fair with nothing bought plays exactly as before. The rules are in `src/core/later.ts`, the numbers in `later` in `src/tunables.ts`, and the results in Part 8 of the report.
+
+- **Bought once, in winter,** in the last argument of `winter`: `big` for the five building projects, `ownRides`, `buses`, and `unlock` to pay for the next fair. They are kept in `FairState.bought`.
+- **Paid season by season,** in `Policy.extras`: `pledges`, `parade`, `glassFee`, `hallRate`, `office` and `insurance`.
+- **`unlockCheck(state)`** says which of the three conditions for the next fair hold. Call it after `collectLoan`.
+- **A day's part** is in `extras` on the day, and a season's books are in `extras` on the season. All of these are left out when nothing is in use.
+- **`LATER_BOTS`** holds the four managers that use it: saver, builder, giver and showman.
 
 ## How it is organized
 
@@ -31,7 +64,7 @@ Food deal days, closing shows and theme cards are off in both starts until the p
 | `src/tunables.ts` | Every constant, each marked ANCHOR, DERIVED, spec or design choice |
 | `src/core/types.ts` | The data: policy, fair state, day and season results |
 | `src/core/context.ts` | Weather and luck for each day. Depends only on seed and year |
-| `src/core/day.ts` | One day in 14 hourly steps: demand, parking, zones, food, rides, night tension, satisfaction |
+| `src/core/day.ts` | One day in 14 hourly steps: demand, parking, zones, food, rides, night tension, satisfaction. `beginDay`, `advanceHour`, `finishDay` and the changes a player can make between hours |
 | `src/core/vendors.ts` | Vendor contracts, grades, sales split, winter decisions, applicants, RV hookups, the fair's own stands |
 | `src/core/site.ts` | What is open: lots, halls, landmarks, repairs, and how running costs follow |
 | `src/core/items.ts` | Food variety: 21 items, duplicates, new-item bump |
@@ -40,20 +73,73 @@ Food deal days, closing shows and theme cards are off in both starts until the p
 | `src/core/sponsors.ts` | Sponsor offers and deals |
 | `src/core/events.ts` | Food deal days and the closing show |
 | `src/core/themes.ts` | Theme cards, repeats, shifted visits. The cards are data in `tunables.ts` |
-| `src/data/ohio_rides.ts` | Ohio's 2026 ride list with height limits. Swappable, the names are not final |
+| `src/core/lines.ts` | Ride capacity: who wants which ride, who waits and who gives up |
+| `src/core/mood.ts` | Vendor mood by day, its causes, and warnings. A readout. Nothing uses it |
+| `src/core/acts.ts` | The concert bill: demand, ticket price, bookings and deposits |
+| `src/core/grounds.ts` | Addendum 6 in one place: the five switches and what each part starts a day with |
+| `src/core/restrooms.ts` | Restroom visits, the walk to other zones, lines, condition, attendants, portable units |
+| `src/core/chairlift.ts` | Chairlift tickets, the crew at each station and the line at each |
+| `src/core/butter.ts` | The butter display's theme, its lift and its sponsor |
+| `src/core/dairy.ts` | The counter beside the butter display |
+| `src/core/shade.ts` | Shaded places, who rests in them on a hot day, and trees |
+| `src/core/balance.ts` | Addendum 7: the list of switches, and the commission floor |
+| `src/core/later.ts` | Addendum 8: the next fair, projects, pledges, the parade, owned rides and buses, rentals, insurance |
+| `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
+| `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
+| `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |
+| `src/data/ohio_rides.ts` | Ohio's 2026 ride list with height limits and riders an hour. Swappable, the names are not final |
+| `src/data/acts.ts` | The 24 concert acts by id. Display names belong in a separate file, never here |
 | `src/core/season.ts` | Twelve days and the profit and loss |
 | `src/core/offseason.ts` | Loan, reputation, parcels, ride wear |
 | `src/core/run.ts` | Plays several seasons with a manager |
-| `src/bots.ts` | The five scripted managers. `EVENT_BOTS` adds deal days and shows, `THEME_BOTS` adds theme cards |
+| `src/bots.ts` | The five scripted managers. `EVENT_BOTS` adds deal days and shows, `THEME_BOTS` adds theme cards. `moodBot` answers vendor warnings. `LATER_BOTS` buys what Addendum 8 offers |
 | `src/runners/` | Experiments, targets and the report. The only code that reads or writes files |
 
 ## Using the core in the game
 
 1. `newFair(seed)` makes the starting state and `defaultPolicy('rundown')` the starting settings.
-2. `simulateSeason(state, policy)` plays 12 days. To play one day at a time, call `simulateDay` with each context from `seasonContexts`. Carry bad press and shifted visits between days, and use the deal-day market on deal days, as `simulateSeason` does.
+2. `simulateSeason(state, policy)` plays 12 days in one call. To stop between hours, see below.
 3. `collectLoan` takes the payment after closing day.
-4. `winter` runs repairs, vendor decisions, reputation, land purchases, the carnival contract, booth lets and sponsor deals, and returns next year's state.
+4. `winter` pays deposits on next year's acts, then runs repairs, vendor decisions, reputation, land purchases, the carnival contract, booth lets and sponsor deals, and returns next year's state.
 
 All of these return new data and leave their inputs alone. Each random stream is named, so changing a policy never changes the weather.
+
+Winter work goes in the last argument of `winter`: lots and projects as before, plus `reopenRestrooms` and `buildRestrooms` by zone and `plantTrees` for one outdoor zone. The policy handed to `winter` decides whether the butter display gets a new theme. In the policy, `portables`, `attendants`, `chairlift` and `dairy` hold the rest of Addendum 6. A day's results for these parts are in `grounds` on the day, which is left out when all five are off.
+
+Vendor mood is separate: `seasonMood(state, policy, daysSoFar)` gives every vendor's mood, the causes and any warnings after the days played. Call it whenever the player looks.
+
+## Step a day hour by hour
+
+```ts
+import { newFair } from './src/core/offseason.ts';
+import { defaultPolicy } from './src/core/policy.ts';
+import { advanceHour, dayOver } from './src/core/day.ts';
+import { beginSeason, closeDay, finishSeason, openDay } from './src/core/season.ts';
+
+const state = newFair(1), policy = defaultPolicy('rundown');
+let season = beginSeason(state, policy);
+
+while (season.days.length < season.contexts.length) {
+  let day = openDay(state, policy, season);     // 9:00, nothing played yet
+  while (!dayOver(day)) {
+    // day.now holds the crowd, tension by zone, incidents and so on. day.now.hour is the next hour, 0 is 9:00.
+    const worried = day.now.hour >= 9 && Math.max(...day.now.tension) > 40;
+    day = advanceHour(day, worried ? { officers: [10, 12, 25, 6, 6, 10] } : undefined);
+  }
+  season = closeDay(season, day);               // books the day, carries bad press into tomorrow
+}
+const result = finishSeason(state, policy, season);
+```
+
+With no changes this gives exactly what `simulateSeason` gives. For a single day outside a season, use `beginDay`, `advanceHour` and `finishDay`.
+
+`advanceHour` takes a second argument with any of these: `officers` by zone, `moveStaff` between departments, `parkAndRide` lots, `openCoolRooms`, `closeZones`, `closeHour`, `chairliftCrew` (Kiddieland, then the Cardinal Gate). The day passed in is not changed, so keeping it is an undo. `day` and `season` are plain data: save them with `JSON.stringify` between any two hours. Don't edit the policy during the season. The game's mid-day choices go through `advanceHour`.
+
+## Rules for new data
+
+- An act in `src/data/acts.ts` has an id, a level, an audience, a draw, a booking price, a reference price and a price band. It has no name and no kind of music. What a concert does to the night comes only from the size and age mix of its crowd.
+- The same goes for the night in general: trouble comes from unsupervised teens and crowding, never from who people are.
+- Tastes in exhibit booths are by the four existing age groups, as for rides. Saturation and vacancy have one number for every booth category.
+- Restroom visit rates have one number for each existing guest group and differ only by age-linked need. Nothing else about a guest may enter them.
 
 Nothing here is copied from OpenRCT2. Parcel and landmark names are placeholders until licensing is settled.

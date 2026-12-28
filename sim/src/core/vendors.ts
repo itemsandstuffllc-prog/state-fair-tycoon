@@ -1,10 +1,12 @@
 import { TUNABLES as T } from '../tunables.ts';
 import { clamp, normal, pick, stream, sum } from './rng.ts';
 import type { Rng } from './rng.ts';
+import { houseRules } from './balance.ts';
 import { dealDepth, isDealDay } from './events.ts';
 import { ITEM_COUNT, hasDeal, itemsOf, varietyEffect } from './items.ts';
 import type { VarietyEffect } from './items.ts';
 import { parcelEffects } from './policy.ts';
+import { dairyPlan } from './dairy.ts';
 import { ownStandCount } from './site.ts';
 import type { DayResult, FairState, LotKind, Policy, Tier, Vendor, VendorSettlement, WinterReport } from './types.ts';
 
@@ -16,7 +18,7 @@ export const TIERS: readonly Tier[] = ['popup', 'local', 'established', 'iconic'
 
 export function rateFor(v: Pick<Vendor, 'lot' | 'discount'>, p: Policy): number {
   const offset = v.lot === 'hall' ? V.hallOffset : v.lot === 'prime' ? p.primeOffset : 0;
-  return clamp(p.commission + offset - v.discount, V.minRate, 0.6);
+  return clamp(p.commission + offset - v.discount, p.rateFloor ?? V.minRate, 0.6);
 }
 
 /** Menu price against normal. Vendors pass part of any fee change into prices. */
@@ -129,7 +131,8 @@ export interface FoodMarkets {
   items: number;
 }
 
-export function foodMarkets(state: FairState, p: Policy, deal = false): FoodMarkets {
+export function foodMarkets(state: FairState, policy: Policy, deal = false): FoodMarkets {
+  const p = houseRules(state, policy);
   const zero = () => [[0, 0, 0], [0, 0, 0]];
   const capacity = zero(), num = zero(), den = zero(), fee = zero();
   let iconic = 0, pw = 0, w = 0, qw = 0, stands = 0;
@@ -186,7 +189,8 @@ function pullOf(v: Vendor, p: Policy, variety: VarietyEffect, deal: boolean): nu
 }
 
 /** Splits the season's private market sales over vendors. Gross always equals commission plus what the vendor keeps. */
-export function settle(state: FairState, p: Policy, days: DayResult[]): VendorSettlement[] {
+export function settle(state: FairState, policy: Policy, days: DayResult[]): VendorSettlement[] {
+  const p = houseRules(state, policy);
   const variety = varietyEffect(state);
   const gross = state.vendors.map(() => 0), onDeal = state.vendors.map(() => 0);
   for (const deal of [false, true]) {
@@ -211,47 +215,67 @@ export function settle(state: FairState, p: Policy, days: DayResult[]): VendorSe
   });
 }
 
+/** Season-wide reasons to leave that do not show in a vendor's own books. */
+export interface Grievances { /** Extra chance to quit by category, from the fair's own cheap stands. */ undercut: number[]; /** The same for drink stands indoors, from a cheap dairy counter. */ undercutHall: number; exclusive: boolean; /** Deal days past the tolerated number, deeper ones counting more. */ dealsOver: number }
+
+/** The fair's own cheap stands and an exclusive drink deal sour the vendors who compete with them. So do too many deal days. */
+export function grievances(state: FairState, p: Policy): Grievances {
+  const undercut = [0, 0, 0];
+  for (let i = 0; i < ownStandCount(p); i++) undercut[T.ownStands.categories[i % T.ownStands.categories.length]!]! += T.ownStands.undercut * clamp(1 - p.ownStandPrice, 0, 1);
+  const dairy = state.parts.dairy ? dairyPlan(state, p) : null;
+  return { undercut, undercutHall: dairy ? T.ownStands.undercut * clamp(1 - dairy.price, 0, 1) : 0, exclusive: hasDeal(state, 'drinks'), dealsOver: Math.max(0, new Set(p.dealDays).size - T.dealDay.tolerated) * dealDepth(p.dealPrice) };
+}
+
+/**
+ * How likely a vendor is to quit this winter, given its smoothed sales (`trend`) and what deal portions cost it. The winter decision
+ * and the mood readout both use this. A vendor with no hookup can also leave for that reason alone, which is not counted here.
+ */
+export function quitOdds(v: Vendor, p: Policy, dealCost: number, g: Grievances): { chance: number; countered: boolean; discount: number } {
+  let discount = v.discount, countered = false;
+  const judge = () => {
+    const rate = rateFor({ lot: v.lot, discount }, p);
+    return takeHome(v, v.trend * v.normalGross, rate, menuPrice(v, rate), p.rvFee) / (v.reservation * v.normalGross) - dealCost / (v.reservation * v.normalGross);
+  };
+  let ratio = judge();
+  let extra = needsHookup(v.tier) && v.hasHookup ? T.rv.feeLeave * Math.max(0, p.rvFee - T.rv.fee) / 1000 : 0;
+  if (ratio < V.counterBand) {
+    countered = true;
+    const accept = p.acceptCounters === 'all' || (p.acceptCounters === 'iconic' && v.tier === 'iconic');
+    if (accept && discount < 2 * V.counterCut) {
+      discount += V.counterCut;
+      ratio = judge();
+    } else extra += V.refusedExtraLeave;
+  }
+  extra += T.dealDay.leave[v.tier] * g.dealsOver;
+  if (side(v) === 0) extra += g.undercut[v.category]!;
+  else if (v.category === 0) extra += g.undercutHall;
+  if (g.exclusive && v.category === 0) extra += T.sponsors.exclusiveLeave;
+  return { chance: clamp(V.baseAttrition + extra + 1 / (1 + Math.exp(-V.leaveSteepness * (1 - ratio))), 0, 1), countered, discount };
+}
+
 /** Winter: every vendor returns, counters or leaves, then outside applicants fill the empty lots. */
-export function winterVendors(state: FairState, p: Policy, settlements: VendorSettlement[]): { vendors: Vendor[]; nextId: number; report: WinterReport; newcomers: number } {
+export function winterVendors(state: FairState, policy: Policy, settlements: VendorSettlement[]): { vendors: Vendor[]; nextId: number; report: WinterReport; newcomers: number } {
+  const p = houseRules(state, policy);
   const rng = stream(state.seed, 'winter', state.year);
   const hookups = hookupCount({ ...state, year: state.year + 1 }, p);
   const pool = state.vendors.map((v) => ({ ...v }));
   assignHookups(pool, hookups);
   const report: WinterReport = {
     returned: 0, left: 0, countered: 0, applicants: 0, hired: 0, hiredQuality: 0, applicantQuality: 0, bigReturnRate: 1, leftIconic: 0,
-    climbed: 0, returnByCategory: [1, 1, 1], returnByGrade: [1, 1, 1, 1],
+    climbed: 0, returnByCategory: [1, 1, 1], returnByGrade: [1, 1, 1, 1], actsDropped: 0,
   };
   const stay: Vendor[] = [];
   let big = 0, bigStayed = 0;
   const byCategory = [0, 0, 0], stayedByCategory = [0, 0, 0];
-  // The fair's own cheap stands and an exclusive drink deal sour the vendors who compete with them.
-  const undercut = [0, 0, 0];
-  for (let i = 0; i < ownStandCount(p); i++) undercut[T.ownStands.categories[i % T.ownStands.categories.length]!]! += T.ownStands.undercut * clamp(1 - p.ownStandPrice, 0, 1);
-  const exclusive = hasDeal(state, 'drinks');
-  const dealsOver = Math.max(0, new Set(p.dealDays).size - T.dealDay.tolerated) * dealDepth(p.dealPrice);
+  const gripes = grievances(state, p);
   const byGrade = [0, 0, 0, 0], stayedByGrade = [0, 0, 0, 0];
   for (let i = 0; i < pool.length; i++) {
     const v = pool[i]!;
     const roll = rng(), hookRoll = rng();
     v.trend = V.memory * (settlements[i]!.gross / v.normalGross) + (1 - V.memory) * v.trend;
-    const judge = () => {
-      const rate = rateFor(v, p);
-      return takeHome(v, v.trend * v.normalGross, rate, menuPrice(v, rate), p.rvFee) / (v.reservation * v.normalGross) - settlements[i]!.dealCost / (v.reservation * v.normalGross);
-    };
-    let ratio = judge();
-    let extra = needsHookup(v.tier) && v.hasHookup ? T.rv.feeLeave * Math.max(0, p.rvFee - T.rv.fee) / 1000 : 0;
-    if (ratio < V.counterBand) {
-      report.countered++;
-      const accept = p.acceptCounters === 'all' || (p.acceptCounters === 'iconic' && v.tier === 'iconic');
-      if (accept && v.discount < 2 * V.counterCut) {
-        v.discount += V.counterCut;
-        ratio = judge();
-      } else extra += V.refusedExtraLeave;
-    }
-    extra += T.dealDay.leave[v.tier] * dealsOver;
-    if (side(v) === 0) extra += undercut[v.category]!;
-    if (exclusive && v.category === 0) extra += T.sponsors.exclusiveLeave;
-    const leave = clamp(V.baseAttrition + extra + 1 / (1 + Math.exp(-V.leaveSteepness * (1 - ratio))), 0, 1);
+    const { chance: leave, countered, discount } = quitOdds(v, p, settlements[i]!.dealCost, gripes);
+    if (countered) report.countered++;
+    v.discount = discount;
     const stranded = needsHookup(v.tier) && !v.hasHookup && hookRoll < T.rv.noHookupLeave;
     const goes = roll < leave || stranded;
     if (needsHookup(v.tier)) { big++; if (!goes) bigStayed++; }
@@ -264,7 +288,7 @@ export function winterVendors(state: FairState, p: Policy, settlements: VendorSe
   report.bigReturnRate = big ? bigStayed / big : 1;
   report.returnByCategory = byCategory.map((n, c) => (n ? stayedByCategory[c]! / n : 1));
   report.returnByGrade = byGrade.map((n, g) => (n ? stayedByGrade[g]! / n : 1));
-  if (state.live) report.climbed = climb(state, p, stay, pool, settlements, hookups);
+  if (state.live) report.climbed = climb(state, p, stay, pool, settlements, hookups, report);
 
   // Open lots by kind, best first.
   const e = parcelEffects({ ...state, year: state.year + 1 });
@@ -306,6 +330,7 @@ export function winterVendors(state: FairState, p: Policy, settlements: VendorSe
   const hired: Vendor[] = [];
   for (const v of applicants) {
     if (hired.length >= lots.length) break;
+    if (v.tier === 'iconic' && signatureFull(state, stay, hired)) { report.signatureFull = (report.signatureFull ?? 0) + 1; continue; }
     if (needsHookup(v.tier)) { if (freeHookups <= 0) continue; freeHookups--; }
     v.lot = lots[hired.length]!;
     v.weight = V.weight[v.tier] * V.lotWeight[v.lot];
@@ -319,8 +344,12 @@ export function winterVendors(state: FairState, p: Policy, settlements: VendorSe
   return { vendors, nextId: state.nextVendorId + applicants.length, report, newcomers: hired.length };
 }
 
+/** True when the signature limit is on and every signature spot is taken. */
+const signatureFull = (state: FairState, ...groups: Vendor[][]): boolean =>
+  state.balance.signatureLimit && groups.flat().filter((v) => v.tier === 'iconic').length >= V.maxIconic;
+
 /** Moves vendors that earned well two seasons running up one grade. Returns how many climbed. */
-function climb(state: FairState, p: Policy, stay: Vendor[], pool: Vendor[], settlements: VendorSettlement[], hookups: number): number {
+function climb(state: FairState, p: Policy, stay: Vendor[], pool: Vendor[], settlements: VendorSettlement[], hookups: number, report: WinterReport): number {
   const G = T.grades;
   const books = new Map(pool.map((v, i) => [v.id, settlements[i]!]));
   let free = hookups - stay.filter((v) => needsHookup(v.tier)).length;
@@ -335,6 +364,7 @@ function climb(state: FairState, p: Policy, stay: Vendor[], pool: Vendor[], sett
     const grade = TIERS.indexOf(v.tier);
     if (grade >= TIERS.length - 1 || v.streak < G.streak) continue;
     const to = TIERS[grade + 1]!;
+    if (to === 'iconic' && signatureFull(state, stay)) { report.signatureFull = (report.signatureFull ?? 0) + 1; continue; }
     if (needsHookup(to) && !needsHookup(v.tier) && free <= 0) continue;
     const chance = G.climb[grade as 0] * clamp((take - G.goodYear) / G.climbSpan, 0, 1) * Math.exp(-G.climbFee * Math.max(0, p.commission - V.defaultCommission));
     if (roll >= chance) continue;
@@ -398,6 +428,7 @@ function hireByGrade(state: FairState, p: Policy, settlements: VendorSettlement[
     for (let i = 1; i < waiting.length; i++) if (worth(waiting[i]!) > worth(waiting[best]!)) best = i;
     const v = waiting.splice(best, 1)[0]!;
     if (needsHookup(v.tier) && free <= 0) continue;
+    if (v.tier === 'iconic' && signatureFull(state, stay, hired)) { w.report.signatureFull = (w.report.signatureFull ?? 0) + 1; continue; }
     let lot = lots.shift();
     if (!lot) {
       // No free lot. A better applicant can take over a pop-up's spot if the fair allows it.

@@ -1,0 +1,356 @@
+import { setUpCredits } from '../credits.ts';
+import { readDay } from '../day/address.ts';
+import { DayController } from '../day/controller.ts';
+import { mixLight, stillLight } from '../day/light.ts';
+import { DAY } from '../day/settings.ts';
+import { DayView } from '../day/view.ts';
+import { CHOICES, graphicsAsked, levelFor, panelOpen } from '../crowd/address.ts';
+import type { Graphics, GuestSetting } from '../crowd/address.ts';
+import { Crowd } from '../crowd/crowd.ts';
+import { folkMaker } from '../crowd/folk.ts';
+import { openWardrobe } from '../people/crowd.ts';
+import type { Wardrobe } from '../people/crowd.ts';
+import { People } from './people.ts';
+import type { Guests } from './people.ts';
+import { RealPeople } from './realistic.ts';
+import { CROWD } from '../crowd/settings.ts';
+import { Walks } from '../crowd/walk.ts';
+import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
+import type { Limits, Screen, View } from './camera.ts';
+import { wayOut, withPlots } from './layout.ts';
+import { readMap, sceneMap, toScene } from './map.ts';
+import type { Point } from './map.ts';
+import { gradeSetting } from './stands.ts';
+import type { AnimalSetting } from './pens.ts';
+import { placesOf, searchPlaces } from './places.ts';
+import type { Place } from './places.ts';
+import { centroid, inside } from './shapes.ts';
+import { STYLE } from './style.ts';
+import { World } from './world.ts';
+import type { Cost } from './world.ts';
+import data from './map.json';
+
+const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
+const canvas = get<HTMLCanvasElement>('view'), labels = get('labels'), tip = get('tip'), found = get('found'), find = get<HTMLInputElement>('find');
+const settings = STYLE.camera, map = withPlots(sceneMap(readMap(data))), { frame } = map.bounds, places = placesOf(map);
+const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const screen: Screen = { width: innerWidth, height: innerHeight };
+const limits = (): Limits => ({ width: frame.width, height: frame.height, aspect: screen.width / screen.height });
+const keep = (view: View): View => clampView(view, limits(), settings);
+
+/** The view over the main gate, from outside, so the fair's name reads the right way round. */
+function homeView(): View {
+  const gate = map.gates.find((g) => g.main)!, out = wayOut(gate, map), { height, turn, ahead } = settings.home;
+  // A narrow screen needs more height to fit the whole gate.
+  return keep({ x: gate.at[0] + out[0] * ahead, z: gate.at[1] + out[1] * ahead, turn, height: height * Math.max(1, 1.15 / limits().aspect) });
+}
+
+const address = readAddress(location.search), start = homeView();
+const [sx, sz] = address.at ? toScene(address.at, frame) : [start.x, start.z];
+let goal = keep({ x: sx, z: sz, height: address.height ?? start.height, turn: address.turn ?? start.turn }), view = goal;
+let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World | null = null, cost: Cost = { calls: 0, triangles: 0 };
+// Motion is on unless the visitor's system asks for less of it, or the address says otherwise. The clock runs only while things move.
+let moving = address.motion ?? !calm, seconds = address.time ?? 0, labelled: View | null = null;
+let { animals, guests, crowd } = graphicsAsked(location.search, touch);
+let people: Guests | null = null, spent = 0;
+let walks: Walks | null = null, wardrobe: Wardrobe | null = null;
+// How far the light has gone over from the Day and Night buttons to the clock of a running day.
+let onClock = 0, clockGoal = 0, lit = -1;
+
+/** Sets where the camera is heading. A fast move, such as a drag, lands at once. */
+function go(next: View, now = false): void {
+  goal = keep(next);
+  if (now || calm) view = goal;
+  hideTip();
+  stale = true;
+}
+
+/** Flies to a named place. */
+const flyTo = (p: Place): void => go({ ...goal, x: p.at[0], z: p.at[1], height: Math.max(settings.closest * 2, p.size * Math.max(1, 1 / limits().aspect)) });
+
+/** Moves by a share of the screen, as the arrow keys and buttons do. */
+const nudge = (right: number, down: number): void => go(panView(goal, -right * screen.height * 0.18, -down * screen.height * 0.18, screen, settings));
+
+const ACTIONS: Record<string, () => void> = {
+  left: () => go(turnView(goal, -1)), right: () => go(turnView(goal, 1)), home: () => go(homeView()),
+  in: () => go(zoomView(goal, 1 / settings.zoomStep, limits(), settings)), out: () => go(zoomView(goal, settings.zoomStep, limits(), settings)),
+  up: () => nudge(0, -1), down: () => nudge(0, 1), west: () => nudge(-1, 0), east: () => nudge(1, 0),
+};
+const KEYS: Record<string, string> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'west', ArrowRight: 'east', q: 'left', e: 'right', h: 'home', '+': 'in', '=': 'in', '-': 'out', _: 'out' };
+
+/** Switches between day and night. */
+function setNight(on: boolean): void {
+  nightGoal = on ? 1 : 0;
+  if (calm) night = nightGoal;
+  get('day').setAttribute('aria-pressed', String(!on));
+  get('night').setAttribute('aria-pressed', String(on));
+  stale = true;
+}
+
+/** Starts or stops everything that moves. Stopped, the page draws only when something changes. */
+function setMotion(on: boolean): void {
+  moving = on;
+  get('motion').setAttribute('aria-pressed', String(on));
+  stale = true;
+}
+
+/** Shows on the buttons of the Graphics panel which choice of a group is taken. */
+function mark(group: keyof Graphics, taken: string): void { for (const name of CHOICES[group]) get(`${group}-${name}`).setAttribute('aria-pressed', String(name === taken)); }
+
+/** Opens or closes the Graphics panel. On a wide screen it shares the left side with the changes panel, so opening one puts the other away. */
+function openGraphics(on: boolean): void {
+  get('graphics-choices').hidden = !on;
+  get('graphics-open').setAttribute('aria-expanded', String(on));
+  if (on) panels.closeSheet('day-changes');
+}
+
+/** Draws the animals another way: realistic or modeled, both alive, or built in code. */
+function setAnimals(setting: AnimalSetting): void {
+  if (world && setting !== animals) world.setAnimals(setting);
+  animals = setting;
+  mark('animals', setting);
+  hideTip();
+  stale = true;
+}
+
+/** Draws the guests another way: realistic people, or figures built in code. The day goes on, and the grounds fill at once with as many as there were. */
+async function setGuests(setting: GuestSetting): Promise<void> {
+  guests = setting;
+  mark('guests', setting);
+  if (!world || crowd === 'none') return;
+  if (setting === 'realistic' && !wardrobe) {
+    try { wardrobe = await openWardrobe(); } catch (error) { console.error(error); if (guests === setting) await setGuests('code'); return; }
+    // Somebody may have pressed the other button while the pictures came.
+    if (guests !== setting) return;
+  }
+  const level = crowd, most = CROWD.levels[level], { seed } = asked.settings;
+  walks ??= new Walks(map, gradeSetting(location.search));
+  people = setting === 'realistic' ? new RealPeople(new Crowd(walks, most, seed, () => folkMaker(seed)), level, wardrobe!, seed) : new People(new Crowd(walks, most, seed), level);
+  world.setPeople(people);
+  stale = true;
+}
+
+/** Changes how many guests there may be. The grounds fill at once, as they do for another way to draw them. */
+function setCrowd(level: Graphics['crowd']): void {
+  crowd = level;
+  mark('crowd', level);
+  if (world) world.lotCards = (level === 'none' ? levelFor(touch) : level) !== 'low';
+  void setGuests(guests);
+}
+
+function hideTip(): void { tip.hidden = true; }
+
+/** Shows the name of what is under a pixel: a marker first, then a building. */
+function point(at: Point, slack: number): void {
+  if (!world) return;
+  const near = world.markers.map((m) => ({ m, at: pixelOf(view, [m.at[0], m.y + 1.5, m.at[1]], screen, settings) })).map((q) => ({ ...q, off: Math.hypot(q.at[0] - at[0], q.at[1] - at[1]) })).sort((a, b) => a.off - b.off)[0];
+  const ground = groundAt(view, at, screen, settings), name = near && near.off < slack ? near.m.name : map.buildings.find((b) => inside(ground, b.polygon))?.name;
+  if (!name) return hideTip();
+  tip.textContent = name;
+  tip.hidden = false;
+  const [x, y] = near && near.off < slack ? near.at : at, half = tip.offsetWidth / 2 + 6;
+  tip.style.transform = `translate(${Math.min(screen.width - half, Math.max(half, x)) - half + 6}px, ${Math.max(6, y - 46)}px)`;
+}
+
+// Drag to move, pinch to zoom, wheel to zoom toward the pointer.
+const fingers = new Map<number, Point>();
+let travelled = 0;
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); if (fingers.size === 0) travelled = 0; fingers.set(e.pointerId, [e.clientX, e.clientY]); canvas.classList.add('dragging'); });
+canvas.addEventListener('pointermove', (e) => {
+  const old = fingers.get(e.pointerId), now: Point = [e.clientX, e.clientY];
+  if (!old) { if (e.pointerType === 'mouse') point(now, 24); return; }
+  travelled += Math.hypot(now[0] - old[0], now[1] - old[1]);
+  const other = [...fingers].find(([id]) => id !== e.pointerId)?.[1];
+  fingers.set(e.pointerId, now);
+  // Small shakes of a tap do not move the ground.
+  if (travelled < 5) return;
+  if (!other) return go(panView(goal, now[0] - old[0], now[1] - old[1], screen, settings), true);
+  const before = Math.hypot(old[0] - other[0], old[1] - other[1]), after = Math.hypot(now[0] - other[0], now[1] - other[1]), middle: Point = [(now[0] + other[0]) / 2, (now[1] + other[1]) / 2];
+  const moved = panView(goal, (now[0] - old[0]) / 2, (now[1] - old[1]) / 2, screen, settings);
+  go(zoomView(moved, before / Math.max(1, after), limits(), settings, middle, screen), true);
+});
+for (const type of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(type, (e) => {
+  fingers.delete(e.pointerId);
+  if (fingers.size === 0) canvas.classList.remove('dragging');
+  if (type === 'pointerup' && travelled < 5) point([e.clientX, e.clientY], 30);
+});
+// A finger leaves as it lifts, so only a mouse takes the name away with it.
+canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideTip(); });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); go(zoomView(goal, Math.exp(Math.min(120, Math.max(-120, e.deltaY * (e.deltaMode ? 16 : 1))) * 0.0022), limits(), settings, [e.clientX, e.clientY], screen)); }, { passive: false });
+addEventListener('keydown', (e) => {
+  if (e.key === ' ' && e.target === canvas) { e.preventDefault(); return panels.toggle(); }
+  const action = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (!action || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, select, dialog')) return;
+  e.preventDefault();
+  ACTIONS[action]!();
+});
+get('controls').addEventListener('click', (e) => { const name = (e.target as HTMLElement).closest('button')?.dataset.do; if (name) ACTIONS[name]!(); });
+get('day').addEventListener('click', () => setNight(false));
+get('night').addEventListener('click', () => setNight(true));
+get('motion').addEventListener('click', () => setMotion(!moving));
+for (const name of CHOICES.animals) get(`animals-${name}`).addEventListener('click', () => setAnimals(name));
+for (const name of CHOICES.guests) get(`guests-${name}`).addEventListener('click', () => { if (guests !== name) void setGuests(name); });
+for (const name of CHOICES.crowd) get(`crowd-${name}`).addEventListener('click', () => { if (crowd !== name) setCrowd(name); });
+get('graphics-open').addEventListener('click', () => openGraphics(get('graphics-open').ariaExpanded !== 'true'));
+setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
+
+const asked = readDay(location.search), day = new DayController(asked.settings);
+day.open(asked.day);
+if (asked.hour) day.goTo(asked.hour);
+const panels = new DayView(get('fair-day'), day, {
+  places: DAY.zones.map((id) => map.zones.find((z) => z.id === id)?.name ?? ''),
+  onPhase: (phase) => {
+    clockGoal = phase === 'running' ? 1 : 0;
+    // The buttons come back with the light the day left behind.
+    if (phase !== 'running') setNight(phase === 'over' || (lit < 0 && address.night));
+    if (calm) onClock = clockGoal;
+    stale = true;
+  },
+});
+if (asked.hour) onClock = clockGoal;
+// The clock hangs under the header, which grows when its title wraps.
+const header = document.querySelector('header')!;
+new ResizeObserver(() => document.documentElement.style.setProperty('--head', `${header.offsetHeight}px`)).observe(header);
+// On a wide screen the zone list and the changes panel share the left side, so opening one puts the other away.
+const legend = get<HTMLDetailsElement>('legend');
+get('fair-day').addEventListener('sheet', (e) => { const { id, open } = (e as CustomEvent<{ id: string; open: boolean }>).detail; if (open && id === 'day-changes') { legend.open = false; openGraphics(false); } });
+if (panelOpen(innerWidth, innerHeight, touch)) openGraphics(true);
+legend.addEventListener('toggle', () => { if (legend.open) panels.closeSheet('day-changes'); });
+
+/** Fills the list under the search box. */
+function showFound(): Place[] {
+  const list = searchPlaces(places, find.value, 30), typed = find.value.trim() !== '';
+  found.replaceChildren(...list.map((p) => {
+    const item = document.createElement('li'), button = document.createElement('button'), kind = document.createElement('small');
+    button.type = 'button';
+    kind.textContent = p.kind;
+    button.append(p.name, kind);
+    button.addEventListener('click', () => choose(p));
+    item.append(button);
+    return item;
+  }));
+  if (typed && list.length === 0) { const none = document.createElement('p'); none.textContent = 'No place by that name.'; found.append(none); }
+  found.hidden = !typed;
+  get('found-count').textContent = typed ? `${list.length} found` : '';
+  return list;
+}
+
+function choose(p: Place): void {
+  find.value = p.name;
+  found.hidden = true;
+  flyTo(p);
+  canvas.focus({ preventScroll: true });
+}
+find.addEventListener('input', showFound);
+find.addEventListener('focus', () => { find.select(); });
+get('search').addEventListener('submit', (e) => { e.preventDefault(); const first = showFound()[0]; if (first) choose(first); });
+get('search').addEventListener('keydown', (e) => { if (e.key === 'Escape') { found.hidden = true; find.focus(); } });
+document.addEventListener('pointerdown', (e) => { if (!get('search').contains(e.target as Node)) found.hidden = true; });
+
+// Each zone has a line in the legend and a label over every piece of ground it covers.
+const zoneLabels = map.zones.flatMap((zone, i) => {
+  const color = STYLE.zoneColors[i % STYLE.zoneColors.length]!, item = document.createElement('li'), button = document.createElement('button'), swatch = document.createElement('i');
+  button.type = 'button';
+  button.style.setProperty('--zone', color);
+  button.append(swatch, zone.name);
+  button.addEventListener('click', () => { const p = places.find((q) => q.id === zone.id); if (p) flyTo(p); });
+  item.append(button);
+  get('zones').append(item);
+  const label = document.createElement('span');
+  label.textContent = zone.name;
+  label.style.setProperty('--zone', color);
+  labels.append(label);
+  return { label, at: centroid(zone.polygons[0]!) };
+});
+
+/** Puts the zone names over their ground. They step aside when they would cover each other or the view is close. */
+function placeLabels(): void {
+  const put: { x: number; y: number; w: number }[] = [], show = view.height > 260;
+  for (const { label, at } of zoneLabels) {
+    const [x, y] = pixelOf(view, [at[0], 0, at[1]], screen, settings), w = label.offsetWidth;
+    label.hidden = !show;
+    label.style.visibility = put.some((q) => Math.abs(q.y - y) < 24 && Math.abs(q.x - x) < (q.w + w) / 2 + 4) ? 'hidden' : 'visible';
+    if (label.style.visibility === 'visible') put.push({ x, y, w });
+    label.style.transform = `translate(${x - w / 2}px, ${y - 12}px)`;
+  }
+}
+
+let last = 0, drawn = 0, told = 0, running = 0, frames: number[] = [], rate = 0;
+/** Shows what the picture costs. The rate is measured only while pictures follow each other, since nothing is drawn at rest. */
+function showCost(resting: boolean): void {
+  if (frames.length > 4) rate = Math.round((1000 * frames.length) / frames.reduce((a, b) => a + b, 0));
+  const speed = rate === 0 ? 'At rest' : resting ? `At rest, last ${rate} frames a second` : `${rate} frames a second`;
+  get('readout').textContent = `${speed}, ${cost.calls} draw calls, ${cost.triangles.toLocaleString('en-US')} triangles`;
+  // For whoever times the page: the people drawn and on the grounds, and the script time they take on a picture.
+  if (people) Object.assign(canvas.dataset, { people: people.crowd.figures.count, on: people.crowd.total, spent: spent.toFixed(2) });
+}
+
+/** Moves the camera and the light a little, and draws if anything changed. */
+function tick(now: number): void {
+  running = requestAnimationFrame(tick);
+  const before = last, passed = Math.min(100, now - last), share = 1 - Math.exp(-passed * 0.009);
+  last = now;
+  if (frames.length === 0) drawn = now - passed;
+  if (view !== goal) { view = easeView(view, goal, share); stale = true; }
+  if (night !== nightGoal) { night += (nightGoal - night) * share; if (Math.abs(night - nightGoal) < 0.004) night = nightGoal; stale = true; }
+  if (onClock !== clockGoal) { onClock += (clockGoal - onClock) * share; if (Math.abs(onClock - clockGoal) < 0.004) onClock = clockGoal; stale = true; }
+  panels.tick((now - before) / 1000);
+  // With motion off the light still follows the clock, a step at a time.
+  const step = Math.floor((day.clock.hour * 60) / DAY.clockStep);
+  if (step !== lit) { lit = step; stale = true; }
+  if (moving) { seconds += passed / 1000; stale = true; }
+  if (world?.watchStages(view, screen, calm ? Infinity : passed / 1000)) stale = true;
+  if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
+  stale = false;
+  world.setLight(onClock > 0 ? mixLight(stillLight(night * night * (3 - 2 * night)), panels.light, onClock) : stillLight(night * night * (3 - 2 * night)));
+  world.pose(seconds, !moving);
+  const from = performance.now();
+  // The people live by the day's clock, so they stand still when it does and hurry when it is quick.
+  people?.crowd.advance(day.clock.hour, day.crowds, seenBy(view, screen, settings));
+  world.peopleSeconds = day.clock.hour * DAY.secondsPerHour;
+  const lived = performance.now() - from;
+  cost = world.draw(view, screen, settings);
+  spent = spent * 0.9 + (lived + world.peopleTime) * 0.1;
+  if (labelled !== view) placeLabels();
+  labelled = view;
+  frames = [...frames, now - drawn].slice(-40);
+  drawn = now;
+  // Often enough to read, without writing on every picture.
+  if (!moving || now - told > 400) { told = now; showCost(false); }
+}
+
+function fail(text: string): void { get('notice').textContent = text; get('notice').hidden = false; }
+
+/** Builds the fair once the page has had a chance to draw. */
+function open(): void {
+  try {
+    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeSetting(location.search));
+  } catch (error) {
+    console.error(error);
+    return fail('This browser cannot show the 3D view. WebGL may be turned off.');
+  }
+  world.onChange = () => { stale = true; };
+  world.resize(screen);
+  setCrowd(crowd);
+  get('notice').hidden = true;
+  setNight(nightGoal === 1);
+  setMotion(moving);
+  setAnimals(animals);
+  run();
+}
+
+/** Runs the loop, but only while the page can be seen. The clock carries on from where it stood. */
+function run(): void {
+  cancelAnimationFrame(running);
+  frames = [];
+  last = performance.now();
+  if (world && !document.hidden) running = requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange', run);
+
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('The browser stopped the 3D view. Reload the page to try again.'); });
+addEventListener('resize', () => { Object.assign(screen, { width: innerWidth, height: innerHeight }); world?.resize(screen); labelled = null; go(goal, true); });
+get('fair-name').textContent = map.fair;
+document.title = `The grounds of the ${map.fair}: State Fair Tycoon`;
+get<HTMLDetailsElement>('legend').open = innerWidth > 900 && innerHeight > 620;
+setTimeout(open, 30);

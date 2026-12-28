@@ -6,8 +6,8 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsc --noEmit && node --test --test-reporter=spec test/*.test.ts",
-    "experiments": "node src/runners/experiments.ts",
+    "test": "tsc --noEmit && node --max-old-space-size=1200 --test --test-reporter=spec test/*.test.ts",
+    "experiments": "node --max-old-space-size=1200 src/runners/experiments.ts",
     "calibrate": "node src/runners/calibrate.ts"
   },
   "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.6.0" }

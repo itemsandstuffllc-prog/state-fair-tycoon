@@ -1,0 +1,59 @@
+{
+  "seed": 41,
+  "barns": {
+    "woolly-barn": { "pens": [["sheep"]], "yards": [["sheep"]] },
+    "long-stable-complex": { "pens": [["horse"]], "yards": [["horse"]] },
+    "prairie-stock-center": { "pens": [["cow"]], "yards": [["cow"]] },
+    "happy-hog-barn": { "pens": [["pig"]], "yards": [["pig"]] },
+    "hutch-coop-pavilion": { "pens": [["rabbit"], ["chicken"], ["goat"], ["duck"], ["rabbit"], ["goat"], ["goose"], ["chicken"]], "yards": [["duck", "goose"], ["goat"], ["chicken"]] },
+    "cluck-oink-yard": { "pens": [], "yards": [["donkey", "alpaca"], ["chicken", "duck"], ["pig"]], "room": { "wide": 13, "deep": 9, "off": 5.4, "most": 3 } },
+    "young-sprouts-discovery-barn": { "pens": [], "yards": [["alpaca", "goat"], ["rabbit"]], "room": { "wide": 13, "deep": 9, "off": 5.4, "most": 2 } },
+    "other": { "pens": [["goat"]], "yards": [["goat"]] }
+  },
+  "full": 0.72,
+  "size": [0.94, 1.06],
+  "twoLooks": 0.6,
+  "small": { "kinds": ["rabbit", "chicken", "duck", "goose"], "split": 2, "high": 0.62, "thick": 0.09, "board": "#c9a87a", "floor": "#d8bd84" },
+  "fits": {
+    "trough": { "wide": 1.4, "deep": 0.5, "high": 0.45, "in": 0.6 },
+    "bale": { "wide": 1.1, "deep": 0.6, "high": 0.6, "in": 0.7, "share": 0.3 },
+    "yardTrough": { "wide": 2.4, "deep": 0.7, "high": 0.5, "in": 1, "side": 2 },
+    "hay": { "round": 1, "high": 0.5, "in": 1.8 },
+    "dish": { "wide": 0.7, "deep": 0.3, "high": 0.14, "in": 0.45 },
+    "hutch": { "wide": 2.2, "deep": 1.3, "high": 0.95, "in": 1.3, "side": 2 },
+    "tub": { "round": 1.1, "high": 0.22, "in": 1.9 }
+  },
+  "kinds": {
+    "cow": { "pen": [1, 1], "yard": [4, 5], "bend": 0.95, "walk": 7, "life": "herd" },
+    "horse": { "pen": [1, 1], "yard": [4, 5], "bend": 1.05, "walk": 8, "life": "herd" },
+    "donkey": { "pen": [1, 1], "yard": [4, 4], "bend": 0.85, "walk": 6, "life": "herd" },
+    "alpaca": { "pen": [1, 2], "yard": [4, 5], "bend": 0.6, "walk": 6, "life": "herd" },
+    "pig": { "pen": [2, 3], "yard": [6, 8], "bend": 0.6, "walk": 5, "life": "herd" },
+    "sheep": { "pen": [2, 3], "yard": [7, 9], "bend": 0.55, "walk": 5, "life": "herd" },
+    "goat": { "pen": [2, 3], "yard": [6, 7], "bend": 0.55, "walk": 6, "life": "herd" },
+    "rabbit": { "pen": [2, 3], "yard": [8, 10], "bend": 0.3, "walk": 2, "life": "little" },
+    "chicken": { "pen": [2, 4], "yard": [9, 11], "bend": 0.3, "walk": 3, "life": "little" },
+    "duck": { "pen": [2, 3], "yard": [6, 7], "bend": 0.3, "walk": 3, "life": "little" },
+    "goose": { "pen": [1, 2], "yard": [4, 5], "bend": 0.35, "walk": 3.5, "life": "little" }
+  },
+  "life": {
+    "fade": 0.45, "ramp": 0.4, "gap": 0.12, "step": 0.3, "tries": 14, "feeder": 0.5, "least": 1.1, "over": 0.08, "nose": 0.06, "dip": -0.03,
+    "idleRate": [0.35, 0.8], "nightRate": [0.22, 0.4], "eatRate": [0.7, 0.95],
+    "herd": {
+      "yard": { "stand": 0.4, "eat": 0.34, "walk": 0.22, "call": 0.04 },
+      "pen": { "stand": 0.52, "eat": 0.4, "walk": 0.05, "call": 0.03 },
+      "night": { "stand": 0.9, "eat": 0.09, "walk": 0.01, "call": 0 },
+      "standFor": [5, 13], "rounds": [2, 6]
+    },
+    "little": {
+      "yard": { "stand": 0.36, "eat": 0.32, "walk": 0.3, "call": 0.02 },
+      "pen": { "stand": 0.44, "eat": 0.36, "walk": 0.18, "call": 0.02 },
+      "night": { "stand": 0.93, "eat": 0.06, "walk": 0.01, "call": 0 },
+      "standFor": [2, 7], "rounds": [1, 3]
+    }
+  },
+  "light": { "above": 48 },
+  "shade": { "wide": 2.4, "long": 1.1, "lean": 0.42, "most": 1.1 },
+  "floor": { "yard": 0.05, "pen": 0.12 },
+  "hidden": -0.2
+}

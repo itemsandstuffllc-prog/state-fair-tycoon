@@ -1,3 +1,5 @@
+import type { BalanceSwitch } from './core/types.ts';
+
 /**
  * Every number the simulation uses.
  *
@@ -203,6 +205,7 @@ export const TUNABLES = {
     counterCut: 0.025, // design choice: points it asks for
     refusedExtraLeave: 0.06, // design choice
     minRate: 0.08, // design choice
+    maxIconic: 20, // design choice, Addendum 7 H2: signature spots. Used only with the `signatureLimit` switch on
     applicants: 65, // design choice: outside applicants in a normal winter at a 15% fee
     applicantRepPower: 3, // design choice
     applicantFeeSlope: 5, // design choice: exp(-slope * (fee - 15%))
@@ -427,19 +430,20 @@ export const TUNABLES = {
     restructureExtraYears: 1, // design choice
     parcelSaleShare: 0.7, // design choice
     missesAllowed: 1, // spec: a second miss ends the run
+    stormDays: 3, // design choice, Addendum 7 H3: storm days in a season that let one payment wait. Used only with the `stormClause` switch on
   },
 
   // Names are placeholders. All prices and effects are design choices unless marked.
   parcels: [
     { id: 'armory', name: 'Armory Lot', price: 180_000, upkeep: 6_000, build: 0, novelty: 0,
       effect: 'More on-site parking', spaces: 850 }, // spaces: ANCHOR (Ohio turned an armory into 850 spaces in 2024)
-    { id: 'campground', name: 'Korbel Campground', price: 1_350_000, upkeep: 45_000, build: 1, novelty: 0.004,
+    { id: 'campground', name: 'Bluebell Campground', price: 1_350_000, upkeep: 45_000, build: 1, novelty: 0.004,
       effect: 'Camping income', camping: 340_000 },
     { id: 'shuttle', name: 'North Shuttle Lot', price: 260_000, upkeep: 12_000, build: 0, novelty: 0,
       effect: 'Park-and-ride buses cost less and carry more', busDiscount: 0.35, busCapacity: 2_500 },
     { id: 'southmidway', name: 'South Midway', price: 1_600_000, upkeep: 90_000, build: 1, novelty: 0.022,
       effect: 'More rides and Midway room, busier nights', rideBoost: 0.14, midwayComfort: 3_000, teenPull: 0.06 },
-    { id: 'frontage', name: 'Velma Food Frontage', price: 900_000, upkeep: 40_000, build: 1, novelty: 0.012,
+    { id: 'frontage', name: 'Firefly Food Frontage', price: 900_000, upkeep: 40_000, build: 1, novelty: 0.012,
       effect: 'Sixteen more prime food lots', foodLots: 16 },
     { id: 'grandstand', name: 'Grandstand Field', price: 2_400_000, upkeep: 120_000, build: 1, novelty: 0.015,
       effect: 'Bigger concert crowds', grandstand: true },
@@ -593,6 +597,23 @@ export const TUNABLES = {
       { id: 'health', name: 'Health and massage', rent: 1_100, appeal: 0.5, push: 0.5, hold: 0.5, saturation: 0.2, pool: 60 },
       { id: 'public', name: 'Public agencies and schools', rent: 900, appeal: 0.65, push: 0.1, hold: 0.6, saturation: 0.2, pool: 60 },
     ],
+    /**
+     * Addendum 7 H7, used only with the `hallsByCrowd` switch on: how much families, adults, seniors and teens like each category, in the
+     * order above, and how rain changes that. At today's crowd the averages match `appeal`. Tastes are by age group, as for rides. Rent,
+     * pushiness and saturation do not depend on who comes. design choice.
+     */
+    crowd: [
+      { likes: [0.2, 0.35, 0.2, 0.05], rain: 1 }, // home improvement
+      { likes: [0.1, 0.12, 0.1, 0], rain: 1 }, // insurance and financial
+      { likes: [0.3, 0.3, 0.35, 0.2], rain: 1 }, // outreach
+      { likes: [0.35, 0.7, 1, 0.25], rain: 1.4 }, // cookware demos: somewhere to stand and watch while it pours
+      { likes: [0.3, 0.5, 0.75, 0.2], rain: 1.3 }, // cleaning products
+      { likes: [0.65, 0.6, 0.2, 0.7], rain: 1.6 }, // gadgets
+      { likes: [1, 0.8, 0.5, 1], rain: 0.75 }, // bulk candy
+      { likes: [0.75, 1, 1, 0.6], rain: 1 }, // crafts and local makers
+      { likes: [0.1, 0.7, 1, 0.2], rain: 1.4 }, // health and massage: a seat indoors
+      { likes: [1, 0.45, 0.4, 0.4], rain: 0.65 }, // public agencies and schools
+    ],
     todayMix: [28, 22, 24, 20, 18, 24, 20, 28, 18, 18], // design choice, 220 booths
     pushCost: 0.5, // design choice: points of appeal undone by full pushiness
     points: 10, // design choice: satisfaction per unit of hall score for a guest who spends the whole day indoors
@@ -600,6 +621,7 @@ export const TUNABLES = {
     sizePower: 0.4, // design choice: a small hall is less of a day out
     holdPull: 0.25, // design choice: how far demos slow departures of guests who are indoors
     rentSlope: 1.6, // design choice: applicants lost per +100% rent over market
+    vacancy: 1.0, // design choice, Addendum 7 H5: share of booths left empty per +100% rent over market, for every category. Used only with the `rentVacancy` switch on
     applicantPower: 2, // design choice: applicants follow reputation x crowd to this power
   },
 
@@ -768,5 +790,287 @@ export const TUNABLES = {
     },
     // ANCHOR: Ohio 2026, one card for each named day (the first Thursday also had a kids' day). null is an unnamed day.
     ohio2026: ['kids', 'sensory', 'cause', 'cause', 'veterans', 'family', 'senior', null, 'college', 'charity', 'cause', null],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  // Addendum 5. None of it acts in the `today` start with the later systems neutral.
+  // ---------------------------------------------------------------------------------------------
+
+  // E1. What a player can do between two hours. The changes themselves reuse the settings above.
+  midday: {
+    closeLeave: 0.25, // design choice: share of a zone's guests who go home when the player closes it early, below a fight's 0.35
+  },
+
+  // E3. Vendor mood, a readout of the winter decision to come. Nothing here changes an outcome.
+  mood: {
+    unhappyBelow: 86, // design choice: mood under which a vendor counts as unhappy, so a chance of leaving above about one in seven
+    bands: [40, 65, 86], // design choice: under these a vendor is ready to leave, unhappy, uneasy. The rest are settled
+    smallestGroup: 3, // design choice: a grade with fewer stands than this does not speak up
+    // design choice: share of a grade that has to be unhappy for each warning, in order
+    warnings: [['note', 0.28], ['letter', 0.5], ['complaint', 0.65]],
+    groups: ['the pop-up stands', 'the trailer owners', 'the established operators', 'the signature stands'], // placeholders
+    settle: 1, // design choice: how far a vendor counts on normal trade for the days still to come. 0 would project today's pace
+    weatherExcuse: 0.5, // design choice: share of the points lost to weather that nobody blames on the fair
+    reactStep: 0.025, // design choice: how much the reacting manager lowers commission for each warning
+  },
+
+  // E4. Concert acts. The roster is in src/data/acts.ts. Used only when the policy has a bill.
+  acts: {
+    pricePower: 2.5, // design choice: with no limit on seats, ticket income peaks at an act's reference price. Higher is a sharper peak
+    night: [0.94, 1, 1, 1.02, 1.1, 1.15, 0.97], // Mon..Sun, design choice: ticket demand by night, a Tuesday is the reference
+    nightWeight: { local: 1, regional: 0.9, national: 0.6, headliner: 0.2 }, // design choice: fans of a big name come on any night
+    weather: { fine: 1, normal: 1, hot: 0.99, rain: 0.97, storm: 0.9 }, // design choice, storm as for the original tiers
+    // Who buys the tickets, by segment: families, adults, seniors, teens. design choice. This is all an audience is.
+    audiences: {
+      'kids and families': [0.74, 0.16, 0.04, 0.06],
+      'teens and young adults': [0.06, 0.42, 0, 0.52],
+      adults: [0.1, 0.74, 0.06, 0.1],
+      'older adults': [0.04, 0.38, 0.54, 0.04],
+    },
+    show: { local: 0.5, regional: 0.95, national: 1.25, headliner: 1.6 }, // design choice: show points, on the original scale of 0.5, 1.0 and 1.6
+    freeOwnDraw: 0.35, // design choice: share of a free show's crowd that came to the fair for it. The rest were there anyway
+    buzz: 0.0000006, // design choice, small on purpose: lift in every day's demand per ticket of draw above buzzFrom
+    buzzFrom: 6_000, // design choice
+    buzzCap: 0.02, // design choice
+    freshStars: 2, // design choice: headliners a season before they share the same fans and wallets
+    starFade: 0.2, // design choice
+    deposit: 0.5, // spec: half in winter
+  },
+
+  // E2. Ride capacity and lines. Riders an hour by kind of ride are in src/data/ohio_rides.ts.
+  // Real prices: $1 a credit and at least 3 credits a ride in 2022, a $38 wristband in 2026. Capacities are not published.
+  lines: {
+    wristbandRides: 12, // design choice: rides a wristband holder takes, so about $3.17 each at $38
+    payPerRide: 4.5, // design choice around the ANCHOR of at least 3 credits a ride at $1 (Ohio 2022)
+    wristbandShare: [0.6, 0.4, 0.1, 0.65], // design choice: share of ride spending that is wristbands, by segment
+    bands: [42, 55], // design choice: under 42 inches is a small child, under 55 an older child
+    patience: [25, 35, 45], // design choice: minutes guests will wait: small children, older children, everyone else
+    repairHours: 2, // design choice: hours to fix a ride at maintenance level 1.0
+    ordinaryAge: 7, // design choice: the major contract's opening age, where a ride breaks as often as the Midway's wear implies
+    frailPerYear: 0.09, // design choice: more breakdowns per year of age past that, fewer for newer rides
+    frailLeast: 0.4, // design choice
+    satisfaction: [7, 5], // design choice: points lost per hour in ride lines per visitor, cap
+    test: { oldRidesReputation: 0.756 }, // used by experiment 38 only: the reputation that draws 75% of today's crowd to the old rides
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  // Addendum 6. None of it acts in the `today` start with the later systems neutral. Each part has its own switch in FairState.parts.
+  // ---------------------------------------------------------------------------------------------
+
+  grounds: {
+    neglected: 0.5, // spec for the butter display (its lift is halved), the same for the other landmarks: condition before their project is done
+  },
+
+  // F1. Building counts by zone are in src/data/ohio_restrooms.ts. Visit rates, fixture counts and prices are not published.
+  restrooms: {
+    // Visits per guest-hour: families, adults, seniors, teens. design choice. The gaps between groups come only from age: small children
+    // and older adults go more often.
+    visitsPerHour: [0.3, 0.22, 0.32, 0.2],
+    afterMeal: 0.2, // design choice: more visits in an hour, per unit of meal appetite above 1 in the hour before
+    beerVisits: 0.2, // design choice: visits per dollar of evening beer sold
+    fixtures: 16, // design choice: fixtures in one building
+    visitsPerFixture: 27, // design choice: visits one fixture serves in an hour
+    visitsPerPortable: 20, // design choice: a unit is one fixture, and slower to use
+    accessibleShare: 0.05, // ANCHOR (U.S. Access Board guide to the ADA standards: at least 5% of the single-user units in each cluster)
+    walk: 1.5, // design choice: minutes to a neighboring zone, counted as waiting
+    walkRounds: 3, // design choice: times the overflow looks again for a neighbor with room
+    patience: 12, // design choice: minutes a guest will stand in line
+    goHome: 0.15, // design choice: share of those who give up who leave the fair. The rest hold on or go later
+    weight: [1.3, 0.85, 1, 0.7], // design choice: how much each segment minds. Families the most (spec)
+    lines: [14, 5], // design choice: satisfaction lost per hour of waiting per visitor, cap
+    condition: [4.5, 5], // design choice: satisfaction lost when every building used is as bad as it can be, cap
+    portablePenalty: 2.5, // design choice: satisfaction lost if every visit were to a portable unit, however clean
+    wear: 0.45, // design choice: condition lost in an hour with every fixture busy
+    restore: 0.37, // design choice: condition a full complement of attendants restores in an hour
+    attendantsPerBuilding: 2, // design choice. Paid the seasonal wage for the usual shift
+    unitRent: 600, // design choice: one portable unit for the season, with daily service
+    accessibleRent: 950, // design choice
+    repair: 10_000, // design choice: to reopen one closed building
+    build: 150_000, // design choice: a new building
+    mostNew: 2, // spec: new buildings in any one zone
+    test: { portables: [20, 0, 30, 25, 30, 20] }, // used by experiment 47 only: enough units to clear the run-down fair's lines
+  },
+
+  // F2. ANCHOR for the prices, the hours and the two stations (Ohio 2026 rides page). Capacity and ridership are not published.
+  chairlift: {
+    oneWay: 5, roundTrip: 8, // ANCHOR (Ohio 2026: $5 one way, $8 round trip, apart from the wristband. A one-way ticket was $3 in 2024)
+    lastHour: 13, // ANCHOR (Ohio 2026: runs 9:00 to 22:00), as an hour index
+    stations: [3, 0], // ANCHOR (Kiddieland and near the Cardinal Gate)
+    fullCrew: 5, // spec: at each station
+    leastCrew: 2, // spec: with fewer at either station it cannot run
+    perMissing: 0.2, // design choice: share of a station's capacity lost for each attendant short
+    capacity: 450, // design choice: riders an hour each way, a two-seat chair every 16 seconds
+    perGuestHour: 0.0118, // design choice: tickets wanted per guest-hour at the 2026 prices
+    pricePower: 2, // design choice: ticket income peaks at the 2026 price when chairs are no limit. Higher is a sharper peak
+    roundShare: 0.45, // design choice: buyers who choose the round trip at the 2026 prices
+    roundMost: 0.9, // design choice
+    weather: { fine: 1.05, normal: 1, hot: 0.95, rain: 0.35, storm: 0.4 }, // design choice. None at all while a storm closes the grounds (spec)
+    patience: 20, // design choice: minutes a guest will wait for a chair
+    wornCapacity: 0.6, // design choice: capacity lost at condition 0, so 30% before the chairlift project
+    wornDemand: 0.7, // design choice: the same for demand, so 35%
+  },
+
+  // F3. ANCHOR for the habit only: Ohio's display has a new theme every year and a presenting group on its wall. Its cost is not published.
+  butter: {
+    keepCost: 15_000, // design choice: the cow, the calf and last year's scene
+    newCost: 60_000, // design choice: extra for a new scene
+    lift: 0.03, // design choice: extra visits on opening day
+    fade: 0.7, // design choice: share of the lift left each day after
+    points: 0.4, // design choice: added to the landmark bonus all season
+    stale: [0.25, 0.75], // design choice: landmark points lost per season from the third year of one theme, cap
+    normalBarnsHours: 976_600, // DERIVED: guest-hours in Barns and Exhibits in this model's mean `today` season
+    sponsor: { id: 'butter', name: 'Presenter of the butter display', value: 40_000, zone: 4, opening: false }, // design choice, one more B6 asset
+  },
+
+  // F4. ANCHOR for the idea: Ohio's dairy building sells ice cream and milk beside the display (designer's note). New York's 25 cent milk
+  // bar poured nearly 300,000 cups in 2026. Stock share, labor, setup and the effect of a low price are those of `ownStands`.
+  dairy: {
+    visits: [0.05, 0.036, 0.075, 0.018], // design choice: guests who come to see the display, per guest-hour, by segment
+    visitWeather: { fine: 1, normal: 1, hot: 1.35, rain: 1.1, storm: 1 }, // design choice: a cool room draws more people in heat, a dry one in rain (A1)
+    themeLift: 0.25, // design choice: more visits to the display on opening day of a new theme, fading with it
+    spend: 0.64, // design choice: dollars at the counter for each person at the display
+    capacityPerHour: 4_500, // design choice: a long counter that only scoops and pours
+  },
+
+  // F5. ANCHOR: none. The designer's photos show the real nature park in deep shade with long benches.
+  shade: {
+    value: [0.35, 0.25, 0.2, 0.9], // design choice: depth of the shade in the outdoor zones, 0 to 1
+    places: [700, 500, 300, 4_500], // design choice: places to rest in it
+    seek: 0.3, // design choice: share of outdoor guests who look for shade in a hot hour
+    relief: 0.8, // design choice: heat relief for a guest resting in the deepest shade, a little under a cooling station's
+    restSpend: 0.65, // design choice: food and ride spending of a guest while resting, against one who is not
+    neglectedPlaces: 0.5, // spec: the park's places before its project is done
+    trees: { price: 15_000, seasons: 8, value: 0.06, places: 300 }, // design choice: one zone planted, and what it adds each season after the first
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  // Addendum 7. Fixes from design/balance/balance-audit.md, each behind its own switch in FairState.balance.
+  // ---------------------------------------------------------------------------------------------
+
+  balance: {
+    /** Switches a new fair starts with. Empty until the designer picks. Name one here to make it part of the game. */
+    on: [] as readonly BalanceSwitch[],
+    // H1. Takes the place of the running cost settings in `site`. Everything not listed here stays as it is there.
+    cost: {
+      floor: -0.1759, // design choice: keeps the run-down fair's opening cost where it was
+      site: 0.30, // design choice: was 0.42
+      crowd: 0.77, // design choice: was 0.58, and squared
+      power: 1, // design choice: a straight line, so every visitor costs the same to host
+      least: 0.25, // design choice: no fair runs on less than this share of today's fixed costs
+      // design choice: open share for running costs. They add up to 0.78 on purpose, which is the profit a full rebuild was missing
+      weights: { lots: 0.25, booths: 0.25, landmarks: 0.03, carnival: 0.25 },
+    },
+    commissionFloor: 0.10, // design choice, H2: lowest commission the player can set, and lowest rate any vendor pays
+    // H4. design choice: officers on duty at night per 100,000 visitors wanted that day for the chaperone rule to work in full
+    chaperoneOfficers: 35,
+    // H8. By contract: budget, regional, major.
+    carnival: {
+      guarantee: [0, 40_000, 100_000], // design choice: what the fair promises the carnival each year. Real contracts are private
+      keep: 0.95, // design choice: a carnival leaves after a season with less than this share of the crowd it asked to see first
+    },
+    // H9. Takes the place of `cooling.guestsPerStation`.
+    cooling: {
+      guestsPerStation: 3_000, // design choice: guests in a zone that one station serves in full in an hour. It was 7,000, more than almost any zone holds
+      staff: 4, // design choice: people on each station, at the seasonal wage, on the days it runs
+    },
+    // H6. The loan warning tries the plan on this many poor summers, drawn from their own seeds. A readout, so no outcome depends on it.
+    warning: { summer: 'rough', seasons: 8, firstSeed: 900_001 }, // design choice
+  },
+
+  // Addendum 8: things to buy, giving back, and the next fair. Nothing here acts until a manager buys it or pledges it.
+  // "Addendum 8" means the number is in design/balance/addendum-8-things-to-buy.md. "Set here" means the addendum gives the effect only
+  // in words, and a modest number was chosen for it.
+  later: {
+    unlock: { price: 5_000_000, cash: 5_000_000, name: 1.10 }, // design choice, Addendum 8: price of the next fair, money in the bank and name it asks for
+    projects: {
+      glasshouse: { name: 'Butterfly house glasshouse', price: 450_000, winters: 1, crowdLoss: false, upkeep: 40_000 }, // design choice, Addendum 8
+      square: { name: 'Town Square', price: 900_000, winters: 1, crowdLoss: true, upkeep: 35_000 }, // design choice, Addendum 8
+      stage: { name: 'Town Square stage', price: 1_200_000, winters: 1, crowdLoss: true, upkeep: 50_000 }, // design choice, Addendum 8
+      deck: { name: 'Parking deck', price: 2_500_000, winters: 1, crowdLoss: true, upkeep: 110_000 }, // design choice, Addendum 8
+      showcase: { name: 'Hometown Showcase with food hall', price: 3_500_000, winters: 2, crowdLoss: true, upkeep: 180_000 }, // design choice, Addendum 8
+    },
+    glasshouse: {
+      minutes: 6, // design choice, Addendum 8: longer stay of a family that visits the park
+      parkShare: 0.5, // design choice, set here: share of families who visit the park in a day
+      satisfaction: 0.3, // design choice, Addendum 8
+      shelter: 150, // design choice, Addendum 8: guests out of the rain
+      fee: 2, // design choice, Addendum 8: optional entry price
+      feeVisits: 0.5, // design choice, Addendum 8: share of visits left when it charges. Its other effects follow the visits
+      visitMinutes: 15, openHours: 12, // design choice, set here: with 150 inside at once this is at most 7,200 visits a day
+      wants: [0.5, 0.1, 0.2, 0.1], // design choice, set here: share of each guest group that would go in for free
+    },
+    square: {
+      zone: 3, // design choice, set here: Kiddieland and Park, until Town Square has a zone of its own
+      stations: 1, // design choice, Addendum 8: cooling stations' worth of misting, at no running cost
+      minutes: 8, // design choice, set here: longer stay, averaged over all families
+      carousel: 78_000, // DERIVED: Ohio's 2026 carousel, about 26,000 rides at $3 (CONCEPT.md, fixed landmarks). Ticket sales a season at today's crowd
+      carouselCrew: 3, // design choice, set here
+    },
+    stage: {
+      zone: 3, // design choice, set here: beside Town Square
+      satisfaction: 0.4, // design choice, set here: more acts by day
+      comfort: 0.1, // design choice, set here: the crowd spreads out, as extra room in its zone
+      calm: 0.1, // design choice, set here: how much more slowly tension builds in its zone at night. A little under the staffed program
+    },
+    deck: { spaces: 2_400 }, // design choice, Addendum 8
+    showcase: {
+      zone: 4, // design choice, set here: with the other halls
+      stations: 2, // design choice, Addendum 8: cooling on a hot day
+      shelter: 260, // the real hall's capacity, Addendum 8
+      air: 3_000, // design choice, Addendum 8: air conditioning for each day the fair is open
+      name: 0.005, // design choice, set here: added to the fair's name each winter by the history show
+      spots: 6, // design choice, Addendum 8
+      rate: 0.2, // design choice, set here: opening commission. Other Ohio halls charge 12.5% to 22%
+      best: { from: 0.15, slope: 6 }, // design choice, set here: share of the spots a grade 4 kitchen takes, 1 up to 15% and 0.06 less for each point above
+      empty: { from: 0.25, slope: 5 }, // design choice, set here: share of spots left empty, 0.05 for each point above 25%
+      fineDay: 1.06, // DERIVED: sales per visitor on a fine day against the season's average (13_sales_by_weather.csv)
+      outdoorLoss: { fine: 0, normal: 0.04, hot: 0.165, rain: 0.36, storm: 0.765 }, // DERIVED: what an outdoor stand loses against a fine day, same table
+      keeps: 0.25, // design choice, Addendum 8: in rain or heat the hall loses this share of what an outdoor stand loses. On other days it loses the same
+      taken: 0.5, // design choice, set here: share of the hall's sales that other stands would have made
+    },
+    rides: {
+      most: 4, // design choice, Addendum 8
+      upkeep: 0.08, // design choice, Addendum 8: share of the price each year, with inspections and repairs
+      // Prices: Addendum 8 for the carousel and the wheel, the two between are set here. Sales a season at today's crowd are the real carousel's
+      // $78,000 on a $350,000 ride, scaled by price. Crew and draw are set here. All design choices but the carousel's sales.
+      list: {
+        carousel: { name: "Children's carousel", price: 350_000, sales: 78_000, crew: 3, draw: 0 },
+        swings: { name: 'Swing tower', price: 500_000, sales: 111_000, crew: 3, draw: 0 },
+        coaster: { name: 'Family coaster', price: 850_000, sales: 189_000, crew: 5, draw: 0 },
+        wheel: { name: 'Big wheel', price: 1_200_000, sales: 267_000, crew: 6, draw: 0.003 },
+      },
+      taken: 0.5, // design choice, set here: share of its sales that the carnival's rides would have made
+      crewHours: 14, // design choice, set here: paid hours a day for each place on the crew
+    },
+    buses: { price: 600_000, upkeep: 60_000, lotCost: 9_000 }, // design choice, Addendum 8
+    office: { cost: 120_000, halls: [150_000, 90_000, 90_000], showcase: 250_000 }, // design choice, Addendum 8: the office, and rent by hall. The range $40,000 to $150,000 is the addendum's, the split by booths is set here
+    pledges: {
+      fade: 0.5, // design choice, set here: share of a lift left in the first season it is not paid. After that it is gone
+      prizes: {
+        cost: [50_000, 150_000, 300_000], draw: [0.01, 0.025, 0.04], // design choice, Addendum 8: by size
+        days: [0, 1, 5, 6, 7, 8], // design choice, set here: barn days, the six quiet weekdays on which most judging happens
+        satisfaction: [1, 2, 3], // design choice, set here: points for a guest who spends the whole day in the barns and halls
+      },
+      scholarships: { cost: 100_000, climb: 0.1, years: 3, top: 0.05 }, // cost, years and top: Addendum 8. Climb is set here: extra share of the gap to a better name closed each winter
+      community: { tickets: 20_000, fresh: 0.5, draw: 0.01 }, // tickets and draw: Addendum 8. Fresh is set here: share of ticket holders who would not have come that day
+      bonus: { cost: 80_000, service: 0.05, shows: 0.02, satisfaction: 0.5 }, // Addendum 8, but for `shows`, set here: extra staff on the ground because fewer fail to show
+      evening: { cost: 60_000, calm: 0.12 }, // design choice, Addendum 8: supervision only. Tension builds this much more slowly in its zone, whoever is there
+      trees: { cost: 40_000, sooner: 1, places: 0.1 }, // design choice, Addendum 8
+    },
+    parade: {
+      cost: 9_000, // design choice, Addendum 8: a day
+      zone: 1, // Food Row, the main food street, Addendum 8
+      watchers: 0.1, // design choice, Addendum 8: share of guests who go to the route
+      slow: 0.1, // design choice, set here: room lost on the route in its hour, for a walkway that is slow for twenty minutes
+      elsewhere: 0.05, // design choice, Addendum 8: sales lost by other stands while it passes
+      floats: 6, floatPay: 15_000, // design choice, Addendum 8: at most six, and pay for a full season. A shorter run of parades pays in proportion, set here
+      // hour: 0 is 9:00. route: extra sales on the route in the hour before and the hour after. All Addendum 8 but the last three of dusk and `early`.
+      times: {
+        morning: { hour: 2, route: 0.04, satisfaction: 0.5, early: 0.04, linger: 1, lingerFrom: 0, ease: 0 }, // early, set here: 4% more family and senior arrivals before noon, which makes about 3% over everyone. They come earlier, not extra
+        afternoon: { hour: 5, route: 0.1, satisfaction: 1, early: 0, linger: 1, lingerFrom: 0, ease: 0 },
+        dusk: { hour: 11, route: 0.05, satisfaction: 1, early: 0, linger: 0.85, lingerFrom: 8, ease: 4 }, // set here: 20:00. From 17:00 families leave at 0.85 of the usual rate, which is about twenty minutes longer for a family there at 17:00. Ease is tension taken off the route in that hour
+      },
+    },
+    insurance: { premium: 90_000, withClause: 60_000, pays: 250_000, days: 3 }, // design choice, Addendum 8
   },
 } as const;

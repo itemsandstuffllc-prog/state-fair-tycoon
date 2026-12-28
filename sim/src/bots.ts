@@ -3,9 +3,10 @@ import { defaultPolicy } from './core/policy.ts';
 import type { Bot } from './core/run.ts';
 import { fairGatePrice } from './core/day.ts';
 import { highestRentMix } from './core/halls.ts';
+import { isOpen, unlockCheck } from './core/later.ts';
 import { closedLots, lotRepairCost, projectPrice } from './core/site.ts';
 import { foodMarkets, needsHookup } from './core/vendors.ts';
-import type { FairState, ParcelId, Policy, ProjectId, SeasonResult, Works } from './core/types.ts';
+import type { BigProjectId, ExtrasPlan, FairState, ParcelId, Policy, ProjectId, SeasonResult, Works } from './core/types.ts';
 
 /** Scripted managers. All of their settings are design choices. */
 
@@ -183,6 +184,96 @@ export const THEME_BOTS: typeof BOTS = {
   balanced: withEvents(EVENT_BOTS.balanced, (p, state, last) => { p.calendar = [...(state.live && expected(state, last) < 0.85 ? LEAN_CALENDAR : BALANCED_CALENDAR)]; }),
 };
 
+/**
+ * The balanced manager with events, held to a commission and a number of deal days it would not pick itself, to measure what a warning
+ * is worth. One that `reacts` answers each warning before the next season: the first cause it can do something about costs it one
+ * commission step or one deal day. The other never changes course. Kept apart from the sets above, like the event managers.
+ */
+export function moodBot(name: string, reacts: boolean, commission: number, dealDays: number[]): Bot {
+  const base = EVENT_BOTS.balanced;
+  return {
+    ...base, name, readsMood: reacts,
+    policy: (state, last) => {
+      const p = base.policy(state, last), plan = reacts ? last?.mood?.plan : undefined;
+      p.commission = plan?.commission ?? commission;
+      p.dealDays = [...(plan?.dealDays ?? dealDays)];
+      if (reacts) for (const w of last?.mood?.warnings ?? []) {
+        const cause = w.causes.find((c) => c === 'commission' || c === 'dealDays');
+        if (cause === 'commission') p.commission = Math.max(T.vendors.defaultCommission, p.commission - T.mood.reactStep);
+        else if (cause === 'dealDays') p.dealDays.pop();
+      }
+      return p;
+    },
+  };
+}
+
 function withEvents(bot: Bot, change: (p: Policy, state: FairState, last: SeasonResult | null) => void): Bot {
   return { ...bot, policy: (state, last) => { const p = bot.policy(state, last); change(p, state, last); return p; } };
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Addendum 8: managers with something to buy. All start from the balanced manager with events and cards, at the run-down fair.
+
+/** The order the builder buys in, best payback first as measured in results/66_projects.csv with the first five balance fixes on. */
+export const BUILD_ORDER: readonly BigProjectId[] = ['glasshouse', 'square', 'stage', 'showcase', 'deck'];
+/** What the balanced manager keeps back once the loan no longer needs it: the same reserve it keeps when buying land. */
+const LATE_RESERVE = 800_000;
+/** The free weekday that the giver picks: the second Wednesday, which has no card. */
+export const COMMUNITY_DAY = 7;
+/** Every pledge at once. Prize money is the middle size. The evening program goes to the Midway, the busiest zone at night. */
+export const ALL_PLEDGES: NonNullable<ExtrasPlan['pledges']> = { prizes: 2, scholarships: true, community: COMMUNITY_DAY, bonus: true, evening: 2, trees: true };
+
+/** The state as a manager sees it once the next fair is paid for, and whether it pays this winter. */
+function afterUnlock(state: FairState): { unlock: boolean; state: FairState } {
+  const unlock = unlockCheck(state).ready;
+  return { unlock, state: unlock ? { ...state, cash: state.cash - T.later.unlock.price } : state };
+}
+
+/** Projects to buy this winter, in order, as far as the money goes above the reserve and the next loan payment. Repairs come first, land last. */
+function projectsNow(state: FairState): BigProjectId[] {
+  if (!rebuilt(state)) return [];
+  const out: BigProjectId[] = [];
+  let left = state.cash - LATE_RESERVE - state.loan.payment;
+  for (const id of BUILD_ORDER) {
+    if (state.bought?.projects.some((x) => x.id === id)) continue;
+    const price = T.later.projects[id].price;
+    // It saves up for the next one on the list and does not skip ahead.
+    if (left < price) break;
+    left -= price;
+    out.push(id);
+  }
+  return out;
+}
+
+const calm = THEME_BOTS.balanced;
+/** Buys nothing from Addendum 8 and pays for the next fair as soon as it can. */
+const saver: Bot = {
+  ...calm, name: 'saver',
+  works: (s, last) => { const a = afterUnlock(s); return { ...calm.works!(a.state, last), unlock: a.unlock }; },
+  buy: (s, last) => calm.buy(afterUnlock(s).state, last),
+};
+/** Buys the projects in order, then land, and pays for the next fair when it can. A project's free cooling takes the place of a station it would have paid for. */
+const builder: Bot = {
+  ...saver, name: 'builder',
+  policy: (s, last) => {
+    const p = calm.policy(s, last);
+    for (const id of ['square', 'showcase'] as const) if (isOpen(s, id)) { const { zone, stations } = T.later[id]; p.cooling[zone] = Math.max(0, p.cooling[zone]! - stations); }
+    // The $2 entry is what makes the glasshouse pay.
+    if (isOpen(s, 'glasshouse')) p.extras = { ...p.extras, glassFee: true };
+    return p;
+  },
+  works: (s, last) => { const a = afterUnlock(s); return { ...calm.works!(a.state, last), unlock: a.unlock, big: projectsNow(a.state) }; },
+  buy: (s, last) => {
+    const a = afterUnlock(s), big = projectsNow(a.state);
+    // Land waits until every project has been bought.
+    if ((s.bought?.projects.length ?? 0) + big.length < BUILD_ORDER.length) return [];
+    return calm.buy({ ...a.state, cash: a.state.cash - big.reduce((n, id) => n + T.later.projects[id].price, 0) }, last);
+  },
+};
+
+/** The four managers of Addendum 8. The older managers buy none of it. */
+export const LATER_BOTS: Record<'saver' | 'builder' | 'giver' | 'showman', Bot> = {
+  saver, builder,
+  giver: { ...withEvents(builder, (p, s) => { if (s.loan.balance <= 0) p.extras = { ...p.extras, pledges: { ...ALL_PLEDGES } }; }), name: 'giver' },
+  showman: { ...withEvents(builder, (p) => { p.extras = { ...p.extras, parade: { time: 'afternoon', days: [...EVERY_DAY], floats: T.later.parade.floats } }; }), name: 'showman' },
+};

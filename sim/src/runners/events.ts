@@ -3,7 +3,7 @@ import { TUNABLES as T } from '../tunables.ts';
 import { BOTS, EVENT_BOTS, THURSDAYS, WEEKEND_NIGHTS } from '../bots.ts';
 import { makeContext, seasonContexts } from '../core/context.ts';
 import { showCost, showTonight } from '../core/events.ts';
-import { newFair } from '../core/offseason.ts';
+import { earlierFair as newFair } from './earlier.ts';
 import { defaultPolicy } from '../core/policy.ts';
 import { fixedBot, runFair } from '../core/run.ts';
 import type { RunResult } from '../core/run.ts';

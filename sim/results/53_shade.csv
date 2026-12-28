@@ -1,0 +1,5 @@
+relief,early exits,fewer than with none %,heat score,heat illness events,stay hours,food and rides per head $,guest-hours resting in shade,"spending an hour, resting $","spending an hour, others outdoors $",station costs $,day contribution $
+No relief,8491,0,-5.98,3.03,3.71,12.33,,,,0,1038501
+Shade only,7673,9.6,-5.64,2.86,3.74,11.73,36965,2.32,4.2,0,1029343
+"Cooling stations only, one a zone",2252,73.5,-1.4,0.71,3.95,12.78,,,,12000,1052312
+Both,2207,74,-1.39,0.7,3.95,12.1,38551,2.25,4.09,12000,1039913

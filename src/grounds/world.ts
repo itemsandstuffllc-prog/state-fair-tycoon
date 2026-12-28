@@ -1,0 +1,324 @@
+import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, Mesh, Object3D, OrthographicCamera, PCFShadowMap, Points, SRGBColorSpace, Scene, Vector3, WebGLRenderer } from 'three';
+import type { Material } from 'three';
+import { stillLight } from '../day/light.ts';
+import type { Light, Rgb } from '../day/light.ts';
+import { ANIMALS } from './animals.ts';
+import { drawYards } from './barns.ts';
+import { drawBuildings, newParts, roofTop } from './buildings.ts';
+import { headingOf, seenBy } from './camera.ts';
+import type { CameraSettings, Screen, View } from './camera.ts';
+import { drawCart, parkedCarts } from './carts.ts';
+import { COPIES, drawGates, drawLift, drawPlots, drawSpots } from './features.ts';
+import { drawStalls } from './games.ts';
+import { glasshouseLights } from './glasshouse-plan.ts';
+import { Flock } from './flock.ts';
+import { groundLayers, lightField, nightLights } from './ground.ts';
+import { boothsOf, furnitureOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
+import type { Copy } from './layout.ts';
+import type { GroundsMap } from './map.ts';
+import type { Guests } from './people.ts';
+import { driftLights, standingLights, stripGeometry, stripMaterial } from './lights.ts';
+import { drawMarquees, marqueesOf } from './marquees.ts';
+import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
+import type { Model } from './model.ts';
+import { Movers } from './movers.ts';
+import { animalsIn } from './pens.ts';
+import type { AnimalSetting } from './pens.ts';
+import { markersOf } from './places.ts';
+import { drawRides } from './rides.ts';
+import { StageRoofs, roofedStages } from './roofs.ts';
+import { drawServices, drawStops, serviceMarks } from './services.ts';
+import { signSheet } from './signs.ts';
+import { drawLotCards, lotsOf } from './lots.ts';
+import { StallPlay } from './play.ts';
+import { drawStands, plainGrade } from './stands.ts';
+import type { Grade } from './stands.ts';
+import { STANDS, STYLE } from './style.ts';
+
+/** What the last drawing took. */
+export interface Cost { calls: number; triangles: number }
+
+const LIGHT_CELL = 2;
+const hazy = new Color(), paint = (c: Color, [r, g, b]: Rgb): Color => c.setRGB(r, g, b, SRGBColorSpace);
+
+/** The drawn fairgrounds. It only draws when asked to. */
+export class World {
+  /** Names that pop up when pointed at, with the height of their markers. */
+  readonly markers: ReturnType<typeof markersOf>;
+  private readonly renderer: WebGLRenderer;
+  private readonly scene = new Scene();
+  private readonly camera = new OrthographicCamera();
+  private readonly sun = new DirectionalLight('#ffe9c2', 3);
+  private readonly sky = new HemisphereLight('#c6dcf6', '#8d7f5a', 1.6);
+  private readonly halos: Points;
+  private readonly movers: Movers;
+  private readonly strips: Mesh;
+  /** The roofs of the stages, and the markers, which step aside with them. */
+  private readonly roofs: StageRoofs;
+  private readonly marks: InstancedMesh;
+  /** How many of the markers are the big ones, which come first. */
+  private readonly named: number;
+  private readonly spot = new Object3D();
+  /** What moves on the game stalls. */
+  private readonly play: StallPlay;
+  /** The painted signs, and how much of them there is without the lot cards, which come last. */
+  private readonly signs: { geometry: BufferGeometry; plain: number };
+  /** Whether the lot number cards may show. They are too small to read at the low setting. */
+  lotCards = true;
+  private shadow = { x: Infinity, z: 0, reach: 0 };
+  /** Where the sun stands, one long. */
+  private readonly from = new Vector3(0, 1, 0);
+  /** How thick the haze is against a clear day. */
+  private hazy = 1;
+  /** How many times the picture of the shadows has been drawn. */
+  shadowsDrawn = 0;
+  private readonly map: GroundsMap;
+  /** The animals that are built in code, a mesh for each kind. They stand still. */
+  private herds: Mesh[] = [];
+  /** The living animals. From far off all animals are too small to see and are left out. */
+  private flock: Flock | null = null;
+  private people: Guests | null = null;
+  private readonly seed: number | undefined;
+  private seconds = 0;
+  /** The second of the day's clock, for the small moves of people who stand. */
+  peopleSeconds = 0;
+  /** How long the last picture's people took to put in place, in milliseconds of script. */
+  peopleTime = 0;
+  private still = false;
+  private readonly solid: Material;
+
+  /** Called when something new can be drawn, such as an animal whose picture has come. */
+  onChange: () => void = () => {};
+  private readonly changed = (): void => this.onChange();
+
+  /** Builds everything from a map in scene units. Throws when the browser has no WebGL. */
+  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'realistic', seed?: number, gradeOf: (index: number) => Grade = plainGrade) {
+    this.map = map;
+    this.seed = seed;
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.75 : 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.setScalar(touch ? 2048 : Math.min(4096, this.renderer.capabilities.maxTextureSize));
+    this.scene.add(this.sun, this.sun.target, this.sky);
+
+    const { rides, lamps, trees, fences } = furnitureOf(map);
+    const parts = newParts();
+    drawBuildings(parts, map);
+    drawGates(parts, map);
+    drawSpots(parts, map);
+    drawRides(parts, rides);
+    drawPlots(parts, map);
+    const lift = map.landmarks.find((l) => l.line), services = servicesOf(map);
+    if (lift) drawLift(parts, lift);
+    drawServices(parts, map, services);
+    drawStops(parts, map);
+    const stalls = stallsOf(map);
+    drawStalls(parts, stalls, map.signs?.games);
+    drawYards(parts, yardsOf(map));
+    drawMarquees(parts, marqueesOf(map, rides));
+    for (const c of parkedCarts(map)) parts.solid.at(c.x, 0, c.z, c.turn, () => drawCart(parts.solid, c));
+
+    const layers = groundLayers(map), ground = this.add([...layers.map((l) => l.model)], material('ground'), false, layers);
+    ground.renderOrder = -1;
+    const solid = this.solid = material('solid'), glow = material('glow');
+    this.add([parts.solid], solid);
+    this.roofs = new StageRoofs(roofedStages(map), parts.cover);
+    this.scene.add(...this.roofs.meshes);
+    // Drawn before the lights and shades that are also see-through, so windows never cover those.
+    this.add([parts.glass], material('glass'), false).renderOrder = -1;
+    this.add([parts.glow], glow, false);
+
+    const stands = map.foodLots.flatMap((r) => standsOf(r, map)), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
+    // The stands are a mesh of their own, so a change of grade will only build them again.
+    const kit = newParts();
+    drawStands(kit, stands, map.signs?.stands, gradeOf);
+    const row = new Mesh(kitGeometry(kit), material('mixed'));
+    row.castShadow = row.receiveShadow = true;
+    row.frustumCulled = false;
+    this.scene.add(row);
+    // Every lettered sign shares one picture.
+    parts.signs.points.push(...kit.signs.points);
+    parts.signs.colors.push(...kit.signs.colors);
+    const plain = parts.signs.colors.length;
+    drawLotCards(parts, lotsOf(map, gradeOf));
+    const { geometry, texture: painted } = signSheet(parts.signs, touch, this.renderer.capabilities.getMaxAnisotropy()), signs = new Mesh(geometry, signMaterial(painted));
+    this.signs = { geometry, plain };
+    // The boards behind the words are solid and cast the shadow.
+    signs.receiveShadow = true;
+    signs.frustumCulled = false;
+    this.scene.add(signs);
+    this.copy(COPIES.booth(), solid, map.merchandise.flatMap((r) => boothsOf(r, map)));
+    this.setAnimals(setting);
+    const leaf = material('leaf');
+    this.copy(COPIES.oak(), leaf, trees.oaks);
+    this.copy(COPIES.pine(), leaf, trees.pines);
+    this.copy(COPIES.lamp(), solid, posts);
+    this.copy(COPIES.lampLight(), glow, posts, false);
+    this.copy(COPIES.fence(), solid, fences.fair);
+    this.copy(COPIES.rail(), solid, fences.plots);
+    const named = markersOf(map, roofTop, STYLE.markerHeights, STYLE.markerHeights.low), served = serviceMarks(map, services, roofTop), { mark, markSize } = STYLE.services;
+    this.markers = [...named, ...served];
+    this.named = named.length;
+    this.marks = this.copy(COPIES.marker(), glow, this.markers.map((m, i): Copy => ({ x: m.at[0], y: m.y, z: m.at[1], turn: 0, ...(i < named.length ? { color: STYLE.markerColor } : { color: mark, scale: markSize }) })), false);
+    const strips = stripMaterial();
+    this.movers = new Movers(map, rides, strips);
+    this.strips = new Mesh(stripGeometry(standingLights(map, rides)), strips);
+    this.strips.frustumCulled = false;
+    this.play = new StallPlay(stalls);
+    this.scene.add(...this.play.meshes, ...this.movers.meshes, ...this.movers.lights, this.strips);
+    this.pose(0);
+
+    const spots = new BufferGeometry();
+    spots.setAttribute('position', new BufferAttribute(new Float32Array(lamps.flatMap(([x, z]) => [x, STYLE.lamps.high + 0.3, z])), 3));
+    this.halos = new Points(spots, haloMaterial());
+    this.halos.frustumCulled = false;
+    this.scene.add(this.halos);
+
+    const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
+    const texture = new DataTexture(lightField([...glasshouseLights(map), ...nightLights(map, lamps, [...stands, ...stalls, ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows), columns, rows);
+    texture.magFilter = texture.minFilter = LinearFilter;
+    texture.needsUpdate = true;
+    shared.lamps.value = texture;
+    shared.size.value.set(width, height);
+    this.setLight(stillLight(0));
+  }
+
+  private add(models: readonly Model[], m: Material, casts = true, layers?: Parameters<typeof geometryOf>[1]): Mesh {
+    const mesh = new Mesh(geometryOf(models, layers), m);
+    mesh.castShadow = casts;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    this.scene.add(mesh);
+    return mesh;
+  }
+
+  /** Adds one mesh with a copy of a shape for each place. Things that stand close together are left out while none is in view. */
+  private copy(model: Model, m: Material, list: readonly Copy[], casts = true, together = false): InstancedMesh {
+    const mesh = new InstancedMesh(geometryOf([model]), m, list.length), o = new Object3D(), c = new Color();
+    list.forEach((t, i) => {
+      o.position.set(t.x, t.y ?? 0, t.z);
+      o.rotation.set(0, t.turn, 0);
+      o.scale.setScalar(t.scale ?? 1);
+      if (t.tall) o.scale.y *= t.tall;
+      o.updateMatrix();
+      mesh.setMatrixAt(i, o.matrix);
+      if (t.color) mesh.setColorAt(i, c.set(t.color));
+    });
+    mesh.castShadow = casts;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = together;
+    if (together) mesh.computeBoundingSphere();
+    this.scene.add(mesh);
+    return mesh;
+  }
+
+  /** Draws the animals the other way: realistic or modeled, both alive, or built in code. Nothing else on the grounds changes. */
+  setAnimals(setting: AnimalSetting): void {
+    for (const mesh of this.herds) { this.scene.remove(mesh); mesh.geometry.dispose(); if (mesh instanceof InstancedMesh) mesh.dispose(); }
+    if (this.flock) { this.scene.remove(...this.flock.meshes); this.flock.dispose(); }
+    this.herds = [];
+    this.flock = null;
+    const pens = pensOf(this.map);
+    if (setting !== 'code') { this.flock = new Flock(pens, this.seed, setting, this.changed); this.scene.add(...this.flock.meshes); } else {
+      const animals = animalsIn(pens);
+      this.herds = Object.entries(ANIMALS).map(([kind, shape]) => this.copy(shape(), this.solid, animals.filter((a) => a.kind === kind), true, true));
+    }
+    // The picture of the shadows still shows the old ones.
+    this.shadow = { x: Infinity, z: 0, reach: 0 };
+  }
+
+  /** Puts the people on the grounds, in place of those who were there. They follow the clock of the day, not the one that turns the rides. */
+  setPeople(people: Guests): void {
+    if (this.people) { this.scene.remove(...this.people.meshes); this.people.dispose(); }
+    this.people = people;
+    this.scene.add(...people.meshes);
+  }
+
+  /** Puts everything that moves where it is at a second. The still parts of the fair are not touched. Held still, the animals stand or eat instead of stopping in mid step. */
+  pose(seconds: number, still = false): void {
+    this.seconds = seconds;
+    this.still = still;
+    this.movers.pose(seconds);
+    if (this.strips.visible) driftLights(seconds);
+  }
+
+  /** Sets all the light at once: the sun or moon, the sky, the haze and how far the lamps are up. The shadows are drawn again only if the sun has moved. */
+  setLight(light: Light): void {
+    const n = light.night, air = shared.haze.value;
+    shared.night.value = n;
+    paint(this.sun.color, light.sun);
+    this.sun.intensity = light.sunPower;
+    paint(this.sky.color, light.sky);
+    paint(this.sky.groundColor, light.ground);
+    this.sky.intensity = light.skyPower;
+    paint(shared.fill.value, light.fill).multiplyScalar(light.fillPower);
+    shared.away.value.set(...light.away);
+    paint(hazy, light.haze);
+    air.set(hazy.r, hazy.g, hazy.b, air.w);
+    this.hazy = light.hazy;
+    this.halos.visible = this.strips.visible = n > 0.01;
+    this.movers.light(this.strips.visible);
+    const [x, y, z] = light.from;
+    if (this.from.x === x && this.from.y === y && this.from.z === z) return;
+    this.from.set(x, y, z);
+    this.shadow = { x: Infinity, z: 0, reach: 0 };
+  }
+
+  /** Lets the roof of a stage that the view is close to fade, or come back, over some seconds. True while one is on its way. */
+  watchStages(view: View, screen: Screen, seconds: number): boolean {
+    const { roofs, marks } = this, before = roofs.shadows;
+    if (!roofs.watch(view, screen.width / screen.height, seconds)) return false;
+    // Without its roof the sun reaches a stage. The picture of the shadows is drawn again once for that, half way through.
+    if (roofs.shadows !== before) this.shadow = { x: Infinity, z: 0, reach: 0 };
+    this.markers.forEach((m, i) => { const size = roofs.markerAt(m.at) * (i < this.named ? 1 : STYLE.services.markSize), o = this.spot; o.position.set(m.at[0], m.y, m.at[1]); o.scale.setScalar(size); o.updateMatrix(); marks.setMatrixAt(i, o.matrix); });
+    marks.instanceMatrix.needsUpdate = true;
+    return true;
+  }
+
+  /** Fits the picture to the screen. */
+  resize({ width, height }: Screen): void { this.renderer.setSize(width, height, false); }
+
+  /** Draws one picture and tells what it took. */
+  draw(view: View, screen: Screen, s: CameraSettings): Cost {
+    const a = headingOf(view, s), pitch = (s.pitch * Math.PI) / 180, far = view.height * 1.5 + 200, h = view.height / 2, w = (h * screen.width) / screen.height, cam = this.camera;
+    cam.position.set(view.x + Math.sin(a) * Math.cos(pitch) * far, Math.sin(pitch) * far, view.z + Math.cos(a) * Math.cos(pitch) * far);
+    cam.lookAt(view.x, 0, view.z);
+    Object.assign(cam, { left: -w, right: w, top: h, bottom: -h, near: 1, far: far * 2.5 });
+    cam.updateProjectionMatrix();
+    shared.pixels.value = (screen.height * this.renderer.getPixelRatio()) / view.height;
+    const close = view.height < STYLE.far.animals;
+    for (const mesh of this.herds) mesh.visible = close;
+    if (close) this.flock?.pose(this.seconds, seenBy(view, screen, s), this.from, shared.night.value > 0.5, this.still);
+    else this.flock?.hide();
+    this.play.pose(this.seconds, this.still, seenBy(view, screen, s));
+    this.signs.geometry.setDrawRange(0, this.lotCards && view.height < STANDS.card.near ? Infinity : this.signs.plain);
+    const start = performance.now();
+    this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds, this.seconds);
+    this.peopleTime = performance.now() - start;
+    shared.haze.value.w = Math.min(0.9, hazeAt(view.height) * this.hazy);
+    shared.reach.value.set(far + view.height * STYLE.air.haze.near, far + view.height * STYLE.air.haze.far);
+    this.fitShadow(view, Math.hypot(w, h / Math.sin(pitch)));
+    this.renderer.render(this.scene, cam);
+    return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
+  }
+
+  /** Lays the shadow picture over what is in view. It is drawn again only after the view has moved well away from the last one. */
+  private fitShadow(view: View, seen: number): void {
+    const { width, height } = this.map.bounds.frame, most = Math.hypot(width, height) / 2 + 60, reach = Math.min(most, seen * 1.25), old = this.shadow, moved = Math.hypot(view.x - old.x, view.z - old.z);
+    if (seen <= old.reach * 1.02 && seen + moved <= old.reach * 1.05 && reach > old.reach * 0.55 || (reach === most && old.reach === most)) return;
+    const x = reach === most ? 0 : view.x, z = reach === most ? 0 : view.z, { sun } = this, c = sun.shadow.camera;
+    this.shadow = { x, z, reach };
+    for (const mesh of this.herds) mesh.castShadow = reach < STYLE.far.animalShadows;
+    sun.target.position.set(x, 0, z);
+    sun.position.set(x, 0, z).addScaledVector(this.from, 2500);
+    Object.assign(c, { left: -reach, right: reach, top: reach, bottom: -reach, near: 2500 - reach * 1.2 - 80, far: 2500 + reach * 1.2 + 80 });
+    c.updateProjectionMatrix();
+    sun.shadow.normalBias = Math.max(0.06, (reach * 2.2) / sun.shadow.mapSize.x);
+    sun.shadow.bias = -0.0006;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.shadowsDrawn++;
+  }
+}

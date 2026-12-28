@@ -1,0 +1,16 @@
+{
+  "scale": 1.32,
+  "row": { "pink": "#ee3f6b", "yellow": "#ffd23f", "blue": "#3fc1c9", "orange": "#f2682c", "cream": "#fbf3e0", "edge": "#5a1230", "navy": "#1d3c63", "store": "#27538c", "plum": "#4b3a86", "wood": "#8a5a3a", "steel": "#b9bfc4", "metal": "#8d9299", "grid": "#d9d4c8", "board": "#273049", "bulb": "#ffe3a0", "light": "#fff0c8" },
+  "prizes": ["#ee5f86", "#ffd457", "#4dbcc6", "#f58a4a", "#f7eeda", "#9a7bd0", "#8cc66a", "#c98a5a"],
+  "balloon": { "colors": ["#e8332f", "#ffd23f", "#3a7fd8", "#49b85a", "#f58a34", "#ee5f97", "#8d5fd0", "#f7f3ea", "#5cc7d6"], "size": 0.122, "step": 0.235, "rows": 6, "low": 0.5, "loose": 4 },
+  "shift": { "balloons": [-0.34, -0.34], "bottles": [0, 0.08], "water-race": [0, -0.42], "three-games": [0.28, 0.02] },
+  "balloons": { "half": 1.95, "deep": 1.12, "eave": 3.42, "peak": 5.7 },
+  "bottles": { "half": 3, "front": 1.75, "back": 2.05, "eave": 3.72, "peak": 5.5, "shelf": 0.22, "stacks": 6, "bottle": { "high": 0.33, "r": 0.075, "white": "#fdfcf7", "band": "#d8402f" } },
+  "water": { "half": 4.4, "front": 1.45, "back": 1.45, "roof": 3.85, "lanes": 10, "target": 0.4, "pole": 0.98, "low": 1.62 },
+  "three": { "half": 4.7, "front": 1.45, "back": 1.45, "roof": 3.5, "wall": 0.33, "end": 1.75, "stacks": 3, "pegs": 7 },
+  "times": {
+    "throw": 2.6, "fly": 0.45, "stick": 0.8, "burst": 0.09, "blow": 0.9, "fall": 0.6, "stand": 1, "ring": 6,
+    "race": { "wait": 3.5, "run": 9, "won": 3, "back": 2, "slow": [0.58, 0.93], "wobble": 0.7 }
+  },
+  "near": 170
+}

@@ -348,3 +348,275 @@ Approved by the designer. Build this after Addendum 3 is complete and its tests 
 44. Veterans and Military Day with zero officers: the serious incident chance that night is 10% to 25% lower than on the same day with no card (relative, not points). It never replaces coverage: an unpatrolled Saturday with the card stays above 45%.
 
 Bots: `baseline` uses no cards, `cautious` uses Senior Day and Family Discount Day on weekdays, `balanced` runs a calendar close to the real one, `greedy` uses none.
+
+## Addendum 5: hourly steps, ride lines and vendor mood (December 27)
+
+Approved by the designer. Three parts, built in this order. Everything already built stays. All numbers here are design choices unless an anchor is given.
+
+### E1. Hourly steps
+
+- The game needs to pause between hours so the player can respond at night. Today `simulateDay` runs all 14 hours in one call.
+- Split the day into three public calls: begin a day, advance one hour, finish the day. The whole-day call stays and is built on them.
+- The day's state between hours must be a plain value that can be saved and restored, with no hidden state and no dependence on wall-clock time. The random stream must be consumed in the same order either way.
+- Between hours the caller may change only what the game will let a player change mid-day: officers by zone, staff moved between departments, buses, opening a cool room, closing a zone or the fair early. Changing nothing must give exactly the whole-day result.
+- This part changes no behavior and no result.
+
+### E2. Ride capacity and lines
+
+- Every ride gets an hourly capacity (riders an hour), set by its class and kind, in the ride data file. A broken-down ride has none until it is fixed.
+- Turn ride spending into ride attempts by guest group and hour, using each group's class preferences and the minimum and maximum heights already in the model. Wristband holders attempt more rides than guests paying by the ride.
+- When attempts on a class and height band exceed its capacity in an hour, a line forms. Guests wait up to a tolerance, then give up. That is lost ride sales and a new capped satisfaction line for ride lines, beside the existing one for food lines.
+- Family Discount Day (cheap wristbands until 17:00) and Kids Day (cheap kiddie rides at midday) push extra attempts onto the rides small children can use, in those hours.
+- Player levers already in the model apply: lineup mix, the size of the carnival contract, maintenance level.
+- Follow the pattern of the other newer systems: off in the legacy `today` runs so files 01 to 16 do not move, on where the newer systems are on.
+- Real anchors: in 2022 rides cost $1 a credit with at least 3 credits a ride, and a wristband was $30. In 2026 the wristband was $38. Ride capacities are not published.
+
+### E3. Vendor mood during the season
+
+- Each food vendor gets a mood value that is updated every day of the fair. It compares what the vendor is taking home so far with what it needs, and it names its causes: commission, deal days, a cheap fair-run stand nearby, no hookup, long lines at its counter, slow days from weather.
+- Mood is a readout. It must not change any outcome. The winter decision keeps its current rule. Mood exists so the player can see the winter decision coming.
+- Warnings: when the share of unhappy vendors in a grade passes a threshold, raise a warning that names the grade and the top two causes. Warnings come in order: a note, then a letter from a named group of vendors, then a public complaint.
+- Give the `balanced` bot a simple reaction for next season (drop a deal day, or lower commission one step) so the value of a warning can be measured. Keep that bot variant separate so earlier loan results stay comparable.
+
+### Extra experiments
+
+37. Stepped against whole days: at least 200 seeds across weather, both starts and several settings, compared field by field.
+38. Ride lines by day: sales lost to lines and the longest wait by class, on a normal Tuesday and a fine Saturday, for Ohio's real lineup, a kiddie-poor lineup and the run-down fair's old rides.
+39. Ride lines on theme days: Family Discount Day on a Monday and Kids Day, with the real lineup and with eight more kiddie rides.
+40. Vendor mood: season-end mood against the winter decision, by grade, at 15%, 20% and 25% commission and with 0, 2 and 12 deal days.
+41. Warnings: the day each warning first fires in those same settings, and the five-season net of the `balanced` variant that reacts to warnings against the one that does not.
+
+### Extra targets
+
+45. Stepped and whole days match exactly on every field, for every seed tested.
+46. Regression: with ride lines off and mood ignored, every earlier target passes and every earlier result file is unchanged. Turning mood on changes no result file.
+47. Ride lines in `today` with the newer systems on: ride spend per head stays between $3.00 and $3.50. A fine Saturday loses 3% to 8% of ride sales to lines. A normal Tuesday loses under 1%.
+48. Family Discount Day on a Monday at least doubles the longest wait on rides for small children against a normal Monday. Kids Day does the same at midday. Eight more kiddie rides cut the sales lost on those days by at least half.
+49. The run-down fair's old rides, at a crowd of 75% of today's on a fine Saturday, lose at least 10% of ride sales to lines.
+50. Mood predicts the winter decision: vendors in the lowest mood band leave at least three times as often as those in the highest.
+51. Warnings: at 25% commission a warning fires by day 4 of season one in at least 90% of runs. At 15% with two deal days one fires in at most 10% of runs. With twelve deal days one fires by day 6 in at least 90% of runs.
+52. Every warning names two causes, and the first cause matches the setting that was changed in at least 80% of the runs in target 51.
+
+### E4. Concert acts with booking prices (designer's addition, built last)
+
+- Replace the three concert tiers with a roster of about 24 acts held as data. The simulation knows an act only by an id. Display names live in a separate names file.
+- Each act has: a level (`local`, `regional`, `national`, `headliner`), an audience (`kids and families`, `teens and young adults`, `adults`, `older adults`), a draw (expected ticket demand at a reference price on a reference night), a booking price, and a ticket price band its fans will bear.
+- Booking price rises faster than draw, so a star costs more for each seat it fills. The fair hopes to recoup the booking price from ticket sales plus what ticket holders and their friends spend inside.
+- The player books acts in winter for named nights, pays half the booking price then and the rest at the fair, and sets the ticket price inside or outside the band. A show can also be free with admission.
+- Ticket demand is draw times the night of the week, reputation, weather and the price response, capped by the seats in the hall (10,200 in Ohio's concert hall; the Grandstand Field parcel adds more). A ticket still includes admission.
+- A big name on the bill lifts interest in the whole fair a little, scaled by its draw. Keep this small and mark it as a design choice.
+- An act shifts the age mix of that evening's crowd through its audience. That feeds the existing systems for food, beer, rides and the night. Hard rule: an act's effect on the night comes only from crowd size and age mix. No kind of music carries a trouble value of its own.
+- Keep the old three tiers as three reference acts with their old numbers in the legacy runs, so earlier files do not move.
+- Real anchors: Ohio's 2022 bill had six named acts and its 2026 schedule ten ticketed concerts. Nearly 54,000 tickets sold over ten concerts in 2022. Iowa's grandstand took in $8.33 million against $7.97 million in costs (FY2025). What Ohio pays its acts is not published.
+
+### More experiments
+
+42. Act table: every act on a Tuesday and on a packed Saturday at its best price: tickets sold, ticket profit after the booking price, and total effect on the day.
+43. Ticket price curve for one `regional` act and one `headliner`.
+44. A season's bill: all `local`, a balanced bill and a star-heavy bill: attendance, season net, the low point of winter cash after deposits, five-season net.
+45. Grandstand Field: the best `headliner` with and without the parcel.
+
+### More targets
+
+53. Regression: the legacy three-tier results are unchanged.
+54. Every act has a best ticket price inside its band. Pricing 50% above the top of the band lowers ticket income.
+55. Booking price for each expected ticket rises from `local` to `headliner`.
+56. At its best price a `headliner` has a positive total effect on a weekday with spare parking and a negative one on a packed Saturday in the current hall.
+57. The balanced bill beats both the all-`local` bill and the star-heavy bill on five-season net. The star-heavy bill has the highest attendance and the lowest winter cash.
+58. With Grandstand Field, at least one `headliner` turns a ticket profit on its own.
+
+As before, if two targets fight, say which gave way and why.
+
+## Addendum 6: restrooms, chairlift crews, the butter display, the dairy counter and shade (December 27)
+
+Approved by the designer on December 27 from photos and notes of the real grounds. Five parts, built in this order. Everything already built stays. All numbers here are design choices unless an anchor is given. Tune them to the targets.
+
+Follow the pattern of the other newer systems: each part is off in the legacy `today` runs and in every earlier experiment, so files 01 to 45 do not move, and on where the newer systems are on. Each part must work the same in stepped and whole-day runs.
+
+### F1. Restrooms
+
+- Guests need restrooms. Each guest group has a visit rate for each hour on the grounds. Small children and older adults go more often. The rate rises in the hour after each meal rush and with beer sales in the evening.
+- The grounds have permanent restroom buildings, held as data by zone. Ohio's 2026 map marks 23: Gate Plaza 3, Food Row 0, Midway 0, Kiddieland and Park 3, Barns and Exhibits 15, Concert Hall 2. Each building has a number of fixtures and each fixture serves a set number of visits an hour.
+- The fair can also rent portable units, by zone, for the season. A portable unit is one fixture. At least one portable unit in twenty in each zone must be an accessible unit, which costs more. The model enforces this.
+- When visits in a zone and hour exceed its capacity, the overflow walks to the neighboring zones and uses their spare capacity, with the walk counted as waiting. What is still unserved waits in line. Guests wait up to a tolerance, then some leave the fair early.
+- Two new capped satisfaction lines: restroom lines (from minutes waited) and restroom condition. Condition falls with every visit and is restored by attendants, a new staff line paid by the day. Portable units count against condition by their share of all visits, however clean they are. Families weigh both lines more.
+- In `rundown`, 8 of the 23 buildings are closed: 5 in Barns and Exhibits, 1 in Gate Plaza, 1 in Kiddieland and Park, 1 in Concert Hall. Each can be reopened in winter for a repair price. The fair may also build a new restroom building in any zone, at a much higher price, up to two a zone.
+- The player decides: repairs and new buildings in winter, portable units by zone before the season, attendants by day.
+- Real anchors: 23 restroom locations on Ohio's 2026 map. The Access Board's guide to the ADA standards says at least 5% of the single-user portable units in each cluster must be accessible. Visit rates, fixture counts and prices are not published and are design choices.
+
+### F2. Chairlift crews
+
+- The chairlift becomes a ride the fair runs, apart from the carnival contract and the wristband. It sells one-way and round-trip tickets at prices the player sets.
+- It has an hourly capacity each way. Chairs do not stop, so capacity depends on how fast riders are seated, which depends on the crew at each of its two stations.
+- A full crew is five at each station. Each attendant short of five lowers that station's capacity. With fewer than two at either station the chairlift cannot run that hour. Crew is set by the day and paid by the hour, and may be changed between hours.
+- Demand for a ride scales with the crowd on the grounds, the weather (none in a storm), the ticket price and the landmark's condition. Before the `chairlift` project is done in `rundown`, capacity and demand are both lower.
+- Demand above capacity forms a line. Use the line rules of E2: guests wait up to a tolerance and then give up. That is lost ticket sales, and it adds to the existing ride line item in satisfaction.
+- Real anchors: the fair calls it a half-mile ride with stations in Kiddieland and near the Cardinal Gate. In 2026 a one-way ticket was $5 and a round trip $8, sold apart from the wristband, and it ran 9:00 to 22:00. In 2024 a one-way ticket was $3. It opened in 1969. Its hourly capacity and ridership are not published.
+
+### F3. The butter display
+
+- Each winter the player commissions the butter display for the coming fair: keep last year's theme, or pay more for a new one. The cow and calf are in it every year.
+- A new theme gives a small lift in interest that is strongest on opening day and fades over the first days, and a small addition to the landmark bonus for the whole fair. A theme kept for a second year gives neither. From the third year in a row the landmark bonus for the display is trimmed.
+- The lift scales with the display's condition. Before the `dairy` project is done in `rundown`, it is halved.
+- Add one sponsorable asset to B6: presenter of the butter display. Its value follows the crowd through Barns and Exhibits and the landmark's condition. Selling it counts toward the share of assets sold, like any other.
+- Real anchor: the real display changes its theme every year, and its wall names a presenting group. What the display costs is not published.
+
+### F4. The dairy counter
+
+- One fair-run stand has a fixed place: a counter inside the dairy building, beside the butter display, selling ice cream and milk. It follows the B5 rules for fair-run stands and is counted apart from the stands the player places.
+- It is indoors, in Barns and Exhibits, in the drinks and frozen category. Rain does not hurt it. A hot day lifts it by the A1 rule.
+- Its customers come from the people who visit the butter display, so its demand follows the landmark's draw and condition, not the passing crowd in the zone. A new butter theme lifts it for the same days.
+- It is closed in `rundown` until the `dairy` project is done.
+- The player decides: open or closed, and its price level.
+- Real anchors: the real dairy building sells ice cream and milk beside the display (designer's note). New York's 25 cent milk bar poured nearly 300,000 cups in 2026.
+
+### F5. Shade
+
+- Every outdoor zone gets a shade value from 0 to 1 and a number of shaded places to rest. Kiddieland and Park, which holds the nature park, has by far the most of both.
+- In the hot hours of a hot day, a share of the guests in outdoor zones move to shaded places, up to the number of places. For those guests the heat penalty and the heat-driven early exits are reduced, as with a cooling station, at no running cost.
+- The trade-off: resting guests are away from the stands and spend less in that hour. A cooling station keeps people near the stands. The two overlap, so together they help less than their sum.
+- Before the `park` project is done in `rundown`, the park's shaded places are halved.
+- A new winter purchase: plant shade trees in one outdoor zone. It costs money at once, adds nothing in the first season, and then adds a little shade and a few places each season for several seasons.
+- Real anchor: none. The designer's photos show the real nature park in deep shade with long benches facing a pond.
+
+### Extra experiments
+
+46. Restrooms by day in `today` with the newer systems on, all 23 buildings open and no portable units: longest wait by zone and hour, and both restroom lines, on a normal Tuesday and a fine Saturday.
+47. Restrooms in `rundown` season one on a fine Saturday: with the 8 buildings closed and no portable units, with enough portable units to clear the lines, and with the buildings reopened. Then the five-season net of renting every year against repairing in the first winter.
+48. Attendants: restroom condition on a fine Saturday with none, half and a full complement.
+49. Chairlift crews: riders, ticket sales lost to the line and the chairlift's net for the day at crews of 2, 3, 4 and 5 a station, on a normal Tuesday and a fine Saturday.
+50. Chairlift price: the one-way price from $2 to $10 on a fine Saturday with full crews.
+51. Butter display over five seasons: a new theme every year, every other year, and never.
+52. Dairy counter: sales and net on a mild Tuesday, a mild Saturday, a hot Saturday and a rain day, at market price and at 40% of market price, with the effect on drink and frozen vendors in Barns and Exhibits.
+53. Shade on a heat wave Saturday: no relief, shade only, cooling stations only, and both. Heat penalty, early exits and spend per head.
+54. Shade trees: planted in the first winter in Food Row, against not planting, over ten seasons on the normal weather mix.
+
+### Extra targets
+
+59. Regression: with every Addendum 6 part off, every earlier target passes and every earlier result file is unchanged.
+60. Stepped and whole days match exactly with every Addendum 6 part on, for every seed tested. Money still conserves.
+61. Restrooms in `today`, all buildings open, no portable units: no wait over 2 minutes in any zone on a normal Tuesday. On a fine Saturday the longest wait is between 5 and 15 minutes, it falls in Food Row or Midway, and the restroom lines item costs between 0.5 and 2.0 points.
+62. Restrooms in `rundown` on a fine Saturday: with the 8 buildings closed and no portable units the two restroom lines together cost at least 3 points. Enough portable units to clear the lines cut the lines item by at least 80% and leave a condition cost of at least 0.5 points. Reopening the buildings removes at least 80% of both.
+63. Reopening the closed buildings in the first winter beats renting enough portable units every year on five-season net.
+64. With no attendants on a fine Saturday the condition item costs at least 1.5 points more than with a full complement. Half lands in between.
+65. Chairlift crews: on a fine Saturday a crew of 3 a station loses at least 15% of ticket sales to the line against a crew of 5, and 5 gives the higher net. On a normal Tuesday a crew of 3 loses under 2%, and 3 gives the higher net.
+66. Chairlift price: net for the day peaks at a one-way price between $4 and $7.
+67. A new butter theme lifts season attendance by between 0.3% and 1.5% against keeping last year's. A new theme every year beats never changing on five-season net, and every other year lands in between.
+68. The dairy counter sells at least 1.5 times as much on a hot Saturday as on a mild Saturday. At market price its net is positive on all four day types in `today`. At 40% of market price it lowers the take of drink and frozen vendors in its zone by at least 2%.
+69. Shade on a heat wave Saturday: shade alone cuts heat-driven early exits by between 5% and 20%. Cooling stations in every zone cut them by more. Both together beat either one and are less than the sum of the two. Spend per head among resting guests is lower in the hours they rest.
+70. Shade trees are behind on net through season three and ahead by season eight.
+
+As before, if two targets fight, say which gave way and why.
+
+## Addendum 7: balance fixes as switches (December 27)
+
+An independent balance review, `design/balance/balance-audit.md`, found that single days and seasons hold up and the ten-season game does not. The designer's instruction: build every fix, each as its own switch, then he picks. So nothing here becomes the default. Read the audit in full before building. Its section "Top five fixes, ready to build" gives exact changes and tests for H1 to H5, and its prototype is `/home/claude/checks/balance/proto.patch`, written against an older commit.
+
+Rules for the whole addendum:
+
+- Every switch is off by default. With all of them off, every earlier result file is unchanged and every earlier target passes.
+- Each switch works alone and with any others.
+- Build in the order below. H0 to H5 and the pick list must be finished. H6 to H9 are built as far as time allows. Say what was not built.
+
+### H0. Crash: no gate staff on a storm day (a bug, not a switch)
+
+- Audit finding 6. With zero gate staff on a storm day, satisfaction becomes "not a number" and the next season's money breaks.
+- Fix it outright: count no gate line when nobody arrives, and guard every division by a staff level.
+- If holding staff levels at a small minimum would move any earlier result file, do not do that. Keep only the guards.
+- Add a test that sweeps every staff level to zero on every weather type and checks that every number in the result is finite.
+
+### H1. Running cost curve (`balance.costCurve`)
+
+Audit fix 1. Straight-line crowd cost with no cap, and a smaller site cost for lots and landmarks, so that repairs and growth pay at every size.
+
+### H2. A limit on signature stands (`balance.signatureLimit`)
+
+Audit fix 2. At most 20 grade 4 stands, and a commission floor of 10%, so that the lowest commission stops winning every long run.
+
+### H3. Storm clause on the loan (`balance.stormClause`)
+
+Audit fix 3. One delayed payment per loan after a season with at least three storm days, so that the loan tests the player more than the weather.
+
+### H4. The chaperone rule needs officers (`balance.chaperoneNeedsOfficers`)
+
+Audit fix 4, at 35 officers per 100,000 visitors wanted, not 60. The rule works only as far as officers are there to check. It stays about unsupervised groups only.
+
+### H5. Rent over market leaves booths empty (`balance.rentVacancy`)
+
+Audit fix 5. The same number for every booth category.
+
+### H6. Readouts that explain (`balance.readouts`, changes no outcome)
+
+Audit finding 9. Two readouts, built like vendor mood: they must not change any result.
+
+- Security coverage by zone and hour, with the point past which more officers add nothing.
+- Before a season, a warning when the plan as set would not cover the loan payment in a poor-weather season.
+
+### H7. The best hall mix follows the crowd (`balance.hallsByCrowd`)
+
+Audit finding 7. A booth category's appeal varies with the crowd's mix of guest groups and with rain, so the best mix differs from fair to fair. The 20% saturation rule stays the same number for every category.
+
+### H8. The major carnival has a price (`balance.carnivalGuarantee`)
+
+Audit finding 8. Asking for a larger carnival contract costs a yearly guarantee, and a signed contract can be lost after a poor season. Report, but do not change, the two switches the audit found to be free.
+
+### H9. Cooling stations serve a limited crowd (`balance.coolingCapacity`)
+
+Audit finding 10. Each station serves a set number of guests an hour and needs staff. Past that its effect thins out, so a large zone on a hot day wants more than one and a small one does not.
+
+### The pick list
+
+Write `design/balance/fix-pick-list.md` for the designer. One section for each switch, in plain words:
+
+- What it changes, in one or two sentences a player would understand.
+- Before and after, from paired seeds: ten-season net and the share of runs fired for the careless, balanced and greedy managers at the run-down fair, and ten-season net at the mature fair.
+- What it costs or breaks: every earlier target that fails with this switch on, with the old and new value.
+- A row for all of H1 to H5 on together, and one for every switch on together.
+- A recommendation: take it, take it with a change, or leave it, and why.
+
+### Extra experiments
+
+55. Each switch alone, H1 to H5 together, and all together: the numbers the pick list needs.
+56. Visitor value: what one more visitor is worth at seven crowd sizes from 0.6 to 1.2 of today's, with `balance.costCurve` off and on.
+57. Commission from 8% to 25% over ten seasons at the mature fair, with `balance.signatureLimit` off and on.
+58. Loan firings by the number of storm days in seasons one and two, with `balance.stormClause` off and on.
+59. Officers from none to double with the chaperone rule on, with `balance.chaperoneNeedsOfficers` off and on.
+60. Booth rent from 0.8 to 1.6 of market, with `balance.rentVacancy` off and on.
+
+### Extra targets
+
+71. Regression: with every switch off, every earlier target passes and every earlier result file is unchanged.
+72. No result holds a value that is not finite, for any staff level, on any weather type.
+73. With `balance.costCurve` on, each added visitor is worth between $0.50 and $4 at all seven sizes, and making every repair in the first winter beats making none by at least $3M over ten seasons.
+74. With `balance.signatureLimit` on, there are never more than 20 grade 4 stands, and with `balance.costCurve` on as well the ten-season net at 10%, 12.5%, 15% and 17.5% stays within 10% of the best of them.
+75. With `balance.stormClause` on, the balanced manager is fired in at most 8% of runs and the greedy manager is still fired in every run by season 10.
+76. With `balance.chaperoneNeedsOfficers` on, no officers with the rule gives the same tension as no officers without it, and that plan is fired at least twice as often as the normal plan.
+77. With `balance.rentVacancy` on, no rent from 0.8 to 1.6 of market beats market rent by more than $0.05M over six seasons.
+78. With `balance.readouts` on, no result file changes.
+
+Targets 73 to 77 are measured with the named switch on. They do not have to hold with it off. If a switch makes an earlier target fail, do not retune to hide it. Record it in the pick list.
+
+## Addendum 8: things to buy, giving back, and the next fair (December 28)
+
+The rules and starting numbers are in `../design/balance/addendum-8-things-to-buy.md`. This section says how the simulation reads them. Everything is a choice of the manager. **With nothing bought or pledged every earlier file must come out byte for byte the same.**
+
+### I1. The next fair
+On closing day, after the loan payment, the run notes whether the loan is cleared, the name is at 1.10 or better and $5.0 million is in the bank. A manager who asks for it then pays the $5.0 million, once. Nothing carries over. The run notes the season and goes on at Ohio.
+
+### I2. Projects
+Bought after repairs and before land. A project opens after its winters of building. Each season that follows such a winter has 2% fewer visitors, however many projects are being built. The glasshouse has no such loss. Upkeep starts on opening.
+
+### I3. Pledges
+Paid in the season's costs. The lift is full while paid, half in the first season after, then gone. The community day works a year late, and so does its fade. The supervised evening program scales how fast tension builds in its zone and nothing else. It must not read or change who the guests are.
+
+### I4. The parade
+One hour, on the days listed. A storm at that hour calls it off, and the crew is still paid. Watchers stand on the route and buy nothing extra.
+
+### I5 to I7. Rides, buses, rentals and insurance
+As in the addendum. Rentals need three repaired halls. Insurance counts any storm on a Saturday or Sunday, three at most.
+
+### Extra experiments
+66 the next fair, 67 projects, 68 pledges, 69 the parade, 70 where the money goes, 71 rides and buses, 72 rentals, 73 insurance, 74 the evening program. Projects, pledges and parades are measured one at a time at the balanced manager's own fair after ten seasons, on paired seeds.
+
+### Extra targets
+79 nothing bought changes nothing. 80 the builder with fixes 1 to 5 can pay for the next fair in a median of 9 to 11 seasons. 81 no single purchase pays back in under four seasons. 82 the giver ends with a higher name than the builder. 83 a 2 p.m. parade nets more than the other two hours. 84 the evening program lowers incidents in its zone and raises them nowhere. 85 rides pay back in 8 to 12 seasons, and buses pay back at all. 86 every project pays back within 30 seasons. 87 and 88 the two sentences of section 10. A miss is reported and not tuned away.

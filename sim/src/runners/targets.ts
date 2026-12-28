@@ -152,13 +152,152 @@ export function checkThemeTargets(m: Record<string, number>, earlier: Target[]):
   return out;
 }
 
+/** Targets 45 to 49, Addendum 5 parts E1 and E2. `earlier` is every target checked before it on the same run. */
+export function checkHourAndLineTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, num, usd, pct, rule } = checker(m);
+  const missed = earlier.filter((t) => !t.hit).map((t) => t.id);
+  rule('45', 'Stepped day against the whole day', 'every field equal for every seed', `${num(m.steps_differ!)} of the values differ over ${num(m.steps_days!)} days, ${num(m.steps_seeds!)} seeds in each of 12 settings`, m.steps_differ === 0 && m.steps_seeds! >= 200);
+  rule('46a', 'Regression: ride lines off and mood ignored', 'all earlier targets pass', missed.length ? `missed: ${missed.join(', ')}` : `${earlier.length} of ${earlier.length} pass`, missed.length === 0);
+  rule('47a', 'Ride lines on: ride spend per head over a season', '$3.00 to $3.50', usd(m.season_on_ridesPerHead!), m.season_on_ridesPerHead! >= 3 && m.season_on_ridesPerHead! <= 3.5);
+  rule('47b', 'Ride sales lost to lines', 'fine Saturday 3% to 8%, normal Tuesday under 1%', `Sat ${pct(m.lines_real_sat!)}, Tue ${pct(m.lines_real_tue!)}`, m.lines_real_sat! >= 0.03 && m.lines_real_sat! <= 0.08 && m.lines_real_tue! < 0.01);
+  const w = (day: string, k: string) => `${num(m[`theme_${day}_real_card_${k}`]!, 1)} against ${num(m[`theme_${day}_real_plain_${k}`]!, 1)} minutes`;
+  const doubled = (day: string, k: string) => m[`theme_${day}_real_card_${k}`]! >= 2 * m[`theme_${day}_real_plain_${k}`]! && m[`theme_${day}_real_card_${k}`]! >= 5;
+  rule('48a', 'Family Discount Day on a Monday: longest wait on rides for small children', 'at least doubled, and at least 5 minutes', w('family', 'wait'), doubled('family', 'wait'));
+  rule('48b', 'Kids Day at midday: longest wait on rides for small children', 'at least doubled, and at least 5 minutes', w('kids', 'midday'), doubled('kids', 'midday'));
+  const cut = (day: string) => 1 - m[`theme_${day}_more_card_lost`]! / m[`theme_${day}_real_card_lost`]!;
+  rule('48c', 'Eight more kiddie rides on those days: sales lost to lines', 'cut by at least half', `Family Discount Day ${pct(cut('family'))} less, Kids Day ${pct(cut('kids'))} less`, cut('family') >= 0.5 && cut('kids') >= 0.5);
+  rule('49', "The run-down fair's old rides on a fine Saturday", 'at least 10% of ride sales lost at 75% of today\'s crowd', `${pct(m.lines_old_sat!)} at ${pct(m.lines_old_sat_crowd!)}`, m.lines_old_sat! >= 0.1 && Math.abs(m.lines_old_sat_crowd! - 0.75) < 0.02);
+  return out;
+}
+
+/** Targets 46 and 50 to 52, Addendum 5 part E3. */
+export function checkMoodTargets(m: Record<string, number>): Target[] {
+  const { out, pct, rule } = checker(m);
+  rule('46b', 'Vendor mood switched on', 'no result changes', `${m.mood_moved!} of ${m.mood_runs!} five-season runs changed`, m.mood_moved === 0);
+  rule('50', 'Mood and the winter decision', 'lowest band leaves at least three times as often as the highest', `${pct(m.mood_low_left!)} against ${pct(m.mood_high_left!)}`, m.mood_low_left! >= 3 * m.mood_high_left!);
+  rule('51a', '25% commission: a warning by day 4 of season one', 'at least 90% of runs', pct(m.warn_c250_d0_day4!), m.warn_c250_d0_day4! >= 0.9);
+  rule('51b', '15% with two deal days: a warning at any time in season one', 'at most 10% of runs', pct(m.warn_c150_d2_ever!), m.warn_c150_d2_ever! <= 0.1);
+  rule('51c', 'Twelve deal days: a warning by day 6 of season one', 'at least 90% of runs', pct(m.warn_c150_d12_day6!), m.warn_c150_d12_day6! >= 0.9);
+  rule('52a', 'Every warning names two different causes', 'all of them', `${m.warn_two!} of ${m.warn_all!}`, m.warn_two === m.warn_all);
+  rule('52b', 'The first cause matches the setting that was changed', 'at least 80% of the runs in target 51', `25% commission ${pct(m.warn_c250_d0_match!)}, twelve deal days ${pct(m.warn_c150_d12_match!)}`, Math.min(m.warn_c250_d0_match!, m.warn_c150_d12_match!) >= 0.8);
+  return out;
+}
+
+/** Targets 53 to 58, Addendum 5 part E4. `earlier` is every target up to Addendum 4 on the same run. */
+export function checkActTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m);
+  const old = earlier.filter((t) => t.id === '7a' || t.id === '7b');
+  rule('53', 'Regression: the three original tiers', 'targets 7a and 7b as before', `${old.filter((t) => t.hit).length} of 2 pass, ${old.map((t) => t.measured).join('; ')}`, old.length === 2 && old.every((t) => t.hit));
+  rule('54a', 'Best ticket price inside the band', 'every act, Tuesday and Saturday', pct(m.acts_inBand!), m.acts_inBand === 1);
+  rule('54b', 'A price 50% over the top of the band', 'lowers ticket income for every act', pct(m.acts_pastTop!), m.acts_pastTop === 1);
+  const levels = ['local', 'regional', 'national', 'headliner'];
+  rule('55', 'Booking price for each expected ticket', 'rises from local to headliner', levels.map((l) => `${l} ${usd(m[`acts_per_${l}`]!)}`).join(', '), levels.every((l, i) => i === 0 || m[`acts_per_${l}_min`]! > m[`acts_per_${levels[i - 1]}_max`]!));
+  const stars = ['act21', 'act22', 'act23', 'act24'];
+  rule('56', 'Headliners at their best price in the hall', 'positive on a Tuesday, negative on a packed Saturday', stars.map((a) => `${a} ${usd(m[`act_${a}_tue_all`]!, 0)} and ${usd(m[`act_${a}_sat_all`]!, 0)}`).join(', '), stars.every((a) => m[`act_${a}_tue_all`]! > 0 && m[`act_${a}_sat_all`]! < 0));
+  const three = (k: string, f: (x: number) => string) => `local ${f(m[`bill_local_${k}`]!)}, balanced ${f(m[`bill_balanced_${k}`]!)}, stars ${f(m[`bill_stars_${k}`]!)}`;
+  rule('57a', 'Balanced bill: five-season net', 'beats all-local and star-heavy', three('five', mil), m.bill_balanced_five! > Math.max(m.bill_local_five!, m.bill_stars_five!));
+  rule('57b', 'Star-heavy bill: attendance', 'highest of the three', three('vis', (x) => num(x)), m.bill_stars_vis! > Math.max(m.bill_local_vis!, m.bill_balanced_vis!));
+  rule('57c', 'Star-heavy bill: lowest winter cash', 'lowest of the three', three('low', mil), m.bill_stars_low! < Math.min(m.bill_local_low!, m.bill_balanced_low!));
+  rule('58', 'A headliner with Grandstand Field', 'at least one turns a ticket profit', `best ${usd(m.field_best!, 0)} with, ${usd(m.field_bestWithout!, 0)} without`, m.field_best! > 0);
+  return out;
+}
+
+/** Targets 59 to 70, Addendum 6. `earlier` is every target checked before it on the same run. */
+export function checkGroundsTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m);
+  const missed = earlier.filter((t) => !t.hit).map((t) => t.id), v = (k: string) => m[k]!, two = (x: number) => x.toFixed(2);
+  rule('59', 'Regression: every Addendum 6 part off', 'all earlier targets pass', missed.length ? `missed: ${missed.join(', ')}` : `${earlier.length} of ${earlier.length} pass`, missed.length === 0);
+  rule('60', 'Every Addendum 6 part on: stepped day against the whole day, and the books', 'every field equal for every seed, money conserves', `${num(v('a6_differ'))} of the values differ over ${num(v('a6_days'))} days, ${num(v('a6_off'))} of ${num(v('a6_seasons'))} seasons out of balance`, v('a6_differ') === 0 && v('a6_off') === 0 && v('a6_seeds') >= 200);
+  const zone = ['Gate Plaza', 'Food Row', 'Midway', 'Kiddieland and Park', 'Barns and Exhibits', 'Concert Hall'][v('wc_sat_zone')];
+  rule('61', 'Restrooms in today, all open, no portable units', 'Tuesday no wait over 2 minutes; Saturday longest 5 to 15 in Food Row or Midway, lines cost 0.5 to 2.0 points', `Tue ${num(v('wc_tue_longest'), 1)} minutes, Sat ${num(v('wc_sat_longest'), 1)} in ${zone}, ${two(v('wc_sat_lines'))} points`,
+    v('wc_tue_longest') <= 2 && v('wc_sat_longest') >= 5 && v('wc_sat_longest') <= 15 && [1, 2].includes(v('wc_sat_zone')) && v('wc_sat_lines') >= 0.5 && v('wc_sat_lines') <= 2);
+  const cut = (a: string, k: string) => 1 - v(`rwc_${a}_${k}`) / v(`rwc_closed_${k}`);
+  rule('62', 'Run-down restrooms on a fine Saturday', 'closed cost 3 points or more; portable units cut lines 80% and leave 0.5 points of condition; reopening removes 80% of both', `closed ${two(v('rwc_closed_lines') + v('rwc_closed_state'))} points; portable units cut lines ${pct(cut('rent', 'lines'))}, condition ${two(v('rwc_rent_state'))}; reopening cuts lines ${pct(cut('open', 'lines'))}, condition ${pct(cut('open', 'state'))}`,
+    v('rwc_closed_lines') + v('rwc_closed_state') >= 3 && cut('rent', 'lines') >= 0.8 && v('rwc_rent_state') >= 0.5 && cut('open', 'lines') >= 0.8 && cut('open', 'state') >= 0.8);
+  rule('63', 'Reopening in the first winter against renting every year', 'higher five-season net', `${mil(v('rwc_five_repair'))} against ${mil(v('rwc_five_rent'))}`, v('rwc_five_repair') > v('rwc_five_rent'));
+  rule('64', 'Restroom condition with no attendants on a fine Saturday', 'at least 1.5 points worse than a full complement, half in between', `none ${two(v('attend_0'))}, half ${two(v('attend_0.5'))}, full ${two(v('attend_1'))} points`, v('attend_0') - v('attend_1') >= 1.5 && v('attend_0.5') < v('attend_0') && v('attend_0.5') > v('attend_1'));
+  rule('65', 'Chairlift crews of 3 and 5 a station', 'Saturday 3 loses 15% or more and 5 nets more; Tuesday 3 loses under 2% and nets more', `Sat ${pct(v('lift_sat_3_short'))} lost, ${usd(v('lift_sat_3_net'), 0)} against ${usd(v('lift_sat_5_net'), 0)}; Tue ${pct(v('lift_tue_3_short'))}, ${usd(v('lift_tue_3_net'), 0)} against ${usd(v('lift_tue_5_net'), 0)}`,
+    v('lift_sat_3_short') >= 0.15 && v('lift_sat_5_net') > v('lift_sat_3_net') && v('lift_tue_3_short') < 0.02 && v('lift_tue_3_net') > v('lift_tue_5_net'));
+  rule('66', 'Chairlift price: best one-way price on a fine Saturday', '$4 to $7', `$${v('lift_best')} (${usd(v('lift_bestNet'), 0)})`, v('lift_best') >= 4 && v('lift_best') <= 7);
+  rule('67', 'A new butter theme', 'attendance up 0.3% to 1.5%; every year beats every other year beats never on five-season net', `+${pct(v('butter_every_lift')).replace('%', '')}%; every ${mil(v('butter_every_five'))}, every other ${mil(v('butter_other_five'))}, never ${mil(v('butter_never_five'))}`,
+    v('butter_every_lift') >= 0.003 && v('butter_every_lift') <= 0.015 && v('butter_every_five') > v('butter_other_five') && v('butter_other_five') > v('butter_never_five'));
+  const days = ['tue', 'sat', 'hot', 'rain'];
+  rule('68', 'The dairy counter', 'hot Saturday sells 1.5 times a mild one; positive net on all four days at market price; at 40% nearby drink stands lose 2% or more', `${two(v('dairy_hot_100_sales') / v('dairy_sat_100_sales'))} times; net ${days.map((d) => usd(v(`dairy_${d}_100_net`), 0)).join(', ')}; drink stands ${days.map((d) => pct(v(`dairy_${d}_40_rivals`))).join(', ')} (mild Tue, mild Sat, hot Sat, rainy Tue)`,
+    v('dairy_hot_100_sales') >= 1.5 * v('dairy_sat_100_sales') && days.every((d) => v(`dairy_${d}_100_net`) > 0 && v(`dairy_${d}_40_rivals`) <= -0.02));
+  rule('69', 'Shade on a heat wave Saturday: fewer heat exits', 'shade 5% to 20%, stations more, both more than either and less than the sum; resting guests spend less', `shade ${pct(v('heat_shade'))}, stations ${pct(v('heat_cool'))}, both ${pct(v('heat_both'))}; ${usd(v('rest_spend'))} an hour resting against ${usd(v('rest_other'))}`,
+    v('heat_shade') >= 0.05 && v('heat_shade') <= 0.2 && v('heat_cool') > v('heat_shade') && v('heat_both') > v('heat_cool') && v('heat_both') < v('heat_cool') + v('heat_shade') && v('rest_spend') < v('rest_other'));
+  rule('70', 'Shade trees in Food Row: running total against none', 'behind through season three, ahead by season eight', `${[1, 2, 3, 8].map((y) => `season ${y} ${usd(v(`trees_${y}`), 0)}`).join(', ')}`, [1, 2, 3].every((y) => v(`trees_${y}`) < 0) && v('trees_8') > 0);
+  return out;
+}
+
+/** Targets 71 to 78, Addendum 7. `earlier` is every target checked before it on the same run, with every balance switch off. */
+export function checkBalanceTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m);
+  const missed = earlier.filter((t) => !t.hit).map((t) => t.id), v = (k: string) => m[k]!;
+  rule('71', 'Regression: every balance switch off', 'all earlier targets pass', missed.length ? `missed: ${missed.join(', ')}` : `${earlier.length} of ${earlier.length} pass`, missed.length === 0);
+  rule('72', 'No staff of any kind, in any weather: numbers that are not finite', 'none', `${num(v('finite_broken'))} of ${num(v('finite_days'))} days`, v('finite_broken') === 0);
+  const worth = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2].map((s) => v(`worth_on_${s}`));
+  rule('73a', 'costCurve on: one more visitor at seven sizes, 60% to 120% of today', '$0.50 to $4', worth.map((x) => usd(x)).join(', '), worth.every((x) => x >= 0.5 && x <= 4));
+  rule('73b', 'costCurve on: every repair in the first winter against none, ten seasons', 'at least $3M better', `${mil(v('repair_on_all'))} (off: ${mil(v('repair_off_all'))})`, v('repair_on_all') >= 3_000_000);
+  rule('74a', 'signatureLimit on: most grade 4 stands in any season', 'at most 20', num(v('fee_most')), v('fee_most') <= 20);
+  const close = (k: string) => { const xs = [100, 125, 150, 175].map((r) => v(`fee_${k}_${r}`)), top = Math.max(...xs); return { worst: 1 - Math.min(...xs) / top, text: `${xs.map(mil).join(', ')}, widest gap ${pct(1 - Math.min(...xs) / top)}` }; };
+  rule('74b', 'signatureLimit and costCurve on, run-down start: net at 10%, 12.5%, 15%, 17.5%', 'within 10% of the best', close('rundown').text, close('rundown').worst <= 0.1);
+  rule('74c', 'signatureLimit and costCurve on, mature fair: net at 10%, 12.5%, 15%, 17.5%', 'within 10% of the best', close('both').text, close('both').worst <= 0.1);
+  rule('75a', 'stormClause on: balanced fired in ten seasons', 'at most 8%', `${pct(v('storm_on'))} (off: ${pct(v('storm_off'))})`, v('storm_on') <= 0.08);
+  rule('75b', 'stormClause on: greedy fired by season 10', 'every run', pct(v('storm_greedy')), v('storm_greedy') === 1);
+  rule('76a', 'chaperoneNeedsOfficers on: no officers, with and without the rule', 'the same tension in every zone', `${num(v('chap_differ'))} values differ over ${num(v('chap_nights'))} nights`, v('chap_differ') === 0);
+  rule('76b', 'chaperoneNeedsOfficers on: no officers plus the rule, fired', 'at least twice as often as the normal plan', `${pct(v('chap_on_rule0'))} against ${pct(v('chap_on_plan'))} (off: ${pct(v('chap_off_rule0'))})`, v('chap_on_rule0') >= 2 * v('chap_on_plan'));
+  const rents = [0.8, 0.9, 1.1, 1.2, 1.35, 1.6];
+  rule('77', 'rentVacancy on: any rent from 0.8 to 1.6 against market, six seasons', 'at most $0.05M better', rents.map((r) => `${r}: ${mil(v(`rent_on_${r}`))}`).join(', '), rents.every((r) => v(`rent_on_${r}`) <= 50_000));
+  rule('78', 'readouts on', 'no result changes', `${num(v('readout_changed'))} of ${num(v('readout_runs'))} three-season runs changed`, v('readout_changed') === 0);
+  return out;
+}
+
+/** Targets 79 to 88, Addendum 8. Its own goals are the addendum's sentences where it gives one. */
+export function checkLaterTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[k]!, one = (x: number) => (x > 200 ? 'never' : x.toFixed(1));
+  rule('79', 'Addendum 8: nothing bought and nothing pledged', 'no season changes', `${num(v('buy_changed'))} of ${num(2 * v('late_seeds'))} fairs changed`, v('buy_changed') === 0);
+  const when = v('next_five_builder_median');
+  rule('80', 'Builder, fixes 1 to 5 on: first season it can pay for the next fair', 'a median of 9 to 11', `${when > 15 ? 'never' : one(when)}, ${pct(v('next_five_builder_15'))} of runs within 15 seasons. Money and loan alone: ${one(v('next_five_builder_cash'))}`, when >= 9 && when <= 11);
+  rule('81', 'Quickest payback of any single purchase, with or without the fixes', 'four seasons or more', `${one(v('buy_quickest'))} seasons`, v('buy_quickest') >= 4);
+  rule('82', 'Name after 15 seasons, fixes 1 to 5 on: giver against builder', 'higher', `${v('next_five_giver_name').toFixed(3)} against ${v('next_five_builder_name').toFixed(3)}`, v('next_five_giver_name') > v('next_five_builder_name'));
+  rule('83', 'A 2 p.m. parade against 11 a.m. and dusk, fixes 1 to 5 on: net a season', 'better than both', `${usd(v('parade_five_over_morning'), 0)} over 11 a.m., ${usd(v('parade_five_over_dusk'), 0)} over dusk (+-${usd(v('parade_five_over_dusk_se'), 0)})`, v('parade_five_over_morning') > 0 && v('parade_five_over_dusk') > 0);
+  const inZone = [2, 1].map((z) => `${pct(v(`evening_0.5_${z}_off`))} to ${pct(v(`evening_0.5_${z}_on`))}`);
+  rule('84a', 'Supervised evening program: incidents a night in its zone, half the officers', 'fewer, on the Midway and in Food Row', inZone.join(', '), [2, 1].every((z) => v(`evening_0.5_${z}_on`) < v(`evening_0.5_${z}_off`)));
+  rule('84b', 'Supervised evening program: incidents in every other zone', 'no zone has more', `worst zone ${num(v('evening_worst'))} more over ${num(v('evening_nights'))} nights`, v('evening_worst') <= 0);
+  const rides = ['carousel', 'swings', 'coaster', 'wheel'].map((k) => v(`buy_five_ride_${k}_payback`));
+  rule('85a', 'Owned rides, fixes 1 to 5 on: payback', '8 to 12 seasons', rides.map(one).join(', '), rides.every((x) => x >= 8 && x <= 12));
+  rule('85b', 'Bus fleet with the lots the balanced manager runs: payback', '20 seasons at most', `${one(v('buy_five_bus_payback'))}, ${usd(v('buy_five_bus'), 0)} a season`, v('buy_five_bus_payback') <= 20);
+  const five = ['glasshouse', 'square', 'stage', 'deck', 'showcase'].map((k) => v(`buy_five_${k}_payback`));
+  rule('86', 'The five projects, fixes 1 to 5 on: payback of each', 'slow, but every one within 30 seasons', five.map(one).join(', '), five.every((x) => x <= 30));
+  rule('87', 'Fixes 1 to 5 on: money for the next fair and half the list after ten seasons', 'at least half of runs, buying no land', `${pct(v('half_five_10_both'))}, middle run ${mil(v('half_five_10'))}. With land bought as well: ${pct(v('half_five_10_land'))}`, v('half_five_10_both') >= 0.5);
+  rule('88', 'No fixes on: the player has to choose after ten seasons', 'half of runs can pay for the next fair, at most a tenth for that and half the list', `${pct(v('half_none_10_unlock'))} and ${pct(v('half_none_10_both'))}, buying no land`, v('half_none_10_unlock') >= 0.5 && v('half_none_10_both') <= 0.1);
+  return out;
+}
+
 /** Every target, in order. */
 export function allTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
   const second = [...first, ...checkGrowthTargets(m, first)];
   const third = [...second, ...checkEventTargets(m, second)];
-  return [...third, ...checkThemeTargets(m, third)];
+  const fourth = [...third, ...checkThemeTargets(m, third)];
+  const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
+  const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
+  // Left out when only the earlier experiments were run.
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m))];
 }
 
-/** Targets that gave way, by id, with the reason. Empty means every target is met. */
-export const KNOWN_MISSES: Record<string, string> = {};
+/** Targets that gave way, by id, with the reason. An empty list means every target is met. */
+export const KNOWN_MISSES: Record<string, string> = {
+  // Addendum 7. The rule there is to record what a switch does and not to retune around it. All three need a switch that is off by default.
+  '74b': 'the gap is a little over 10%. 17.5% is the rate that falls short',
+  '74c': 'the gap is a little over 10%. With low rates no longer buying ever more signature stands, 10% simply collects less than 15%',
+  '75a': 'the clause cuts firings by more than a third, not to 8%. The review measured 6% on the code before Addendum 6. The game is harder since then: this manager was fired in about 13% of runs with no clause, and is now fired in about 18%. With all five fixes on it is under 8%',
+  // Addendum 8. The addendum's starting numbers are kept as they are, so that these show which of them do not hold.
+  '80': 'the money is there on time, but no manager gets its name to 1.10. With the bar at 0.95 the builder is on time',
+  '83': 'dusk keeps families longer and gives the same full point, so it comes out a little ahead. At half a point 2 p.m. wins',
+  '84b': 'a fight that is prevented sends nobody home, so other zones are a little fuller and have an incident or two more in a thousand nights',
+  '85b': 'six lot days a season save less than the fleet costs to keep',
+  '86': 'the deck is never needed, the food hall takes half its sales from other stands, and a free glasshouse earns nothing back',
+  '88': 'without the fixes most players can pay for neither',
+};

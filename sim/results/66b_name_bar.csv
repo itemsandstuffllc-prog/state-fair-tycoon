@@ -1,0 +1,11 @@
+game,manager,0.90,0.94,0.95,0.96,0.97,0.98,1.00,1.05,1.10
+fixes 1 to 5 on,saver,7 (95%),8 (95%),8 (95%),9 (95%),10 (95%),10 (95%),never (7%),never (0%),never (0%)
+fixes 1 to 5 on,builder,8 (94%),10 (93%),11 (92%),11 (91%),11 (91%),12 (91%),never (43%),never (0%),never (0%)
+fixes 1 to 5 on,giver,10 (62%),10 (62%),10 (62%),10 (61%),10 (56%),never (49%),never (7%),never (0%),never (0%)
+fixes 1 to 5 on,showman,8 (95%),8 (95%),9 (95%),10 (94%),10 (93%),11 (93%),14 (78%),never (0%),never (0%)
+fixes 1 to 5 on,guest-first,7 (79%),7 (79%),7 (79%),7 (79%),7 (79%),7 (79%),7 (79%),9 (79%),never (0%)
+no fixes on,saver,never (31%),never (31%),never (31%),never (31%),never (31%),never (30%),never (2%),never (0%),never (0%)
+no fixes on,builder,never (5%),never (5%),never (5%),never (5%),never (5%),never (5%),never (0%),never (0%),never (0%)
+no fixes on,giver,never (1%),never (1%),never (1%),never (1%),never (1%),never (1%),never (0%),never (0%),never (0%)
+no fixes on,showman,never (8%),never (8%),never (8%),never (8%),never (8%),never (8%),never (0%),never (0%),never (0%)
+no fixes on,guest-first,never (33%),never (33%),never (33%),never (33%),never (33%),never (33%),never (33%),never (33%),never (0%)

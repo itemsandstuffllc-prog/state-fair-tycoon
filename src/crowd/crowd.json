@@ -1,0 +1,46 @@
+{
+  "levels": { "low": 1500, "medium": 3000, "high": 6000, "top": 10000 },
+  "level": { "desktop": "high", "touch": "low" },
+  "share": { "full": 46000, "bend": 0.6, "floor": 0.008 },
+  "zones": { "clocktower-square-district": 3 },
+  "gates": { "gate-1": 0.42, "gate-2": 0.07, "sunrise-gate": 0.14, "gate-7": 0.03, "gate-8": 0.2, "gate-9": 0.03, "gate-10": 0.05, "gate-11": 0.06 },
+  "tractor": 0.12,
+  "ground": {
+    "cell": 1, "unsure": 0.12, "body": 0.35, "margin": 0.45, "least": 0.25, "slim": -0.45, "tight": -0.8, "most": 4,
+    "step": 9, "mesh": 11, "link": 17, "cross": 26, "direct": 30, "rough": 1.7, "far": 320,
+    "gate": 10, "toll": 400, "beyond": [82, 60, 44, 30]
+  },
+  "blocks": {
+    "booth": 3.2, "hut": 5.4, "restroom": { "wide": 7.6, "back": -2.4, "front": 3.7 }, "pen": 0.3, "water": 1.6, "tree": 0.5, "lamp": 0.35, "cart": 1.1, "tower": 0.9, "fence": 0.2,
+    "ride": 0.88, "spots": { "carousel": 10.3, "giant-corn": 4, "red-bird": 2.6, "gazebo": 5.4, "helipad": 9.6 }
+  },
+  "places": {
+    "gap": 0.75, "stand": 10, "ride": 26, "game": 8, "lift": 18, "service": 4, "restroom": 12, "shade": 4, "shadeSpots": 160, "shadeNear": 13, "off": 0.55, "door": 1.3, "watch": 1.6,
+    "stages": { "amphitheater": 60, "timber-stage": 14, "gazebo": 30, "stage": 60, "lawn": 24 },
+    "benches": { "first": 9, "every": 2.4, "across": 9, "turn": 0.17, "wide": 0.15, "deep": 0.8, "high": 0.5, "rise": 0.35, "rows": 5, "seats": 1, "each": 0.6, "edge": 0.27, "behind": 1.45, "aisle": { "seats": 0.95, "gap": 0.8, "side": 0.93, "out": 21.8, "turn": 0.16, "least": 0.02 } },
+    "gate": { "off": 3.2, "tower": 1.8, "booth": 3.7, "edge": 1.15, "pitch": 1.6, "least": 1.2, "files": 12, "windows": 8, "window": 2, "front": 2.75, "in": 14, "fan": 0.17, "fanTo": 5 },
+    "fence": { "off": 0.9, "gap": 1.2, "side": 1, "near": 9 }
+  },
+  "food": [1, 0, 2, 1, 2, 0, 1, 1, 0, 2, 1],
+  "rides": { "tower": 0, "loop": 0, "swing": 0, "spinner": 0, "wheel": 1, "carousel": 1, "funhouse": 1, "slide": 1, "small": 2 },
+  "time": { "control": 0.5, "jump": 40, "room": 0.94, "crush": 1.3, "early": 0.35, "act": { "every": 2, "long": 1.3, "from": 2, "to": 13.6 }, "halls": 12 },
+  "walk": { "pace": [[1.02, 1.3], [1.15, 1.5], [0.8, 1.05], [1.15, 1.5]], "lane": [0.12, 0.95], "far": 200, "ease": 7, "catch": 1.45, "near": 0.58, "push": 1.1, "ahead": 0.75, "avoid": 170, "edge": 7, "room": 0.55, "goals": 26, "look": 7, "apart": 40, "aside": [1.4, 4.2], "reach": 2.6, "sit": 4, "behind": 0.72, "abreast": 0.75, "turnAt": 0.3 },
+  "stay": { "stand": [9, 24], "ride": [22, 45], "lift": [16, 30], "game": [14, 34], "hall": [40, 130], "restroom": [14, 34], "service": [5, 14], "shade": [30, 80], "stage": [40, 95], "look": [8, 22], "yard": [36, 90], "talk": [6, 22] },
+  "line": { "step": { "pace": 0.9, "wait": [0.12, 0.42] }, "gate": { "pace": 1.2, "wait": [0.03, 0.12], "pass": 0.62, "ticket": 1, "buy": 0.4, "way": 46, "wayTicket": 30 }, "slow": 2.6, "minute": 1.5, "fill": 9, "ahead": 2.2, "perMinute": { "stand": 0.42, "ride": 0.5, "lift": 0.6, "restroom": 0.45 }, "usual": { "stand": 2.2, "ride": 5, "lift": 4, "restroom": 4, "service": 2, "ticket": 8, "entry": 12, "exit": 12 } },
+  "want": {
+    "stand": [1, 1.25, 0.9, 1], "ride": [1.1, 0.5, 0.08, 2.4], "game": [0.45, 0.4, 0.1, 0.8], "lift": [0.2, 0.2, 0.15, 0.2], "hall": [0.55, 0.6, 0.9, 0.3], "restroom": [0.4, 0.3, 0.4, 0.25],
+    "service": [0.14, 0.12, 0.14, 0.1], "shade": [0.3, 0.25, 0.7, 0.2], "stage": [0.45, 0.6, 0.7, 0.4], "look": [0.35, 0.2, 0.25, 0.15], "stroll": [1.1, 1.3, 0.9, 1.3], "rest": 7, "yard": { "far": 160, "share": 0.95 }, "show": { "share": 0.22 }
+  },
+  "draw": { "full": [58, 78], "middle": [190, 245], "things": [120, 160], "small": { "low": 0.62, "medium": 0.85, "high": 1, "top": 1 }, "least": 2.4, "most": 2.6, "shade": 0.46, "people": { "near": [30, 40], "far": [140, 180] }, "beside": 2 },
+  "inside": [0.1, 0.05, 0.07, 0.1, 0.6, 0.72],
+  "party": { "sizes": [[0, 0.24, 0.41, 0.35], [0.34, 0.46, 0.12, 0.08], [0.36, 0.56, 0.08, 0], [0.12, 0.36, 0.3, 0.22]], "stroller": 0.36, "bag": 0.13, "balloon": 0.1, "cane": 0.24, "cup": 0.09, "side": 0.62, "hand": 0.47, "behind": 0.8, "pram": 0.24, "tints": ["#d8402f", "#f2c230", "#4aa3d8", "#58b368", "#f08bb0", "#8d6fc9", "#f2f0ea"] },
+  "looks": {
+    "skin": ["#f6d9c2", "#eec4a2", "#e0ac84", "#cf9468", "#b87a50", "#9c623d", "#7f4c2f", "#643a24", "#4c2b1b", "#e6b795"],
+    "hair": ["#17130f", "#231a13", "#3a2618", "#553621", "#74502f", "#9a7443", "#c9a566", "#8a4526", "#2a201a", "#5f5a55"],
+    "grey": ["#8f8d89", "#b5b3ae", "#d9d7d1", "#ecebe6", "#a39f98"],
+    "tops": ["#f2f0ea", "#c9ccd0", "#24304c", "#b8402f", "#6ea3c8", "#dba63c", "#3f6a45", "#e2806a", "#2b2c30", "#a895c8", "#2f7f7c", "#e6a3b4", "#7c8a4a", "#8b2f3d", "#4b6fa8", "#efe0b4"],
+    "legs": ["#33476b", "#4a6288", "#6f88a8", "#26334d", "#b9a27a", "#cdbb95", "#2a2b2f", "#6a6f5a", "#83868c", "#8c7352", "#e4dfd2"],
+    "things": ["#d8402f", "#f2c230", "#4aa3d8", "#58b368", "#f08bb0", "#8d6fc9", "#f2f0ea"],
+    "hats": { "cap": 0.17, "sun": 0.07, "cowboy": 0.025 }
+  }
+}

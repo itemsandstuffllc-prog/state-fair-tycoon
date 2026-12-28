@@ -3,7 +3,8 @@ import { TUNABLES as T } from '../tunables.ts';
 import { BOTS } from '../bots.ts';
 import { makeContext, seasonContexts } from '../core/context.ts';
 import { apportion, highestRentMix, overSaturation } from '../core/halls.ts';
-import { newFair, winter } from '../core/offseason.ts';
+import { winter } from '../core/offseason.ts';
+import { earlierFair as newFair } from './earlier.ts';
 import { defaultPolicy } from '../core/policy.ts';
 import { lineupIndex, makeLineup, matchedMix, rideMultipliers, smallChildChoice, todayLineup } from '../core/rides.ts';
 import { fixedBot, runFair } from '../core/run.ts';
@@ -58,9 +59,9 @@ export function runGrowthLab(n = 1000): Lab {
       rows.push([label, Math.round(mean(xs)), Math.round(quantile(xs, 0.1)), Math.round(quantile(xs, 0.9)), Math.round(t), t ? pc(mean(xs) / t) : '']);
     };
     row('Visitors', (r) => r.visitors);
-    for (const k of Object.keys(opening[0]!.revenue) as (keyof SeasonResult['revenue'])[]) if (avg(opening, (r) => r.revenue[k]) > 0 || avg(today, (r) => r.revenue[k]) > 0) row(`Income: ${k}`, (r) => r.revenue[k]);
+    for (const k of Object.keys(opening[0]!.revenue) as (keyof SeasonResult['revenue'])[]) if (avg(opening, (r) => (r.revenue[k] ?? 0)) > 0 || avg(today, (r) => (r.revenue[k] ?? 0)) > 0) row(`Income: ${k}`, (r) => (r.revenue[k] ?? 0));
     row('Total revenue', (r) => r.totalRevenue);
-    for (const k of Object.keys(opening[0]!.costs) as (keyof SeasonResult['costs'])[]) if (avg(opening, (r) => r.costs[k]) > 0 || avg(today, (r) => r.costs[k]) > 0) row(`Cost: ${k}`, (r) => r.costs[k]);
+    for (const k of Object.keys(opening[0]!.costs) as (keyof SeasonResult['costs'])[]) if (avg(opening, (r) => (r.costs[k] ?? 0)) > 0 || avg(today, (r) => (r.costs[k] ?? 0)) > 0) row(`Cost: ${k}`, (r) => (r.costs[k] ?? 0));
     row('Total cost', (r) => r.totalCost);
     row('Net before loan', (r) => r.net);
     row('Guest food spend', (r) => r.foodSpend);
@@ -322,7 +323,7 @@ export function runGrowthLab(n = 1000): Lab {
     const rows4: Cell[][] = [];
     const runDeal = (label: string, key: string, assets: AssetId[]) => {
       const p = tweak((q) => { q.sponsorAssets = assets; });
-      const rs = seeds(m).map((s) => runFair(s, fixedBot(p), 5, liveToday(s, (x) => { x.deals = openingDeals(assets, 1, 1); }), true));
+      const rs = seeds(m).map((s) => slim(runFair(s, fixedBot(p), 5, liveToday(s, (x) => { x.deals = openingDeals(assets, 1, 1); }), true), 1));
       const first = (f: (s: SeasonResult) => number) => avg(rs, (r) => f(r.years[0]!.season));
       const drinks = (s: SeasonResult) => s.days.reduce((a, d) => a + d.food[0]![0]! + d.food[1]![0]!, 0) / s.visitors;
       M[`${key}_income`] = avg(rs, (r) => mean(r.years.map((l) => l.season.revenue.sponsorship)));

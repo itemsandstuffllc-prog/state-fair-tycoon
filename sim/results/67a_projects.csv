@@ -1,0 +1,21 @@
+game,project,price $M,while building $,change in a season's net $,+-,"payback, seasons",visitors,satisfaction
+fixes 1 to 5 on,Butterfly house glasshouse,0.45,-34000,4000,6000,115,1883,0.19
+fixes 1 to 5 on,Town Square,0.9,-186000,81000,8000,14.4,-868,-0.1
+fixes 1 to 5 on,Town Square stage,1.2,-294000,44000,10000,35,3639,0.29
+fixes 1 to 5 on,Parking deck,2.5,-392000,-67000,8000,never,-5120,0.11
+fixes 1 to 5 on,Hometown Showcase with food hall,3.5,-441000,-48000,13000,never,-2708,-0.2
+fixes 1 to 5 on,Glasshouse with the $2 entry,0.45,48000,64000,5000,7.3,664,0.11
+fixes 1 to 5 on,Showcase at a 15% food hall rate,3.5,-480000,-105000,12000,never,-4307,-0.2
+fixes 1 to 5 on,Showcase at a 25% food hall rate,3.5,-417000,-14000,12000,never,-1220,-0.19
+fixes 1 to 5 on,"Showcase, against a fair that already runs the events office",3.5,-191000,202000,13000,20.3,-2708,-0.2
+fixes 1 to 5 on,"Parking deck, at the same fair with no land bought",2.5,-359000,-36000,7000,never,-5098,0.13
+no fixes on,Butterfly house glasshouse,0.45,-32000,15000,7000,33.8,954,0.16
+no fixes on,Town Square,0.9,-184000,57000,8000,19.9,-164,-0.08
+no fixes on,Town Square stage,1.2,-293000,30000,10000,50.6,1844,0.25
+no fixes on,Parking deck,2.5,-390000,-124000,10000,never,-5573,0.1
+no fixes on,Hometown Showcase with food hall,3.5,-490000,-134000,15000,never,-6306,-0.23
+no fixes on,Glasshouse with the $2 entry,0.45,49000,76000,6000,6.3,558,0.09
+no fixes on,Showcase at a 15% food hall rate,3.5,-528000,-189000,15000,never,-7357,-0.23
+no fixes on,Showcase at a 25% food hall rate,3.5,-466000,-83000,15000,never,-5134,-0.23
+no fixes on,"Showcase, against a fair that already runs the events office",3.5,-240000,116000,15000,34.3,-6306,-0.23
+no fixes on,"Parking deck, at the same fair with no land bought",2.5,-363000,-116000,15000,never,-7787,0.15

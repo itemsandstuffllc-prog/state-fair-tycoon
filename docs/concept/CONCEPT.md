@@ -9,8 +9,8 @@ run-down and build it back up to the fair it really was in 2026.
 **State Fair Tycoon** is a working name. The game ships for desktop browsers
 first. A desktop app follows only if a browser cannot carry the load, and
 phones come later. The view is overhead 3D that turns in 90 degree steps, with
-clean models, marquee signs with bulbs, awnings, soft light and plain
-mannequin guests.
+clean models, marquee signs with bulbs, awnings, soft light and clothed guests
+whose outfits follow the day's theme.
 
 Three cautions before anything else:
 
@@ -136,6 +136,17 @@ The real site is 360 acres. `ohio_map_layout.md`, in the design research notes,
 holds a written reading of the official 2026 map with relative positions. **North
 is on the left of the printed map,** so turn it 90 degrees clockwise for a
 north-up game map. It has no scale bar, so check sizes against aerial images.
+17th Avenue is closed to traffic during the fair, so guests walk across it between
+the two halves of the grounds (Alex). A north-up layout built from this reading is
+in `assets/data/ohio/map.json`, with a sketch in `design/maps/`.
+
+**Building sizes were fixed on December 27.** The map's building footprints were
+traced from the visitor map, which draws buildings larger than life, about 1.5 to 2
+times too long and wide. Each one was shrunk about its centre: to a published size
+where the venue gives one, and by a typical factor where it does not. Positions did
+not move. 11 of the 31 rest on a published size. The other 20 are estimates and are
+marked low confidence in the data. See
+`docs/research/notes/design/ohio_building_sizes.md`.
 
 **Proposed: use the fair's own districts as the zones.** The map already divides
 the grounds into eight named districts and parks. Reason: the borders are already
@@ -160,8 +171,8 @@ Players cannot move or sell these.
 | Landmark | Real facts | Status |
 |---|---|---|
 | Butter cow, Dairy Building | Shown since 1903; more than 2,200 lb of butter; about 500,000 visitors a year | Confirmed |
-| SkyGlider | Half-mile ride from 1969; $5 one way, $8 round trip (2026). North end in the Cardinal District, between Cardinal Stage and Rhodes Center. South end where Town Square, Central Park and Kiddieland meet | **A chairlift, not a gondola.** Owner needs checking |
-| Smokey Bear, Natural Resources Park | At the fair since 1959; 14 feet tall; 8-acre park | Confirmed |
+| SkyGlider | Half-mile ride from 1969; $5 one way, $8 round trip (2026). North end in the Cardinal District, between Cardinal Stage and Rhodes Center. South end where Town Square, Central Park and Kiddieland meet. Riders board at ground level, and the line slopes up after each station and back down into the next (Alex) | **A chairlift, not a gondola.** Owner needs checking |
+| Smokey Bear, Natural Resources Park | At the fair since 1959; 14 feet tall; 8-acre park | Confirmed. A protected real character, so **not used in the game.** Its place in the park is taken by the game's own landmark, The Giant Ear of Corn |
 | Carousel, Carousel District | Near OHIO Gate on 11th Avenue. New in 2026; 32 figures; $3; about 26,000 rides | Confirmed |
 | Celeste Center | 10,200 seats, indoor | Confirmed |
 | Giant Slide | Opened in 1969. On the 2022 map it stands at the north edge of Kiddieland, beside the SkyGlider's south station | **In the game, by Alex's decision,** at its 2022 spot. Whether it still stood in 2026 is unconfirmed: it is not on the 2026 map, which names no individual midway rides, or on the carnival's 2026 list, which covers only the carnival's own 55 rides |
@@ -195,9 +206,9 @@ Sim: `12_parcels.csv`, 600 seeds, five open seasons. Profit is after upkeep.
 | Parcel | What it opens | Price | Upkeep | Build | Added profit a year | Payback |
 |---|---|---|---|---|---|---|
 | South Midway | More rides and room, busier nights | $1,600,000 | $90,000 | 1 yr | $524,984 | 4.0 yrs |
-| Velma Food Frontage | 16 prime food lots | $900,000 | $40,000 | 1 yr | $273,662 | 4.3 yrs |
+| Firefly Food Frontage | 16 prime food lots | $900,000 | $40,000 | 1 yr | $273,662 | 4.3 yrs |
 | Discovery Farm | Family draw, happier guests | $1,100,000 | $60,000 | 1 yr | $330,561 | 4.3 yrs |
-| Korbel Campground | Camping income | $1,350,000 | $45,000 | 1 yr | $343,940 | 4.9 yrs |
+| Bluebell Campground | Camping income | $1,350,000 | $45,000 | 1 yr | $343,940 | 4.9 yrs |
 | Grandstand Field | Bigger concert crowds | $2,400,000 | $120,000 | 1 yr | $486,214 | 5.9 yrs |
 | North Shuttle Lot | Cheaper, larger park and ride | $260,000 | $12,000 | None | $29,116 | 8.9 yrs |
 | Vendor Village | 40 more RV hookups, better applicants | $350,000 | $14,000 | None | $36,900 | 9.5 yrs |
@@ -215,12 +226,29 @@ that fits this parcel lies east of the midway, along Clara Street, not south of
 it. The other names fit the map well enough, with one exception: the Armory Lot
 cannot be located on it (question 12).
 
+**Three parcels sit on land the real fair already uses** (Alex). The Clara Street
+land is where the helicopter rides take off. The fair also uses the lot by the
+History Center (the North Shuttle Lot parcel) and the land west of Korbel Avenue
+(the Bluebell Campground parcel). Whether they stay land to buy in the game is
+question 25.
+
+**Proposed: helicopter rides.** A premium paid ride from the Clara Street field.
+High ticket price, few riders, some noise complaints, grounded in bad weather. Not
+simulated.
+
 ### Smaller ideas from the map
 
 **Proposed, none simulated.**
 
 - **Shuttle loop.** A free ride around the edge of the grounds. The real one has
   eight stops and runs every 15 to 20 minutes.
+- **Parking lot tractor trolley.** A tractor pulls a hay wagon around the paid
+  lot so guests do not have to walk far. The real one runs in the north lot and
+  drops guests by the main gate (Alex).
+  Effects to try: the far rows fill more willingly, arrival and exit moods
+  improve, the rush after a closing show clears faster, and seniors and families
+  gain most. It costs a driver and fuel for each tractor each day, and it is a
+  natural asset for a farm equipment sponsor.
 - **Small attractions.** Camel rides cost $10 and floating water bubbles $12 in
   2026. Pig races and the petting zoo were free, so they work as crowd pullers.
 - **Guest services to place.** First aid, lost children posts, stroller rental, a
@@ -378,8 +406,8 @@ Sim: `32_cards.csv`, normal weather, against no card.
 | Sensory Friendly Morning | +0.3% | $7.20 | -$477 | -$1,718 |
 | Cause Day | 0% | $7.20 | -$1,000 | -$1,000 |
 
-Every card lifts satisfaction on a Tuesday, so the ones that lose money still buy
-goodwill. The free morning covers eligible groups only, 35% of morning visitors.
+With ride lines off, every card lifts satisfaction on a Tuesday, so the ones that lose money still
+buy goodwill. The free morning covers eligible groups only, 35% of morning visitors.
 Letting everyone in free lost about $145,000 in one day in an early test. Senior Day
 and a free morning together cost $59,777 (`08_promotions.csv`).
 
@@ -399,7 +427,8 @@ Over a season, sim: `33a_calendars.csv`.
 - **Heat.** Senior Day on a hot Tuesday lifts heat events from 2.02 to 3.14. Two
   cooling stations bring them back to 2.07 (`35a_senior_heat.csv`).
 - **Rides.** Kids Day gains $39,996 with a lineup rich in kiddie rides and $305
-  with a poor one (`35c_kids_day.csv`).
+  with a poor one (`35c_kids_day.csv`). These figures have ride lines off. With
+  lines on, Family Discount Day and Kids Day do strain the kiddie rides (3.8).
 
 Two cards move the night in opposite directions. Sim: `35b_college_night.csv` and
 `35d_veterans_night.csv`, no night officers.
@@ -491,12 +520,30 @@ to 30%.
   that. In 2025 Texas grossed $48.5 million across 251 food and drink
   locations, about $193,000 each by division. Ohio's 134 took about $63,000
   each.
-- **Proposed: keep the delay, but show it coming.** Vendor mood is visible all
-  season, and the applicant list shrinks on screen as you move the slider.
-  Reason: the trap should be a choice, not a surprise.
 - **Proposed: greed stays harsh but is warned.** The order is vendor mood, then
   board letters, then falling reputation. Reason: the greedy manager is fired by
   year four in every `today` run, and players need to see why.
+
+**Vendor mood is built as a readout.** It updates each fair day, names its causes
+and changes no outcome. Warnings climb from a note to a vendors' letter to a
+public complaint. At closing day, the unhappiest vendors left 91.8% of the time and the settled ones 3.1% (`40b_mood_bands.csv`).
+
+Sim: `41a_warnings.csv` and `41b_listening.csv`, `today`. The last column is five
+seasons for a manager who answers warnings the next year, against one who does not.
+
+| Opening settings | Season one warning | First cause named is the setting | Gain from answering |
+|---|---|---|---|
+| 25% commission | 93.7% by day 4 | 93.5% | $2,151,621 |
+| 15%, two deal days | 8.0% at any time | Weather leads | -$47,865 |
+| 15%, twelve deal days | 100% by day 6 | 100% | $901,468 |
+
+The cause figures for 25% and twelve deal days are in `targets.csv`. In the
+run-down start, 25% commission warns only 6.7% of first seasons, because pop-ups
+and plain trailers accept almost any terms.
+
+**Proposed: what the player sees.** Mood stays on screen all season, and the
+applicant list shrinks as you move the slider. Reason: the trap should be a
+choice, not a surprise.
 
 **Real anchors.** In 2026 Ohio took 15% outdoors and 12.5% to 22% in its food
 halls. North Carolina moved from footage rent to 15% in 2026, and a vendor of
@@ -637,8 +684,26 @@ The lineup matters as much as the count. Sim: `21_rides.csv`, fine Saturday.
 Ohio's real list is already close to the best mix, so there is little to gain by
 reshuffling it. With 25 second copies in a 55-ride lineup, spend falls to $3.23. The
 55 names sit in a swappable data file, `ohio_rides.ts`. Ride
-ages are invented. **Rides have no queues or capacity yet,** so Family Discount Day
-and Kids Day do not strain the kiddie rides as they should.
+ages are invented.
+
+**Rides have capacity and lines.** Each ride carries a set number of riders an hour,
+and a broken one carries none. Guests who wait too long give up, which loses sales
+and satisfaction. Capacities are design choices.
+
+Sim: `38a_ride_lines.csv` and `39a_theme_lines.csv`.
+
+| Case | Result with lines |
+|---|---|
+| Fine Saturday, Ohio's list | 7.2% of ride sales lost |
+| Normal Tuesday, Ohio's list | 0.0% lost |
+| Family Discount Day, Monday | Small children's longest wait 25 min, against 0.2 |
+| Kids Day, Tuesday, 11:00 to 14:00 | 24.3 min, against 0.2 |
+| Eight more kiddie rides | Lost sales fall from $12,182 to $5,371 on Family Discount Day, $1,122 to $24 on Kids Day |
+| Run-down fair's old rides, fine Saturday, 74.9% of today's crowd | 10.5% lost |
+
+So replace the old carnival before the crowd returns. Files 01 to 36,
+and the tables taken from them, run with lines off. Turning them on lowers
+`today`'s five-season net from $2,599,729 to $2,309,282 (`39b_lines_seasons.csv`).
 
 **Proposed: the midway is one winter choice.** Reason: it is a clear decision
 with two different kinds of work. Ohio starts with one carnival, as in real
@@ -682,14 +747,39 @@ Sim: `09_concerts.csv`, against no concert that day.
 | Packed Saturday | Mid | 5,577 | $1,785 | 5,440 | $15,801 |
 | Packed Saturday | Top | 9,668 | -$33,565 | 8,174 | -$32,338 |
 
-A mid act beats a top act every day tested. A star on a packed Saturday pushes out
+These three tiers are still the default, because named acts stay off until a bill
+is set. A mid act beats a top act every day tested. A star on a packed Saturday pushes out
 paying guests who cannot park. Past ten ticketed nights, shows split the same
 audience.
 
-**Proposed: give headliners a purpose.** A top act should lift reputation and
-press for the season, and sell more seats once Grandstand Field is built.
-Reason: as modeled, the top tier never beats a mid act, so booking a star is
-always a mistake. Not simulated yet (question 15).
+**Proposed: give headliners a season-long lift** to reputation and press. Not
+simulated (question 15).
+
+**Decided: named acts with booking prices** (Alex, December 27). The three tiers
+become a roster of acts. Each has a draw, a booking price that rises with it and a
+ticket price its fans will bear. The fair pays to book the act and hopes to recoup
+that from tickets plus what the audience spends inside. Display names are parodies
+of real acts that have played the fair, each with a fully invented fallback, and
+they go on the legal read list. An act changes the night only through crowd size
+and age mix. No kind of music carries a trouble value.
+
+The simulation has 24 acts in four levels. Booking price per expected ticket is
+$17.32 local, $32.29 regional, $46.81 national and $66.27 headliner
+(`targets.csv`). At its best price a headliner adds $6,591 to $14,646 to a Tuesday
+and takes $7,182 to $35,517 from a packed Saturday, where its fans use up parking
+(`42_acts.csv`).
+
+Sim: `44_bills.csv`, ten nights a season, no loan.
+
+| Bill | Visitors, year 1 | Lowest winter cash change | Five-season net |
+|---|---|---|---|
+| All local | 992,395 | -$603,084 | $941,432 |
+| **Balanced** | 1,045,197 | -$1,166,323 | **$3,356,531** |
+| Star-heavy | 1,070,114 | -$2,848,421 | $1,918,308 |
+
+On a Tuesday in the 10,200-seat hall every headliner loses at least $29,995 on
+tickets. With Grandstand Field the best one earns $176,856, before the parcel's
+costs (`45_grandstand.csv`).
 
 **The closing show.** Fireworks or drones at 22:00, about 15 minutes, on no nights,
 Fridays and Saturdays, or every night. Guests stay for it and spend. Then everyone
@@ -737,13 +827,14 @@ a concert in the evening, rides late. Guests leave when nothing is on. Reason: i
 gives every hour a job. Ohio's own scheduled starts peak from 1 to 3 p.m. Not
 simulated.
 
-**Player decides:** act tier for each night, which nights stay dark, the closing
-show schedule and the size of the exit crew.
+**Player decides:** the act or tier for each night, the ticket price for a named
+act, which nights stay dark, the closing show schedule and the size of the exit
+crew.
 
 **Real anchors.** Ohio's advance concert tickets include admission. In 2022 it
 had nearly 54,000 ticket buyers over ten concerts. Iowa's grandstand earned $8.33
 million against $7.97 million in costs (FY2025). What Ohio pays its acts was not
-found, so the act costs are design choices. Ohio's 2026 schedule has no nightly
+found, so act costs and booking prices are design choices. Ohio's 2026 schedule has no nightly
 closing show. Texas ran a nightly one and New York had closing-night fireworks. **No
 real figure was found for any effect of a show on guests, sales or safety.**
 
@@ -768,6 +859,7 @@ Main lines, all design choices from `tunables.ts`.
 | | | Parking price | 8 |
 | | | Full lots | 5 |
 | | | Ride downtime | 5 |
+| | | Ride lines | 5 |
 
 The newer systems add their own lines: pop-up clutter, small-child ride choice,
 hall mix, deal days, theme cards, the closing show and the exit queue.
@@ -848,7 +940,8 @@ late activity turns nobody away.
 
 **Player decides:** officers by zone and night, the ladder, and a live response
 when a zone turns amber: shift officers, light everything, call deputies or
-close early. The live responses are proposed and not in the sim.
+close early. The responses are proposed. The core can already move officers, close
+a zone or close early between hours, with no call-out fee or delay (question 26).
 
 **Real anchors.** Ohio already screens every guest and, since 2024, requires
 under-18s to have a chaperone of 21 or older after 6 p.m. No reported teen-driven
@@ -1064,6 +1157,213 @@ sponsors all year. Reason: it gives twelve days a finale and makes sponsor relat
 visible. Ohio's Sale of Champions closed the 2026 fair and raised $396,500. Not
 simulated.
 
+### 3.19 Restrooms
+
+Approved by the designer on December 27. Built in the simulation on December 28.
+
+**Rule.** Guests need restrooms, small children and older adults more often.
+Visits rise in the hour after each meal rush and with evening beer sales. The
+grounds have permanent restroom buildings, and the fair can rent portable units
+by zone for the season. At least one portable unit in twenty in each zone must be
+accessible, and it costs more. When a zone is full, guests walk to the
+neighboring zones and then wait in line, and some leave early. Long waits and
+poor condition each cost satisfaction, up to a cap, and families mind both more.
+Condition falls with every visit and attendants, paid by the day, restore it.
+Portable units count against it however clean they are. The run-down fair has 8
+of the 23 buildings closed: 5 in Barns and Exhibits, and 1 each in Gate Plaza,
+Kiddieland and Park, and Concert Hall. Each can be repaired in winter. A new
+building costs much more, up to two new ones a zone.
+A building has 16 fixtures and each serves 27 visits an hour. A portable unit
+serves 20 visits an hour and rents for $600 a season, or $950 if accessible. A
+guest waits in line at most 12 minutes, after a 1.5 minute walk if they go to
+another zone. A full attendant complement is two a building at the seasonal wage.
+Repairing a closed building costs $10,000 and a new one $150,000.
+
+Sim: `47b_rent_or_repair.csv`, run-down start, default settings and no loan. The
+five-season net is after the repair bill.
+
+| Plan | Repair bill | Net, year 1 | Net, year 5 | Five-season net |
+|---|---|---|---|---|
+| Do nothing | $0 | $187,202 | $664,599 | $1,950,522 |
+| Rent portable units every year | $0 | $109,998 | $596,764 | $1,574,174 |
+| Rent in year one, reopen all 8 in the first winter | $80,000 | $109,998 | $684,288 | $1,830,586 |
+| Reopen all 8 in the first winter, never rent | $80,000 | $187,202 | $684,679 | $1,908,159 |
+
+Repairing beats renting. A fair that never improves still does best by doing
+nothing, but under the balanced manager, who rebuilds the rest of the fair,
+reopening all 8 adds $323,719 over five seasons (`47c_repair_and_grow.csv`).
+
+**Player decides:** repairs and new buildings in winter, portable units by zone
+before the season, and attendants by day.
+
+**Real anchors.** Ohio's 2026 map marks 23 restroom locations. The Access
+Board's guide to the ADA standards says at least 5% of the single-user portable
+units in each cluster must be accessible. Visit rates, fixture counts and prices
+are design choices.
+
+### 3.20 Chairlift crews and tickets
+
+Approved by the designer on December 27. Built in the simulation on December 28.
+
+**Rule.** The fair runs the chairlift itself, apart from the carnival contract
+and the wristband, and sells one-way and round-trip tickets. Chairs do not stop,
+so capacity depends on how fast the crew at each station can seat riders. A full
+crew is five a station. Each one short slows that station, and with fewer than
+two at either end the ride cannot run that hour. Demand follows the crowd, the
+weather (none in a storm), the price and the ride's condition. Before it is
+repaired at the run-down fair, capacity and demand are both lower. Riders who
+cannot be carried wait in line. Some give up, which loses the sale and costs
+satisfaction.
+A full crew carries 450 riders an hour each way, and each attendant short takes
+20% off. Tickets are $5 one way and $8 round trip, from 9:00 to 22:00. Riders
+wait at most 20 minutes. Before the repair, capacity is down 30% and demand down
+35%.
+
+Sim: `49_chairlift_crews.csv`, the same crew at both stations all day, at the 2026
+prices. The net leaves out power and upkeep, which are in the fixed running costs.
+
+| Day | Crew a station | Tickets sold | Sales lost to the line | Net for the day |
+|---|---|---|---|---|
+| Normal Tuesday | 3 | 3,514 | $0 | $21,432 |
+| Normal Tuesday | 5 | 3,514 | $0 | $20,844 |
+| Fine Saturday | 3 | 4,412 | $8,169 | $27,135 |
+| Fine Saturday | 5 | 5,699 | $0 | $34,720 |
+
+Match the crew to the day: 3 is enough on a normal Tuesday, and a fine Saturday
+wants a full one. On that Saturday $5 one way gives the best net of any price
+tried from $2 to $10 (`50_chairlift_price.csv`).
+
+**Player decides:** the ticket prices, and the crew by the day, with changes
+allowed between hours.
+
+**Real anchors.** The fair calls it a half-mile ride, opened in 1969. In 2026 a
+one-way ticket was $5 and a round trip $8, and it ran 9:00 to 22:00. In 2024
+one way was $3. Capacity and ridership are not published.
+
+### 3.21 The butter display
+
+Approved by the designer on December 27. Built in the simulation on December 28.
+
+**Rule.** Each winter the fair keeps last year's butter theme or pays more for a
+new one. The cow and calf are in it every year. A new theme lifts interest, most
+on opening day and fading over the first days, and adds a little to the landmark
+bonus for the whole fair. A theme kept for a second year does neither. From the
+third year in a row the display's landmark bonus is trimmed. A display in poor
+condition gives less lift, and before the dairy building is repaired at the
+run-down fair the lift is halved. A sponsor can buy the right to present the
+display. It is worth more with a bigger crowd in Barns and Exhibits and a
+landmark in better condition, and counts toward the share of sponsor assets sold.
+Keeping the theme costs $15,000 a year and a new one $60,000 more. A new theme
+adds 3% to visits on opening day, and each day after gets 70% of the lift of the
+day before. It adds 0.4 landmark points. From the third year the display loses
+0.25 points a year, at most 0.75. The presenter pays $40,000 at today's crowd in
+the barns.
+
+Sim: `51_butter.csv`, five seasons, today start, no loan. The presenter's place is
+on offer in all three.
+
+| New theme | Spent on the display | Visitors, year 1 | Reputation after year 5 | Five-season net |
+|---|---|---|---|---|
+| Never | $75,000 | 1,028,857 | 0.972 | $2,406,942 |
+| Every other year | $255,000 | 1,036,121 | 0.982 | $2,748,150 |
+| Every year | $375,000 | 1,036,121 | 0.982 | $2,896,680 |
+
+A new theme pays at a healthy fair: it brings 0.71% more visitors that season,
+and new every year is best. It becomes a real choice when money is tight in the
+first years. The presenter brings about $38,393 a season.
+
+**Player decides:** keep the theme or commission a new one, and whether to sell
+the presenter's place.
+
+**Real anchors.** The real display changes its theme every year, and its wall
+names a presenting group. What it costs is not published.
+
+### 3.22 The dairy counter
+
+Approved by the designer on December 27. Built in the simulation on December 28.
+
+**Rule.** One fair-run stand has a fixed place: a counter inside the dairy
+building, beside the butter display, selling ice cream and milk. It follows the
+rules for fair-run stands (3.17) and is counted apart from the stands the player
+places. It is indoors, so rain does not hurt it, and a hot day lifts it. Its
+customers come from the people visiting the butter display, not the passing
+crowd, and a new butter theme lifts it for the same days. At the run-down fair it
+stays closed until the dairy building is repaired.
+A visit to the display is worth $0.64 at the counter, and it can sell at most
+$4,500 in an hour. A hot day lifts frozen sales by half and brings 1.35 times
+the normal visits to the display. A rainy day brings 1.1 times.
+
+Sim: `52_dairy.csv`, one day each, today fair. Net is after stock, labor and one
+twelfth of the setup cost.
+
+| Day | Price against market | Counter net | Indoor drink stands' sales |
+|---|---|---|---|
+| Mild Tuesday | 100% | $944 | no change |
+| Mild Tuesday | 40% | -$2,202 | down 24.8% |
+| Hot Saturday | 100% | $8,102 | no change |
+| Hot Saturday | 40% | -$1,535 | down 3.4% |
+
+At market price it earns a little every day and a lot in the heat. At 40% of
+market it loses money and takes trade from the indoor drink stands, though on a
+hot Saturday they barely notice.
+
+**Player decides:** open or closed, and the price level.
+
+**Real anchors.** The real dairy building sells ice cream and milk beside the
+display (Alex). New York's 25 cent milk bar poured nearly 300,000 cups in 2026.
+
+### 3.23 Shade and the nature park
+
+Approved by the designer on December 27. Built in the simulation on December 28.
+
+**Rule.** Every outdoor zone has some shade and a number of shaded places to
+rest. The zone with the nature park, Kiddieland and Park, has by far the most.
+In the hot hours of a hot day some guests move into the shade, which eases the
+heat and keeps more of them from leaving early, at no running cost. While they
+rest they are away from the stands and spend less. A cooling station keeps people
+near the stands, and the two together help less than their sum. Before the park
+is repaired at the run-down fair, its shaded places are halved. In winter the
+fair can plant shade trees in an outdoor zone. They cost money at once, give
+nothing the first season, then add a little shade and a few places each season
+for several seasons.
+In a hot hour 30% of outdoor guests look for shade, and the deepest shade gives
+80% heat relief. Resting guests spend 65% of normal on food. Gate Plaza, Food
+Row, the Midway and Kiddieland and Park have 700, 500, 300 and 4,500 places to
+rest. A planting costs $15,000, then adds 300 places and 0.06 of shade a season
+for 8 seasons.
+
+Sim: `53_shade.csv`, a heat wave Saturday, today fair, and `54_trees.csv`.
+
+| Relief | Early exits | Food and rides per head | Day contribution |
+|---|---|---|---|
+| No relief | 8,491 | $12.33 | $1,038,501 |
+| Shade only | 7,673 | $11.73 | $1,029,343 |
+| Cooling stations only, one a zone | 2,252 | $12.78 | $1,052,312 |
+| Both | 2,207 | $12.10 | $1,039,913 |
+
+Shade helps a little and cooling stations help a lot, and resting guests spend
+less. Trees planted in Food Row are a slow buy: $14,126 behind after season three
+and $22,569 ahead after season eight, against no trees.
+
+**Player decides:** where to plant shade trees, and when.
+
+**Real anchors.** None. Alex's photos show the real nature park in deep shade,
+with long benches facing a pond.
+
+**What the first results say.** The chairlift clears $250,793 in a season, and
+crew wages are the only cost charged to it. It takes no money from rides or food.
+Repairing restrooms beats renting portable units. Half a crew of restroom
+attendants scores -3.83 on condition on a fine Saturday, against -4.33 with none
+and -1.87 with a full crew (`48_attendants.csv`). Milk at 40% of market cuts
+indoor drink stand sales by 3.4% to 24.8%, depending on the day. In a separate
+check of 400 fairs, shade trees had paid for themselves by season eight in about
+six of ten. With all five parts on, the today fair nets $736,853 in year one
+against $531,193 with them off, but satisfaction falls from 73.35 to 72.01,
+mainly from restrooms, and the five-season net is a little lower, $2,266,695
+against $2,309,282. From the run-down start, the balanced manager reaches 90% of
+today by year eight in 64% of runs, against 80.7% with the parts off, or 72% if
+it reopens the restrooms (`54b_all_parts.csv`).
+
 ---
 
 ## 4. A season in numbers
@@ -1182,8 +1482,8 @@ partly because it bought nothing.
 ## 5. Technology and build
 
 **The core exists.** The simulation is plain TypeScript: pure functions, seeded,
-no file access, no runtime dependencies. It has 135 passing tests, 39 of the core
-and 96 balance targets. The same seed and choices always give the same fair. It
+no file access, no runtime dependencies. It has 192 passing tests, 120 of them
+balance targets. The same seed and choices always give the same fair. It
 becomes the game core.
 
 | Layer | Choice | Notes |
@@ -1194,10 +1494,9 @@ becomes the game core.
 | Hosting | Static site on Cloudflare Pages | No game server |
 | Phones | **Proposed:** Capacitor wrapper | Same bundle, all files inside the app |
 
-**One change the core needs.** `simulateDay` runs all 14 hours in one call. That
-is fine for daily play and replays. Live responses at night need the day split
-into hourly steps the interface can pause between. Do this early, with a test
-that stepped and whole days match.
+**The day can pause between hours.** The core begins a day, advances it an hour at
+a time and finishes it, and the state can be saved between any two hours. Stepped
+and whole days differed in 0 values over 3,600 days, 300 seeds in each of 12 settings (`37_stepped.csv`, `targets.csv`).
 
 **The camera**
 
@@ -1216,7 +1515,39 @@ natural.
 - **Planting and props:** trees, benches, bins, light poles, string lights, banners.
 - **Stands:** menus, coolers, a line at the counter, small differences between
   neighbors.
-- **Guests:** more sizes, groups and strollers.
+- **Every kind of vendor** (Alex, December 27): food trucks, trailers, tents, carts
+  and permanent stands, each with its own shape, plus game stalls on the midway.
+  Two stands of the same kind should still not look alike.
+- **Signs vary** (Alex): the marquee sign wrapped in bulbs is for a few headline
+  stands and landmarks only. The rest use painted boards, banners, awning
+  lettering, chalkboards and plain panels.
+- **Shadows on people** (Alex): guests cast real shadows, and so does anything
+  they push or ride, such as a stroller or a scooter.
+- **A grand main gate** (Alex, from a photo of the real one): a row of tall open
+  steel towers, a long pale canopy carrying the fair's name in big separate
+  letters that guests walk under, ticket booths with windows between the towers,
+  an iron fence either side and a paved plaza. The letters come from the fair's
+  display name, so they change if the name does.
+- **The gate shows your staffing** (approved by the designer on December 27, not
+  built yet). Open ticket windows match the gate
+  crew you hired, shut windows show a short crew, and the line outside is the
+  gate line the simulation already measures. Reason: the player sees an
+  understaffed gate without opening a panel.
+- **Guests:** clothed, not mannequins (Alex, December 27). Children, teens,
+  adults and older adults in summer clothes, in groups and with strollers.
+- **Theme day outfits:** the crowd shows the day's card. Veterans and Military Day
+  brings caps and uniform colors, College Student Day matching school shirts,
+  Senior Day sun hats and canes, Kids Day balloons and strollers, Cause Day one
+  shirt color. No real insignia, school names or logos.
+- **One rule for looks:** who a guest is, is an even random draw from the whole
+  set of people, by the seed and the guest's number only. It is independent of
+  anything the guest does, where they go and what happens around them. Clothes
+  colors are drawn separately from who the person is. Nothing in the game, night
+  trouble included, singles out guests by how they look. Changed December 28,
+  2026, when the designer chose realistic people: a ready-made person's face,
+  hair and build come together, so they can no longer be mixed one by one. The
+  box figures, kept as a second choice, still mix skin tone, hair and outfit
+  independently.
 - **Placement:** slightly off the grid, so nothing looks stamped.
 - **Wear:** the run-down fair shows faded paint, weeds and cracked asphalt, and
   repairs visibly freshen it.
@@ -1241,9 +1572,23 @@ A 60 fps frame allows 16.7 ms.
 - **Untested:** a laptop with integrated graphics, an older phone, a long phone
   session with its heat and battery drain, and a full-screen run on the RX 5500.
 
-**Proposed pass bar: 60 fps with 1,000 visible guests at night on a laptop with
-integrated graphics.** It waits for your decision (question 13). The RX 5500 takes
-3.7 ms a frame at that load, but it is a dedicated card.
+**Decided: design for a mid-grade graphics card, with a setting to turn graphics
+down** (Alex, December 27). The game has a Graphics setting with three levels.
+High is what the art is built for. Medium and Low drop props, shadow quality and
+guest detail for weaker machines.
+
+**Proposed pass bars**, to be checked once the detail pass is benchmarked:
+
+| Level | Machine | Bar |
+|---|---|---|
+| High | A mid-grade dedicated card, such as the RX 5500 | 60 fps with 3,000 visible guests at night, full screen |
+| Low | A laptop with integrated graphics | 60 fps with 1,000 visible guests at night |
+
+First measurement of the detailed scene, RX 5500, full screen (1920 x 900): High
+takes 7.2 ms a frame at 3,000 guests at night and 9.4 ms in its heaviest case, so
+it meets the High bar with room to spare. The detail costs about 2 ms a frame over
+the bare scene. Low has not been run on integrated graphics yet, and Medium came
+out no cheaper than High, which needs a look. Details: `benchmarks.md`.
 
 **Saving.** A save holds the seed, the player's choices and the fair's state,
 written at the end of each day. Safari can erase a site's saved data after seven
@@ -1287,6 +1632,85 @@ Rosters are partial and must be spot-checked before use. Two landmarks to leave
 out: Tulsa's sky ride (shipped away in 2023) and Oklahoma City's tower
 (dismantled from 2018) are gone.
 
+### What the photos settled
+
+Every item below: Approved by the designer on December 27. Not built yet. Detail
+is in `design/art/building-references.md`. No real building, sponsor or vendor
+name appears in the game.
+
+**Buildings and landmarks**
+
+- **Main gate:** open dark steel towers, a long pale canopy with big separate
+  letters that guests walk under, and ticket booths between the towers.
+- **Gate staffing:** open ticket windows match the gate crew, and the line
+  outside is the simulation's gate line.
+- **Three pavilions:** one historic open type. White clapboard, teal and dark red
+  trim, two towers, open ground floor, long gray roofs with small cupolas.
+- **Arena:** a long arched roof of gray metal over a red brick front with two
+  tall piers. When a show is on, its event card uses a view of the floor.
+- **Concert hall:** a plain gray box with three red-capped cupolas. The entrance
+  board shows the act booked that night and stays dark without a concert.
+- **Big vendor hall:** long, flat-roofed red brick, with a tall concrete canopy
+  and large letters marking the door.
+- **Inside the vendor hall:** opening it lifts the roof, so the booth mix is set
+  on the floor itself. Booths are drape or table booths, colored by category.
+- **Long modern hall, north of 17th Avenue:** a plain gray roof, a white band cut
+  by diagonal lines over red brick, and a glass box above the doors.
+- **Second hall, north of 17th Avenue:** plain and gabled, told apart by diamond
+  letter tiles and a round wall opening. It has a stage and a cool room to eat in.
+- **Butter display:** a long glass case in the dairy building. The cow and calf
+  stay every year, rope posts hold the crowd back, and guests stop for pictures.
+- **Three building eras on one grounds:** wooden pavilions, the brick arena and
+  the modern hall.
+- **Old and new looks:** where a building was renovated, the old look is its
+  run-down state and the new look is its restored state.
+
+**Sponsor places a player can see**
+
+- The arena's end wall, the backs of the chairlift chairs and the wall over the
+  butter display.
+
+**The nature park**
+
+- **The look:** a stone and wood park gate, a shaded pond with a fountain and
+  waterfalls, a timber stage on a deck and curved benches. The calm corner of the
+  grounds.
+- **Timber shows** on the pond, one of the fixed daily events.
+- **A big red bird statue** of the fair's own design, as a meeting point and
+  photo spot.
+- **The bear's place** in the park is taken by the game's own landmark, The Giant Ear of Corn, never the real bear.
+- **A bird house and a butterfly house.** Not yet placed on the map.
+- **Shade:** guests drift here to rest on hot days (3.23).
+
+**Midway, food and games**
+
+- **Food midway look target:** stands shoulder to shoulder, signs bigger than the
+  stands, brick paving down the middle, small groups and long clear shadows.
+- **Night look target:** the dusk photo. Rides are outlined in light strips that
+  come on at dusk, and a run-down ride has dead sections.
+- **Around the rides:** vendor and operator trailers park in the lot behind them,
+  and a plain made-up skyline sits on the southern horizon.
+- **Stand types:** one-side box trailer, corner trailer, wrapped trailer with a
+  sign topper, fabric-roof built stand, canopy tent, cart or kiosk, food truck
+  and game stall. The food truck still needs a reference.
+- **Parts that vary:** topper, edge, roof, awning, skirt, apron, loose items and
+  two colors per vendor. Neighbors never share a color pair.
+- **Four grades, shown in the sign:** (1) plain trailer with a tied banner,
+  (2) sign boards with bulbs and flags, (3) full wrap or clean white body with an
+  awning and planters, (4) a sign taller than the stand, with light bars.
+- **One thing or everything:** the sign shows which a vendor sells.
+- **Game stalls:** long race trailers, small peaked or striped stalls hung with
+  prizes, and painted trailers. **Ticket booths:** tall blue boxes, yellow signs.
+
+**Rides, facilities and life**
+
+- **Chairlift:** entered at ground level, with a slope up from each station and
+  down into the next. A station is an open fenced pen with a crew, not a
+  building. Guests line up along the fence. Chair canopy colors are mixed.
+- **Restrooms:** real restroom buildings as well as portable units (3.19).
+- **Livestock** is animated.
+- **Guests** walk more naturally and cast clear shadows, the stroller included.
+
 ---
 
 ## 6. Rough costs
@@ -1314,9 +1738,9 @@ store share) and packs at $1.99 to $2.99. Similar games sell for $2.99 to $5.99.
 
 | Need | Method |
 |---|---|
-| Food stands and booths | One stand kit: a few bodies, awnings, counters and roof signs. Color, sign text and a food prop make each vendor different, and a rename needs no new model |
+| Food stands and booths | A vendor kit with several bodies (truck, trailer, tent, cart, permanent stand, game stall), awnings, counters and several kinds of sign. Body, color, sign type, sign text and a food prop make each vendor different, and a rename needs no new model |
 | Rides | Built from shared simple parts: towers, arms, wheels, cars, bulbs. Motion does most of the work |
-| Guests | One plain mannequin body in a few sizes and flat colors |
+| Guests | A few body sizes built from shared parts. Clothing, skin and hair are colors on those parts, plus a small set of hats and accessories. A theme card swaps the palette, so a new outfit needs no new model |
 | Landmarks | Custom models, one at a time. This is where the art hours go |
 | Night | The same models with lit bulbs and signs, not a second set |
 
@@ -1328,15 +1752,15 @@ No calendar dates until phase 1 gives a basis for them.
 
 | Phase | What gets built | Exit test |
 |---|---|---|
-| **0. Research and simulation** (done) | Reports, rosters, balance model | 96 of 96 balance target checks hit; 135 tests pass |
+| **0. Research and simulation** (done) | Reports, rosters, balance model | 142 of 145 balance target checks hit, and the three misses belong to fixes that are switched off; 281 of 284 tests pass and the other 3 mark those misses |
 | **1. 3D style test and art rules** | Test scene, stand kit, one ride, one landmark, day and night, four headings | Benchmark results recorded, done on three machines, with a laptop on integrated graphics still to run. Browser chosen on those results. Alex approved the look on December 27 and asked for more detail; the detail pass and a benchmark rerun are still to do. Art rules on one page |
 | **2. A playable Ohio season** | Twelve days on the real map, prices, vendors, staff, security, daily report, save export | A default season in the game matches the headless core exactly for the same seed. A new player can say why attendance moved, from the report alone |
-| **3. The multi-year loop** | Winter, repairs, contracts, loan, board, parcels, storm protection, warnings | A ten-season run finishes. All 96 target checks are rerun and any change is explained. No tester is fired without having seen a warning |
+| **3. The multi-year loop** | Winter, repairs, contracts, loan, board, parcels, storm protection, warnings | A ten-season run finishes. All 120 target checks are rerun and any change is explained. No tester is fired without having seen a warning |
 | **4. Content and polish** | Event deck, sound, full rosters, relaxed setting, endless play | Strangers finish year one without help. The legal read is done and every name is cleared or swapped |
 | **5. Phones** | Portrait layout, touch, store builds | Saves survive a restart and an app update. Google's 12-tester run is complete |
 
 **Order inside phase 3.** Add storm protection and sales-based tolerance to the
-simulation first, along with ride queues and vendor mood. Test the newer systems
+simulation first. Ride lines and vendor mood are already in. Test the newer systems
 together, rerun the tables, then build the screens. Expect the loan results in
 sections 3.14 and 4 to move.
 
@@ -1374,12 +1798,13 @@ One line each. The default applies if you skip it.
 12. **Armory Lot:** cheaper, bigger, or replaced? Ohio already opened the real
     one, and the 2026 map does not show where it is. Do you know the spot?
     Default: replaced.
-13. **Performance target:** is 60 fps with 1,000 visible guests at night, on a
-    laptop with integrated graphics, the right bar? The three machines tested so
-    far pass. Default: yes, and test one such laptop in phase 1.
+13. **Performance target:** decided. Design for a mid-grade graphics card, with a
+    Graphics setting to turn detail down. Still open: the exact bars in section
+    5, once the detailed scene has been benchmarked.
 14. **Board areas:** four, or add agriculture and neighbors? Default: four.
 15. **Headliners:** should a top act earn a reputation bump so it is worth
-    booking? As modeled a mid act always does better. Default: yes.
+    booking? Named headliners now help a weekday but still lose on tickets in the
+    hall. Default: yes.
 16. **The stay-away rule:** the build added it so that greed cannot pay at a fair
     with no name to lose. Part of the public stays away after a season worse than
     the reputation floor. Keep it? Default: keep it.
@@ -1391,8 +1816,8 @@ One line each. The default applies if you skip it.
 19. **Three easy answers:** fair-run stands at market price, the guest-pleasing
     hall mix and the exclusive drink deal are nearly always right. Add a cost or a
     limit? Default: yes, starting with a cap on fair-run stands.
-20. **Vendor mood:** show it during the season, so harm from commission, deal days
-    and cheap fair-run stands is visible before winter? Default: yes.
+20. **Vendor mood:** the readout is built. Show it on screen all season, so harm
+    is visible before winter? Default: yes.
 21. **Theme cards:** make discounts scarce, trim Senior Day's 9.5% draw, and let
     too many cause and sponsor days annoy some guests? Default: yes to a limit on
     discount days, and hold the other two for playtests.
@@ -1402,6 +1827,96 @@ One line each. The default applies if you skip it.
     yes. As simulated, it is hired only for show nights.
 24. **Real districts as zones:** replace the six invented zones with the fair's
     own, plus Town Square? Default: yes, then rerun the targets.
+25. **Parcels on land the fair already has:** the Clara Street field, the History
+    Center lot and the land west of Korbel Avenue. Keep them as land to buy, or
+    make them closed lots to reopen in the run-down start? Default: keep them as
+    land to buy. It is a game.
+
+Defaults 26 to 36 are my recommendations.
+
+26. **Officers called in at night:** cost more, or take time to arrive?
+    Recommended: an hour to arrive, so running bare is a real risk.
+27. **Lines:** sell a skip-the-line pass, or cap wristband sales on busy days?
+    Recommended: the cap first. A pass can wait for playtests.
+28. **Quiet complaints at the run-down fair:** should pop-ups complain louder, so a
+    new player learns about commission in year one? Recommended: yes.
+29. **Short winter cash:** which act does the fair keep? Recommended: the one the
+    player ranks highest, not the first on the calendar.
+30. **Act price:** show the fair range, or learn it from last year's sales?
+    Recommended: show a rough range, and sharpen it with sales.
+31. **Early close on a concert night:** refund the tickets? Recommended: yes.
+32. **People in line:** spend less on food, or more? Recommended: less.
+33. **Is about 7% lost on a fine Saturday** enough to notice? Recommended: keep it,
+    and show the lines on screen.
+34. **Answering a warning:** calm vendors now, or only change next year?
+    Recommended: only next year, so the trap keeps its cost.
+35. **Warning ladders:** one for each grade? Recommended: no, one is easier to read.
+36. **Repeat acts:** draw less the next year? Recommended: yes, a little.
+
+Questions 37, 38 and 40 were answered on December 27. Question 39 has no default yet.
+
+37. **The gate photo:** which real gate does it show? **Answered December 27:**
+    the grand lettered gate is the game's main gate, on the north side. The map
+    does not have to be exact.
+38. **Bird house and butterfly house:** where do they sit in the nature park?
+    **Answered December 27:** near the entrance to the park. The red bird statue is
+    in the park too. Exact spots are ours.
+39. **Fine arts building:** has it changed? **Answered December 28:** no photo
+    could be found, and it is thought to be a plain brick building. The game draws
+    the Willow Art Gallery as a small plain brick building.
+40. **Giant slide direction:** **Answered December 27:** the top is at the south
+    end and riders face north going down. There are no outside stairs. Riders
+    enter at ground level.
+41. **Balance fixes:** which of the nine do you want turned on? A review found
+    that rebuilding loses money, the lowest commission always wins, and the loan
+    is mostly a weather test. Each fix is built as a switch, and every switch is
+    off. The recommended set is the first six: the running cost curve, a limit on
+    signature stands, a storm clause on the loan, a chaperone rule that needs
+    officers, empty booths when rent is over market, and two readouts. With the
+    first five on, a sound manager is fired in 5.5% of runs instead of 17.5% and
+    earns $16.69M over ten seasons instead of $6.63M, which is more money than
+    the late game has a use for yet. The full list, with what each one breaks, is in
+    `design/balance/fix-pick-list.md`. Default: none on until you pick.
+42. **Milestone 2:** go ahead with "a day", and with which of four small choices?
+    **Answered December 28:** a day takes about 20 minutes at normal speed, with
+    pause and faster speeds, so there is time to manage while the fair runs. More
+    figures on screen: up to 6,000 at High. It opens on Day 1, the opening
+    Wednesday. Night trouble stays as words in the panel. The things a manager
+    changes on the day are in this milestone too. See
+    `production/milestones/milestone-2-a-day-plan.md`.
+43. **The butterfly house:** **Decided December 28.** The one at the real fair is
+    not much to look at, so the game's is a glasshouse with a giant butterfly over
+    the doors, modeled on a different butterfly house the designer chose. At the
+    run-down fair it starts as the plain timber and mesh frame, and the glasshouse
+    is something the player buys. Its price and what it does for the fair are not
+    set yet and are not in the simulation. They will come as Addendum 8 for your
+    approval.
+44. **The Hometown Showcase and its food hall:** **Decided December 28.** The new
+    hall in the middle of the grounds takes the look of the real one in the
+    designer's photos. Its food hall is six indoor restaurant spots that the player
+    fills, and it counts as a place to cool off on hot days. Rents, sales and how
+    much cooling it gives are not set yet and are not in the simulation. They will
+    come as Addendum 8 for your approval.
+45. **Ready-made models:** the designer supplied a free farm animal pack and a
+    golf cart on December 28. They will be tried in the game beside the animals
+    built in code, with a switch on the page, so you can pick. Default: the
+    code-built animals stay until you choose.
+46. **Late-game money:** what is there to buy once the fair is rebuilt?
+    **Proposed December 28,** after you asked and liked the list: a $5.0 million
+    unlock for a second fair, five building projects, permanent rides and a bus
+    fleet the fair owns, off-season hall rentals, a daily parade, six yearly
+    "giving back" pledges that each lift one of the fair's numbers, and rain
+    insurance. It also puts first numbers on questions 43 and 44. **Your answers
+    the same morning:** $5.0 million is right; the money does not roll over, so a
+    new fair starts with its own loan and books; every new fair has mechanics and
+    buildings of its own region; the parade runs at 2 p.m. by default, and other
+    hours change what it does. Nothing is in the simulation. The full proposal is
+    in `design/balance/addendum-8-things-to-buy.md`.
+47. **Opening Wednesday as a shakedown day:** you pointed out on December 28 that
+    the real fair opens on a Wednesday, to finish setting up and work out problems
+    before the weekend. **Proposed:** the first day has a small crowd and a few
+    first-day problems to fix, such as a ride not yet signed off, a stand that
+    arrives late and staff who do not show. Default: not built until you say yes.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
@@ -1422,12 +1937,17 @@ or a public records request, improves the model right away.
 
 ### Balance targets
 
-96 of 96 checks hit. Sim: `targets.csv`. All 135 tests pass.
+142 of 145 checks hit. Sim: `targets.csv`. All 132 targets up to Addendum 6 hit. Addendum 7 added 13 checks for
+balance fixes that are built but switched off, and three of those miss: 74b, 74c and
+75a. They are written up in `design/balance/fix-pick-list.md`. The simulation has 284
+tests: 281 pass and 3 mark those known misses.
 
 **What a hit means.** The design team set every target, and the model was tuned to
 meet it. A hit shows the game can behave as designed. It does not show that it
 matches a real fair. Most of the newer numbers are design choices with no published
-anchor, and the newer systems were tuned mostly one at a time.
+anchor, and the newer systems were tuned mostly one at a time. Ride capacities,
+warning thresholds and booking prices are design choices with no published figures
+behind them.
 
 **Targets 1 to 14:** 34 checks, `today`, newer systems neutral.
 
@@ -1480,18 +2000,50 @@ and 34 confirm that nothing earlier moved.
 | 37a, 37b | Real 2026 calendar | Visitors up 2% to 6%; net within $200,000 | 2.5%; -$119,929 |
 | 44 | Veterans and Military Day, no officers | Risk 10% to 25% lower | Sunday -22.3%, Saturday -15.3% |
 
+**Targets 45 to 58:** 24 checks. A sample.
+
+| Id | Target | Goal | Measured |
+|---|---|---|---|
+| 45 | Stepped against whole days | Every value equal | 0 differ over 3,600 days |
+| 47b | Ride sales lost to lines | Fine Saturday 3% to 8%, Tuesday under 1% | 7.2%, 0.0% |
+| 50 | Lowest mood band leaves more | At least 3 times the highest | 91.8% against 3.1% |
+| 51a | 25% commission, warning by day 4 | At least 90% of runs | 93.7% |
+| 57a | Balanced bill, five-season net | Beats all-local and star-heavy | $3.36M against $0.94M and $1.92M |
+| 58 | Headliner with Grandstand Field | At least one profits on tickets | $176,856 |
+
+**Targets 59 to 70:** 12 checks.
+
+| Id | Target | Goal | Measured |
+|---|---|---|---|
+| 59 | Every Addendum 6 part off | All earlier targets pass | 120 of 120 pass |
+| 60 | Every part on: stepped against whole days, and the books | Every field equal, money conserves | 0 differ over 1,800 days; 0 of 300 seasons out of balance |
+| 61 | Restrooms in today, all open, no portable units | Tuesday no wait over 2 minutes; Saturday longest 5 to 15 in Food Row or Midway, lines cost 0.5 to 2.0 points | Tue 1.9 minutes, Sat 13.5 in Food Row, 1.88 points |
+| 62 | Run-down restrooms, fine Saturday | Closed cost 3 points or more; portable units cut lines 80% and leave 0.5 points of condition; reopening removes 80% of both | Closed 3.29 points; portable units cut lines 91.0%, condition 0.97; reopening cuts lines 88.5%, condition 84.2% |
+| 63 | Reopen in the first winter against renting every year | Higher five-season net | $1.83M against $1.57M |
+| 64 | No restroom attendants, fine Saturday | At least 1.5 points worse than a full crew, half in between | None 4.33, half 3.83, full 1.87 points |
+| 65 | Chairlift crews of 3 and 5 | Saturday 3 loses 15% or more and 5 nets more; Tuesday 3 loses under 2% and nets more | Sat 22.6% lost, $27,135 against $34,720; Tue 0.0%, $21,432 against $20,844 |
+| 66 | Best one-way chairlift price, fine Saturday | $4 to $7 | $5 ($34,720) |
+| 67 | A new butter theme | Attendance up 0.3% to 1.5%; every year beats every other year beats never | +0.7%; $2.90M, $2.75M, $2.41M |
+| 68 | The dairy counter | Hot Saturday sells 1.5 times a mild one; positive net on all four days at market; at 40% nearby drink stands lose 2% or more | 1.60 times; $944, $3,493, $8,102, $1,190; -24.8%, -16.8%, -3.4%, -20.6% |
+| 69 | Shade on a heat wave Saturday | Shade 5% to 20% fewer heat exits, stations more, both more than either and less than the sum; resting guests spend less | Shade 9.6%, stations 73.5%, both 74.0%; $2.32 an hour resting against $4.20 |
+| 70 | Shade trees in Food Row against none | Behind through season three, ahead by season eight | Season 3 -$14,126; season 8 $22,569 |
+
 ### What the simulation does not cover
 
-- **Ride queues and capacity.** Family Discount Day and Kids Day do not strain the
-  kiddie rides.
+- **Lines' side effects.** People in line spend as before. A guest who gives up is
+  a lost sale, even with a wristband already paid for.
+- **Refunds for an early close** on a concert night, and any fee or delay for
+  officers called in late.
+- **Acts together with other new tools.** A headliner with park and ride or the
+  weighted officer plan: not measured.
 - **The newer systems tuned together.** The only combined runs are the managers with
   deal days, shows and cards.
 - **The real layout.** It still uses six invented zones.
 - **Senior Day's extras.** Ohio's health screenings and free tribute concert are left
   out.
 - **Chairlift and carousel ticket income,** and a season-long lift from headliners.
-- **Storm protection, the board's targets, live night responses** and booking rides
-  one at a time.
+- **Storm protection, the board's targets,** light-everything and call-deputies
+  night responses, and booking rides one at a time.
 - **Every paragraph marked Proposed,** unless it says otherwise.
 
 ### Tunables that matter most
