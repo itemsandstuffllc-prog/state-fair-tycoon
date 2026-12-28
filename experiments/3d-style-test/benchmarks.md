@@ -341,3 +341,30 @@ What this shows:
 - **What to do:** time the two passes apart from now on. The benchmark in the next pass does this and adds "Shadow ms" and "Main ms" columns. Keep an eye on day draw calls anyway. When the real game gets a shadow pass of its own, measure it the same way from the start.
 
 The test pages are not kept in the repository.
+
+
+## After pass 6: vendor kit in four grades, game stalls, ticket booths, restroom building, December 28, 2026
+
+Second desktop PC, full screen in Chrome, run remotely by Claude. Settings: High, Restored, No theme, flat camera, canvas 1920 x 900. Graphics: AMD Radeon RX 5500. From this pass on the shadow pass and the main pass are timed apart, and GPU ms is their sum.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Shadow ms | Main ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 57.3 | 53.9 | 1.4 | 5.5 | 0.1 | 5.3 | 52 | 653,080 |
+| High | 1,000 | Day | 57.3 | 54.1 | 1.7 | 6.3 | 0.3 | 6.0 | 52 | 1,020,890 |
+| High | 3,000 | Day | 57.4 | 54.2 | 2.6 | 7.4 | 0.6 | 6.8 | 52 | 1,318,502 |
+| High | 6,000 | Day | 57.2 | 54.3 | 3.7 | 9.8 | 1.1 | 8.8 | 52 | 2,101,010 |
+| High | 250 | Night | 57.5 | 54.0 | 1.3 | 4.6 | 0.0 | 4.6 | 50 | 616,144 |
+| High | 1,000 | Night | 57.5 | 54.6 | 1.7 | 5.6 | 0.0 | 5.6 | 50 | 912,082 |
+| High | 3,000 | Night | 57.7 | 54.4 | 2.5 | 6.4 | 0.0 | 6.4 | 50 | 1,019,014 |
+| High | 6,000 | Night | 57.4 | 54.2 | 3.6 | 8.4 | 0.0 | 8.4 | 50 | 1,517,922 |
+| Medium | 1,000 | Night | 57.4 | 54.7 | 1.7 | 3.4 | 0.0 | 3.4 | 41 | 548,612 |
+| Medium | 6,000 | Night | 57.5 | 54.3 | 3.7 | 6.1 | 0.0 | 6.1 | 41 | 1,345,992 |
+| Low | 1,000 | Night | 57.8 | 54.7 | 1.6 | 2.0 | 0.0 | 2.0 | 37 | 431,990 |
+| Low | 6,000 | Night | 57.6 | 54.2 | 3.5 | 4.0 | 0.0 | 4.0 | 37 | 1,232,660 |
+
+Reading:
+
+- **The vendor kit cost nothing.** All the new stands, the game stalls, the booths and the restroom building together draw in two fewer calls than pass 5b (52 by day, 50 at night) and about the same number of triangles.
+- **The heaviest case, High with 6,000 guests by day, is 13.5 ms a frame, 81% of the budget.** That is where it stood two passes ago, before the gate and the pavilion.
+- **Medium and Low read about 2 ms lower than in every earlier table** (Medium 3.4 and 6.1 ms, where it read 5.5 and 8.3; Low 2.0 and 4.0, where it read 2.2 and 6.3). Nothing in those levels was made faster. Ending one timer and starting the next makes the browser hand the frame to the card sooner, and the wait the old single timer counted is gone. So the earlier Medium and Low figures were too high by about that much, and the earlier High night figures were about right.
+- **Every row holds 57 fps.**
