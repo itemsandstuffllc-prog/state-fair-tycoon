@@ -475,7 +475,7 @@ Map check: `map.json` has this as the nature amphitheater in the southeast corne
 - At the way in: a blue sign with white letters on the frame, low log rails either side of the path, and a picture board about the exhibit. Inside the mesh the ground is planted, with rocks and a small stream running out under the frame.
 - In front of it: a row of tall display boards on the same timber posts, in teal and green, showing wildlife art and writing. Flat cutout animals stand on the ground in front: two deer, a turkey and a fox. Red, white and blue bunting hangs along the top rail.
 - The ground is bark and gravel in dappled shade.
-- A second covered area with butterflies. No photo yet.
+- A second covered area with butterflies. Alex, December 28: the one at the fair is not much to look at, so the game's butterfly house is modeled on a different one. See "Butterfly house: the model Alex chose" below.
 - A giant red bird statue (one photo from Alex): a glossy red cardinal with a black face and an orange beak, perched on a carved tree stump, on a square pedestal of stone blocks with a plaque. It stands about three times a person's height, in a flower bed.
 - A bear mascot figure for forest fire safety (Alex). It is a protected real character and is not used in the game.
 - Behind the statue in the photo: a white peaked tent with a banner where guests rent wheelchairs and scooters.
@@ -485,6 +485,28 @@ In the game: the fair gets its own big red bird statue, of our own design, as a 
 Alex: both are near the entrance to the park, and the red bird statue and the bear figure are in the same area. No map with positions was found, so `map.json` has them near the park entrance at spots of our choosing, marked low confidence. Both houses were newly built for the 2026 fair.
 
 In the game: the calm corner of the grounds, the opposite of the midway. Timber shows on the water are one of the fixed daily events. Proposed: the park's shade counts against heat, so guests drift here to rest on hot days.
+
+### Butterfly house: the model Alex chose
+
+Source: two photos from Alex on December 28 of a butterfly house that is not at the fair, with his words "the butterfly house isn't great at the fair, lets model it after this one". The name on its plaque belongs to a real person and is not used. The sculpture's exact design is not copied. The person standing in one photo is not described.
+
+**What the photos show**
+
+- **A tall glasshouse seen from its end wall.** The wall is all glass in a thin gray steel frame. Its outline goes straight up at the sides, then curves in to a rounded point at the top, like a pointed arch.
+- **The frame is a fine grid.** Upright bars close together, with fewer cross bars, and heavier ribs following the curve of the roof behind the glass.
+- **A giant butterfly is fixed to the glass above the doors.** It is wider than the doorway below it. Orange wings with black veins and black edges dotted in white, and a pale gold body and rim.
+- **A curved name plate** hangs just under the butterfly.
+- **The way in is a low glass porch** across the middle of the wall, with a flat roof and two pairs of glass double doors.
+- **Outside:** a pale concrete forecourt, a large round planter with a clipped shrub either side of the doors, and narrow upright evergreens at the corners.
+- **Inside,** green plants show through the glass, and the trees outside are mirrored in it.
+
+**What goes into the game**
+
+- **The butterfly house is a glasshouse** with this outline: straight sides, a roof that curves to a rounded point, a fine steel grid, a low glass porch with two pairs of doors.
+- **A giant butterfly of our own drawing** on the end wall above the porch, in orange, black, white and pale gold. A plain name plate under it says Butterfly House.
+- **Plants inside** show through the glass. At night the whole house glows softly from within, which will make it a landmark in the dark corner of the park.
+- **Planters and upright evergreens** by the doors.
+- **The bird house beside it stays as it is,** a timber and mesh frame. The two should not look alike.
 
 ## Size check: the map's buildings are too big
 
@@ -523,5 +545,4 @@ Two photos of each is plenty. A view that shows the roof helps most, since the g
 
 1. One livestock barn up close.
 2. Fine arts building, as it looks now. Its current state is not confirmed.
-3. The butterfly house in the nature park, and where it and the bird house sit.
-4. The state-run food court, the kiddie ride area up close, and one of the other gates.
+3. The state-run food court, the kiddie ride area up close, and one of the other gates.
