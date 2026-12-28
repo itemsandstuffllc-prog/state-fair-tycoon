@@ -582,7 +582,9 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "carousel-3",
-      "polygon": [[531, 302], [531, 247], [721, 247], [721, 302]]
+      "polygon": [[531, 302], [531, 247], [721, 247], [721, 302]],
+      "style": "historic-open-pavilion",
+      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings."
     },
     {
       "id": "fair-flea-market",
@@ -594,7 +596,9 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "carousel-4",
-      "polygon": [[531, 239], [531, 194], [721, 194], [721, 239]]
+      "polygon": [[531, 239], [531, 194], [721, 194], [721, 239]],
+      "style": "historic-open-pavilion",
+      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings."
     },
     {
       "id": "rabbit-and-poultry",
@@ -606,7 +610,9 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "carousel-5",
-      "polygon": [[531, 189], [531, 130], [721, 130], [721, 189]]
+      "polygon": [[531, 189], [531, 130], [721, 130], [721, 189]],
+      "style": "historic-open-pavilion",
+      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings."
     },
     {
       "id": "cox-fine-arts",
@@ -744,7 +750,8 @@
       ],
       "line": [[488, 1152], [475, 432]],
       "lineConfidence": "low",
-      "note": "The stations are read from the map. The cable is a straight line between them, which is our choice: the map draws it loosely, bowed east over the west edges of Celeste Center and The Barnyard."
+      "note": "The stations are read from the map. The cable is a straight line between them, which is our choice: the map draws it loosely, bowed east over the west edges of Celeste Center and The Barnyard.",
+      "boarding": "ground level; the line slopes up after each station and down into the next (Alex, December 27)"
     },
     {
       "id": "smokey-bear",
@@ -785,7 +792,8 @@
       "zone": "kiddieland-and-park",
       "at": [403, 425],
       "note": "North edge of Kiddieland beside the SkyGlider south station, on the Kiddieland side. From the 2022 map and confirmed by Alex (December 27). Its length runs parallel with the chairlift (Alex). Which end is the top is not recorded. Not on the 2026 map. In the game by the designer's decision.",
-      "orientation": "parallel to the chairlift line"
+      "orientation": "parallel to the chairlift line",
+      "direction": "top at the south end; riders slide north toward the food row; stairs on the west side; just west of the chairlift's south station (photo taken from the chairlift, supplied by Alex, December 27)"
     }
   ],
   "rideAreas": [

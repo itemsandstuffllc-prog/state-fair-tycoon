@@ -427,4 +427,6 @@ Asked after he saw the north-up sketch built from this note.
 4. **Giant Slide.** Yes, it stands right beside the chairlift's south station on the Kiddieland side. Its length runs parallel with the chairlift. In the 3D test scene that means turning the model 90 degrees clockwise.
 5. **The lot by the History Center and the land west of Korbel Avenue.** Yes, the fair uses both.
 
+6. **Chairlift.** Riders get on at ground level. The line slopes up after the station and comes back down into the other one.
+
 These are recorded in `assets/data/ohio/map.json` with the source "designer".
