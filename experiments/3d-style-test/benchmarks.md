@@ -252,3 +252,32 @@ Reading:
 - **The heaviest case** is still High with 6,000 guests at night: 11.0 ms a frame, 66% of the budget, up from 10.3 ms.
 - **Every row is valid** this time, and the frame rate never left 57 fps.
 
+
+## After pass 5a: natural walking, shadows on people, the chairlift's look, December 27, 2026
+
+Second desktop PC, full screen in Chrome, run remotely by Claude in one unbroken batch. Settings: High, Restored, No theme, flat camera, canvas 1920 x 900. Graphics: AMD Radeon RX 5500.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 57.4 | 53.6 | 1.2 | 5.0 | 53 | 632,673 |
+| High | 1,000 | Day | 57.5 | 53.9 | 1.6 | 6.2 | 53 | 998,683 |
+| High | 3,000 | Day | 57.3 | 53.8 | 2.5 | 7.3 | 53 | 1,294,599 |
+| High | 6,000 | Day | 57.0 | 54.2 | 3.6 | 9.9 | 53 | 2,078,855 |
+| High | 250 | Night | 57.4 | 53.9 | 1.2 | 4.6 | 51 | 596,569 |
+| High | 1,000 | Night | 57.5 | 54.5 | 1.6 | 5.6 | 51 | 891,421 |
+| High | 3,000 | Night | 57.4 | 54.7 | 2.5 | 6.4 | 51 | 997,329 |
+| High | 6,000 | Night | 57.6 | 54.0 | 3.6 | 8.4 | 51 | 1,497,083 |
+| Medium | 1,000 | Night | 57.4 | 54.5 | 1.6 | 5.4 | 42 | 513,077 |
+| Medium | 6,000 | Night | 57.5 | 54.0 | 3.7 | 8.3 | 42 | 1,310,177 |
+| Low | 1,000 | Night | 57.5 | 54.2 | 1.7 | 2.0 | 38 | 427,290 |
+| Low | 6,000 | Night | 57.4 | 54.2 | 3.6 | 6.2 | 38 | 1,224,470 |
+
+Reading:
+
+- **Real shadows on people cost most by day at High.** GPU time at 6,000 guests by day went from 7.9 to 9.9 ms, and at 3,000 from 6.1 to 7.3 ms. Night barely moved.
+- **Walking costs script time.** CPU time at 6,000 guests went from 3.0 to 3.6 ms, and at 3,000 from 2.2 to 2.5 ms.
+- **The heaviest case is now High with 6,000 guests by day:** 13.5 ms a frame, 81% of the budget. It was 10.8 ms. It still holds 57 fps, but there is little room left at that crowd size.
+- **At 3,000 guests by day** High takes 9.8 ms, 59% of the budget.
+- **Medium and Low** now draw strollers and scooters with a shadow each, which they did not before. Low with 6,000 guests went from 5.6 to 6.2 ms of GPU time.
+
+If later rounds need the room, the first thing to cut is the detail of the shadow bodies above 3,000 guests.

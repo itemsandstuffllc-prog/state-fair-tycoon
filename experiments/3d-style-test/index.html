@@ -274,9 +274,13 @@ const lampMap=(full,worn,extra)=>{const n=512,c=canvas(n,n),g=c.getContext('2d')
 const SKIN=['#f6d9c2','#eec4a2','#e0ac84','#cf9468','#b87a50','#9c623d','#7f4c2f','#643a24','#4c2b1b','#e6b795'],HAIR=['#17130f','#231a13','#3a2618','#553621','#74502f','#9a7443','#c9a566','#8a4526','#2a201a','#5f5a55'],GREY=['#8f8d89','#b5b3ae','#d9d7d1','#ecebe6','#a39f98'];
 const TOPS=['#f2f0ea','#c9ccd0','#24304c','#b8402f','#6ea3c8','#dba63c','#3f6a45','#e2806a','#2b2c30','#a895c8','#2f7f7c','#e6a3b4','#7c8a4a','#8b2f3d','#4b6fa8','#efe0b4'],LEGS=['#33476b','#4a6288','#6f88a8','#26334d','#b9a27a','#cdbb95','#2a2b2f','#6a6f5a','#83868c','#8c7352','#e4dfd2'];
 const vec=h=>{const c=col(h);return`vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`},arr=(n,a)=>`const vec3 ${n}[${a.length}]=vec3[${a.length}](${a.map(vec)});`;
-const U={uN:{value:0},uW:{value:0},uLamp:{value:null},uNoise:{value:noiseTex},uMap:{value:null},uG1:{value:null},uG2:{value:null},uTile:{value:null},uHaze:{value:new T.Vector4()},uHz:{value:new T.Vector2(1,1)},uFill:{value:new T.Color()},uHs:{value:1},uT:{value:0}},KIND=new Map();
+const U={uN:{value:0},uW:{value:0},uLamp:{value:null},uNoise:{value:noiseTex},uMap:{value:null},uG1:{value:null},uG2:{value:null},uTile:{value:null},uHaze:{value:new T.Vector4()},uHz:{value:new T.Vector2(1,1)},uFill:{value:new T.Color()},uHs:{value:1},uT:{value:0},uSM:{value:null},uSMx:{value:new T.Matrix4()},uSS:{value:0},uLit:{value:null}},KIND=new Map();
 const SHADOW4=(()=>{const c=T.ShaderChunk.shadowmap_pars_fragment,a=c.indexOf('vec2 texelSize = vec2( 1.0 ) / shadowMapSize;'),e=') * ( 1.0 / 17.0 );',z=c.indexOf(e);return a<0||z<a?c:c.slice(0,a)+`vec2 sp=(shadowCoord.xy*shadowMapSize-1.5)*.5,sf=fract(sp),s0=(floor(sp)*2.+1.5)/shadowMapSize,sd=2./shadowMapSize;
 shadow=mix(mix(texture2DCompare(shadowMap,s0,shadowCoord.z),texture2DCompare(shadowMap,s0+vec2(sd.x,0.),shadowCoord.z),sf.x),mix(texture2DCompare(shadowMap,s0+vec2(0.,sd.y),shadowCoord.z),texture2DCompare(shadowMap,s0+sd,shadowCoord.z),sf.x),sf.y);`+c.slice(z+e.length)})();
+/* High: the sun's light is also held back by the crowd's own shadow map, see castPass(). near: how far off a caster must be, so nobody shades themselves */
+const SUNLIT=T.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap[^;]*;\s*#endif/,'$&\ndirectLight.color*=crowdShade();');
+const CROWDSHADE=near=>`uniform sampler2DShadow uSM;uniform mat4 uSMx;uniform float uSS;float crowdShade(){if(uSS<.01)return 1.;vec3 q=(uSMx*vec4(vW,1.)).xyz;if(any(lessThan(q,vec3(.001)))||any(greaterThan(q,vec3(.999))))return 1.;q.z-=${(near/280).toFixed(6)};vec2 e=vec2(.95,.4)/2048.;
+return 1.-uSS*(1.-(texture(uSM,q)+texture(uSM,q+vec3(e,0.))+texture(uSM,q-vec3(e,0.))+texture(uSM,q+vec3(-e.y,e.x,0.))+texture(uSM,q+vec3(e.y,-e.x,0.)))*.2);}`;
 const GUEST_VS=`attribute vec4 iPos,iCol,iShp;attribute vec3 aLimb;mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 vec3 upk(float c){vec3 v=vec3(floor(c/65536.),mod(floor(c/256.),256.),mod(c,256.))/255.;return v*v*(v*.3+.7);}
 /* Life for anyone standing: iPos.w is below zero, minus a personal number, and its fraction is how settled they are. Gives sway, body turn, head turn, raised hand.
@@ -284,6 +288,28 @@ vec3 upk(float c){vec3 v=vec3(floor(c/65536.),mod(floor(c/256.),256.),mod(c,256.
 uniform float uT;float hs(float n){return fract(sin(n*12.9898)*43758.5453);}float held(float t,float s){float k=floor(t);return mix(hs(k+s),hs(k+1.+s),smoothstep(0.,.2,fract(t)))*2.-1.;}
 vec4 life(float w,float size){if(w>=0.||w<-1999.)return vec4(0.);float s=floor(-w),kid=step(size,.88),t=uT*(.8+.4*hs(s))*(1.+.7*kid)+s*3.7,k=floor(t*.1),f=fract(t*.1);
 return fract(-w)*vec4((sin(t*.9)*.6+sin(t*.37+s)*.6)*(1.+.8*kid),LIFE);}`;
+/* How a guest stands and steps. aLimb: swing side, joint height, body part. iShp: height, width, outfit bits, hat colour.
+   iPos.w is the step cycle, two steps to a turn. iMov: how far a foot travels either side of the hip while it is on the ground, lean into a
+   turn, turn of the head, and what the arms are doing: hand held on the left and on the right, skipping, then bits: 1 pushes, 2 carries, 4 small child, 8 has a drink.
+   A foot on the ground moves back exactly as fast as the guest walks forward, so it stays put. It is down for six tenths of the cycle. */
+const GUEST_DEC=`int pt=int(aLimb.z+.5),fl=int(iShp.z+.5);bool cap=(fl&8)>0,sunh=(fl&16)>0,cow=(fl&32)>0,dress=(fl&2)>0,ride=(fl&512)>0,lean=(fl&4096)>0,hatOn=cap||sunh||cow;`;
+const POSE_A=`vec4 lf=life(iPos.w,iShp.x);bool still=iPos.w<0.,arm=pt==4||pt==5||pt==13,leg=pt==6&&aLimb.x!=0.||pt==7||pt==8;
+float hd=floor(iMov.w+.5),hL=mod(hd,16.)/15.,hR=mod(floor(hd/16.),16.)/15.,sk=mod(floor(hd/256.),16.)/15.,sd=sign(position.x);int pf=int(floor(hd/4096.));
+float st=still?0.:iMov.x,u=fract(iPos.w*.159155+(aLimb.x>0.?0.:.5)),cu=cos(6.28318*u),kn=0.,el=0.,sw=0.,rh=ride||(pf&11)>0?0.:lf.w;
+if(ride){sw=leg?1.4:arm?.56:0.;if(pt==7||pt==8)kn=1.35;}
+else if(leg){float x=u<.6?st*(1.-u/.3):-st*cos(7.85398*(u-.6)),b=sin(3.14159*clamp((u-.5)/.44,0.,1.));b*=b*st*(2.4+1.6*sk);sw=asin(clamp(x/.86,-1.,1.))+b*.4;if(pt!=6)kn=b;}
+else if(arm){if(still){bool phone=!lean&&fract(floor(-iPos.w)*.7548)>.76;if(lean){sw=.45;el=1.;}else if(phone&&aLimb.x>0.){sw=.3;el=1.7;}if(aLimb.x<0.){sw=mix(sw,.75,rh);el=mix(el,2.,rh);}sw*=fract(-iPos.w);el*=fract(-iPos.w);}
+else{sw=cu*st*(1.1+.9*sk);el=st*(.6+.8*max(0.,cu)+1.2*sk);}
+float hw=sd>0.?hR:hL;if((pf&1)>0){sw=.25;el=.75;}else if((pf&10)>0&&sd>0.){sw=.1;el=(pf&8)>0?1.25:.5;}else{bool ch=(pf&4)>0;sw=mix(sw,ch?.5:.2,hw);el=mix(el,ch?1.:.12,hw);}
+if(pt==4)el=0.;}
+mat2 RL=rot(sw),RY=rot(iPos.z+lf.y*(pt>5&&pt<10?.2:1.));vec3 objectNormal=normal;if(el!=0.)objectNormal.yz=rot(el)*objectNormal.yz;if(kn!=0.)objectNormal.yz=rot(-kn)*objectNormal.yz;objectNormal.yz=RL*objectNormal.yz;objectNormal.xz=RY*objectNormal.xz;`;
+const POSE_B=`vec3 transformed=position;if(el!=0.){transformed.y-=1.135;transformed.yz=rot(el)*transformed.yz;transformed.y+=1.135;transformed.x-=sd*.19*rh*clamp((1.16-position.y)*2.8,0.,1.);}
+if(kn!=0.){transformed.y-=.45;transformed.yz=rot(-kn)*transformed.yz;transformed.y+=.45;}transformed.y-=aLimb.y;transformed.yz=RL*transformed.yz;transformed.y+=aLimb.y;
+if((pt==2&&(fl&4)==0)||(pt==9&&(!dress||ride))||(pt==10&&!hatOn)||(pt==11&&!cap)||(pt==12&&!sunh&&!cow)||(pt==13&&(ride||(pf&8)==0)))transformed=vec3(0.,1.45,0.);
+if(cow){if(pt==10)transformed.y+=(transformed.y-1.68)*.7;if(pt==12){transformed.x*=.95;transformed.y+=abs(position.x)*.32;}}
+if(pt==0||pt==1||pt==2||pt>9&&pt<13){if(aLimb.x==0.){transformed.xz=rot(lf.z+iMov.z)*transformed.xz;transformed=(transformed-vec3(0.,1.45,0.))*(1.+.55*clamp(.92-iShp.x,0.,.4))+vec3(0.,1.45,0.);}}else transformed.xz*=iShp.y;
+if(st>0.&&!ride){if(pt==3||arm)transformed.xz=rot(.3*st*cos(iPos.w)+iMov.z*.2)*transformed.xz;transformed.x+=st*.06*cos(iPos.w-1.885)*min(1.,transformed.y);transformed.z+=.08*st*transformed.y;float c2=cos(2.*iPos.w);transformed.y+=sk*.11*max(0.,-c2)-.19*st*st*(1.+c2);}
+transformed*=iShp.x;transformed.x+=(lf.x*.038+iMov.y)*transformed.y;if(lean)transformed.z+=.09*transformed.y;transformed.y+=float(fl>>15)*.05;if(ride)transformed.y+=.71-.86*iShp.x;if(iPos.w<-1999.)transformed.y-=(iPos.w+2000.)*.02;transformed.xz=RY*transformed.xz+iPos.xy;`;
 /* window glass: sky by day, a warm room by night. A pane whose colour has no blue goes dark at a run-down fair */
 const PANE=`vec3 pn=diffuseColor.rgb;float off=step(pn.b,.002),pk=texture2D(uNoise,vec2(vW.x+vW.z,vW.y*1.7)*.055).r;pn.b+=off*.25;diffuseColor.rgb=mix(vec3(.03,.055,.07),vec3(.2,.3,.36),smoothstep(.4,.7,pk));if(uW>0.){pn*=mix(1.,.015,off);diffuseColor.rgb*=mix(.85,.3,off);}`;
 function mat(kind,opt={},F=0){const m=new T.MeshLambertMaterial({vertexColors:kind!=='ground'&&kind!=='sign',...opt});
@@ -293,23 +319,16 @@ function mat(kind,opt={},F=0){const m=new T.MeshLambertMaterial({vertexColors:ki
     if(kind==='acc')v=v.replace('#include <beginnormal_vertex>','vec4 lf=life(iPos.w,iCol.w);mat2 RY=rot(iPos.z+lf.y);vec3 objectNormal=normal;objectNormal.xz=RY*objectNormal.xz;')
       .replace('#include <begin_vertex>','vec3 transformed=position*iCol.w;transformed.x+=lf.x*.038*transformed.y;transformed.xz=RY*transformed.xz+iPos.xy;if(iPos.w<-1999.)transformed.y-=(iPos.w+2000.)*.02;').replace('#include <color_vertex>','vColor=color*mix(vec3(1.),iCol.rgb,aLimb.x);');
     /* aLimb: swing side, joint height, body part. iCol: skin, hair, top, bottom as packed colours. iShp: height, width, outfit bits, hat colour. */
-    if(kind==='guest')v=v.replace('#include <beginnormal_vertex>',`vec4 lf=life(iPos.w,iShp.x);bool still=iPos.w<0.,arm=pt==4||pt==5;float el=0.,sw=ride?(pt==6&&aLimb.x!=0.||pt==7||pt==8?1.25:.7*abs(aLimb.x)):still?0.:sin(iPos.w)*.55*aLimb.x;
-if(still&&arm&&!ride){bool phone=!lean&&fract(floor(-iPos.w)*.7548)>.76;if(lean){sw=.45;el=1.;}else if(phone&&aLimb.x>0.){sw=.3;el=1.7;}if(aLimb.x<0.){sw=mix(sw,.75,lf.w);el=mix(el,2.,lf.w);}sw*=fract(-iPos.w);el*=fract(-iPos.w);if(pt==4)el=0.;}
-mat2 RL=rot(sw),RY=rot(iPos.z+lf.y*(pt>5&&pt<10?.2:1.));vec3 objectNormal=normal;if(el!=0.)objectNormal.yz=rot(el)*objectNormal.yz;objectNormal.yz=RL*objectNormal.yz;objectNormal.xz=RY*objectNormal.xz;`)
-      .replace('#include <begin_vertex>',`vec3 transformed=position;if(el!=0.){transformed.y-=1.135;transformed.yz=rot(el)*transformed.yz;transformed.y+=1.135;transformed.x-=sign(position.x)*.19*lf.w*clamp((1.16-position.y)*2.8,0.,1.);}transformed.y-=aLimb.y;transformed.yz=RL*transformed.yz;transformed.y+=aLimb.y;
-if((pt==2&&(fl&4)==0)||(pt==9&&(!dress||ride))||(pt==10&&!hatOn)||(pt==11&&!cap)||(pt==12&&!sunh&&!cow))transformed=vec3(0.,1.45,0.);
-if(cow){if(pt==10)transformed.y+=(transformed.y-1.68)*.7;if(pt==12){transformed.x*=.95;transformed.y+=abs(position.x)*.32;}}
-if(pt==0||pt==1||pt==2||pt>9){if(aLimb.x==0.){transformed.xz=rot(lf.z)*transformed.xz;transformed=(transformed-vec3(0.,1.45,0.))*(1.+.55*clamp(.92-iShp.x,0.,.4))+vec3(0.,1.45,0.);}}else transformed.xz*=iShp.y;
-transformed*=iShp.x;transformed.x+=lf.x*.038*transformed.y;if(lean)transformed.z+=.09*transformed.y;transformed.y+=float(fl>>15)*.05;if(ride)transformed.y-=.2;else if(!still)transformed.y+=abs(cos(iPos.w))*.03;if(iPos.w<-1999.)transformed.y-=(iPos.w+2000.)*.02;transformed.xz=RY*transformed.xz+iPos.xy;`)
-      .replace('#include <color_vertex>',`int pt=int(aLimb.z+.5),fl=int(iShp.z+.5);bool cap=(fl&8)>0,sunh=(fl&16)>0,cow=(fl&32)>0,dress=(fl&2)>0,ride=(fl&512)>0,lean=(fl&4096)>0,hatOn=cap||sunh||cow;
-vec3 sk=upk(iCol.x),tp=upk(iCol.z),bt=upk(iCol.w),ht=upk(iShp.w),pc=tp;bool two=(fl&256)>0;
-if(pt==0)pc=sk;else if(pt==1||pt==2)pc=upk(iCol.y);else if(pt==4)pc=(fl&2048)>0?sk:two?ht:tp;else if(pt==5)pc=(fl&64)>0?tp:sk;else if(pt==6)pc=dress?(aLimb.x==0.?tp:sk):bt;else if(pt==7)pc=(fl&1)>0||dress?sk:bt;else if(pt==8)pc=mix(vec3(.62,.6,.56),vec3(.06,.05,.045),step(.5,fract(iCol.w*.137)));else if(pt>9)pc=ht;
+    if(kind==='guest')v=v.replace('#include <common>','#include <common>\nattribute vec4 iMov;').replace('#include <beginnormal_vertex>',POSE_A).replace('#include <begin_vertex>',POSE_B)
+      .replace('#include <color_vertex>',GUEST_DEC+`
+vec3 sn=upk(iCol.x),tp=upk(iCol.z),bt=upk(iCol.w),ht=upk(iShp.w),pc=tp;bool two=(fl&256)>0;
+if(pt==0)pc=sn;else if(pt==1||pt==2)pc=upk(iCol.y);else if(pt==4)pc=(fl&2048)>0?sn:two?ht:tp;else if(pt==5)pc=(fl&64)>0?tp:sn;else if(pt==6)pc=dress?(aLimb.x==0.?tp:sn):bt;else if(pt==7)pc=(fl&1)>0||dress?sn:bt;else if(pt==8)pc=mix(vec3(.62,.6,.56),vec3(.06,.05,.045),step(.5,fract(iCol.w*.137)));else if(pt==13)pc=vec3(.83,.8,.72);else if(pt>9)pc=ht;
 if((fl&1024)>0&&pt==3)pc=position.y>1.02&&position.y<1.3?vec3(.75,.78,.72):tp;
 if((fl&16384)>0&&(pt==3||pt==6)&&position.z>.045)pc=vec3(.86,.83,.74);
 if((fl&128)>0&&(pt>=3&&pt<=7))pc*=mix(.5,1.25,step(.45,fract(sin(dot(position,vec3(41.3,77.1,23.7)))*91.7)));
 vColor=color*pc;`);
     if(kind==='rider')v=v.replace('#include <color_vertex>',`vec3 ic=vec3(1.);\n#ifdef USE_INSTANCING_COLOR\nic=instanceColor.rgb;\n#endif
-int rk=int(aLimb.x+.5),hh=int(fract(sin(float(gl_InstanceID)*12.99+aLimb.y*7.82+aLimb.x*3.1)*437.5)*997.);vColor=color*(rk==0?ic:rk==1?SK[hh%${SKIN.length}]:rk==2?HR[hh%${HAIR.length}]:rk==3?TP[hh%${TOPS.length}]:LG[hh%${LEGS.length}]);`);
+int rk=int(aLimb.x+.5),hh=int(fract(sin(float(gl_InstanceID)*12.99+aLimb.y*7.82+aLimb.x*3.1)*437.5)*997.);vColor=color*(rk==0?ic:rk==1?SK[hh%${SKIN.length}]:rk==2?HR[hh%${HAIR.length}]:rk==3?TP[hh%${TOPS.length}]:rk==4?LG[hh%${LEGS.length}]:vec3(1.));`);
     s.vertexShader=v;
     const FADE=`if(uW>0.){float wl=dot(diffuseColor.rgb,vec3(.3,.6,.1));vec3 wn2=texture2D(uNoise,vec2(vO.x+vO.z*.7,vO.y*.8+vO.z*.2)*.17).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(wl)*vec3(.92,.88,.8)+.03,uW*(.3+.4*wn2.g));${kind==='cloth'?'':'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.14,.065,.03),uW*.6*smoothstep(.54,.7,texture2D(uNoise,vec2((vO.x+vO.z)*.5,vO.y*.05)).r));'}}`; /* wood, paint and metal streak with rust. Cloth only fades */
     const GROUND=`vec2 q=vW.xz,uv=q/${SIZE}.+.5;vec3 n1=texture2D(uNoise,q/7.3).rgb,n2=texture2D(uNoise,vec2(q.y,-q.x)/61.+.37).rgb,n3=${F>1?'texture2D(uNoise,(q.yx*vec2(1.,-1.)+q*.3)/2.3).rgb':'n1.brb*.5+.25'},n4=texture2D(uNoise,(q+q.yx*vec2(.4,-.4))/27.).rgb;
@@ -333,6 +352,7 @@ diffuseColor.rgb=mix(gr,as,p)*(1.-.62*a.b);`;
       :{ground:`vec2 q=vW.xz;vec3 n1=texture2D(uNoise,q/6.).rgb,n2=texture2D(uNoise,q/57.).rgb;vec3 gr=mix(vec3(.058,.125,.028),vec3(.115,.21,.05),n1.r*1.15-.05)*(.82+.4*n2.g);if(uW>0.)gr=mix(gr,vec3(.2,.17,.075)*(.7+.6*n1.b),uW*(.3+.6*smoothstep(.42,.6,n2.g*.5+n1.r*.5)));vec2 g2=q/${SIZE}.+.5;vec4 pm=texture2D(uMap,g2);pm.a*=step(abs(q.x),${SIZE/2-.5})*step(abs(q.y),${SIZE/2-.5});diffuseColor.rgb=mix(gr,pm.rgb*(.88+.22*n1.b),pm.a);`,
         leaf:'float lf=texture2D(uNoise,vW.xz*.16+vW.y*vec2(.13,.09)).b;diffuseColor.rgb*=.5+lf;',sign:FADE,glow:'',pane:PANE,acc:'',rider:''}[kind]??'diffuseColor.rgb*=mix(.74,1.,smoothstep(0.,1.3,vW.y));'+(kind==='guest'?'':FADE);
     if(F<2)s.fragmentShader=s.fragmentShader.replace('#include <shadowmap_pars_fragment>',SHADOW4);
+    if(F>1&&kind!=='glow'&&kind!=='sign')s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>',SUNLIT).replace('#include <lights_pars_begin>',`#include <lights_pars_begin>\n${CROWDSHADE(walker?.5:kind==='rider'?.7:.02)}`);
     const lit=kind==='glow'?`outgoingLight=mix(outgoingLight,diffuseColor.rgb*${F?'1.45':'1.15'},uN);`:kind==='pane'?'outgoingLight=mix(outgoingLight+pn*.06,pn*(.7+.9*pk),uN);':kind==='sign'?'':`outgoingLight+=diffuseColor.rgb*texture2D(uLamp,vW.xz/${SIZE}.+.5).rgb*uN*1.25*smoothstep(13.,1.5,vW.y);`;
     const air=!F?'':`${kind==='ground'||kind==='glow'||kind==='pane'?'':'vec3 wn=inverseTransformDirection(normalize(normal),viewMatrix);outgoingLight+=diffuseColor.rgb*(uFill*max(0.,dot(wn,vec3(.8,.12,-.58)))+vec3(.1,.085,.05)*(1.-uN)*max(0.,.5-wn.y)*smoothstep(7.,0.,vW.y));'}outgoingLight=mix(outgoingLight,uHaze.rgb,uHaze.a*smoothstep(uHz.x,uHz.y,vViewPosition.z));`;
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vO;uniform float uN,uW;uniform vec4 uHaze;uniform vec2 uHz;uniform vec3 uFill;uniform sampler2D uLamp,uNoise,uMap,uG1,uG2,uTile;')
@@ -439,7 +459,7 @@ function cow(b,x,y,z,ry,s,c,d,plain){const O=b.m.clone();b.m.multiply(new T.Matr
    the left and an ice cream window at the east end. dairy() is the shape, seen at every level. dairyFine() is the small work, High only. */
 const DAIRY={x:-42,z:-36.6,W:22,zc:-1.2,D:11,eave:4.9,rise:3.3,line:[[-28,-37.8,-HP],[-27.15,-37.8,-HP],[-26.35,-37.7,-HP],[-25.8,-37,PI*.8],[-25.7,-36.15,PI],[-25.7,-35.3,PI],[-25.8,-34.45,PI]],out:[[-28.3,-36],[-28.2,-29],[-31,-21]],look:[[-52,-28.2,PI-.1],[-51.1,-28,PI],[-50.1,-28.3,PI+.05],[-49.4,-27.7,PI+.15]]};
 /* nothing grows on the dairy's apron, in the chairlift's boarding areas, or where a crown would reach the sloping chairs */
-const noPlant=q=>{const a=abs(q.x),z=q.x<0?-q.z:q.z;return q.x>-55.5&&q.x<-22&&q.z>-46&&q.z<-23.5||a>47&&a<61.5&&z>-8.6&&z<4.2||a>38.5&&a<62&&abs(z)<2.6+3*(q.s||0)};
+const noPlant=q=>{const a=abs(q.x),z=q.x<0?-q.z:q.z;return q.x>-55.5&&q.x<-22&&q.z>-46&&q.z<-23.5||a>47&&a<61.5&&z>-8.6&&z<4.2||a>38.5&&a<62&&abs(z)<2.6+3*(q.s||0)||a<=38.5&&abs(q.x)>8&&abs(z)<2.4+1.75*(q.s||0)&&(q.s||0)>.95};
 const CREAM='#efe6d2',TRIM='#fffaf0',SLATE='#3f5f7c',TEAL='#2f6a6e',GOLD='#e7b549',STONE='#8b8578',PANES=['#ffd68a','#ffc96e','#f7dca6','#ffe0a0'];
 /* work in a frame of its own: x to the right, z out of the wall */
 const on=(x,y,z,ry,fn)=>{const B=[G,L,S,N,E],O=B.map(b=>b.m.clone()),m=new T.Matrix4().makeRotationY(ry).setPosition(x,y,z);share(b=>b.m.multiply(m));fn();B.forEach((b,i)=>b.m.copy(O[i]))};
@@ -546,19 +566,36 @@ function dairyWorn(){const{W,zc,D,eave:Y,rise}=DAIRY,zf=zc+D/2,zb=zc-D/2;place(D
 
 /* The chairlift. Guests board at ground level: the cable runs flat through each station, climbs to cruising height over the paths and comes
    down again the same way. liftY gives its height at any x. The west station is the east one turned half way round. */
-const LIFT={y:9.6,low:2.9,x:55,z:1.7,flat:53,run:16,towers:[18.5,37.4,47.9,50.8],load:53.6};
+/* low: height of the cable and the big wheels at the stations. short: where the short red column stands. sit: how far below the cable a rider's feet would stand */
+const LIFT={y:10.6,low:2.7,x:55,z:1.5,flat:53,run:16,towers:[18.5,37.4],short:51.2,sit:2.8,load:53.6},BLUE='#2a5c92',RED='#b5302a',SHEAVE='#8f949a';
 /* the pen round a station, seen from its wheel: fence runs as x, z to x, z. The gate is the gap from x -1.8 to 1.2 */
 const PEN=[[-7,-4.6,-1.8,-4.6],[1.2,-4.6,5.4,-4.6],[5.4,-4.6,5.4,3.2],[5.4,3.2,-7,3.2],[-7,3.2,-7,-4.6],[1.2,-4.6,1.2,-6]]; /* the last is the gate, standing open */
 const liftY=x=>{const u=clamp((LIFT.flat-abs(x))/LIFT.run,0,1),e=.2,r=1-e;return LIFT.low+(LIFT.y-LIFT.low)*(u<e?u*u/2/e/r:u>r?1-(1-u)**2/2/e/r:(u-e/2)/r)};
 const offLift=q=>!(abs(q.x)>47.2&&abs(q.x)<61&&abs(q.z)<3.4);
-function chairlift(){const c='#3f6f73',gd='#e2ad3a',hi=mk.k;place(0,0,0);
-  for(const q of[-1,1])for(const X of LIFT.towers){const x=q*X,y=liftY(X);G.cyl(.2,.2+y*.016,y+.3,x,(y+.3)/2,0,c,10);G.box(.3,.26,LIFT.z*2+.7,x,y+.32,0,c);G.box(1.1,.3,1.1,x,.15,0,'#8b8578');for(const e of[-1,1])G.box(1.3,.2,.2,x,y+.1,e*LIFT.z,'#26272b')}
+/* a row of four small gray wheels under each cable, on a blue bar that follows its slope */
+function sheaves(x,z){for(let k=0;k<4;k++){const u=x+(k-1.5)*.36;G.cyl(.15,.15,.08,u,liftY(u)-.19,z,SHEAVE,10,HP);G.cyl(.05,.05,.12,u,liftY(u)-.19,z,'#3a3d42',6,HP)}G.beam([x-.62,liftY(x-.62)-.3,z],[x+.62,liftY(x+.62)-.3,z],.11,BLUE)}
+function chairlift(){const gd='#e2ad3a',hi=mk.k;place(0,0,0);
+  for(const q of[-1,1]){
+    /* full towers: one blue pole, a red crossarm like a T */
+    for(const X of LIFT.towers){const x=q*X,y=liftY(X)-.46;G.cyl(.2,.36,y,x,y/2,0,BLUE,10);G.box(1.1,.3,1.1,x,.15,0,'#8b8578');G.box(.34,.26,LIFT.z*2+.24,x,y,0,RED);for(const e of[-1,1]){G.beam([x,y-1,0],[x,y-.08,e*.95],.13,RED);sheaves(x,e*LIFT.z)}}
+    /* the short red column with its blue beam. From here the cable climbs */
+    {const x=q*LIFT.short,y=liftY(x)-.46;G.box(.42,y,.5,x,y/2,0,RED);G.box(.7,.12,.8,x,.06,0,RED);G.box(.32,.28,LIFT.z*2+.24,x,y,0,BLUE);G.box(.6,.12,.7,x,y+.18,0,BLUE);for(const e of[-1,1]){G.beam([x,y-.75,0],[x,y-.1,e*.9],.13,BLUE);sheaves(x,e*LIFT.z)}}}
   const P=[-LIFT.x];for(let k=0;k<=12;k++)P.push(-LIFT.flat+LIFT.run*k/12);for(const e of[-1,1]){const Q=[...P,...P.map(x=>-x).reverse()];for(let k=1;k<Q.length;k++)G.beam([Q[k-1],liftY(Q[k-1]),e*LIFT.z],[Q[k],liftY(Q[k]),e*LIFT.z],.09,'#2b2d32')}
   const uv=sign(320,72,board('SKY RIDE','#d6f0ea','#24444a',1));
   for(const q of[-1,1]){place(q*LIFT.x,0,0,q>0?0:PI);const y=LIFT.low;
     /* an open pen on the asphalt: a chest-high black fence with one gate. Guests line up outside it, riders come out by the same gate */
     G.box(12.4,.08,7.8,-.8,.02,-.7,'#827e76');G.box(8.6,.06,1.7,-2.9,.02,-5.4,'#8c877d');G.box(3.4,.03,.14,-1.2,.07,-2.8,gd);G.box(.14,.03,3,3.1,.07,0,gd);
-    G.cyl(LIFT.z,LIFT.z,.2,0,y+.02,0,gd,20);G.cyl(LIFT.z-.25,LIFT.z-.25,.24,0,y+.02,0,c,16);G.cyl(.3,.42,y+.3,0,(y+.3)/2,0,c,10);G.box(1.3,.5,1,0,y+.4,0,'#2f5558');
+    /* mast with one slanted brace under the big wheel, which turns, see bull. The east end has the motor on top */
+    G.box(.52,y-.12,.46,0,(y-.12)/2,0,BLUE);G.box(1.1,.14,1,-.1,.13,0,BLUE);G.beam([-1.95,.1,0],[-.1,y-.45,0],.34,BLUE);G.box(.9,.12,.8,-1.95,.12,0,BLUE);G.box(1,.24,.62,-.18,y-.24,0,BLUE);
+    G.add(new T.TorusGeometry(LIFT.z,.045,4,28),'#2b2d32',0,y,0,HP);
+    if(q>0){G.box(.95,.3,.8,0,y+.4,0,BLUE);G.cyl(.36,.42,.55,0,y+.8,0,BLUE,10);G.cyl(.46,.46,.09,0,y+1.1,0,'#1f466f',10);G.cyl(.3,.3,.62,0,y+1.42,0,BLUE,10);G.cyl(.14,.3,.16,0,y+1.8,0,'#1f466f',10);G.box(.3,.26,.3,.48,y+.72,0,'#1f466f');for(const e of[-.38,.38])G.box(.09,.7,.09,e,y+.22,.3,BLUE)}
+    else{G.cyl(.2,.26,.26,0,y+.24,0,BLUE,10)}
+    /* floodlights on tall poles round the pen */
+    for(const[x,z]of[[-6.7,2.9],[5.1,2.9],[5.1,-4.3],[-6.7,-4.3]]){const a=Math.atan2(-x*.8,-z);G.cyl(.06,.09,4.7,x,2.35,z,'#3a4048',7);G.box(.24,.1,.24,x,.05,z,'#6f757c');const O=G.m.clone();share(b=>b.m.multiply(new T.Matrix4().makeRotationY(a).setPosition(x,4.75,z)));G.box(.52,.34,.24,0,.06,.1,'#30343b',.55);L.box(.44,.26,.04,0,0,.235,'#ffeec4',.55);share(b=>b.m.copy(O));halo(x,4.7,z,2.2,'#ffd792');pools.push([q*(LIFT.x+x*.8),q*z*.7,4.6,'150,118,70'])}
+    /* two cones by the gate */
+    for(const x of[-2.1,1.5]){G.box(.32,.04,.32,x,.08,-4.2,'#d8622a');G.cyl(.03,.12,.5,x,.34,-4.2,'#d8622a',7);G.cyl(.065,.09,.12,x,.38,-4.2,'#f1ece0',7)}
+    /* the crew: loader, two at the far side who see riders off, one at the controls, one watching the chairs come in */
+    for(const[x,z,t,h]of[[-2.45,-2.8,1.35,1],[2.8,1.95,-2.18,0],[2.3,-2.55,.75,1],[-3.55,-3.65,1.2,0],[-5.1,2.68,2.6,0]]){folk(x,z,t,.05,h?{hat:'#2f74b8'}:{});folks.at(-1).top='#2f74b8'}
     for(const[x0,z0,x1,z1]of PEN){const l=hypot(x1-x0,z1-z0),n=max(1,round(l/2)),d=abs(x1-x0),e=abs(z1-z0);for(let k=0;k<=n;k++)G.box(.08,1.24,.08,x0+(x1-x0)*k/n,.62,z0+(z1-z0)*k/n,'#1d1e21');for(const h of hi?[.08,.45,.82,1.19]:[.3,.75,1.19])G.box(d+.04,.045,e+.04,(x0+x1)/2,h,(z0+z1)/2,'#1d1e21')}
     /* the ride's name on the fence, by the line and on the far side */
     for(const[z,f]of[[-4.68,PI],[3.28,0]]){G.box(3.9,.98,.05,-4.1,.72,z,gd);quad(3.7,.82,-4.1,.72,z+Math.sign(z)*.04,uv,f)}
@@ -566,7 +603,7 @@ function chairlift(){const c='#3f6f73',gd='#e2ad3a',hi=mk.k;place(0,0,0);
 /* small parts of the stations, High only: the wire mesh, a control box, a bin, the rules */
 function liftFine(){for(const q of[-1,1]){place(q*LIFT.x,0,0,q>0?0:PI);for(const[x0,z0,x1,z1]of PEN){const l=hypot(x1-x0,z1-z0),n=round(l/.55),X=(x1-x0)/n,Z=(z1-z0)/n;for(let k=0;k<n;k++)for(const e of[0,1])G.beam([x0+X*(k+e),.08,z0+Z*(k+e)],[x0+X*(k+1-e),1.19,z0+Z*(k+1-e)],.022,'#2b2d31')}
     G.box(.5,1.1,.35,-2.9,.55,-4.1,'#4a4f58');G.box(.42,.05,.3,-2.9,1.13,-4.1,'#c5372b');G.cyl(.05,.05,.1,-3,1.2,-4.1,'#e2ad3a',6);G.cyl(.27,.22,.72,-2.9,.42,-7,'#3b5a4a',9);G.cyl(.29,.29,.07,-2.9,.8,-7,'#1c1d20',9);
-    G.box(.7,.6,.04,2.2,.82,-4.66,'#f3ecdd');G.box(.6,.1,.05,2.2,1,-4.67,'#b8412f');for(let k=0;k<2;k++)G.box(.5,.04,.05,2.2,.82-k*.14,-4.67,'#4a4f58');G.add(new T.TorusGeometry(LIFT.z,.07,5,24),'#26272b',0,LIFT.low+.02,0,HP)}}
+    G.box(.7,.6,.04,2.4,.82,-4.66,'#f3ecdd');G.box(.6,.1,.05,2.4,1,-4.67,'#b8412f');for(let k=0;k<2;k++)G.box(.5,.04,.05,2.4,.82-k*.14,-4.67,'#4a4f58')}}
 
 function landmarks(){
 dairy();
@@ -671,13 +708,20 @@ const caro=new T.Group();caro.position.set(CAR.x,0,CAR.z);scene.add(caro);
    ride as it turns. These stand-ins cast for the turning rides. Each is round about its ride's axle, so its shadow is right at every
    angle. They sit just inside the real surfaces and are shown only while the map is drawn. */
 const casters=(()=>{const b=new Build(),r=CAR.r,x=CAR.x,z=CAR.z;b.cyl(0,r+.1,2.75,x,6.3,z,'#fff',32);b.cyl(r+.2,r+.2,.6,x,4.68,z,'#fff',32);b.cyl(1.42,1.42,4.2,x,2.8,z,'#fff',12);b.cyl(r-.05,r-.05,.42,x,.4,z,'#fff',32);
-  for(const q of[-1.35,1.35]){b.add(new T.TorusGeometry(WHEEL.r,.13,5,64),'#fff',WHEEL.x,WHEEL.y,WHEEL.z+q);b.add(new T.TorusGeometry(WHEEL.r*.62,.08,4,48),'#fff',WHEEL.x,WHEEL.y,WHEEL.z+q)}
+  for(const q of[-1.35,1.35]){b.add(new T.TorusGeometry(WHEEL.r,.13,5,64),'#fff',WHEEL.x,WHEEL.y,WHEEL.z+q);b.add(new T.TorusGeometry(WHEEL.r*.62,.08,4,48),'#fff',WHEEL.x,WHEEL.y,WHEEL.z+q);b.add(new T.TorusGeometry(LIFT.z-.1,.1,4,28),'#fff',LIFT.x*Math.sign(q),LIFT.low,0,HP);for(let k=0;k<4;k++)b.box(2.6,.08,.08,LIFT.x*Math.sign(q),LIFT.low,0,'#fff',0,k*PI/4)}
   const o=new T.Mesh(b.geo(),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));o.castShadow=true;o.visible=false;scene.add(o);return o})();
 /* drop car */
 const car=(()=>{const b=new Build();for(const q of[-1,1]){b.box(4,.4,.7,0,0,q*1.65,'#e08ab0');b.box(.7,.4,4,q*1.65,0,0,'#e08ab0');for(let k=0;k<4;k++){b.box(.7,1.3,.2,-1.4+k*.93,.8,q*1.6,'#33343a');person(b,-1.4+k*.93,-.55,q*1.9,.85)}}const o=new T.Mesh(b.geo(),M.solid);o.receiveShadow=true;o.position.set(DROP.x,2,DROP.z);scene.add(o);shared.push([o,'solid']);return o})();
 /* chairlift chairs. Their riders are guests from the crowd, see lift() */
-const chB=new Build();chB.box(.08,2.2,.08,0,-1.1,0,'#2b2d32');chB.box(.6,.1,1.7,0,-2.3,0,'#ffffff');chB.box(.1,.8,1.7,-.3,-1.9,0,'#ffffff');chB.box(.08,.08,1.7,.35,-1.75,0,'#2b2d32');chB.box(.1,.1,1.5,0,-1.2,0,'#2b2d32');
-const CH=26,chairs=instanced(chB.geo(false,true),M.rider,Array.from({length:CH},(_,i)=>({x:0,z:0,c:['#e2ad3a','#c4553f','#5f9f98'][i%3]})),false);
+/* A bench for two that faces the way it travels, x. One bent arm comes down on the outer side of the cable, clear of the small wheels on the towers, and
+   round behind the bench. Parts with limb 0 take the chair's colour, limb 5 keeps its own */
+const chB=new Build();{const b=chB,A='#3c4a5c',w='#ffffff';b.limb=[5,0,0];const P=[[0,.03,0],[0,.12,.12],[0,.06,.25],[0,-.26,.3],[-.02,-.5,.24],[-.16,-.68,.08],[-.38,-.8,0],[-.56,-1.08,0],[-.57,-1.8,0],[-.42,-2.2,0],[.1,-2.3,0]];for(let k=1;k<P.length;k++)b.beam(P[k-1],P[k],.075,A);b.box(.3,.1,.1,0,.02,0,'#6d737b');
+  for(const x of[-.3,.34])for(const z of[-.6,.6])b.beam([x,-.95,z],[x*.85,-2.2,z],.032,A);b.box(.045,.045,1.22,.3,-1.84,0,'#c9cdd2');for(const z of[-.6,.6])b.beam([-.26,-1.9,z],[.3,-1.84,z],.035,'#c9cdd2');
+  b.box(.06,.04,1.05,.5,-2.56,0,'#8f949a');for(const z of[-.42,.42])b.beam([.2,-2.27,z],[.5,-2.56,z],.035,A);b.box(.03,.32,.86,-.335,-1.93,0,'#f0e9d8');
+  b.limb=[0,0,0];b.box(.48,.06,1.28,0,-2.24,0,'#e4e4e4');b.box(.05,.5,1.28,-.27,-1.95,0,'#e4e4e4',0,0,.08);b.box(.44,.05,1.36,.02,-.9,0,w);b.box(.3,.05,1.36,.36,-.96,0,w,0,0,-.42);b.box(.3,.05,1.36,-.32,-.96,0,w,0,0,.42)}
+const CH=26,HOOD=['#2f7d50','#c4362d','#ecb92f','#2f70b4'],chairs=instanced(chB.geo(false,true),M.rider,Array.from({length:CH},(_,i)=>({x:0,z:0,c:HOOD[+'01231302130203120132031021'[i]]})),false);
+/* the two big red wheels, lying flat, that carry the cable round */
+const bull=(()=>{const b=new Build(),y=LIFT.low-.01,R0=LIFT.z-.1;b.add(new T.TorusGeometry(R0,.085,6,32),RED,0,y,0,HP);b.add(new T.TorusGeometry(R0-.17,.05,4,28),'#93251f',0,y,0,HP);b.cyl(.3,.3,.2,0,y,0,RED,10);for(let k=0;k<8;k++){const a=k*PI/4;b.beam([cos(a)*.2,y,sin(a)*.2],[cos(a)*R0,y,sin(a)*R0],.1,RED)}const o=instanced(b,M.solid,[-1,1].map(q=>({x:q*LIFT.x,z:0})),false);shared.push([o,'solid']);return o})();
 shared.push([gond,'rider'],[chairs,'rider']);
 /* glow cards, always facing the camera, drawn only at night */
 const makeHalos=halos=>{const g=new T.InstancedBufferGeometry(),n=halos.length;g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);const c=new Float32Array(n*4),k=new Float32Array(n*3);halos.forEach((h,i)=>{c.set(h.slice(0,4),i*4);col(h[4]).toArray(k,i*3)});g.setAttribute('c',new T.InstancedBufferAttribute(c,4));g.setAttribute('k',new T.InstancedBufferAttribute(k,3));g.instanceCount=n;
@@ -934,7 +978,8 @@ function solver(){const Q=new Float32Array(65536),done=new Uint8Array(65536),hea
 const lens=EDGES.map(([a,b])=>hypot(NODES[a][0]-NODES[b][0],NODES[a][1]-NODES[b][1])),tot=lens.reduce((a,b)=>a+b);
 const pack=h=>parseInt(h.slice(1),16),BIT={shorts:1,dress:2,longhair:4,cap:8,sun:16,cowboy:32,long:64,camo:128,two:256,ride:512,vest:1024,bare:2048,lean:4096,apron:16384,up:32768};
 const dyn=a=>new T.InstancedBufferAttribute(a,4).setUsage(T.DynamicDrawUsage);
-const iPos=dyn(gp),iCol=new T.InstancedBufferAttribute(gc,4),iShp=new T.InstancedBufferAttribute(gs,4);
+/* gp is where the crowd script has everyone. gr is what is drawn: it follows gp smoothly, see animate() */
+const gr=new Float32Array(MAX*4),gm=new Float32Array(MAX*4),iPos=dyn(gr),iMov=dyn(gm),iCol=new T.InstancedBufferAttribute(gc,4),iShp=new T.InstancedBufferAttribute(gs,4);
 /* workers in the crowd: officers in plain dark uniform, cleaners in bright vests. Two officers stand by the ride zone. */
 const CREW={8:'officer',16:'officer',9:'officer',21:'cleaner',33:'cleaner',45:'officer',57:'cleaner'};
 /* Separate random streams keep skin, hair and clothes independent of each other and of what a guest does. Only age links to grouping, pace and grey hair. */
@@ -942,17 +987,20 @@ const CREW={8:'officer',16:'officer',9:'officer',21:'cleaner',33:'cleaner',45:'o
 function spots(){const H=new Map(),key=(i,j)=>i*999+j;return(x,z,r)=>{const i=floor(x),j=floor(z);if(!r){const k=key(i,j);H.has(k)?H.get(k).push(x,z):H.set(k,[x,z]);return}
   for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const q=H.get(key(a,b));if(q)for(let n=0;n<q.length;n+=2)if((q[n]-x)**2+(q[n+1]-z)**2<r*r)return 1}}}
 /* Works on its own arrays, a slice at a time. adopt() then puts the finished crowd on screen in one go. */
-async function populate(W,worn,theme){const th=THEMES[theme],L0=W.maps[+worn]??=makeMap(W,worn),gp=new Float32Array(MAX*4),gc=new Float32Array(MAX*4),gs=new Float32Array(MAX*4),A=[],acc=ACC.map(()=>[]),B=rng(11),L=rng(23),S=rng(37),H=rng(53),X=rng(71),pk=(r,a)=>a[floor(r()*a.length)],[k,t,a,o]=th.age,slots=W.slots,rects=W.rects,near=spots(),R2=rng(97),SP=[],inside=(r,q)=>[r[0]+q()*(r[2]-r[0]),r[1]+q()*(r[3]-r[1])],open=(x,z)=>{const c=cellAt(x,z);return L0.cost[c]&&!L0.clear[c]},
+async function populate(W,worn,theme){const th=THEMES[theme],L0=W.maps[+worn]??=makeMap(W,worn),gp=new Float32Array(MAX*4),gc=new Float32Array(MAX*4),gs=new Float32Array(MAX*4),A=[],acc=ACC.map(()=>[]),B=rng(11),L=rng(23),S=rng(37),H=rng(53),X=rng(71),CUP=rng(131),pk=(r,a)=>a[floor(r()*a.length)],[k,t,a,o]=th.age,slots=W.slots,rects=W.rects,near=spots(),R2=rng(97),SP=[],inside=(r,q)=>[r[0]+q()*(r[2]-r[0]),r[1]+q()*(r[3]-r[1])],open=(x,z)=>{const c=cellAt(x,z);return L0.cost[c]&&!L0.clear[c]},
     /* the nearest clear place to x, z */ settleAt=g=>{if(L0.cost[cellAt(g.x,g.z)]&&!near(g.x,g.z,.47))return;for(let r=.45;r<15;r+=.45)for(let a=0;a<r*6;a++){const x=g.x+cos(a/r/6*6.283)*r,z=g.z+sin(a/r/6*6.283)*r;if(L0.cost[cellAt(x,z)]&&!near(x,z,.47)){g.x=x;g.z=z;return}}},areas=rects.map(r=>(r[2]-r[0])*(r[3]-r[1])),area=areas.reduce((a,b)=>a+b);
   const kids=min(.92,k/(1-1/(th.group[0]+th.group[1]*2+th.group[2]*3+th.group[3]*4))/.75);let left=0,lead=0,sl=0;for(const s of slots)near(s.x,s.z);
   /* room for groups to stop and talk, set aside before anyone else is placed */
   rects.forEach((r,q)=>{for(let k=0,m=2+floor(areas[q]/28);k<m;k++)for(let t=0;t<12;t++){const[x,z]=inside(r,R2);if(!open(x,z)||!open(x+.8,z)||!open(x-.8,z)||near(x,z,.98))continue;SP.push({x,z,h:R2()*6.3,a:q,grp:1,who:-1});near(x,z);near(x+.7,z+.3);near(x-.7,z+.3);break}});await breathe();
-  for(let i=0;i<MAX;i++){if(i%200===0)await breathe();const crew=CREW[i],g={x:0,z:0,h:0,e:0,d:1,p:0,rt:0,fw:0,v:B()*.6+.85,ph:B()*6.3,lead:-1},r0=B(),r1=B(),r2=B(),r3=B(),r4=B(),r5=B();let age;
+  for(let i=0;i<MAX;i++){if(i%200===0)await breathe();const crew=CREW[i],g={x:0,z:0,h:0,e:0,d:1,p:0,rt:0,fw:0,pf:0,v:B()*.6+.85,ph:B()*6.3,lead:-1},r0=B(),r1=B(),r2=B(),r3=B(),r4=B(),r5=B(),x=X(),y=X(),c=pk(X,['#d8402f','#f2c230','#4aa3d8','#58b368','#f08bb0','#8d6fc9','#f2f0ea']),sip=CUP()<.09;let age;
     const grown=r0*(t+a+o),elder=grown<t?1:grown<t+a?2:3;
     if(i%4===0){g.idle=1;g.ph=-(1+(i*7919)%997+.98);age=r5<k*.8?0:elder;const s=i===8?{x:ZONE.x-ZONE.rx*.8,z:ZONE.z+ZONE.rz*.75,h:.8}:i===16?{x:ZONE.x+ZONE.rx*.72,z:ZONE.z+ZONE.rz*.78,h:-.6}:slots[sl++];
       if(s&&!(worn&&s.stand===TARP)){g.x=s.x;g.z=s.z;g.h=s.h+(r1-.5)*.5;if(s.lean)g.lean=1;if(s.line!=null){g.line=s.line;g.pos=s.pos}}else{let n=0;do{let u=B()*area,q=0;while(q<rects.length-1&&u>areas[q])u-=areas[q++];const r=rects[q];g.x=r[0]+B()*(r[2]-r[0]);g.z=r[1]+B()*(r[3]-r[1])}while((!open(g.x,g.z)||near(g.x,g.z,n<40?.66:.56))&&n++<90);g.h=B()*6.3;for(let q=0;q<rects.length;q++){const r=rects[q];if(g.x>=r[0]&&g.x<=r[2]&&g.z>=r[1]&&g.z<=r[3])g.a=q}}if(!s||g.x!==s.x||CREW[i]){settleAt(g);near(g.x,g.z)}if(g.line==null){g.spot=SP.length;SP.push({x:g.x,z:g.z,h:g.h,lean:g.lean,a:g.a??(s?rects.length+(g.x>0):-1),who:-1,stay:CREW[i]?1e9:undefined})}}
-    else if(left>0&&!crew){left--;const m=A[lead];Object.assign(g,{lead,v:m.v,h:m.h,e:m.e,d:m.d,rt:[m.p<.5?.64:-.64,0,m.p<.5?.64:-.64][m.n]+(r1-.5)*.08,fw:[0,-.78,-.78][m.n]+(r2-.5)*.1});m.n++;age=r5<kids?0:r3<.7?m.age:elder;const c=cos(m.h),s=sin(m.h);g.x=m.x-c*g.rt+s*g.fw;g.z=m.z+s*g.rt+c*g.fw;settleAt(g);near(g.x,g.z)}
-    else{age=elder;const f=th.group;let n=r3<f[0]?0:r3<f[0]+f[1]?1:r3<f[0]+f[1]+f[2]?2:3;if(crew||CREW[i+1]||CREW[i+2]||CREW[i+3]||CREW[i+4])n=0;left=n;lead=i;g.n=0;if(age===3)g.v*=.78;if(n)g.v=min(g.v,1.15);
+    else if(left>0&&!crew){left--;const m=A[lead];Object.assign(g,{lead,v:m.v,h:m.h,e:m.e,d:m.d});m.n++;age=r5<kids?0:r3<.7?m.age:elder;
+      /* a small child walks at the leader's side, hand in hand, and not at an arm that carries something. Others take a free side or walk behind */
+      const s0=m.p<.5?1:-1,sides=m.sides??=[0,0],free=s=>!sides[+(s>0)],arm=s=>!(age===0&&((s<0&&m.pf&10)||(s>0&&(y<th.acc.balloon*2.2||y>1-th.acc.flag)))),s=[s0,-s0].find(s=>free(s)&&(age===0?arm(s):s===s0));
+      if(s){sides[+(s>0)]=1;g.rt=s*(age===0?.5:.64+(r1-.5)*.08);g.fw=age===0?.04:(r2-.5)*.1;if(age===0)g.hand=s}else{const b=m.back=(m.back??0)+1;g.rt=b===1?0:b===2?s0*.64:-s0*.64;g.fw=-.78+(r2-.5)*.1}{const c=cos(m.h),s=sin(m.h);g.x=m.x-c*g.rt+s*g.fw;g.z=m.z+s*g.rt+c*g.fw}settleAt(g);near(g.x,g.z)}
+    else{age=elder;const f=th.group;let n=r3<f[0]?0:r3<f[0]+f[1]?1:r3<f[0]+f[1]+f[2]?2:3;if(crew||CREW[i+1]||CREW[i+2]||CREW[i+3]||CREW[i+4])n=0;left=n;lead=i;g.n=0;if(age===3)g.v*=.76;if(n)g.v=min(g.v,1.15);
       /* a free spot on a random path, keeping right */
       let k=0,u=r1,o=r4;do{let q=u*tot,e=0;while(q>lens[e])q-=lens[e++];const d=r2<.5?-1:1,al=E0[e]+q,p=n?.2+o*.55:.08+o*.88,ac=laneAt(L0.lanes[e],EH[e],d,p,al);Object.assign(g,{e,d,p,x:EH[e]?al:ac,z:EH[e]?ac:al,h:EH[e]?d*HP:d>0?0:PI});u=B();o=B()}while((!L0.cost[cellAt(g.x,g.z)]||near(g.x,g.z,.56))&&++k<8);settleAt(g);near(g.x,g.z)}
     if(crew)age=2;g.age=age;A.push(g);
@@ -966,12 +1014,16 @@ async function populate(W,worn,theme){const th=THEMES[theme],L0=W.maps[+worn]??=
     if(crew){f=f&BIT.longhair;top=crew==='officer'?'#1c2333':'#d8e03c';bot=crew==='officer'?'#1c2333':'#3d4250';hat='cap';hc=crew==='officer'?'#1c2333':'#e07a2c';if(crew==='cleaner')f|=BIT.vest}
     if(hat)f|=BIT[hat];if(g.lean)f|=BIT.lean;
     let hs=age===0?.52+hgt*.3:age===1?.87+hgt*.13:age===2?.93+hgt*.16:.88+hgt*.13,ws=age===0?.95+wid*.25:age===1?.86+wid*.24:.88+wid*.42;hs*=1.06;
-    /* things carried: drawn at High only */
-    const x=X(),y=X(),c=pk(X,['#d8402f','#f2c230','#4aa3d8','#58b368','#f08bb0','#8d6fc9','#f2f0ea']),ac=th.acc,give=(n,q)=>acc[n].push([i,q,hs]);
-    if(!crew){if(age===3&&x<ac.scooter/th.age[3]&&g.lead<0&&!g.idle&&!left){f|=BIT.ride;f&=~BIT.dress;give(4,'#b43a30')}else if(age===3&&x<(ac.scooter+ac.cane)/th.age[3])give(3,'#ffffff');
-      else if(age>1&&!g.idle&&g.lead<0&&x<ac.stroller*2.7)give(2,c);else if(x>1-ac.bag&&age)give(0,c);
-      if(y<ac.balloon*(age===0?2.2:.7))give(1,c);else if(y>1-ac.flag)give(5,'#ffffff')}
+    /* things carried */
+    const ac=th.acc,give=(n,q)=>acc[n].push([i,q,hs]);
+    if(!crew){if(age===3&&x<ac.scooter/th.age[3]&&g.lead<0&&!g.idle&&!left){f|=BIT.ride;f&=~BIT.dress;give(4,'#b43a30')}else if(age===3&&x<(ac.scooter+ac.cane)/th.age[3])give(3,'#ffffff'),g.pf|=2;
+      else if(age>1&&!g.idle&&g.lead<0&&x<ac.stroller*2.7)give(2,c),g.pf|=1;else if(x>1-ac.bag&&age)give(0,c);
+      if(y<ac.balloon*(age===0?2.2:.7)){give(1,c);g.pf|=2}else if(y>1-ac.flag){give(5,'#ffffff');g.pf|=2}else if(sip&&age&&!g.pf&&!(f&BIT.ride))g.pf=8}
+    /* how long this person's steps are for their height. Only age has a say in it */
+    g.sf=(.93+CUP()*.14)*(age===3?.86:age===0?.92:1);if(age===0)g.pf|=4;
     gc.set([pack(skin),pack(hair),pack(top),pack(bot)],i*4);gs.set([hs,ws,f,pack(hc)],i*4);gp.set([g.x,g.z,g.h,g.ph],i*4)}
+  /* nobody hurries the oldest and the youngest of a group */
+  for(const g of A)if(g.lead>=0){const m=A[g.lead];if(g.age===3)m.v=min(m.v,.9);if(g.age===0)m.v=min(m.v,1.08)}for(const g of A)if(g.lead>=0)g.v=A[g.lead].v;
   /* a few more places to stand, among them some quiet corners nobody starts in, and two seats on every bench */
   const quiet=[[-27,-55,-9,-31],[-60,14.5,-49,21.5],[-60,-21.5,-49,-14.5],[49,14.5,60,21.5],[49,-21.5,60,-14.5]];[...rects,...quiet].forEach((r,q)=>{const far=q>=rects.length;if(far)q+=3;for(let k=0,m=(r[2]-r[0])*(r[3]-r[1])*.12;k<m;k++)for(let t=0;t<6;t++){const[x,z]=inside(r,R2);if(!L0.cost[cellAt(x,z)]||(!far&&L0.clear[cellAt(x,z)])||near(x,z,.62))continue;SP.push({x,z,h:R2()*6.3,a:q,who:-1});near(x,z);break}});
   const nb=rects.length+2;for(const b of W.benches)for(const q of[-.45,.45])SP.push({x:b.x+q*cos(b.r),z:b.z-q*sin(b.r),h:b.r,sit:1,a:nb,who:-1});
@@ -981,16 +1033,16 @@ async function populate(W,worn,theme){const th=THEMES[theme],L0=W.maps[+worn]??=
   A.forEach((g,i)=>{if(g.line!=null){const q=lines_[g.line];q.who[g.pos]=i;q.n=max(q.n,g.pos+1);q.first.push(i)}});
   for(const D of dst){D.map=L0;D.due=0}for(let i=dst.length;i-->1;){const j=floor(R2()*(i+1));[dst[i],dst[j]]=[dst[j],dst[i]]}
   return{A,gp,gc,gs,acc,map:L0,lines:lines_,spots:SP,dst}}
-function adopt(d){A=d.A;MAP=d.map;LINES=d.lines;SPOT=d.spots;DST=d.dst;gp.set(d.gp);gc.set(d.gc);gs.set(d.gs);for(const a of[wVel,wWant,wStuck,wLag,wHold,wSafe,wLong,wGo,wSide,wNote,wAsk,wAt,wDet,wKick])a.fill(0);wSpot.fill(-1);wHome.fill(-1);wDst.fill(-1);wFront.fill(-1);SEAT.fill(-1);RISE.length=0;dens.fill(1);now=LOOK.length=longN=lineN=NOW=standing=0;workOn=-1;allIn=ready=0;LIFTL=[1,2].map(q=>LINES.findIndex(l=>l.lift===q));LIFTD=[];DST.forEach((D,j)=>{if(D.q?.lift)LIFTD.push(j)});
-  A.forEach((g,i)=>{px[i]=gp[i*4];pz[i]=gp[i*4+1];wIdle[i]=g.line!=null?2:g.idle||0;wLead[i]=g.lead;wSolo[i]=g.lead<0&&!CREW[i]?1:0;if(g.lead>=0)wSolo[g.lead]=0;wP[i]=g.p;wV[i]=g.v;wRt[i]=g.rt;wFw[i]=g.fw;wT[i]=4+Math.random()*120;if(g.spot!=null)wHome[i]=g.spot});
+function adopt(d){A=d.A;MAP=d.map;LINES=d.lines;SPOT=d.spots;DST=d.dst;gp.set(d.gp);gc.set(d.gc);gs.set(d.gs);for(const a of[wVel,wWant,wStuck,wLag,wHold,wSafe,wLong,wGo,wSide,wNote,wAsk,wAt,wDet,wKick,wWait,wSlow,lookE,wHL,wHR,rSk,rSt])a.fill(0);for(let i=0;i<MAX;i++){lookN[i]=2+Math.random()*12;rSkN[i]=Math.random()*20}LANDS=[...cur.lay,CAR,WHEEL,DROP,DAIRY,{x:SL.cx-3,z:SL.cz},{x:LIFT.x,z:0},{x:-LIFT.x,z:0}];wSpot.fill(-1);wHome.fill(-1);wDst.fill(-1);wFront.fill(-1);SEAT.fill(-1);RISE.length=0;dens.fill(1);now=LOOK.length=longN=lineN=NOW=standing=0;workOn=-1;allIn=ready=0;LIFTL=[1,2].map(q=>LINES.findIndex(l=>l.lift===q));LIFTD=[];DST.forEach((D,j)=>{if(D.q?.lift)LIFTD.push(j)});
+  A.forEach((g,i)=>{px[i]=gp[i*4];pz[i]=gp[i*4+1];wIdle[i]=g.line!=null?2:g.idle||0;wLead[i]=g.lead;wSolo[i]=g.lead<0&&!CREW[i]?1:0;if(g.lead>=0)wSolo[g.lead]=0;wP[i]=g.p;wV[i]=g.v;wRt[i]=g.rt;wFw[i]=g.fw;wPose[i]=g.pf;wStep[i]=g.sf;wHand[i]=g.hand||0;wKid[i]=+(g.age===0);wT[i]=4+Math.random()*120;if(g.spot!=null)wHome[i]=g.spot});
   SPOT.forEach((s,j)=>{if(!s.lean&&!s.sit&&j%5<3)watch(gp,j,s.x,s.z,s.h,1)});
   /* a stroller or scooter reaches ahead of the guest, and a stroller is pushed a little slower than its owner would walk */
   for(const[a,l]of[[2,.78],[4,.42]])for(const[i]of d.acc[a])if(longN<LONG){wLong[i]=l;wFront[i]=MAX+longN;OWNER[longN++]=i;if(a===2)wV[i]*=.92;place_(i,px[i],pz[i])}
   /* people already riding the chairlift */
   for(let k=0,i=0;k<CH*2;k++){if(k%6===5||k%4===3)continue;while(i<MAX&&(!wSolo[i]||wIdle[i]||wLong[i]))i++;SEAT[k]=i;SB[k].u=1;wIdle[i++]=3}
   ACC.forEach((q,j)=>{q.idx=d.acc[j].slice(0,q.cap);q.idx.forEach(([i,c,s],n)=>{const k=tmp.set(c);q.c[n*4]=k.r;q.c[n*4+1]=k.g;q.c[n*4+2]=k.b;q.c[n*4+3]=s});q.ac.needsUpdate=true});
-  for(const b of[iPos,iCol,iShp]){b.clearUpdateRanges();b.addUpdateRange(0,MAX*4);b.needsUpdate=true}carry(true)}
-/* bodies: joints and part numbers go in aLimb. 0 skin, 1 hair, 2 long hair, 3 shirt, 4 sleeve, 5 forearm, 6 trousers, 7 lower leg, 8 shoe, 9 skirt, 10 hat crown, 11 cap bill, 12 brim */
+  for(const b of[iPos,iCol,iShp]){b.clearUpdateRanges();b.addUpdateRange(0,MAX*4);b.needsUpdate=true}snap(0,MAX);carry(true)}
+/* bodies: joints and part numbers go in aLimb. 0 skin, 1 hair, 2 long hair, 3 shirt, 4 sleeve, 5 forearm, 6 trousers, 7 lower leg, 8 shoe, 9 skirt, 10 hat crown, 11 cap bill, 12 brim, 13 cup */
 function body(hi){const b=new Build(),c='#ffffff',d='#dedede';const P=(x,y,p)=>b.limb=[x,y,p];
   for(const q of[-1,1]){P(q,.86,6);b.cyl(.105,.082,.44,q*.1,.66,0,c,hi?6:4,0,0,true);P(q,.86,7);b.cyl(.08,.055,.42,q*.1,.25,0,d,hi?6:4,0,0,true);if(hi){P(q,.86,8);b.box(.11,.08,.26,q*.1,.04,.05,c)}
     P(-q*.8,1.4,4);b.cyl(.068,.06,.27,q*.255,1.27,0,c,hi?5:3,0,q*.1,true);P(-q*.8,1.4,5);b.cyl(.052,.042,.36,q*.285,.98,.01,c,hi?5:3,0,q*.06,true)}
@@ -1001,17 +1053,38 @@ function body(hi){const b=new Build(),c='#ffffff',d='#dedede';const P=(x,y,p)=>b
   P(0,0,9);b.cyl(.165,.31,.46,0,.8,0,c,hi?9:5,0,0,true);
   P(0,0,10);hi?b.cyl(.105,.148,.12,0,1.745,-.01,c,8):b.cyl(0,.15,.16,0,1.76,0,c,5,0,0,true);
   if(hi){P(0,0,11);b.box(.2,.025,.17,0,1.695,.18,c,.12)}P(0,0,12);b.cyl(.14,.3,.05,0,1.695,0,c,hi?10:6,0,0,true);
-  const g=b.geo(false,true),o=new T.InstancedBufferGeometry();for(const n in g.attributes)o.setAttribute(n,g.attributes[n]);o.setIndex(g.index);o.setAttribute('iPos',iPos);o.setAttribute('iCol',iCol);o.setAttribute('iShp',iShp);return o}
+  if(hi){P(-.8,1.4,13);b.cyl(.05,.038,.14,.3,.8,.07,c,6,1.35)}
+  const g=b.geo(false,true),o=new T.InstancedBufferGeometry();for(const n in g.attributes)o.setAttribute(n,g.attributes[n]);o.setIndex(g.index);o.setAttribute('iPos',iPos);o.setAttribute('iCol',iCol);o.setAttribute('iShp',iShp);o.setAttribute('iMov',iMov);return o}
 /* both bodies stay in the scene with their buffers on the graphics card, so changing over only flips which one is drawn */
 const BODY=[body(0),body(1)],blobGeo=new T.InstancedBufferGeometry(),GUESTS=BODY.map(g=>{const o=new T.Mesh(g,MATS[0].guest);o.frustumCulled=false;o.receiveShadow=true;o.visible=false;scene.add(o);shared.push([o,'guest']);return o});
-{blobGeo.setAttribute('position',new T.Float32BufferAttribute([-1,0,-1,1,0,-1,1,0,1,-1,0,1],3));blobGeo.setIndex([0,2,1,0,3,2]);blobGeo.setAttribute('iPos',iPos);blobGeo.setAttribute('iShp',iShp);
-  const m=new T.ShaderMaterial({uniforms:{uN:U.uN},transparent:true,depthWrite:false,vertexShader:'attribute vec4 iPos,iShp;varying vec2 q;void main(){q=position.xz;vec2 d=normalize(vec2(.83,-.56)),n=vec2(-d.y,d.x);vec2 p=iPos.xy+(d*(position.x*.62+.45)+n*position.z*.27)*iShp.x;gl_Position=projectionMatrix*viewMatrix*vec4(p.x,.05,p.y,1.);}',fragmentShader:'uniform float uN;varying vec2 q;void main(){float d=length(q);gl_FragColor=vec4(.02,.03,.02,(1.-smoothstep(.45,1.,d))*mix(.45,.3,uN));}'});
-  const s=GUESTS.blob=new T.Mesh(blobGeo,m);s.frustumCulled=false;s.renderOrder=2;scene.add(s)}
+/* Soft shadows on the ground: at Medium one shaped like a person lying away from the sun, at Low a plain dark patch, and at night, at every level,
+   one that lies away from the lights near by and fades where there are none. uLit holds that direction for the whole grounds. Things that are
+   pushed or ridden get their own, as long and as wide as they are, and so do the workers who stand on the ground. */
+const blobU={uN:U.uN,uLit:U.uLit,uLow:{value:0}},propGeo=new T.InstancedBufferGeometry(),PROPS=1100,pp=new Float32Array(PROPS*4),pAt=dyn(pp),blobMat=prop=>new T.ShaderMaterial({uniforms:blobU,transparent:true,depthWrite:false,vertexShader:`${prop?'':'attribute vec4 iShp;'}attribute vec4 iPos;uniform float uN,uLow;uniform sampler2D uLit;varying vec2 q;varying float va,vh;
+void main(){vec2 d=vec2(.829,-.559),c=iPos.xy;float L=.953,a=.5*(1.-smoothstep(0.,.5,uN)),low=uLow;if(uN>.5){vec4 t=texture2D(uLit,c/${SIZE}.+.5);vec2 m=t.rg*2.-1.;float s=length(m);d=s>.02?m/s:vec2(1.,0.);L=t.b*1.6;a=smoothstep(.5,1.,uN)*(low>.5?.3:.62*min(1.,s*1.15));}
+float lo,wi,ce;q=position.xz;
+${prop?`float ty=floor(iPos.w*.25),hs=iPos.w-ty*4.;vec2 f=vec2(sin(iPos.z),cos(iPos.z)),b=ty<.5?vec2(.25,.46):ty<1.5?vec2(.27,.62):vec2(.17,.14);float H=ty<.5?.92:ty<1.5?.75:1.7;c+=f*hs*(ty<.5?.8:ty<1.5?.14:0.);
+float u=abs(dot(f,d)),v=abs(f.x*d.y-f.y*d.x);lo=(b.y*u+b.x*v)*hs;wi=(b.y*v+b.x*u)*hs;if(low>.5){d=f;lo=b.y*1.15*hs;wi=b.x*1.25*hs;ce=0.;}else{ce=H*L*hs*.5;lo+=ce*.94;}vh=2.;`
+:`float hs=iShp.x,up=iPos.w<-1999.?-(iPos.w+2000.)*.02:0.;bool sit=mod(floor(iShp.z/512.),2.)>.5;float T=(sit?1.2:1.72)*L*hs;vh=sit||up>.3?1.:0.;ce=T*.5-.03;lo=T*.5+.1;wi=.31*iShp.y*hs;
+if(low>.5){lo=wi=.36*hs;ce=.06;vh=1.;}if(up>.3){c+=d*up*.953;if(uN>.5||low>.5)a=0.;a*=.75;lo=.75;wi=.5;ce=0.;}`}
+va=a;q*=1.12;lo*=1.12;wi*=1.12;vec2 p=c+d*(position.x*lo+ce)+vec2(-d.y,d.x)*position.z*wi;gl_Position=projectionMatrix*viewMatrix*vec4(p.x,.085,p.y,1.);if(a<.01)gl_Position=vec4(2.,2.,2.,1.);}`,
+ fragmentShader:`varying vec2 q;varying float va,vh;void main(){float t=(q.x+1.)*.5,a;if(vh>1.5){vec2 e=max(abs(q)-.62,0.)/.44;a=1.-smoothstep(.35,1.,length(e));}else if(vh>.5)a=1.-smoothstep(.5,1.05,length(q));
+else{float w=mix(.44,.82,smoothstep(.32,.5,t));w=mix(w,.42,smoothstep(.76,.84,t));float r=(t-.89)/.11;if(r>0.)w*=sqrt(max(0.,1.-r*r));float s=.1+.16*t;a=(1.-smoothstep(w-s,w+s,abs(q.y)))*smoothstep(-.06,.03,t)*(1.-smoothstep(.96,1.05,t));}
+gl_FragColor=vec4(.03,.03,.045,a*va);}`});
+for(const g of[blobGeo,propGeo]){g.setAttribute('position',new T.Float32BufferAttribute([-1,0,-1,1,0,-1,1,0,1,-1,0,1],3));g.setIndex([0,2,1,0,3,2])}blobGeo.setAttribute('iPos',iPos);blobGeo.setAttribute('iShp',iShp);propGeo.setAttribute('iPos',pAt);propGeo.instanceCount=0;
+const BLOBS=[[blobGeo,0],[propGeo,1]].map(([g,p])=>{const m=blobMat(p);m.side=T.DoubleSide;const s=new T.Mesh(g,m);s.frustumCulled=false;s.renderOrder=2;scene.add(s);return s});
+/* For every spot on the grounds: which way a shadow falls from the lamps, stands and rides around it, how strong it is and how long. Between two
+   equal lights it fades, so nobody's shadow jumps from one side to the other. */
+function lightField(W,worn){const n=128,o=new Uint8Array(n*n*4),S=[];clear.forEach(([x,z],i)=>{if(!(worn&&deadLamp(i)))S.push([x,z,1,3.1])});W.lay.forEach((p,i)=>{if(!(worn&&i===TARP))S.push([p.x+sin(p.ry)*2.2,p.z+cos(p.ry)*2.2,1,2.6])});S.push([CAR.x,CAR.z,2.4,6],[WHEEL.x,WHEEL.z,2,9],[DROP.x,DROP.z,1.4,6],[0,53.5,1.8,5],[-42,-31,1.2,4]);for(const[x,z]of W.pools)S.push([x,z,.8,4]);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=((i+.5)/n-.5)*SIZE,z=((j+.5)/n-.5)*SIZE;let a=0,b=0,t=.12,l=0;for(const[X,Z,I,h]of S){const u=x-X,v=z-Z,d=Math.sqrt(u*u+v*v)+.01;if(d>16)continue;const f=I/(1+d*d*d*.02);a+=u/d*f*min(1,d);b+=v/d*f*min(1,d);t+=f;l+=f*min(1.6,max(.3,d/h))}
+    const k=(j*n+i)*4,m=min(1,1/t);o[k]=127.5+127*a*m;o[k+1]=127.5+127*b*m;o[k+2]=255*min(1,l/t/1.6);o[k+3]=255}
+  const t=new T.DataTexture(o,n,n);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t}
 /* stand staff and people on the benches by the slide: one more draw with the same body and shader */
-const FOLKS=80,fp=new Float32Array(FOLKS*4),fc=new Float32Array(FOLKS*4),fs=new Float32Array(FOLKS*4),fAt=[dyn(fp),dyn(fc),dyn(fs)],FOLK=BODY.map(g=>{const o=new T.InstancedBufferGeometry();for(const n in g.attributes)o.setAttribute(n,g.attributes[n]);o.setIndex(g.index);['iPos','iCol','iShp'].forEach((n,j)=>o.setAttribute(n,fAt[j]));const m=new T.Mesh(o,MATS[0].guest);m.frustumCulled=false;m.receiveShadow=true;m.visible=false;scene.add(m);shared.push([m,'guest']);return m});
-function seatFolk(W){const n=min(FOLKS,W.folks.length);W.folks.slice(0,n).forEach((p,i)=>{fp.set([p.x,p.z,p.h,-(1+(i*331)%997+.98)],i*4);fc.set([p.skin,p.hair,p.top,p.bot].map(pack),i*4);fs.set([1.02+(i*37%10)*.01,.95+(i*53%10)*.02,(p.sit?BIT.ride|BIT.shorts:0)|(p.hat?BIT.cap:0)|(p.apron?BIT.apron:0)|(p.lean?BIT.lean:0)|BIT.up*round(p.y/.05),pack(p.hat||'#ffffff')],i*4);if(p.look)watch(fp,i,p.x,p.z,p.h,1,p.look)});
+const FOLKS=80,fp=new Float32Array(FOLKS*4),fc=new Float32Array(FOLKS*4),fs=new Float32Array(FOLKS*4),fAt=[dyn(fp),dyn(fc),dyn(fs)],fMov=new T.InstancedBufferAttribute(new Float32Array(FOLKS*4),4),FOLK=BODY.map(g=>{const o=new T.InstancedBufferGeometry();for(const n in g.attributes)o.setAttribute(n,g.attributes[n]);o.setIndex(g.index);['iPos','iCol','iShp'].forEach((n,j)=>o.setAttribute(n,fAt[j]));o.setAttribute('iMov',fMov);const m=new T.Mesh(o,MATS[0].guest);m.frustumCulled=false;m.receiveShadow=true;m.visible=false;scene.add(m);shared.push([m,'guest']);return m});
+let crewOn=[]; /* workers who stand on the ground */
+function seatFolk(W){const n=min(FOLKS,W.folks.length);crewOn=W.folks.slice(0,n).map((p,i)=>!p.sit&&p.y<.2?i:-1).filter(i=>i>=0);castFolk.instanceCount=n;W.folks.slice(0,n).forEach((p,i)=>{fp.set([p.x,p.z,p.h,-(1+(i*331)%997+.98)],i*4);fc.set([p.skin,p.hair,p.top,p.bot].map(pack),i*4);fs.set([1.02+(i*37%10)*.01,.95+(i*53%10)*.02,(p.sit?BIT.ride|BIT.shorts:0)|(p.hat?BIT.cap:0)|(p.apron?BIT.apron:0)|(p.lean?BIT.lean:0)|BIT.up*round(p.y/.05),pack(p.hat||'#ffffff')],i*4);if(p.look)watch(fp,i,p.x,p.z,p.h,1,p.look)});
   for(const a of fAt)a.needsUpdate=true;FOLK.forEach((m,j)=>{m.geometry.instanceCount=n;m.visible=n>0&&j===+(lv>0)})}
-/* carried things: bag, balloon, stroller, cane, scooter, pennant. limb 1 takes the guest's accent colour */
+/* carried things: bag, balloon, stroller, cane, scooter, pennant. Strollers and scooters are drawn at every level, the rest at High. limb 1 takes the guest's accent colour */
 const ACC=[b=>{b.limb=[1,0,0];b.box(.26,.34,.13,0,1.2,-.2,'#ffffff');b.limb=[0,0,0];b.box(.2,.12,.05,0,1.12,-.28,'#3a3a40')},
   b=>{b.box(.015,1.5,.015,.36,1.75,.12,'#e8e6de',0,0,-.06);b.limb=[1,0,0];b.ball(.24,.42,2.72,.12,'#ffffff',1,1.18,1,8,6);b.cyl(.0,.05,.07,.42,2.42,.12,'#dddddd',5)},
   b=>{b.limb=[1,0,0];b.box(.46,.34,.6,0,.56,.86,'#ffffff');b.add(new T.CylinderGeometry(.28,.28,.47,8,1,false,0,PI),'#eeeeee',0,.76,.78,0,0,HP);b.limb=[0,0,0];b.ball(.12,0,.86,.98,'#c98f68',1,1,1,6,4);for(const q of[-1,1]){b.beam([q*.22,.98,.32],[q*.22,.42,.72],.035,'#4a4d55');b.beam([q*.22,.42,.6],[q*.22,.1,1.12],.035,'#4a4d55');for(const z of[.55,1.12])b.cyl(.11,.11,.05,q*.25,.11,z,'#1d1e21',7,0,HP)}b.box(.46,.04,.04,0,.98,.32,'#1d1e21')},
@@ -1020,11 +1093,31 @@ const ACC=[b=>{b.limb=[1,0,0];b.box(.26,.34,.13,0,1.2,-.2,'#ffffff');b.limb=[0,0
   b=>{b.box(.02,.7,.02,.34,1.32,.24,'#e8e3d2');for(const[y,c,w]of[[1.6,'#b8332c',.3],[1.53,'#f4f1e8',.24],[1.46,'#2b3f78',.17]])b.box(.012,.07,w,.34,y,.25+w/2,c)}
  ].map((f,n)=>{const b=new Build();f(b);const g=b.geo(false,true),cap=[1200,900,700,600,320,900][n],p=new Float32Array(cap*4),c=new Float32Array(cap*4),o=new T.InstancedBufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setIndex(g.index);const ap=dyn(p),ac=dyn(c);o.setAttribute('iPos',ap);o.setAttribute('iCol',ac);
    const m=new T.Mesh(o,MATS[2].acc);m.frustumCulled=false;m.receiveShadow=true;m.visible=false;scene.add(m);return{p,c,ap,ac,m,o,cap,idx:[],n:0}});
+/* ---------- shadows of the crowd, High by day ----------
+   The big shadow map holds what stands still and is drawn once. This second one is drawn every frame and holds only what moves: guests, workers,
+   strollers, scooters, balloons and the chairs of the chairlift. Guests cast with a plain body of 88 triangles that takes the same pose as the
+   one on screen. The map covers just the ground in view, so shadows stay sharp when zoomed in. Every material reads it, see crowdShade(). */
+const SMN=2048,cast=new T.Scene(),castCam=new T.OrthographicCamera(-1,1,1,-1,60,340),smap=new T.WebGLRenderTarget(SMN,SMN,{format:T.RedFormat,depthTexture:new T.DepthTexture(SMN,SMN),generateMipmaps:false});smap.depthTexture.compareFunction=T.LessEqualCompare;smap.depthTexture.minFilter=smap.depthTexture.magFilter=T.LinearFilter;
+const caster=(o,visible=true)=>{o.frustumCulled=false;o.visible=visible;cast.add(o);return o},castMat=(pre,pos)=>new T.ShaderMaterial({uniforms:{uT:U.uT},side:T.DoubleSide,colorWrite:false,vertexShader:GUEST_VS.replace('LIFE','held(t*.13,s)*(.34+.3*kid),0.,step(.45,hs(k+s*1.3))*smoothstep(0.,.07,f)*(1.-smoothstep(.2,.28,f))')+pre+`void main(){${pos}gl_Position=projectionMatrix*viewMatrix*vec4(transformed,1.);}`,fragmentShader:'void main(){gl_FragColor=vec4(1.);}'});
+const castBody=(()=>{const b=new Build(),c='#fff',P=(x,y,p)=>b.limb=[x,y,p];for(const q of[-1,1]){P(q,.86,6);b.cyl(.105,.085,.46,q*.1,.66,0,c,3,0,0,true);P(q,.86,7);b.cyl(.085,.065,.46,q*.1,.23,0,c,3,0,0,true);P(-q*.8,1.4,4);b.cyl(.07,.05,.6,q*.27,1.1,0,c,3,0,q*.08,true)}
+  P(0,0,3);b.add(new T.CylinderGeometry(.2,.18,.66,5,1,true),c,0,1.1,0,0,0,0,1,1,.7);P(0,0,0);b.add(new T.IcosahedronGeometry(.155,0),c,0,1.64,0);P(0,0,9);b.cyl(.165,.31,.46,0,.8,0,c,5,0,0,true);P(0,0,12);b.cyl(.14,.3,.05,0,1.695,0,c,6,0,0,true);return b.geo(false,true)})();
+const castOf=at=>{const o=new T.InstancedBufferGeometry();for(const n in castBody.attributes)o.setAttribute(n,castBody.attributes[n]);o.setIndex(castBody.index);for(const n in at)o.setAttribute(n,at[n]);return o},castGeo=castOf({iPos,iShp,iMov}),castFolk=castOf({iPos:fAt[0],iShp:fAt[2],iMov:fMov});
+{const m=castMat('attribute vec4 iMov;',GUEST_DEC+POSE_A+POSE_B);caster(new T.Mesh(castGeo,m));caster(new T.Mesh(castFolk,m));
+ const a=castMat('','vec4 lf=life(iPos.w,iCol.w);vec3 transformed=position*iCol.w;transformed.x+=lf.x*.038*transformed.y;transformed.xz=rot(iPos.z+lf.y)*transformed.xz+iPos.xy;if(iPos.w<-1999.)transformed.y-=(iPos.w+2000.)*.02;');for(const j of[1,2,4])ACC[j].cast=caster(new T.Mesh(ACC[j].o,a),false);
+ const c=new T.InstancedMesh(chairs.geometry,new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide}),CH);c.instanceMatrix=chairs.instanceMatrix;caster(c)}
+/* fits the map to the ground in view, up to the height of the chairs, and draws it */
+const sunQ=new T.Matrix4(),half=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1),va=new T.Vector3(),vb=new T.Vector3();
+function castPass(){const day=lv===2?1-smooth(clamp(U.uN.value*1.6,0,1)):0;U.uSS.value=day;for(const b of BLOBS)b.visible=lv<2||U.uN.value>.5;blobU.uLow.value=+(lv===0);if(day<.01)return;
+  castCam.position.copy(sun.position).setLength(200);castCam.lookAt(0,0,0);castCam.updateMatrixWorld();sunQ.copy(castCam.matrixWorld).invert();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const u of[-1,1])for(const v of[-1,1]){va.set(u,v,-1).unproject(cam);vb.set(u,v,1).unproject(cam).sub(va);for(const y of[0,11]){const t=(y-va.y)/vb.y;hit.copy(va).addScaledVector(vb,t);hit.x=clamp(hit.x,-68,68);hit.z=clamp(hit.z,-66,66);hit.applyMatrix4(sunQ);x0=min(x0,hit.x);x1=max(x1,hit.x);y0=min(y0,hit.y);y1=max(y1,hit.y)}}
+  const w=Math.ceil((x1-x0+1)/4)*4,h=Math.ceil((y1-y0+1)/4)*4,a=floor(x0/w*SMN)*w/SMN,b=floor(y0/h*SMN)*h/SMN;castCam.left=a;castCam.right=a+w;castCam.bottom=b;castCam.top=b+h;castCam.updateProjectionMatrix();
+  U.uSMx.value.copy(half).multiply(castCam.projectionMatrix).multiply(sunQ);R.setRenderTarget(smap);R.render(cast,castCam);R.setRenderTarget(null)}
 /* The full body shows below 3,000 guests at High. Medium also saves it for the closer zooms, where the difference can be seen. */
 let full=false;const wantFull=()=>lv>0&&st.guests<3000&&(lv===2||eye.h<60);
-function crowd(){full=wantFull();GUESTS[0].visible=!full;GUESTS[1].visible=full;BODY[0].instanceCount=BODY[1].instanceCount=blobGeo.instanceCount=st.guests;
-  for(const q of ACC){let n=0;while(n<q.idx.length&&q.idx[n][0]<st.guests)n++;q.n=n;q.o.instanceCount=n;q.m.visible=lv===2&&n>0}}
-function carry(all){for(let j=0;j<ACC.length;j++){const q=ACC[j],n=all?q.idx.length:q.n;for(let i=0;i<n;i++){const k=q.idx[i][0]*4,e=i*4;q.p[e]=gp[k];q.p[e+1]=gp[k+1];q.p[e+2]=gp[k+2];q.p[e+3]=gp[k+3]}if(n){q.ap.clearUpdateRanges();q.ap.addUpdateRange(0,n*4);q.ap.needsUpdate=true}}}
+function crowd(){full=wantFull();GUESTS[0].visible=!full;GUESTS[1].visible=full;BODY[0].instanceCount=BODY[1].instanceCount=blobGeo.instanceCount=castGeo.instanceCount=st.guests;
+  for(const q of ACC){let n=0;while(n<q.idx.length&&q.idx[n][0]<st.guests)n++;q.n=n;q.o.instanceCount=n;q.m.material=MATS[lv].acc;q.m.visible=n>0&&(lv===2||q===ACC[2]||q===ACC[4]);if(q.cast)q.cast.visible=n>0}carry()}
+function carry(all){for(let j=0;j<ACC.length;j++){const q=ACC[j];if(!all&&!q.m.visible)continue;const n=all?q.idx.length:q.n;for(let i=0;i<n;i++){const k=q.idx[i][0]*4,e=i*4;q.p[e]=gr[k];q.p[e+1]=gr[k+1];q.p[e+2]=gr[k+2];q.p[e+3]=gr[k+3]}if(n){q.ap.clearUpdateRanges();q.ap.addUpdateRange(0,n*4);q.ap.needsUpdate=true}}
+  let m=0;for(const[t,j]of[[0,2],[1,4]]){const q=ACC[j];for(let i=0;i<q.n&&m<PROPS;i++,m++){pp[m*4]=q.p[i*4];pp[m*4+1]=q.p[i*4+1];pp[m*4+2]=q.p[i*4+2];pp[m*4+3]=t*4+q.c[i*4+3]}}for(const i of crewOn)if(m<PROPS){pp[m*4]=fp[i*4];pp[m*4+1]=fp[i*4+1];pp[m*4+2]=0;pp[m*4+3]=9;m++}propGeo.instanceCount=m;pAt.clearUpdateRanges();pAt.addUpdateRange(0,m*4);pAt.needsUpdate=true}
 /* ---------- walking ----------
    Every guest is going somewhere. The field of that place says which way to walk, the path's free strip keeps them on the right-hand side.
    think() looks at the people ahead, tries a few ways round and takes the best one with room, or slows down and waits. step() moves everyone.
@@ -1035,6 +1128,7 @@ function carry(all){for(let j=0;j<ACC.length;j++){const q=ACC[j],n=all?q.idx.len
    60 the last steps to a place to stand, 61 getting up from a bench */
 const wIdle=new Uint8Array(MAX),wGo=new Uint8Array(MAX),wSolo=new Uint8Array(MAX),wNote=new Uint8Array(MAX),wLine=new Int8Array(MAX),wDst=new Int8Array(MAX),wSide=new Int8Array(MAX),wLead=new Int16Array(MAX),wSpot=new Int16Array(MAX),
   [wP,wV,wRt,wFw,wStuck,wLag,wHold,wSafe,wT,wPass,wLong,wHd,wAsk,wAx,wAz,wAt,wKick,wDet,wDx,wDz]=Array.from({length:20},()=>new Float32Array(MAX)),wVel=new Float32Array(MAX*2),wWant=new Float32Array(MAX*2);
+const wPose=new Uint8Array(MAX),wKid=new Uint8Array(MAX),wHand=new Int8Array(MAX),wAir=new Uint8Array(MAX),[wStep,wWait,wSlow,wHL,wHR,lookX,lookZ,lookE,lookN,rvx,rvz,rvh,rPh,rSt,rAmp,rLean,rGaze,rSk,rSkN]=Array.from({length:19},()=>new Float32Array(MAX));let LANDS=[];
 /* px, pz: where everyone is. The places after MAX are the front ends of strollers and scooters, which are longer than a person */
 const LONG=1100,px=new Float32Array(MAX+LONG),pz=new Float32Array(MAX+LONG),wFront=new Int16Array(MAX).fill(-1),OWNER=new Int16Array(LONG);let longN=0;
 const CW=1.2,GC=Math.ceil(SIZE/CW),cHead=new Int16Array(GC*GC),cNext=new Int16Array(MAX+LONG),cell=v=>{const c=(v+SIZE/2)/CW|0;return c<0?0:c>=GC?GC-1:c};let phase=0;
@@ -1058,9 +1152,11 @@ const setFlag=(i,b,on)=>{const k=i*4+2,v=on?gs[k]|b:gs[k]&~b;if(v!==gs[k]){gs[k]
 let NOW=0;
 /* the cell a guest is in, or the nearest walkable one */
 function ground(x,z){const c=cellAt(x,z),C=MAP.cost;if(C[c])return c;for(let r=1;r<12;r++)for(let k=0;k<12;k++){const q=cellAt(x+sin(k*PI/6)*r*.4,z+cos(k*PI/6)*r*.4);if(C[q])return q}return c}
-function choose(i,away){const x=px[i],z=pz[i],c=ground(x,z),n=NOW,h=gp[i*4+2],hx=sin(h),hz=cos(h),stand=standing<n*(n>2000?.2:.16);let best=-1e9,pick=-1;
+/* how many friends walk with guest i */
+const party=(i,n)=>{let c=0;for(let j=i+1;j<i+4&&j<n;j++)if(wLead[j]===i)c++;return c};
+function choose(i,away){if(wLead[i]>=0)return;const pals_=party(i,NOW);const x=px[i],z=pz[i],c=ground(x,z),n=NOW,h=gp[i*4+2],hx=sin(h),hz=cos(h),stand=standing<n*(n>2000?.2:.16);let best=-1e9,pick=-1;
   for(let k=0;k<8;k++){const j=!k&&LIFTD.length&&Math.random()<.1?LIFTD[Math.random()*LIFTD.length|0]:Math.random()*DST.length|0,D=DST[j];if(!D.dir||j===wDst[i])continue;const f=D.far[c],a=D.dir[c];if(!a||f<7)continue;let w=Math.random()*3;
-    if(D.line!=null){const q=D.q;if(!wSolo[i]||q.off||q.lift&&wLong[i]||q.n+D.due>=q.max+(q.lift?9:3))continue;w+=q.lift?5:2.2}else if(D.gate)w-=.6;w-=f*.06;const t=DX[a]*hx+DZ[a]*hz;
+    if(D.line!=null){const q=D.q;if(CREW[i]||q.off||q.lift&&(wLong[i]||pals_>1)||pals_>=q.max||q.n+D.due+pals_>=q.max+(q.lift?9:pals_?6:3))continue;w+=(q.lift?5:2)+(pals_?3.4:0)}else if(D.gate)w-=.6;w-=f*.06;const t=DX[a]*hx+DZ[a]*hz;
     if(away){const u=cellAt(x+DX[a]*1.5,z+DZ[a]*1.5);w-=t*1.5+crowdAt(u)*.8}else w+=t*1.4;if(w>best){best=w;pick=j}}
   if(pick<0){for(let k=0;k<DST.length;k++){const j=(k+i)%DST.length,D=DST[j];if(j!==wDst[i]&&D.line==null&&D.dir&&D.dir[c]){pick=j;break}}if(pick<0)return}
   const o=wDst[i];if(o>=0&&DST[o])DST[o].due--;wDst[i]=pick;const D=DST[pick];D.due++;wPass[i]=D.line!=null?0:D.gate||!stand||Math.random()<.3?2+Math.random()*7:0}
@@ -1073,18 +1169,42 @@ const place_=(i,x,z)=>{px[i]=gp[i*4]=x;pz[i]=gp[i*4+1]=z;const f=wFront[i];if(f>
 /* is anyone within r of this place? */
 function anyone(x,z,r,me){const a0=cell(x-r),a1=cell(x+r),b0=cell(z-r),b1=cell(z+r);for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++)for(let j=cHead[b*GC+a];j>=0;j=cNext[j])if(j!==me&&(j<MAX||OWNER[j-MAX]!==me)&&(px[j]-x)**2+(pz[j]-z)**2<r*r)return true;return false}
 /* ---------- lines ----------
-   Every few seconds whoever is at the front has been served and walks off by the way out, the rest shuffle up one after another, and someone
+   Every few seconds whoever is at the front has been served, with the friends next in line, and walks off by the way out, the rest shuffle up one after another, and someone
    who came for this line joins the back. At the chairlift the front of the line leaves on a chair instead, see lift(). */
 let LINES=[],lineN=0;
 function lines(n,dt){for(let l=0;l<LINES.length;l++){const q=LINES[l],W=q.who;if(q.off)continue;q.t-=dt;q.since+=dt;
     if(q.t<0&&!q.lift){q.t=5+Math.random()*8;if(q.n>q.max*.7&&!anyone(q.out[0][0],q.out[0][1],.45,W[0]))served(q,l)}
     for(let p=0;p<q.n;p++){const i=W[p],k=i*4,x=px[i],z=pz[i],s=q.lift&&p<2&&abs(z)>4.65&&abs(abs(x)-53.9)>.55?q.slots[2]:q.slots[p],dx=s.x-x,dz=s.z-z,d=Math.sqrt(dx*dx+dz*dz);let v=0,h=s.h+(i%7-3)*.07;
-      if(d>.05&&(q.since>.8+p*.35||d>1)){v=min(.95,d*2.6+.12);const f=min(1,v*dt/d);if(touch(i,x+dx*f,z+dz*f,.42)){v=0;if(d>.6&&(wStuck[i]+=dt)>6){W.copyWithin(p,p+1,q.n);W[--q.n]=-1;wIdle[i]=0;wStuck[i]=0;wGo[i]=q.out.length;wAt[i]=now+8;wLine[i]=l;choose(i);p--;continue}}else{place_(i,x+dx*f,z+dz*f);wStuck[i]=0}if(d>.4)h=Math.atan2(dx,dz)}
-      let a=h-gp[k+2];a-=2*PI*round(a/(2*PI));gp[k+2]+=a*min(1,dt*3.5);pace(i,k,v,dt)}}}
-function served(q,l){const i=q.who[0];q.who.copyWithin(0,1,q.n);q.who[--q.n]=-1;wIdle[i]=0;wGo[i]=1;wAt[i]=now+8;wLine[i]=l;wStuck[i]=wHold[i]=0;wVel[i*2]=wVel[i*2+1]=0;q.since=0;choose(i);return i}
-/* legs: step with the ground covered. Once stopped, feet come together and the standing sway fades in */
-function pace(i,k,v,dt){let w=gp[k+3];if(w<0){const s=floor(-w),a=-w-s;if(v>.22){const b=a-dt*5;w=b<.02?0:-(s+b)}else w=-(s+min(.98,a+dt*1.2))}
-  else if(v>.22){w+=v*dt*(gs[k]<.85?6.4:4.6);if(w>628.3)w-=628.3185}else{const e=round(w/PI)*PI-w;w=abs(e)<.06?-(1+(i*7919)%997+.01):w+e*min(1,dt*7)}gp[k+3]=w}
+      if(d>.05&&(q.since>.8+p*.35||d>1)){v=min(.95,d*2.6+.12);const f=min(1,v*dt/d);if(touch(i,x+dx*f,z+dz*f,.42)){v=0;if(d>.6&&(wStuck[i]+=dt)>6){/* cannot get to the place in line: give up, friends too */const a=wLead[i]<0?i:wLead[i];let c=0;for(let b=0;b<q.n;b++){const j=W[b];if(j===a||wLead[j]===a){wIdle[j]=0;wStuck[j]=0;wGo[j]=q.out.length;wAt[j]=now+8;wLine[j]=l;choose(j)}else W[c++]=j}W.fill(-1,c,q.n);q.n=c;break}}else{place_(i,x+dx*f,z+dz*f);wStuck[i]=0}if(d>.4)h=Math.atan2(dx,dz)}
+      let a=h-gp[k+2];a-=2*PI*round(a/(2*PI));gp[k+2]+=a*min(1,dt*3.5);}}}
+function served(q,l){const W=q.who,a=W[0];let c=1;while(c<q.n&&wLead[W[c]]===a)c++;for(let k=0;k<c;k++){const i=W[k];wIdle[i]=0;wGo[i]=1;wAt[i]=now+8+k*2;wLine[i]=l;wStuck[i]=0;wHold[i]=k*.6;wVel[i*2]=wVel[i*2+1]=0;choose(i)}W.copyWithin(0,c,q.n);W.fill(-1,q.n-c,q.n);q.n-=c;q.since=0}
+/* ---------- how it looks ----------
+   The crowd script decides where everyone is, and it may stop or turn a guest from one moment to the next. What is drawn follows it like a weight
+   on a soft spring, about a fifth of a second behind, so nobody starts, stops or turns with a jerk. Everyone is behind by the same time, so
+   people who keep clear in the script keep clear on screen. Steps are worked out from the speed on screen, which is why feet do not slide. */
+const PACE=1.285,PULL=10,SPIN=8.5;
+function snap(a,b){for(let i=a;i<b;i++){const k=i*4,w=gp[k+3];for(let j=0;j<3;j++)gr[k+j]=gp[k+j];rvx[i]=rvz[i]=rvh[i]=rAmp[i]=rLean[i]=rGaze[i]=wHL[i]=wHR[i]=wAir[i]=0;rPh[i]=i*2.4%6.283;rSt[i]=wIdle[i]?.98:0;gr[k+3]=w<-1999?w:wIdle[i]?-(1+(i*7919)%997+.98):rPh[i];gm[k]=gm[k+1]=gm[k+2]=0;gm[k+3]=wPose[i]*4096}iPos.needsUpdate=iMov.needsUpdate=true}
+/* now and then the head turns to a stand or a ride near by. Friends look at the same thing. Some slow down for it */
+function glance(i,x,z,h){lookN[i]=now+4+Math.random()*11;const m=wLead[i];let L=null;if(m>=0&&now<lookE[m])L={x:lookX[m],z:lookZ[m]};else for(let k=0;k<5;k++){const q=LANDS[Math.random()*LANDS.length|0],dx=q.x-x,dz=q.z-z,d=dx*dx+dz*dz;if(d<260&&d>6&&dx*sin(h)+dz*cos(h)>-.3*Math.sqrt(d)){L=q;break}}
+  if(!L)return;lookX[i]=L.x;lookZ[i]=L.z;lookE[i]=now+1.1+Math.random()*2.2;if(m<0&&!wIdle[i]&&Math.random()<.35)wSlow[i]=lookE[i]+=.8}
+function animate(n,dt){const f1=1+2*dt*PULL,o1=PULL*PULL*dt,g1=1/(f1+o1*dt),f2=1+2*dt*SPIN,o2=SPIN*SPIN*dt,g2=1/(f2+o2*dt),e4=min(1,dt*4),e6=min(1,dt*6),e10=min(1,dt*11);
+  for(let i=0;i<n;i++){const k=i*4,X=gp[k],Z=gp[k+1],w=gp[k+3],id=wIdle[i];let H=gp[k+2],x=gr[k],z=gr[k+1],h=gr[k+2];
+    if(w<-1999){/* in the air: stay with the chair, and let what is left of the lag run out */if(!wAir[i]){wAir[i]=1;rvx[i]=x-X;rvz[i]=z-Z;rAmp[i]=0}const e=1-e6;rvx[i]*=e;rvz[i]*=e;gr[k]=X+rvx[i];gr[k+1]=Z+rvz[i];let a=H-h;a-=2*PI*round(a/(2*PI));gr[k+2]=H-a*e;gr[k+3]=w;gm[k]=gm[k+1]=0;gm[k+2]=rGaze[i]*=e;gm[k+3]=wPose[i]*4096;rSt[i]=0;continue}
+    if(wAir[i]){wAir[i]=0;rvx[i]=rvz[i]=rvh[i]=0}
+    let a=H-h;a-=2*PI*round(a/(2*PI));H=h+a;const vh=(rvh[i]+o2*a)*g2;h=(f2*h+dt*rvh[i]+o2*dt*H)*g2;rvh[i]=vh;if(h>40||h<-40)h-=2*PI*round(h/(2*PI));
+    const vx=(rvx[i]+o1*(X-x))*g1,vz=(rvz[i]+o1*(Z-z))*g1;x=(f1*x+dt*rvx[i]+o1*dt*X)*g1;z=(f1*z+dt*rvz[i]+o1*dt*Z)*g1;rvx[i]=vx;rvz[i]=vz;gr[k]=x;gr[k+1]=z;gr[k+2]=h;
+    /* steps. A longer leg and a faster walk give a longer step */
+    const S=sin(h),C=cos(h),v=Math.sqrt(vx*vx+vz*vz),hs=gs[k];let st=0,p=rPh[i],am=rAmp[i];
+    if(v>.07&&id!==1){st=PACE*.3*wStep[i]*Math.sqrt(v*.87);p+=(vx*S+vz*C<0?-v:v)*dt*.3*6.2832/(st*hs);p-=6.2832*floor(p/6.2832);rPh[i]=p}
+    let q=rSt[i];if(st>0){if(q>0)q=max(0,q-dt*8);if(q===0)am+=(st-am)*e10}else{am+=-am*e10;if(am<.012){am=0;q=min(.98,q+dt*1.2)}}rSt[i]=q;rAmp[i]=am;gr[k+3]=q>0?-(1+(i*7919)%997+q):p;
+    const l=vh*v*.075;rLean[i]+=((l>.13?.13:l<-.13?-.13:l)-rLean[i])*e6;
+    /* head */
+    let g=0;if(id!==1){if(now>lookN[i])glance(i,x,z,h);if(now<lookE[i]){g=Math.atan2(lookX[i]-x,lookZ[i]-z)-h;g-=2*PI*round(g/(2*PI));if(g>2.1||g<-2.1){lookE[i]=0;g=0}else g=g>1.15?1.15:g<-1.15?-1.15:g}}rGaze[i]+=(g-rGaze[i])*e4;
+    /* a child by the hand, and now and then a few skips */
+    if(wKid[i]){const m=wLead[i],r=wHand[i];if(r&&m>=0){const dx=x-gr[m*4],dz=z-gr[m*4+1],b=gr[m*4+2],s=(dx*cos(b)-dz*sin(b))*-r,on=!wAir[m]&&s>.2&&dx*dx+dz*dz<.62?1:0,c=(r>0?wHR:wHL)[i]+=(on-(r>0?wHR:wHL)[i])*e4;(r>0?wHL:wHR)[m]=c}
+      const t=rSkN[i]-now;if(t<-3){rSkN[i]=now+6+Math.random()*22}rSk[i]+=((t<0&&v>.7?1:0)-rSk[i])*e4}
+    gm[k]=am;gm[k+1]=rLean[i];gm[k+2]=rGaze[i];gm[k+3]=round(wHL[i]*15)+round(wHR[i]*15)*16+round(rSk[i]*15)*256+wPose[i]*4096}
+  for(const b of[iPos,iMov]){b.clearUpdateRanges();b.addUpdateRange(0,n*4);b.needsUpdate=true}}
 /* people near a ride turn to follow it. s is the place they stand at, i a fixed person on a bench or at a counter */
 const LOOK=[];function watch(P,i,x,z,h,on,kind){const free=P===gp;if(!kind){if(!on)return;kind=hypot(x-CAR.x,z-CAR.z)<17?'caro':hypot(x-WHEEL.x,z-WHEEL.z)<22?'wheel':hypot(x-DROP.x,z-DROP.z)<17?'drop':'';if(!kind)return}LOOK.push({P,i,x,z,h,kind,free})}
 function follow(n,dt){fAt[0].needsUpdate=true;const u=(sim*.16+.86)%2.2,v=u>1?1:u*u*.35+u*.65,sx=SL.cx-(SL.z0+(SL.z1-SL.z0)*v),q=min(1,dt*2.2);for(const o of LOOK){let i=o.i;if(o.free){i=SPOT[i].who;if(i<0||i>=n||wIdle[i]!==1)continue}let X,Z;if(o.kind==='slide'){X=sx;Z=SL.cz}else if(o.kind==='caro'){const a=Math.atan2(o.z-CAR.z,o.x-CAR.x)+(sim*.35+i*.37)%1.7-.85;X=CAR.x+cos(a)*5.4;Z=CAR.z+sin(a)*5.4}else if(o.kind==='wheel'){X=WHEEL.x+sin(sim*.21+i)*11;Z=WHEEL.z}else{X=DROP.x+sin(sim*.4+i);Z=DROP.z}
@@ -1104,7 +1224,7 @@ const TURN=[0,.42,-.42,.85,-.85,1.35,-1.35,2.1,-2.1,PI],TC=TURN.map(cos),TS=TURN
 function makeWay(x,z){const a0=cell(x-.8),a1=cell(x+.8),b0=cell(z-.8),b1=cell(z+.8);for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++)for(let j=cHead[b*GC+a];j>=0;j=cNext[j])if(j<MAX&&wIdle[j]===1&&wSolo[j]&&!CREW[j]&&(px[j]-x)**2+(pz[j]-z)**2<.64&&!SPOT[wSpot[j]]?.sit)wT[j]=min(wT[j],.3+Math.random())}
 /* the clearest of eight ways to step off, for a second or two */
 function detour(i,n){const x=px[i],z=pz[i],a0=Math.random()*6.3;if(wKick[i]>1)makeWay(x,z);if(wFront[i]>=0){/* with a stroller or scooter: back off a step first */const h=gp[i*4+2];wDx[i]=-sin(h);wDz[i]=-cos(h);wDet[i]=now+.9;if(wKick[i]>1)choose(i,1);return}let b=-1e9;for(let k=0;k<8;k++){const a=a0+k*PI/4,u=sin(a),v=cos(a),c=cellAt(x+u*1.6,z+v*1.6);if(!MAP.cost[cellAt(x+u*.7,z+v*.7)]||!MAP.cost[c])continue;const w=-crowdAt(c)-(anyone(x+u*.7,z+v*.7,.45,i)?3:0)+Math.random()*.5;if(w>b){b=w;wDx[i]=u;wDz[i]=v}}if(b>-1e8)wDet[i]=now+1+Math.random();
-  if(wLead[i]>=0&&wKick[i]>2){wLead[i]=-1;wDst[i]=-1;wP[i]=.1+Math.random()*.85}if(wLead[i]<0&&(wKick[i]>1||wDst[i]<0))choose(i,1)}
+  if(wLead[i]>=0&&wKick[i]>2&&!wKid[i]){wLead[i]=-1;wDst[i]=-1;wP[i]=.1+Math.random()*.85}if(wKick[i]>1||wDst[i]<0)choose(i,1)}
 /* the first seconds, while the routes are still being worked out: along the path, straight on */
 function stroll(i,n,x,z,c,V){const h=gp[i*4+2],e=MAP.lane[c]-1;let dx=sin(h),dz=cos(h);if(e>=0&&e<99){if(EH[e]){dx=dx<0?-1:1;dz=0}else{dz=dz<0?-1:1;dx=0}}if(!MAP.cost[cellAt(x+dx*2,z+dz*2)]){dx=-dx;dz=-dz}
   if(e>=0&&e<99){const u=EH[e],d=u?dx:dz,l=clamp((laneAt(MAP.lanes[e],u,d,wP[i],(u?x:z)+d)-(u?z:x))*.6,-.5,.5);if(u)dz=l;else dx=l;const w=Math.sqrt(1+l*l);dx/=w;dz/=w}steer(i,n,x,z,dx,dz,V,0)}
@@ -1113,7 +1233,7 @@ function think(i,n){const x=px[i],z=pz[i],m=wLead[i],V=wV[i],go=wGo[i],st=wStuck
   if(!go&&now>wAt[i]){const d=(x-wAx[i])**2+(z-wAz[i])**2;wAx[i]=x;wAz[i]=z;wKick[i]=d<.3&&now-wAt[i]<1?wKick[i]+1:0;wAt[i]=now+3;if(wKick[i]&&(m<0||(wIdle[m]!==1&&(!wKick[m]||wKick[i]>2||(x-px[m])**2+(z-pz[m])**2>3))))detour(i,n)}
   if(now<wDet[i]){steer(i,n,x,z,wDx[i],wDz[i],V,0);return}
   if(go&&go!==60&&now>wAt[i]){/* held up on the way out: ask those standing about to make way and join the paths from here */makeWay(x,z);wGo[i]=0;return}
-  if(go){free=1;let X,Z;if(go===60){const S=SPOT[wSpot[i]];X=S.x;Z=S.z}else if(go===61){const S=SPOT[wSpot[i]];X=S.x+sin(S.h)*.9;Z=S.z+cos(S.h)*.9}else{const t=LINES[wLine[i]].out[go-1];X=t[0];Z=t[1]}
+  if(go){free=1;let X,Z;if(m>=0){const d=Math.sqrt((px[m]-x)**2+(pz[m]-z)**2);if(d>wLag[m])wLag[m]=d}if(go===60){const S=SPOT[wSpot[i]];X=S.x;Z=S.z}else if(go===61){const S=SPOT[wSpot[i]];X=S.x+sin(S.h)*.9;Z=S.z+cos(S.h)*.9}else{const t=LINES[wLine[i]].out[go-1];X=t[0];Z=t[1]}
     dx=X-x;dz=Z-z;const d=Math.sqrt(dx*dx+dz*dz)+1e-4;
     if(go===60){const S=SPOT[wSpot[i]],near=S.sit?.22:.16;if(d<near||(!S.sit&&d<.9&&st>1.2)){settle(i,wSpot[i]);return}if(now>wAt[i]){if(d<1.8&&cost[c]&&MAP.lane[c]===0&&!S.sit){settle(i,wSpot[i]);return}if(S.who===i)S.who=-1;wGo[i]=0;choose(i);return}}
     else if(d<.35||st>2.5){if(st>2.5)wStuck[i]=0;if(go===61||go>=LINES[wLine[i]].out.length){if(cost[c]||d<.35){wGo[i]=0;wStuck[i]=0}}else wGo[i]++;if(d<.35)return}
@@ -1121,19 +1241,23 @@ function think(i,n){const x=px[i],z=pz[i],m=wLead[i],V=wV[i],go=wGo[i],st=wStuck
   else if(m<0){if(wDst[i]<0&&(allIn||Math.random()<ready*.0015))choose(i);const D=DST[wDst[i]];if(!D){stroll(i,n,x,z,c,V);return}const f=D.far[c],a=D.dir[c];
     if(st>4+(i%5)&&cost[c]){choose(i,1);wStuck[i]=1.5}
     if(f<=2+wPass[i]&&wPass[i]>0){choose(i);return}
-    if(f<=2){if(D.line!=null){const q=D.q;if(q.n<q.max){const s=q.slots[q.stand<0?q.slots.length-1:q.n];if((s.x-x)**2+(s.z-z)**2<6.5){q.who[q.n++]=i;wIdle[i]=2;wStuck[i]=0;q.since=min(q.since,1);wVel[i*2]=wVel[i*2+1]=0;DST[wDst[i]].due--;wDst[i]=-1;return}if(!a){choose(i);return}}else{choose(i);return}}
+    if(f<=2){if(D.line!=null){const q=D.q,g=party(i,n);if(q.n+g<q.max){const s=q.slots[q.stand<0?q.slots.length-1:q.n];if((s.x-x)**2+(s.z-z)**2<6.5){/* a group joins together, once everyone is there */let all=1;for(let j=i+1;j<=i+3&&j<n;j++)if(wLead[j]===i&&(wIdle[j]||wGo[j]||(px[j]-x)**2+(pz[j]-z)**2>7))all=0;
+          if(!all){if(!wWait[i])wWait[i]=now+7;wAt[i]=now+3;if(now<wWait[i]){wWant[i*2]=wWant[i*2+1]=0;wStuck[i]=0;return}wWait[i]=0;choose(i);return}
+          wWait[i]=0;for(let j=i;j<=i+3&&j<n;j++)if(j===i||wLead[j]===i){q.who[q.n++]=j;wIdle[j]=2;wStuck[j]=wHold[j]=0;wVel[j*2]=wVel[j*2+1]=0}q.since=min(q.since,1);DST[wDst[i]].due--;wDst[i]=-1;return}if(!a){choose(i);return}}else{choose(i);return}}
       else if(D.open){let b=16,s=-1;for(const j of D.open){const S=D.spots[j];if(!isFree(S,n)||(S.grp?wSolo[i]:(S.sit||S.lean)&&!wSolo[i]))continue;const e=(S.x-x)**2+(S.z-z)**2;if(e<b){b=e;s=j}}if(s>=0){D.spots[s].who=i;wSpot[i]=s;wGo[i]=60;wStuck[i]=0;wAt[i]=now+6;return}if(!a||f<1){choose(i);return}}
       else if(!a){choose(i);return}}
     if(!cost[c]){const q=ground(x,z);dx=(q&255)/2-63.75-x;dz=(q>>8)/2-63.75-z;const d=Math.sqrt(dx*dx+dz*dz)+.01;dx/=d;dz/=d;free=1}else if(!a){choose(i);return}else{dx=DX[a];dz=DZ[a];if(Math.random()<.06){/* a jam in sight ahead: some people turn off before they reach it */const u=cellAt(x+dx*2.5,z+dz*2.5);if(crowdAt(u)>2){choose(i,1);if(D!==DST[wDst[i]])return}}}
     const e=MAP.lane[c]-1;if(e>=99){/* at a crossing everyone keeps its middle on their left, so whoever turns left goes round it and not through the oncoming stream */const N=NODES[NODEN[e-99]],rx=x-N[0],rz=z-N[1],r=Math.sqrt(rx*rx+rz*rz);const o=(dx*rx+dz*rz)/(r+.01);if(r>.9&&o<.3&&dx*rz-dz*rx<0){const k=min(1.1,(r-.9)*.9)*min(1,.3-o)/r,e=dx-rx*k,g=dz-rz*k,w=Math.sqrt(e*e+g*g);if(w>.1){dx=e/w;dz=g/w}}}else if(e>=0){const h=EH[e],al=h?dx:dz;if(al>.75||al<-.75){const d=al>0?1:-1,L=MAP.lanes[e],l=clamp((laneAt(L,h,d,wP[i],(h?x:z)+d*.8)-(h?z:x))*.7,-.55,.55),w=Math.sqrt(1-l*l);if(h){dx=d*w;dz=l}else{dz=d*w;dx=l}}}
-    const g=wLag[i];if(g>.5)sp*=max(g>4?0:.3,1-(g-.5)*.3);wLag[i]=g*.6}
+    if(now<wSlow[i])sp*=.5;const g=wLag[i];if(g>.5)sp*=max(g>4?0:.3,1-(g-.5)*.3);wLag[i]=g*.6}
   else{/* with a group: keep a place beside the leader, or drop in behind where it is narrow */
+    if(wIdle[m]===3){wLead[i]=-1;wDst[i]=-1;choose(i);return}
+    if(wIdle[m]===2&&(x-px[m])**2+(z-pz[m])**2<9){wWant[i*2]=wWant[i*2+1]=0;wStuck[i]=0;wAt[i]=now+3;return}
     const q=m*4,H=gp[q+2],C=cos(H),S=sin(H),lx=px[m],lz=pz[m],rest=wIdle[m]===1;let r=wRt[i],f=wFw[i],X,Z;const k=i-m;
     if(rest){const a=H+(k===1?1.15:k===2?-1.15:0),b=k===3?1.05:.78;X=lx+sin(a)*b;Z=lz+cos(a)*b}else{X=lx-C*r+S*f;Z=lz+S*r+C*f;if(wNote[i]||!cost[cellAt(X,Z)]){r=0;f=-.75*k;X=lx-C*r+S*f;Z=lz+S*r+C*f}}
     dx=X-x;dz=Z-z;const d=Math.sqrt(dx*dx+dz*dz);if(rest&&(d<.25||(d<2.2&&st>1.5)||wKick[i]>1||(d<1.2&&anyone(X,Z,.45,i)))){wIdle[i]=1;standing++;wT[i]=1e9;wSpot[i]=-1;wHd[i]=Math.atan2(lx-x,lz-z);wStuck[i]=0;wVel[i*2]=wVel[i*2+1]=0;return}
     if(wAsk[i]>0&&!rest){/* the leader wants to come by: step out of the way */wAsk[i]-=.1;const e=wWant[m*2],g=wWant[m*2+1],w=Math.sqrt(e*e+g*g),ux=w>.05?e/w:sin(wHd[m]),uz=w>.05?g/w:cos(wHd[m]),l=(z-lz)*ux-(x-lx)*uz;if((x-lx)*ux+(z-lz)*uz>-.1&&l<.55&&l>-.55){const s=l<0?-1:1;steer(i,n,x,z,-uz*s*.94+ux*.34,ux*s*.94+uz*.34,V*.8,0);return}wAsk[i]=0}
     if(d>wLag[m])wLag[m]=d;wNote[i]=st>.6?1:st===0&&Math.random()<.04?0:wNote[i];
-    if(d>4.5){const D=DST[wDst[m]],a=D?.dir?D.dir[c]:0;if(a&&!rest){const e=dx/d*.5+DX[a]*.5,g=dz/d*.5+DZ[a]*.5,w=Math.sqrt(e*e+g*g)+.01;dx=e/w;dz=g/w}else{dx/=d;dz/=d}sp=V*1.25;if(st>9||d>16){wLead[i]=-1;wDst[i]=-1;wP[i]=.1+Math.random()*.85;choose(i);return}}
+    if(d>4.5){const D=DST[wDst[m]],a=D?.dir?D.dir[c]:0;if(a&&(!rest||d>7)){const e=dx/d*.5+DX[a]*.5,g=dz/d*.5+DZ[a]*.5,w=Math.sqrt(e*e+g*g)+.01;dx=e/w;dz=g/w}else{dx/=d;dz/=d}sp=V*1.25;if((st>9||d>16)&&(!wKid[i]||d>32)){wLead[i]=-1;wDst[i]=-1;wP[i]=.1+Math.random()*.85;choose(i);return}}
     else{let wx=dx*1.3,wz=dz*1.3;if(!rest){/* never back into the stream: stop until the leader has caught up, but do step aside to clear the leader's way */const u=max(0,wVel[m*2]*S+wVel[m*2+1]*C+(dx*S+dz*C)*1.3),l=(dx*C-dz*S)*1.5;wx=S*u+C*l;wz=C*u-S*l}const w=Math.sqrt(wx*wx+wz*wz);if(w<.12){wWant[i*2]=wWant[i*2+1]=0;wStuck[i]=0;return}dx=wx/w;dz=wz/w;sp=min(w,V*1.3)}}
   steer(i,n,x,z,dx,dz,sp,free)}
 function steer(i,n,x,z,dx,dz,sp,free){const st=wStuck[i],cost=MAP.cost,w=i*2;if(sp<.05){wWant[w]=wWant[w+1]=0;return}wHd[i]=Math.atan2(dx,dz);
@@ -1152,24 +1276,24 @@ function steer(i,n,x,z,dx,dz,sp,free){const st=wStuck[i],cost=MAP.cost,w=i*2;if(
 /* the turn from where guest i faces to angle h. A stroller that cannot swing one way tries the other way round */
 function turn(i,k,h){let a=h-gp[k+2];a-=2*PI*round(a/(2*PI));if(wFront[i]>=0&&wNote[i]){if(a>2.8||a<-2.8)wNote[i]=0;else if(a>.5||a<-.5)a=a>0?-1.2:1.2}return a}
 /* whoever is held up turns to face the way they want to go */
-function look(i,k,dt){const a=turn(i,k,wHd[i]),h=gp[k+2]+a*min(1,dt*4),f=wFront[i];if(f>=0){if(bump(i,px[i],pz[i],h)){if(Math.random()<.03)wNote[i]^=1;return}px[f]=px[i]+sin(h)*wLong[i];pz[f]=pz[i]+cos(h)*wLong[i]}gp[k+2]=h}
+function look(i,k,dt){const a=turn(i,k,wHd[i]),f=wFront[i],h=gp[k+2]+(f<0?a*min(1,dt*4):clamp(a*min(1,dt*3),-dt*1.7,dt*1.7));if(f>=0){if(bump(i,px[i],pz[i],h)){if(Math.random()<.03)wNote[i]^=1;return}px[f]=px[i]+sin(h)*wLong[i];pz[f]=pz[i]+cos(h)*wLong[i]}gp[k+2]=h}
 function step(n,dt){NOW=n;cHead.fill(-1);for(let i=0;i<n;i++){if(wIdle[i]===3)continue;const c=cell(pz[i])*GC+cell(px[i]);cNext[i]=cHead[c];cHead[c]=i}for(let j=MAX;j<MAX+longN;j++)if(OWNER[j-MAX]<n){const c=cell(pz[j])*GC+cell(px[j]);cNext[j]=cHead[c];cHead[c]=j}
   const K=n>4000?8:n>1500?6:4,q=min(1,dt*7),hq=min(1,dt*8);phase=(phase+1)%(K*64);
   for(let i=0;i<n;i++){const id=wIdle[i],k=i*4,w=i*2;
-    if(id){wSafe[i]=0;if(id===1){if((wT[i]-=dt)<=0)leave(i,n);else if(gp[k+3]>=0||(gp[k+3]*-1)%1<.97){pace(i,k,0,dt);let a=wHd[i]-gp[k+2];a-=2*PI*round(a/(2*PI));gp[k+2]+=a*min(1,dt*3)}}continue}
-    if(wHold[i]>0){wHold[i]-=dt;wSafe[i]=0;wStuck[i]+=dt;wVel[w]=wVel[w+1]=0;look(i,k,dt);pace(i,k,0,dt);continue}
+    if(id){wSafe[i]=0;if(id===1){if((wT[i]-=dt)<=0)leave(i,n);else if(rSt[i]<.97){let a=wHd[i]-gp[k+2];a-=2*PI*round(a/(2*PI));gp[k+2]+=a*min(1,dt*3)}}continue}
+    if(wHold[i]>0){wHold[i]-=dt;wSafe[i]=0;wStuck[i]+=dt;wVel[w]=wVel[w+1]=0;look(i,k,dt);continue}
     if((i>>2)%K===phase%K){think(i,n);if(wIdle[i])continue}
     const Wx=wWant[w],Wz=wWant[w+1],want=Wx*Wx+Wz*Wz,Q=want<wVel[w]*wVel[w]+wVel[w+1]*wVel[w+1]?min(1,q*1.8):q;let vx=wVel[w]+=(Wx-wVel[w])*Q,vz=wVel[w+1]+=(Wz-wVel[w+1])*Q,v=Math.sqrt(vx*vx+vz*vz);
-    if(v<.04){wSafe[i]=0;if(want>.01)look(i,k,dt);pace(i,k,0,dt);if(want>.01)wStuck[i]+=dt;continue}
+    if(v<.04){wSafe[i]=0;if(want>.01)look(i,k,dt);if(want>.01)wStuck[i]+=dt;continue}
     /* turn first, then go: nobody slides sideways or walks backwards */
-    const a=turn(i,k,Math.atan2(vx,vz)),back=wFront[i]>=0&&now<wDet[i],nh=back?gp[k+2]:gp[k+2]+a*hq,s=back?.5:a>1.45||a<-1.45?.02:max(.02,1.12-a*a*.52);if(s<1){vx*=s;vz*=s;v*=s}
+    const a=turn(i,k,Math.atan2(vx,vz)),back=wFront[i]>=0&&now<wDet[i],nh=back?gp[k+2]:gp[k+2]+(wFront[i]<0?a*hq:clamp(a*hq,-dt*2.2,dt*2.2)),s=back?.5:a>1.45||a<-1.45?.02:max(.02,1.12-a*a*.52);if(s<1){vx*=s;vz*=s;v*=s}
     const x=px[i],z=pz[i];let X=x+vx*dt,Z=z+vz*dt,hit=0;const st=wStuck[i];
     const c=cellAt(X,Z);if(!wGo[i]&&!MAP.cost[c]&&MAP.cost[cellAt(x,z)]){if(MAP.cost[cellAt(X,z)])Z=z;else if(MAP.cost[cellAt(x,Z)])X=x;else hit=2;wSafe[i]=0}
     if(!hit&&(wSafe[i]-=dt)<=0&&touch(i,X,Z,wGo[i]&&wGo[i]<60&&st>1?.37:st>1?max(.405,NEAR-(st-1)*.05):NEAR)){hit=1;if(hitBy<MAX&&wLead[hitBy]===i)wAsk[hitBy]=.5}
     if(!hit&&wFront[i]>=0&&bump(i,X,Z,nh)){hit=1;if(Math.random()<.2)wNote[i]^=1}
-    if(hit){wVel[w]=wVel[w+1]=0;wHold[i]=.08+Math.random()*.1;pace(i,k,0,dt);continue}
+    if(hit){wVel[w]=wVel[w+1]=0;wHold[i]=.08+Math.random()*.1;continue}
     gp[k+2]=nh;px[i]=gp[k]=X;pz[i]=gp[k+1]=Z;const f=wFront[i];if(f>=0){px[f]=X+sin(nh)*wLong[i];pz[f]=Z+cos(nh)*wLong[i]}
-    wStuck[i]=v<.15?st+dt:max(0,st-dt*3);pace(i,k,v,dt)}}
+    wStuck[i]=v<.15?st+dt:max(0,st-dt*3);}}
 /* the number of guests on the grounds has changed. Whoever has just come in is found a clear place near their own */
 function recount(n,old){cHead.fill(-1);const into=i=>{const c=cell(pz[i])*GC+cell(px[i]);cNext[i]=cHead[c];cHead[c]=i};
   for(let l=0;l<LINES.length;l++){const q=LINES[l],W=q.who;let c=0;for(let p=0;p<q.n;p++){const i=W[p];if(i>=0&&i<n)W[c++]=i;else if(i>=0){wIdle[i]=0;wGo[i]=0}}q.n=c;W.fill(-1,c);q.max=max(3,min(q.slots.length,q.first.filter(i=>i<n).length))}
@@ -1181,8 +1305,7 @@ function recount(n,old){cHead.fill(-1);const into=i=>{const c=cell(pz[i])*GC+cel
     const m=wLead[i],x0=px[m<0||!old?i:m],z0=pz[m<0||!old?i:m];if(!wIdle[i]&&(!MAP.cost[cellAt(x0,z0)]||anyone(x0,z0,NEAR,i))){let ok=0;for(let r=.5;r<14&&!ok;r+=.45)for(let a=0;a<r*5;a++){const x=x0+sin(a/r/5*6.283+i)*r,z=z0+cos(a/r/5*6.283+i)*r;if(MAP.cost[cellAt(x,z)]&&!anyone(x,z,NEAR+.02,i)){place_(i,x,z);ok=1;break}}}into(i)}
   NOW=n;standing=0;for(const D of DST)D.due=0;for(let i=0;i<n;i++){if(wIdle[i]===1)standing++;else if(!wIdle[i]&&wLead[i]<0){if(wDst[i]>=0&&DST[wDst[i]])DST[wDst[i]].due++}}for(let i=0;i<n;i++)if(!wIdle[i]&&wLead[i]<0&&(wDst[i]<0||!DST[wDst[i]]))choose(i)}
 /* long frames, or fast game speed, are walked in short steps */
-function walk(n,dt){if(n!==lineN){recount(n,lineN);lineN=n;lift(sim);if(!dt){iPos.needsUpdate=true;if(lv===2)carry()}}if(!dt)return;routes(n,dt);now+=dt;const c=min(4,Math.ceil(dt/.07));for(let k=0;k<c;k++){const t=min(.1,dt/c);step(n,t);lines(n,t)}follow(n,min(.4,dt));
-  iPos.clearUpdateRanges();iPos.addUpdateRange(0,n*4);iPos.needsUpdate=true;if(lv===2)carry()}
+function walk(n,dt){if(n!==lineN){const o=lineN;recount(n,o);lineN=n;lift(sim);for(let i=0;i<MAX;i++)wHL[i]=wHR[i]=0;snap(min(o,n),n);if(!dt)carry()}if(!dt)return;routes(n,dt);now+=dt;const c=min(4,Math.ceil(dt/.07));for(let k=0;k<c;k++){const t=min(.1,dt/c);step(n,t);lines(n,t)}follow(n,min(.4,dt));animate(n,dt);carry()}
 /* ---------- the chairlift's riders ----------
    They are guests from the crowd. As an empty chair comes past the front of a station's line, one or two people step on. At the far end they
    step off and walk out by the gate. A guest's walk value under -2000 carries their height. */
@@ -1192,19 +1315,20 @@ function lift(t){const X=LIFT.x,Z=LIFT.z,n=NOW||st.guests,dt=clamp(t-liftT,0,.5)
   for(let i=0;i<CH;i++){const s0=(i/CH*LROUND+t*1.5)%LROUND;let s=s0,x,z,r;if(s<2*X){x=-X+s;z=Z;r=0}else if((s-=2*X)<LARC){const a=s/Z;x=X+sin(a)*Z;z=cos(a)*Z;r=a}else if((s-=LARC)<2*X){x=X-s;z=-Z;r=PI}else{const a=(s-2*X)/Z;x=-X-sin(a)*Z;z=-cos(a)*Z;r=PI+a}
     const y=liftY(x),c=cos(r),e=sin(r);o3.makeRotationY(r).setPosition(x,y,z);chairs.setMatrixAt(i,o3);
     for(const q of[0,1]){const past=(s0-LOAD[q]+LROUND)%LROUND<dt*1.5,off=(s0-LAND[q]+LROUND)%LROUND<dt*1.5,L=LINES[LIFTL[q]];if(!L)continue;
-      if(off)for(const b of[0,1]){const w=SEAT[i*2+b];if(w<0||w>=n)continue;const g=q?-1:1,ex=g*59.2,ez=(b?.5:-.5);if(anyone(ex,ez,.45,w))continue;SEAT[i*2+b]=-1;RISE.push({i:w,u:0,x:px[w],z:pz[w],y:y-2.7,ex,ez,l:LIFTL[q],h:g*HP})}
-      if(past&&(L.n>2||i%3===0))for(const b of[0,1]){const w=L.who[0];if(SEAT[i*2+b]>=0||L.n<1||w>=n||(b&&L.n<4))continue;const S=L.slots[0],S1=L.slots[b];if((px[w]-S1.x)**2+(pz[w]-S1.z)**2>.3&&(px[w]-S.x)**2+(pz[w]-S.z)**2>.3)break;L.who.copyWithin(0,1,L.n);L.who[--L.n]=-1;L.since=0;wIdle[w]=3;SEAT[i*2+b]=w;Object.assign(SB[i*2+b],{u:0,x:px[w],z:pz[w]})}}
-    for(const b of[0,1]){const w=SEAT[i*2+b];if(w<0||w>=n)continue;const B=SB[i*2+b],lz=b?.4:-.4;if(B.u<1)B.u=min(1,B.u+dt/.7);const u=smooth(B.u);if(B.u>=.4)setFlag(w,BIT.ride,true);aloft(w,B.x+(x-.05*c+lz*e-B.x)*u,(y-2.7)*u,B.z+(z+.05*e+lz*c-B.z)*u,HP+r)}}
+      const w0=SEAT[i*2],w1=SEAT[i*2+1],g=q?-1:1,ex=g*59.2,two=w0>=0&&w1>=0&&w0<n&&w1<n&&pals(w0,w1);if(off&&!(two&&(anyone(ex,-.5,.45,w0)||anyone(ex,.5,.45,w1))))for(const b of[0,1]){const w=SEAT[i*2+b];if(w<0||w>=n)continue;const ez=b?.5:-.5;if(anyone(ex,ez,.45,w))continue;SEAT[i*2+b]=-1;RISE.push({i:w,u:0,x:px[w],z:pz[w],y:y-LIFT.sit,ex,ez,l:LIFTL[q],h:g*HP})}
+      if(past&&(L.n>2||i%3===0)){/* friends share a chair, and nobody is seated between them */const pair=()=>L.n>1&&wLead[L.who[1]]===L.who[0],P=pair();if(P){const a=L.who[1],S=L.slots[1];if(SEAT[i*2]>=0||SEAT[i*2+1]>=0||(px[a]-S.x)**2+(pz[a]-S.z)**2>.3)continue}
+       for(const b of[0,1]){const w=L.who[0];if(SEAT[i*2+b]>=0||L.n<1||w>=n||(b&&!P&&(L.n<4||pair())))continue;const S=L.slots[0],S1=L.slots[b];if((px[w]-S1.x)**2+(pz[w]-S1.z)**2>.3&&(px[w]-S.x)**2+(pz[w]-S.z)**2>.3)break;L.who.copyWithin(0,1,L.n);L.who[--L.n]=-1;L.since=0;wIdle[w]=3;SEAT[i*2+b]=w;Object.assign(SB[i*2+b],{u:0,x:px[w],z:pz[w]})}}}
+    for(const b of[0,1]){const w=SEAT[i*2+b];if(w<0||w>=n)continue;const B=SB[i*2+b],lz=b?.31:-.31;if(B.u<1)B.u=min(1,B.u+dt/.7);const u=smooth(B.u);if(B.u>=.4)setFlag(w,BIT.ride,true);aloft(w,B.x+(x-.05*c+lz*e-B.x)*u,(y-LIFT.sit)*u,B.z+(z+.05*e+lz*c-B.z)*u,HP+r)}}
   for(let k=RISE.length;k--;){const o=RISE[k];o.u=min(1,o.u+dt/.8);const u=smooth(o.u);if(o.u>.45)setFlag(o.i,BIT.ride,false);aloft(o.i,o.x+(o.ex-o.x)*u,o.y*(1-u),o.z+(o.ez-o.z)*u,o.h);if(o.u>=1){RISE.splice(k,1);const i=o.i;gp[i*4+3]=0;wIdle[i]=0;wGo[i]=1;wAt[i]=now+40;wLine[i]=o.l;wStuck[i]=wHold[i]=wSafe[i]=0;wVel[i*2]=wVel[i*2+1]=0;wDst[i]=-1;choose(i)}}
-  chairs.instanceMatrix.needsUpdate=true}
+  chairs.instanceMatrix.needsUpdate=true;for(const q of[0,1])bull.setMatrixAt(q,o3.makeRotationY(t*1.5/Z).setPosition(q?X:-X,0,0));bull.instanceMatrix.needsUpdate=true}
 let LIFTL=[-1,-1],LIFTD=[];
 
 /* ---------- the two versions of the fair, each built the first time it is needed, in slices ---------- */
 const WORLDS=[],lampMaps={};
-async function makeWorld(k){await say(k?'Building the stands, barns and rides.':'Laying out the grounds.');const w=mk={k,g:new T.Group(),fences:[],tables:[],lay:LAY[k],maps:[],benches:[],bins:[],trees:[],bushes:[]};w.g.visible=false;scene.add(w.g);root=w.g;M=MATS[k*2];seed=k?41:SEED0;bulbs=[];halos=[...rideHalos];signN=0;foot=[];obs=[];muds=[];mulch=[];pools=[];keep=[];folks=[];beds.length=pots.length=0;
+async function makeWorld(k){await say(k?'Building the stands, barns and rides.':'Laying out the grounds.');const w=mk={k,g:new T.Group(),fences:[],tables:[],lay:LAY[k],maps:[],lit:[],benches:[],bins:[],trees:[],bushes:[]};w.g.visible=false;scene.add(w.g);root=w.g;M=MATS[k*2];seed=k?41:SEED0;bulbs=[];halos=[...rideHalos];signN=0;foot=[];obs=[];muds=[];mulch=[];pools=[];keep=[];folks=[];beds.length=pots.length=0;
   if(!k){U.uMap.value=groundMap();await say('Building the stands, barns and rides.')}
   fresh();for(let i=0;i<8;i++){stand(STANDS[i],i,w.lay[i]);await breathe()}landmarks();await breathe();
-  if(k){giantSlide();await breathe();fullProps();STANDS.forEach((s,i)=>crewAt(s,w.lay[i]));for(const q of[-1,1]){place(0,0,0);folk(q*(LIFT.x-2.3),-q*4,q>0?.9:PI+.9,.05,{hat:'#e2ad3a'})}finePrints();await breathe()}baked();
+  if(k){giantSlide();await breathe();fullProps();STANDS.forEach((s,i)=>crewAt(s,w.lay[i]));finePrints();await breathe()}baked();
   sub(()=>{signpost(6,10,0);signpost(-6.1,-25.4,0)},{worn:0});await say('Planting trees and setting out tables.');seed=k?232121223:1000103286;
   if(k){fullFurniture();furniture(1);await breathe();await fullPlants();const b=new Build();seated(b,0,.12,0,0,5);b.box(.62,.06,.95,0,.05,.12,'#b99a68');w.sliders=instanced(b.geo(false,true),M.rider,Array.from({length:SL.n},()=>({x:0,z:0,c:'#ffffff'})),false)}else{simplePlants();await breathe();furniture(0)}
   await breathe();w.bulbs=bulbs;w.bulbMesh=lights(bulbs,1.15);root.add(w.bulbMesh);w.halos=halos;w.haloMesh=makeHalos(halos);w.pools=pools;w.foot=foot;w.beds=beds.slice();w.folks=folks;w.slots=slotsFor(w.lay,w.tables,k);
@@ -1220,10 +1344,11 @@ function warmOne([o,m]){const up=[];for(let q=o;q;q=q.parent){up.push(q,q.visibl
   R.setViewport(0,0,VW,VH);R.autoClear=true;o.layers.disable(1);o.material=m0;o.frustumCulled=f;for(let i=0;i<up.length;i+=2)up[i].visible=up[i+1]}
 const shows=(u,g,w)=>(u.lv??0)<=g&&(u.worn==null||u.worn===w);
 async function warm(W,g,w){const list=[],dig=o=>{if(!shows(o.userData,g,w))return;if(o.isMesh)list.push([o,o.userData.mk?MATS[g][o.userData.mk]:o.material]);o.children.forEach(dig)};dig(W.g);
-  for(const[o,n]of shared)list.push([o,MATS[g][n]]);for(const[o]of rideBulbs)list.push([o,o.material]);for(const o of[GUESTS.blob,zoneMesh,ring])list.push([o,o.material]);if(g===2)for(const q of ACC)list.push([q.m,q.m.material]);
+  for(const[o,n]of shared)list.push([o,MATS[g][n]]);for(const[o]of rideBulbs)list.push([o,o.material]);for(const o of[...BLOBS,zoneMesh,ring])list.push([o,o.material]);for(const q of ACC)if(g===2||q===ACC[2]||q===ACC[4])list.push([q.m,MATS[g].acc]);
   const todo=list.filter(([o,m])=>!o.userData.warm?.has(m));if(!todo.length)return;await say('Preparing the graphics card. The first visit takes the longest.');
   /* start every shader at once, without touching what is on screen */
   const m0=todo.map(([o,m])=>{const q=o.material;o.material=m;return q});R.compile({traverse:f=>todo.forEach(([o])=>f(o)),traverseVisible(){}},oc,scene);todo.forEach(([o],i)=>o.material=m0[i]);
+  if(g===2){R.setRenderTarget(smap);R.clear();R.compile(cast,castCam);R.setRenderTarget(null);U.uSM.value=smap.depthTexture}
   while(!R.info.programs.every(p=>p.isReady()))await pause();
   for(const t of[signTex,noiseTex,U.uMap.value,U.uG1.value,U.uG2.value,U.uTile.value])if(t){await breathe();R.initTexture(t)}
   if(!live){const seen=new Set();for(const q of todo){const id=q[1].uuid+!!q[0].isInstancedMesh;if(!seen.has(id)){seen.add(id);warmOne(q);await breathe()}}}else{warmQ.push(...todo);while(warmQ.length)await pause()}
@@ -1240,7 +1365,7 @@ function apply(){if(job||want()===have)return job??Promise.resolve();return job=
     show(W,g,w,lm,crowdNew);popKey=pk;have=key;if(live)await pause()}}finally{job=null;if(!run)$('prog').hidden=true;$('progX').hidden=false}})()}
 function show(W,g,w,lm,crowdNew){const k=W.k,fresh=cur!==W;cur=W;lv=g;for(const q of WORLDS)if(q)q.g.visible=q===W;for(const[o,n]of shared)o.material=MATS[g][n];
   W.g.traverse(o=>{const u=o.userData;if(u.lv||u.worn!=null)o.visible=shows(u,g,w);if(u.mk)o.material=MATS[g][u.mk];if(u.n)o.count=u.n[g===2?1:0];if(u.solidEnd)o.geometry.setDrawRange(0,g===2?Infinity:u.solidEnd)});
-  U.uW.value=w;U.uLamp.value=lm;U.uHs.value=g===1?.8:1;
+  U.uW.value=w;U.uLamp.value=lm;U.uLit.value=W.lit[+w]??=lightField(W,w);U.uHs.value=g===1?.8:1;
   /* one kept shadow map for each size, drawn again only if what casts the shadows has changed */
   const m=g===2&&big?4096:2048,sh=[k,g===2,w].join(),old=shade.get(sun.shadow.mapSize.x);if(old)old.map=sun.shadow.map;const e=shade.get(m)??{map:null,key:''};shade.set(m,e);sun.shadow.mapSize.setScalar(m);sun.shadow.map=e.map;sun.shadow.radius=k?m/1024+1:2;if(e.key!==sh){e.key=sh;R.shadowMap.needsUpdate=true}
   size();setNight(smooth(eye.n));if(crowdNew)adopt(crowdNew);seatFolk(W);crowd();lamps();rides(sim)}
@@ -1349,7 +1474,7 @@ function frame(now){requestAnimationFrame(frame);const dt=prev?now-prev:16.7;pre
   walk(st.guests,d*st.speed);if(st.speed)rides(sim);zoneMesh.material.uniforms.t.value=sim;if(full!==wantFull())crowd();aim();U.uHaze.value.w=.42*smooth(clamp((eye.h-30)/46,0,1));{const D=st.persp?eye.h*fit()/2/Math.tan(FOV*PI/360):230,h=eye.h*fit();U.uHz.value.set(D+h*.05,D+h*1.15)}
   if(warmQ.length){const t=performance.now();do warmOne(warmQ.shift());while(warmQ.length&&performance.now()-t<5)}
   const last=pend.at(-1);if(last&&!last.dt)last.dt=now-last.at;let q=null;if(tq&&pend.length<6){q=gl.createQuery();gl.beginQuery(tq.TIME_ELAPSED_EXT,q)}
-  casters.visible=R.shadowMap.needsUpdate;R.render(scene,cam);casters.visible=false;
+  R.info.reset();castPass();casters.visible=R.shadowMap.needsUpdate;R.render(scene,cam);casters.visible=false;
   if(q){gl.endQuery(tq.TIME_ELAPSED_EXT);pend.push({q,at:now,dt:0})}
   readTimers();
   cpuMs.push(performance.now()-c0);if(!run){if(cpuMs.length>400)cpuMs.splice(0,200);if(gpuMs.length>400)gpuMs.splice(0,200)}
@@ -1360,6 +1485,7 @@ function frame(now){requestAnimationFrame(frame);const dt=prev?now-prev:16.7;pre
 async function start(d={}){if(d.gfx==null)st.gfx=SOFT?0:coarse?1:2;for(const k of['gfx','worn','theme','night','guests','rot','zoom','persp','speed','sel','x','z','chief'])if(typeof d[k]===typeof st[k])st[k]=d[k];for(const k of['rates','closed'])if(d[k]?.length===8)st[k]=d[k];if(d.results?.level)last=d.results;if(!THEMES[st.theme])st.theme='none';if(VW<=1020||VH<560)$('perf').open=false;
   if(calm&&!('speed'in d))st.speed=0;eye.x=st.x;eye.z=st.z;eye.h=LEVEL[st.zoom];eye.az=AZ+st.rot*HP;eye.n=+st.night;await apply();live=true;$('loadB').style.setProperty('--p',1);if(!d.rates)pick(-1);ui();requestAnimationFrame(t=>{frame(t);$('load').hidden=true})}
 if(SOFT)$('perf').querySelector('p').textContent='This browser is drawing without a graphics chip, so these frame numbers do not count. Turn on hardware acceleration.';
+R.info.autoReset=false; /* the counters take in both drawings of a frame */
 window.styleTest={st,eye,info:R.info,results:()=>last,guests:()=>A};
 const H=window.claude?.hot;const go=d=>start(d).catch(e=>{fail('Setting up the grounds failed: '+e.message+'. Reload to try again.');throw e});
 H?.ready?H.ready(x=>go(x??{})):go(H?.data??{});
