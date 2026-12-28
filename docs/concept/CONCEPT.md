@@ -163,7 +163,7 @@ Players cannot move or sell these.
 | Landmark | Real facts | Status |
 |---|---|---|
 | Butter cow, Dairy Building | Shown since 1903; more than 2,200 lb of butter; about 500,000 visitors a year | Confirmed |
-| SkyGlider | Half-mile ride from 1969; $5 one way, $8 round trip (2026). North end in the Cardinal District, between Cardinal Stage and Rhodes Center. South end where Town Square, Central Park and Kiddieland meet | **A chairlift, not a gondola.** Owner needs checking |
+| SkyGlider | Half-mile ride from 1969; $5 one way, $8 round trip (2026). North end in the Cardinal District, between Cardinal Stage and Rhodes Center. South end where Town Square, Central Park and Kiddieland meet. Riders board at ground level, and the line slopes up after each station and back down into the next (Alex) | **A chairlift, not a gondola.** Owner needs checking |
 | Smokey Bear, Natural Resources Park | At the fair since 1959; 14 feet tall; 8-acre park | Confirmed |
 | Carousel, Carousel District | Near OHIO Gate on 11th Avenue. New in 2026; 32 figures; $3; about 26,000 rides | Confirmed |
 | Celeste Center | 10,200 seats, indoor | Confirmed |
@@ -398,8 +398,8 @@ Sim: `32_cards.csv`, normal weather, against no card.
 | Sensory Friendly Morning | +0.3% | $7.20 | -$477 | -$1,718 |
 | Cause Day | 0% | $7.20 | -$1,000 | -$1,000 |
 
-Every card lifts satisfaction on a Tuesday, so the ones that lose money still buy
-goodwill. The free morning covers eligible groups only, 35% of morning visitors.
+With ride lines off, every card lifts satisfaction on a Tuesday, so the ones that lose money still
+buy goodwill. The free morning covers eligible groups only, 35% of morning visitors.
 Letting everyone in free lost about $145,000 in one day in an early test. Senior Day
 and a free morning together cost $59,777 (`08_promotions.csv`).
 
@@ -419,7 +419,8 @@ Over a season, sim: `33a_calendars.csv`.
 - **Heat.** Senior Day on a hot Tuesday lifts heat events from 2.02 to 3.14. Two
   cooling stations bring them back to 2.07 (`35a_senior_heat.csv`).
 - **Rides.** Kids Day gains $39,996 with a lineup rich in kiddie rides and $305
-  with a poor one (`35c_kids_day.csv`).
+  with a poor one (`35c_kids_day.csv`). These figures have ride lines off. With
+  lines on, Family Discount Day and Kids Day do strain the kiddie rides (3.8).
 
 Two cards move the night in opposite directions. Sim: `35b_college_night.csv` and
 `35d_veterans_night.csv`, no night officers.
@@ -511,12 +512,30 @@ to 30%.
   that. In 2025 Texas grossed $48.5 million across 251 food and drink
   locations, about $193,000 each by division. Ohio's 134 took about $63,000
   each.
-- **Proposed: keep the delay, but show it coming.** Vendor mood is visible all
-  season, and the applicant list shrinks on screen as you move the slider.
-  Reason: the trap should be a choice, not a surprise.
 - **Proposed: greed stays harsh but is warned.** The order is vendor mood, then
   board letters, then falling reputation. Reason: the greedy manager is fired by
   year four in every `today` run, and players need to see why.
+
+**Vendor mood is built as a readout.** It updates each fair day, names its causes
+and changes no outcome. Warnings climb from a note to a vendors' letter to a
+public complaint. At closing day, the unhappiest vendors left 91.8% of the time and the settled ones 3.1% (`40b_mood_bands.csv`).
+
+Sim: `41a_warnings.csv` and `41b_listening.csv`, `today`. The last column is five
+seasons for a manager who answers warnings the next year, against one who does not.
+
+| Opening settings | Season one warning | First cause named is the setting | Gain from answering |
+|---|---|---|---|
+| 25% commission | 93.7% by day 4 | 93.5% | $2,151,621 |
+| 15%, two deal days | 8.0% at any time | Weather leads | -$47,865 |
+| 15%, twelve deal days | 100% by day 6 | 100% | $901,468 |
+
+The cause figures for 25% and twelve deal days are in `targets.csv`. In the
+run-down start, 25% commission warns only 6.7% of first seasons, because pop-ups
+and plain trailers accept almost any terms.
+
+**Proposed: what the player sees.** Mood stays on screen all season, and the
+applicant list shrinks as you move the slider. Reason: the trap should be a
+choice, not a surprise.
 
 **Real anchors.** In 2026 Ohio took 15% outdoors and 12.5% to 22% in its food
 halls. North Carolina moved from footage rent to 15% in 2026, and a vendor of
@@ -657,8 +676,26 @@ The lineup matters as much as the count. Sim: `21_rides.csv`, fine Saturday.
 Ohio's real list is already close to the best mix, so there is little to gain by
 reshuffling it. With 25 second copies in a 55-ride lineup, spend falls to $3.23. The
 55 names sit in a swappable data file, `ohio_rides.ts`. Ride
-ages are invented. **Rides have no queues or capacity yet,** so Family Discount Day
-and Kids Day do not strain the kiddie rides as they should.
+ages are invented.
+
+**Rides have capacity and lines.** Each ride carries a set number of riders an hour,
+and a broken one carries none. Guests who wait too long give up, which loses sales
+and satisfaction. Capacities are design choices.
+
+Sim: `38a_ride_lines.csv` and `39a_theme_lines.csv`.
+
+| Case | Result with lines |
+|---|---|
+| Fine Saturday, Ohio's list | 7.2% of ride sales lost |
+| Normal Tuesday, Ohio's list | 0.0% lost |
+| Family Discount Day, Monday | Small children's longest wait 25 min, against 0.2 |
+| Kids Day, Tuesday, 11:00 to 14:00 | 24.3 min, against 0.2 |
+| Eight more kiddie rides | Lost sales fall from $12,182 to $5,371 on Family Discount Day, $1,122 to $24 on Kids Day |
+| Run-down fair's old rides, fine Saturday, 74.9% of today's crowd | 10.5% lost |
+
+So replace the old carnival before the crowd returns. Files 01 to 36,
+and the tables taken from them, run with lines off. Turning them on lowers
+`today`'s five-season net from $2,599,729 to $2,309,282 (`39b_lines_seasons.csv`).
 
 **Proposed: the midway is one winter choice.** Reason: it is a clear decision
 with two different kinds of work. Ohio starts with one carnival, as in real
@@ -702,14 +739,13 @@ Sim: `09_concerts.csv`, against no concert that day.
 | Packed Saturday | Mid | 5,577 | $1,785 | 5,440 | $15,801 |
 | Packed Saturday | Top | 9,668 | -$33,565 | 8,174 | -$32,338 |
 
-A mid act beats a top act every day tested. A star on a packed Saturday pushes out
+These three tiers are still the default, because named acts stay off until a bill
+is set. A mid act beats a top act every day tested. A star on a packed Saturday pushes out
 paying guests who cannot park. Past ten ticketed nights, shows split the same
 audience.
 
-**Proposed: give headliners a purpose.** A top act should lift reputation and
-press for the season, and sell more seats once Grandstand Field is built.
-Reason: as modeled, the top tier never beats a mid act, so booking a star is
-always a mistake. Not simulated yet (question 15).
+**Proposed: give headliners a season-long lift** to reputation and press. Not
+simulated (question 15).
 
 **Decided: named acts with booking prices** (Alex, December 27). The three tiers
 become a roster of acts. Each has a draw, a booking price that rises with it and a
@@ -717,8 +753,25 @@ ticket price its fans will bear. The fair pays to book the act and hopes to reco
 that from tickets plus what the audience spends inside. Display names are parodies
 of real acts that have played the fair, each with a fully invented fallback, and
 they go on the legal read list. An act changes the night only through crowd size
-and age mix. No kind of music carries a trouble value. This is being built in the
-simulation now (`sim/SPEC.md`, Addendum 5, part E4), so it has no numbers yet.
+and age mix. No kind of music carries a trouble value.
+
+The simulation has 24 acts in four levels. Booking price per expected ticket is
+$17.32 local, $32.29 regional, $46.81 national and $66.27 headliner
+(`targets.csv`). At its best price a headliner adds $6,591 to $14,646 to a Tuesday
+and takes $7,182 to $35,517 from a packed Saturday, where its fans use up parking
+(`42_acts.csv`).
+
+Sim: `44_bills.csv`, ten nights a season, no loan.
+
+| Bill | Visitors, year 1 | Lowest winter cash change | Five-season net |
+|---|---|---|---|
+| All local | 992,395 | -$603,084 | $941,432 |
+| **Balanced** | 1,045,197 | -$1,166,323 | **$3,356,531** |
+| Star-heavy | 1,070,114 | -$2,848,421 | $1,918,308 |
+
+On a Tuesday in the 10,200-seat hall every headliner loses at least $29,995 on
+tickets. With Grandstand Field the best one earns $176,856, before the parcel's
+costs (`45_grandstand.csv`).
 
 **The closing show.** Fireworks or drones at 22:00, about 15 minutes, on no nights,
 Fridays and Saturdays, or every night. Guests stay for it and spend. Then everyone
@@ -766,13 +819,14 @@ a concert in the evening, rides late. Guests leave when nothing is on. Reason: i
 gives every hour a job. Ohio's own scheduled starts peak from 1 to 3 p.m. Not
 simulated.
 
-**Player decides:** act tier for each night, which nights stay dark, the closing
-show schedule and the size of the exit crew.
+**Player decides:** the act or tier for each night, the ticket price for a named
+act, which nights stay dark, the closing show schedule and the size of the exit
+crew.
 
 **Real anchors.** Ohio's advance concert tickets include admission. In 2022 it
 had nearly 54,000 ticket buyers over ten concerts. Iowa's grandstand earned $8.33
 million against $7.97 million in costs (FY2025). What Ohio pays its acts was not
-found, so the act costs are design choices. Ohio's 2026 schedule has no nightly
+found, so act costs and booking prices are design choices. Ohio's 2026 schedule has no nightly
 closing show. Texas ran a nightly one and New York had closing-night fireworks. **No
 real figure was found for any effect of a show on guests, sales or safety.**
 
@@ -797,6 +851,7 @@ Main lines, all design choices from `tunables.ts`.
 | | | Parking price | 8 |
 | | | Full lots | 5 |
 | | | Ride downtime | 5 |
+| | | Ride lines | 5 |
 
 The newer systems add their own lines: pop-up clutter, small-child ride choice,
 hall mix, deal days, theme cards, the closing show and the exit queue.
@@ -877,7 +932,8 @@ late activity turns nobody away.
 
 **Player decides:** officers by zone and night, the ladder, and a live response
 when a zone turns amber: shift officers, light everything, call deputies or
-close early. The live responses are proposed and not in the sim.
+close early. The responses are proposed. The core can already move officers, close
+a zone or close early between hours, with no call-out fee or delay (question 26).
 
 **Real anchors.** Ohio already screens every guest and, since 2024, requires
 under-18s to have a chaperone of 21 or older after 6 p.m. No reported teen-driven
@@ -1211,8 +1267,8 @@ partly because it bought nothing.
 ## 5. Technology and build
 
 **The core exists.** The simulation is plain TypeScript: pure functions, seeded,
-no file access, no runtime dependencies. It has 135 passing tests, 39 of the core
-and 96 balance targets. The same seed and choices always give the same fair. It
+no file access, no runtime dependencies. It has 192 passing tests, 120 of them
+balance targets. The same seed and choices always give the same fair. It
 becomes the game core.
 
 | Layer | Choice | Notes |
@@ -1223,10 +1279,9 @@ becomes the game core.
 | Hosting | Static site on Cloudflare Pages | No game server |
 | Phones | **Proposed:** Capacitor wrapper | Same bundle, all files inside the app |
 
-**One change the core needs.** `simulateDay` runs all 14 hours in one call. That
-is fine for daily play and replays. Live responses at night need the day split
-into hourly steps the interface can pause between. Do this early, with a test
-that stepped and whole days match.
+**The day can pause between hours.** The core begins a day, advances it an hour at
+a time and finishes it, and the state can be saved between any two hours. Stepped
+and whole days differed in 0 values over 3,600 days, 300 seeds in each of 12 settings (`37_stepped.csv`, `targets.csv`).
 
 **The camera**
 
@@ -1245,6 +1300,23 @@ natural.
 - **Planting and props:** trees, benches, bins, light poles, string lights, banners.
 - **Stands:** menus, coolers, a line at the counter, small differences between
   neighbors.
+- **Every kind of vendor** (Alex, December 27): food trucks, trailers, tents, carts
+  and permanent stands, each with its own shape, plus game stalls on the midway.
+  Two stands of the same kind should still not look alike.
+- **Signs vary** (Alex): the marquee sign wrapped in bulbs is for a few headline
+  stands and landmarks only. The rest use painted boards, banners, awning
+  lettering, chalkboards and plain panels.
+- **Shadows on people** (Alex): guests cast real shadows, and so does anything
+  they push or ride, such as a stroller or a scooter.
+- **A grand main gate** (Alex, from a photo of the real one): a row of tall open
+  steel towers, a long pale canopy carrying the fair's name in big separate
+  letters that guests walk under, ticket booths with windows between the towers,
+  an iron fence either side and a paved plaza. The letters come from the fair's
+  display name, so they change if the name does.
+- **Proposed: the gate shows your staffing.** Open ticket windows match the gate
+  crew you hired, shut windows show a short crew, and the line outside is the
+  gate line the simulation already measures. Reason: the player sees an
+  understaffed gate without opening a panel.
 - **Guests:** clothed, not mannequins (Alex, December 27). Children, teens,
   adults and older adults in summer clothes, in groups and with strollers.
 - **Theme day outfits:** the crowd shows the day's card. Veterans and Military Day
@@ -1365,7 +1437,7 @@ store share) and packs at $1.99 to $2.99. Similar games sell for $2.99 to $5.99.
 
 | Need | Method |
 |---|---|
-| Food stands and booths | One stand kit: a few bodies, awnings, counters and roof signs. Color, sign text and a food prop make each vendor different, and a rename needs no new model |
+| Food stands and booths | A vendor kit with several bodies (truck, trailer, tent, cart, permanent stand, game stall), awnings, counters and several kinds of sign. Body, color, sign type, sign text and a food prop make each vendor different, and a rename needs no new model |
 | Rides | Built from shared simple parts: towers, arms, wheels, cars, bulbs. Motion does most of the work |
 | Guests | A few body sizes built from shared parts. Clothing, skin and hair are colors on those parts, plus a small set of hats and accessories. A theme card swaps the palette, so a new outfit needs no new model |
 | Landmarks | Custom models, one at a time. This is where the art hours go |
@@ -1379,15 +1451,15 @@ No calendar dates until phase 1 gives a basis for them.
 
 | Phase | What gets built | Exit test |
 |---|---|---|
-| **0. Research and simulation** (done) | Reports, rosters, balance model | 96 of 96 balance target checks hit; 135 tests pass |
+| **0. Research and simulation** (done) | Reports, rosters, balance model | 120 of 120 balance target checks hit; 192 tests pass |
 | **1. 3D style test and art rules** | Test scene, stand kit, one ride, one landmark, day and night, four headings | Benchmark results recorded, done on three machines, with a laptop on integrated graphics still to run. Browser chosen on those results. Alex approved the look on December 27 and asked for more detail; the detail pass and a benchmark rerun are still to do. Art rules on one page |
 | **2. A playable Ohio season** | Twelve days on the real map, prices, vendors, staff, security, daily report, save export | A default season in the game matches the headless core exactly for the same seed. A new player can say why attendance moved, from the report alone |
-| **3. The multi-year loop** | Winter, repairs, contracts, loan, board, parcels, storm protection, warnings | A ten-season run finishes. All 96 target checks are rerun and any change is explained. No tester is fired without having seen a warning |
+| **3. The multi-year loop** | Winter, repairs, contracts, loan, board, parcels, storm protection, warnings | A ten-season run finishes. All 120 target checks are rerun and any change is explained. No tester is fired without having seen a warning |
 | **4. Content and polish** | Event deck, sound, full rosters, relaxed setting, endless play | Strangers finish year one without help. The legal read is done and every name is cleared or swapped |
 | **5. Phones** | Portrait layout, touch, store builds | Saves survive a restart and an app update. Google's 12-tester run is complete |
 
 **Order inside phase 3.** Add storm protection and sales-based tolerance to the
-simulation first, along with ride queues and vendor mood. Test the newer systems
+simulation first. Ride lines and vendor mood are already in. Test the newer systems
 together, rerun the tables, then build the screens. Expect the loan results in
 sections 3.14 and 4 to move.
 
@@ -1430,7 +1502,8 @@ One line each. The default applies if you skip it.
     5, once the detailed scene has been benchmarked.
 14. **Board areas:** four, or add agriculture and neighbors? Default: four.
 15. **Headliners:** should a top act earn a reputation bump so it is worth
-    booking? As modeled a mid act always does better. Default: yes.
+    booking? Named headliners now help a weekday but still lose on tickets in the
+    hall. Default: yes.
 16. **The stay-away rule:** the build added it so that greed cannot pay at a fair
     with no name to lose. Part of the public stays away after a season worse than
     the reputation floor. Keep it? Default: keep it.
@@ -1442,8 +1515,8 @@ One line each. The default applies if you skip it.
 19. **Three easy answers:** fair-run stands at market price, the guest-pleasing
     hall mix and the exclusive drink deal are nearly always right. Add a cost or a
     limit? Default: yes, starting with a cap on fair-run stands.
-20. **Vendor mood:** show it during the season, so harm from commission, deal days
-    and cheap fair-run stands is visible before winter? Default: yes.
+20. **Vendor mood:** the readout is built. Show it on screen all season, so harm
+    is visible before winter? Default: yes.
 21. **Theme cards:** make discounts scarce, trim Senior Day's 9.5% draw, and let
     too many cause and sponsor days annoy some guests? Default: yes to a limit on
     discount days, and hold the other two for playtests.
@@ -1457,6 +1530,27 @@ One line each. The default applies if you skip it.
     Center lot and the land west of Korbel Avenue. Keep them as land to buy, or
     make them closed lots to reopen in the run-down start? Default: keep them as
     land to buy. It is a game.
+
+Defaults 26 to 36 are my recommendations.
+
+26. **Officers called in at night:** cost more, or take time to arrive?
+    Recommended: an hour to arrive, so running bare is a real risk.
+27. **Lines:** sell a skip-the-line pass, or cap wristband sales on busy days?
+    Recommended: the cap first. A pass can wait for playtests.
+28. **Quiet complaints at the run-down fair:** should pop-ups complain louder, so a
+    new player learns about commission in year one? Recommended: yes.
+29. **Short winter cash:** which act does the fair keep? Recommended: the one the
+    player ranks highest, not the first on the calendar.
+30. **Act price:** show the fair range, or learn it from last year's sales?
+    Recommended: show a rough range, and sharpen it with sales.
+31. **Early close on a concert night:** refund the tickets? Recommended: yes.
+32. **People in line:** spend less on food, or more? Recommended: less.
+33. **Is about 7% lost on a fine Saturday** enough to notice? Recommended: keep it,
+    and show the lines on screen.
+34. **Answering a warning:** calm vendors now, or only change next year?
+    Recommended: only next year, so the trap keeps its cost.
+35. **Warning ladders:** one for each grade? Recommended: no, one is easier to read.
+36. **Repeat acts:** draw less the next year? Recommended: yes, a little.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
@@ -1477,12 +1571,14 @@ or a public records request, improves the model right away.
 
 ### Balance targets
 
-96 of 96 checks hit. Sim: `targets.csv`. All 135 tests pass.
+120 of 120 checks hit. Sim: `targets.csv`. All 192 tests pass.
 
 **What a hit means.** The design team set every target, and the model was tuned to
 meet it. A hit shows the game can behave as designed. It does not show that it
 matches a real fair. Most of the newer numbers are design choices with no published
-anchor, and the newer systems were tuned mostly one at a time.
+anchor, and the newer systems were tuned mostly one at a time. Ride capacities,
+warning thresholds and booking prices are design choices with no published figures
+behind them.
 
 **Targets 1 to 14:** 34 checks, `today`, newer systems neutral.
 
@@ -1535,18 +1631,33 @@ and 34 confirm that nothing earlier moved.
 | 37a, 37b | Real 2026 calendar | Visitors up 2% to 6%; net within $200,000 | 2.5%; -$119,929 |
 | 44 | Veterans and Military Day, no officers | Risk 10% to 25% lower | Sunday -22.3%, Saturday -15.3% |
 
+**Targets 45 to 58:** 24 checks. A sample.
+
+| Id | Target | Goal | Measured |
+|---|---|---|---|
+| 45 | Stepped against whole days | Every value equal | 0 differ over 3,600 days |
+| 47b | Ride sales lost to lines | Fine Saturday 3% to 8%, Tuesday under 1% | 7.2%, 0.0% |
+| 50 | Lowest mood band leaves more | At least 3 times the highest | 91.8% against 3.1% |
+| 51a | 25% commission, warning by day 4 | At least 90% of runs | 93.7% |
+| 57a | Balanced bill, five-season net | Beats all-local and star-heavy | $3.36M against $0.94M and $1.92M |
+| 58 | Headliner with Grandstand Field | At least one profits on tickets | $176,856 |
+
 ### What the simulation does not cover
 
-- **Ride queues and capacity.** Family Discount Day and Kids Day do not strain the
-  kiddie rides.
+- **Lines' side effects.** People in line spend as before. A guest who gives up is
+  a lost sale, even with a wristband already paid for.
+- **Refunds for an early close** on a concert night, and any fee or delay for
+  officers called in late.
+- **Acts together with other new tools.** A headliner with park and ride or the
+  weighted officer plan: not measured.
 - **The newer systems tuned together.** The only combined runs are the managers with
   deal days, shows and cards.
 - **The real layout.** It still uses six invented zones.
 - **Senior Day's extras.** Ohio's health screenings and free tribute concert are left
   out.
 - **Chairlift and carousel ticket income,** and a season-long lift from headliners.
-- **Storm protection, the board's targets, live night responses** and booking rides
-  one at a time.
+- **Storm protection, the board's targets,** light-everything and call-deputies
+  night responses, and booking rides one at a time.
 - **Every paragraph marked Proposed,** unless it says otherwise.
 
 ### Tunables that matter most

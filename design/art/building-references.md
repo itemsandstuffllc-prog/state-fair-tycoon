@@ -1,0 +1,411 @@
+# Building references
+
+What the real buildings and landmarks look like, described in words from photos and notes supplied by Alex. The photos themselves are not kept in the repository. Each entry says what to build, not which photo to copy. Names shown on real signs are not used in the game: display names come from `assets/data/ohio/names.json`.
+
+Started December 27, 2026. Add to it as references arrive.
+
+## Main gate
+
+Source: one photo from Alex.
+
+- A row of tall, open steel towers, dark and nearly black, each a square lattice frame. The two end towers are wider and have faceted, cage-like tops.
+- A long, pale canopy of slats runs through all the towers at about a third of their height.
+- Large separate letters stand along the front edge of the canopy and spell the venue's name. Guests walk under them.
+- Low ticket booths sit between the towers: tan stone or block walls, a flat pale roof, a row of square windows.
+- Square stone piers at the base of the towers, a black iron fence either side, a brick or paved plaza in front.
+
+In the game: the letters spell the fair's display name. Proposed: open ticket windows match the gate crew, and the line outside is the simulation's gate line.
+
+## The three pavilions in the southeast
+
+Source: three photos from Alex. On the map these are `machinery-social-hall`, `fair-flea-market` and `rabbit-and-poultry`, the three long parallel buildings near the gate on the south side.
+
+- Two-story entrance block in the middle of a long, low building.
+- White clapboard walls with dark teal trim: corner boards, bands between floors, window frames and posts.
+- Dark red window sashes, six panes over six, in a row of five across the front and one on each side bay.
+- Dark red block lettering on white bands, one line above the windows and one below.
+- A wide gable over the entrance with a scalloped, fish-scale pattern in dark red on white, and heavy brackets under the eaves.
+- Two square towers behind the gable, one each side, each with a hipped roof, open louvred or latticed upper level, and a flagpole.
+- The ground floor is open: timber posts on stone footings with curved brackets, so guests walk straight in under the building.
+- Long open-sided wings run off both sides under a low pitched roof on rows of posts.
+- A smaller matching tower block stands at the far end of the wing.
+- From above (a fourth photo, taken at dusk from across the ride midway): the wings have long gray metal roofs, and a row of small square cupolas with hipped roofs runs along them, each with a flag on a short pole. The entrance block and its two towers stand above the roofline.
+
+In the game: one building type, "historic open pavilion", used for all three with small differences. Open sides mean guests and booths inside are visible from above the eaves line only at the edges, so the roof carries most of the look.
+
+## Dairy building
+
+Source: three photos from Alex of the inside, and his note that ice cream and milk are sold in the building. The outside is still needed. The version in the 3D style test is a pilot of what a code-built building can be, not a likeness of the real one.
+
+**Inside**
+
+- White painted brick walls, dark steel roof trusses, a white board ceiling with bare ducts, and a speckled stone floor with the state's outline and a round emblem set into it.
+- The butter display is a long refrigerated glass case set into one wall like a shop window, five panes wide, with a ledge below it.
+- In the case, against a dark backdrop lit with a fireworks pattern: a cow and a calf in pale yellow butter, and several other butter pieces on that year's theme.
+- Large script lettering on the wall above the case names who presents the display.
+- Rope posts keep the crowd a step back from the glass. People stop to take pictures.
+- To the right of the case, along the next wall: a long serving counter with a wood front where ice cream and milk are sold, menu screens on the wall above it, and drink coolers behind.
+
+In the game: the cow and calf stay every year. No real sponsor name, and no copies of the real themed pieces. Proposed: the player picks a new theme for the extra butter pieces each season, and a new theme gives a small lift in the first days. Proposed: the counter is one of the fair-run stands, selling ice cream and milk, so it sells more on hot days. Proposed: the wall above the case is a sponsorship placement.
+
+## Giant slide
+
+Source: Alex's stock photo, the 2022 fair map, and a photo he took from the chairlift.
+
+- A wide yellow slide with about ten lanes and three humps. Green side walls with a pink edge stripe. Pink pennant flags on short poles down both edges.
+- A platform at the top with a pink frame carrying the ride's name on a long sign.
+- Stairs run up the west side, beside the lanes. Riders climb in a line carrying mats.
+- A flat, matted run-out at the bottom with bleachers, and a crowd waiting and watching.
+- It stands just west of the chairlift's south station and runs parallel with the chairlift. The top is at the south end. Riders slide north, toward the food row.
+- Riding the chairlift south, you look straight up the lanes.
+- Around its foot: a white tent, small food trailers and picnic umbrellas.
+
+In the game: `map.json` carries the direction as well as the orientation.
+
+## Chairlift
+
+Source: Alex, plus one photo he took from a chair.
+
+- Riders board at ground level. The line slopes up after each station and back down into the next.
+- Two-seat chairs, each with a hard canopy. Canopy colors are mixed along the line: green, red, yellow, blue.
+- A small sign panel hangs on the back of each chair, and each chair carries a number.
+- Towers are a single blue pole with a red crossarm.
+- The line runs straight down the food midway, a little above the tops of the vendors' signs.
+
+**Stations** (three photos from Alex, both ends of the line)
+
+- A station is not a building. It is an open pen on the asphalt, fenced in black chain link about chest high, with a gate and a pair of traffic cones.
+- At the very end of the line stands a blue steel mast with a slanted brace. On top of it, about one and a half times head height, a large red spoked wheel lies flat. The cable runs around it.
+- A few steps down the line stands a short red column carrying a blue beam with a row of small gray wheels on each side. The cable passes over them and climbs from there to the first full tower.
+- Chairs come around the red wheel with the seat at sitting height. They do not stop. Attendants steady each chair and seat the riders as it moves.
+- One end is the drive end: a blue motor and gearbox stack sits on top of the wheel. The other end has the plain wheel.
+- Five or six attendants work each station, all in matching blue shirts.
+- A banner with the ride's name hangs on the fence. Tall poles with floodlights stand around the pen.
+- Beside the pen: a drink vending machine, a cash machine kiosk, tall feather flags, a trash can, planters, and cables lying on the ground.
+- A chair is a bench for two with a lap bar and a footrest, hung from one curved arm, with the hard canopy above, the small panel on the back and a number.
+- Towers down the line are a blue pole with a red T-shaped crossarm and a row of wheels on each side.
+
+Map check: the north station sits beside the long modern hall north of 17th Avenue, as `map.json` has it.
+
+In the game: mixed canopy colors along the line. Guests line up along the fence and enter by the gate. Proposed: the panels on the chairs are a sponsorship placement. Proposed: each station needs a crew, and a short crew loads more slowly, which lengthens the line.
+
+## Food midway, seen from the chairlift
+
+Source: one photo from Alex, taken from a chair looking down the midway on a sunny late afternoon. This is close to the game's own camera angle, so it is the look target for a busy food row.
+
+**The stands**
+
+- Stands sit shoulder to shoulder with no gaps. Trailers, built-up stands and tents are mixed in one row.
+- The sign is bigger than the stand. Most have a tall sign board above the roof, often two or three boards stacked, covered in large food pictures and block lettering in red and yellow.
+- One side of the row is loud: red and yellow boards, striped flags on poles above the signs, awnings, floor mats and a checkered floor in front of the counter.
+- The other side is cleaner: white trailers with red trim and red lettering, a row of service windows, a raised sign on the roof, and one stand with a rounded top.
+- A white peaked tent is squeezed in between two trailers.
+- Flower planters and a trash and recycling pair stand at the corners of the better stands. One has a big floor fan out front.
+
+**The ground**
+
+- A wide strip of brick paving runs down the middle of the walkway, edged with two pale concrete bands. Asphalt either side. Manhole covers in the brick.
+
+**Around it**
+
+- An open paved area to one side with picnic tables, large blue umbrellas, a small pop-up tent and a few trees.
+- Long, low flat-roofed buildings behind the stands, one with a row of flags along the roof edge.
+
+**The crowd**
+
+- Small groups of two to five, walking both ways down the middle, with gaps between groups. Lines form sideways at the counters and do not block the middle.
+- One guest on a mobility scooter. Children with adults.
+- Everyone throws a long, clear shadow across the paving. That is the target for shadows on guests.
+
+In the game: a vendor's grade shows in its sign. Grade 1 is a plain trailer with a small faded board. Each grade adds height, a second board, flags, lights, and at the top planters and a clean apron. Names and menus on the real signs are not used.
+
+**Second photo, midday, the same row from further along**
+
+- The walkway is a parking lot the rest of the year. Painted stall lines show through on the asphalt beside the brick strip.
+- Stands are seen from above, so their roofs matter: flat white roofs with vents and equipment, and on one stand a ring of tall feather flags standing up from the roof edge.
+- More stand types in one row: a yellow canopy tent with a counter under it, a trailer with one large picture sign across its whole top, a stand with a blue striped awning and a tall blue sign.
+- An open lot beside the row with picnic tables, two very large round umbrellas (one red, one blue), trash cans and utility boxes on posts.
+- A row of small white peaked tents and one large white tent roof further off.
+- Tall feather flags in a row along a flat roofline.
+- Trees and a faint city skyline on the horizon.
+
+Map check: both chairlift photos agree with `assets/data/ohio/map.json`. The arena is west of the lift line, the concert hall is east of it, and the food row runs under the line.
+
+## Arena
+
+Source: seen at the edge of one chairlift photo, then two photos from Alex of the front and the inside.
+
+**Outside**
+
+- A very large hall under a long, shallow arched roof of pale gray ribbed metal. The end wall is filled in with the same gray metal above the brick.
+- The front is dark red brick, two stories, with pale stone bands, caps and corner blocks.
+- The entrance sits between two square brick piers that rise above the roofline of the front and end in stepped, rounded tops.
+- Between the piers: a tall open doorway at ground level with glass doors either side, a row of four arch-topped windows above, and the building's name in white block letters on a curved brick band.
+- Brick wings run off both sides with two rows of square, many-paned windows. A low flat-roofed brick annex stands at one end.
+- A row of metal vent hoods lines the bottom of the gray wall, just above the brick.
+- A sponsor's sign hangs high on the gray end wall.
+- A white three-rail fence stands in front, on plain asphalt.
+
+**Inside**
+
+- An oval dirt floor ringed by a low pale wall, with tiered seats in red and blue all the way round and dark arched steel trusses overhead. A scoreboard hangs over the middle.
+- In the photo a horse show is on: horses, handlers and judges on the floor, a thin crowd in the seats.
+
+In the game: no real name or logo. The arched roof is what the camera sees, so it carries the look, with the brick front and its two piers below. Proposed: the end wall is a sponsorship placement. Proposed: when a show is on, its event card uses a view of the floor.
+
+## Concert hall
+
+Source: seen at the edge of one chairlift photo, then four photos from Alex: from the air, from the parking lot, the entrance, and inside.
+
+**Outside**
+
+- A huge plain box. Gray ribbed metal walls on a low tan block base, under a very wide, low-pitched roof in gray metal.
+- Three small square cupolas sit along the ridge, each with a red hipped roof and a flagpole. They are the only color on the building.
+- The name is in white letters high on the gray wall.
+- The entrance is on one long side: a flat white canopy on round columns, with a large black sign above it. The sign has a tall arch-topped middle panel and a lower panel either side, and it lists the season's concerts.
+- A lit board on the edge of the canopy names tonight's act.
+- Flower planters at the doors, speakers on the canopy, a strip of lawn and a row of trees along the wall.
+- One end has loading doors, parked semi-trailers and concrete barriers.
+
+**Around it** (from the air)
+
+- The entrance side faces a paved plaza with very large round umbrellas in red, yellow, blue and teal, picnic tables and a row of food stands. Beyond that is the walkway with the crowd.
+- The ride midway fills the lot behind and beside the building, with rows of trailers and trucks parked between the rides and the wall.
+- A small curved-roof building in green and gray stands near one corner.
+
+**Inside**
+
+- One flat floor filled with rows of chairs, raised banks of red seats along the sides and back, a stage at one end with screens either side, and bare steel roof frames with hanging lights.
+
+Map check: the plaza with the umbrellas lies between the hall and the chairlift, and the rides lie on the other side, as `map.json` has them.
+
+In the game: a plain gray box with three red-capped cupolas. Proposed: the board at the entrance shows the act booked for that night, by its game name, and stays dark on a night with no concert.
+
+## Ride midway at dusk
+
+Source: one photo from Alex, taken from high up at dusk, looking across the ride midway toward the pavilions and the city skyline. This is the look target for the night phase.
+
+**Rides**
+
+- A drop tower: a tall open lattice mast with a ring of seats at the top and light strips running its full height.
+- A second, thinner light tower.
+- A big wheel with colored gondolas and lit spokes.
+- A loop ride: a tall dark ring outlined in lights.
+- A pendulum ride: a long lit arm swinging from a frame, with a round sign at the pivot.
+- A pair of tall lit columns with a spinning ride at the base.
+- Low spinning rides with lit arms, and a fun house with a painted front.
+- Every ride is outlined in light strips that change color. The lights carry the shape. The steel itself is barely visible.
+
+**Games and food**
+
+- Game tents with round striped tops, red and white or blue, orange and yellow, some with a row of bulbs along the edge.
+- One large round red and white striped top with bulbs along its rim.
+- A stars and stripes tent.
+- Food stands with tall lit picture boards on truss frames and a lit counter below.
+
+**Behind the rides**
+
+- Rides stand on plain asphalt, each with fences, railings and a queue pen.
+- Behind them: white trailers, trucks, generators and campers parked in rows, and tall light poles.
+
+**The setting**
+
+- The pavilions sit beyond the rides, as the map has them: the ride midway is north of the three pavilions.
+- Trees, then a city skyline along the horizon. The sky is pale pink and gray.
+- The crowd is thickest in the lane between the games and the rides.
+
+In the game: rides get light strips that follow their shape and switch on at dusk. A run-down ride has dead sections of lights. The lot behind the rides is where vendor and operator trailers park. Proposed: a plain, made-up skyline band on the horizon to the south.
+
+## Food stands, up close
+
+Source: eight photos from Alex of food stands at fairs. Vendor names, brand names and menus on the real signs are not used.
+
+**What each one shows**
+
+1. A yellow trailer with a picture sign box on top as tall as the trailer, edged in small bulbs. Red and white polka dot skirt to the ground. Menu boards in the windows, a sandwich board out front. A staff golf cart parked beside it.
+2. A plain white box trailer. A printed banner is tied to two poles above it. Two framed sign panels on the front, a hand-written whiteboard menu in the window, printed panels stuck on below the counter, a patchy red and white striped skirt, a propane tank at the end. Cracked asphalt, grass at the edge, lot numbers painted on the ground.
+3. Three stands in a row on an open lot under a tall light pole. Each has a full-width sign band, a row of tall feather flags along the roof in its own colors, a colored skirt and menu boards propped out front.
+4. A clean white trailer with a tall white sign wall and large red letters, a teal and white striped awning over the window, a matching striped base, and white planters of flowers out front.
+5. Three small built stands side by side. Each is a square booth with a red pitched fabric roof, blue posts and counter trim, gray board walls, a shaped sign standing on the roof and a floodlight above the sign. Planters, a green mat, picnic benches in front, a barrel trash can and a recycling bin.
+6. A white trailer on a corner, serving on two sides, with two long sign boards on top that list everything it sells, edged in blue and white bulbs. Blue and white striped skirt with painted food pictures, large striped flags on poles, sandwich boards, two tall propane tanks at the end.
+7. A teal wrapped trailer with a two-story sign box on top, taller than the trailer itself. Light bars reach out over the signs on metal arms, and model cups of fries hang from arms at the corners. Matching teal skirt with a red wave trim. It sells one thing.
+8. A showpiece: a stepped, crown-shaped sign with a starburst outline and bulb borders, giant food pictures, round signs hanging on arms either side, flags on poles, a red sign band in three panels, red and black checkered floor tiles out front, potted plants, and a cash machine kiosk beside it.
+
+**Stand types for the vendor kit**
+
+- Box trailer, serving on one side.
+- Corner trailer, serving on two sides.
+- Wrapped trailer with a sign topper.
+- Built stand with a fabric roof on posts.
+- Canopy tent with a counter.
+- Cart or small kiosk.
+- Food truck. None of these photos shows one, so it still needs a reference.
+- Game stall. Seen only from a distance so far: round striped tops, prizes hung along the front.
+
+**Parts that change from stand to stand**
+
+- Topper: none, a banner on poles, one board, stacked boards, a shaped crown, a two-story box.
+- Edge: plain, bulbs, rosettes.
+- Roof: vents and equipment, a row of feather flags, flag poles, light bars on arms, hanging models, a floodlight.
+- Awning: none, a flat flap, striped fabric.
+- Skirt: none with wheels and hitch showing, striped, polka dot, wrapped to the ground.
+- Apron: bare ground, a mat, checkered tiles, planters.
+- Loose items: sandwich board, propane tanks, trash and recycling pair, propped menu boards, picnic table, floor fan.
+- Colors: two main colors per vendor, carried through sign, awning and skirt.
+
+**The grade ladder, as it will look**
+
+1. Plain white trailer, a banner tied to poles, a hand-written menu, wheels, hitch and propane showing, a patchy skirt, weeds at the edge. (Photo 2.)
+2. Sign boards with bulb edges, a striped skirt, flags, sandwich boards. Often sells a bit of everything. (Photos 3 and 6.)
+3. A full wrap or a clean white body, a shaped or picture topper, an awning, a tidy skirt, planters. (Photos 1, 4 and 5.)
+4. A sign taller than the stand, light bars, hanging models, a tiled apron, everything color matched. Usually known for one thing. (Photos 7 and 8.)
+
+In the game: every stand is assembled from these parts, so two stands of the same type and grade still differ. Neighbors never share a color pair. Flags are plain stripes or pennants in the stand's own colors. Because the camera looks down, the roof and the topper carry the look, so each roof gets something on it. Proposed: the sign shows whether a vendor sells one thing or a bit of everything.
+
+## Big vendor hall
+
+Source: three photos from Alex: the entrance, and two inside.
+
+**Outside**
+
+- A long, flat-roofed, red brick building with a dark band along the top of the wall.
+- The entrance is a tall, flat concrete canopy standing out from the wall on four tall square concrete columns. The building's name stands on top of the canopy in large white block letters.
+- Behind the columns: a two-story bay of dark glass with four pairs of dark doors.
+- Black iron railings and concrete bollards either side of the doors. Drink vending machines against the wall.
+- The walkway in front is brick with pale bands.
+
+**Inside**
+
+- One huge open room. Polished concrete floor, white steel roof trusses, bare ducts and rows of hanging lights.
+- Tall white columns in a grid, each marked with an aisle letter and number.
+- Two kinds of booth:
+  - A drape booth: black curtains on a pipe frame around three sides, a sign across the top, carpet on the floor, banner stands, a counter with a screen, and tubs of giveaways. One has a prize drop game and a claw machine to pull people in.
+  - A table booth: rows of tables under pale cloths, piled with goods, with shelves behind and boxes underneath.
+- Wide aisles between the rows, wide enough for a crowd to pass both ways.
+
+In the game: a flat roof, so the roof needs equipment on it, and the tall canopy with the letters marks the door. Booths sit in a grid of aisles and come in the two kinds above, colored by category. Proposed: opening a hall lifts its roof to show the booth grid, so the player places and swaps booths on the floor itself.
+
+## Game stalls and ticket booths
+
+Source: seen in the chairlift photos, from above and at a distance. An eye-level photo from the front would still help.
+
+- A long game trailer with a counter down one side, a row of stools at the counter, a stars and stripes awning, and prizes hung in a row along the top. Players sit side by side and race.
+- A small square stall under a blue peaked top with a star pattern, with prizes hung around all four sides.
+- A stall under a red and white striped awning, with bright prizes filling the whole front.
+- A game trailer whose whole side is one loud painted picture.
+- Ticket booths: tall, narrow blue boxes with a yellow sign on top, standing alone in the open.
+- Kiddie rides sit under small round tops in bright stripes. The carousel has a round top with a red, blue and yellow starburst and an ornate gold rim.
+
+## Long modern hall north of 17th Avenue
+
+Source: seen behind the chairlift's north station, then three photos from Alex: the entrance, the glass corner, and from the air.
+
+- A very long, low, modern building under one huge, low-pitched roof of gray ribbed metal.
+- The long side has a red brick base with a wide band of white panels above it. The band is cut by long, shallow diagonal lines, so the white seems to rise and fall along the wall.
+- Halfway along, a glass box pushes out above the main doors. Below it a flat white canopy carries the building's name in dark block letters.
+- At the doors: red brick piers, a row of glass doors with a strip of bright colored panels above them, and large planters of flowers either side.
+- One end is a two-story glass block wrapped in a thick white frame. It stands out over a covered porch on slender white columns that split into a V at the top.
+- Along the wall: benches, trash cans, planters, drink machines and one large mural panel on the brick.
+- In front: a lawn with flower beds at the glass end, and a striped parking lot along the long side with feather flags on stands.
+
+In the game: the roof is plain, so the white band with its diagonal lines and the glass box over the doors carry the look. This is the newest-looking building on the grounds, a clear contrast with the brick arena and the wooden pavilions.
+
+## Second hall north of 17th Avenue
+
+Source: two photos from Alex of the front, and the venue's published floor plan.
+
+- A wide, low building with a shallow gable roof in gray metal and pale cream walls.
+- The entrance is in the middle of the gable end, between two tall red brick piers. The name is spelled out in separate black diamond-shaped tiles with white letters, in two rows, on a frame between the piers.
+- Below the name: a tall window, a tan fabric awning and a pair of doors.
+- Either side of the piers: a large tan roll-up door.
+- To one side: a brick wall with a big round opening in it, under a sloping slatted roof, and a long brick planter wall with a bench built along it.
+- Floor plan: two halls end to end, split by a folding wall, with a stage at one end and a truck-sized roll-up door at the other. Beside them: an air-conditioned cafeteria, a kitchen and four small meeting rooms.
+- Sizes on the plan: the two halls together are about 234 ft long and 70 ft wide. The cafeteria is 100 ft by 65 ft. The whole building is roughly 290 ft by 150 ft, about 88 m by 46 m.
+
+In the game: a plain building, told apart by the diamond letters and the round opening. It has a stage and a cool room to eat in.
+
+## Show arena with the green roof
+
+Source: seen in the distance from the chairlift, beyond the giant slide.
+
+- A long, low building with a green metal roof and tan walls, its name on the gable end, and parked cars in front.
+
+## Nature park: the pond and its stage
+
+Source: two photos from Alex, the pond and the way in, and his note that log cutting shows are held on the water here.
+
+**The way in**
+
+- Two square pillars of rough tan stone blocks stand either side of the path. A wooden beam crosses between them carrying a long sign, and above it a dark metal arch spells the park's name in red letters.
+- Curved flower beds edged in stone sit in front of each pillar, planted in red and white. A boulder with a bronze plaque sits in one bed.
+- The path runs straight in under big trees, with tall ornamental grass to one side and a log-sided building to the other. A trash and recycling pair stands by one pillar.
+- It reads as a park gate, not a fair gate: stone, wood and plants, and the only color is the red lettering and the flowers.
+
+**The pond**
+
+- A pond in deep shade, ringed by tall trees. A fountain jet rises in the middle, and small waterfalls run over piled boulders planted with flowers.
+- At the water's edge: a wide wooden deck with a stage on it. The stage roof is an open gable on heavy timber posts with crossed braces, stained brown, with the park's name on the front beam and a speaker on each front post.
+- A floating log lies along the edge of the deck, and a line of floats crosses the pond.
+- Facing the stage across a strip of water: a grass slope with long timber benches in curved rows and bark paths between them.
+- Behind the stage: a tall wooden fence. Beyond the pond: a paved path with a rail fence, a small cabin-style building and a wooden play structure.
+- Everything is wood, stone, water and green. No bright signs.
+
+Map check: `map.json` has this as the nature amphitheater in the southeast corner, beside the kayak pond.
+
+**Also in the park** (Alex, with two photos of the bird house)
+
+- A covered area where guests walk through and see birds. It is a frame of pale timber posts and rails with fine mesh for walls and roof, set under the trees. A curved path leads in, and small signs on the posts name the birds.
+- At the way in: a blue sign with white letters on the frame, low log rails either side of the path, and a picture board about the exhibit. Inside the mesh the ground is planted, with rocks and a small stream running out under the frame.
+- In front of it: a row of tall display boards on the same timber posts, in teal and green, showing wildlife art and writing. Flat cutout animals stand on the ground in front: two deer, a turkey and a fox. Red, white and blue bunting hangs along the top rail.
+- The ground is bark and gravel in dappled shade.
+- A second covered area with butterflies. No photo yet.
+- A giant red bird statue (one photo from Alex): a glossy red cardinal with a black face and an orange beak, perched on a carved tree stump, on a square pedestal of stone blocks with a plaque. It stands about three times a person's height, in a flower bed.
+- A bear mascot figure for forest fire safety (Alex). It is a protected real character and is not used in the game.
+- Behind the statue in the photo: a white peaked tent with a banner where guests rent wheelchairs and scooters.
+
+In the game: the fair gets its own big red bird statue, of our own design, as a meeting point and photo spot. It fits the fair's game name. The park gets its own ranger mascot, not the real bear. Scooter rental is a guest service, already in `map.json`.
+
+Neither is in `map.json` yet. The printed map's legend does not list them, and where they sit in the park is not known.
+
+In the game: the calm corner of the grounds, the opposite of the midway. Timber shows on the water are one of the fixed daily events. Proposed: the park's shade counts against heat, so guests drift here to rest on hot days.
+
+## Size check: the map's buildings are too big
+
+Found December 27 from the floor plan above. The fair's printed visitor map draws buildings larger than life, and `assets/data/ohio/map.json` was traced from it.
+
+| Building | In `map.json` | Published | Too big by, each way |
+|---|---|---|---|
+| Second hall north of 17th | 190 m by 124 m box, 149,900 sq ft | about 290 ft by 150 ft on the floor plan | about 1.9 times |
+| Big vendor hall | 341,300 sq ft | 155,000 sq ft | about 1.5 times |
+| Long modern hall | 237,700 sq ft | 75,000 sq ft of exhibit floor | up to 1.8 times |
+| Concert hall | 176,900 sq ft | 60,000 sq ft of open floor | up to 1.7 times |
+| Show arena with the green roof | 67 m by 128 m box | 300 ft by 128 ft, which is 91 m by 39 m | about 1.6 times |
+
+Published figures are from the venue's rate sheet and building pages: https://www.ohioexpocenter.com/p/planevent/pricing and https://www.ohioexpocenter.com/p/facilities/celeste-center. Some are floor space inside the walls, so the real gap for those is smaller than shown, but every building checked comes out too big.
+
+Why it matters: oversized buildings leave walkways that are too narrow, which would squeeze the crowd in the game. To do before the real grounds are built: collect a published size for every building, pin the map's scale to one known distance, and shrink each footprint around its center.
+
+## What changed on the real grounds for 2026
+
+Checked December 27, after Alex said the fine arts building may have been torn down.
+
+- Torn down, as reported in 2024: the Buckeye Building, the maintenance administration office, the Agriculture and Horticulture Building and the Ohio Building. Source: https://www.constructionequipmentguide.com/ohio-expo-center-and-state-fairs-260m-renovation/64777
+- New for 2026: the Ohio Showcase Building, the Ohio Agriculture Center, and a Town Square with misting and a new children's carousel. Source: https://www.wosu.org/2026-07-22/460m-overhaul-of-ohio-state-fair-is-finished-in-time-for-2026
+- Renovated for 2026, same source: the dairy building, the big vendor hall and the North Commercial Pavilion.
+- The fine arts building: the 2023 master plan had it down for a renovation, not demolition, and it is on the 2026 visitor map. Nothing found on whether the work was done or how it looks now. Source for the plan: https://www.axios.com/local/columbus/2023/08/03/ohio-state-fairgrounds-overhaul-proposal
+
+What this means for the photos: a photo taken before 2026 may show the old look. The vendor hall entrance above may be one of those.
+
+Proposed: use the difference. Where a building has an old look and a renovated look, the old one is its run-down state and the new one is its restored state.
+
+## Still needed
+
+Two photos of each is plenty. A view that shows the roof helps most, since the game looks down.
+
+1. Dairy building: the outside.
+2. One livestock barn up close.
+3. Fine arts building, as it looks now. Its current state is not confirmed.
+4. A food truck.
+5. A game stall from the front, at eye level.
+6. The butterfly house in the nature park, and where it and the bird house sit.
+7. The state-run food court, the kiddie ride area up close, and one of the other gates.
