@@ -7,8 +7,6 @@
     "goat": {"bodies": [{"body": "goat-brown", "look": 0, "share": 1}, {"body": "goat-white", "look": 0, "share": 1}]},
     "horse": {"bodies": [{"body": "horse-brown", "look": 0, "share": 1}, {"body": "horse-lightbrown", "look": 0, "share": 1}]},
     "donkey": {"bodies": [{"body": "donkey", "look": 0, "share": 1}]},
-    "alpaca": {"bodies": [{"body": "modeled-llama", "look": 0, "share": 1}, {"body": "modeled-llama", "look": 1, "share": 1}, {"body": "modeled-llama", "look": 2, "share": 1}]},
-    "rabbit": {"bodies": [{"body": "rabbit", "look": 0, "share": 1}, {"body": "rabbit", "look": 1, "share": 1}, {"body": "rabbit", "look": 2, "share": 1}]},
     "chicken": {"bodies": [{"body": "chicken-brown", "look": 0, "share": 1}, {"body": "chicken-white", "look": 0, "share": 1}], "few": {"body": "rooster", "look": 0, "share": 0.16, "most": 2}},
     "duck": {"bodies": [{"body": "duck-female", "look": 0, "share": 1}, {"body": "duck-male", "look": 0, "share": 1}]},
     "goose": {"bodies": [{"body": "goose-grey", "look": 0, "share": 1}, {"body": "goose-white", "look": 0, "share": 1}]}

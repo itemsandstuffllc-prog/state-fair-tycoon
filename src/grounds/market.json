@@ -1,0 +1,12 @@
+{
+  "note": "The market booths that stand in rows. Tops are the shapes of the canopy and how often each turns up at grades 1 to 4. Goods are what lies on the table. Shares say how many booths, as a part of 1, have a thing at each grade. Measures are in metres.",
+  "seed": 17,
+  "tops": [{ "peak": 3, "gable": 2 }, { "peak": 4, "gable": 2, "hip": 2 }, { "peak": 3, "gable": 1, "hip": 2 }, { "peak": 3, "hip": 3 }],
+  "goods": ["hats", "jars", "rugs", "plants", "boxes", "bags"],
+  "shares": { "patch": [0.6, 0.15, 0, 0], "worn": [0.9, 0.2, 0, 0], "stripes": [0.15, 0.35, 0.5, 0.6], "scallops": [0.1, 0.4, 0.8, 1], "back": [0.5, 0.65, 0.8, 0.9], "lights": [0.2, 0.55, 0.9, 1], "rail": [0.4, 0.45, 0.45, 0.45], "crates": [0.6, 0.35, 0.2, 0.1] },
+  "half": 1.38, "edge": 1.56, "eave": 2.3, "rise": 1.15, "hip": 0.75, "hem": 0.24, "table": 0.86,
+  "seconds": ["#f6efdd", "#f6efdd", "#f4d35e", "#2f7f86", "#dfe3e5"],
+  "cloths": ["#efe6d0", "#d9c7a0", "#7c8c93", "#8c3f35", "#3f6a5c", "#4c5f86"],
+  "wares": ["#c8402f", "#e0a92e", "#2f7f86", "#7b5aa0", "#3f8a55", "#d65f8a", "#f1ead8", "#8a5a3a"],
+  "colors": { "pole": "#dfe3e5", "foot": "#6b7074", "faded": "#c4bcaa", "patch": "#a9a08c", "wood": "#a9793f", "leaf": "#4f7d36", "pot": "#b5653f", "bulb": "#ffe3a0", "wire": "#33363d" }
+}

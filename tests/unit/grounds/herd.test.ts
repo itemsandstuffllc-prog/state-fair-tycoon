@@ -158,9 +158,9 @@ describe('which animals are where', () => {
     expect(Object.keys(count(herd, 'long-stable-complex'))).toEqual(['horse']);
     expect(Object.keys(count(herd, 'prairie-stock-center'))).toEqual(['cow']);
     expect(Object.keys(count(herd, 'happy-hog-barn'))).toEqual(['pig']);
-    expect(Object.keys(count(herd, 'hutch-coop-pavilion')).sort()).toEqual(['chicken', 'duck', 'goat', 'goose', 'rabbit']);
-    expect(Object.keys(count(herd, 'cluck-oink-yard')).sort()).toEqual(['alpaca', 'chicken', 'donkey', 'duck', 'pig']);
-    expect(Object.keys(count(herd, 'young-sprouts-discovery-barn')).sort()).toEqual(['alpaca', 'goat', 'rabbit']);
+    expect(Object.keys(count(herd, 'hutch-coop-pavilion')).sort()).toEqual(['chicken', 'duck', 'goat', 'goose']);
+    expect(Object.keys(count(herd, 'cluck-oink-yard')).sort()).toEqual(['chicken', 'donkey', 'duck', 'goat', 'pig']);
+    expect(Object.keys(count(herd, 'young-sprouts-discovery-barn')).sort()).toEqual(['chicken', 'duck', 'goat', 'sheep']);
     const donkeys = herd.beasts.filter((b) => b.kind === 'donkey').length;
     expect(donkeys).toBeGreaterThan(0); expect(donkeys).toBeLessThan(3);
     expect(new Set(herd.beasts.map((b) => b.kind))).toEqual(new Set(KINDS));

@@ -173,7 +173,7 @@ describe('a rigid animal in the new form', () => {
 
 describe('the baked livestock', () => {
   it('is what the lists ask for, and holds the four calm clips and no others', () => {
-    expect(BODIES).toEqual([...Object.keys(recipes.bodies), 'rabbit']);
+    expect(BODIES).toEqual(Object.keys(recipes.bodies));
     for (const [name, m] of Object.entries(motions)) { expect(Object.keys(m.clips), name).toEqual([...CLIPS]); for (const c of Object.values(m.clips)) expect(c.moves.length).toBe((m.bones.length / 3) * 7 * c.frames); }
     expect(JSON.stringify(livestock)).not.toMatch(/death|hit\b|run|gallop|jump/i);
   });
@@ -182,7 +182,7 @@ describe('the baked livestock', () => {
       const h = hideOf(body), bones = motions[baked[body]!.motion]!.bones.length / 3;
       expect([...h.of, ...h.two].every((b) => b < bones), body).toBe(true); expect(h.share.every((s) => s >= 0.5 && s <= 1)).toBe(true);
       if (h.uvs) { expect(h.uvs.length).toBe(h.of.length * 2); expect(h.uvs.every((u) => u >= -0.001 && u <= 1.001)).toBe(true); }
-      if (body !== 'rabbit') { expect(h.far / h.full, body).toBeGreaterThan(0.12); expect(h.far / h.full).toBeLessThan(0.26); }
+      expect(h.far / h.full, body).toBeGreaterThan(0.12); expect(h.far / h.full).toBeLessThan(0.26);
       expect(h.slopes.every(Number.isFinite)).toBe(true);
     }
   });

@@ -1,0 +1,22 @@
+{
+  "note": "The three older food stands: a tent, a hut of boards and a box trailer. Tops are the shapes of the roof and how often each turns up at grades 1 to 4. Goods are what stands on the counter. Shares say how many of a hundred stands, as a part of 1, have a thing at each grade. Measures are in metres before the stands' own scale.",
+  "seed": 53,
+  "tops": {
+    "tent": [{ "peak": 2, "gable": 2 }, { "peak": 3, "gable": 2, "hip": 2 }, { "peak": 2, "gable": 1, "hip": 2 }, { "peak": 2, "hip": 3, "twin": 2 }],
+    "booth": [{ "tin": 3, "flat": 1 }, { "tin": 1, "flat": 2, "gable": 2 }, { "flat": 1, "gable": 3, "hip": 1 }, { "gable": 2, "hip": 2 }],
+    "trailer": [{ "plain": 1 }, { "plain": 2, "vents": 1 }, { "vents": 2, "deck": 1 }, { "deck": 1 }]
+  },
+  "goods": ["jugs", "warmer", "cups", "crates", "trays"],
+  "shares": {
+    "patch": [0.95, 0.35, 0.05, 0], "worn": [1, 0.25, 0, 0], "lights": [0.3, 0.75, 1, 1], "flag": [0.05, 0.3, 0.7, 1], "scallops": [0.1, 0.6, 1, 1], "stripes": [0, 0.75, 0.85, 1], "sides": [0.35, 0.6, 0.8, 0.9],
+    "gas": [0.9, 0.6, 0.25, 0], "cooler": [0.8, 0.6, 0.4, 0.3], "boxes": [0.9, 0.55, 0.2, 0], "pair": [0.05, 0.3, 0.8, 1], "planters": [0, 0.1, 0.7, 1], "wraps": [0, 0.25, 0.8, 1], "mat": [0, 0.2, 0.6, 1]
+  },
+  "tent": { "half": 2.35, "edge": 2.54, "eave": 2.5, "rise": 2, "hip": 1.15, "cap": 0.3, "counter": 2.12, "hem": 0.32, "stripes": 8, "ropes": [3.02, 2.52] },
+  "booth": { "half": 1.75, "back": -1.75, "front": 1, "wall": 1, "eave": 2.62, "rise": 1.05, "over": 0.14, "planks": 9, "awning": [2.72, 1.1, 2.46, 2.1] },
+  "trailer": { "front": -2.2, "back": 2.95, "side": 1.15, "middle": -0.6, "floor": 0.6, "roof": 3.05, "window": [-1.15, 1.85], "sill": 1.45, "lintel": 2.6, "awning": [2.95, 0.56, 2.7, 1.72] },
+  "colors": {
+    "pole": "#dfe3e5", "iron": "#4a4e54", "steel": "#c3c8cc", "metal": "#8d9299", "rope": "#e6dcc0", "peg": "#5d4a36", "wood": "#b98a58", "woodDark": "#7d5a38", "plank": "#cdb58e", "cloth": "#f2ead6", "floor": "#a99a7e", "rust": ["#8a5a3a", "#9d6b45", "#7a4c30"], "tin": "#aeb3b2", "tinDark": "#969c9c",
+    "patch": ["#c9b98f", "#8f9a9c", "#b0a184"], "bulb": "#ffe3a0", "light": "#ffe9bd", "bin": "#4f575a", "binToo": "#2f66a3", "leaf": "#4f7d36", "flower": ["#e2557c", "#f2c23c", "#f4efe2"], "pot": "#b5653f", "cooler": "#c5372b", "coolerToo": "#2f66a3", "lid": "#f4f1e8",
+    "crate": "#a9793f", "jugs": ["#f3d84a", "#ef7fa0", "#c98f4a"], "cups": "#f6f1e4", "dark": "#23252b", "sauce": ["#c5372b", "#f0c22f", "#f4efe2", "#5f7d34"], "warm": "#ffcf85", "tarp": "#5f86a3"
+  }
+}

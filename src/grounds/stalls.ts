@@ -59,7 +59,7 @@ function boardsOf(kind: string): Board[] {
 function bay(k: number): [number, number] { const { half: h, end } = THREE, x = -h + end + 0.06, w = (h * 2 - end - 0.12) / 3; return [x + w * k, x + w * (k + 1)]; }
 
 /** The middles of a row of so many between two ends. */
-const spread = (a: number, b: number, n: number): number[] => Array.from({ length: n }, (_, i) => a + ((b - a) * (i + 0.5)) / n);
+export const spread = (a: number, b: number, n: number): number[] => Array.from({ length: n }, (_, i) => a + ((b - a) * (i + 0.5)) / n);
 
 /** Where a stall's moving parts rest. A stall of a kind without any gets empty lists. */
 export function playSpots(kind: string): PlaySpots {
@@ -80,7 +80,7 @@ export function playSpots(kind: string): PlaySpots {
 }
 
 /** A plain round soft toy: a ball with a paler belly and two ears of one of three kinds. No known character. It looks along +z. */
-function toy(p: Parts, x: number, y: number, z: number, k: number, color: string, size = 1): void {
+export function toy(p: Parts, x: number, y: number, z: number, k: number, color: string, size = 1): void {
   const m = p.solid, s = size, pale = mixColors(color, '#fff8ea', 0.6);
   m.ball(0.19 * s, x, y, z, color);
   for (const e of [-1, 1]) flat(m, k % 3 === 0 ? oval(0, 0, 0.07 * s, 0.07 * s, 5) : k % 3 === 1 ? [[-0.035 * s, -0.05 * s], [0.035 * s, -0.05 * s], [0.03 * s, 0.17 * s], [-0.03 * s, 0.17 * s]] : [[-0.07 * s, -0.04 * s], [0.07 * s, -0.04 * s], [e * 0.03 * s, 0.13 * s]], [x + e * 0.11 * s, y + 0.18 * s, z + 0.04 * s], k % 3 === 1 ? pale : color);
@@ -89,20 +89,20 @@ function toy(p: Parts, x: number, y: number, z: number, k: number, color: string
 }
 
 /** Toys hung on a wire grid in upright blocks of one colour each. */
-function wallOfToys(p: Parts, x0: number, x1: number, y0: number, rows: number, z: number, set: readonly number[], size = 1.05, block = 2): void {
+export function wallOfToys(p: Parts, x0: number, x1: number, y0: number, rows: number, z: number, set: readonly number[], size = 1.05, block = 2): void {
   const n = Math.max(1, Math.floor((x1 - x0) / (0.4 * size))), step = (x1 - x0) / n, high = rows * 0.42 * size;
   for (let r = 0; r <= rows; r++) box(p, x1 - x0, 0.025, 0.025, (x0 + x1) / 2, y0 - 0.2 * size + (high * r) / rows, z, C.grid);
   for (let c = 0; c < n; c++) for (let r = 0; r < rows; r++) { const b = Math.floor(c / block); toy(p, x0 + step * (c + 0.5), y0 + r * 0.42 * size, z + 0.16, b, data.prizes[set[b % set.length]!]!, size); }
 }
 
 /** Toys in a column down a post. */
-function column(p: Parts, x: number, y: number, z: number, n: number, first: number, set: readonly number[], size = 1.1): void { for (let k = 0; k < n; k++) toy(p, x, y + k * 0.4 * size, z, first + (k >> 1), data.prizes[set[(first + (k >> 1)) % set.length]!]!, size); }
+export function column(p: Parts, x: number, y: number, z: number, n: number, first: number, set: readonly number[], size = 1.1): void { for (let k = 0; k < n; k++) toy(p, x, y + k * 0.4 * size, z, first + (k >> 1), data.prizes[set[(first + (k >> 1)) % set.length]!]!, size); }
 
 /** Toys in a row that hang from an edge. */
-function hung(p: Parts, x0: number, x1: number, n: number, y: number, z: number, set: readonly number[], size = 1.08): void { spread(x0, x1, n).forEach((x, k) => { box(p, 0.03, 0.16, 0.03, x, y + 0.3 * size, z - 0.03, C.metal); toy(p, x, y, z, k + (k >> 2), data.prizes[set[(k >> 1) % set.length]!]!, size); }); }
+export function hung(p: Parts, x0: number, x1: number, n: number, y: number, z: number, set: readonly number[], size = 1.08): void { spread(x0, x1, n).forEach((x, k) => { box(p, 0.03, 0.16, 0.03, x, y + 0.3 * size, z - 0.03, C.metal); toy(p, x, y, z, k + (k >> 2), data.prizes[set[(k >> 1) % set.length]!]!, size); }); }
 
 /** A tent top in stripes from the edge of a roof up to a point. It hangs in a curve, and a plain band runs round its edge. */
-function tentTop(p: Parts, w: number, d: number, low: number, high: number, colors: readonly string[], n: number, x: number, z: number, band: string): void {
+export function tentTop(p: Parts, w: number, d: number, low: number, high: number, colors: readonly string[], n: number, x: number, z: number, band: string): void {
   const m = p.solid, mid = low + (high - low) * 0.33, corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]] as const, peak: Vec = [x, high, z];
   let k = 0;
   corners.forEach(([a, b], side) => {
@@ -116,7 +116,7 @@ function tentTop(p: Parts, w: number, d: number, low: number, high: number, colo
 }
 
 /** A side of the stall lifted up as an awning, with rows of small lamps on its underside if it has any. */
-function flip(p: Parts, x0: number, x1: number, y: number, z: number, out: number, rise: number, top: string, under: string, lamps: boolean): void {
+export function flip(p: Parts, x0: number, x1: number, y: number, z: number, out: number, rise: number, top: string, under: string, lamps: boolean): void {
   const w = x1 - x0, m = (x0 + x1) / 2;
   p.solid.quad([x0, y + rise, z + out], [x1, y + rise, z + out], [x1, y, z], [x0, y, z], top);
   p.solid.quad([x0, y - 0.05, z], [x1, y - 0.05, z], [x1, y + rise - 0.05, z + out], [x0, y + rise - 0.05, z + out], under);
@@ -126,7 +126,7 @@ function flip(p: Parts, x0: number, x1: number, y: number, z: number, out: numbe
 }
 
 /** The waist-high counter with a printed cloth round its foot and a scalloped edge. */
-function counter(p: Parts, x0: number, x1: number, z: number, kind: 'blocks' | 'stripes' | 'spots' | 'drops', colors: readonly string[], step: number, top: string): void {
+export function counter(p: Parts, x0: number, x1: number, z: number, kind: 'blocks' | 'stripes' | 'spots' | 'drops', colors: readonly string[], step: number, top: string): void {
   const w = x1 - x0, m = (x0 + x1) / 2, n = Math.max(1, Math.round(w / step)), u = w / n, [a, b, c, d] = colors as [string, string, string, string];
   box(p, w, 0.94, 0.24, m, 0.47, z - 0.13, b);
   for (let k = 0; k < n; k++) {
@@ -167,13 +167,13 @@ function bottleShelf(p: Parts, x0: number, x1: number, z: number, n: number): vo
 }
 
 /** The name of a stall in a panel with a shaped top, the same on both faces. */
-function nameBoard(p: Parts, words: string, wide: number, high: number, x: number, y: number, z: number, ground: string, ink: string, edge: string): void {
+export function nameBoard(p: Parts, words: string, wide: number, high: number, x: number, y: number, z: number, ground: string, ink: string, edge: string): void {
   slab(p.solid, [[-wide / 2 - 0.07, -0.07], [wide / 2 + 0.07, -0.07], [wide / 2 + 0.07, high], [wide * 0.3, high + 0.1], [0, high + 0.24], [-wide * 0.3, high + 0.1], [-wide / 2 - 0.07, high]], 0.1, [x, y, z], edge);
   bothSides(p, words, { wide, high, x, y, z, off: 0.07, ink, ground, edge, lines: 1 });
 }
 
 /** Rubber mats in two colours along the front. */
-function mats(p: Parts, x0: number, x1: number, z0: number, z1: number): void { const n = Math.round((x1 - x0) / 0.8), u = (x1 - x0) / n; for (let k = 0; k < n; k++) p.solid.sheet([[x0 + u * k + 0.01, z0], [x0 + u * (k + 1) - 0.01, z0], [x0 + u * (k + 1) - 0.01, z1], [x0 + u * k + 0.01, z1]] as Point[], 0.04, k % 2 ? C.orange : C.yellow); }
+export function mats(p: Parts, x0: number, x1: number, z0: number, z1: number): void { const n = Math.round((x1 - x0) / 0.8), u = (x1 - x0) / n; for (let k = 0; k < n; k++) p.solid.sheet([[x0 + u * k + 0.01, z0], [x0 + u * (k + 1) - 0.01, z0], [x0 + u * (k + 1) - 0.01, z1], [x0 + u * k + 0.01, z1]] as Point[], 0.04, k % 2 ? C.orange : C.yellow); }
 
 /** One function for each of the four stalls. Each takes the name to write on it. */
 const DRAW: Record<string, (p: Parts, words: string) => void> = {

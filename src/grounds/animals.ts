@@ -91,5 +91,46 @@ export function horse(): Model {
   return m;
 }
 
-/** Every kind of animal that is built in code, by its name. */
-export const ANIMALS: Readonly<Record<string, () => Model>> = { cow, pig, sheep, goat, horse };
+/** A donkey: like a horse but smaller and heavier in the head, with long ears, a pale nose and a thin tail. */
+export function donkey(): Model {
+  const m = new Model();
+  legs(m, 0.2, 0.55, 0.68, 0.15);
+  barrel(m, [[-0.85, 0.16, 0.92, 1.26], [-0.6, 0.29, 0.72, 1.36], [-0.1, 0.32, 0.64, 1.28], [0.35, 0.3, 0.66, 1.28], [0.65, 0.25, 0.74, 1.34], [0.84, 0.15, 0.9, 1.26]], (_, i) => (i === 3 || i === 4 ? PALE : COAT));
+  m.bar([0, 1.14, 0.62], [0, 1.6, 0.96], 0.32, COAT);
+  m.bar([0, 1.36, 0.54], [0, 1.78, 0.84], 0.1, DARK);
+  m.bar([0, 1.68, 0.92], [0, 1.4, 1.38], 0.27, COAT);
+  m.box(0.22, 0.2, 0.18, 0, 1.24, 1.4, PALE);
+  for (const s of [-1, 1]) m.bar([s * 0.08, 1.76, 0.88], [s * 0.18, 2.12, 0.8], 0.1, COAT);
+  m.bar([0, 1.22, -0.82], [0, 0.72, -0.94], 0.06, COAT);
+  m.box(0.1, 0.2, 0.1, 0, 0.55, -0.95, DARK);
+  return m;
+}
+
+/** A bird on two legs: a body with a tail that points up or back, a neck as long as told, and a bill. */
+function bird(size: number, neck: number, tail: number, bill: readonly [number, string], feet: string): Model {
+  const m = new Model(), s = size, y = 0.17 * s, top = y + 0.3 * s + neck;
+  for (const x of [-0.07, 0.07]) { m.box(0.03 * s, y + 0.04, 0.03 * s, x * s, 0, 0, feet); m.box(0.09 * s, 0.02, 0.13 * s, x * s, 0, 0.03 * s, feet); }
+  barrel(m, [[-0.24 * s, 0.05 * s, y + (0.16 + tail * 0.4) * s, y + (0.26 + tail) * s], [-0.12 * s, 0.13 * s, y + 0.03 * s, y + 0.3 * s], [0.06 * s, 0.15 * s, y, y + 0.29 * s], [0.2 * s, 0.09 * s, y + 0.07 * s, y + 0.28 * s]]);
+  m.bar([0, y + 0.2 * s, 0.14 * s], [0, top, 0.23 * s], 0.09 * s, COAT);
+  m.box(0.11 * s, 0.11 * s, 0.15 * s, 0, top - 0.03 * s, 0.25 * s, COAT);
+  m.box(0.05 * s + bill[0] * 0.2, 0.035 * s, bill[0], 0, top, 0.32 * s + bill[0] / 2, bill[1]);
+  pair(m, 0.012, 0.025 * s, 0.025 * s, 0.058 * s, top + 0.03 * s, 0.28 * s, DARK);
+  return m;
+}
+
+/** A hen: a round body with its tail up, a red comb and a short beak. */
+export function chicken(): Model {
+  const m = bird(1.5, 0.12, 0.14, [0.09, '#e2a13a'], '#d9a441'), top = 0.17 * 1.5 + 0.45 + 0.12;
+  m.box(0.03, 0.1, 0.16, 0, top + 0.1, 0.36, '#c9382c');
+  m.box(0.05, 0.09, 0.03, 0, top - 0.09, 0.5, '#c9382c');
+  return m;
+}
+
+/** A duck: low and long, with a flat bill. */
+export const duck = (): Model => bird(1.35, 0.08, 0.04, [0.15, '#e79a33'], '#e58a2c');
+
+/** A goose: larger than a duck, on a long straight neck. */
+export const goose = (): Model => bird(1.7, 0.42, 0.03, [0.15, '#e58a2c'], '#e58a2c');
+
+/** Every kind of animal that is built in code, by its name. They are all the kinds there are, so the barns hold the same ones in every look. */
+export const ANIMALS: Readonly<Record<string, () => Model>> = { cow, pig, sheep, goat, horse, donkey, chicken, duck, goose };

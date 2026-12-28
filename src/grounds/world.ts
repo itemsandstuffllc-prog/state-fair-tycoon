@@ -18,6 +18,7 @@ import type { Copy } from './layout.ts';
 import type { GroundsMap } from './map.ts';
 import type { Guests } from './people.ts';
 import { StageLights, driftLights, stageLight, standingLights, stripGeometry, stripMaterial } from './lights.ts';
+import { drawBooths } from './market.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
 import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
 import type { Model } from './model.ts';
@@ -138,10 +139,11 @@ export class World {
     this.add([parts.glass], material('glass'), false).renderOrder = -1;
     this.add([parts.glow], glow, false);
 
-    const stands = map.foodLots.flatMap((r) => standsOf(r, map)), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
+    const stands = map.foodLots.flatMap((r) => standsOf(r, map)), booths = map.merchandise.flatMap((r) => boothsOf(r, map)), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
     // The stands are a mesh of their own, so a change of grade will only build them again.
     const kit = newParts();
     drawStands(kit, stands, map.signs?.stands, gradeOf);
+    drawBooths(kit, booths, gradeOf, stands.length);
     const row = new Mesh(kitGeometry(kit), material('mixed'));
     row.castShadow = row.receiveShadow = true;
     row.frustumCulled = false;
@@ -157,7 +159,6 @@ export class World {
     signs.receiveShadow = true;
     signs.frustumCulled = false;
     this.scene.add(signs);
-    this.copy(COPIES.booth(), solid, map.merchandise.flatMap((r) => boothsOf(r, map)));
     this.setAnimals(setting);
     const leaf = material('leaf');
     this.groves = { oak: this.copy(COPIES.oak(), leaf, trees.oaks), pine: this.copy(COPIES.pine(), leaf, trees.pines) };
@@ -186,7 +187,7 @@ export class World {
     this.scene.add(this.halos);
 
     const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
-    const texture = new DataTexture(lightField([...glasshouseLights(map), ...nightLights(map, lamps, [...stands, ...stalls, ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows), columns, rows);
+    const texture = new DataTexture(lightField([...glasshouseLights(map), ...nightLights(map, lamps, [...stands, ...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows), columns, rows);
     texture.magFilter = texture.minFilter = LinearFilter;
     texture.needsUpdate = true;
     shared.lamps.value = texture;
