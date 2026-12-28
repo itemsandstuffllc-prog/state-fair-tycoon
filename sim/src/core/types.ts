@@ -97,7 +97,62 @@ export interface Policy {
   rateFloor?: number;
   // Addendum 8. Left out until the manager uses any of it.
   extras?: ExtrasPlan;
+  // Addendum 9. Acts only with `balance.shakedown` on. Left out, crews fix faults in the order they show and nothing extra is paid.
+  shakedown?: ShakedownPlan;
 }
+
+/** How a manager deals with opening week under Addendum 9. Anything left out is the plain choice. */
+export interface ShakedownPlan {
+  /** False leaves every fault alone. */
+  crews?: boolean;
+  /** Pay for four more hours from every crew on Wednesday night, if anything is still open. */
+  overtime?: boolean;
+  /** Pay the call-in bonus whenever part of a department does not turn up. */
+  callIn?: boolean;
+  /** Walk the grounds on Tuesday. From the second season on. */
+  walk?: boolean;
+  /** Have every ride inspected before opening. */
+  inspection?: boolean;
+}
+
+export type FaultKind = 'ride' | 'late' | 'check' | 'noshow' | 'water' | 'readers' | 'generator';
+export type StaffDepartment = 'gate' | 'sanitation' | 'maintenance';
+
+/** One thing that is not ready. */
+export interface Fault {
+  id: number; kind: FaultKind;
+  /** Which one of its kind, 0 to 1, and the department that is short. */
+  where: number; dept: StaffDepartment;
+  /** When guests first meet it. */
+  day: number; hour: number;
+  /** Crew hours it still needs. */
+  work: number;
+  /** True once a guest has met it, and once the walk-through or the inspection has found it. */
+  shown: boolean; known: boolean;
+  started: boolean;
+  /** The day and hour from which it is gone. Day -1 is before the gates opened. */
+  fixed: { day: number; hour: number } | null;
+  /** The fault that set it off. */
+  from: number | null;
+}
+
+/** The faults of a season so far, and what the player has decided about them. Plain data. */
+export interface Shakedown {
+  seed: number; year: number; plan: ShakedownPlan;
+  faults: Fault[];
+  /** Faults the player wants done first, and no-shows the bonus is paid for, by id. */
+  first: number[]; called: number[]; overtime: boolean;
+  /** Whether the list was empty at 9:00 on Friday, null before then, and how many were open. */
+  clean: boolean | null; openFriday: number;
+  rides: number; stands: number; inspected: boolean;
+  spent: { overtime: number; callIn: number; walk: number; inspection: number };
+}
+
+/** Changes to the crews' work between two hours. */
+export interface FaultOrders { first?: number[]; callIn?: number[]; overtime?: boolean }
+
+/** Things a fair opens with for the first time. */
+export interface FreshThings { rides: number; stands: number; buildings: number }
 
 /** The five building projects of Addendum 8. */
 export type BigProjectId = 'glasshouse' | 'square' | 'stage' | 'deck' | 'showcase';
@@ -176,8 +231,9 @@ export type GroundsParts = Record<GroundsPart, boolean>;
 
 /** The balance switches of Addendum 7. All off by default. */
 export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
-  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity';
-export type BalanceSwitches = Record<BalanceSwitch, boolean>;
+  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown';
+/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, is left out while it is off. */
+export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown'>, boolean> & { shakedown?: true };
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }
@@ -318,6 +374,8 @@ export interface FairState {
   balance: BalanceSwitches;
   /** Addendum 8. Left out while nothing from it has been bought or pledged. */
   bought?: Purchases;
+  /** Addendum 9: what is new this season. Only there with `balance.shakedown` on, from the second season. */
+  fresh?: FreshThings;
 }
 
 export interface DayContext {
@@ -350,6 +408,8 @@ export type SatisfactionLine =
   | 'dealDay' | 'show' | 'exitQueue' | 'rideQueue';
 /** Lines that are only there while restrooms are on. */
 export type RestroomLine = 'restroomLines' | 'restroomCondition';
+/** Points for a clean list or open faults on the first weekend. Only there with `balance.shakedown` on. */
+export type FaultLine = 'faults';
 
 /** What Addendum 6 adds to a day. A part that is off is null. */
 export interface GroundsDay {
@@ -390,7 +450,7 @@ export interface DayResult {
   eveningCrowd: number; // mean guests on the grounds, 18:00 to 23:00
   eveningUnsupervised: number;
   satisfaction: number;
-  satisfactionLines: Record<SatisfactionLine, number> & Partial<Record<RestroomLine, number>>;
+  satisfactionLines: Record<SatisfactionLine, number> & Partial<Record<RestroomLine | FaultLine, number>>;
   /** Guest spending on food by [side][category]. */
   food: number[][];
   foodHourly: number[][]; // [category][hour]
@@ -453,6 +513,8 @@ export interface DayResult {
   coverage?: Coverage;
   /** Only there when something from Addendum 8 is at work. */
   extras?: ExtrasDay;
+  /** Faults guests have met so far, how many of all are fixed, how many are open at closing time, and what was paid today. Only there with `balance.shakedown` on. */
+  shakedown?: { shown: number; fixed: number; open: number; cost: number };
 }
 
 /** Officers on duty against the most that can do any good. Nothing in the simulation reads it. */
@@ -483,6 +545,8 @@ export interface CostLines {
   carnival: number;
   /** Everything Addendum 8 costs in a season. One-time prices are not in it, like land. */
   extras?: number;
+  /** Overtime, call-in bonuses, the walk-through and the ride inspection. Only there with `balance.shakedown` on. */
+  shakedown?: number;
 }
 
 export interface VendorSettlement { id: number; gross: number; commission: number; take: number; /** Extra cost of deal portions, not part of the split. */ dealCost: number }
@@ -516,6 +580,8 @@ export interface SeasonResult {
   /** Only filled in for managers that read it. Nothing in the simulation uses it. */
   mood?: SeasonMood;
   extras?: ExtrasBooks;
+  /** Addendum 9: how the list went. Only there with `balance.shakedown` on. */
+  shakedown?: { faults: Fault[]; openFriday: number; clean: boolean; spent: Shakedown['spent'] };
 }
 
 /** Why a vendor is unhappy. */

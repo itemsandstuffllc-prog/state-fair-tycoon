@@ -5,12 +5,14 @@ import type { BalanceSwitch, BalanceSwitches, FairState, Policy } from './types.
 export const SWITCHES: readonly BalanceSwitch[] = [
   'costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'readouts', 'hallsByCrowd', 'carnivalGuarantee', 'coolingCapacity',
 ];
+/** Those nine and the shakedown day of Addendum 9, which stays out of the list above so that no table of Addendum 7 gains a row. */
+export const ALL_SWITCHES: readonly BalanceSwitch[] = [...SWITCHES, 'shakedown'];
 /** The five fixes from the balance audit. */
 export const TOP_FIVE: readonly BalanceSwitch[] = SWITCHES.slice(0, 5);
 
-/** Every switch on or off, or only those named. */
+/** The nine switches of Addendum 7 on or off, or only those named. The shakedown has to be named. */
 export const someSwitches = (on: boolean | readonly BalanceSwitch[]): BalanceSwitches =>
-  Object.fromEntries(SWITCHES.map((k) => [k, typeof on === 'boolean' ? on : on.includes(k)])) as BalanceSwitches;
+  ({ ...Object.fromEntries(SWITCHES.map((k) => [k, typeof on === 'boolean' ? on : on.includes(k)])), ...(typeof on !== 'boolean' && on.includes('shakedown') ? { shakedown: true } : {}) }) as BalanceSwitches;
 
 /** The policy as the fair can carry it out. With `signatureLimit` on, commission has a floor. Safe to apply twice. */
 export function houseRules(state: Pick<FairState, 'balance'>, p: Policy): Policy {

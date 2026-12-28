@@ -111,10 +111,11 @@ test('an empty basket and an empty plan change no result', () => {
 
 // --- 1. The next fair ---
 
-test('the next fair needs the loan cleared, the name at 1.10 and $5.0 million, all three', () => {
-  const s = { ...fair(), loan: { ...newFair(1).loan, balance: 0 }, reputation: 1.1, cash: 5_000_000 };
+test('the next fair needs the loan cleared, the name at 0.95 and $5.0 million, all three', () => {
+  assert.equal(L.unlock.name, 0.95, 'the designer, December 28, 2026: the game must not be impossible to beat. It was 1.10');
+  const s = { ...fair(), loan: { ...newFair(1).loan, balance: 0 }, reputation: 0.95, cash: 5_000_000 };
   assert.deepEqual(unlockCheck(s), { loan: true, name: true, cash: true, ready: true });
-  for (const [k, bad] of [['loan', { loan: { ...s.loan, balance: 1 } }], ['name', { reputation: 1.0999 }], ['cash', { cash: 4_999_999 }]] as const) {
+  for (const [k, bad] of [['loan', { loan: { ...s.loan, balance: 1 } }], ['name', { reputation: 0.9499 }], ['cash', { cash: 4_999_999 }]] as const) {
     const c = unlockCheck({ ...s, ...bad }); assert.equal(c[k], false); assert.equal(c.ready, false);
   }
   assert.equal(unlockCheck({ ...s, bought: { ...noPurchases(), unlocked: 3 } }).ready, false, 'only once');
@@ -124,7 +125,7 @@ test('unlocking costs $5.0 million, notes the season and changes nothing else at
   const s: FairState = { ...fair(), loan: { ...newFair(1).loan, balance: 0 }, reputation: 1.1 }, a = year(s, plan()), b = year(s, plan(), { unlock: true });
   assert.equal(a.next.cash - b.next.cash, 5_000_000); assert.equal(b.next.bought!.unlocked, 1);
   assert.deepEqual({ ...b.next, cash: 0, bought: 0 }, { ...a.next, cash: 0, bought: 0 });
-  const poor = year({ ...s, reputation: 1 }, plan(), { unlock: true });
+  const poor = year({ ...s, reputation: 0.94 }, plan(), { unlock: true });
   assert.equal(poor.next.bought!.unlocked, null); assert.equal(poor.next.cash, 20_000_000 );
 });
 

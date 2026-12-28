@@ -80,8 +80,9 @@ const guestFirst = plus(LATER_BOTS.saver, (p) => {
   p.ownStands = 8; p.ownStandPrice = 0.6; p.security.night = p.security.night.map((x) => x * 1.3); p.security.dayOfficers *= 1.5; p.marketing *= 0.3;
   p.extras = { pledges: { bonus: true }, parade: { time: 'afternoon', days: ALL_DAYS, floats: L.parade.floats } };
 });
-/** The bar for the name that the report suggests, and a way to play with it. */
+/** The bar for the name that Part 8 suggested, in use since December 28, 2026, and one that nobody reaches, to see what a fair could pay for if it never does. */
 export const SUGGESTED_BAR = 0.95;
+const OUT_OF_REACH = 99;
 function withBar<X>(bar: number, play: () => X): X {
   const U = L.unlock as { name: number }, was = U.name;
   U.name = bar;
@@ -93,23 +94,23 @@ export function managersLab(n: number): Part {
   const M: Record<string, number> = {}, few = Math.max(12, Math.round(n / 5)), names = ['saver', 'builder', 'giver', 'showman', 'guest-first'] as const, botOf = (who: (typeof names)[number]) => (who === 'guest-first' ? guestFirst : LATER_BOTS[who]), paid: Cell[][] = [];
   const first: Cell[][] = [], bars: Cell[][] = [], money: Cell[][] = [], half: Cell[][] = [], tops: Cell[][] = [];
   for (const [g, label, on] of GAMES) for (const who of names) {
-    const rs = lives(few, botOf(who), on), by = (f: (r: Life) => number, y: number) => share(rs.map((r) => f(r) <= y)), k = `next_${g}_${who}`;
-    M[`${k}_median`] = middle(rs.map((r) => r.ready)); M[`${k}_10`] = by((r) => r.ready, 10); M[`${k}_15`] = by((r) => r.ready, 15);
-    M[`${k}_cash`] = middle(rs.map((r) => r.cash)); M[`${k}_fired`] = share(rs.map((r) => r.fired));
-    M[`${k}_top`] = quantile(rs.map((r) => r.topName), 0.5); M[`${k}_most`] = Math.max(...rs.map((r) => r.topName)); M[`${k}_name`] = quantile(rs.filter((r) => !r.fired).map((r) => r.endName), 0.5);
+    // `ps` is the game as it is: the manager pays for the next fair when it can. `rs` are the same runs with nobody paying, for the tables that ask what could be paid for.
+    const ps = lives(few, botOf(who), on), rs = withBar(OUT_OF_REACH, () => lives(few, botOf(who), on)), by = (f: (r: Life) => number, y: number, xs = ps) => share(xs.map((r) => f(r) <= y)), k = `next_${g}_${who}`;
+    M[`${k}_median`] = middle(ps.map((r) => r.ready)); M[`${k}_10`] = by((r) => r.ready, 10); M[`${k}_15`] = by((r) => r.ready, 15);
+    M[`${k}_cash`] = middle(ps.map((r) => r.cash)); M[`${k}_fired`] = share(ps.map((r) => r.fired));
+    M[`${k}_top`] = quantile(ps.map((r) => r.topName), 0.5); M[`${k}_most`] = Math.max(...ps.map((r) => r.topName)); M[`${k}_name`] = quantile(ps.filter((r) => !r.fired).map((r) => r.endName), 0.5);
     first.push([label, who, pc(M[`${k}_fired`]!), season(M[`${k}_median`]!), pc(M[`${k}_10`]!), pc(M[`${k}_15`]!), season(M[`${k}_cash`]!), pc(by((r) => r.cash, 10)), pc(by((r) => r.cash, 15)), fix(M[`${k}_top`]!, 3), fix(M[`${k}_most`]!, 3)]);
     const row: Cell[] = [label, who];
-    BARS.forEach((bar, i) => { M[`${k}_bar${bar}`] = middle(rs.map((r) => r.bars[i]!)); M[`${k}_bar${bar}_15`] = by((r) => r.bars[i]!, 15); row.push(`${season(M[`${k}_bar${bar}`]!)} (${Math.round(100 * M[`${k}_bar${bar}_15`]!)}%)`); });
+    BARS.forEach((bar, i) => { M[`${k}_bar${bar}`] = middle(rs.map((r) => r.bars[i]!)); M[`${k}_bar${bar}_15`] = by((r) => r.bars[i]!, 15, rs); row.push(`${season(M[`${k}_bar${bar}`]!)} (${Math.round(100 * M[`${k}_bar${bar}_15`]!)}%)`); });
     bars.push(row);
     [10, 15].forEach((end, i) => {
-      const a = (f: (x: Life['at'][0]) => number) => avg(rs, (r) => f(r.at[i]!)), earned = a((x) => x.earned), once = a((x) => x.once), yearly = a((x) => x.yearly), left = a((x) => x.left), unlock = a((x) => x.unlock), land = a((x) => x.land);
+      const a = (f: (x: Life['at'][0]) => number) => avg(ps, (r) => f(r.at[i]!)), earned = a((x) => x.earned), once = a((x) => x.once), yearly = a((x) => x.yearly), left = a((x) => x.left), unlock = a((x) => x.unlock), land = a((x) => x.land);
       M[`${k}_earned${end}`] = earned; M[`${k}_once${end}`] = once; M[`${k}_yearly${end}`] = yearly; M[`${k}_left${end}`] = left; M[`${k}_income${end}`] = a((x) => x.income);
       money.push([label, who, end, mil(earned), mil(once), mil(yearly), mil(a((x) => x.income)), mil(unlock), mil(land), mil(T.loan.startCash + earned - once - yearly - unlock - land - left), mil(left)]);
     });
     if (who !== 'guest-first') {
-      const ps = withBar(SUGGESTED_BAR, () => lives(few, botOf(who), on)), at = (y: number) => share(ps.map((r) => r.ready <= y));
-      M[`${k}_low`] = middle(ps.map((r) => r.ready)); M[`${k}_low10`] = at(10); M[`${k}_low15`] = at(15); M[`${k}_lowfired`] = share(ps.map((r) => r.fired));
-      paid.push([label, who, season(M[`${k}_low`]!), pc(at(10)), pc(at(15)), pc(M[`${k}_lowfired`]!), pc(M[`${k}_fired`]!), mil(avg(ps, (r) => r.at[1]!.once)), mil(avg(ps, (r) => r.at[1]!.left))]);
+      M[`${k}_unpaidfired`] = share(rs.map((r) => r.fired));
+      paid.push([label, who, season(M[`${k}_median`]!), pc(M[`${k}_10`]!), pc(M[`${k}_15`]!), pc(M[`${k}_fired`]!), pc(M[`${k}_unpaidfired`]!), mil(avg(ps, (r) => r.at[1]!.once)), mil(avg(ps, (r) => r.at[1]!.left))]);
     }
     if (who === 'saver') for (const [i, end] of [[0, 10], [1, 15]] as const) {
       // The saver has bought none of it, so its cash is what the list could have had. Land is a choice as well, so it is counted both ways.
@@ -128,14 +129,14 @@ export function managersLab(n: number): Part {
   }
   M.next_seeds = few; M.top_seeds = some;
   return { metrics: M, tables: [
-    { id: '66a_next_fair', title: 'When each manager can first pay for the next fair', note: `Run-down start with the loan, 15 seasons, ${few} seeds, the same ones in every row. All three conditions have to hold on one closing day. A fired run counts as never unless it got there first. Guest-first is not a manager of the game. It is a plan found by trial for a high name, and stands for a very good player. "Money and loan alone" leaves out the name.`,
+    { id: '66a_next_fair', title: 'When each manager can first pay for the next fair', note: `Run-down start with the loan, 15 seasons, ${few} seeds, the same ones in every row, with the bar for the name at ${L.unlock.name.toFixed(2)}. All three conditions have to hold on one closing day, and the manager then pays. A fired run counts as never unless it got there first. Guest-first is not a manager of the game. It is a plan found by trial for a high name, and stands for a very good player. "Money and loan alone" leaves out the name.`,
       columns: ['game', 'manager', 'fired %', 'median season', 'by season 10 %', 'by season 15 %', 'money and loan alone: median season', 'by season 10 %', 'by season 15 %', 'best name in a run, median', 'best name in any run'], rows: first },
-    { id: '66b_name_bar', title: 'The same with another bar for the name', note: 'Same runs. Median season in which the loan is cleared, $5.0 million is in the bank and the name is at the bar, and in brackets the share of runs that get there within 15 seasons.', columns: ['game', 'manager', ...BARS.map((b) => b.toFixed(2))], rows: bars },
-    { id: '66c_lower_bar', title: `Played again with the bar at ${SUGGESTED_BAR.toFixed(2)}`, note: 'The same runs, and this time the manager pays the $5.0 million when it can. Bought and left are after 15 seasons, in millions, means over every run.', columns: ['game', 'manager', 'median season', 'by season 10 %', 'by season 15 %', 'fired %', 'fired % when nobody unlocks', 'Addendum 8: bought', 'left in the bank'], rows: paid },
-    { id: '66d_best_name', title: 'How high the name can go', note: `Fixes 1 to 5 on, run-down start, 15 seasons, no loan and no limit on money, ${some} seeds. An average score of ${fix(T.satisfaction.reference + (L.unlock.name - 1) / T.reputation.perPoint, 1)} holds a name of 1.10.`, columns: ['plan', 'name after 15 seasons', 'best name in a run, median', 'best name in any run', 'satisfaction, season 15', 'net over 15 seasons, $M'], rows: tops },
+    { id: '66b_name_bar', title: 'The same with another bar for the name', note: 'The same seeds with nobody paying for the next fair, so that a higher bar can be read as well. Median season in which the loan is cleared, $5.0 million is in the bank and the name is at the bar, and in brackets the share of runs that get there within 15 seasons.', columns: ['game', 'manager', ...BARS.map((b) => b.toFixed(2))], rows: bars },
+    { id: '66c_lower_bar', title: `Played again with the bar at ${SUGGESTED_BAR.toFixed(2)}`, note: 'The manager pays the $5.0 million when it can. Bought and left are after 15 seasons, in millions, means over every run.', columns: ['game', 'manager', 'median season', 'by season 10 %', 'by season 15 %', 'fired %', 'fired % when nobody unlocks', 'Addendum 8: bought', 'left in the bank'], rows: paid },
+    { id: '66d_best_name', title: 'How high the name can go', note: `Fixes 1 to 5 on, run-down start, 15 seasons, no loan and no limit on money, ${some} seeds. An average score of ${fix(T.satisfaction.reference + (1.1 - 1) / T.reputation.perPoint, 1)} holds a name of 1.10.`, columns: ['plan', 'name after 15 seasons', 'best name in a run, median', 'best name in any run', 'satisfaction, season 15', 'net over 15 seasons, $M'], rows: tops },
     { id: '70a_money', title: 'Where the money goes, in millions of dollars', note: `Same runs as the first table, means over every run. A fired run keeps the totals it had. "Earned" is net before Addendum 8's yearly costs, and it includes what Addendum 8 brings in, which is also shown on its own.`,
       columns: ['game', 'manager', 'after season', 'earned', 'Addendum 8: bought', 'Addendum 8: yearly costs', 'of earned, from Addendum 8', 'next fair', 'land', 'loan, repairs and the rest', 'left in the bank'], rows: money },
-    { id: '70b_enough', title: 'Is there money for the next fair and half the list?', note: `The saver's money, name bar set aside. Half the list is $${(LIST_PRICE / 2e6).toFixed(1)} million, and with the next fair $${((LIST_PRICE / 2 + L.unlock.price) / 1e6).toFixed(1)} million. The last four columns add back what it spent on land. Yearly costs of the things bought are not taken off. A fired run counts as no.`,
+    { id: '70b_enough', title: 'Is there money for the next fair and half the list?', note: `The saver's money if it does not pay for the next fair. Half the list is $${(LIST_PRICE / 2e6).toFixed(1)} million, and with the next fair $${((LIST_PRICE / 2 + L.unlock.price) / 1e6).toFixed(1)} million. The last four columns add back what it spent on land. Yearly costs of the things bought are not taken off. A fired run counts as no.`,
       columns: ['game', 'after season', 'median cash', 'pays for the next fair %', 'pays for half the list %', 'pays for both %', 'median cash with no land bought', 'pays for the next fair %', 'pays for half the list %', 'pays for both %'], rows: half },
   ] };
 }

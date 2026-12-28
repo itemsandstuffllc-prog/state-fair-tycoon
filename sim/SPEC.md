@@ -601,7 +601,7 @@ Targets 73 to 77 are measured with the named switch on. They do not have to hold
 The rules and starting numbers are in `../design/balance/addendum-8-things-to-buy.md`. This section says how the simulation reads them. Everything is a choice of the manager. **With nothing bought or pledged every earlier file must come out byte for byte the same.**
 
 ### I1. The next fair
-On closing day, after the loan payment, the run notes whether the loan is cleared, the name is at 1.10 or better and $5.0 million is in the bank. A manager who asks for it then pays the $5.0 million, once. Nothing carries over. The run notes the season and goes on at Ohio.
+On closing day, after the loan payment, the run notes whether the loan is cleared, the name is at 0.95 or better (1.10 until December 28, 2026) and $5.0 million is in the bank. A manager who asks for it then pays the $5.0 million, once. Nothing carries over. The run notes the season and goes on at Ohio.
 
 ### I2. Projects
 Bought after repairs and before land. A project opens after its winters of building. Each season that follows such a winter has 2% fewer visitors, however many projects are being built. The glasshouse has no such loss. Upkeep starts on opening.
@@ -620,3 +620,28 @@ As in the addendum. Rentals need three repaired halls. Insurance counts any stor
 
 ### Extra targets
 79 nothing bought changes nothing. 80 the builder with fixes 1 to 5 can pay for the next fair in a median of 9 to 11 seasons. 81 no single purchase pays back in under four seasons. 82 the giver ends with a higher name than the builder. 83 a 2 p.m. parade nets more than the other two hours. 84 the evening program lowers incidents in its zone and raises them nowhere. 85 rides pay back in 8 to 12 seasons, and buses pay back at all. 86 every project pays back within 30 seasons. 87 and 88 the two sentences of section 10. A miss is reported and not tuned away.
+
+## Addendum 9: opening Wednesday as a shakedown day (December 28)
+
+The rules are in `../design/balance/addendum-9-shakedown-wednesday.md`. This section says how the simulation reads them. One switch, `balance.shakedown`. **With it off every earlier file must come out byte for byte the same,** but for the tables that depend on `later.unlock.name`.
+
+### J1. The day
+Demand on day 0 is multiplied by the opening crowd in place of the old 1.10, and so is the concert hall. A straight line between names of 0.80 and 1.20, flat beyond them.
+
+### J2. The faults
+Drawn from the seed and the year alone, so no plan changes them. The count follows the share of the fair that is open. What is new rolls once each and adds a fault of its own kind. Each fault shows itself at its hour and costs nothing before. If the grounds have closed by then it shows the next day.
+
+### J3. The crews
+Whole hours. A crew takes one fault of its trade and stays with it unless the player puts another first. A fault stops costing the hour after its last hour of work. No crew works on a fault that has not shown itself or been found on Tuesday, and none from Friday to Sunday.
+
+### J4. Friday
+Anything open at 9:00 on day 2 costs double until 9:00 on day 5. Half a point each on Saturday and Sunday. An empty list gives a point on both and 0.005 on the name in winter. Each night from Wednesday to Saturday an open fault may set off one more of its kind.
+
+### J5. Tuesday
+The walk-through needs season two. The ride inspection is open to all and signs off every ride before 9:00.
+
+### Extra experiments
+75 opening Wednesday, 76 the list and the weekend, 77 what the extras are worth, 78 each kind of fault, 79 ten seasons with the loan, 80 other numbers.
+
+### Extra targets
+89 the switch off changes nothing. 90 to 94 are the addendum's table. 95 the first payment is missed at most 10 points more often. 96 the walk-through is worth its price. 97 the walk-through and the inspection do not make each other pointless.

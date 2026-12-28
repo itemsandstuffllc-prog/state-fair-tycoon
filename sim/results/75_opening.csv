@@ -1,0 +1,19 @@
+game,fair,shakedown,visitors,income $,day costs $,left $,income against off %,satisfaction,season net $
+fixes 1 to 5 on,"run-down, first season",off,46315,468300,142400,325900,0,60.3,235200
+fixes 1 to 5 on,"run-down, first season",on,29660,302600,126200,176300,-35.4,62,84800
+fixes 1 to 5 on,"run-down, first season","on, list ignored",29660,301800,126200,175600,-35.6,62,11700
+fixes 1 to 5 on,"run-down, second season",off,46031,483800,142100,341700,0,61.1,546200
+fixes 1 to 5 on,"run-down, second season",on,29491,312400,126000,186400,-35.4,62.8,390800
+fixes 1 to 5 on,"run-down, second season","on, list ignored",29491,311000,126000,185000,-35.7,62.8,297600
+fixes 1 to 5 on,"good order, season 11",off,82573,1300100,350400,949700,0,73.2,3575000
+fixes 1 to 5 on,"good order, season 11",on,60398,966400,327000,639500,-25.7,75.2,3266000
+fixes 1 to 5 on,"good order, season 11","on, list ignored",60398,964100,326900,637200,-25.8,74.9,3138100
+no fixes on,"run-down, first season",off,46315,468300,142400,325900,0,60.3,219900
+no fixes on,"run-down, first season",on,29660,302600,126200,176300,-35.4,62,69500
+no fixes on,"run-down, first season","on, list ignored",29660,301800,126200,175600,-35.6,62,-3600
+no fixes on,"run-down, second season",off,46031,483800,142100,341700,0,61.1,520400
+no fixes on,"run-down, second season",on,29491,312400,126000,186400,-35.4,62.8,365000
+no fixes on,"run-down, second season","on, list ignored",29491,311000,126000,185000,-35.7,62.8,271800
+no fixes on,"good order, season 11",off,82486,1299400,350200,949200,0,73.2,2202500
+no fixes on,"good order, season 11",on,60284,965100,326800,638400,-25.7,75.2,1892900
+no fixes on,"good order, season 11","on, list ignored",60284,962800,326700,636100,-25.9,74.9,1765000
