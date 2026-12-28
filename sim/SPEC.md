@@ -507,3 +507,91 @@ Follow the pattern of the other newer systems: each part is off in the legacy `t
 70. Shade trees are behind on net through season three and ahead by season eight.
 
 As before, if two targets fight, say which gave way and why.
+
+## Addendum 7: balance fixes as switches (December 27)
+
+An independent balance review, `design/balance/balance-audit.md`, found that single days and seasons hold up and the ten-season game does not. The designer's instruction: build every fix, each as its own switch, then he picks. So nothing here becomes the default. Read the audit in full before building. Its section "Top five fixes, ready to build" gives exact changes and tests for H1 to H5, and its prototype is `/home/claude/checks/balance/proto.patch`, written against an older commit.
+
+Rules for the whole addendum:
+
+- Every switch is off by default. With all of them off, every earlier result file is unchanged and every earlier target passes.
+- Each switch works alone and with any others.
+- Build in the order below. H0 to H5 and the pick list must be finished. H6 to H9 are built as far as time allows. Say what was not built.
+
+### H0. Crash: no gate staff on a storm day (a bug, not a switch)
+
+- Audit finding 6. With zero gate staff on a storm day, satisfaction becomes "not a number" and the next season's money breaks.
+- Fix it outright: count no gate line when nobody arrives, and guard every division by a staff level.
+- If holding staff levels at a small minimum would move any earlier result file, do not do that. Keep only the guards.
+- Add a test that sweeps every staff level to zero on every weather type and checks that every number in the result is finite.
+
+### H1. Running cost curve (`balance.costCurve`)
+
+Audit fix 1. Straight-line crowd cost with no cap, and a smaller site cost for lots and landmarks, so that repairs and growth pay at every size.
+
+### H2. A limit on signature stands (`balance.signatureLimit`)
+
+Audit fix 2. At most 20 grade 4 stands, and a commission floor of 10%, so that the lowest commission stops winning every long run.
+
+### H3. Storm clause on the loan (`balance.stormClause`)
+
+Audit fix 3. One delayed payment per loan after a season with at least three storm days, so that the loan tests the player more than the weather.
+
+### H4. The chaperone rule needs officers (`balance.chaperoneNeedsOfficers`)
+
+Audit fix 4, at 35 officers per 100,000 visitors wanted, not 60. The rule works only as far as officers are there to check. It stays about unsupervised groups only.
+
+### H5. Rent over market leaves booths empty (`balance.rentVacancy`)
+
+Audit fix 5. The same number for every booth category.
+
+### H6. Readouts that explain (`balance.readouts`, changes no outcome)
+
+Audit finding 9. Two readouts, built like vendor mood: they must not change any result.
+
+- Security coverage by zone and hour, with the point past which more officers add nothing.
+- Before a season, a warning when the plan as set would not cover the loan payment in a poor-weather season.
+
+### H7. The best hall mix follows the crowd (`balance.hallsByCrowd`)
+
+Audit finding 7. A booth category's appeal varies with the crowd's mix of guest groups and with rain, so the best mix differs from fair to fair. The 20% saturation rule stays the same number for every category.
+
+### H8. The major carnival has a price (`balance.carnivalGuarantee`)
+
+Audit finding 8. Asking for a larger carnival contract costs a yearly guarantee, and a signed contract can be lost after a poor season. Report, but do not change, the two switches the audit found to be free.
+
+### H9. Cooling stations serve a limited crowd (`balance.coolingCapacity`)
+
+Audit finding 10. Each station serves a set number of guests an hour and needs staff. Past that its effect thins out, so a large zone on a hot day wants more than one and a small one does not.
+
+### The pick list
+
+Write `design/balance/fix-pick-list.md` for the designer. One section for each switch, in plain words:
+
+- What it changes, in one or two sentences a player would understand.
+- Before and after, from paired seeds: ten-season net and the share of runs fired for the careless, balanced and greedy managers at the run-down fair, and ten-season net at the mature fair.
+- What it costs or breaks: every earlier target that fails with this switch on, with the old and new value.
+- A row for all of H1 to H5 on together, and one for every switch on together.
+- A recommendation: take it, take it with a change, or leave it, and why.
+
+### Extra experiments
+
+55. Each switch alone, H1 to H5 together, and all together: the numbers the pick list needs.
+56. Visitor value: what one more visitor is worth at seven crowd sizes from 0.6 to 1.2 of today's, with `balance.costCurve` off and on.
+57. Commission from 8% to 25% over ten seasons at the mature fair, with `balance.signatureLimit` off and on.
+58. Loan firings by the number of storm days in seasons one and two, with `balance.stormClause` off and on.
+59. Officers from none to double with the chaperone rule on, with `balance.chaperoneNeedsOfficers` off and on.
+60. Booth rent from 0.8 to 1.6 of market, with `balance.rentVacancy` off and on.
+
+### Extra targets
+
+71. Regression: with every switch off, every earlier target passes and every earlier result file is unchanged.
+72. No result holds a value that is not finite, for any staff level, on any weather type.
+73. With `balance.costCurve` on, each added visitor is worth between $0.50 and $4 at all seven sizes, and making every repair in the first winter beats making none by at least $3M over ten seasons.
+74. With `balance.signatureLimit` on, there are never more than 20 grade 4 stands, and with `balance.costCurve` on as well the ten-season net at 10%, 12.5%, 15% and 17.5% stays within 10% of the best of them.
+75. With `balance.stormClause` on, the balanced manager is fired in at most 8% of runs and the greedy manager is still fired in every run by season 10.
+76. With `balance.chaperoneNeedsOfficers` on, no officers with the rule gives the same tension as no officers without it, and that plan is fired at least twice as often as the normal plan.
+77. With `balance.rentVacancy` on, no rent from 0.8 to 1.6 of market beats market rent by more than $0.05M over six seasons.
+78. With `balance.readouts` on, no result file changes.
+
+Targets 73 to 77 are measured with the named switch on. They do not have to hold with it off. If a switch makes an earlier target fail, do not retune to hide it. Record it in the pick list.
