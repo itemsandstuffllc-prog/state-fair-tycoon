@@ -44,7 +44,8 @@ let goal = keep({ x: sx, z: sz, height: address.height ?? start.height, turn: ad
 let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World | null = null, cost: Cost = { calls: 0, triangles: 0 };
 // Motion is on unless the visitor's system asks for less of it, or the address says otherwise. The clock runs only while things move.
 let moving = address.motion ?? !calm, seconds = address.time ?? 0, labelled: View | null = null;
-let animals: AnimalSetting = address.animals ?? 'modeled';
+const ANIMAL_SETTINGS: readonly AnimalSetting[] = ['realistic', 'modeled', 'code'];
+let animals: AnimalSetting = address.animals ?? 'realistic';
 let people: People | null = null, spent = 0;
 // How far the light has gone over from the Day and Night buttons to the clock of a running day.
 let onClock = 0, clockGoal = 0, lit = -1;
@@ -86,12 +87,11 @@ function setMotion(on: boolean): void {
   stale = true;
 }
 
-/** Draws the animals the other way: built in code, or modeled and alive. */
+/** Draws the animals another way: realistic or modeled, both alive, or built in code. */
 function setAnimals(setting: AnimalSetting): void {
   if (world && setting !== animals) world.setAnimals(setting);
   animals = setting;
-  get('animals-code').setAttribute('aria-pressed', String(setting === 'code'));
-  get('animals-modeled').setAttribute('aria-pressed', String(setting === 'modeled'));
+  for (const name of ANIMAL_SETTINGS) get(`animals-${name}`).setAttribute('aria-pressed', String(setting === name));
   hideTip();
   stale = true;
 }
@@ -146,8 +146,7 @@ get('controls').addEventListener('click', (e) => { const name = (e.target as HTM
 get('day').addEventListener('click', () => setNight(false));
 get('night').addEventListener('click', () => setNight(true));
 get('motion').addEventListener('click', () => setMotion(!moving));
-get('animals-code').addEventListener('click', () => setAnimals('code'));
-get('animals-modeled').addEventListener('click', () => setAnimals('modeled'));
+for (const name of ANIMAL_SETTINGS) get(`animals-${name}`).addEventListener('click', () => setAnimals(name));
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
 const asked = readDay(location.search), day = new DayController(asked.settings);
@@ -283,6 +282,7 @@ function open(): void {
     console.error(error);
     return fail('This browser cannot show the 3D view. WebGL may be turned off.');
   }
+  world.onChange = () => { stale = true; };
   world.resize(screen);
   const most = peopleSetting(location.search);
   if (most !== 'none') {

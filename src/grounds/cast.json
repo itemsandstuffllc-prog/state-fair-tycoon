@@ -1,0 +1,22 @@
+{
+  "note": "Which bodies play each kind of animal under each setting, and how often. A few of a pen may be another body, and never more of them than most. A kind that is not under modeled is played by its realistic bodies.",
+  "realistic": {
+    "cow": {"bodies": [{"body": "cow-black", "look": 0, "share": 1}, {"body": "cow-brown", "look": 0, "share": 1}], "few": {"body": "bull", "look": 0, "share": 0.14, "most": 1}},
+    "pig": {"bodies": [{"body": "pig", "look": 0, "share": 1}]},
+    "sheep": {"bodies": [{"body": "sheep", "look": 0, "share": 1}]},
+    "goat": {"bodies": [{"body": "goat-brown", "look": 0, "share": 1}, {"body": "goat-white", "look": 0, "share": 1}]},
+    "horse": {"bodies": [{"body": "horse-brown", "look": 0, "share": 1}, {"body": "horse-lightbrown", "look": 0, "share": 1}]},
+    "donkey": {"bodies": [{"body": "donkey", "look": 0, "share": 1}]},
+    "alpaca": {"bodies": [{"body": "modeled-llama", "look": 0, "share": 1}, {"body": "modeled-llama", "look": 1, "share": 1}, {"body": "modeled-llama", "look": 2, "share": 1}]},
+    "rabbit": {"bodies": [{"body": "rabbit", "look": 0, "share": 1}, {"body": "rabbit", "look": 1, "share": 1}, {"body": "rabbit", "look": 2, "share": 1}]},
+    "chicken": {"bodies": [{"body": "chicken-brown", "look": 0, "share": 1}, {"body": "chicken-white", "look": 0, "share": 1}], "few": {"body": "rooster", "look": 0, "share": 0.16, "most": 2}},
+    "duck": {"bodies": [{"body": "duck-female", "look": 0, "share": 1}, {"body": "duck-male", "look": 0, "share": 1}]},
+    "goose": {"bodies": [{"body": "goose-grey", "look": 0, "share": 1}, {"body": "goose-white", "look": 0, "share": 1}]}
+  },
+  "modeled": {
+    "cow": {"bodies": [{"body": "modeled-cow", "look": 0, "share": 1}, {"body": "modeled-cow", "look": 1, "share": 1}, {"body": "modeled-cow", "look": 2, "share": 1}]},
+    "pig": {"bodies": [{"body": "modeled-pig", "look": 0, "share": 1}, {"body": "modeled-pig", "look": 1, "share": 1}, {"body": "modeled-pig", "look": 2, "share": 1}]},
+    "sheep": {"bodies": [{"body": "modeled-sheep", "look": 0, "share": 1}, {"body": "modeled-sheep", "look": 1, "share": 1}, {"body": "modeled-sheep", "look": 2, "share": 1}]},
+    "horse": {"bodies": [{"body": "modeled-horse", "look": 0, "share": 1}, {"body": "modeled-horse", "look": 1, "share": 1}, {"body": "modeled-horse", "look": 2, "share": 1}]}
+  }
+}

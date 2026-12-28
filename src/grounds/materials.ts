@@ -82,17 +82,22 @@ const HAZE = 'outgoingLight = mix(outgoingLight, uHaze.rgb, uHaze.a * smoothstep
 const AIR = { uFill: shared.fill, uAway: shared.away, uHaze: shared.haze, uReach: shared.reach };
 
 // An animal's corners follow their bones. The picture holds a row for each frame, and for each bone a place and a turn. Each copy says which two rows it is between
-// (x and y), how far it has gone over from one to the other (z), and its look and whether it wears its bell (w). A corner marks its bone, and the bell's corners are told by a mark of their own.
-const BONES = `attribute vec4 coatB; attribute vec3 coatC; attribute float extra; attribute vec4 play; uniform highp sampler2D uBones;
+// (x and y), how far it has gone over from one to the other (z), and its look (w). A corner holds to two bones, with its place from each, and says how much it follows the first, in hundredths.
+const BONES = `attribute vec3 other; attribute vec4 hold, play; uniform highp sampler2D uBones;
 void boneAt(float row, int bone, out vec3 place, out vec4 turn) {
   int r = int(row); float t = row - float(r);
   place = mix(texelFetch(uBones, ivec2(bone * 2, r), 0).xyz, texelFetch(uBones, ivec2(bone * 2, r + 1), 0).xyz, t);
-  turn = mix(texelFetch(uBones, ivec2(bone * 2 + 1, r), 0), texelFetch(uBones, ivec2(bone * 2 + 1, r + 1), 0), t);
+  turn = normalize(mix(texelFetch(uBones, ivec2(bone * 2 + 1, r), 0), texelFetch(uBones, ivec2(bone * 2 + 1, r + 1), 0), t));
+}
+vec3 spun(vec3 v, vec4 q) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void follow(int bone, vec3 own, vec3 slope, out vec3 at, out vec3 up) {
+  vec3 place, was; vec4 turn, old; boneAt(play.y, bone, place, turn);
+  if (play.z < 1.) { boneAt(play.x, bone, was, old); place = mix(was, place, play.z); turn = normalize(mix(dot(old, turn) < 0. ? -old : old, turn, play.z)); }
+  at = place + spun(own, turn); up = spun(slope, turn);
 }`;
-const POSED = `int bone = int(coatB.w * 255. + .5); vec3 place, other; vec4 turn, spun; boneAt(play.y, bone, place, turn); turn = normalize(turn);
-if (play.z < 1.) { boneAt(play.x, bone, other, spun); spun = normalize(spun); place = mix(other, place, play.z); turn = normalize(mix(dot(spun, turn) < 0. ? -spun : spun, turn, play.z)); }
-vec3 own = extra > .5 && play.w < 3.5 ? vec3(0.) : position; vec3 transformed = place + own + 2. * cross(turn.xyz, cross(turn.xyz, own) + turn.w * own);`;
-const COAT = '#include <color_vertex>\nfloat look = mod(play.w, 4.); vColor = look > 1.5 ? coatC : look > .5 ? coatB.rgb : vColor;';
+const POSED = `vec3 posed, objectNormal; follow(int(hold.x + .5), position, normal, posed, objectNormal);
+if (hold.z < 99.5) { vec3 at, up; follow(int(hold.y + .5), other, normal, at, up); float share = hold.z * .01; posed = mix(at, posed, share); objectNormal = mix(up, objectNormal, share); }`;
+const COAT = '#include <color_vertex>\nvColor = play.w > 1.5 ? coatC : play.w > .5 ? coatB : vColor;';
 
 // People. How a person stands and steps is worked out here, corner by corner, as in the 3D style test. A copy says where somebody is, which way they look and where
 // they are in their step (pose), how far their feet swing, the turn of the head, what the arms do and their number (move). The number finds their looks in a
@@ -133,21 +138,22 @@ const TURNS = 'float turn = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.067
 /** How thick the haze is at a view height: none close up, and its most when zoomed well out. */
 export function hazeAt(height: number): number { const { most, from, over } = STYLE.air.haze, t = Math.min(1, Math.max(0, (height - from) / over)); return most * t * t * (3 - 2 * t); }
 
-/** Makes one of the fair's materials: soft matte light, vertex colours, and the shared noise and lamps. `turn` is the part of the pixels that people of this shape take, from 0 to 1. */
-export function material(kind: SurfaceName, turn = { value: new Vector2(0, 1) }): MeshLambertMaterial {
-  const flat = kind === 'ground', mixed = kind === 'mixed', beast = kind === 'beast', guest = kind === 'guest', folk = guest || kind === 'thing', m = new MeshLambertMaterial({ vertexColors: true, flatShading: beast, shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}), transparent: kind === 'glass' });
+/** Makes one of the fair's materials: soft matte light, vertex colours, and the shared noise and lamps. `turn` is the part of the pixels that people of this shape take, from 0 to 1. An animal with a `picture` of its hide takes that instead of vertex colours, and is smooth. */
+export function material(kind: SurfaceName, { turn = { value: new Vector2(0, 1) }, picture }: { turn?: { value: Vector2 }; picture?: Texture } = {}): MeshLambertMaterial {
+  const flat = kind === 'ground', mixed = kind === 'mixed', beast = kind === 'beast', guest = kind === 'guest', folk = guest || kind === 'thing', m = new MeshLambertMaterial({ vertexColors: !picture, flatShading: beast && !picture, ...(picture ? { map: picture } : {}), shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}), transparent: kind === 'glass' });
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, ...(beast ? { uBones: shared.bones } : {}), ...(folk ? { uLooks: shared.looks, uTime: shared.clock, uBig: shared.big, uTurn: turn } : {}), ...AIR });
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}${beast ? BONES : ''}${folk ? `${FOLK}${guest ? 'varying vec3 vOwn;' : ''}` : ''}`)
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}${beast ? BONES : ''}${beast && !picture ? 'attribute vec3 coatB, coatC;' : ''}${folk ? `${FOLK}${guest ? 'varying vec3 vOwn;' : ''}` : ''}`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\nvec4 atWorld = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\natWorld = instanceMatrix * atWorld;\n#endif\nvWorld = (modelMatrix * atWorld).xyz;${flat ? 'vSurface = surface;' : ''}${guest ? 'vOwn = position;' : ''}${mixed ? 'vOwn = position; vPart = mod(part, 4.); vInk = part > 7.5 ? tintB : part > 3.5 ? tintA : vec3(1.);' : ''}`);
-    // The light on an animal takes the slope of each face as it is drawn, so its corners carry none.
-    if (beast) shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0., 1., 0.);').replace('#include <begin_vertex>', POSED).replace('#include <color_vertex>', COAT);
+    // The light on a painted animal takes the slope of each face as it is drawn. On one with a picture it goes softly from corner to corner.
+    if (beast) shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', POSED).replace('#include <begin_vertex>', 'vec3 transformed = posed;');
+    if (beast && !picture) shader.vertexShader = shader.vertexShader.replace('#include <color_vertex>', COAT);
     if (guest) shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', STANCE).replace('#include <begin_vertex>', PLACED).replace('#include <color_vertex>', DRESSED);
     if (kind === 'thing') shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', 'mat2 RY = rot(iPos.z); vec3 objectNormal = normal; objectNormal.xz = RY * objectNormal.xz;').replace('#include <begin_vertex>', 'vec3 transformed = abs(limb.z - move.y) > .5 ? vec3(0.) : position * move.x; transformed.xz = RY * transformed.xz + iPos.xy;').replace('#include <color_vertex>', CARRIED);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''}${folk ? 'uniform vec2 uTurn;' : ''}${guest ? 'varying vec3 vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize, uReach; uniform vec3 uFill, uAway; uniform vec4 uHaze;`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${folk ? TURNS : ''}${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${LIGHT[kind]}\n${kind === 'solid' || kind === 'leaf' || beast || folk ? FILL : mixed ? `if (part == 0) { ${FILL} }` : ''}\n${HAZE}\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `grounds-${kind}`;
+  m.customProgramCacheKey = () => `grounds-${kind}${picture ? '-hide' : ''}`;
   return m;
 }
 
@@ -225,13 +231,14 @@ export function bonesTexture({ width, height, values }: { width: number; height:
   return texture;
 }
 
-/** The shape of one kind of animal for the beast material: corners shared by their triangles, each with its bone and its colour in three looks. */
+/** The shape of one animal body for the beast material: corners shared by their triangles, each with its two bones and its place on the picture, or its colour in three looks. */
 export function hideGeometry(h: Hide): BufferGeometry {
-  const n = h.of.length, coats = [new Uint8Array(n * 3), new Uint8Array(n * 4), new Uint8Array(n * 3)], g = new BufferGeometry();
-  h.colors.forEach((looks, i) => coats.forEach((list, k) => { const each = k === 1 ? 4 : 3; paint.set(looks[k]!); list.set([paint.r * 255, paint.g * 255, paint.b * 255], i * each); if (k === 1) list[i * each + 3] = h.of[i]!; }));
-  g.setAttribute('position', new BufferAttribute(h.points, 3));
-  (['color', 'coatB', 'coatC'] as const).forEach((name, k) => g.setAttribute(name, new BufferAttribute(coats[k]!, k === 1 ? 4 : 3, true)));
-  g.setAttribute('extra', new BufferAttribute(Uint8Array.from(h.of, (b) => Number(b === h.extra)), 1));
+  const n = h.of.length, hold = new Uint8Array(n * 4), g = new BufferGeometry();
+  for (let i = 0; i < n; i++) hold.set([h.of[i]!, h.two[i]!, Math.round(h.share[i]! * 100), 0], i * 4);
+  ([['position', h.points], ['other', h.other], ['normal', h.slopes]] as const).forEach(([name, list]) => g.setAttribute(name, new BufferAttribute(list, 3)));
+  g.setAttribute('hold', new BufferAttribute(hold, 4));
+  if (h.uvs) g.setAttribute('uv', new BufferAttribute(h.uvs, 2));
+  if (h.colors) (['color', 'coatB', 'coatC'] as const).forEach((name, k) => { const list = new Uint8Array(n * 3); h.colors!.forEach((looks, i) => { paint.set(looks[k]!); list.set([paint.r * 255, paint.g * 255, paint.b * 255], i * 3); }); g.setAttribute(name, new BufferAttribute(list, 3, true)); });
   g.setIndex(new BufferAttribute(h.faces, 1));
   return g;
 }

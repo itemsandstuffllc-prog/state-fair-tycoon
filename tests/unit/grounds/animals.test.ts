@@ -11,8 +11,9 @@ import { inside } from '../../../src/grounds/shapes.ts';
 
 const map = sceneMap(readMap(data)), pens = pensOf(map), code = animalsIn(pens);
 
-describe('the two ways to make an animal', () => {
+describe('the three ways to make an animal', () => {
   it('are chosen in the page\'s address, and an answer it does not know is left out', () => {
+    expect(readAddress('?animals=realistic').animals).toBe('realistic');
     expect(readAddress('?animals=modeled').animals).toBe('modeled');
     expect(readAddress('?animals=code').animals).toBe('code');
     expect(readAddress('?animals=stuffed').animals).toBeUndefined();

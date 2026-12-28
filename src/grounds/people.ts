@@ -61,8 +61,8 @@ export class People {
     shared.looks.value = this.looks;
     const copies = (g: BufferGeometry, pose: InstancedBufferAttribute, move: InstancedBufferAttribute): InstancedBufferGeometry => { const o = new InstancedBufferGeometry(); for (const [name, a] of Object.entries(g.attributes)) o.setAttribute(name, a); o.setIndex(g.index); o.setAttribute('pose', pose); o.setAttribute('move', move); return o; };
     const mesh = (g: InstancedBufferGeometry, m: Material): Mesh => { const o = new Mesh(g, m); o.frustumCulled = false; o.visible = false; return o; };
-    this.bodies = [bodyShape(true), bodyShape(false), speckShape()].map((shape) => { const turn = { value: new Vector2(0, 1) }, o = mesh(copies(shape, this.pose, this.move), material('guest', turn)); o.receiveShadow = true; return { mesh: o, turn }; });
-    this.things = mesh(copies(thingShape(), this.thingPose, this.thingMove), material('thing', this.thingTurn));
+    this.bodies = [bodyShape(true), bodyShape(false), speckShape()].map((shape) => { const turn = { value: new Vector2(0, 1) }, o = mesh(copies(shape, this.pose, this.move), material('guest', { turn })); o.receiveShadow = true; return { mesh: o, turn }; });
+    this.things = mesh(copies(thingShape(), this.thingPose, this.thingMove), material('thing', { turn: this.thingTurn }));
     this.things.receiveShadow = true;
     this.shade = mesh(copies(new PlaneGeometry(2, 2).rotateX(-Math.PI / 2), this.shadePose, this.shadeMove), personShade(D.shade, this.sun));
     this.meshes = [...this.bodies.map((b) => b.mesh), this.things, this.shade];

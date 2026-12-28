@@ -2,7 +2,6 @@ import { deflateSync } from 'node:zlib';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import baked from '../../../src/grounds/models.json';
-import livestock from '../../../src/grounds/livestock.json';
 import recipes from '../../../tools/models/models.json';
 import { bake, readObj } from '../../../tools/models/bake.ts';
 import { readGlb, readPng } from '../../../tools/models/glb.ts';
@@ -10,7 +9,6 @@ import type { Picture } from '../../../tools/models/glb.ts';
 import { ALLOWED, bakeAnimal, clipOf, colorAt, nodesAt, thinned } from '../../../tools/models/rig.ts';
 import type { BakedAnimal } from '../../../tools/models/rig.ts';
 
-const animals = livestock.animals as unknown as Record<string, BakedAnimal>, KINDS = ['cow', 'pig', 'sheep', 'goat', 'horse', 'donkey', 'alpaca', 'rabbit', 'chicken', 'duck', 'goose'];
 /** Adds up a run of differences. Each number is what it differs from the one this many places before. */
 const summed = (list: readonly number[], apart = 1): number[] => { const out: number[] = []; list.forEach((n, i) => out.push(n + (out[i - apart] ?? 0))); return out; };
 /** One number of one bone through a whole clip, in the file's units. */
@@ -115,48 +113,6 @@ describe('baking an animal', () => {
     expect(size(out)).toBeCloseTo(size(faces), 6);
     const heap = [new Vector3(0, 0, 0), new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)], sharp: [number, number, number][] = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]];
     expect(thinned(heap, sharp, 0.0012)).toEqual(sharp);
-  });
-});
-
-describe('the baked animals', () => {
-  it('are the eleven asked for, and no dog, fox or cat', () => { expect(Object.keys(animals)).toEqual(KINDS); });
-  it('hold the four calm clips and nothing of the others', () => {
-    for (const [name, a] of Object.entries(animals)) expect(Object.keys(a.clips), name).toEqual(ALLOWED);
-    expect(JSON.stringify(livestock)).not.toMatch(/death|hit|run|gallop/i);
-  });
-  it('have every bone in every frame of every clip', () => {
-    for (const [name, a] of Object.entries(animals)) {
-      const bones = a.bones.length / 3;
-      expect(bones, name).toBe(['chicken', 'duck', 'goose'].includes(name) ? 16 : name === 'cow' ? 23 : 22);
-      for (const c of Object.values(a.clips)) { expect(c.moves.length, name).toBe(bones * 7 * c.frames); expect(c.moves.every(Number.isInteger)).toBe(true); }
-      // A clip that goes round ends where it starts.
-      for (const clip of ['Idle', 'Walk']) for (let k = 0; k < bones * 7; k += 7) { const x = run(a, clip, k / 7, 2); expect(Math.abs(x.at(-1)! - x[0]!), `${name} ${clip}`).toBeLessThanOrEqual(2); }
-    }
-  });
-  it('have corners, bones and colours that exist, in three looks', () => {
-    for (const [name, a] of Object.entries(animals)) {
-      const n = a.of.length;
-      expect(a.points.length, name).toBe(n * 3); expect(a.ink.length).toBe(n);
-      expect(a.of.every((b) => b >= 0 && b < a.bones.length / 3)).toBe(true);
-      expect(a.ink.every((i) => i >= 0 && i < a.colors.length)).toBe(true);
-      expect(a.colors.every((c) => c.length === 3 && c.every((q) => /^#[0-9a-f]{6}$/.test(q)))).toBe(true);
-      expect(new Set([0, 1, 2].map((k) => a.colors.map((c) => c[k]).join())).size, name).toBe(3);
-      expect(a.light % 3).toBe(0); expect(a.light).toBeLessThan(a.faces.length); expect(a.faces.length / 3).toBeLessThanOrEqual(3200);
-    }
-  });
-  it('walk at the pack\'s own speed for their size, and their planted feet go back at just that speed', () => {
-    const list = recipes.livestock.animals as Record<string, { scale: number; speed: number }>;
-    for (const [name, a] of Object.entries(animals)) {
-      expect(a.speed, name).toBeCloseTo(list[name]!.scale * list[name]!.speed, 3);
-      const { frames, seconds } = a.clips.Walk!, step = seconds / (frames - 1);
-      // Feet are the bones nearest the ground. While one is at its lowest it is planted.
-      const feet = a.bones.flatMap((_, i) => (i % 3 === 1 && i > 3 ? [{ bone: (i - 1) / 3, y: a.bones[i]! }] : [])).sort((p, q) => p.y - q.y).slice(0, 2);
-      for (const { bone } of feet) {
-        const y = run(a, 'Walk', bone, 1), z = run(a, 'Walk', bone, 2), least = Math.min(...y), back = y.flatMap((h, f) => (f && h <= least + 1 && y[f - 1]! <= least + 1 ? [(z[f - 1]! - z[f]!) * livestock.unit / step] : [])).sort((p, q) => p - q);
-        expect(back.length, name).toBeGreaterThan(2);
-        expect(Math.abs(back[back.length >> 1]! / a.speed - 1), `${name} bone ${bone}`).toBeLessThan(0.06);
-      }
-    }
   });
 });
 

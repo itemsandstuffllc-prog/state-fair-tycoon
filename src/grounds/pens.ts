@@ -10,8 +10,8 @@ export interface Fit { kind: 'trough' | 'bale' | 'hay' | 'dish' | 'tub' | 'hutch
 /** A pen for animals: its middle, the way its open side looks, its size, the id of its barn, what it holds and what stands on its floor. A yard is a pen out of doors. A small pen is part of a larger one, behind low boards. */
 export interface Pen { barn: string; x: number; z: number; turn: number; wide: number; deep: number; yard: boolean; kinds: readonly string[]; small: boolean; fits: readonly Fit[] }
 
-/** How the animals are made: built in code, or from the baked models. */
-export type AnimalSetting = 'code' | 'modeled';
+/** How the animals are made: realistic bodies, modeled ones, or built in code. */
+export type AnimalSetting = 'realistic' | 'modeled' | 'code';
 
 /** Which animals live where, what they do and how they are drawn. The values live in animals.json. */
 export const FARM = plan;

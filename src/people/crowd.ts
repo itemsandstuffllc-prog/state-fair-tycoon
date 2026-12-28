@@ -1,7 +1,7 @@
 import { DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, PlaneGeometry } from 'three';
 import type { DataTexture, Material, ShaderMaterial, Texture, Vector3 } from 'three';
-import { inView } from '../grounds/flock.ts';
-import type { Seen } from '../grounds/flock.ts';
+import { inView } from '../grounds/camera.ts';
+import type { Seen } from '../grounds/camera.ts';
 import type { Guest } from './guests.ts';
 import { LEVELS, PEOPLE, buildOf, framePicture, isWalk, paceOf, rowOf, secondsOf, shapeOf, tallOf } from './library.ts';
 import type { Level } from './library.ts';

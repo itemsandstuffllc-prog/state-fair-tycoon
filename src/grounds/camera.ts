@@ -83,7 +83,7 @@ export function readAddress(query: string): { at?: Point; height?: number; turn?
     ...(east !== undefined && north !== undefined ? { at: [east, north] as Point } : {}),
     ...(height !== undefined && height > 0 ? { height } : {}),
     ...(motion === '1' || motion === '0' ? { motion: motion === '1' } : {}),
-    ...(animals === 'code' || animals === 'modeled' ? { animals } : {}),
+    ...(animals === 'code' || animals === 'modeled' || animals === 'realistic' ? { animals } : {}),
     ...(time !== undefined && time >= 0 ? { time } : {}),
     ...(turn !== undefined && Number.isInteger(turn) ? { turn } : {}),
   };

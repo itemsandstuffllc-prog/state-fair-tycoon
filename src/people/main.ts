@@ -121,6 +121,7 @@ function fail(text: string): void { get('notice').textContent = text; get('notic
 async function open(): Promise<void> {
   try { scene = new SquareScene(canvas, touch); } catch (error) { console.error(error); return fail('This browser cannot show the 3D view. WebGL may be turned off.'); }
   try { wardrobe = await openWardrobe(); } catch (error) { console.error(error); return fail('The pictures of the people did not load. Reload the page to try again.'); }
+  scene.onChange = () => { stale = true; };
   scene.resize(screen);
   fill(people);
   setNight(asked.night); setMotion(moving); setClothes(clothes);

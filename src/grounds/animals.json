@@ -11,7 +11,6 @@
     "other": { "pens": [["goat"]], "yards": [["goat"]] }
   },
   "full": 0.72,
-  "bells": 0.4,
   "size": [0.94, 1.06],
   "twoLooks": 0.6,
   "small": { "kinds": ["rabbit", "chicken", "duck", "goose"], "split": 2, "high": 0.62, "thick": 0.09, "board": "#c9a87a", "floor": "#d8bd84" },
@@ -33,12 +32,12 @@
     "sheep": { "pen": [2, 3], "yard": [7, 9], "bend": 0.55, "walk": 5, "life": "herd" },
     "goat": { "pen": [2, 3], "yard": [6, 7], "bend": 0.55, "walk": 6, "life": "herd" },
     "rabbit": { "pen": [2, 3], "yard": [8, 10], "bend": 0.3, "walk": 2, "life": "little" },
-    "chicken": { "pen": [2, 4], "yard": [9, 11], "bend": 0.25, "walk": 3, "life": "little" },
+    "chicken": { "pen": [2, 4], "yard": [9, 11], "bend": 0.3, "walk": 3, "life": "little" },
     "duck": { "pen": [2, 3], "yard": [6, 7], "bend": 0.3, "walk": 3, "life": "little" },
     "goose": { "pen": [1, 2], "yard": [4, 5], "bend": 0.35, "walk": 3.5, "life": "little" }
   },
   "life": {
-    "fade": 0.45, "ramp": 0.4, "gap": 0.12, "step": 0.3, "tries": 14, "feeder": 0.5, "least": 1.1,
+    "fade": 0.45, "ramp": 0.4, "gap": 0.12, "step": 0.3, "tries": 14, "feeder": 0.5, "least": 1.1, "over": 0.08, "nose": 0.06, "dip": -0.03,
     "idleRate": [0.35, 0.8], "nightRate": [0.22, 0.4], "eatRate": [0.7, 0.95],
     "herd": {
       "yard": { "stand": 0.4, "eat": 0.34, "walk": 0.22, "call": 0.04 },

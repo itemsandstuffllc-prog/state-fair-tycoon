@@ -8,10 +8,11 @@ describe('the credits', () => {
     expect(cart.text).toContain('Creative Commons Attribution 3.0');
     expect(cart.text).toMatch(/recolored/);
   });
-  it('name the animals, their maker and their license, and nothing of the pack that was tried first', () => {
-    const text = CREDITS.find((c) => c.what === 'Farm animals')!.text;
-    for (const word of ['Low-Poly Animated Farm Animals', 'Code-Built Props', 'CC0', 'December 28, 2026']) expect(text).toContain(word);
-    expect(CREDITS.map((c) => c.text).join()).not.toMatch(/Quaternius/);
+  it('name each maker of the animals, with the license and what was taken', () => {
+    const of = (what: string): string => CREDITS.find((c) => c.what === what)!.text;
+    for (const word of ['Microsoft Rocketbox', 'Copyright (c) 2020 Microsoft', 'MIT']) expect(of('Realistic animals')).toContain(word);
+    for (const word of ['Quaternius', 'CC0']) expect(of('Modeled animals')).toContain(word);
+    for (const word of ['Low-Poly Animated Farm Animals', 'Code-Built Props', 'CC0', 'December 28, 2026', 'rabbit']) expect(of('How the animals move, and the rabbit')).toContain(word);
   });
   it('name the people, their maker and their license', () => { const text = CREDITS.find((c) => c.what === 'People')!.text; for (const word of ['Microsoft Rocketbox', 'Copyright (c) 2020 Microsoft', 'MIT']) expect(text).toContain(word); });
   it('use plain sentences with no long dashes', () => { for (const c of CREDITS) expect(c.text).not.toMatch(/[\u2013\u2014]/); });

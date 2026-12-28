@@ -6,10 +6,9 @@ import { drawYards } from '../grounds/barns.ts';
 import { newParts } from '../grounds/buildings.ts';
 import type { Parts } from '../grounds/buildings.ts';
 import { headingOf } from '../grounds/camera.ts';
-import type { CameraSettings, Screen, View } from '../grounds/camera.ts';
+import type { CameraSettings, Screen, Seen, View } from '../grounds/camera.ts';
 import { COPIES } from '../grounds/features.ts';
 import { Flock } from '../grounds/flock.ts';
-import type { Seen } from '../grounds/flock.ts';
 import { SURFACE, lightField } from '../grounds/ground.ts';
 import type { Layer } from '../grounds/ground.ts';
 import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from '../grounds/materials.ts';
@@ -61,6 +60,10 @@ export class SquareScene {
   private reach = 0;
   private seconds = 0;
 
+  /** Called when something new can be drawn, such as an animal whose picture has come. */
+  onChange: () => void = () => {};
+  private readonly changed = (): void => this.onChange();
+
   /** Throws when the browser has no WebGL. */
   constructor(canvas: HTMLCanvasElement, touch: boolean) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -98,7 +101,7 @@ export class SquareScene {
     this.copy(COPIES.oak(), material('leaf'), of('oak'));
     this.copy(COPIES.lamp(), material('solid'), of('lamp'));
     this.copy(COPIES.lampLight(), material('glow'), of('lamp'), undefined, false);
-    this.flock = new Flock(pens, CROWD.seed);
+    this.flock = new Flock(pens, CROWD.seed, 'realistic', this.changed);
     this.scene.add(...this.flock.meshes);
     const lamps = of('lamp'), spots = new BufferGeometry();
     spots.setAttribute('position', new BufferAttribute(new Float32Array(lamps.flatMap(({ x, z }) => [x, STYLE.lamps.high + 0.3, z])), 3));

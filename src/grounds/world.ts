@@ -63,7 +63,6 @@ export class World {
   private flock: Flock | null = null;
   private people: People | null = null;
   private readonly seed: number | undefined;
-  private readonly touch: boolean;
   private seconds = 0;
   /** The second of the day's clock, for the small moves of people who stand. */
   peopleSeconds = 0;
@@ -72,11 +71,14 @@ export class World {
   private still = false;
   private readonly solid: Material;
 
+  /** Called when something new can be drawn, such as an animal whose picture has come. */
+  onChange: () => void = () => {};
+  private readonly changed = (): void => this.onChange();
+
   /** Builds everything from a map in scene units. Throws when the browser has no WebGL. */
-  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'modeled', seed?: number) {
+  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'realistic', seed?: number) {
     this.map = map;
     this.seed = seed;
-    this.touch = touch;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.75 : 2));
     this.renderer.shadowMap.enabled = true;
@@ -190,14 +192,14 @@ export class World {
     return mesh;
   }
 
-  /** Draws the animals the other way: built in code, or modeled and alive. Nothing else on the grounds changes. */
+  /** Draws the animals the other way: realistic or modeled, both alive, or built in code. Nothing else on the grounds changes. */
   setAnimals(setting: AnimalSetting): void {
     for (const mesh of this.herds) { this.scene.remove(mesh); mesh.geometry.dispose(); if (mesh instanceof InstancedMesh) mesh.dispose(); }
     if (this.flock) { this.scene.remove(...this.flock.meshes); this.flock.dispose(); }
     this.herds = [];
     this.flock = null;
     const pens = pensOf(this.map);
-    if (setting === 'modeled') { this.flock = new Flock(pens, this.seed); this.scene.add(...this.flock.meshes); } else {
+    if (setting !== 'code') { this.flock = new Flock(pens, this.seed, setting, this.changed); this.scene.add(...this.flock.meshes); } else {
       const animals = animalsIn(pens);
       this.herds = Object.entries(ANIMALS).map(([kind, shape]) => this.copy(shape(), this.solid, animals.filter((a) => a.kind === kind), true, true));
     }
@@ -251,7 +253,7 @@ export class World {
     shared.pixels.value = (screen.height * this.renderer.getPixelRatio()) / view.height;
     const close = view.height < STYLE.far.animals;
     for (const mesh of this.herds) mesh.visible = close;
-    if (close) this.flock?.pose(this.seconds, seenBy(view, screen, s), this.from, shared.night.value > 0.5, this.still, this.touch);
+    if (close) this.flock?.pose(this.seconds, seenBy(view, screen, s), this.from, shared.night.value > 0.5, this.still);
     else this.flock?.hide();
     const start = performance.now();
     this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds);
