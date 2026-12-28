@@ -14,7 +14,7 @@ export type Profile = readonly Point[];
 export class Model {
   /** Three numbers for each corner. */
   readonly points: number[] = [];
-  /** One colour for each corner, as #rrggbb. */
+  /** One colour for each corner, as #rrggbb. Glass can also take #rrggbbaa, which can be seen through. */
   readonly colors: string[] = [];
   private place = { x: 0, y: 0, z: 0, cos: 1, sin: 0, scale: 1 };
 

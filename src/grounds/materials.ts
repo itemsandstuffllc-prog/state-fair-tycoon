@@ -34,7 +34,7 @@ function noise(): DataTexture {
 const SURFACES = {
   solid: 'diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vWorld.x + vWorld.z * .7, vWorld.y * .8 + vWorld.z * .2) * .08).r);',
   leaf: 'float lf = texture2D(uNoise, vWorld.xz * .09 + vWorld.y * vec2(.13, .09)).b; diffuseColor.rgb *= .55 + .85 * lf;',
-  glass: 'vec3 pane = diffuseColor.rgb; float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky));',
+  glass: 'vec3 pane = diffuseColor.rgb; float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky)); if (diffuseColor.a < .99) diffuseColor.rgb = pane * (.72 + .5 * sky);',
   glow: '',
   // Everything in one: plain (0), light (1) and window (2) surfaces, told apart corner by corner. A stand or a ride then takes one draw call.
   mixed: 'diffuseColor.rgb *= vInk; vec3 pane = diffuseColor.rgb; int part = int(vPart + .5); float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; if (part == 0) diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vOwn.x + vOwn.z * .7, vOwn.y * .8 + vOwn.z * .2) * .08).r); else if (part == 2) diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky));',
@@ -64,7 +64,8 @@ export type SurfaceName = keyof typeof SURFACES;
 const LAMPLIGHT = 'outgoingLight += diffuseColor.rgb * texture2D(uLamps, vWorld.xz / uSize + .5).rgb * uNight * 1.7 * smoothstep(16., 1., vWorld.y);';
 const LIGHT: Record<SurfaceName, string> = {
   solid: LAMPLIGHT, leaf: LAMPLIGHT, ground: LAMPLIGHT,
-  glass: 'outgoingLight = mix(outgoingLight + pane * .05, pane * (.65 + .8 * sky), uNight);',
+  // Clear glass is lit by the lanterns behind it.
+  glass: 'outgoingLight = mix(outgoingLight + pane * .05, pane * (.65 + .8 * sky) * (diffuseColor.a < .99 ? vec3(.95, .74, .4) : vec3(1.)), uNight);',
   glow: 'outgoingLight = mix(max(outgoingLight, diffuseColor.rgb * .7), diffuseColor.rgb * 1.3, uNight);',
   mixed: `if (part == 1) outgoingLight = mix(max(outgoingLight, diffuseColor.rgb * .7), diffuseColor.rgb * 1.3, uNight); else if (part == 2) outgoingLight = mix(outgoingLight + pane * .05, pane * (.65 + .8 * sky), uNight); else ${LAMPLIGHT}`,
 };
@@ -79,7 +80,7 @@ export function hazeAt(height: number): number { const { most, from, over } = ST
 
 /** Makes one of the fair's materials: soft matte light, vertex colours, and the shared noise and lamps. */
 export function material(kind: SurfaceName): MeshLambertMaterial {
-  const flat = kind === 'ground', mixed = kind === 'mixed', m = new MeshLambertMaterial({ vertexColors: true, shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}) });
+  const flat = kind === 'ground', mixed = kind === 'mixed', m = new MeshLambertMaterial({ vertexColors: true, shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}), transparent: kind === 'glass' });
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, ...AIR });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}`)
@@ -121,24 +122,24 @@ export function shadeMaterial(power: number): ShaderMaterial {
 
 const paint = new Color();
 
-/** Turns models into one piece of geometry with flat normals. Ground layers also carry their surface. */
+/** Turns models into one piece of geometry with flat normals. Ground layers also carry their surface. A colour written as #rrggbbaa can be seen through, and then every corner carries how much of it shows. */
 export function geometryOf(models: readonly Pick<Model, 'points' | 'colors'>[], layers?: readonly Layer[]): BufferGeometry {
-  const count = models.reduce((n, m) => n + m.colors.length, 0), points = new Float32Array(count * 3), colors = new Uint8Array(count * 3), surface = new Float32Array(layers ? count : 0);
-  const known = new Map<string, readonly [number, number, number]>();
+  const count = models.reduce((n, m) => n + m.colors.length, 0), points = new Float32Array(count * 3), size = models.some((m) => m.colors.some((c) => c.length === 9 && c[0] === '#')) ? 4 : 3, colors = new Uint8Array(count * size), surface = new Float32Array(layers ? count : 0);
+  const known = new Map<string, readonly number[]>();
   let i = 0;
   models.forEach((m, k) => {
     points.set(m.points, i * 3);
     for (const c of m.colors) {
       let rgb = known.get(c);
-      if (!rgb) { paint.set(c); known.set(c, rgb = [paint.r * 255, paint.g * 255, paint.b * 255]); }
-      colors.set(rgb, i * 3);
+      if (!rgb) { paint.set(c.length === 9 ? c.slice(0, 7) : c); known.set(c, rgb = [paint.r * 255, paint.g * 255, paint.b * 255, c.length === 9 ? parseInt(c.slice(7), 16) : 255].slice(0, size)); }
+      colors.set(rgb, i * size);
       if (layers) surface[i] = layers[k]!.surface;
       i++;
     }
   });
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(points, 3));
-  g.setAttribute('color', new BufferAttribute(colors, 3, true));
+  g.setAttribute('color', new BufferAttribute(colors, size, true));
   if (layers) g.setAttribute('surface', new BufferAttribute(surface, 1));
   g.computeVertexNormals();
   return g;

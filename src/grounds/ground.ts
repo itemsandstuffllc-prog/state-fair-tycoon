@@ -1,3 +1,4 @@
+import { GLASSHOUSE, glasshousesOf } from './glasshouse-plan.ts';
 import type { GroundsMap, Point } from './map.ts';
 import { dropOffOf, servicesOf, trolleyRoute, wayOut } from './layout.ts';
 import { Model } from './model.ts';
@@ -51,6 +52,14 @@ export function groundLayers(map: GroundsMap): Layer[] {
     for (const s of [...servicesOf(map).filter((q) => !q.indoors), dropOffOf(map)]) if (s) m.sheet(Array.from({ length: 14 }, (_, i): Point => [s.at[0] + Math.sin((i / 7) * Math.PI) * 5.4, s.at[1] + Math.cos((i / 7) * Math.PI) * 5.4]), 0, c.apron);
     for (const p of map.walkways) strip(m, p.line, w.path, c.path);
     m.sheet(map.foodSpine.polygon, 0, c.path);
+    // The butterfly house has a pale forecourt, laid in slabs, and a path of its own.
+    for (const { yard, path } of glasshousesOf(map)) {
+      const { color, joint, jointEvery, jointWide } = GLASSHOUSE.yard, [a, b, d, e] = yard as [Point, Point, Point, Point], between = (p: Point, q: Point, t: number): Point => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      strip(m, path.slice(0, -1), GLASSHOUSE.path.wide, c.path);
+      strip(m, path.slice(-2), GLASSHOUSE.path.wide, c.path);
+      m.sheet(yard, 0, color);
+      for (const [p, q, r, s] of [[a, b, e, d], [a, e, b, d]] as const) { const n = Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / jointEvery); for (let i = 1; i < n; i++) strip(m, [between(p, q, i / n), between(r, s, i / n)], jointWide, joint); }
+    }
   });
   layer(SURFACE.gravel, (m) => { for (const p of map.water) m.sheet(grow(p.polygon, 2.2), 0, c.bank); });
   layer(SURFACE.water, (m) => { for (const p of map.water) m.sheet(p.polygon, 0, c.water); });

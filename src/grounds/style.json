@@ -31,7 +31,7 @@
     "historic-open-pavilion": { "height": 5.2, "rise": 5, "over": 1.4, "wall": "#f1ede2", "cap": "#99a1a6", "bands": [], "panes": null }
   },
   "markerColor": "#e9b84a",
-  "markerHeights": { "giant-corn": 15, "red-bird": 9, "carousel": 11, "giant-slide": 17, "timber-arch": 8, "gazebo": 9, "timber-stage": 9, "mesh-house": 6, "low": 3 },
+  "markerHeights": { "giant-corn": 15, "red-bird": 9, "carousel": 11, "giant-slide": 17, "timber-arch": 8, "gazebo": 9, "timber-stage": 9, "mesh-house": 6, "glass-house": 11, "low": 3 },
   "gate": {
     "span": 80, "inner": [5.5, 16.5, 27.5], "ends": [33.5, 38.5], "booths": [11, 22], "high": 16.5, "endHigh": 11.5, "canopy": 6.4, "deep": 10, "letter": 3.7,
     "dark": "#23252a", "stone": "#bba079", "cap": "#d9c9a8", "pale": "#ece7db", "light": "#ffe2a0", "face": "#f6bb3e", "side": "#1d3557"

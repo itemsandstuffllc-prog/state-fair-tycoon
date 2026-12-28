@@ -3,6 +3,7 @@ import { onLoop, roundCorners } from './motion.ts';
 import type { Route } from './motion.ts';
 import { placeStalls, stallSize } from './games.ts';
 import type { Stall } from './games.ts';
+import { glasshouseGround } from './glasshouse-plan.ts';
 import { cornersOf, isOpenBarn, pensUnder, placeYards } from './pens.ts';
 import type { Pen } from './pens.ts';
 import { Taken, boxOf, centroid, closed, distanceTo, inside, intoBox, lengthOf, nearestOn, pointAlong, random, spread, turnTo } from './shapes.ts';
@@ -309,6 +310,12 @@ export function treesOf(map: GroundsMap, taken: Taken): Copy[] {
     for (let k = 0; k < 3; k++) { const q: Point = [p[0] + (next() - 0.5) * 16, p[1] + (next() - 0.5) * 16]; if (off || taken.free(q)) put(q, 6); }
   }
   return trees;
+}
+
+/** The trees by kind: every fifth is a pine. The ones over the butterfly house's ground are left out last, so that every other tree keeps its place and its kind. */
+export function treeKinds(map: GroundsMap, taken: Taken): { oaks: Copy[]; pines: Copy[] } {
+  const trees = treesOf(map, taken), covered = glasshouseGround(map), keep = (pine: boolean): Copy[] => trees.filter((t, i) => (i % 5 === 0) === pine && !covered([t.x, t.z]));
+  return { oaks: keep(false), pines: keep(true) };
 }
 
 /** Fence posts around an outline, leaving out the places a test opens. Each post carries the panel to the next one. */

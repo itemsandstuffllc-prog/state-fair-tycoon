@@ -1,6 +1,7 @@
 import { place } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import { drawMainGate, letters } from './gate.ts';
+import { drawGlasshouse } from './glasshouse.ts';
 import { slideOf, wayOut } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap, Landmark, Point, Spot } from './map.ts';
@@ -88,7 +89,7 @@ export function drawSlide(p: Parts, at: Copy): void {
   });
 }
 
-const SPOTS: Record<string, (p: Parts, i: number) => void> = {
+const SPOTS: Record<string, (p: Parts, i: number, s: Spot) => void> = {
   carousel: (p) => drawRideBase(p, 'carousel', LANDMARK_CAROUSEL / 8),
   'giant-corn': (p) => {
     p.solid.round(3.4, 3, 1.4, 0, 0, 0, '#b9a888', 8);
@@ -113,6 +114,7 @@ const SPOTS: Record<string, (p: Parts, i: number) => void> = {
     for (let k = 0; k < 9; k++) p.solid.ball(0.8 + (k % 3) * 0.3, -6.5 + k * 1.6, 0.6, (k % 4) * 2 - 3, ['#5d8a3c', '#4c7331', '#d86a8a'][k % 3]!, { rough: 0.2 });
     p.solid.box(3, 1, 0.2, 0, 3, 5.2, i % 2 ? '#7b5aa0' : '#2f66a3');
   },
+  'glass-house': (p, _i, s) => drawGlasshouse(p, s.name),
   gazebo: (p) => { p.solid.round(5, 5, 0.9, 0, 0, 0, '#d9d0bd', 8); for (let k = 0; k < 8; k++) { const a = (k / 8) * 2 * Math.PI; p.solid.box(0.35, 4, 0.35, Math.sin(a) * 4.4, 0.9, Math.cos(a) * 4.4, '#f4f1e8'); if (k) p.solid.bar([Math.sin(a) * 4.4, 1.8, Math.cos(a) * 4.4], [Math.sin(a + 0.785) * 4.4, 1.8, Math.cos(a + 0.785) * 4.4], 0.16, '#f4f1e8'); } p.solid.round(5.6, 1, 2.2, 0, 4.9, 0, '#8c2f2a', 8); p.solid.round(1, 0, 1.4, 0, 7.1, 0, '#8c2f2a', 8); p.glow.ball(0.4, 0, 4.4, 0, '#ffe2a0'); },
   amphitheater: (p) => {
     p.solid.box(14, 1.1, 8, 0, 0, -10, '#5a4a3c', '#a5825c'); for (const x of [-7, 7]) for (const z of [-13.4, -6.6]) p.solid.box(0.6, 7, 0.6, x, 0, z, '#4a5058'); p.solid.quad([-8, 8.2, -5.6], [8, 8.2, -5.6], [8, 6.8, -14.4], [-8, 6.8, -14.4], '#2f7f86'); p.solid.box(16, 0.8, 0.4, 0, 7.5, -5.7, '#e9b84a');
@@ -137,7 +139,7 @@ export function drawSpots(p: Parts, map: GroundsMap): void {
     if (!draw || s.building) return;
     const near = map.walkways.map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)), pond = map.water.map((w) => centroid(w.polygon)).sort((a, b) => Math.hypot(a[0] - s.at[0], a[1] - s.at[1]) - Math.hypot(b[0] - s.at[0], b[1] - s.at[1]))[0];
     const to = s.look === 'timber-stage' && pond ? pond : near.at;
-    place(p, s.at[0], 0, s.at[1], turnTo([to[0] - s.at[0], to[1] - s.at[1]]), () => draw(p, i));
+    place(p, s.at[0], 0, s.at[1], turnTo([to[0] - s.at[0], to[1] - s.at[1]]), () => draw(p, i, s));
   });
   const slide = slideOf(map);
   if (slide) drawSlide(p, slide);

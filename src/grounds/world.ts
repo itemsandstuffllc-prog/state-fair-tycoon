@@ -7,8 +7,9 @@ import { headingOf } from './camera.ts';
 import type { CameraSettings, Screen, View } from './camera.ts';
 import { COPIES, drawGates, drawLift, drawPlots, drawSpots } from './features.ts';
 import { drawStalls } from './games.ts';
+import { glasshouseLights } from './glasshouse-plan.ts';
 import { groundLayers, lightField, nightLights } from './ground.ts';
-import { boothsOf, fencesOf, lampsOf, ridesOf, servicesOf, stallsOf, standsOf, takenGround, treesOf, yardsOf, pensOf } from './layout.ts';
+import { boothsOf, fencesOf, lampsOf, ridesOf, servicesOf, stallsOf, standsOf, takenGround, treeKinds, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap } from './map.ts';
 import { driftLights, standingLights, stripGeometry, stripMaterial } from './lights.ts';
@@ -80,10 +81,11 @@ export class World {
     ground.renderOrder = -1;
     const solid = material('solid'), glow = material('glow');
     this.add([parts.solid], solid);
-    this.add([parts.glass], material('glass'), false);
+    // Drawn before the lights and shades that are also see-through, so windows never cover those.
+    this.add([parts.glass], material('glass'), false).renderOrder = -1;
     this.add([parts.glow], glow, false);
 
-    const stands = map.foodLots.flatMap((r) => standsOf(r, map)), trees = treesOf(map, taken), fences = fencesOf(map), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
+    const stands = map.foodLots.flatMap((r) => standsOf(r, map)), trees = treeKinds(map, taken), fences = fencesOf(map), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
     // The stands are a mesh of their own, so a change of grade will only build them again.
     const kit = newParts();
     drawStands(kit, stands, map.signs?.stands);
@@ -103,8 +105,8 @@ export class World {
     const animals = animalsIn(pensOf(map));
     for (const [kind, shape] of Object.entries(ANIMALS)) this.herds.push(this.copy(shape(), solid, animals.filter((a) => a.kind === kind), true, true));
     const leaf = material('leaf');
-    this.copy(COPIES.oak(), leaf, trees.filter((_, i) => i % 5 !== 0));
-    this.copy(COPIES.pine(), leaf, trees.filter((_, i) => i % 5 === 0));
+    this.copy(COPIES.oak(), leaf, trees.oaks);
+    this.copy(COPIES.pine(), leaf, trees.pines);
     this.copy(COPIES.lamp(), solid, posts);
     this.copy(COPIES.lampLight(), glow, posts, false);
     this.copy(COPIES.fence(), solid, fences.fair);
@@ -126,7 +128,7 @@ export class World {
     this.scene.add(this.halos);
 
     const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
-    const texture = new DataTexture(lightField(nightLights(map, lamps, [...stands, ...stalls, ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides), { width, height }, columns, rows), columns, rows);
+    const texture = new DataTexture(lightField([...glasshouseLights(map), ...nightLights(map, lamps, [...stands, ...stalls, ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows), columns, rows);
     texture.magFilter = texture.minFilter = LinearFilter;
     texture.needsUpdate = true;
     shared.lamps.value = texture;
