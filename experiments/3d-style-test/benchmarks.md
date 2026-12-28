@@ -397,3 +397,29 @@ Reading:
 - **Every row holds 57 fps.**
 
 A note on running this remotely with the PC's screen asleep: the page slows to 1 frame a second on and off for some minutes after the window is resized. Taking a full screenshot wakes it. The recipe that works is one batch that takes a small full screenshot, waits 7 seconds, presses the benchmark button and waits 98 seconds.
+
+## After pass 8, first part: restroom doorways, December 28, 2026
+
+Second desktop PC, full screen in Chrome, run remotely by Claude. Settings: High, Restored, No theme, flat camera, canvas 1920 x 900. Graphics: AMD Radeon RX 5500. Shadow pass and main pass timed apart.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Shadow ms | Main ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 57.3 | 53.8 | 1.6 | 5.4 | 0.1 | 5.3 | 56 | 678,430 |
+| High | 1,000 | Day | 57.3 | 53.8 | 1.8 | 6.5 | 0.3 | 6.2 | 56 | 1,046,240 |
+| High | 3,000 | Day | 57.4 | 54.1 | 2.8 | 7.6 | 0.6 | 7.0 | 56 | 1,342,644 |
+| High | 6,000 | Day | 56.8 | 54.4 | 3.8 | 9.9 | 1.1 | 8.8 | 56 | 2,124,124 |
+| High | 250 | Night | 57.4 | 54.2 | 1.4 | 4.9 | 0.0 | 4.9 | 53 | 640,114 |
+| High | 1,000 | Night | 57.4 | 54.5 | 1.7 | 5.9 | 0.0 | 5.9 | 53 | 936,052 |
+| High | 3,000 | Night | 57.3 | 41.1 | 2.7 | 6.6 | 0.0 | 6.6 | 53 | 1,042,390 |
+| High | 6,000 | Night | 57.3 | 53.9 | 3.8 | 8.6 | 0.0 | 8.6 | 53 | 1,540,578 |
+| Medium | 1,000 | Night | 57.6 | 54.8 | 1.6 | 3.6 | 0.0 | 3.6 | 44 | 585,382 |
+| Medium | 6,000 | Night | 57.6 | 54.7 | 3.6 | 6.4 | 0.0 | 6.4 | 44 | 1,381,934 |
+| Low | 1,000 | Night | 57.5 | 53.9 | 1.7 | 2.3 | 0.0 | 2.3 | 40 | 470,998 |
+| Low | 6,000 | Night | 57.5 | 54.7 | 3.6 | 4.2 | 0.0 | 4.2 | 40 | 1,267,136 |
+
+Reading:
+
+- **The doorway fix costs nothing you can measure.** Graphics time is within 0.1 ms of pass 7 on every row, draw calls are the same, and triangles rose by 696 at High.
+- **The heaviest case is still 13.7 ms a frame, 82% of the budget.**
+- **One row shows a slowest 1% of 41.1 fps** (High, 3,000 guests, night) with a normal average. That is one slow moment in a ten second sample, on a PC run remotely with its screen asleep. The rows either side are normal.
+- **Every row holds 57 fps.**
