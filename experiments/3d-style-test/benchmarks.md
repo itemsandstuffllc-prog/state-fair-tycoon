@@ -451,3 +451,29 @@ Reading:
 - **Script time is up by 0.2 to 0.6 ms** on most rows. Guests now walk in and out of four kinds of doorway and sit at the dairy's tables. It may also be run-to-run noise: the next run will tell.
 - **The heaviest case, High with 6,000 guests by day, is 13.8 ms a frame, 83% of the budget.**
 - **Every row holds the screen's full rate.**
+
+## After pass 9: four new game stalls and lot number cards, December 28, 2026
+
+Second desktop PC, full screen in Chrome, run remotely by Claude. Settings: High, Restored, No theme, flat camera, canvas 1920 x 900. Graphics: AMD Radeon RX 5500. Shadow pass and main pass timed apart. The screen was back at its usual rate of about 57 frames a second for this run.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Shadow ms | Main ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 57.3 | 54.2 | 1.7 | 5.4 | 0.1 | 5.3 | 55 | 706,437 |
+| High | 1,000 | Day | 57.2 | 53.9 | 1.9 | 6.6 | 0.3 | 6.4 | 55 | 1,074,247 |
+| High | 3,000 | Day | 57.5 | 54.0 | 2.8 | 7.6 | 0.6 | 7.0 | 55 | 1,372,319 |
+| High | 6,000 | Day | 56.9 | 54.6 | 4.0 | 10.0 | 1.1 | 8.9 | 55 | 2,153,827 |
+| High | 250 | Night | 57.3 | 54.2 | 1.6 | 5.1 | 0.0 | 5.1 | 52 | 667,985 |
+| High | 1,000 | Night | 57.3 | 54.4 | 2.1 | 6.0 | 0.0 | 6.0 | 52 | 963,923 |
+| High | 3,000 | Night | 57.3 | 54.1 | 2.9 | 6.8 | 0.0 | 6.8 | 52 | 1,070,873 |
+| High | 6,000 | Night | 57.3 | 54.2 | 4.1 | 8.8 | 0.0 | 8.8 | 52 | 1,569,185 |
+| Medium | 1,000 | Night | 57.4 | 54.8 | 1.9 | 3.7 | 0.0 | 3.7 | 44 | 610,157 |
+| Medium | 6,000 | Night | 57.5 | 54.2 | 4.0 | 6.5 | 0.0 | 6.5 | 44 | 1,407,685 |
+| Low | 1,000 | Night | 57.2 | 54.1 | 2.0 | 2.3 | 0.0 | 2.3 | 40 | 486,192 |
+| Low | 6,000 | Night | 57.4 | 54.1 | 3.9 | 4.3 | 0.0 | 4.3 | 40 | 1,284,976 |
+
+Reading:
+
+- **Four new game stalls with moving parts, two more plots and a card on every stand cost 0.1 to 0.3 ms.** Compared with the pass 8 run at the same canvas size (the restroom doorway run), graphics time is up by at most 0.2 ms by day and 0.2 ms at night. Draw calls did not rise at any level.
+- **Triangles rose by about 27,000 at High,** 18,000 at Medium and 14,000 at Low.
+- **The heaviest case, High with 6,000 guests by day, is 14.0 ms a frame, 84% of the budget.** It was 82% two passes ago. The page still has room, but each pass now takes a little of it.
+- **Every row holds 57 fps.**
