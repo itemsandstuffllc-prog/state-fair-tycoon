@@ -9,8 +9,8 @@ run-down and build it back up to the fair it really was in 2026.
 **State Fair Tycoon** is a working name. The game ships for desktop browsers
 first. A desktop app follows only if a browser cannot carry the load, and
 phones come later. The view is overhead 3D that turns in 90 degree steps, with
-clean models, marquee signs with bulbs, awnings, soft light and plain
-mannequin guests.
+clean models, marquee signs with bulbs, awnings, soft light and clothed guests
+whose outfits follow the day's theme.
 
 Three cautions before anything else:
 
@@ -136,6 +136,9 @@ The real site is 360 acres. `ohio_map_layout.md`, in the design research notes,
 holds a written reading of the official 2026 map with relative positions. **North
 is on the left of the printed map,** so turn it 90 degrees clockwise for a
 north-up game map. It has no scale bar, so check sizes against aerial images.
+17th Avenue is closed to traffic during the fair, so guests walk across it between
+the two halves of the grounds (Alex). A north-up layout built from this reading is
+in `assets/data/ohio/map.json`, with a sketch in `design/maps/`.
 
 **Proposed: use the fair's own districts as the zones.** The map already divides
 the grounds into eight named districts and parks. Reason: the borders are already
@@ -215,12 +218,29 @@ that fits this parcel lies east of the midway, along Clara Street, not south of
 it. The other names fit the map well enough, with one exception: the Armory Lot
 cannot be located on it (question 12).
 
+**Three parcels sit on land the real fair already uses** (Alex). The Clara Street
+land is where the helicopter rides take off. The fair also uses the lot by the
+History Center (the North Shuttle Lot parcel) and the land west of Korbel Avenue
+(the Korbel Campground parcel). Whether they stay land to buy in the game is
+question 25.
+
+**Proposed: helicopter rides.** A premium paid ride from the Clara Street field.
+High ticket price, few riders, some noise complaints, grounded in bad weather. Not
+simulated.
+
 ### Smaller ideas from the map
 
 **Proposed, none simulated.**
 
 - **Shuttle loop.** A free ride around the edge of the grounds. The real one has
   eight stops and runs every 15 to 20 minutes.
+- **Parking lot tractor trolley.** A tractor pulls a hay wagon around the paid
+  lot so guests do not have to walk far. The real one runs in the north lot and
+  drops guests by the main gate (Alex).
+  Effects to try: the far rows fill more willingly, arrival and exit moods
+  improve, the rush after a closing show clears faster, and seniors and families
+  gain most. It costs a driver and fuel for each tractor each day, and it is a
+  natural asset for a farm equipment sponsor.
 - **Small attractions.** Camel rides cost $10 and floating water bubbles $12 in
   2026. Pig races and the petting zoo were free, so they work as crowd pullers.
 - **Guest services to place.** First aid, lost children posts, stroller rental, a
@@ -690,6 +710,15 @@ audience.
 press for the season, and sell more seats once Grandstand Field is built.
 Reason: as modeled, the top tier never beats a mid act, so booking a star is
 always a mistake. Not simulated yet (question 15).
+
+**Decided: named acts with booking prices** (Alex, December 27). The three tiers
+become a roster of acts. Each has a draw, a booking price that rises with it and a
+ticket price its fans will bear. The fair pays to book the act and hopes to recoup
+that from tickets plus what the audience spends inside. Display names are parodies
+of real acts that have played the fair, each with a fully invented fallback, and
+they go on the legal read list. An act changes the night only through crowd size
+and age mix. No kind of music carries a trouble value. This is being built in the
+simulation now (`sim/SPEC.md`, Addendum 5, part E4), so it has no numbers yet.
 
 **The closing show.** Fireworks or drones at 22:00, about 15 minutes, on no nights,
 Fridays and Saturdays, or every night. Guests stay for it and spend. Then everyone
@@ -1216,7 +1245,15 @@ natural.
 - **Planting and props:** trees, benches, bins, light poles, string lights, banners.
 - **Stands:** menus, coolers, a line at the counter, small differences between
   neighbors.
-- **Guests:** more sizes, groups and strollers.
+- **Guests:** clothed, not mannequins (Alex, December 27). Children, teens,
+  adults and older adults in summer clothes, in groups and with strollers.
+- **Theme day outfits:** the crowd shows the day's card. Veterans and Military Day
+  brings caps and uniform colors, College Student Day matching school shirts,
+  Senior Day sun hats and canes, Kids Day balloons and strollers, Cause Day one
+  shirt color. No real insignia, school names or logos.
+- **One rule for looks:** skin tone, hair and outfit are random and independent of
+  each other and of anything a guest does. Nothing in the game, night trouble
+  included, singles out guests by how they look.
 - **Placement:** slightly off the grid, so nothing looks stamped.
 - **Wear:** the run-down fair shows faded paint, weeds and cracked asphalt, and
   repairs visibly freshen it.
@@ -1241,9 +1278,23 @@ A 60 fps frame allows 16.7 ms.
 - **Untested:** a laptop with integrated graphics, an older phone, a long phone
   session with its heat and battery drain, and a full-screen run on the RX 5500.
 
-**Proposed pass bar: 60 fps with 1,000 visible guests at night on a laptop with
-integrated graphics.** It waits for your decision (question 13). The RX 5500 takes
-3.7 ms a frame at that load, but it is a dedicated card.
+**Decided: design for a mid-grade graphics card, with a setting to turn graphics
+down** (Alex, December 27). The game has a Graphics setting with three levels.
+High is what the art is built for. Medium and Low drop props, shadow quality and
+guest detail for weaker machines.
+
+**Proposed pass bars**, to be checked once the detail pass is benchmarked:
+
+| Level | Machine | Bar |
+|---|---|---|
+| High | A mid-grade dedicated card, such as the RX 5500 | 60 fps with 3,000 visible guests at night, full screen |
+| Low | A laptop with integrated graphics | 60 fps with 1,000 visible guests at night |
+
+First measurement of the detailed scene, RX 5500, full screen (1920 x 900): High
+takes 7.2 ms a frame at 3,000 guests at night and 9.4 ms in its heaviest case, so
+it meets the High bar with room to spare. The detail costs about 2 ms a frame over
+the bare scene. Low has not been run on integrated graphics yet, and Medium came
+out no cheaper than High, which needs a look. Details: `benchmarks.md`.
 
 **Saving.** A save holds the seed, the player's choices and the fair's state,
 written at the end of each day. Safari can erase a site's saved data after seven
@@ -1316,7 +1367,7 @@ store share) and packs at $1.99 to $2.99. Similar games sell for $2.99 to $5.99.
 |---|---|
 | Food stands and booths | One stand kit: a few bodies, awnings, counters and roof signs. Color, sign text and a food prop make each vendor different, and a rename needs no new model |
 | Rides | Built from shared simple parts: towers, arms, wheels, cars, bulbs. Motion does most of the work |
-| Guests | One plain mannequin body in a few sizes and flat colors |
+| Guests | A few body sizes built from shared parts. Clothing, skin and hair are colors on those parts, plus a small set of hats and accessories. A theme card swaps the palette, so a new outfit needs no new model |
 | Landmarks | Custom models, one at a time. This is where the art hours go |
 | Night | The same models with lit bulbs and signs, not a second set |
 
@@ -1374,9 +1425,9 @@ One line each. The default applies if you skip it.
 12. **Armory Lot:** cheaper, bigger, or replaced? Ohio already opened the real
     one, and the 2026 map does not show where it is. Do you know the spot?
     Default: replaced.
-13. **Performance target:** is 60 fps with 1,000 visible guests at night, on a
-    laptop with integrated graphics, the right bar? The three machines tested so
-    far pass. Default: yes, and test one such laptop in phase 1.
+13. **Performance target:** decided. Design for a mid-grade graphics card, with a
+    Graphics setting to turn detail down. Still open: the exact bars in section
+    5, once the detailed scene has been benchmarked.
 14. **Board areas:** four, or add agriculture and neighbors? Default: four.
 15. **Headliners:** should a top act earn a reputation bump so it is worth
     booking? As modeled a mid act always does better. Default: yes.
@@ -1402,6 +1453,10 @@ One line each. The default applies if you skip it.
     yes. As simulated, it is hired only for show nights.
 24. **Real districts as zones:** replace the six invented zones with the fair's
     own, plus Town Square? Default: yes, then rerun the targets.
+25. **Parcels on land the fair already has:** the Clara Street field, the History
+    Center lot and the land west of Korbel Avenue. Keep them as land to buy, or
+    make them closed lots to reopen in the run-down start? Default: keep them as
+    land to buy. It is a game.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

@@ -416,3 +416,15 @@ Spare parcel: the open pink strip between the three halls and 11th Avenue (J3 / 
 | Camel Rides, Petting Zoo, Pig Races listed under Kiddieland | Camel Rides in the Carousel District; pig races and petting zoo at The Barnyard |
 
 **2022 prices from the same article,** for comparison with 2026: adults $10 (2026: $13), youth and seniors $8 (2026: $10), parking free (2026: $10), ride wristband $30 or $25 in advance (2026: $38), rides $1 a credit with at least 3 credits a ride. Midway rides ran to 11 p.m., midnight on Fridays.
+
+## 9. Answers from Alex, who knows the grounds (December 27)
+
+Asked after he saw the north-up sketch built from this note.
+
+1. **Tractor and hay wagon trolley.** It runs in the north lot and drops guests by the main gate.
+2. **Crossing 17th Avenue.** The avenue is closed during the fair, so guests walk across it.
+3. **Land along Clara Street, east of the midway.** That is where the helicopter rides take off.
+4. **Giant Slide.** Yes, it stands right beside the chairlift's south station on the Kiddieland side. Its length runs parallel with the chairlift. In the 3D test scene that means turning the model 90 degrees clockwise.
+5. **The lot by the History Center and the land west of Korbel Avenue.** Yes, the fair uses both.
+
+These are recorded in `assets/data/ohio/map.json` with the source "designer".
