@@ -302,12 +302,42 @@ Second desktop PC, full screen in Chrome, run remotely by Claude. Settings: High
 | Low | 1,000 | Night | 57.5 | 54.7 | 1.8 | 2.2 | 39 | 424,981 |
 | Low | 6,000 | Night | 57.6 | 54.6 | 3.6 | 6.3 | 39 | 1,219,487 |
 
-Reading:
+Reading, corrected after the tests below:
 
-- **The frame rate still holds at 57 fps in every row.**
-- **Daytime at High got 2.0 ms slower on the graphics card at every crowd size.** 250 guests went from 5.0 to 7.0 ms, 1,000 from 6.2 to 8.3, 3,000 from 7.3 to 9.4, 6,000 from 9.9 to 11.9. Night gained 0.2 ms. Only about 20,000 triangles were added, so triangle count does not explain it.
-- **The heaviest case, High with 6,000 guests by day, is now 15.7 ms a frame, 94% of the budget.** It was 13.5 ms. There is almost no room left at that crowd size.
-- **The cause is not found yet.** The shadow code, the moving shadow pass and the map sizes are the same as in pass 5a. It is being tracked down with variant pages on this card before more is added.
+- **The frame rate holds at 57 fps in every row.**
+- **Pass 5b did not make drawing slower. The 2.0 ms the table shows by day is a wait that the timer counted, not work.** The tests in the next section show it. With the two passes timed apart, the same page reads 5.3, 6.5, 7.6 and 10.1 ms by day, against 5.0, 6.2, 7.3 and 9.8 for pass 5a: 0.3 ms more.
+- **The heaviest case, High with 6,000 guests by day, is 13.8 ms a frame, 83% of the budget.** It was 81%. The 94% that this table suggests is wrong.
 - **Medium and Low did not change.**
 
-A note on running this remotely late at night: with the PC's screen asleep, Chrome slows a new window to 1 frame a second, and a benchmark started then never finishes. Taking a full screenshot first wakes the page. The run only counts if the panel shows 57 fps before the benchmark button is pressed.
+A note on running this remotely late at night: with the PC's screen asleep, Chrome slows a window to 1 frame a second for a couple of minutes after it is resized, and a benchmark started then never finishes. The run only counts if the panel shows 57 fps just before the benchmark button is pressed.
+
+
+## Where the 2 ms by day came from: fourteen test pages, December 28, 2026
+
+Same PC and settings. Each page is pass 5b with one thing changed. GPU ms by day at High:
+
+| Page | What differs from pass 5b | Day draw calls | 250 | 1,000 | 3,000 | 6,000 | Reads |
+|---|---|---|---|---|---|---|---|
+| pass 5a, run again | the pass before | 53 | 5.0 | 6.2 | 7.3 | 9.8 | fast |
+| pass 5b | | 54 | 7.0 | 8.3 | 9.4 | 11.9 | slow |
+| no shader changes | brick and roof-light shader code taken out | 54 | 7.5 | 8.4 | 9.3 | 12.0 | slow |
+| no gate | gate, letters, ticket lines and iron fence taken out | 53 | 5.1 | 6.3 | 7.4 | 10.0 | fast |
+| no ticket lines | gate kept, no lines, nobody outside | 54 | 6.9 | 8.2 | 9.3 | 12.0 | slow |
+| gate as one group | gate drawn as its own mesh | 57 | 7.5 | 8.6 | 9.6 | 12.0 | slow |
+| letters in own group | only the letters moved to their own mesh | 55 | 7.4 | 8.2 | 9.1 | 12.0 | slow |
+| no letters | gate kept, name not built | 53 | 5.3 | 6.5 | 7.6 | 10.1 | fast |
+| gate split in parts | five separate meshes, normal benchmark | 63 | 7.5 | 8.6 | 9.6 | 12.2 | slow |
+| one small box | letters replaced by one 12-triangle glowing box | 54 | 7.3 | 8.3 | 9.4 | 12.0 | slow |
+| two timers | pass 5b unchanged, shadow pass and main pass timed apart | 54 | 5.3 | 6.5 | 7.6 | 10.1 | fast |
+
+A diagnostic page (gate split in parts, twelve day rows at 1,000 guests, one part hidden per row, crowd size never changed) read 6.5 ms in every High row, at every draw call count from 53 to 63.
+
+What this shows:
+
+- **No geometry is to blame.** A 12-triangle box in place of the letters reads the same 2 ms slower. The letters only looked guilty because they add one draw call.
+- **The slow pages all have 54 or more draw calls by day in the normal benchmark.** The fast ones have 53.
+- **With the shadow pass and the main pass timed apart, the 2 ms is gone.** Shadow pass 0.1, 0.3, 0.6 and 1.1 ms. Main pass 5.2, 6.2, 7.0 and 9.0 ms. So the single timer was counting a gap between the two passes, when the card was waiting for the rest of the frame to arrive, not drawing.
+- **Not known:** why one more draw call opens that gap, and why the diagnostic sequence never shows it. Size of the big mesh was tested and is not it (a 156,000-vertex page is fast, a 127,000-vertex page is slow).
+- **What to do:** time the two passes apart from now on. The benchmark in the next pass does this and adds "Shadow ms" and "Main ms" columns. Keep an eye on day draw calls anyway. When the real game gets a shadow pass of its own, measure it the same way from the start.
+
+The test pages are not kept in the repository.
