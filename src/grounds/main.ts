@@ -4,7 +4,12 @@ import { DayController } from '../day/controller.ts';
 import { mixLight, stillLight } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
 import { DayView } from '../day/view.ts';
-import { clampView, easeView, groundAt, panView, pixelOf, readAddress, turnView, zoomView } from './camera.ts';
+import { levelFor, peopleSetting } from '../crowd/address.ts';
+import { Crowd } from '../crowd/crowd.ts';
+import { People } from './people.ts';
+import { CROWD } from '../crowd/settings.ts';
+import { Walks } from '../crowd/walk.ts';
+import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
 import { wayOut, withPlots } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
@@ -40,6 +45,7 @@ let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World
 // Motion is on unless the visitor's system asks for less of it, or the address says otherwise. The clock runs only while things move.
 let moving = address.motion ?? !calm, seconds = address.time ?? 0, labelled: View | null = null;
 let animals: AnimalSetting = address.animals ?? 'modeled';
+let people: People | null = null, spent = 0;
 // How far the light has gone over from the Day and Night buttons to the clock of a running day.
 let onClock = 0, clockGoal = 0, lit = -1;
 
@@ -230,6 +236,8 @@ function showCost(resting: boolean): void {
   if (frames.length > 4) rate = Math.round((1000 * frames.length) / frames.reduce((a, b) => a + b, 0));
   const speed = rate === 0 ? 'At rest' : resting ? `At rest, last ${rate} frames a second` : `${rate} frames a second`;
   get('readout').textContent = `${speed}, ${cost.calls} draw calls, ${cost.triangles.toLocaleString('en-US')} triangles`;
+  // For whoever times the page: the people drawn and on the grounds, and the script time they take on a picture.
+  if (people) Object.assign(canvas.dataset, { people: people.crowd.figures.count, on: people.crowd.total, spent: spent.toFixed(2) });
 }
 
 /** Moves the camera and the light a little, and draws if anything changed. */
@@ -250,7 +258,13 @@ function tick(now: number): void {
   stale = false;
   world.setLight(onClock > 0 ? mixLight(stillLight(night * night * (3 - 2 * night)), panels.light, onClock) : stillLight(night * night * (3 - 2 * night)));
   world.pose(seconds, !moving);
+  const from = performance.now();
+  // The people live by the day's clock, so they stand still when it does and hurry when it is quick.
+  people?.crowd.advance(day.clock.hour, day.crowds, seenBy(view, screen, settings));
+  world.peopleSeconds = day.clock.hour * DAY.secondsPerHour;
+  const lived = performance.now() - from;
   cost = world.draw(view, screen, settings);
+  spent = spent * 0.9 + (lived + world.peopleTime) * 0.1;
   if (labelled !== view) placeLabels();
   labelled = view;
   frames = [...frames, now - drawn].slice(-40);
@@ -270,6 +284,12 @@ function open(): void {
     return fail('This browser cannot show the 3D view. WebGL may be turned off.');
   }
   world.resize(screen);
+  const most = peopleSetting(location.search);
+  if (most !== 'none') {
+    const level = most ?? levelFor(touch);
+    people = new People(new Crowd(new Walks(map), CROWD.levels[level], asked.settings.seed), level);
+    world.setPeople(people);
+  }
   get('notice').hidden = true;
   setNight(nightGoal === 1);
   setMotion(moving);

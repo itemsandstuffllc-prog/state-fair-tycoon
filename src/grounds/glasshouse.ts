@@ -146,7 +146,7 @@ function drawYardPlants(p: Parts): void {
   }
 }
 
-/** Draws the glasshouse round its own middle, with its front toward +z. The name on the plate is the place's name from the map. The forecourt and the path are part of the ground. */
+/** Draws the glasshouse round its own middle, with its front toward +z. The name on the plate is the place's name from the map. The forecourt is part of the ground. */
 export function drawGlasshouse(p: Parts, name: string): void {
   const { butterfly: b, plate: s, size } = GLASSHOUSE, l = size.long / 2;
   drawShell(p, glasshouseRoof());

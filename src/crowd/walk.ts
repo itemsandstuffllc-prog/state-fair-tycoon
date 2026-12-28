@@ -1,0 +1,390 @@
+import { DAY } from '../day/settings.ts';
+import { doorSide, sideFacing } from '../grounds/buildings.ts';
+import { stallSize } from '../grounds/games.ts';
+import { dropOffOf, furnitureOf, servicesOf, slideOf, stallsOf, trolleyStop, wayOut } from '../grounds/layout.ts';
+import { mainWays } from '../grounds/map.ts';
+import type { GroundsMap, Point } from '../grounds/map.ts';
+import { doorsOf, isOpenBarn } from '../grounds/pens.ts';
+import { LANDMARK_CAROUSEL } from '../grounds/rides.ts';
+import { boxOf, centroid, closed, inside, intoBox, lengthOf, nearestOn, pointAlong, random, turnTo } from '../grounds/shapes.ts';
+import { glasshousesOf } from '../grounds/glasshouse-plan.ts';
+import { STYLE } from '../grounds/style.ts';
+import { Ground, solidsOf, standsIn } from './ground.ts';
+import { CROWD } from './settings.ts';
+
+// The walking network: knots joined by straight ways that are clear on both sides, and a place to stand at everything a guest can visit.
+// It is worked out once from the map. Nothing here draws, and nothing here moves.
+
+const G = CROWD.ground, P = CROWD.places;
+
+/** What a place is. Halls and restrooms have an inside where nobody is seen. */
+export type PlaceKind = 'stand' | 'ride' | 'game' | 'lift' | 'hall' | 'restroom' | 'service' | 'stage' | 'shade' | 'look';
+/** A spot to stand on and which way to look. */
+export interface Slot { x: number; z: number; turn: number }
+/** Somewhere to go: its zone in the simulation's order, the knot of the network it hangs on, the first spot, and a spot for everybody else. A line's spots run from its head. */
+export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number }
+/** A knot: a spot with its zone, or -1 outside the gates. */
+export interface Knot { x: number; z: number; zone: number }
+/** A way from one knot to another, with how far to either side it is clear. */
+export interface Link { to: number; long: number; cost: number; room: number }
+/** Where people come in and go out: a gate, the bus stop or the tractor's stop. The first knot is out of sight and the last one is inside. */
+export interface Door { id: string; kind: 'gate' | 'bus' | 'tractor'; knots: number[]; share: number }
+
+const slotsOf = (list: readonly Point[], look: Point): Slot[] => list.map(([x, z]) => ({ x, z, turn: turnTo([look[0] - x, look[1] - z]) }));
+
+/** The simulation's zone for each zone of the map, by the same list that the panel of changes uses. A zone the simulation does not have is counted with a neighbour. */
+export function zoneIndex(map: GroundsMap): (id: string | null | undefined) => number {
+  const extra = CROWD.zones as Record<string, number>, known = new Set(map.zones.map((z) => z.id));
+  return (id) => { const i = DAY.zones.indexOf(id ?? ''); return i >= 0 ? i : id && known.has(id) ? extra[id] ?? -1 : -1; };
+}
+
+/** Everything about where people walk. */
+export class Walks {
+  readonly knots: Knot[] = [];
+  readonly links: Link[][] = [];
+  readonly places: Place[] = [];
+  readonly doors: Door[] = [];
+  readonly ground: Ground;
+  private readonly map: GroundsMap;
+  private readonly zoneOf: (id: string | null | undefined) => number;
+  private readonly bins = new Map<number, number[]>();
+  private readonly near: Int32Array;
+  /** The search's own sheets: which search last touched a cell, what it cost to get there, and where from. */
+  private readonly mark: Int32Array;
+  private readonly spent: Float64Array;
+  private readonly came: Int32Array;
+  private searches = 0;
+  /** For each knot that is a goal, the next knot from everywhere. Worked out when first asked for, and then shared by everybody. */
+  private readonly ways = new Map<number, Int16Array>();
+  private readonly far = new Map<number, Float32Array>();
+
+  constructor(map: GroundsMap) {
+    this.map = map;
+    this.zoneOf = zoneIndex(map);
+    this.ground = new Ground(map, solidsOf(map));
+    const cells = this.ground.room.length;
+    this.near = new Int32Array(cells).fill(-1); this.mark = new Int32Array(cells); this.spent = new Float64Array(cells); this.came = new Int32Array(cells);
+    this.layWays();
+    this.layGates();
+    this.join();
+    this.layPlaces();
+  }
+
+  /** The simulation's zone at a spot: the one it is in, or the nearest. */
+  zoneAt(x: number, z: number): number {
+    let best = 0, least = Infinity;
+    for (const zone of this.map.zones) for (const ring of zone.polygons) {
+      const d = inside([x, z], ring) ? 0 : nearestOn([x, z], closed(ring)).distance;
+      if (d < least) { least = d; best = this.zoneOf(zone.id); }
+      if (d === 0) return best;
+    }
+    return best;
+  }
+
+  /** Adds a knot. */
+  private knot([x, z]: Point, zone = this.zoneAt(x, z)): number {
+    const i = this.knots.push({ x, z, zone }) - 1, key = this.bin(x, z);
+    this.links.push([]);
+    const bin = this.bins.get(key);
+    if (bin) bin.push(i); else this.bins.set(key, [i]);
+    // The cells round it know it, so that a search over the ground sees at once when it has come to the network.
+    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const cell = this.ground.cellOf(x + a, z + b); if (cell >= 0 && Math.hypot(a, b) < 2.3) this.near[cell] = i; }
+    return i;
+  }
+
+  private bin(x: number, z: number): number { return Math.floor(x / 30) * 1000 + Math.floor(z / 30); }
+
+  /** The knots within a distance of a spot, nearest first. */
+  private about(x: number, z: number, reach: number): number[] {
+    const out: [number, number][] = [], n = Math.ceil(reach / 30);
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const k of this.bins.get(this.bin(x + i * 30, z + j * 30)) ?? []) { const d = Math.hypot(this.knots[k]!.x - x, this.knots[k]!.z - z); if (d <= reach) out.push([k, d]); }
+    return out.sort((a, b) => a[1] - b[1]).map(([k]) => k);
+  }
+
+  /** Joins two knots if the straight way between them is clear. Tells whether they are joined. */
+  private link(a: number, b: number, most: number = G.most, least: number = G.least): boolean {
+    if (a === b || this.links[a]!.some((l) => l.to === b)) return a !== b;
+    const p = this.knots[a]!, q = this.knots[b]!, from: Point = [p.x, p.z], to: Point = [q.x, q.z], free = Math.min(most, this.ground.roomAlong(from, to) - G.body - G.margin), room = Math.max(0, free);
+    if (free < least) return false;
+    const long = Math.hypot(q.x - p.x, q.z - p.z);
+    let rough = 0;
+    for (let i = 1; i < 5; i++) if (!this.ground.isPaved(p.x + ((q.x - p.x) * i) / 5, p.z + ((q.z - p.z) * i) / 5)) rough++;
+    // Open grass is slower going than a path, and a tight way slower than a wide one.
+    const cost = long * (1 + ((G.rough - 1) * rough) / 4) * (room < 1 ? 1.25 : 1);
+    this.links[a]!.push({ to: b, long, cost, room }); this.links[b]!.push({ to: a, long, cost, room });
+    return true;
+  }
+
+  /** Knots along every walkway and the food street, and a loose net over the street and the ride areas. */
+  private layWays(): void {
+    const { map, ground } = this;
+    for (const w of [...map.walkways, map.foodSpine]) {
+      const most = Math.max(0.6, (w.width ?? STYLE.widths.path) / 2 - 0.5);
+      let last = -1;
+      for (let i = 0; i + 1 < w.line.length; i++) {
+        const part = [w.line[i]!, w.line[i + 1]!], long = lengthOf(part), n = Math.max(1, Math.round(long / G.step));
+        for (let k = i ? 1 : 0; k <= n; k++) {
+          const { at } = pointAlong(part, (long * k) / n);
+          if (ground.roomAt(at[0], at[1]) < G.body + G.margin + G.least) { last = -1; continue; }
+          const near = this.about(at[0], at[1], 1.5)[0], me = near ?? this.knot(at);
+          if (last >= 0) this.link(last, me, most);
+          last = me;
+        }
+      }
+    }
+    const next = random(4), ways = this.knots.length;
+    for (const ring of [map.foodSpine.polygon, ...map.rideAreas.map((r) => r.polygon)]) {
+      const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+      for (let x = Math.min(...xs) + G.mesh / 2; x < Math.max(...xs); x += G.mesh) for (let z = Math.min(...zs) + G.mesh / 2; z < Math.max(...zs); z += G.mesh) {
+        // The spot with the most room near the middle of each patch.
+        let best: Point | null = null, most = 1.4;
+        for (let t = 0; t < 7; t++) { const p: Point = [x + (next() - 0.5) * G.mesh * 0.7, z + (next() - 0.5) * G.mesh * 0.7], room = Math.min(5, ground.roomAt(p[0], p[1])); if (room > most && inside(p, ring)) { most = room; best = p; } }
+        if (best && !this.about(best[0], best[1], 5.5).length) this.knot(best);
+      }
+    }
+    for (let i = ways; i < this.knots.length; i++) for (const k of this.about(this.knots[i]!.x, this.knots[i]!.z, G.link)) this.link(i, k);
+    // Ways that run side by side or cross each other are joined where the ground between them is clear.
+    for (let i = 0; i < ways; i++) { const p = this.knots[i]!; let done = 0; for (const k of this.about(p.x, p.z, G.cross)) if (k !== i && done < 3 && this.hops(i, k, 4) > 4 && this.link(i, k)) done++; }
+  }
+
+  /** How many links apart two knots are, up to a limit. */
+  private hops(a: number, b: number, most: number): number {
+    let edge = [a];
+    const seen = new Set(edge);
+    for (let n = 1; n <= most; n++) { const next: number[] = []; for (const k of edge) for (const l of this.links[k]!) if (!seen.has(l.to)) { if (l.to === b) return n; seen.add(l.to); next.push(l.to); } edge = next; }
+    return most + 1;
+  }
+
+  /** The way in through each gate, from out of sight to inside, the bus stop, and the tractor's stop. */
+  private layGates(): void {
+    const shares = CROWD.gates as Record<string, number>, main = this.map.gates.find((g) => g.main)!;
+    for (const g of this.map.gates) {
+      const out = wayOut(g, this.map), at = (d: number, side = 0): Point => [g.at[0] + out[0] * d - out[1] * side, g.at[1] + out[1] * d + out[0] * side];
+      // The main gate has a wide way through its middle and a narrow one at each end, between its towers. The hut of a small gate stands to one side.
+      const lanes = g.main ? [0, -30.5, 30.5] : [-1];
+      lanes.forEach((side, i) => {
+        // Straight out where that is clear, or along the street outside where the way out leads to another fence.
+        const near = G.gate, start = at(near, side), { frame } = this.map.bounds, fenced = (p: Point): boolean => Math.abs(p[0]) > frame.width / 2 - 8 || Math.abs(p[1]) > frame.height / 2 - 8 || this.map.bounds.gatedGrounds.some((f) => inside(p, f.polygon));
+        const away = G.beyond.flatMap((end) => [at(end, side * 0.8), at(near + 4, side + end), at(near + 4, side - end)]).find((p) => !fenced(p) && this.ground.roomAlong(start, p) > G.body + G.margin + G.least);
+        if (!away) throw new Error(`no way out of ${g.id}`);
+        const line = [away, start, at(-near, side)].map((p, k) => (k < 2 ? this.knot(p, -1) : this.knot(p)));
+        if (!this.link(line[0]!, line[1]!, 4) || !this.link(line[1]!, line[2]!, 4, G.slim)) throw new Error(`no way through ${g.id}`);
+        this.doors.push({ id: g.id, kind: 'gate', knots: line, share: (shares[g.id] ?? 0) * (g.main ? (i === 0 ? 0.7 : 0.15) : 1) });
+      });
+    }
+    const stop = trolleyStop(this.map), bus = dropOffOf(this.map);
+    if (stop) {
+      // From the lots behind it to the tractor's stop, and in through the middle of the gate.
+      const out = wayOut(main, this.map), mine = this.doors.find((d) => d.id === main.id)!, by = this.knot([stop[0] + out[0] * 4, stop[1] + out[1] * 4], -1), end = this.knots[mine.knots[0]!]!, far = this.knot([end.x + out[1] * 22, end.z - out[0] * 22], -1);
+      if (!this.link(by, mine.knots[1]!, 2, 0.1) || !this.link(far, by, 2)) throw new Error('no way from the tractor to the gate');
+      this.doors.push({ id: 'tractor', kind: 'tractor', knots: [far, by, ...mine.knots.slice(1)], share: 0 });
+    }
+    if (bus) { const k = this.knot(bus.at); this.doors.push({ id: 'bus', kind: 'bus', knots: [k], share: 0 }); }
+  }
+
+  /** Joins every loose piece of the network to the rest, straight if it can and round what is in the way if it must. */
+  private join(): void {
+    for (let guard = 0; guard < 60; guard++) {
+      const part = this.reachable(0), loose = this.knots.findIndex((_, i) => !part[i]);
+      if (loose < 0) return;
+      const mine = this.reachable(loose);
+      let best: [number, number] | null = null, least = Infinity;
+      this.knots.forEach((p, i) => { if (mine[i]) for (const k of this.about(p.x, p.z, 45)) if (!mine[k]) { const d = Math.hypot(this.knots[k]!.x - p.x, this.knots[k]!.z - p.z); if (d < least && this.ground.roomAlong([p.x, p.z], [this.knots[k]!.x, this.knots[k]!.z]) > G.body + G.margin + G.least) { least = d; best = [i, k]; } } });
+      if (best) { this.link(best[0], best[1]); continue; }
+      const { x, z } = this.knots[loose]!, path = this.trace([x, z], (k) => !mine[k]);
+      if (!path) throw new Error(`a piece of the walking network cannot be reached, near ${x.toFixed(0)}, ${z.toFixed(0)}`);
+      this.lay(path, loose);
+    }
+    throw new Error('the walking network is in too many pieces');
+  }
+
+  /** Lays knots along a path and joins its end to the knot it came to. Gives the knots. */
+  private lay(path: readonly Point[], from?: number): number[] {
+    const made: number[] = [];
+    path.forEach((p, i) => {
+      const last = made.at(-1) ?? from, near = i === path.length - 1 || (i === 0 && from !== undefined) ? this.about(p[0], p[1], 0.01)[0] : undefined, me = near ?? this.knot(p);
+      if (last !== undefined && last !== me && !this.link(last, me, 2.2, i < 2 ? G.tight : G.slim)) throw new Error(`a way is too tight near ${p[0].toFixed(0)}, ${p[1].toFixed(0)}`);
+      made.push(me);
+    });
+    return made;
+  }
+
+  private reachable(from: number): Uint8Array { const seen = new Uint8Array(this.knots.length), stack = [from]; seen[from] = 1; while (stack.length) for (const l of this.links[stack.pop()!]!) if (!seen[l.to]) { seen[l.to] = 1; stack.push(l.to); } return seen; }
+
+  /** The shortest clear path over the ground from a spot to a knot that will do, in as few straight pieces as it takes. Null when there is none. */
+  private trace(from: Point, good: (knot: number) => boolean): Point[] | null {
+    const { ground } = this, need = G.body + G.margin + 0.15, start = ground.cellOf(from[0], from[1]), { mark, spent, came, near } = this, me = ++this.searches, w = ground.wide;
+    mark[start] = me; spent[start] = 0; came[start] = -1;
+    const steps = [[1, 1], [-1, 1], [w, 1], [-w, 1], [w + 1, 1.41], [w - 1, 1.41], [1 - w, 1.41], [-w - 1, 1.41]] as const, queue: number[][] = [[start]];
+    for (let d = 0; d < queue.length; d++) for (const cell of queue[d] ?? []) {
+      const here = spent[cell]!;
+      if (Math.floor(here * 2) !== d) continue;
+      const k = near[cell]!, end = cell === start || k < 0 ? undefined : (good(k) && ground.roomAlong(ground.middle(cell), [this.knots[k]!.x, this.knots[k]!.z]) >= G.body + G.margin + G.slim) ? k : undefined;
+      if (end !== undefined) {
+        const cells: Point[] = [];
+        for (let c = cell; c !== -1; c = came[c]!) cells.push(ground.middle(c));
+        cells.reverse(); cells[0] = from;
+        const out = [from];
+        for (let i = 0; i < cells.length - 1;) { let j = Math.min(cells.length - 1, i + 34); while (j > i + 1 && ground.roomAlong(cells[i]!, cells[j]!) < need) j--; out.push(cells[j]!); i = j; }
+        return [...out, [this.knots[end]!.x, this.knots[end]!.z]];
+      }
+      for (const [step, long] of steps) {
+        const to = cell + step;
+        if (to < 0 || to >= ground.room.length) continue;
+        // It keeps to the middle where there is room, and to the paving where there is any.
+        const room = ground.room[to]!;
+        if (room < need) continue;
+        const c = here + long * (ground.paved[to] ? 1 : G.rough) * (room < 2 ? 1.5 : 1);
+        if (c > G.far * G.rough || (mark[to] === me && c >= spent[to]!)) continue;
+        mark[to] = me; spent[to] = c; came[to] = cell;
+        const slot = Math.floor(c * 2);
+        while (queue.length <= slot) queue.push([]);
+        queue[slot]!.push(to);
+      }
+    }
+    return null;
+  }
+
+  /** Hangs a place on the network: straight from a knot near by, or along a new way round what is between. Gives the knot. */
+  private hang(at: Point): number | null {
+    const here = this.about(at[0], at[1], 0.8)[0];
+    if (here !== undefined && this.links[here]!.length) return here;
+    if (this.ground.roomAt(at[0], at[1]) < G.body) return null;
+    const near = this.about(at[0], at[1], G.direct).filter((k) => this.links[k]!.length > 0);
+    for (const k of near) if (this.ground.roomAlong([this.knots[k]!.x, this.knots[k]!.z], at) >= G.body + G.margin) { const me = this.knot(at); this.link(k, me, 1.2, G.slim); return me; }
+    // Stepping out to where there is room first helps a place in a corner.
+    const path = this.trace(at, (k) => this.links[k]!.length > 0);
+    return path ? this.lay(path)[0]! : null;
+  }
+
+  /** Adds a place if it can be reached and stood at. */
+  private add(kind: PlaceKind, id: string, zone: number, at: Slot, slots: Slot[], extra: Partial<Pick<Place, 'line' | 'inside' | 'sort'>> = {}): boolean {
+    if (zone < 0) return false;
+    const knot = this.hang([at.x, at.z]);
+    if (knot === null) return false;
+    this.places.push({ kind, id, zone, knot, at, slots, line: false, inside: false, sort: 0, ...extra });
+    return true;
+  }
+
+  /** The spots of a line from its head: straight out for a little, then round to the side that has room. It keeps off the middle of the walkways and out of other lines. */
+  private lineFrom(head: Slot, count: number, taken: Point[]): Slot[] {
+    const { gap, off } = P, out: Point = [-Math.sin(head.turn), -Math.cos(head.turn)], spots: Point[] = [[head.x, head.z]], ways = [...this.map.walkways];
+    const good = (p: Point): boolean => this.ground.roomAt(p[0], p[1]) >= G.body + 0.1 && !taken.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < gap * 0.95) && !spots.slice(0, -1).some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < gap * 0.95) && !ways.some((w) => nearestOn(p, w.line).distance < ((w.width ?? STYLE.widths.path) / 2) * off);
+    let along = out;
+    while (spots.length < count) {
+      const last = spots.at(-1)!, base = Math.atan2(along[0], along[1]);
+      let found: Point | null = null;
+      for (const turn of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.75, -1.75]) { const a = base + turn, p: Point = [last[0] + Math.sin(a) * gap, last[1] + Math.cos(a) * gap]; if (good(p)) { found = p; along = [Math.sin(a), Math.cos(a)]; break; } }
+      if (!found) break;
+      spots.push(found);
+    }
+    taken.push(...spots);
+    // Everybody looks at whoever is in front.
+    return spots.map(([x, z], i): Slot => ({ x, z, turn: i === 0 ? head.turn : turnTo([spots[i - 1]![0] - x, spots[i - 1]![1] - z]) }));
+  }
+
+  /** Spots in rows before a stage, looking at it. */
+  private audience(at: Point, turn: number, near: number, count: number, wide: number, seats = false): Slot[] {
+    const next = random(Math.round(at[0] * 7 + at[1])), list: Point[] = [];
+    for (let row = 0; list.length < count && row < 16; row++) { const r = near + row * 1.25, n = Math.floor((r * wide) / 0.95); for (let i = 0; i < n && list.length < count; i++) { const a = turn + ((i + 0.5) / n - 0.5) * wide + (next() - 0.5) * 0.02, p: Point = [at[0] + Math.sin(a) * (r + (next() - 0.5) * 0.4), at[1] + Math.cos(a) * (r + (next() - 0.5) * 0.4)]; if (seats || (this.ground.roomAt(p[0], p[1]) > G.body + 0.1 && !this.map.walkways.some((w) => nearestOn(p, w.line).distance < (w.width ?? STYLE.widths.path) / 2 * 0.7))) list.push(p); } }
+    return slotsOf(list, at);
+  }
+
+  private layPlaces(): void {
+    const { map, zoneOf } = this, taken: Point[] = [], ahead = (x: number, z: number, turn: number, d: number): Slot => ({ x: x + Math.sin(turn) * d, z: z + Math.cos(turn) * d, turn: turn + Math.PI });
+    const nearest = (p: Point): Point => { const k = this.knots[this.about(p[0], p[1], 90)[0] ?? 0]!; return [k.x, k.z]; }, stand = G.body + 0.3;
+    // Heads of lines are set before any line is laid, so that no line stands in another's way.
+    const lines: (() => void)[] = [], line = (kind: PlaceKind, id: string, zone: number, head: Slot, count: number, sort = 0, inside = false): void => { if (zone < 0) return; taken.push([head.x, head.z]); lines.push(() => { taken.splice(taken.findIndex((q) => q[0] === head.x && q[1] === head.z), 1); this.add(kind, id, zone, head, this.lineFrom(head, count, taken), { line: true, sort, inside }); }); };
+    for (const s of standsIn(map)) line('stand', `${s.row}-${s.index + 1}`, zoneOf(s.zone), ahead(s.x, s.z, s.turn, s.front + stand), P.stand, CROWD.food[s.index % CROWD.food.length]!);
+    const rides = furnitureOf(map).rides, room = STYLE.rideRoom as Record<string, number>, sorts = CROWD.rides as Record<string, number>;
+    const toRide = (kind: string, id: string, at: Point, r: number, zone: number): void => { const to = nearest(at), turn = turnTo([to[0] - at[0], to[1] - at[1]]), spot = [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2, 3].map((a) => ahead(at[0], at[1], turn + a, r + stand)).find((p) => this.ground.roomAt(p.x, p.z) >= G.body); if (spot) line('ride', id, zone, spot, P.ride, sorts[kind] ?? 1); };
+    rides.forEach((r, i) => {
+      const zone = zoneOf(map.rideAreas.find((a) => inside(r.at, a.polygon))?.zone), reach = room[r.kind]! * CROWD.blocks.ride;
+      if (r.kind === 'funhouse') { const c = Math.cos(r.turn), s = Math.sin(r.turn), door = ahead(r.at[0] - 3 * c, r.at[1] + 3 * s, r.turn, 2.8 + stand); if (this.ground.roomAt(door.x, door.z) >= G.body) line('ride', `funhouse-${i}`, zone, door, P.stand, sorts.funhouse!, true); }
+      else if (r.kind === 'tents') { const to = nearest(r.at), a = ahead(r.at[0], r.at[1], turnTo([to[0] - r.at[0], to[1] - r.at[1]]), reach + stand); this.add('game', `tents-${i}`, zone, a, this.audience(r.at, a.turn + Math.PI, reach + stand, P.game, 0.9)); } else toRide(r.kind, `${r.kind}-${i}`, r.at, reach, zone);
+    });
+    for (const l of map.landmarks) if (l.look === 'carousel' && l.at) toRide('carousel', l.id, l.at, (CROWD.blocks.spots.carousel * LANDMARK_CAROUSEL) / 9, zoneOf(l.zone));
+    const slide = slideOf(map);
+    if (slide) line('ride', 'giant-slide', zoneOf('painted-pony-district'), ahead(slide.x, slide.z, slide.turn + Math.PI, STYLE.slide.length / 2 + 0.5 + stand), P.ride, sorts.slide!);
+    for (const l of map.landmarks) if (l.line && l.stations) [0, lengthOf(l.line)].forEach((d, i) => { const { at, along } = pointAlong(l.line!, d), out: Point = i ? along : [-along[0], -along[1]], side = turnTo([-out[1], out[0]]), turn = turnTo(out); for (const [a, b] of [[side, -8], [side + Math.PI, -8]] as const) { const x = at[0] + Math.sin(turn) * b, z = at[1] + Math.cos(turn) * b, spot = ahead(x, z, a, 9.4 + stand); if (this.ground.roomAt(spot.x, spot.z) >= G.body + 0.2) { line('lift', `${l.id}-${i + 1}`, zoneOf(l.stations![i]?.zone ?? (i ? 'clocktower-square-district' : 'gate-plaza')), spot, P.lift); break; } } });
+    for (const h of servicesOf(map)) if (!h.indoors) {
+      const front = h.kind === 'restroom' ? CROWD.blocks.restroom.front : CROWD.blocks.hut / 2, spot = ahead(h.at[0], h.at[1], h.turn, front + stand);
+      if (h.kind === 'restroom') line('restroom', h.id, zoneOf(h.zone), spot, P.restroom, 0, true); else line('service', h.id, zoneOf(h.zone), spot, P.service);
+    }
+    for (const s of stallsOf(map)) { const { deep } = stallSize(s.kind), spot = ahead(s.x, s.z, s.turn, deep / 2 + stand); this.add('game', `${s.area}-${s.kind}`, zoneOf(map.rideAreas.find((r) => r.id === s.area)?.zone), spot, this.audience([s.x - Math.sin(s.turn) * 2, s.z - Math.cos(s.turn) * 2], s.turn, deep / 2 + 2 + stand, P.game, 0.9)); }
+    for (const b of map.buildings) {
+      if (b.public === false || !b.zone || b.kind === 'stage' || (b.kind === 'service' && b.look !== 'restroom-block')) continue;
+      const box = boxOf(b.polygon), c = Math.cos(box.turn), s = Math.sin(box.turn), from = (u: number, v: number): Point => [box.x + u * c + v * s, box.z + v * c - u * s], doors: Slot[] = [];
+      if (isOpenBarn(b)) for (const d of doorsOf(b.polygon.map((q) => intoBox(q, box)))) { const at = from(d.at[0] + d.out[0] * P.door, d.at[1] + d.out[1] * P.door); doors.push({ x: at[0], z: at[1], turn: turnTo(from(d.at[0] - d.out[0], d.at[1] - d.out[1]).map((v, i) => v - at[i]!) as unknown as Point) }); }
+      else {
+        // The front door, and one on each other side of a big hall that has room.
+        const front = sideFacing(box, doorSide(b, map)), big = box.length > 45;
+        for (const side of big ? [front, (front + 2) % 4, (front + 1) % 4, (front + 3) % 4] : [front]) { const [u, v] = [[0, 1], [1, 0], [0, -1], [-1, 0]][side]!, a = from(u! * (box.length / 2 + 60), v! * (box.width / 2 + 60)), hit = edgeAt(b.polygon, from(0, 0), a); if (hit) { const d: Point = [(a[0] - box.x), (a[1] - box.z)], l = Math.hypot(...d); doors.push({ x: hit[0] + (d[0] / l) * P.door, z: hit[1] + (d[1] / l) * P.door, turn: turnTo([-d[0], -d[1]]) }); } }
+      }
+      doors.forEach((d, i) => { if (this.ground.roomAt(d.x, d.z) >= G.body) this.add(b.look === 'restroom-block' ? 'restroom' : 'hall', `${b.id}-${i + 1}`, zoneOf(b.zone), d, [d], { inside: true }); });
+    }
+    for (const g of glasshousesOf(map)) { const spot = ahead(g.at[0], g.at[1], g.turn, 12.8); this.add('hall', g.id, zoneOf('painted-pony-district'), spot, [spot], { inside: true }); }
+    const birds = map.attractions.find((a) => a.look === 'mesh-house');
+    if (birds) { const way = mainWays(map).map((w) => nearestOn(birds.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, spot = ahead(birds.at[0], birds.at[1], turnTo([way[0] - birds.at[0], way[1] - birds.at[1]]), 5.4 + stand + 0.4); this.add('hall', birds.id, zoneOf(birds.zone), spot, [spot], { inside: true }); }
+    for (const s of map.stages) {
+      const size = P.stages, to = nearest(s.at), turn = turnTo([to[0] - s.at[0], to[1] - s.at[1]]);
+      if (s.look === 'amphitheater') { const way = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, look = turnTo([way[0] - s.at[0], way[1] - s.at[1]]), deck: Point = [s.at[0] - Math.sin(look) * 10, s.at[1] - Math.cos(look) * 10], back = ahead(deck[0], deck[1], look, 23); this.add('stage', s.id, zoneOf(s.zone), back, this.audience(deck, look, 8, size.amphitheater, 1.4)); }
+      else if (s.look === 'timber-stage' || s.look === 'gazebo') { const r = s.look === 'gazebo' ? 6.5 : 10, spots = this.audience(s.at, turn, r, size[s.look], s.look === 'gazebo' ? 2.6 : 5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots); }
+      else if (s.building && map.buildings.find((b) => b.id === s.building)?.kind === 'stage') { const b = map.buildings.find((q) => q.id === s.building)!, box = boxOf(b.polygon), side = sideFacing(box, doorSide(b, map)), face = box.turn + [0, Math.PI / 2, Math.PI, -Math.PI / 2][side]!, spots = this.audience(centroid(b.polygon), face, (side % 2 ? box.length : box.width) / 2 + 3, size.stage, 1.5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots); }
+    }
+    for (const run of lines) run();
+    this.shade(taken);
+    // Statues and landmarks that people stop to look at.
+    for (const f of map.landmarks) if (f.look === 'giant-corn' || f.look === 'red-bird') { const spots = this.audience(f.at!, turnTo([nearest(f.at!)[0] - f.at![0], nearest(f.at!)[1] - f.at![1]]), 5.6, 9, 2.2), first = spots[0]; if (first) this.add('look', f.id, zoneOf(f.zone), first, spots); }
+  }
+
+  /** Places to rest: under trees that stand near a path, spread over the outdoor zones. */
+  private shade(taken: readonly Point[]): void {
+    const trees = furnitureOf(this.map).trees.oaks, zones = this.map.zones, count = new Map<number, number>(), most = P.shadeSpots / 4;
+    trees.forEach((t, i) => {
+      if (i % 2 || !zones.some((z) => z.polygons.some((r) => inside([t.x, t.z], r))) || this.about(t.x, t.z, P.shadeNear).length === 0) return;
+      const zone = this.zoneAt(t.x, t.z);
+      if (zone > 3 || (count.get(zone) ?? 0) >= most * (zone === 3 ? 2 : 1)) return;
+      const spots = Array.from({ length: P.shade }, (_, k): Point => { const a = i + (k * 2 * Math.PI) / P.shade; return [t.x + Math.sin(a) * 1.6, t.z + Math.cos(a) * 1.6]; }).filter((p) => this.ground.roomAt(p[0], p[1]) >= G.body && !taken.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1));
+      if (spots.length < 2) return;
+      const slots = spots.map(([x, z]): Slot => ({ x, z, turn: turnTo([x - t.x, z - t.z]) }));
+      if (this.add('shade', `tree-${i}`, zone, slots[0]!, slots)) count.set(zone, (count.get(zone) ?? 0) + 1);
+    });
+  }
+
+  /** The next knot on the way to a goal, from every knot. The first time it is asked for it is worked out from the goal outward. */
+  wayTo(goal: number): Int16Array {
+    let way = this.ways.get(goal);
+    if (!way) { way = this.search(goal); this.ways.set(goal, way); }
+    return way;
+  }
+
+  /** How far it is to a goal from every knot, by the way people take, in metres of easy walking. */
+  farTo(goal: number): Float32Array { if (!this.far.has(goal)) this.wayTo(goal); return this.far.get(goal)!; }
+
+  private search(goal: number): Int16Array {
+    const n = this.knots.length, next = new Int16Array(n).fill(-1), far = new Float64Array(n).fill(Infinity), heap: number[] = [], costs: number[] = [];
+    const push = (k: number, c: number): void => { let i = heap.push(k) - 1; costs.push(c); while (i > 0) { const up = (i - 1) >> 1; if (costs[up]! <= c) break; heap[i] = heap[up]!; costs[i] = costs[up]!; i = up; } heap[i] = k; costs[i] = c; };
+    const pop = (): [number, number] => { const k = heap[0]!, c = costs[0]!, last = heap.pop()!, end = costs.pop()!, m = heap.length; if (m) { let i = 0; for (;;) { let j = 2 * i + 1; if (j >= m) break; if (j + 1 < m && costs[j + 1]! < costs[j]!) j++; if (costs[j]! >= end) break; heap[i] = heap[j]!; costs[i] = costs[j]!; i = j; } heap[i] = last; costs[i] = end; } return [k, c]; };
+    far[goal] = 0; push(goal, 0);
+    while (heap.length) { const [k, c] = pop(); if (c > far[k]!) continue; for (const l of this.links[k]!) { const d = c + l.cost; if (d < far[l.to]!) { far[l.to] = d; next[l.to] = k; push(l.to, d); } } }
+    this.far.set(goal, Float32Array.from(far));
+    return next;
+  }
+
+  /** The room beside the straight way between two joined knots. */
+  roomOf(a: number, b: number): number { for (const l of this.links[a]!) if (l.to === b) return l.room; return 0; }
+}
+
+/** Where a line from inside an outline to a spot far away crosses its edge last. */
+function edgeAt(ring: readonly Point[], from: Point, to: Point): Point | null {
+  let best: Point | null = null, most = -1;
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length]!, dx = to[0] - from[0], dz = to[1] - from[1], ex = b[0] - a[0], ez = b[1] - a[1], d = dx * ez - dz * ex;
+    if (Math.abs(d) < 1e-9) return;
+    const t = ((a[0] - from[0]) * ez - (a[1] - from[1]) * ex) / d, u = ((a[0] - from[0]) * dz - (a[1] - from[1]) * dx) / d;
+    if (t >= 0 && t <= 1 && u >= -1e-9 && u <= 1 + 1e-9 && t > most) { most = t; best = [from[0] + dx * t, from[1] + dz * t]; }
+  });
+  return best;
+}
+

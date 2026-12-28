@@ -1,3 +1,4 @@
+import { mainWays } from './map.ts';
 import type { Gate, GroundsMap, Path, Point, Row, Service, Spot } from './map.ts';
 import { onLoop, roundCorners } from './motion.ts';
 import type { Route } from './motion.ts';
@@ -15,8 +16,11 @@ export interface Copy { x: number; z: number; turn: number; scale?: number; tall
 /** A ride: what it is, and where. */
 export interface Ride { kind: string; at: Point; turn: number }
 
-/** The paved ways guests use. */
-const waysOf = (map: GroundsMap): Path[] => [...map.walkways, map.foodSpine];
+/** The fair's main ways and the food street. */
+const waysOf = (map: GroundsMap): Path[] => [...mainWays(map), map.foodSpine];
+
+/** The small paths, which have a width of their own. */
+export const smallPaths = (map: GroundsMap): Path[] => map.walkways.filter((w) => w.width !== undefined);
 
 /** The nearest point of any guest way. */
 export function nearestWay(at: Point, ways: readonly Path[]): { at: Point; distance: number; along: Point } {
@@ -263,13 +267,15 @@ export function ridesOf(map: GroundsMap, taken: Taken): Ride[] {
   return rides;
 }
 
-/** Lamp posts down both sides of the guest ways, taking turns. */
-export function lampsOf(map: GroundsMap, taken: Taken): Point[] {
-  const { every, side } = STYLE.lamps, lamps: Point[] = [];
-  for (const way of waysOf(map)) spread(way.line, Math.max(1, Math.round(lengthOf(way.line) / every))).forEach(({ at, along }, i) => {
+/** Lamp posts down both sides of the main ways, or of the ways given, taking turns. */
+export function lampsOf(map: GroundsMap, taken: Taken, ways: readonly Path[] = waysOf(map)): Point[] {
+  const { every, side: far } = STYLE.lamps, lamps: Point[] = [];
+  for (const way of ways) spread(way.line, Math.max(1, Math.round(lengthOf(way.line) / every))).forEach(({ at, along }, i) => {
+    // Lamps stand as far from the edge of a small path as from that of a wide one.
+    const side = far + ((way.width ?? STYLE.widths.path) - STYLE.widths.path) / 2;
     for (const k of i % 2 ? [1, -1] : [-1, 1]) {
       const spot: Point = [at[0] - along[1] * side * k, at[1] + along[0] * side * k];
-      if (taken.free(spot) && !map.walkways.some((w) => nearestOn(spot, w.line).distance < STYLE.widths.path / 2) && !lamps.some((l) => Math.hypot(l[0] - spot[0], l[1] - spot[1]) < every * 0.6)) { lamps.push(spot); break; }
+      if (taken.free(spot) && !map.walkways.some((w) => nearestOn(spot, w.line).distance < (w.width ?? STYLE.widths.path) / 2) && !lamps.some((l) => Math.hypot(l[0] - spot[0], l[1] - spot[1]) < every * 0.6)) { lamps.push(spot); break; }
     }
   });
   return lamps;
@@ -289,16 +295,16 @@ export function treesOf(map: GroundsMap, taken: Taken): Copy[] {
     trees.push(tree);
     cells.set(key, [...(cells.get(key) ?? []), tree]);
   };
-  const lifts = map.landmarks.flatMap((l) => (l.line ? [l.line] : []));
+  const main = mainWays(map), lifts = map.landmarks.flatMap((l) => (l.line ? [l.line] : []));
   // Crowns keep clear of the chairs, which come down low by the stations.
-  const clear = (p: Point): boolean => taken.free(p) && !lifts.some((l) => nearestOn(p, l).distance < t.liftSide) && nearestWay(p, map.walkways).distance > widths.path / 2 + 2.5 && !map.rideAreas.some((r) => inside(p, r.polygon)) && !inside(p, map.foodSpine.polygon);
+  const clear = (p: Point): boolean => taken.free(p) && !lifts.some((l) => nearestOn(p, l).distance < t.liftSide) && nearestWay(p, main).distance > widths.path / 2 + 2.5 && !map.rideAreas.some((r) => inside(p, r.polygon)) && !inside(p, map.foodSpine.polygon);
   for (const grove of [t.woods, t.park, t.square]) {
     const ring = map.zones.find((z) => z.id === grove.zone)?.polygons[grove.polygon];
     if (!ring) throw new Error(`style.json plants trees in a zone the map does not have: ${grove.zone}`);
     const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), w = Math.max(...xs) - x0, d = Math.max(...zs) - z0;
     for (let i = 0; i < (w * d * 5) / grove.gap ** 2; i++) { const p: Point = [x0 + next() * w, z0 + next() * d]; if (inside(p, ring) && clear(p)) put(p, grove.gap); }
   }
-  for (const way of map.walkways) for (const { at, along } of spread(way.line, Math.max(1, Math.round(lengthOf(way.line) / t.pathEvery)))) for (const k of [-1, 1]) {
+  for (const way of main) for (const { at, along } of spread(way.line, Math.max(1, Math.round(lengthOf(way.line) / t.pathEvery)))) for (const k of [-1, 1]) {
     const p: Point = [at[0] - along[1] * t.pathSide * k + next() * 2, at[1] + along[0] * t.pathSide * k + next() * 2];
     if (clear(p)) put(p, 9);
   }
@@ -312,11 +318,24 @@ export function treesOf(map: GroundsMap, taken: Taken): Copy[] {
   return trees;
 }
 
-/** The trees by kind: every fifth is a pine. The ones over the butterfly house's ground are left out last, so that every other tree keeps its place and its kind. */
+/** The trees by kind: every fifth is a pine. The ones over the butterfly house's ground and the small paths are left out last, so that every other tree keeps its place and its kind. */
 export function treeKinds(map: GroundsMap, taken: Taken): { oaks: Copy[]; pines: Copy[] } {
-  const trees = treesOf(map, taken), covered = glasshouseGround(map), keep = (pine: boolean): Copy[] => trees.filter((t, i) => (i % 5 === 0) === pine && !covered([t.x, t.z]));
+  const trees = treesOf(map, taken), covered = glasshouseGround(map), paths = smallPaths(map), { pathGap } = STYLE.trees;
+  const over = (p: Point): boolean => covered(p) || paths.some((w) => nearestOn(p, w.line).distance < w.width! / 2 + pathGap), keep = (pine: boolean): Copy[] => trees.filter((t, i) => (i % 5 === 0) === pine && !over([t.x, t.z]));
   return { oaks: keep(false), pines: keep(true) };
 }
+
+/** Everything that is placed round what the map has: the rides, the lamps, the trees and the fences. */
+export interface Furniture { rides: Ride[]; lamps: Point[]; trees: { oaks: Copy[]; pines: Copy[] }; fences: { fair: Copy[]; plots: Copy[] } }
+
+/** Places the rides, the lamps, the trees and the fences, in the order that keeps them off each other. */
+export const furnitureOf = once((map: GroundsMap): Furniture => {
+  const taken = takenGround(map), rides = ridesOf(map, taken), lamps = lampsOf(map, taken);
+  for (const l of lamps) taken.spot(l, 3);
+  const trees = treeKinds(map, taken);
+  // Lamps by the small paths come last, so that they move nothing else.
+  return { rides, lamps: [...lamps, ...lampsOf(map, taken, smallPaths(map))], trees, fences: fencesOf(map) };
+});
 
 /** Fence posts around an outline, leaving out the places a test opens. Each post carries the panel to the next one. */
 export function fenceOf(ring: readonly Point[], every: number, open: (p: Point) => boolean): Copy[] {

@@ -5,6 +5,8 @@ import { newFair } from '@sim/core/offseason.ts';
 import { beginSeason, openDay } from '@sim/core/season.ts';
 import type { SeasonState } from '@sim/core/season.ts';
 import type { DayContext, FairState, Policy } from '@sim/core/types.ts';
+import { crowdIn } from '../crowd/numbers.ts';
+import type { HourCrowd } from '../crowd/numbers.ts';
 import { bookDay } from '../season-run.ts';
 import type { PlayedDay } from '../season-run.ts';
 import type { Settings } from '../settings.ts';
@@ -25,6 +27,8 @@ export class DayController {
   clock: DayClock = newClock();
   /** A reading for each hour played so far. */
   readings: Reading[] = [];
+  /** Who was where in each hour played so far, for the figures on the grounds. */
+  crowds: HourCrowd[] = [];
   /** One or two sentences for each hour played so far. */
   stories: string[][] = [];
   /** Orders waiting for the next hour. They can still be taken back. */
@@ -81,6 +85,7 @@ export class DayController {
     this.clock = { ...newClock(), speed: this.clock.speed };
     this.states = [openDay(this.opening, this.policy, this.before[day]!)];
     this.readings = [];
+    this.crowds = [];
     this.stories = [];
     this.queue = [];
     this.done = [];
@@ -150,6 +155,7 @@ export class DayController {
       this.version++;
       const reading = readHour(this.states, this.before[this.day]!), { inputs, now } = this.state;
       this.readings.push(reading);
+      this.crowds.push(crowdIn(this.states.at(-2)!, this.state));
       this.stories.push(storyOf({
         reading, before: this.readings.at(-2) ?? null, weather: this.context, concert: inputs.hallGuests, show: now.show, closeHour: now.closeHour,
         changes: orders, incidents: now.incidents.filter((i) => i.hour === reading.hour),

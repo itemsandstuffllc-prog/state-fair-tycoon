@@ -1,5 +1,5 @@
 import data from './carts.json';
-import { boothsOf, servicesOf, stallsOf, standsOf, trolleyRoute, wayOut, yardsOf } from './layout.ts';
+import { boothsOf, furnitureOf, servicesOf, stallsOf, standsOf, trolleyRoute, wayOut, yardsOf } from './layout.ts';
 import { stallSize } from './games.ts';
 import type { GroundsMap, Point } from './map.ts';
 import type { Model } from './model.ts';
@@ -62,5 +62,14 @@ export function cartsOf(map: GroundsMap, things: readonly Point[]): Cart[] {
       if (cart) { carts.push(cart); return; }
     }
   });
+  return carts;
+}
+
+const parked = new WeakMap<GroundsMap, Cart[]>();
+
+/** Every parked staff cart, clear of the lamps, trees and fences that the page puts up. The answer is kept for each map. */
+export function parkedCarts(map: GroundsMap): Cart[] {
+  let carts = parked.get(map);
+  if (!carts) { const { lamps, trees, fences } = furnitureOf(map); carts = cartsOf(map, [...lamps, ...[...trees.oaks, ...trees.pines, ...fences.fair, ...fences.plots].map((t): Point => [t.x, t.z])]); parked.set(map, carts); }
   return carts;
 }

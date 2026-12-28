@@ -62,6 +62,7 @@ export const DAY_LABELS = {
   controls: 'The day', pick: 'Pick a day', days: 'Days of the fair', again: 'Start this day again', againNote: 'Goes back to 9:00 and waits.', play: 'Play', pause: 'Pause', speed: 'Speed',
   hour: 'This hour', guests: 'Guests now', arrivals: 'Came this hour', satisfaction: 'Satisfaction', income: 'Money in', costs: 'Money out', net: 'Net so far',
   why: 'What moved the numbers', lines: 'Longest lines', noLines: 'No long lines.', moods: 'Mood tonight', close: 'Close', report: 'Day report',
+  people: 'The people you see stand for a larger crowd. These numbers count everybody.',
   waiting: 'The gates open at 9:00. Press play to start the day.', minutes: 'min',
 };
 

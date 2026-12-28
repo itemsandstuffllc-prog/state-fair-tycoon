@@ -1,4 +1,5 @@
 import { drawOpenBarn, drawPens } from './barns.ts';
+import { mainWays } from './map.ts';
 import type { Building, GroundsMap, Point } from './map.ts';
 import { Model, foldedRing, heightIn } from './model.ts';
 import type { Profile } from './model.ts';
@@ -237,7 +238,7 @@ export function drawBuildings(p: Parts, map: GroundsMap): void { for (const b of
 
 /** The point on a walkway that a building's door looks at. */
 export function doorSide(b: Building, map: GroundsMap): Point {
-  const ways = [...map.walkways.map((w) => ({ line: w.line, pull: 1 })), { line: map.foodSpine.line, pull: 0.5 }];
+  const ways = [...mainWays(map).map((w) => ({ line: w.line, pull: 1 })), { line: map.foodSpine.line, pull: 0.5 }];
   const box = boxOf(b.polygon);
   return ways.map((w) => { const n = nearestOn([box.x, box.z], w.line); return { at: n.at, distance: n.distance * w.pull }; }).reduce((a, c) => (c.distance < a.distance ? c : a)).at;
 }

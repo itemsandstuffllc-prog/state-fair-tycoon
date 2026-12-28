@@ -71,13 +71,16 @@ function roomsSoFar(states: readonly DayState[]): number {
   return sum(states.slice(1).map((s, k) => { const paid = s.now.extraCooling - states[k]!.now.extraCooling; return (paid * (h - k)) / (H - k); }));
 }
 
-/** The lines in the last hour played, longest first. Waits are in minutes, by the simulation's own rules. */
-export function linesIn(before: DayState, after: DayState): WaitLine[] {
-  const { inputs, now } = after, h = now.hour - 1, lines: WaitLine[] = [], add = (label: string, minutes: number, food = false): void => { lines.push({ label, minutes, ...(food ? { food } : {}) }); };
+/** How long each kind of line is, in minutes. Food is by side, outdoors and then in the halls, and by drinks, meals and snacks. Rides are by kind and restrooms by zone. */
+export interface Waits { gate: number; food: number[][]; rides: number[]; lift: number; restrooms: number[] }
+
+/** Every wait in the last hour played, by the simulation's own rules. All are 0 once the grounds have closed. */
+export function waitsIn(before: DayState, after: DayState): Waits {
+  const { inputs, now } = after, h = now.hour - 1, waits: Waits = { gate: 0, food: [[0, 0, 0], [0, 0, 0]], rides: now.rideWaits.map(() => 0), lift: 0, restrooms: now.closed.map(() => 0) };
   const arrived = cameIn(after) - cameIn(before);
-  if (h >= now.closeHour) return [];
+  if (h >= now.closeHour) return waits;
   // The simulation adds up line times arrivals, so the line itself is what this hour added.
-  if (arrived > 0) add(OTHER_LINE_LABELS.gate, (60 * (now.gateQueue - before.now.gateQueue)) / arrived);
+  if (arrived > 0) waits.gate = (60 * (now.gateQueue - before.now.gateQueue)) / arrived;
   // Food left unserved is either kept for the next hour or lost. The guests patient enough to stand in line have that much of the kitchen's time ahead of them.
   const storm = h >= inputs.ctx.stormFrom && h < inputs.ctx.stormTo;
   for (const c of [0, 1, 2]) {
@@ -86,12 +89,22 @@ export function linesIn(before: DayState, after: DayState): WaitLine[] {
     for (const side of [0, 1]) {
       // In the last hour nobody is kept waiting, so what is left is shared out by capacity.
       const part = kept > 0 ? waiting(side) / kept : cap(side) / Math.max(1, cap(0) + cap(1));
-      if (cap(side) > 0) add(FOOD_LINE_LABELS[side]![c]!, (60 * all * part * T.vendors.queuePatience) / cap(side), true);
+      if (cap(side) > 0) waits.food[side]![c] = (60 * all * part * T.vendors.queuePatience) / cap(side);
     }
   }
-  now.rideWaits.forEach((row, k) => add(RIDE_LINE_LABELS[k]!, row[h]!));
-  if (now.grounds?.chairlift) add(OTHER_LINE_LABELS.chairlift, now.grounds.chairlift.waits[h]!);
-  now.grounds?.restrooms?.waits.forEach((row, z) => add(`${OTHER_LINE_LABELS.restrooms}, ${ZONE_LABELS[z]!}`, row[h]!));
+  waits.rides = now.rideWaits.map((row) => row[h]!);
+  if (now.grounds?.chairlift) waits.lift = now.grounds.chairlift.waits[h]!;
+  now.grounds?.restrooms?.waits.forEach((row, z) => { waits.restrooms[z] = row[h]!; });
+  return waits;
+}
+
+/** The lines in the last hour played, longest first. Waits are in minutes. */
+export function linesIn(before: DayState, after: DayState): WaitLine[] {
+  const w = waitsIn(before, after), lines: WaitLine[] = [{ label: OTHER_LINE_LABELS.gate, minutes: w.gate }];
+  for (const c of [0, 1, 2]) for (const side of [0, 1]) lines.push({ label: FOOD_LINE_LABELS[side]![c]!, minutes: w.food[side]![c]!, food: true });
+  w.rides.forEach((minutes, k) => lines.push({ label: RIDE_LINE_LABELS[k]!, minutes }));
+  lines.push({ label: OTHER_LINE_LABELS.chairlift, minutes: w.lift });
+  w.restrooms.forEach((minutes, z) => lines.push({ label: `${OTHER_LINE_LABELS.restrooms}, ${ZONE_LABELS[z]!}`, minutes }));
   return lines.filter((l) => l.minutes >= DAY.lines.shortest).sort((a, b) => b.minutes - a.minutes).slice(0, DAY.lines.shown);
 }
 

@@ -88,3 +88,18 @@ export function readAddress(query: string): { at?: Point; height?: number; turn?
     ...(turn !== undefined && Number.isInteger(turn) ? { turn } : {}),
   };
 }
+
+/** What part of the grounds a picture shows: its middle, half its size on the ground, the way the camera stands, and how high the view is. */
+export interface Seen { x: number; z: number; heading: number; across: number; along: number; height: number }
+
+/** True when something this big at a place may be in the picture. */
+export function inView({ x, z, heading, across, along }: Seen, at: { x: number; z: number }, size: number): boolean {
+  const dx = at.x - x, dz = at.z - z, s = Math.sin(heading), c = Math.cos(heading);
+  return Math.abs(dx * c - dz * s) < across + size && Math.abs(dx * s + dz * c) < along + size;
+}
+
+/** What part of the grounds a view shows on a screen. */
+export function seenBy(view: View, screen: Screen, s: CameraSettings): Seen {
+  const h = view.height / 2;
+  return { x: view.x, z: view.z, heading: headingOf(view, s), across: (h * screen.width) / screen.height, along: h / Math.sin(rad(s.pitch)), height: view.height };
+}

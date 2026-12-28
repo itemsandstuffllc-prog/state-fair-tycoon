@@ -5,17 +5,18 @@ import type { Light, Rgb } from '../day/light.ts';
 import { ANIMALS } from './animals.ts';
 import { drawYards } from './barns.ts';
 import { drawBuildings, newParts, roofTop } from './buildings.ts';
-import { headingOf } from './camera.ts';
+import { headingOf, seenBy } from './camera.ts';
 import type { CameraSettings, Screen, View } from './camera.ts';
-import { cartsOf, drawCart } from './carts.ts';
+import { drawCart, parkedCarts } from './carts.ts';
 import { COPIES, drawGates, drawLift, drawPlots, drawSpots } from './features.ts';
 import { drawStalls } from './games.ts';
 import { glasshouseLights } from './glasshouse-plan.ts';
 import { Flock } from './flock.ts';
 import { groundLayers, lightField, nightLights } from './ground.ts';
-import { boothsOf, fencesOf, lampsOf, ridesOf, servicesOf, stallsOf, standsOf, takenGround, treeKinds, yardsOf, pensOf } from './layout.ts';
+import { boothsOf, furnitureOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
-import type { GroundsMap, Point } from './map.ts';
+import type { GroundsMap } from './map.ts';
+import type { People } from './people.ts';
 import { driftLights, standingLights, stripGeometry, stripMaterial } from './lights.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
 import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
@@ -60,9 +61,14 @@ export class World {
   private herds: Mesh[] = [];
   /** The living animals. From far off all animals are too small to see and are left out. */
   private flock: Flock | null = null;
+  private people: People | null = null;
   private readonly seed: number | undefined;
   private readonly touch: boolean;
   private seconds = 0;
+  /** The second of the day's clock, for the small moves of people who stand. */
+  peopleSeconds = 0;
+  /** How long the last picture's people took to put in place, in milliseconds of script. */
+  peopleTime = 0;
   private still = false;
   private readonly solid: Material;
 
@@ -80,8 +86,7 @@ export class World {
     this.sun.shadow.mapSize.setScalar(touch ? 2048 : Math.min(4096, this.renderer.capabilities.maxTextureSize));
     this.scene.add(this.sun, this.sun.target, this.sky);
 
-    const taken = takenGround(map), rides = ridesOf(map, taken), lamps = lampsOf(map, taken);
-    for (const l of lamps) taken.spot(l, 3);
+    const { rides, lamps, trees, fences } = furnitureOf(map);
     const parts = newParts();
     drawBuildings(parts, map);
     drawGates(parts, map);
@@ -96,8 +101,7 @@ export class World {
     drawStalls(parts, stalls, map.signs?.games);
     drawYards(parts, yardsOf(map));
     drawMarquees(parts, map, marqueesOf(map, rides));
-    const trees = treeKinds(map, taken), fences = fencesOf(map);
-    for (const c of cartsOf(map, [...lamps, ...[...trees.oaks, ...trees.pines, ...fences.fair, ...fences.plots].map((t): Point => [t.x, t.z])])) parts.solid.at(c.x, 0, c.z, c.turn, () => drawCart(parts.solid, c));
+    for (const c of parkedCarts(map)) parts.solid.at(c.x, 0, c.z, c.turn, () => drawCart(parts.solid, c));
 
     const layers = groundLayers(map), ground = this.add([...layers.map((l) => l.model)], material('ground'), false, layers);
     ground.renderOrder = -1;
@@ -201,6 +205,9 @@ export class World {
     this.shadow = { x: Infinity, z: 0, reach: 0 };
   }
 
+  /** Puts the people on the grounds. They follow the clock of the day, not the one that turns the rides. */
+  setPeople(people: People): void { this.people = people; this.scene.add(...people.meshes); }
+
   /** Puts everything that moves where it is at a second. The still parts of the fair are not touched. Held still, the animals stand or eat instead of stopping in mid step. */
   pose(seconds: number, still = false): void {
     this.seconds = seconds;
@@ -244,8 +251,11 @@ export class World {
     shared.pixels.value = (screen.height * this.renderer.getPixelRatio()) / view.height;
     const close = view.height < STYLE.far.animals;
     for (const mesh of this.herds) mesh.visible = close;
-    if (close) this.flock?.pose(this.seconds, { x: view.x, z: view.z, heading: a, across: w, along: h / Math.sin(pitch), height: view.height }, this.from, shared.night.value > 0.5, this.still, this.touch);
+    if (close) this.flock?.pose(this.seconds, seenBy(view, screen, s), this.from, shared.night.value > 0.5, this.still, this.touch);
     else this.flock?.hide();
+    const start = performance.now();
+    this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds);
+    this.peopleTime = performance.now() - start;
     shared.haze.value.w = Math.min(0.9, hazeAt(view.height) * this.hazy);
     shared.reach.value.set(far + view.height * STYLE.air.haze.near, far + view.height * STYLE.air.haze.far);
     this.fitShadow(view, Math.hypot(w, h / Math.sin(pitch)));

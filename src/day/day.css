@@ -134,3 +134,4 @@ body[data-phase="running"] header .pair { display: none; }
   .sheet, #day-hour, #day-changes { left: var(--l); right: auto; bottom: calc(var(--b) + 66px); margin: 0; width: min(560px, 100vw - 270px); max-height: calc(100vh - 170px); }
 }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+#day-hour .tiles + .soft { margin: 8px 0 0; }

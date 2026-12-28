@@ -1487,6 +1487,42 @@
       "source": "map 2026",
       "confidence": "medium",
       "line": [[728, 405], [699, 369], [661, 364], [635, 396], [629, 459]]
+    },
+    {
+      "id": "park-path-gate",
+      "nameKey": "NATURAL RESOURCES PARK",
+      "source": "proposal",
+      "confidence": "low",
+      "width": 5,
+      "line": [[699, 369], [740, 292], [743, 287], [748, 286.5]],
+      "note": "December 28, 2026: the route is ours. The printed map shows no paths in the park. It joins the park gate to the nearest walkway outside. Width is in metres."
+    },
+    {
+      "id": "park-path-butterfly-house",
+      "nameKey": "NATURAL RESOURCES PARK",
+      "source": "proposal",
+      "confidence": "low",
+      "width": 5,
+      "line": [[748, 286.5], [760, 285.3], [776.5, 283.6], [781.7, 289.6]],
+      "note": "December 28, 2026: the route is ours. The printed map shows no paths in the park. It ends at the side of the butterfly house's forecourt. Width is in metres."
+    },
+    {
+      "id": "park-path-bird-house",
+      "nameKey": "NATURAL RESOURCES PARK",
+      "source": "proposal",
+      "confidence": "low",
+      "width": 4,
+      "line": [[748, 286.5], [751, 291], [751, 303], [760.5, 307.5]],
+      "note": "December 28, 2026: the route is ours. The printed map shows no paths in the park. It ends in front of the bird house. Width is in metres."
+    },
+    {
+      "id": "park-path-ponds",
+      "nameKey": "NATURAL RESOURCES PARK",
+      "source": "proposal",
+      "confidence": "low",
+      "width": 5,
+      "line": [[760, 285.3], [770, 262], [777.5, 240], [777.5, 226], [790, 200], [801, 187], [802, 168], [806, 152], [812, 149]],
+      "note": "December 28, 2026: the route is ours. The printed map shows no paths in the park. It passes the statue and the giant ear of corn, and ends beside the pond stage. Width is in metres."
     }
   ],
   "transport": {

@@ -27,6 +27,7 @@ export class HourPanel {
     this.body.append(
       this.time,
       el('dl', { class: 'tiles' }, ...FIGURES.map((k) => el('div', {}, el('dt', {}, WORDS[k]), this.figures[k]))),
+      el('p', { class: 'soft' }, WORDS.people),
       el('section', {}, el('h3', {}, `${WORDS.why} `, this.hours), this.story),
       el('section', {}, el('h3', {}, WORDS.lines), this.lines),
       this.night,

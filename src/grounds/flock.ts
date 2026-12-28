@@ -1,5 +1,7 @@
 import { DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Object3D, PlaneGeometry } from 'three';
 import type { Vector3 } from 'three';
+import { inView } from './camera.ts';
+import type { Seen } from './camera.ts';
 import { Herd } from './herd.ts';
 import type { Beast } from './herd.ts';
 import { BREEDS, breedOf, framePicture, hideOf } from './livestock.ts';
@@ -7,15 +9,6 @@ import { bonesTexture, hideGeometry, material, shadeMaterial, shared } from './m
 import { FARM } from './pens.ts';
 import type { Pen } from './pens.ts';
 import { MOTION } from './style.ts';
-
-/** What part of the grounds a picture shows: its middle, half its size on the ground, the way the camera stands, and how high the view is. */
-export interface Seen { x: number; z: number; heading: number; across: number; along: number; height: number }
-
-/** True when something this big at a place may be in the picture. */
-export function inView({ x, z, heading, across, along }: Seen, at: { x: number; z: number }, size: number): boolean {
-  const dx = at.x - x, dz = at.z - z, s = Math.sin(heading), c = Math.cos(heading);
-  return Math.abs(dx * c - dz * s) < across + size && Math.abs(dx * s + dz * c) < along + size;
-}
 
 /** True when a pen can be seen into. Those under a roof are hidden by it from behind. */
 export const facesCamera = (pen: Pick<Pen, 'turn' | 'yard'>, heading: number): boolean => pen.yard || Math.cos(pen.turn - heading) > FARM.hidden;

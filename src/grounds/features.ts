@@ -4,6 +4,7 @@ import { drawMainGate, letters } from './gate.ts';
 import { drawGlasshouse } from './glasshouse.ts';
 import { slideOf, wayOut } from './layout.ts';
 import type { Copy } from './layout.ts';
+import { mainWays } from './map.ts';
 import type { GroundsMap, Landmark, Point, Spot } from './map.ts';
 import { Model } from './model.ts';
 import type { Vec } from './model.ts';
@@ -131,13 +132,13 @@ const SPOTS: Record<string, (p: Parts, i: number, s: Spot) => void> = {
   },
 };
 
-/** Draws the landmarks, stages and attractions that have a shape of their own. Each looks toward the nearest walkway. */
+/** Draws the landmarks, stages and attractions that have a shape of their own. Each looks toward the nearest main way. */
 export function drawSpots(p: Parts, map: GroundsMap): void {
   const spots: Spot[] = [...map.landmarks.filter((l): l is Landmark & Spot => l.at !== undefined), ...map.stages, ...map.attractions];
   spots.forEach((s, i) => {
     const draw = SPOTS[s.look ?? ''];
     if (!draw || s.building) return;
-    const near = map.walkways.map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)), pond = map.water.map((w) => centroid(w.polygon)).sort((a, b) => Math.hypot(a[0] - s.at[0], a[1] - s.at[1]) - Math.hypot(b[0] - s.at[0], b[1] - s.at[1]))[0];
+    const near = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)), pond = map.water.map((w) => centroid(w.polygon)).sort((a, b) => Math.hypot(a[0] - s.at[0], a[1] - s.at[1]) - Math.hypot(b[0] - s.at[0], b[1] - s.at[1]))[0];
     const to = s.look === 'timber-stage' && pond ? pond : near.at;
     place(p, s.at[0], 0, s.at[1], turnTo([to[0] - s.at[0], to[1] - s.at[1]]), () => draw(p, i, s));
   });

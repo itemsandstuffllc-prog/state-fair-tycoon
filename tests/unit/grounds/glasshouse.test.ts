@@ -4,8 +4,8 @@ import { newParts } from '../../../src/grounds/buildings.ts';
 import { drawSpots } from '../../../src/grounds/features.ts';
 import { clear, drawButterfly, drawGlasshouse, glasshouseRoof } from '../../../src/grounds/glasshouse.ts';
 import { GLASSHOUSE, glasshouseGround, glasshouseLights, glasshousesOf } from '../../../src/grounds/glasshouse-plan.ts';
-import { boothsOf, servicesOf, standsOf, takenGround, treeKinds, treesOf } from '../../../src/grounds/layout.ts';
-import { readMap, sceneMap } from '../../../src/grounds/map.ts';
+import { boothsOf, servicesOf, smallPaths, standsOf, takenGround, treeKinds, treesOf } from '../../../src/grounds/layout.ts';
+import { mainWays, readMap, sceneMap } from '../../../src/grounds/map.ts';
 import type { Point } from '../../../src/grounds/map.ts';
 import { geometryOf } from '../../../src/grounds/materials.ts';
 import { Model, heightIn } from '../../../src/grounds/model.ts';
@@ -14,7 +14,7 @@ import { paintsOf } from '../../../src/grounds/signs.ts';
 import { STYLE } from '../../../src/grounds/style.ts';
 
 const map = sceneMap(readMap(data)), place = (id: string) => map.attractions.find((a) => a.id === id)!, house = place('butterfly-house'), birds = place('songbird-walk');
-const site = glasshousesOf(map)[0]!, { size, path } = GLASSHOUSE;
+const site = glasshousesOf(map)[0]!, { size } = GLASSHOUSE, path = map.walkways.find((w) => w.id === 'park-path-butterfly-house')!;
 
 /** Points every half metre along a line. */
 const along = (line: readonly Point[]): Point[] => { const n = Math.ceil(lengthOf(line) * 2); return Array.from({ length: n + 1 }, (_, i) => pointAlong(line, (lengthOf(line) * i) / n).at); };
@@ -22,7 +22,7 @@ const along = (line: readonly Point[]): Point[] => { const n = Math.ceil(lengthO
 const gap = (a: readonly Point[], b: readonly Point[]): number => (along(closed(a)).some((p) => inside(p, b)) || along(closed(b)).some((p) => inside(p, a)) ? 0 : Math.min(...along(closed(a)).map((p) => nearestOn(p, closed(b)).distance)));
 /** A rectangle that looks along a turn. */
 const box = ([x, z]: Point, turn: number, wide: number, deep: number): Point[] => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]): Point => [x + (u * wide * Math.cos(turn) + v * deep * Math.sin(turn)) / 2, z + (v * deep * Math.cos(turn) - u * wide * Math.sin(turn)) / 2]);
-const birdHouse = (): Point[] => { const way = map.walkways.map((w) => nearestOn(birds.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at; return box(birds.at, turnTo([way[0] - birds.at[0], way[1] - birds.at[1]]), 16.4, 10.6); };
+const birdHouse = (): Point[] => { const way = mainWays(map).map((w) => nearestOn(birds.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at; return box(birds.at, turnTo([way[0] - birds.at[0], way[1] - birds.at[1]]), 16.4, 10.6); };
 
 describe('the look of the butterfly house', () => {
   it('is a glasshouse, and the bird house keeps its timber and mesh', () => {
@@ -73,30 +73,30 @@ describe('the look of the butterfly house', () => {
 
 describe('the spot of the butterfly house', () => {
   const grounds = [site.house, site.yard];
-  it('faces the nearest walkway, with a forecourt that the path joins to it', () => {
-    const way = map.walkways.map((w) => nearestOn(house.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at;
+  it('faces the nearest main way, with a forecourt that the park path runs up to', () => {
+    const way = mainWays(map).map((w) => nearestOn(house.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at;
     expect(site.turn).toBeCloseTo(turnTo([way[0] - house.at[0], way[1] - house.at[1]]), 6);
-    expect(inside(site.path[0]!, site.yard)).toBe(true);
-    expect(Math.min(...map.walkways.map((w) => nearestOn(site.path.at(-1)!, w.line).distance))).toBeLessThan(0.01);
+    expect(nearestOn(path.line.at(-1)!, closed(site.yard)).distance).toBeLessThan(0.5);
+    // Only the end of the path touches the forecourt, and none of it goes under the house.
+    expect(along(path.line).filter((p) => inside(p, site.yard)).length).toBeLessThan(3);
+    expect(along(path.line).some((p) => inside(p, site.house))).toBe(false);
   });
-  it('keeps the house and forecourt clear of the bird house, the park gate and every walkway', () => {
+  it('keeps the house and forecourt clear of the bird house, the park gate and every other walkway', () => {
     const gate = box(place('nature-park-entrance').at, 0, 14, 14);
     for (const ring of grounds) {
       expect(gap(ring, birdHouse())).toBeGreaterThan(4);
       expect(gap(ring, gate)).toBeGreaterThan(4);
-      for (const w of [...map.walkways, map.foodSpine]) expect(Math.min(...along(closed(ring)).map((p) => nearestOn(p, w.line).distance)), w.id).toBeGreaterThan(STYLE.widths.path / 2 + 1);
+      for (const w of [...map.walkways, map.foodSpine]) if (w !== path) expect(Math.min(...along(closed(ring)).map((p) => nearestOn(p, w.line).distance)), w.id).toBeGreaterThan((w.width ?? STYLE.widths.path) / 2 + 1);
     }
   });
-  it('keeps the house, forecourt and path off buildings, water, plots, stands and huts', () => {
-    const line = along(site.path), solid = [...map.buildings, ...map.water].map((b) => b.polygon), spots = [...map.foodLots.flatMap((r) => standsOf(r, map)), ...map.merchandise.flatMap((r) => boothsOf(r, map)), ...servicesOf(map).filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))];
-    for (const ring of solid) { for (const g of grounds) expect(gap(g, ring)).toBeGreaterThan(4); expect(line.some((p) => inside(p, ring))).toBe(false); }
+  it('keeps the house and forecourt off buildings, water, plots, stands and huts', () => {
+    const solid = [...map.buildings, ...map.water].map((b) => b.polygon), spots = [...map.foodLots.flatMap((r) => standsOf(r, map)), ...map.merchandise.flatMap((r) => boothsOf(r, map)), ...servicesOf(map).filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))];
+    for (const ring of solid) { for (const g of grounds) expect(gap(g, ring)).toBeGreaterThan(4); }
     for (const f of map.parcels) if (f.polygon) for (const g of grounds) expect(gap(g, f.polygon), f.id).toBeGreaterThan(2);
-    for (const s of spots) { for (const g of grounds) expect(gap(g, [[s.x - 3, s.z - 3], [s.x + 3, s.z - 3], [s.x + 3, s.z + 3]])).toBeGreaterThan(4); expect(nearestOn([s.x, s.z], site.path).distance).toBeGreaterThan(path.wide / 2 + 4); }
-    for (const f of [...map.landmarks, ...map.stages, ...map.attractions]) if (f.at && f.id !== house.id && f.look !== 'timber-arch') expect(nearestOn(f.at, site.path).distance, f.id).toBeGreaterThan(path.wide / 2 + 2);
-    expect(Math.min(...along(closed(birdHouse())).map((p) => nearestOn(p, site.path).distance))).toBeGreaterThan(path.wide / 2 + 1);
+    for (const s of spots) { for (const g of grounds) expect(gap(g, [[s.x - 3, s.z - 3], [s.x + 3, s.z - 3], [s.x + 3, s.z + 3]])).toBeGreaterThan(4); }
   });
-  it('has no tree in it or over its path, and leaves every other tree as it was', () => {
-    const over = glasshouseGround(map), { oaks, pines } = treeKinds(map, takenGround(map)), without = { ...map, attractions: map.attractions.map((a) => (a.id === house.id ? { ...a, look: 'mesh-house' } : a)) };
+  it('has no tree in it or over a small path, and leaves every other tree as it was', () => {
+    const over = (p: Point): boolean => glasshouseGround(map)(p) || smallPaths(map).some((w) => nearestOn(p, w.line).distance < w.width! / 2 + STYLE.trees.pathGap), { oaks, pines } = treeKinds(map, takenGround(map)), without = { ...map, attractions: map.attractions.map((a) => (a.id === house.id ? { ...a, look: 'mesh-house' } : a)) };
     expect(over(house.at)).toBe(true);
     expect([...oaks, ...pines].some((t) => over([t.x, t.z]))).toBe(false);
     const before = treesOf(without, takenGround(without));

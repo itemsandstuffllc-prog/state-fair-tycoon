@@ -44,7 +44,7 @@
   "services": { "room": 7, "band": "#2f66a3", "mark": "#6fb3e0", "markSize": 0.62 },
   "plot": { "wide": 60, "deep": 90, "apart": 10 },
   "booths": { "colors": ["#c8402f", "#e0a92e", "#2f7f86", "#d8683a", "#7b5aa0", "#3f8a55", "#d65f8a", "#3a72a8"] },
-  "trees": { "woods": { "zone": "painted-pony-district", "polygon": 1, "gap": 7.6 }, "park": { "zone": "painted-pony-district", "polygon": 0, "gap": 15 }, "square": { "zone": "clocktower-square-district", "polygon": 0, "gap": 24 }, "pathEvery": 19, "pathSide": 9, "liftSide": 11, "outsideEvery": 48, "edge": 220 },
+  "trees": { "woods": { "zone": "painted-pony-district", "polygon": 1, "gap": 7.6 }, "park": { "zone": "painted-pony-district", "polygon": 0, "gap": 15 }, "square": { "zone": "clocktower-square-district", "polygon": 0, "gap": 24 }, "pathEvery": 19, "pathSide": 9, "pathGap": 3, "liftSide": 11, "outsideEvery": 48, "edge": 220 },
   "restroom": {
     "hut": { "wide": 7.2, "deep": 4.4, "high": 2.75 }, "building": { "margin": 0.5, "front": 1.8, "high": 3.2 },
     "brick": "#a0614a", "block": "#e4dcc8", "line": "#cfc6b0", "roof": "#55786a", "seam": "#476659", "trim": "#f3eee0", "frame": "#3f6a5c", "dark": "#23262b", "sign": "#24507a", "ink": "#fdf6e3", "vent": "#a9adb0",

@@ -7,7 +7,8 @@ export interface Feature { id: string; name: string; zone?: string | null; look?
 export interface Zone extends Feature { polygons: Point[][] }
 export interface Building extends Feature { kind: string; polygon: Point[]; style?: string; public?: boolean }
 export interface Gate extends Feature { at: Point; type: string; main?: boolean; style?: string }
-export interface Path extends Feature { line: Point[] }
+/** A way. A path that is narrower than the fair's main ones has a width of its own, in metres. */
+export interface Path extends Feature { line: Point[]; width?: number }
 export interface Area extends Feature { polygon: Point[] }
 export interface Spot extends Feature { at: Point; building?: string; faces?: string }
 export interface Landmark extends Feature { at?: Point; building?: string; faces?: string; line?: Point[]; stations?: Spot[] }
@@ -60,6 +61,7 @@ export function readMap(data: unknown): GroundsMap {
   };
   for (const list of LISTS) for (const f of map[list]) checkFeature(f as Partial<Landmark & Zone & Building>);
   for (const f of [map.bounds.site, ...map.bounds.gatedGrounds, ...map.bounds.streets, map.bounds.railroad, map.foodSpine]) checkFeature(f);
+  for (const w of map.walkways) need(w.width === undefined || w.width > 0, `${w.id} has a bad width`);
   for (const b of map.buildings) need(b.polygon && b.kind, `${b.id} has no outline or kind`);
   for (const line of [...(map.transport?.shuttles ?? []), ...(map.transport?.trolley ? [map.transport.trolley] : [])]) { checkFeature(line); need(Array.isArray(line.stops), `${line.id} has no stops`); line.stops.forEach(checkFeature); }
   if (map.signs) need(map.signs.stands?.length > 0 && map.signs.stands.every((s) => typeof s.sign === 'string' && s.sign !== '' && s.grade >= 1 && s.grade <= 4) && map.signs.dropTower && map.signs.restroom?.length === 2 && map.signs.games?.length > 0, 'a sign has no words');
@@ -68,6 +70,9 @@ export function readMap(data: unknown): GroundsMap {
   for (const list of ['landmarks', 'stages', 'attractions'] as const) for (const f of map[list]) need(!f.building || ids.has(f.building), `${f.id} is in an unknown building`);
   return map;
 }
+
+/** The fair's main ways: all but the small paths that have a width of their own. Buildings and landmarks look toward these. */
+export const mainWays = (map: GroundsMap): Path[] => map.walkways.filter((w) => w.width === undefined);
 
 /** Turns one map point into scene units: the middle of the map is the origin, x runs east and z runs south. */
 export function toScene([east, north]: Point, frame: { width: number; height: number }): Point {

@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import data from '../../../src/grounds/map.json';
 import { roofTop } from '../../../src/grounds/buildings.ts';
 import { groundLayers, lightField, mixColors } from '../../../src/grounds/ground.ts';
-import { boothsOf, fencesOf, hutOnWay, lampsOf, mapSpots, ridesOf, servicesOf, slideOf, standOnWay, standsOf, takenGround, treesOf, wayOut } from '../../../src/grounds/layout.ts';
+import { boothsOf, fencesOf, hutOnWay, lampsOf, mapSpots, ridesOf, servicesOf, slideOf, standOnWay, standsOf, takenGround, treeKinds, wayOut } from '../../../src/grounds/layout.ts';
 import { readMap, sceneMap } from '../../../src/grounds/map.ts';
 import { markersOf, placesOf, searchPlaces } from '../../../src/grounds/places.ts';
 import { inside, nearestOn } from '../../../src/grounds/shapes.ts';
 import { STANDS, STYLE } from '../../../src/grounds/style.ts';
 
-const map = sceneMap(readMap(data)), taken = takenGround(map), rides = ridesOf(map, taken), lamps = lampsOf(map, taken), trees = treesOf(map, taken);
+const map = sceneMap(readMap(data)), taken = takenGround(map), rides = ridesOf(map, taken), lamps = lampsOf(map, taken), planted = treeKinds(map, taken), trees = [...planted.oaks, ...planted.pines];
 const outdoor = map.foodLots.filter((r) => r.line);
 
 describe('laying out the grounds', () => {
@@ -68,7 +68,7 @@ describe('laying out the grounds', () => {
   it('plants no tree in a building, a pond, a ride area or on a walkway, and most of all in the nature park', () => {
     for (const { x, z } of trees) {
       expect([...map.buildings, ...map.water, ...map.rideAreas].some((f) => inside([x, z], f.polygon))).toBe(false);
-      expect(Math.min(...map.walkways.map((w) => nearestOn([x, z], w.line).distance))).toBeGreaterThan(STYLE.widths.path / 2);
+      expect(Math.min(...map.walkways.map((w) => nearestOn([x, z], w.line).distance - (w.width ?? STYLE.widths.path) / 2))).toBeGreaterThan(0);
     }
     const count = (zone: string, piece: number): number => trees.filter((t) => inside([t.x, t.z], map.zones.find((z) => z.id === zone)!.polygons[piece]!)).length;
     expect(count('painted-pony-district', 1)).toBeGreaterThan(2 * count('painted-pony-district', 0));
@@ -77,7 +77,7 @@ describe('laying out the grounds', () => {
     const again = takenGround(map);
     expect(ridesOf(map, again)).toEqual(rides);
     expect(lampsOf(map, again)).toEqual(lamps);
-    expect(treesOf(map, again)).toEqual(trees);
+    expect(treeKinds(map, again)).toEqual(planted);
   });
   it('leaves the fence open at every gate and walkway', () => {
     const { fair } = fencesOf(map);
