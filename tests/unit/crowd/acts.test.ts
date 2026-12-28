@@ -47,6 +47,12 @@ describe('the realistic people of the page', () => {
       expect(gone).toBeCloseTo(speed * dt, 3);
     }
   });
+  it('gestures at natural speed however fast the day runs, and walks as fast as the day does', () => {
+    const stand = [1, 2, 4].map((fast) => { const { crowd, figures } = fake([folk(3)]), p = new RealPeople(crowd, 'high', wardrobe, 1); figures.act[0] = ACTS.indexOf('rest'); p.update(seen, 40, SUN, false, 10, 5); p.update(seen, 40, SUN, false, 10 + 0.1 * fast, 5.1); return playOf(p, 3)[1]!; });
+    expect(stand[1]).toBeCloseTo(stand[0]!, 6); expect(stand[2]).toBeCloseTo(stand[0]!, 6);
+    const walk = [1, 2, 4].map((fast) => { const { crowd, figures } = fake([folk(3)]), p = new RealPeople(crowd, 'high', wardrobe, 1), from = rowOf(3, walkOf(3, 1.2), 0); figures.speed[0] = 1.2; p.update(seen, 40, SUN, false, 10, 5); p.update(seen, 40, SUN, false, 10 + 0.1 * fast, 5.1); return playOf(p, 3)[1]! - from; });
+    expect(walk[1]! / walk[0]!).toBeCloseTo(2, 3); expect(walk[2]! / walk[0]!).toBeCloseTo(4, 3);
+  });
   it('sits only where there is a seat, and goes from one clip to the next softly', () => {
     const { crowd, figures } = fake([folk(4)]), p = new RealPeople(crowd, 'high', wardrobe, 1);
     figures.act[0] = ACTS.indexOf('stage'); figures.seat[0] = 0.5;

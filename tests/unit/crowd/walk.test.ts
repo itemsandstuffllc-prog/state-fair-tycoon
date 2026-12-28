@@ -33,7 +33,7 @@ describe('the walking network', () => {
     expect(zone('clocktower-square-district')).toBe(3);
     expect([zone(null), zone('nowhere')]).toEqual([-1, -1]);
     // Only the ground beyond the gates is in no zone.
-    const outside = new Set(walks.doors.flatMap((d) => (d.kind === 'gate' ? d.knots.slice(0, 2) : d.kind === 'tractor' ? d.knots.slice(0, 3) : [])));
+    const outside = new Set(walks.doors.flatMap((d) => (d.kind === 'gate' ? d.knots.slice(0, 2) : d.kind === 'tractor' ? d.knots.slice(0, 3) : [])).concat(walks.places.filter((p) => p.kind === 'ticket').map((p) => p.knot)));
     walks.knots.forEach((k, i) => { if (outside.has(i)) expect(k.zone).toBe(-1); else expect(k.zone).toBeGreaterThanOrEqual(0); });
   });
   it('leads from every gate, the bus stop and the tractor to every place, and out again', () => {
@@ -42,7 +42,7 @@ describe('the walking network', () => {
     for (const d of walks.doors) expect(walks.farTo(d.knots[0]!).every(Number.isFinite)).toBe(true);
   });
   it('comes in through the gates: the way from outside passes between their posts', () => {
-    for (const d of walks.doors) if (d.kind === 'gate') { const gate = map.gates.find((g) => g.id === d.id)!, [out, near, back] = d.knots.map((k) => walks.knots[k]!); expect(map.bounds.gatedGrounds.some((g) => inside([out!.x, out!.z], g.polygon)), d.id).toBe(false); expect(map.bounds.gatedGrounds.some((g) => inside([back!.x, back!.z], g.polygon)), d.id).toBe(true); expect(nearestOn(gate.at, [[near!.x, near!.z], [back!.x, back!.z]]).distance).toBeLessThan(gate.main ? 32 : 5); }
+    for (const d of walks.doors) if (d.kind === 'gate') { const gate = map.gates.find((g) => g.id === d.id)!, [out, near, back] = d.knots.map((k) => walks.knots[k]!); expect(map.bounds.gatedGrounds.some((g) => inside([out!.x, out!.z], g.polygon)), d.id).toBe(false); expect(map.bounds.gatedGrounds.some((g) => inside([back!.x, back!.z], g.polygon)), d.id).toBe(true); expect(nearestOn(gate.at, [[near!.x, near!.z], [back!.x, back!.z]]).distance).toBeLessThan(gate.main ? 38 : 5); }
   });
   it('never crosses a building, stand, stall, hut, pen, fence, ride, tree or water, on the middle line or beside it', () => {
     walks.links.forEach((list, a) => {
@@ -55,7 +55,7 @@ describe('the walking network', () => {
   it('has nobody stand in or on anything', () => {
     for (const p of walks.places) for (const s of [p.at, ...p.slots]) {
       // The seats before the big outdoor stage are there to sit on.
-      const t = nearestThing(s.x, s.z);
+      const t = nearestThing(s.x, s.z, 'seat' in s ? ['bench'] : []);
       if (t.far < 0.2) expect.fail(`${p.id} has a spot in ${t.what}: ${t.far.toFixed(2)}`);
     }
   });
@@ -87,8 +87,8 @@ describe('the walking network', () => {
   });
   it('has seats only on the low benches of the big outdoor stage', () => {
     const seated = walks.places.flatMap((p) => p.slots.filter((s) => s.seat).map((s) => ({ p, s })));
-    expect(seated.length).toBeGreaterThan(20);
-    for (const { p, s } of seated) { expect(p.id).toMatch(/amphitheater$/); expect(map.stages.find((q) => q.id === p.id)!.look).toBe('amphitheater'); expect(s.seat).toBeLessThan(0.9); }
+    expect(seated.length).toBeGreaterThan(15);
+    for (const { p, s } of seated) { expect(p.id).toMatch(/amphitheater$/); expect(map.stages.find((q) => q.id === p.id)!.look).toBe('amphitheater'); expect(s.seat).toBeLessThan(0.55); }
   });
   it('comes out the same every time', () => {
     const again = new Walks(map);

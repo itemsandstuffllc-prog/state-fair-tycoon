@@ -17,6 +17,7 @@ import type { Seen } from './camera.ts';
 import { material, shared } from './materials.ts';
 import { shareAt, sizeAt } from './people.ts';
 import type { Guests } from './people.ts';
+import { StageCraft } from './stagecraft.ts';
 
 // The guests of the grounds as realistic people. The crowd says where everybody is and what they do, this picks the clip that shows it, and the
 // people's own code draws them.
@@ -47,6 +48,10 @@ export class RealPeople implements Guests {
   private readonly seenIn: Int32Array;
   private picture = 0;
   private at = -1;
+  /** The page's own second in the last picture, and how long people have lived by it. Gestures run by this one, whatever the speed of the day. */
+  private real = -1;
+  private lived = 0;
+  private readonly stages: StageCraft;
   private readonly things: Mesh;
   private readonly turn = { value: new Vector2(-1, 2) };
   private readonly pose: InstancedBufferAttribute;
@@ -63,12 +68,16 @@ export class RealPeople implements Guests {
     g.setAttribute('pose', this.pose = list()); g.setAttribute('move', this.move = list());
     this.things = new Mesh(g, floored(material('thing', { turn: this.turn }), this.drawn.common));
     this.things.frustumCulled = false; this.things.receiveShadow = true;
-    this.meshes = [...this.drawn.meshes, this.things];
+    this.stages = new StageCraft(crowd, this.drawn, seed);
+    this.meshes = [...this.drawn.meshes, this.things, this.stages.gear];
   }
 
-  /** Puts everybody who can be seen where they are and lets them do what they do. Held still, nobody goes on with their clip. Seconds are those of the day's clock, by which everybody lives. */
-  update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number): void {
+  /** Puts everybody who can be seen where they are and lets them do what they do. Held still, nobody goes on with their clip. Seconds are those of the day's clock, by which everybody moves. Real are the page's own, by which they make their gestures; left out, both are the same. */
+  update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number, real = seconds): void {
     const { crowd, drawn } = this, { pose, move, speed, pace, act, many, seat, count } = crowd.show(seen, still), gone = this.at < 0 ? 0 : Math.min(1.5, Math.max(0, seconds - this.at)), big = Math.max(sizeAt(pixels), afar(seen.height).tall), carried = shareAt(seen.height / D.small[this.level], D.things), tp = this.pose.array as Float32Array, tm = this.move.array as Float32Array;
+    // How much natural time went by, and how much faster than that the day runs. When the day stands still, so does everybody.
+    const own = this.real < 0 || gone === 0 ? 0 : Math.min(1.5, Math.max(0, real - this.real)), natural = gone > 0 && own === 0 ? gone : own, fast = natural > 0 ? gone / natural : 0;
+    this.real = real; this.lived += natural;
     this.at = seconds; this.picture++; this.now.length = 0;
     let n = 0;
     for (let i = 0; i < count; i++) {
@@ -79,20 +88,20 @@ export class RealPeople implements Guests {
       const fresh = s.act < 0, was = s.clip;
       if (act[i] === WALK) {
         if (s.act !== WALK || s.pace !== pace[i]) { s.clip = walkOf(who.guest.who, pace[i]! / who.guest.size); s.pace = pace[i]!; }
-      } else if (seat[i]! > 0) s.clip = SEATED; else if (s.act !== act[i] || seconds >= s.until || s.clip === SEATED) {
+      } else if (seat[i]! > 0) s.clip = SEATED; else if (s.act !== act[i] || this.lived >= s.until || s.clip === SEATED) {
         const draw = (): number => drawFor(this.seed, figure, s.turns++);
         s.clip = clipFor(ACTS[act[i]!] as Exclude<(typeof ACTS)[number], 'walk'>, many[i]!, draw());
-        s.until = seconds + keepFor(draw()) * (fresh ? draw() : 1);
+        s.until = this.lived + keepFor(draw()) * (fresh ? draw() : 1);
       }
       s.act = act[i]!;
       // Held still, nobody is caught between two clips.
       if (still && was !== s.clip) drawn.hide(figure);
       const y = seat[i]! > 0 ? seat[i]! + PEOPLE.seat - hipsOf(who.guest.who, SEATED) * who.guest.size : 0;
-      drawn.put(figure, pose[k]!, pose[k + 1]!, turn, s.clip, speed[i]!, y);
+      drawn.put(figure, pose[k]!, pose[k + 1]!, turn, s.clip, speed[i]! * fast, y);
       if (!who.thing || carried <= 0 || n >= this.pose.count) continue;
       // A stroller is pushed ahead, and stands beside whoever has stopped.
       const pram = who.thing === 'stroller', side = s.act === WALK ? 0 : D.beside;
-      s.beside = fresh || still ? side : s.beside + (side - s.beside) * Math.min(1, gone * 4);
+      s.beside = fresh || still ? side : s.beside + (side - s.beside) * Math.min(1, natural * 4);
       const j = n++ * 4, way = turn + (pram ? s.beside : 0), size = (pram ? 1 : who.tall) * big;
       tp[j] = pose[k]!; tp[j + 1] = pose[k + 1]!; tp[j + 2] = way; tp[j + 3] = 0;
       tm[j] = size; tm[j + 1] = pram ? PRAM : THINGS.indexOf(who.thing); tm[j + 2] = tintOf(who.tint); tm[j + 3] = 0;
@@ -100,8 +109,9 @@ export class RealPeople implements Guests {
     }
     for (const f of this.last) if (this.seenIn[f] !== this.picture) { drawn.hide(f); const s = this.showing[f]; if (s) s.act = -1; }
     [this.last, this.now] = [this.now, this.last];
-    // The time of this picture goes by at the speed that took everybody here, so a foot on the ground stays put.
-    if (!still) drawn.advance(gone);
+    this.stages.update(seen, this.lived, fast, still);
+    // Clips run in natural time. A walk is told how fast its steps go in that time, so a foot on the ground stays put at any speed of the day.
+    if (!still) drawn.advance(natural);
     drawn.draw(seen, sun, { big, shares: sharesAt(seen.height, this.level) });
     shared.big.value = big;
     this.things.visible = n > 0;
@@ -111,7 +121,7 @@ export class RealPeople implements Guests {
   }
 
   /** Gives back what the graphics card holds, but for the wardrobe. */
-  dispose(): void { this.drawn.dispose(); this.things.geometry.dispose(); (this.things.material as ReturnType<typeof material>).dispose(); }
+  dispose(): void { this.drawn.dispose(); this.things.geometry.dispose(); (this.things.material as ReturnType<typeof material>).dispose(); this.stages.dispose(); }
 }
 
 const tints = new Map<string, number>(), ink = new Color();

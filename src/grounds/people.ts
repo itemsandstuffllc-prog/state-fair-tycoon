@@ -30,8 +30,8 @@ export interface Guests {
   readonly crowd: Crowd;
   /** The meshes to put in the scene. */
   readonly meshes: Mesh[];
-  /** Puts everybody who can be seen where they are. */
-  update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number): void;
+  /** Puts everybody who can be seen where they are. Seconds are those of the day's clock, and real those of the page, which do not run faster when the day does. */
+  update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number, real?: number): void;
   /** Gives back what the graphics card holds. */
   dispose(): void;
 }

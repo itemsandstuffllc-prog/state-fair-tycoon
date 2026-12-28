@@ -20,18 +20,20 @@ import { CROWD } from './settings.ts';
 
 const G = CROWD.ground, P = CROWD.places;
 
-/** What a place is. Halls and restrooms have an inside where nobody is seen. */
-export type PlaceKind = 'stand' | 'ride' | 'game' | 'lift' | 'hall' | 'restroom' | 'service' | 'stage' | 'shade' | 'look';
+/** What a place is. Halls and restrooms have an inside where nobody is seen. A ticket window, an entry and an exit are the lines at the main gate: nobody picks them, they are on the way. */
+export type PlaceKind = 'ticket' | 'entry' | 'exit' | 'stand' | 'ride' | 'game' | 'lift' | 'hall' | 'restroom' | 'service' | 'stage' | 'shade' | 'look';
 /** A spot to stand on and which way to look, or to sit on when it has a seat, which is how high it is in metres. */
-export interface Slot { x: number; z: number; turn: number; seat?: number }
+export interface Slot { x: number; z: number; turn: number; seat?: number; /** Where a straight way would cross a bench: the way to it from outside, round the left end of the row and round the right. */ ways?: readonly [readonly Point[], readonly Point[]] }
+/** The deck of a stage: its middle, the way to its audience, how high it is and how far it reaches. */
+export interface Deck { x: number; z: number; turn: number; high: number; wide: number; deep: number }
 /** Somewhere to go: its zone in the simulation's order, the knot of the network it hangs on, the first spot, and a spot for everybody else. A line's spots run from its head. */
-export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number }
+export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number; /** Of a stage: where its performers stand. */ deck?: Deck }
 /** A knot: a spot with its zone, or -1 outside the gates. */
 export interface Knot { x: number; z: number; zone: number }
 /** A way from one knot to another, with how far to either side it is clear. */
 export interface Link { to: number; long: number; cost: number; room: number }
 /** Where people come in and go out: a gate, the bus stop or the tractor's stop. The first knot is out of sight and the last one is inside. */
-export interface Door { id: string; kind: 'gate' | 'bus' | 'tractor'; knots: number[]; share: number }
+export interface Door { id: string; kind: 'gate' | 'bus' | 'tractor'; knots: number[]; share: number; /** The lines of a file of the main gate: the one to come in by, the one to go out by, and the ticket window beside it, as places in the list of all places. */ file?: { entry: number; exit: number; ticket: number } }
 
 const slotsOf = (list: readonly Point[], look: Point): Slot[] => list.map(([x, z]) => ({ x, z, turn: turnTo([look[0] - x, look[1] - z]) }));
 
@@ -72,6 +74,7 @@ export class Walks {
     this.layWays();
     this.layGates();
     this.join();
+    this.layGateLines();
     this.layPlaces();
   }
 
@@ -165,26 +168,47 @@ export class Walks {
     const shares = CROWD.gates as Record<string, number>, main = this.map.gates.find((g) => g.main)!;
     for (const g of this.map.gates) {
       const out = wayOut(g, this.map), at = (d: number, side = 0): Point => [g.at[0] + out[0] * d - out[1] * side, g.at[1] + out[1] * d + out[0] * side];
-      // The main gate has a wide way through its middle and a narrow one at each end, between its towers. The hut of a small gate stands to one side.
-      const lanes = g.main ? [0, -30.5, 30.5] : [-1];
-      lanes.forEach((side, i) => {
+      // People go through the main gate in files, one or more in each opening between its towers and booths. The hut of a small gate stands to one side.
+      const lanes = g.main ? gateFiles() : [-1];
+      lanes.forEach((side) => {
         // Straight out where that is clear, or along the street outside where the way out leads to another fence.
-        const near = G.gate, start = at(near, side), { frame } = this.map.bounds, fenced = (p: Point): boolean => Math.abs(p[0]) > frame.width / 2 - 8 || Math.abs(p[1]) > frame.height / 2 - 8 || this.map.bounds.gatedGrounds.some((f) => inside(p, f.polygon));
-        const away = G.beyond.flatMap((end) => [at(end, side * 0.8), at(near + 4, side + end), at(near + 4, side - end)]).find((p) => !fenced(p) && this.ground.roomAlong(start, p) > G.body + G.margin + G.least);
+        const near = g.main ? P.gate.off : G.gate, start = at(near, side), { frame } = this.map.bounds, fenced = (p: Point): boolean => Math.abs(p[0]) > frame.width / 2 - 8 || Math.abs(p[1]) > frame.height / 2 - 8 || this.map.bounds.gatedGrounds.some((f) => inside(p, f.polygon));
+        const away = G.beyond.flatMap((end) => [at(end, side * 0.8), at(G.gate + 4, side + end), at(G.gate + 4, side - end)]).find((p) => !fenced(p) && this.ground.roomAlong(start, p) > G.body + G.margin + G.least);
         if (!away) throw new Error(`no way out of ${g.id}`);
-        const line = [away, start, at(-near, side)].map((p, k) => (k < 2 ? this.knot(p, -1) : this.knot(p)));
-        if (!this.link(line[0]!, line[1]!, 4) || !this.link(line[1]!, line[2]!, 4, G.slim)) throw new Error(`no way through ${g.id}`);
-        this.doors.push({ id: g.id, kind: 'gate', knots: line, share: (shares[g.id] ?? 0) * (g.main ? (i === 0 ? 0.7 : 0.15) : 1) });
+        const line = [away, start, at(-near, side), ...(g.main ? [at(-P.gate.in, side)] : [])].map((p, k) => (k < 2 ? this.knot(p, -1) : this.knot(p)));
+        if (!this.link(line[0]!, line[1]!, 4) || !this.link(line[1]!, line[2]!, 4, g.main ? G.tight : G.slim) || (g.main && !this.link(line[2]!, line[3]!, 4, G.slim))) throw new Error(`no way through ${g.id}`);
+        // Nobody goes out of one gate and in at the next to save a few steps.
+        for (const [a, b] of [[line[1]!, line[2]!], [line[2]!, line[1]!]] as const) this.links[a]!.find((l) => l.to === b)!.cost += G.toll;
+        this.doors.push({ id: g.id, kind: 'gate', knots: line, share: (shares[g.id] ?? 0) / lanes.length });
       });
     }
+    // Inside, every file of the main gate has a way of its own to the walkways.
+    const mains = this.doors.filter((d) => d.id === main.id), own = new Set(this.doors.flatMap((d) => d.knots));
+    for (const d of mains) { const last = d.knots.at(-1)!, { x, z } = this.knots[last]!; let done = 0; for (const k of this.about(x, z, 60)) if (done < 2 && !own.has(k) && this.knots[k]!.zone >= 0 && this.link(last, k)) done++; if (!done) throw new Error('a file of the main gate leads nowhere'); }
     const stop = trolleyStop(this.map), bus = dropOffOf(this.map);
     if (stop) {
       // From the lots behind it to the tractor's stop, and in through the middle of the gate.
-      const out = wayOut(main, this.map), mine = this.doors.find((d) => d.id === main.id)!, by = this.knot([stop[0] + out[0] * 4, stop[1] + out[1] * 4], -1), end = this.knots[mine.knots[0]!]!, far = this.knot([end.x + out[1] * 22, end.z - out[0] * 22], -1);
+      const out = wayOut(main, this.map), files = this.doors.filter((d) => d.id === main.id), mine = files.find((d) => { const k = this.knots[d.knots[1]!]!; return this.ground.roomAlong([stop[0] + out[0] * 4, stop[1] + out[1] * 4], [k.x, k.z]) > G.body + G.margin + 0.1; }) ?? files[0]!, by = this.knot([stop[0] + out[0] * 4, stop[1] + out[1] * 4], -1), end = this.knots[mine.knots[0]!]!, far = this.knot([end.x + out[1] * 22, end.z - out[0] * 22], -1);
       if (!this.link(by, mine.knots[1]!, 2, 0.1) || !this.link(far, by, 2)) throw new Error('no way from the tractor to the gate');
-      this.doors.push({ id: 'tractor', kind: 'tractor', knots: [far, by, ...mine.knots.slice(1)], share: 0 });
+      this.doors.push({ id: 'tractor', kind: 'tractor', knots: [far, by, ...mine.knots.slice(1)], share: 0, ...(mine.file ? { file: mine.file } : {}) });
     }
     if (bus) { const k = this.knot(bus.at); this.doors.push({ id: 'bus', kind: 'bus', knots: [k], share: 0 }); }
+  }
+
+  /** The lines at the main gate: one to come in and one to go out at each file, and one at the ticket window next to an opening. They run straight, since the ground before the gate is clear, and those of the wide opening spread like a fan. */
+  private layGateLines(): void {
+    const g = this.map.gates.find((q) => q.main)!, out = wayOut(g, this.map), S = P.gate, turn = turnTo(out), at = (d: number, side: number): Point => [g.at[0] + out[0] * d - out[1] * side, g.at[1] + out[1] * d + out[0] * side];
+    const row = (from: number, side: number, way: 1 | -1, most: number): Slot[] => { const slots: Slot[] = [], lean = Math.abs(side) < S.fanTo ? side * S.fan : 0; for (let i = 0; i < most; i++) { const [x, z] = at(from + way * i * P.gap * Math.cos(lean), side + i * P.gap * Math.sin(lean)); if (this.ground.roomAt(x, z) < G.body) break; slots.push({ x, z, turn: slots.length ? turnTo([slots.at(-1)!.x - x, slots.at(-1)!.z - z]) : turn + (way > 0 ? Math.PI : 0) }); } return slots; };
+    const put = (kind: PlaceKind, id: string, knot: number, slots: Slot[]): number => this.places.push({ kind, id, zone: 0, knot, at: slots[0]!, slots, line: true, inside: false, sort: 0 }) - 1;
+    // The window of each booth that is nearest to an opening.
+    const files = this.doors.filter((d) => d.id === g.id), sides = gateFiles(), windows = STYLE.gate.booths.flatMap((b) => [-1, 1].map((s) => { const near = sides.reduce((a, q) => (Math.abs(q - b * s) < Math.abs(a - b * s) ? q : a)); return { side: b * s + Math.sign(near - b * s) * S.window, near }; }));
+    files.forEach((d, i) => {
+      const side = sides[i]!, w = windows.find((q) => q.near === side), entry = put('entry', `${g.id}-in-${i + 1}`, d.knots[1]!, row(S.off, side, 1, S.files)), exit = put('exit', `${g.id}-out-${i + 1}`, d.knots[2]!, row(-S.off, side, -1, S.files));
+      let ticket = -1;
+      if (w) { const spot = at(S.front, w.side), knot = this.knot(spot, -1); if (!this.link(d.knots[0]!, knot, 1, G.tight) || !this.link(knot, d.knots[1]!, 1, G.tight)) throw new Error('no way to a ticket window'); ticket = put('ticket', `${g.id}-tickets-${i + 1}`, knot, row(S.front, w.side, 1, S.windows)); }
+      d.file = { entry, exit, ticket };
+    });
+    for (const d of this.doors) if (d.kind === 'tractor') { const f = files.find((q) => q.knots[1] === d.knots[2]); if (f?.file) d.file = f.file; }
   }
 
   /** Joins every loose piece of the network to the rest, straight if it can and round what is in the way if it must. */
@@ -250,20 +274,20 @@ export class Walks {
     return null;
   }
 
-  /** Hangs a place on the network: straight from a knot near by, or along a new way round what is between. Gives the knot. */
+  /** Hangs a place on the network inside the gates: straight from a knot near by, or along a new way round what is between. Gives the knot. */
   private hang(at: Point): number | null {
     const here = this.about(at[0], at[1], 0.8)[0];
     if (here !== undefined && this.links[here]!.length) return here;
     if (this.ground.roomAt(at[0], at[1]) < G.body) return null;
-    const near = this.about(at[0], at[1], G.direct).filter((k) => this.links[k]!.length > 0);
+    const near = this.about(at[0], at[1], G.direct).filter((k) => this.links[k]!.length > 0 && this.knots[k]!.zone >= 0);
     for (const k of near) if (this.ground.roomAlong([this.knots[k]!.x, this.knots[k]!.z], at) >= G.body + G.margin) { const me = this.knot(at); this.link(k, me, 1.2, G.slim); return me; }
     // Stepping out to where there is room first helps a place in a corner.
-    const path = this.trace(at, (k) => this.links[k]!.length > 0);
+    const path = this.trace(at, (k) => this.links[k]!.length > 0 && this.knots[k]!.zone >= 0);
     return path ? this.lay(path)[0]! : null;
   }
 
   /** Adds a place if it can be reached and stood at. */
-  private add(kind: PlaceKind, id: string, zone: number, at: Slot, slots: Slot[], extra: Partial<Pick<Place, 'line' | 'inside' | 'sort'>> = {}): boolean {
+  private add(kind: PlaceKind, id: string, zone: number, at: Slot, slots: Slot[], extra: Partial<Pick<Place, 'line' | 'inside' | 'sort' | 'deck'>> = {}): boolean {
     if (zone < 0) return false;
     const knot = this.hang([at.x, at.z]);
     if (knot === null) return false;
@@ -297,11 +321,17 @@ export class Walks {
 
   /** The spots before the big outdoor stage: seats on its lowest benches, and room to stand behind the ones after them. The numbers are those that features.ts draws the benches with. */
   private seating(deck: Point, turn: number, count: number): Slot[] {
-    const { first, every, across, turn: step, wide, deep, high, rise, seats, each, edge, behind } = P.benches, out: Slot[] = [];
-    for (let row = 0; row < seats * 2; row++) for (let k = 0; k < across; k++) {
-      // The upper benches are steps too high for the feet, so there people stand in the gap in front of the next.
-      const sits = row < seats, r = first + (sits ? row : row - 1) * every, a = turn + (k - (across - 1) / 2) * step, long = r + (sits ? edge - deep / 2 : behind), n = Math.floor((r * wide) / each);
-      for (let i = 0; i < n && out.length < count; i++) { const side = (i - (n - 1) / 2) * each, x = deck[0] + Math.sin(a) * long + Math.cos(a) * side, z = deck[1] + Math.cos(a) * long - Math.sin(a) * side; if (sits || this.ground.roomAt(x, z) > G.body + 0.1) out.push({ x, z, turn: turnTo([deck[0] - x, deck[1] - z]), ...(sits ? { seat: high + rise * row } : {}) }); }
+    const { first, every, across, turn: step, wide, deep, high, rise, seats, rows, each, edge, behind, aisle } = P.benches, out: Slot[] = [], on = (a: number, r: number): Point => [deck[0] + Math.sin(turn + a) * r, deck[1] + Math.cos(turn + a) * r];
+    // The last gap has nothing in front to lean on, and the first row of standers is behind the last row of seats.
+    for (let row = 0; row < seats + rows - 1 && out.length < count; row++) for (let k = 0; k < across; k++) {
+      const sits = row < seats, r = first + (sits ? row : row - seats) * every, a = (k - (across - 1) / 2) * step, long = r + (sits ? edge - deep / 2 : behind), walk = sits ? r - aisle.seats : r + aisle.gap, n = Math.floor((r * wide) / each);
+      for (let i = 0; i < n && out.length < count; i++) {
+        const side = (i - (n - 1) / 2) * each, [mx, mz] = on(a, long), x = mx + Math.cos(turn + a) * side, z = mz - Math.sin(turn + a) * side, own = a + side / long;
+        // Down the outside of the benches, along the gap before the row, and to the spot.
+        const way = (s: number): Point[] => { const n = Math.ceil((aisle.side - s * own) / aisle.turn); return [on(s * aisle.side, aisle.out), ...Array.from({ length: n + 1 }, (_, i) => on(s * aisle.side + ((own - s * aisle.side) * i) / n, walk))]; };
+        // The gaps are measured from the benches themselves, since the cells of the ground are too coarse for them. This only keeps off trees.
+        if (sits || this.ground.roomAt(x, z) > aisle.least) out.push({ x, z, turn: turnTo([deck[0] - x, deck[1] - z]), ways: [way(-1), way(1)], ...(sits ? { seat: high + rise * row } : {}) });
+      }
     }
     return out;
   }
@@ -347,9 +377,9 @@ export class Walks {
     if (birds) { const way = mainWays(map).map((w) => nearestOn(birds.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, spot = ahead(birds.at[0], birds.at[1], turnTo([way[0] - birds.at[0], way[1] - birds.at[1]]), 5.4 + stand + 0.4); this.add('hall', birds.id, zoneOf(birds.zone), spot, [spot], { inside: true }); }
     for (const s of map.stages) {
       const size = P.stages, to = nearest(s.at), turn = turnTo([to[0] - s.at[0], to[1] - s.at[1]]);
-      if (s.look === 'amphitheater') { const way = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, look = turnTo([way[0] - s.at[0], way[1] - s.at[1]]), deck: Point = [s.at[0] - Math.sin(look) * 10, s.at[1] - Math.cos(look) * 10], back = ahead(deck[0], deck[1], look, 23); this.add('stage', s.id, zoneOf(s.zone), back, this.seating(deck, look, size.amphitheater)); }
-      else if (s.look === 'timber-stage' || s.look === 'gazebo') { const r = s.look === 'gazebo' ? 6.5 : 10, spots = this.audience(s.at, turn, r, size[s.look], s.look === 'gazebo' ? 2.6 : 5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots); }
-      else if (s.building && map.buildings.find((b) => b.id === s.building)?.kind === 'stage') { const b = map.buildings.find((q) => q.id === s.building)!, box = boxOf(b.polygon), side = sideFacing(box, doorSide(b, map)), face = box.turn + [0, Math.PI / 2, Math.PI, -Math.PI / 2][side]!, spots = this.audience(centroid(b.polygon), face, (side % 2 ? box.length : box.width) / 2 + 3, size.stage, 1.5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots); }
+      if (s.look === 'amphitheater') { const way = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, look = turnTo([way[0] - s.at[0], way[1] - s.at[1]]), deck: Point = [s.at[0] - Math.sin(look) * 10, s.at[1] - Math.cos(look) * 10], back = ahead(deck[0], deck[1], look, 23); this.add('stage', s.id, zoneOf(s.zone), back, this.seating(deck, look, size.amphitheater), { deck: { x: deck[0], z: deck[1], turn: look, high: 1.1, wide: 14, deep: 8 } }); }
+      else if (s.look === 'timber-stage' || s.look === 'gazebo') { const r = s.look === 'gazebo' ? 6.5 : 10, spots = this.audience(s.at, turn, r, size[s.look], s.look === 'gazebo' ? 2.6 : 5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots, { deck: s.look === 'gazebo' ? { x: s.at[0], z: s.at[1], turn, high: 0.9, wide: 7, deep: 6 } : { x: s.at[0], z: s.at[1], turn, high: 0.8, wide: 6, deep: 6 } }); }
+      else if (s.building && map.buildings.find((b) => b.id === s.building)?.kind === 'stage') { const b = map.buildings.find((q) => q.id === s.building)!, box = boxOf(b.polygon), side = sideFacing(box, doorSide(b, map)), [long, deep] = side % 2 ? [box.width, box.length] : [box.length, box.width], face = box.turn + [0, Math.PI / 2, Math.PI, -Math.PI / 2][side]!, spots = this.audience(centroid(b.polygon), face, (side % 2 ? box.length : box.width) / 2 + 3, size.stage, 1.5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots, { deck: { x: box.x, z: box.z, turn: face, high: 1.3, wide: long * 0.8, deep: deep * 0.8 } }); }
     }
     for (const run of lines) run();
     this.shade(taken);
@@ -401,6 +431,18 @@ export class Walks {
 
   /** The room beside the straight way between two joined knots. */
   roomOf(a: number, b: number): number { for (const l of this.links[a]!) if (l.to === b) return l.room; return 0; }
+}
+
+/** Where the files of the main gate run, in metres to the side of its middle: as many as fit in each opening that its towers and booths leave. It is worked out from the gate as gate.ts builds it. */
+export function gateFiles(): number[] {
+  const { inner, ends, booths } = STYLE.gate, { tower, booth, edge, pitch, least } = P.gate, solid = [-1, 1].flatMap((s) => [...[...inner, ...ends].map((x) => [x * s - tower, x * s + tower] as const), ...booths.map((x) => [x * s - booth, x * s + booth] as const)]).sort((a, b) => a[0] - b[0]), files: number[] = [];
+  let to = solid[0]![1];
+  for (const [from, end] of solid) {
+    const wide = from - to, middle = (from + to) / 2, n = 1 + Math.max(0, Math.floor((wide - edge * 2) / pitch));
+    if (wide > least) for (let i = 0; i < n; i++) files.push(middle + (n > 1 ? (i / (n - 1) - 0.5) * (wide - edge * 2) : 0));
+    to = Math.max(to, end);
+  }
+  return files;
 }
 
 /** Where a line from inside an outline to a spot far away crosses its edge last. */

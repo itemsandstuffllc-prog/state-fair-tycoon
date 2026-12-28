@@ -202,7 +202,7 @@ describe('what people do', () => {
   it('go indoors in a storm, and to no barn once those have closed', () => {
     const storm = crowdsOf(10, 'rundown', 2), h = storm.findIndex((c) => c.storm), crowd = new Crowd(walks, 3000, 1);
     run(crowd, storm, h + 0.3, h + 0.9, null);
-    expect(crowd.parties.some((p) => p.doing === 'line' && ['ride', 'stand'].includes(p.place!.kind) && p.t0 > (h + 0.35) * HOUR)).toBe(false);
+    expect(crowd.parties.some((p) => p.doing === 'line' && ['ride', 'stand'].includes(p.place!.kind) && !p.place!.inside && p.t0 > (h + 0.35) * HOUR)).toBe(false);
     const late = new Crowd(walks, 3000, 1);
     run(late, saturday, 12.4, 13.5, null, undefined, 0.5);
     expect(late.parties.some((p) => p.place?.kind === 'hall' && p.place.zone === 4 && p.doing === 'walk' && !p.through && p.t0 > 12.6 * HOUR)).toBe(false);

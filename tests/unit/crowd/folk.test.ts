@@ -100,7 +100,7 @@ describe('the realistic crowd on the grounds', () => {
     const crowd = start(), last = new Map<number, [number, number]>(), acts = new Set<number>();
     let checked = 0;
     crowd.advance(3, crowds.slice(0, 3), seen); crowd.show(seen);
-    run(crowd, 3 + 0.1 / HOUR, 3.1, () => {
+    run(crowd, 3 + 0.1 / HOUR, 3.2, () => {
       const { pose, move, speed, act, count } = crowd.show(seen), now = new Map<number, [number, number]>();
       for (let i = 0; i < count; i++) {
         const f = move[i * 4 + 3]!, x = pose[i * 4]!, z = pose[i * 4 + 1]!, was = last.get(f);

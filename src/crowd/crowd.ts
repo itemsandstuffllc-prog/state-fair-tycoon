@@ -2,17 +2,19 @@ import { inHour } from '../day/clock.ts';
 import { DAY } from '../day/settings.ts';
 import { inView } from '../grounds/camera.ts';
 import type { Seen } from '../grounds/camera.ts';
-import { random } from '../grounds/shapes.ts';
+import { lengthOf, random } from '../grounds/shapes.ts';
 import { ACTS } from './acts.ts';
 import type { Act } from './acts.ts';
 import type { Maker } from './folk.ts';
 import { makeParty } from './looks.ts';
 import type { Person } from './looks.ts';
+import { actOn } from './performers.ts';
 import { KINDS, ZONES } from './numbers.ts';
 import type { HourCrowd } from './numbers.ts';
 import { CROWD } from './settings.ts';
 import { arrivalShares, comingIn, wantedAt } from './share.ts';
 import type { Wanted } from './share.ts';
+import type { Point } from '../grounds/map.ts';
 import type { Door, Place, PlaceKind, Slot, Walks } from './walk.ts';
 
 // What the people on the grounds do. It is a picture of the simulation's numbers and never feeds back into them.
@@ -50,6 +52,10 @@ export interface Party {
   entering: boolean; coming: boolean;
   /** What it does where it stays, for whoever draws it. */
   busy: Act;
+  /** Its figures in the order they stand in a line: in a large party somebody grown up is in the middle. */
+  row: number[];
+  /** On its way out of a row of benches. */
+  rising: boolean;
   /** Still outside the gates. */
   out: boolean;
   /** Its place in its list, so that it can leave it at once. */
@@ -59,7 +65,7 @@ export interface Party {
 /** A line at one place. */
 interface Queue { place: Place; line: Party[]; coming: number; next: number; most: number; minutes: number }
 
-type Gaps = Record<'stand' | 'ride' | 'lift' | 'restroom' | 'service', number>;
+type Gaps = Record<'stand' | 'ride' | 'lift' | 'restroom' | 'service' | 'ticket' | 'entry' | 'exit', number>;
 
 /** How the person drawing is told about each figure: where it stands, which way it looks, its step and what its arms do. */
 export interface Figures {
@@ -77,6 +83,7 @@ export interface Figures {
 
 /** What a party does where it stays, by the kind of place. At a stand or a ride this is after the line. */
 const BUSY: Partial<Record<PlaceKind, Act>> = { stand: 'eat', ride: 'board', lift: 'board', game: 'play', stage: 'stage', shade: 'rest', look: 'look' };
+const WALKS = ACTS.indexOf('walk'), LINE = ACTS.indexOf('line'), PAUSE = ACTS.indexOf('pause'), GAP = CROWD.places.gap;
 const between = ([a, b]: readonly number[], t: number): number => a! + (b! - a!) * t;
 
 /** The people of the fair. */
@@ -100,7 +107,7 @@ export class Crowd {
   /** What the simulation asks for now. */
   wanted: Wanted = wantedAt(undefined, undefined, 0, 1);
   /** How many people the lines of each zone are short of, by kind of place. */
-  private readonly gaps: Gaps[] = Array.from({ length: ZONES }, () => ({ stand: 0, ride: 0, lift: 0, restroom: 0, service: 0 }));
+  private readonly gaps: Gaps[] = Array.from({ length: ZONES }, () => ({ stand: 0, ride: 0, lift: 0, restroom: 0, service: 0, ticket: 0, entry: 0, exit: 0 }));
   /** Goes up whenever a figure's number changes hands. */
   looks = 0;
   /** Told whenever somebody is added, taken away or moved without walking. Only the tests listen. */
@@ -138,6 +145,10 @@ export class Crowd {
   // Where each figure is drawn, how fast it goes, and the spot it has of its own at a place.
   private readonly x: Float32Array; private readonly z: Float32Array; private readonly h: Float32Array; private readonly step: Float32Array; private readonly swing: Float32Array; private readonly settled: Float32Array;
   private readonly tx: Float32Array; private readonly tz: Float32Array; private readonly th: Float32Array; private readonly ty: Float32Array; private readonly y: Float32Array;
+  // In a line: how far each is from its head, in places, the place it goes to, when it may set off, who is ahead, and whether it has come to the line yet (2) or walks up to it (1).
+  private readonly spot: Float32Array; private readonly goes: Float32Array; private readonly wake: Float64Array; private readonly ahead: Int32Array; private readonly lined: Uint8Array;
+  /** The way round the benches that a figure has yet to walk to its spot, or out from it. */
+  private readonly route: (readonly Point[] | null)[]; private readonly turnAt: Uint8Array;
   private readonly own: Uint8Array; private readonly shown: Uint8Array;
   private readonly heads = new Int32Array(4096); private readonly after: Int32Array; private readonly party: Int32Array;
   /** Where each figure of the picture was in the last one, how fast it means to go now, and how fast it went. */
@@ -151,7 +162,8 @@ export class Crowd {
     this.who = Array<Person | null>(most).fill(null);
     this.came = walks.doors.map(() => 0);
     const f = (): Float32Array => new Float32Array(most);
-    this.x = f(); this.z = f(); this.h = f(); this.step = f(); this.swing = f(); this.settled = f(); this.tx = f(); this.tz = f(); this.th = f(); this.ty = f(); this.y = f(); this.old = new Float32Array(most * 2); this.going = f(); this.went = f();
+    this.x = f(); this.z = f(); this.h = f(); this.step = f(); this.swing = f(); this.settled = f(); this.tx = f(); this.tz = f(); this.th = f(); this.ty = f(); this.y = f(); this.spot = f(); this.goes = f(); this.wake = new Float64Array(most); this.ahead = new Int32Array(most); this.lined = new Uint8Array(most); this.route = Array<readonly Point[] | null>(most).fill(null); this.turnAt = new Uint8Array(most);
+    this.old = new Float32Array(most * 2); this.going = f(); this.went = f();
     this.own = new Uint8Array(most); this.shown = new Uint8Array(most); this.after = new Int32Array(most); this.party = new Int32Array(most);
     this.figures = { pose: new Float32Array(most * 4), move: new Float32Array(most * 4), speed: f(), pace: f(), act: new Uint8Array(most), many: new Uint8Array(most), seat: f(), count: 0 };
     this.spots = Array.from({ length: ZONES }, (_, z) => Object.fromEntries(KINDS_OF_PLACE.map((k) => [k, this.places.flatMap((p, i) => (p.zone === z && p.kind === k ? [i] : []))])) as Record<PlaceKind, number[]>);
@@ -176,6 +188,9 @@ export class Crowd {
     this.queues.clear(); this.taken.clear();
     this.places.forEach((p, i) => { if (p.line) this.queues.set(i, { place: p, line: [], coming: 0, next: 0, most: 1, minutes: 0 }); else if (!p.inside) this.taken.set(i, new Uint8Array(p.slots.length)); });
   }
+
+  /** The hour of the fair's clock that everybody lives in, counted from opening. */
+  get hourNow(): number { return this.clock; }
 
   /** How many people are on the grounds in all, with those on their way out. */
   get total(): number { return this.most - this.free.length; }
@@ -269,11 +284,11 @@ export class Crowd {
     const people = this.waiting.get(k) ?? this.make(this.serial++, k);
     if (people.length > this.free.length) { this.waiting.set(k, people); return null; }
     this.waiting.delete(k);
-    const folk = people.map((person) => { const i = this.free.pop()!; this.who[i] = person; this.shown[i] = 0; this.own[i] = 0; this.step[i] = this.next() * TAU; return i; });
+    const folk = people.map((person) => { const i = this.free.pop()!; this.who[i] = person; this.shown[i] = 0; this.own[i] = 0; this.lined[i] = 0; this.route[i] = null; this.step[i] = this.next() * TAU; return i; });
     const slow = people.some((p) => p.thing === 'stroller') ? 0.92 : 1, young = people.some((p) => p.age === 0) ? 1.08 : 9;
     const p: Party = {
       id: this.serial, kind: k, people, folk, zone: -1, doing: 'walk', x0: 0, z0: 0, x1: 0, z1: 0, t0: this.now, t1: this.now, turn: 0, pace: Math.min(young, between(W.pace[k]!, this.next())) * slow, lane: between(W.lane, this.next()), half: Math.max(...people.map((q) => Math.abs(q.right))) + 0.25,
-      knot: 0, next: -1, goal: -1, place: null, door: null, leaving: false, bound: -1, spots: [], queued: false, through: false, entering: false, coming: false, busy: 'talk', out: false, at: this.parties.length, cell: -1,
+      knot: 0, next: -1, goal: -1, place: null, door: null, leaving: false, bound: -1, spots: [], queued: false, through: false, entering: false, coming: false, busy: 'talk', row: rowOf(folk, people), rising: false, out: false, at: this.parties.length, cell: -1,
     };
     this.parties.push(p);
     this.looks++;
@@ -325,13 +340,13 @@ export class Crowd {
     let best = 0, most = -Infinity;
     // Whichever door has had the least of its share so far.
     shares.forEach((s, i) => { const behind = s * all - this.came[i]!; if (behind > most) { most = behind; best = i; } });
-    this.came[best]!++;
-    const door = this.walks.doors[best]!, k0 = door.knots[0]!, at = this.walks.knots[k0]!;
+    const file = this.fileFor(best, 'entry'), door = this.walks.doors[file < 0 ? best : file]!, k0 = door.knots[0]!, at = this.walks.knots[k0]!;
+    this.came[file < 0 ? best : file]!++;
     p.knot = k0; const by = this.walks.knots[door.knots[Math.min(1, door.knots.length - 1)]!]!;
     // At opening time some are at the gates already. Later on they come from all over the lots outside, as far to the sides as the ground is clear.
     p.x0 = p.x1 = at.x; p.z0 = p.z1 = at.z;
     if (door.kind !== 'bus') for (let t = 0, wide = door.kind === 'gate' ? W.apart : 14; t < 4; t++, wide *= 0.5) {
-      const side = (this.next() - 0.5) * 2 * wide, long = Math.hypot(by.x - at.x, by.z - at.z) || 1, on = this.next() * (this.clock < T.early ? long - 6 : 12), ux = (by.x - at.x) / long, uz = (by.z - at.z) / long, x = at.x - uz * side + ux * on, z = at.z + ux * side + uz * on;
+      const side = (this.next() - 0.5) * 2 * wide, long = Math.hypot(by.x - at.x, by.z - at.z) || 1, on = this.next() * (this.clock < T.early ? long - (door.file ? 14 : 6) : 12), ux = (by.x - at.x) / long, uz = (by.z - at.z) / long, x = at.x - uz * side + ux * on, z = at.z + ux * side + uz * on;
       if (this.walks.ground.roomAlong([x, z], [by.x, by.z]) > 0.4) { p.x0 = p.x1 = x; p.z0 = p.z1 = z; break; }
     }
     p.t0 = p.t1 = this.now;
@@ -343,31 +358,63 @@ export class Crowd {
     // whoever comes next and wants to go far starts beyond it, out of sight or out of a building.
     const here = (list: number[][]): number => list[first]!.reduce((a, b) => a + b, 0);
     if (to !== first && here(this.have) > T.crush * here(this.wanted.zones) + 20) { this.moveTo(p, to, door.kind === 'bus' ? 'inside' : 'gate'); return p; }
+    // More than the lines at the gate can hold: the rest have come in a little before, and start where nobody sees them.
+    if (door.file && file < 0 && this.gateSeen(door)) { this.moveTo(p, to, 'gate'); return p; }
     if (to !== p.zone) this.setBound(p, to);
-    if (!this.byDoor(p, to)) this.choose(p, to);
+    if (door.file && file >= 0) {
+      const { ticket, entry } = door.file, q = this.queues.get(ticket);
+      this.join(p, q && q.coming < L.gate.wayTicket && this.next() < L.gate.buy ? ticket : entry);
+    } else if (!this.byDoor(p, to)) this.choose(p, to);
     if (door.kind === 'tractor') { p.next = door.knots[1]!; this.toward(p, by.x, by.z, p.x0, p.z0); }
     // Nobody watches: it is let go on at once.
     if (!this.inSight(p.x0, p.z0)) this.skip(p);
     return p;
   }
 
+  /** How far it is from a knot out through a gate, without the toll that keeps others from cutting through it. */
+  private toGate(door: Door, knot: number): number { return Math.max(0, this.walks.farTo(door.knots[0]!)[knot]! - CROWD.ground.toll); }
+
+  /** True when the main gate can be seen at a file of it. Only then does anybody wait there. */
+  private gateSeen(door: Door): boolean { const a = this.walks.knots[door.knots.at(-3)!]!; return this.inSight(a.x, a.z); }
+
+  /** The file of the main gate for a party, from a door on: that door, or another if fewer are on their way to it. A file lets so many through in the time it takes to walk up to it, and no more than that are sent to one. Those that people use the other way come later. -1 when the door has no lines, nobody sees them, or all are full. */
+  private fileFor(from: number, way: 'entry' | 'exit'): number {
+    const { doors } = this.walks, door = doors[from]!;
+    if (!door.file || !this.gateSeen(door)) return -1;
+    let best = -1, least = Infinity;
+    doors.forEach((d, i) => {
+      if (!d.file || (d.kind === 'tractor' && i !== from) || (door.kind === 'tractor' && i !== from)) return;
+      const mine = this.queues.get(d.file[way])!, other = this.queues.get(d.file[way === 'entry' ? 'exit' : 'entry'])!, cost = mine.coming + other.coming * 1.5 + (i === from ? -3 : 0);
+      if (mine.coming < L.gate.way && cost < least) { least = cost; best = i; }
+    });
+    return best;
+  }
+
+  /** Sets off for a line at the main gate. */
+  private join(p: Party, i: number): void { const place = this.places[i]!, q = this.queues.get(i)!; p.place = place; p.goal = place.knot; p.through = false; q.coming += p.folk.length; p.queued = true; this.leg(p); }
+
   /** Sends a party home, out through a gate. One that is indoors or out of sight just goes, unless the gate it would take can be seen: then it is let go from where it comes into view. */
   private goHome(p: Party): boolean {
     if (p.entering || p.coming) return false;
+    // Whoever is between the benches gets up in their own time.
+    if (p.doing === 'stay' && p.spots.length && p.place?.slots[p.spots[0]!]!.ways && !this.hidden(p)) return false;
     const { doors } = this.walks, hidden = this.hidden(p), out = doors.filter((d) => d.kind === 'gate');
-    let at = this.next() * out.reduce((n, d) => n + d.share / (150 + this.walks.farTo(d.knots[0]!)[p.knot]!), 0), door = out[0]!;
-    for (const d of out) { at -= d.share / (150 + this.walks.farTo(d.knots[0]!)[p.knot]!); if (at <= 0) { door = d; break; } }
+    let at = this.next() * out.reduce((n, d) => n + d.share / (150 + this.toGate(d, p.knot)), 0), door = out[0]!;
+    for (const d of out) { at -= d.share / (150 + this.toGate(d, p.knot)); if (at <= 0) { door = d; break; } }
     if (hidden) {
       const from = this.beforeSight(p.doing === 'inside' ? p.place!.knot : p.knot, door.knots[0]!);
       if (from < 0) { this.gone(p, p.doing === 'inside' ? 'inside' : 'unseen'); return true; }
       this.letGo(p); this.setDoing(p, 'walk'); this.put(p, from);
     }
     // From the middle of the fair it is a long way out. If everything is in sight, some go into a hall and are not seen again.
-    const far = this.walks.farTo(door.knots[0]!)[p.knot]!;
+    const far = this.toGate(door, p.knot);
     p.leaving = true; this.setBound(p, -1); this.setZone(p, p.zone);
     if (!hidden && far > W.far) { const near = this.nearDoor(p.knot, far * 0.7); if (near >= 0) { p.door = null; this.head(p, near); return true; } }
     this.letGo(p); this.setDoing(p, 'walk');
     p.door = door; p.place = null; p.goal = door.knots[0]!;
+    // Out through the main gate they go by the file with the shortest line.
+    const file = door.file ? this.fileFor(this.walks.doors.indexOf(door), 'exit') : -1;
+    if (file >= 0) { p.door = this.walks.doors[file]!; this.join(p, p.door.file!.exit); return true; }
     this.leg(p);
     return true;
   }
@@ -435,6 +482,7 @@ export class Crowd {
   /** True when a place can be visited now. */
   open(place: Place): boolean {
     const { hour } = this;
+    if (place.kind === 'entry' || place.kind === 'exit' || place.kind === 'ticket') return true;
     if (!hour || hour.closed[place.zone]) return false;
     if (hour.storm && !place.inside) return false;
     if (place.kind === 'hall' && place.zone !== 5 && this.clock >= T.halls) return false;
@@ -442,7 +490,7 @@ export class Crowd {
   }
 
   /** True when an act is on at a stage. */
-  playing(place: number): boolean { const { every, long, from, to } = T.act; return this.clock >= from && this.clock < to && (this.clock + place * 0.37) % every < long; }
+playing(place: number): boolean { return actOn(place, this.clock) !== null; }
 
   /** How much a kind of guest wants a kind of place in a zone right now. */
   private pull(kind: PlaceKind, k: number, zone: number): number {
@@ -461,6 +509,15 @@ export class Crowd {
     if (zone === 4 && p.place?.kind !== 'look') {
       const near = spots.look.filter((i) => this.walks.farTo(this.places[i]!.knot)[p.knot]! < WANT.yard.far && this.open(this.places[i]!) && this.roomAt(i, p));
       if (near.length && this.next() < WANT.yard.share) { this.head(p, near[Math.floor(this.next() * near.length)]!); return; }
+    }
+    // An act draws people of the zone, while there is still room before the stage. Out of sight they take the short way to it, or it would be over before they came.
+    if (p.place?.kind !== 'stage') {
+      const on = spots.stage.filter((i) => this.open(this.places[i]!) && this.roomAt(i, p));
+      if (on.length && this.next() < WANT.show.share) {
+        if (p.doing !== 'inside' && this.hidden(p)) { const goal = this.places[on[0]!]!.knot, from = this.beforeSight(p.knot, goal), to = from < 0 ? goal : from; if (to !== p.knot && !this.inSight(this.walks.knots[to]!.x, this.walks.knots[to]!.z)) { this.tell(p, 'unseen'); this.letGo(p); this.put(p, to); this.watch?.(p.x0, p.z0, 'unseen', true); } }
+        this.head(p, on[0]!);
+        return;
+      }
     }
     for (let tries = 0; tries < 6; tries++) {
       let all = WANT.stroll[k]! * (tries < 5 ? 1 : 0);
@@ -537,7 +594,7 @@ export class Crowd {
     if (q && p.queued) { q.coming -= p.folk.length; p.queued = false; const at = q.line.indexOf(p); if (at >= 0) { q.line.splice(at, 1); this.closeUp(q); } }
     if (used) for (const s of p.spots) used[s] = 0;
     p.spots.length = 0; p.place = null;
-    for (const f of p.folk) this.own[f] = 0;
+    for (const f of p.folk) { this.own[f] = 0; this.lined[f] = 0; this.route[f] = null; }
   }
 
   // ---- Walking ----
@@ -548,7 +605,12 @@ export class Crowd {
     p.entering = p.coming = false;
     if (p.knot === p.goal) { this.toward(p, here.x, here.z, x, z); p.next = p.goal; return; }
     const next = p.next = walks.wayTo(p.goal)[p.knot]!, a = walks.knots[next]!;
-    if (next === p.goal) { this.toward(p, a.x, a.z, x, z); return; }
+    if (next === p.goal) {
+      // To the end of a line, and not to its head, if the way is clear.
+      const q = p.queued && p.place ? this.queues.get(this.indexOf.get(p.place)!) : undefined, tail = q && this.placeIn(q.place.slots, q.line.reduce((n, o) => n + o.folk.length, 0) + 0.6);
+      if (tail && this.walks.ground.roomAlong([x, z], [tail.x, tail.z]) > 0.5) this.toward(p, tail.x, tail.z, x, z); else this.toward(p, a.x, a.z, x, z);
+      return;
+    }
     // On the right hand side of the way, as far over as it is clear both on this piece and on the next.
     const after = walks.wayTo(p.goal)[next]!, room = Math.max(0, Math.min(walks.roomOf(p.knot, next), walks.roomOf(next, after)) - p.half * 0.7) * (this.gateKnots.has(next) ? p.lane * 1.8 - 0.85 : p.lane), b = walks.knots[after]!, dx = b.x - here.x, dz = b.z - here.z, long = Math.hypot(dx, dz) || 1;
     this.toward(p, a.x - (dz / long) * room, a.z + (dx / long) * room, x, z);
@@ -565,7 +627,7 @@ export class Crowd {
   /** Goes on to whatever comes after what a party has just finished. */
   private on(p: Party): void {
     if (p.doing === 'inside') { this.leave(p); return; }
-    if (p.doing === 'stay') { this.finish(p); return; }
+    if (p.doing === 'stay') { if (this.rise(p)) return; this.finish(p); return; }
     if (p.doing === 'line') { p.t1 = this.now + 1e6; return; }
     if (p.entering) { p.entering = false; if (p.leaving) { this.gone(p, 'inside'); return; } this.setDoing(p, 'inside'); this.hold(p, between((STAY as Record<string, number[]>)[p.place!.kind]!, this.next()) * (p.through ? 0.04 : p.zone > 3 ? 1.3 : 1)); return; }
     if (p.coming) { p.coming = false; this.leg(p); return; }
@@ -606,12 +668,36 @@ export class Crowd {
     if (!place) { this.talk(p); return; }
     if (!this.open(place) && !p.leaving) { this.finish(p); return; }
     const i = this.indexOf.get(place)!, q = this.queues.get(i);
-    if (q && !p.leaving && q.line.reduce((n, o) => n + o.folk.length, p.folk.length) > place.slots.length) { this.finish(p); return; }
-    if (q && !p.leaving) { this.setDoing(p, 'line'); q.line.push(p); this.hold(p, 1e6); this.closeUp(q); if (q.line.length === 1) q.next = this.now + this.served(q, p); return; }
+    const gate = place.kind === 'exit' || place.kind === 'entry' || place.kind === 'ticket';
+    if (q && !gate && !p.leaving && q.line.reduce((n, o) => n + o.folk.length, p.folk.length) > place.slots.length) { this.finish(p); return; }
+    if (q && (gate || !p.leaving)) { this.setDoing(p, 'line'); q.line.push(p); for (const f of p.folk) this.lined[f] = 1; this.hold(p, 1e6); this.closeUp(q); if (q.line.length === 1) q.next = this.now + this.served(q, p); return; }
     if (place.inside) { this.goIn(p); return; }
     this.setDoing(p, 'stay'); p.busy = BUSY[place.kind] ?? 'talk';
-    p.folk.forEach((f, n) => { const s = place.slots[p.spots[n] ?? 0]!; this.stand(f, s); });
-    this.hold(p, between((STAY as Record<string, number[]>)[place.kind === 'look' && place.zone === 4 ? 'yard' : place.kind]!, this.next()));
+    // A party goes in round one end of a row, all together.
+    const way = p.spots.reduce((n, s) => n + (place.slots[s]!.ways ? lengthOf(place.slots[s]!.ways![0]) - lengthOf(place.slots[s]!.ways![1]) : 0), 0) > 0 ? 1 : 0;
+    let far = 0;
+    p.folk.forEach((f, n) => { const s = place.slots[p.spots[n] ?? 0]!; this.stand(f, s); if (s.ways) { this.route[f] = s.ways[way]!; this.turnAt[f] = 0; far = Math.max(far, lengthOf(s.ways[way]!) + Math.hypot(s.ways[way]![0]![0] - p.x1, s.ways[way]![0]![1] - p.z1)); } });
+    this.hold(p, far / p.pace + between((STAY as Record<string, number[]>)[place.kind === 'look' && place.zone === 4 ? 'yard' : place.kind]!, this.next()));
+  }
+
+  /** Gets up from between the benches and goes out round the end of the row. False when there is nothing to go round, or nobody to see it. */
+  private rise(p: Party): boolean {
+    const { place } = p, ways = place && p.spots.length ? place.slots[p.spots[0]!]!.ways : undefined;
+    if (p.rising) {
+      // From the end of the row it goes back to the way it came by, and on from there.
+      p.rising = false;
+      const [x, z] = this.route[p.folk[0]!]?.at(-1) ?? [p.x1, p.z1], back = place!;
+      this.letGo(p); this.setDoing(p, 'walk'); p.knot = p.next = p.goal = back.knot;
+      this.toward(p, this.walks.knots[back.knot]!.x, this.walks.knots[back.knot]!.z, x, z);
+      return true;
+    }
+    if (!ways || this.hidden(p)) return false;
+    let far = 0;
+    const way = p.spots.reduce((n, s) => n + lengthOf(place!.slots[s]!.ways![0]) - lengthOf(place!.slots[s]!.ways![1]), 0) > 0 ? 1 : 0;
+    p.folk.forEach((f, n) => { const out = [...place!.slots[p.spots[n] ?? 0]!.ways![way]!].reverse(), [x, z] = out.at(-1)!; this.route[f] = out; this.turnAt[f] = 0; this.stand(f, { x, z, turn: this.th[f]! }); far = Math.max(far, lengthOf(out)); });
+    p.rising = true; p.busy = 'pause';
+    this.hold(p, far / p.pace + 0.8);
+    return true;
   }
 
   /** Walks in through a door, and is out of sight once it is through. */
@@ -666,7 +752,7 @@ export class Crowd {
   /** Stays where it is for some seconds. */
   private hold(p: Party, seconds: number): void { p.x0 = p.x1; p.z0 = p.z1; p.t0 = this.now; p.t1 = this.now + seconds; }
 
-  private stand(f: number, s: Slot): void { this.own[f] = 1; this.tx[f] = s.x; this.tz[f] = s.z; this.th[f] = s.turn; this.ty[f] = s.seat ?? 0; }
+  private stand(f: number, s: Slot): void { this.own[f] = 1; this.lined[f] = 0; this.tx[f] = s.x; this.tz[f] = s.z; this.th[f] = s.turn; this.ty[f] = s.seat ?? 0; }
 
   /** Has finished here. Goes on in this zone, or to one that has more need of it. */
   private finish(p: Party): void {
@@ -692,10 +778,31 @@ export class Crowd {
   }
 
   /** How long the head of a line takes, so that somebody who joins its end waits as long as the simulation says. */
-  private served(q: Queue, p: Party): number { return p.folk.length * (q.minutes > 4 ? (q.minutes * L.minute) / Math.max(5, q.line.reduce((n, o) => n + o.folk.length, 0)) : L.slow) * (0.7 + 0.6 * this.next()); }
+  private served(q: Queue, p: Party): number { if (q.place.kind === 'entry' || q.place.kind === 'exit' || q.place.kind === 'ticket') return p.folk.length * (q.place.kind === 'ticket' ? L.gate.ticket : L.gate.pass) * (0.9 + 0.2 * this.next()); return p.folk.length * (q.minutes > 4 ? (q.minutes * L.minute) / Math.max(5, q.line.reduce((n, o) => n + o.folk.length, 0)) : L.slow) * (0.7 + 0.6 * this.next()); }
 
-  /** Everybody in a line moves up. */
-  private closeUp(q: Queue): void { let n = 0; for (const p of q.line) for (const f of p.folk) this.stand(f, q.place.slots[Math.min(n++, q.place.slots.length - 1)]!); }
+  /** A spot along a line, counted in places from its head. Beyond the end it goes on straight. */
+  private placeIn(slots: readonly Slot[], at: number): Slot {
+    const i = Math.min(slots.length - 1, Math.max(0, Math.floor(at))), a = slots[i]!, t = at - i;
+    if (t < 1e-6) return a;
+    const b = slots[i + 1], c = slots[Math.max(0, i - 1)]!, dx = b ? b.x - a.x : a.x - c.x, dz = b ? b.z - a.z : a.z - c.z;
+    return { x: a.x + dx * t, z: a.z + dz * t, turn: b ? b.turn : a.turn };
+  }
+
+  /** Everybody in a line moves up, one after another: each sets off a little after whoever is ahead. */
+  private closeUp(q: Queue): void {
+    const { wait } = this.stepOf(q.place);
+    let n = 0, last = -1, wake = this.now;
+    for (const p of q.line) for (const f of p.row) {
+      this.ahead[f] = last; last = f;
+      const goes = Math.min(n++, q.place.slots.length - 1), s = q.place.slots[goes]!, moved = this.own[f] === 1 && this.lined[f] === 2 && goes < this.goes[f]!, stands = this.spot[f]! <= this.goes[f]! + 1e-4;
+      if (moved) { wake += between(wait, this.next()); if (stands) this.wake[f] = wake; }
+      const lined = this.lined[f]!;
+      this.stand(f, s); this.lined[f] = lined; this.goes[f] = goes;
+    }
+  }
+
+  /** How people step up in a line at a kind of place. */
+  private stepOf(place: Place): { pace: number; wait: number[] } { return place.kind === 'entry' || place.kind === 'exit' ? L.gate : L.step; }
 
   /** Lets the heads of the lines go: onto the ride, in through the door, or away with their food. */
   private serve(): void {
@@ -707,7 +814,9 @@ export class Crowd {
       this.closeUp(q);
       if (q.line[0]) q.next = this.now + this.served(q, q.line[0]);
       p.t0 = p.t1 = this.now;
+      for (const f of p.folk) this.lined[f] = 0;
       if (!this.open(place)) { p.place = null; for (const f of p.folk) this.own[f] = 0; this.finish(p); continue; }
+      if (place.kind === 'entry' || place.kind === 'exit' || place.kind === 'ticket') { this.passGate(p, place); continue; }
       if (place.inside) { this.goIn(p); continue; }
       p.place = null; this.setDoing(p, 'stay'); p.busy = BUSY[place.kind] ?? 'talk';
       const s = place.slots[0]!, at = this.walks.knots[place.knot]!;
@@ -720,6 +829,17 @@ export class Crowd {
       p.x1 = at.x; p.z1 = at.z;
       this.hold(p, between((STAY as Record<string, number[]>)[place.kind]!, this.next()));
     }
+  }
+
+  /** Goes on from the head of a line at the main gate: from the ticket window to the line of the opening beside it, and from there through the gate. */
+  private passGate(p: Party, place: Place): void {
+    const at = this.walks.knots[place.knot]!, i = this.indexOf.get(place)!, to = p.bound >= 0 ? p.bound : 0;
+    for (const f of p.folk) this.own[f] = 0;
+    this.setDoing(p, 'walk'); p.place = null;
+    p.knot = place.knot; p.next = -1; p.x0 = p.x1 = at.x; p.z0 = p.z1 = at.z; p.t0 = p.t1 = this.now;
+    if (place.kind === 'ticket') { this.join(p, this.walks.doors.find((d) => d.file?.ticket === i)!.file!.entry); return; }
+    if (place.kind === 'exit') { p.goal = p.door!.knots[0]!; this.leg(p); return; }
+    this.choose(p, to);
   }
 
   /** Steps aside with what was bought, to a clear spot near by, and stands there in a ring. */
@@ -747,33 +867,45 @@ export class Crowd {
       const [cx, cz] = this.spotOf(p);
       const apart = p.doing !== 'walk';
       if (!inView(seen, { x: cx, z: cz }, apart ? W.edge + 22 : W.edge)) { for (const f of p.folk) this.shown[f] = 0; continue; }
-      const walking = p.doing === 'walk', s = Math.sin(p.turn), c = Math.cos(p.turn), tight = walking && p.half > 0.3 && p.next >= 0 && p.knot !== p.next ? Math.min(1, Math.max(0.35, (this.walks.roomOf(p.knot, p.next) + 0.45) / p.half)) : 1;
+      const walking = p.doing === 'walk', s = Math.sin(p.turn), c = Math.cos(p.turn), room = walking && p.half > 0.3 && p.next >= 0 && p.knot !== p.next ? Math.min(1, (this.walks.roomOf(p.knot, p.next) + 0.45) / p.half) : 1, line = p.doing === 'line' && p.place ? this.stepOf(p.place) : null, slots = line ? p.place!.slots : null;
+      // Where the way is too tight to walk side by side they go one behind another.
+      const file = room < W.abreast, tight = file ? 0 : room, act = p.doing === 'line' ? LINE : p.doing === 'stay' ? ACTS.indexOf(p.busy === 'stage' && !this.playing(this.indexOf.get(p.place!) ?? -1) ? 'interval' : p.busy) : PAUSE;
       for (let m = 0; m < p.folk.length; m++) {
         const f = p.folk[m]!, who = p.people[m]!, own = this.own[f] === 1;
-        const gx = own ? this.tx[f]! : cx - c * who.right * tight + s * (who.ahead - (1 - tight) * m * 0.5), gz = own ? this.tz[f]! : cz + s * who.right * tight + c * (who.ahead - (1 - tight) * m * 0.5);
+        const back = file ? -m * W.behind : who.ahead, way = own ? this.route[f]! : null;
+        let gx = own ? this.tx[f]! : cx - c * who.right * tight + s * back, gz = own ? this.tz[f]! : cz + s * who.right * tight + c * back;
         if (apart && !inView(seen, { x: gx, z: gz }, W.edge)) { this.shown[f] = 0; continue; }
         let x = this.x[f]!, z = this.z[f]!, h = this.h[f]!, y = this.y[f]!, speed = 0;
         const fresh = !this.shown[f] || first || still;
+        let lined = 0, turnTo = this.th[f]!;
+        if (line && slots && this.lined[f]) {
+          // In a line everybody keeps behind whoever is ahead, and goes no further than their own place.
+          const a = this.ahead[f]!, goes = a < 0 ? this.goes[f]! : Math.max(this.goes[f]!, (this.shown[a] && this.lined[a] === 2 && !fresh ? this.spot[a]! : this.goes[a]!) + 1);
+          if (fresh) { this.spot[f] = goes; this.lined[f] = 2; this.wake[f] = 0; } else if (this.lined[f] === 2 && this.spot[f]! > goes && now >= this.wake[f]!) this.spot[f] = Math.max(goes, this.spot[f]! - (Math.min(line.pace, p.pace) * dt) / GAP);
+          const at = this.placeIn(slots, this.lined[f] === 2 ? this.spot[f]! : goes);
+          gx = at.x; gz = at.z; turnTo = at.turn; lined = this.lined[f]!;
+          if (lined === 1 && dt > 0 && Math.hypot(gx - x, gz - z) < 0.04) { this.lined[f] = 2; this.spot[f] = goes; }
+        } else if (way && !fresh) { while (this.turnAt[f]! < way.length && Math.hypot(way[this.turnAt[f]!]![0] - x, way[this.turnAt[f]!]![1] - z) < W.turnAt) this.turnAt[f]!++; const next = way[this.turnAt[f]!]; if (next) { gx = next[0]; gz = next[1]; } }
         this.old[n * 2] = fresh ? NaN : x; this.old[n * 2 + 1] = z;
         if (fresh) {
           // Just come into view: it is where it should be, in the middle of whatever it does.
-          x = gx; z = gz; h = own ? this.th[f]! : p.turn; y = own ? this.ty[f]! : 0; this.shown[f] = 1; this.settled[f] = own ? 0.98 : 0;
+          x = gx; z = gz; h = own ? turnTo : p.turn; if (way) this.turnAt[f] = way.length; y = own ? this.ty[f]! : 0; this.shown[f] = 1; this.settled[f] = own ? 0.98 : 0;
           speed = walking && !own ? p.pace : 0;
           this.swing[f] = speed > 0 ? strideOf(speed, who) : 0;
         } else if (dt > 0) {
-          const dx = gx - x, dz = gz - z, d = Math.hypot(dx, dz), step = Math.min(d, p.pace * W.catch * dt);
+          const dx = gx - x, dz = gz - z, d = Math.hypot(dx, dz), step = d < 1e-4 ? 0 : lined === 2 ? d : Math.min(d, p.pace * (lined || way ? 1 : W.catch) * dt);
           if (d > 1e-4) { x += (dx / d) * step; z += (dz / d) * step; }
           speed = step / dt;
           if (speed < 0.06) speed = 0;
-          let turn = (speed > 0 && d > 0.02 ? Math.atan2(dx, dz) : own ? this.th[f]! : p.turn) - h;
+          let turn = (speed > 0 && d > (lined === 2 ? 1e9 : 0.02) ? Math.atan2(dx, dz) : own ? turnTo : p.turn) - h;
           turn -= TAU * Math.round(turn / TAU);
           h += turn * Math.min(1, W.ease * dt);
           // Nobody sits down before they are at the seat.
-          y += ((own && d < 0.1 ? this.ty[f]! : 0) - y) * Math.min(1, W.sit * dt);
+          y += ((own && d < 0.1 && !(way && this.turnAt[f]! < way.length) && !p.rising ? this.ty[f]! : 0) - y) * Math.min(1, W.sit * dt);
           if (y < 0.01) y = 0;
         }
-        this.y[f] = y; out.seat[n] = y; out.pace[n] = p.pace; out.many[n] = p.folk.length; if (dt > 0 || fresh) this.going[f] = speed;
-        out.act[n] = ACTS.indexOf(this.going[f]! > 0 ? 'walk' : p.doing === 'line' ? 'line' : p.doing === 'stay' ? p.busy : 'pause');
+        this.y[f] = y; out.seat[n] = y; out.pace[n] = lined === 2 ? Math.min(line!.pace, p.pace) : p.pace; out.many[n] = p.folk.length; if (dt > 0 || fresh) this.going[f] = speed;
+        out.act[n] = this.going[f]! > 0 ? WALKS : act;
         this.x[f] = x; this.z[f] = z; this.h[f] = h; this.party[f] = p.id;
         const k = n * 4;
         pose[k] = x; pose[k + 1] = z; pose[k + 2] = h; pose[k + 3] = f; move[k] = speed; move[k + 3] = f;
@@ -797,7 +929,10 @@ export class Crowd {
     const most = W.push * dt;
     for (let i = 0; i < n; i++) {
       if (move[i * 4]! <= 0) continue;
-      const f = pose[i * 4 + 3]!, px = x[f]!, pz = z[f]!, s = Math.sin(h[f]!), c = Math.cos(h[f]!);
+      const f = pose[i * 4 + 3]!;
+      // Those in a line and those between benches keep to their way.
+      if (this.lined[f] === 2 || (this.own[f] && this.route[f])) continue;
+      const px = x[f]!, pz = z[f]!, s = Math.sin(h[f]!), c = Math.cos(h[f]!);
       let ax = 0, az = 0;
       const a = Math.floor(px / size), b = Math.floor(pz / size);
       for (let u = a - 1; u <= a + 1; u++) for (let v = b - 1; v <= b + 1; v++) for (let j = heads[bin(u, v)]!; j >= 0; j = after[j]!) {
@@ -829,6 +964,13 @@ export class Crowd {
       move[k] = swing; move[k + 1] = 0; move[k + 2] = who.arms * 4096 + (this.own[f] ? 0 : who.hand > 0 ? 15 : who.hand < 0 ? 240 : 0);
     }
   }
+}
+
+/** The order of a party in a line. */
+function rowOf(folk: readonly number[], people: readonly Person[]): number[] {
+  const row = [...folk], adult = people.findIndex((p) => p.age > 0);
+  if (row.length > 4 && adult >= 0) row.splice(Math.floor((row.length - 1) / 2), 0, ...row.splice(adult, 1));
+  return row;
 }
 
 /** How far the feet of somebody swing at a speed. Small children and older people take shorter steps. */

@@ -5,14 +5,16 @@ import data from './acts.json';
 // Which clip shows what a figure does. The mixes live in acts.json. Nothing here knows who a guest is: it is told what they do,
 // whether anybody is with them, and a number drawn for the purpose. Only the walk asks for the length of the legs, to keep the feet on the ground.
 
-/** Everything a figure can be doing, as the crowd tells it: walking, held up for a moment, in a line, waiting on a ride's own ground, eating, talking, before a stage, at a fence or a landmark, in the shade, and at a game. */
-export const ACTS = ['walk', 'pause', 'line', 'board', 'eat', 'talk', 'stage', 'look', 'rest', 'play'] as const;
+/** Everything a figure can be doing, as the crowd tells it: walking, held up for a moment, in a line, waiting on a ride's own ground, eating, talking, before a stage with an act on, before one with none, at a fence or a landmark, in the shade, and at a game. */
+export const ACTS = ['walk', 'pause', 'line', 'board', 'eat', 'talk', 'stage', 'interval', 'look', 'rest', 'play'] as const;
 /** One of the things a figure can be doing. */
 export type Act = (typeof ACTS)[number];
 
 type Mix = readonly (readonly [clip: number, upTo: number])[];
 const mixOf = (shares: Readonly<Record<string, number>>): Mix => { let sum = 0; const all = Object.values(shares).reduce((a, b) => a + b, 0); return Object.entries(shares).map(([name, part]) => [clipNumber(name), (sum += part) / all] as const); };
 const MIXES = new Map(Object.entries(data.acts as Record<string, { alone: Record<string, number>; together?: Record<string, number> }>).map(([act, m]) => [act, { alone: mixOf(m.alone), together: mixOf(m.together ?? m.alone) }]));
+
+const PERFORM = mixOf(data.perform.clips);
 
 /** The clip of somebody who sits. It is only for spots that have a seat. */
 export const SEATED = clipNumber(data.seated);
@@ -22,6 +24,12 @@ export function clipFor(act: Exclude<Act, 'walk'>, many: number, share: number):
   const m = MIXES.get(act)!, mix = many > 1 ? m.together : m.alone;
   return (mix.find(([, upTo]) => share < upTo) ?? mix.at(-1)!)[0];
 }
+
+/** The clip of a performer who stands on a stage, for a number drawn from 0 to 1. */
+export const performFor = (share: number): number => (PERFORM.find(([, upTo]) => share < upTo) ?? PERFORM.at(-1)!)[0];
+
+/** Every clip that a performer may show. */
+export const performClips = (): number[] => PERFORM.map(([clip]) => clip);
 
 /** Every clip that something a figure does may show, by name of what it does. */
 export const clipsOf = (act: Exclude<Act, 'walk'>): number[] => { const m = MIXES.get(act)!; return [...new Set([...m.alone, ...m.together].map(([clip]) => clip))]; };

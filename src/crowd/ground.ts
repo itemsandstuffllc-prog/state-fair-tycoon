@@ -36,6 +36,12 @@ const patch = (x: number, z: number, turn: number, wide: number, back: number, f
 /** Everything solid on the grounds: outlines, round things and thin lines, with how much room each needs. */
 export interface Solids { rings: { ring: readonly Point[]; what: string; gap: number }[]; rounds: { at: Point; r: number; what: string }[]; lines: { line: readonly Point[]; r: number; what: string }[] }
 
+/** The benches before the big outdoor stage, by row from the front and place in the row, with the turn that each lies in. The numbers are those that features.ts draws them with. */
+export function benchesOf(deck: Point, turn: number): { row: number; ring: Point[] }[] {
+  const { first, every, across, turn: step, wide, deep, rows } = CROWD.places.benches;
+  return Array.from({ length: rows * across }, (_, i) => { const row = Math.floor(i / across), a = turn + ((i % across) - (across - 1) / 2) * step, r = first + row * every; return { row, ring: patch(deck[0], deck[1], a, r * wide, r - deep / 2, r + deep / 2) }; });
+}
+
 /** Lists everything that a guest may not walk through. */
 export function solidsOf(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade): Solids {
   const { rides, lamps, trees, fences } = furnitureOf(map), s: Solids = { rings: [], rounds: [], lines: [] };
@@ -54,7 +60,7 @@ export function solidsOf(map: GroundsMap, gradeOf: (index: number) => Grade = pl
     if (!f.at || ('building' in f && f.building)) continue;
     const look = f.look ?? '', at = f.at, turn = faces(at);
     if (spots[look]) round(at, look === 'carousel' ? (spots[look] * LANDMARK_CAROUSEL) / 9 : spots[look], look);
-    if (look === 'amphitheater') ring(patch(at[0], at[1], turn, 17, -15, -5), 'stage');
+    if (look === 'amphitheater') { ring(patch(at[0], at[1], turn, 17, -15, -5), 'stage'); for (const b of benchesOf([at[0] - Math.sin(turn) * 10, at[1] - Math.cos(turn) * 10], turn)) ring(b.ring, 'bench'); }
     if (look === 'timber-stage') round(at, 8.6, 'stage');
     if (look === 'mesh-house') ring(patch(at[0], at[1], turn, 16.6, -5.4, 5.4), 'building');
     if (look === 'timber-arch') for (const x of [-5, 5]) round([at[0] + Math.cos(turn) * x, at[1] - Math.sin(turn) * x], 1.9, 'gate');
