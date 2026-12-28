@@ -1,0 +1,169 @@
+import { weatherText } from '../day-report.ts';
+import { formatDay } from '../format.ts';
+import { CHANGE_LABELS, DAY_LABELS as WORDS } from '../labels.ts';
+import { DayTable, el } from '../page.ts';
+import { FAIR_HOURS } from './clock.ts';
+import { ChangesPanel } from './changes-panel.ts';
+import type { DayController } from './controller.ts';
+import { HourPanel, clockText } from './hour-panel.ts';
+import { clockLight } from './light.ts';
+import type { Light, Rgb } from './light.ts';
+import { DAY } from './settings.ts';
+
+/** What the page round the panels gives and is told. */
+export interface DayHooks {
+  /** The names on the map of the simulation's six zones, in its order. */
+  places: readonly string[];
+  /** The day has left 9:00, ended or gone back to 9:00. */
+  onPhase(phase: Phase): void;
+}
+export type Phase = 'waiting' | 'running' | 'over';
+
+const css = (c: Rgb): string => `rgb(${c.map((x) => Math.round(x * 255)).join(' ')})`;
+
+/** A panel that opens beside the grounds, or slides up from the bottom on a small screen. */
+interface Sheet { panel: HTMLElement; button: HTMLButtonElement }
+
+/** The clock, the day picker, the hour panel and the day report. It holds no rules: it shows a controller and passes taps on. */
+export class DayView {
+  private readonly day: DayController;
+  private readonly hooks: DayHooks;
+  private readonly host: HTMLElement;
+  private readonly name = el('span', { class: 'name' });
+  private readonly time = el('strong');
+  private readonly weather = el('span', { class: 'soft' });
+  private readonly sky = el('i', { id: 'day-sky', 'aria-hidden': 'true' }, el('b'));
+  private readonly pick = el('button', { type: 'button', id: 'day-pick', 'aria-expanded': 'false', 'aria-controls': 'day-list', title: WORDS.pick }, this.sky, this.time, this.name, this.weather);
+  private readonly list = el('div', { id: 'day-list', class: 'card', role: 'group', 'aria-label': WORDS.days, hidden: '' });
+  private readonly go = el('button', { type: 'button', id: 'day-play' }, WORDS.play);
+  private readonly speeds = DAY.speeds.map((s) => el('button', { type: 'button', 'aria-label': `${WORDS.speed} ${s}x`, 'data-speed': String(s) }, `${s}x`));
+  private readonly toggles = el('div', { class: 'toggles' });
+  private readonly hour = new HourPanel();
+  private readonly changes: ChangesPanel;
+  private readonly report = el('dialog', { id: 'day-report', class: 'card', 'aria-label': WORDS.report });
+  private readonly reopen = el('button', { type: 'button', id: 'day-report-open', hidden: '' }, WORDS.report);
+  private readonly sheets: Sheet[] = [];
+  private phase: Phase | null = null;
+  private waited = Infinity;
+
+  /** Builds the panels in a host element and shows the day as the controller has it. */
+  constructor(host: HTMLElement, day: DayController, hooks: DayHooks) {
+    this.day = day; this.hooks = hooks; this.host = host;
+    const again = el('button', { type: 'button', id: 'day-again' }, WORDS.again, el('small', {}, WORDS.againNote));
+    this.list.append(again, ...day.contexts.map((c, i) => el('button', { type: 'button', 'data-day': String(i) }, formatDay(c.day, c.dow), el('small', {}, weatherText(c)))));
+    host.append(
+      this.pick, this.list,
+      el('div', { id: 'day-bar', class: 'card', role: 'group', 'aria-label': WORDS.controls }, this.go, el('div', { class: 'speeds', role: 'group', 'aria-label': WORDS.speed }, ...this.speeds), this.toggles),
+      this.report,
+    );
+    this.pick.classList.add('card');
+    this.hour.body.append(this.reopen);
+    this.addSheet('day-hour', WORDS.hour, this.hour.body);
+    this.changes = new ChangesPanel(day, hooks.places, () => this.changed());
+    this.addSheet('day-changes', CHANGE_LABELS.title, this.changes.body);
+
+    this.go.addEventListener('click', () => this.toggle());
+    for (const b of this.speeds) b.addEventListener('click', () => { day.speed(Number(b.dataset.speed)); this.refresh(); });
+    this.pick.addEventListener('click', () => this.showList(!!this.list.hidden));
+    again.addEventListener('click', () => { day.again(); this.showList(false); this.changed(); });
+    this.list.addEventListener('click', (e) => {
+      const chosen = (e.target as HTMLElement).closest<HTMLElement>('[data-day]')?.dataset.day;
+      if (chosen === undefined) return;
+      day.open(Number(chosen));
+      day.play();
+      this.showList(false);
+      this.changed();
+    });
+    this.list.addEventListener('keydown', (e) => { if (e.key === 'Escape') { this.showList(false); this.pick.focus(); } });
+    document.addEventListener('pointerdown', (e) => { const at = e.target as Node; if (!this.list.contains(at) && !this.pick.contains(at)) this.showList(false); });
+    this.reopen.addEventListener('click', () => this.showReport());
+    this.changed();
+  }
+
+  /** The light of the clock. The page uses it while a day runs. */
+  get light(): Light { return clockLight(this.day.clock.hour, this.day.context); }
+
+  /** Plays or holds the day. */
+  toggle(): void {
+    if (this.day.over) this.day.again();
+    if (this.day.clock.playing) this.day.pause(); else this.day.play();
+    this.changed();
+  }
+
+  /** Lets real time pass. The numbers are written a few times a second, not on every picture. */
+  tick(seconds: number): void {
+    if (!this.day.clock.playing) return;
+    const played = this.day.tick(Math.min(seconds, DAY.longestFrame));
+    this.waited += seconds;
+    if (played || this.waited >= DAY.easeSeconds || !this.day.clock.playing) { this.waited = 0; this.changed(); }
+  }
+
+  /** Adds a panel with a button on the bar that opens it and puts it away. */
+  addSheet(id: string, title: string, body: HTMLElement): void {
+    const button = el('button', { type: 'button', id: `${id}-open`, 'aria-pressed': 'false', 'aria-controls': id }, title), shut = el('button', { type: 'button', class: 'shut' }, WORDS.close);
+    const panel = el('section', { id, class: 'card sheet', 'aria-label': title }, el('header', {}, el('h2', {}, title), shut), body), sheet = { panel, button };
+    this.sheets.push(sheet);
+    this.host.append(panel);
+    this.toggles.append(button);
+    button.addEventListener('click', () => this.openSheet(sheet, !panel.classList.contains('open')));
+    shut.addEventListener('click', () => { this.openSheet(sheet, false); button.focus({ preventScroll: true }); });
+  }
+
+  /** Puts a panel away by its id. */
+  closeSheet(id: string): void { const sheet = this.sheets.find((s) => s.panel.id === id); if (sheet) this.openSheet(sheet, false); }
+
+  /** Writes everything again after the day has moved or changed. */
+  changed(): void {
+    const phase: Phase = this.day.over ? 'over' : this.day.started || this.day.clock.playing ? 'running' : 'waiting';
+    this.refresh();
+    if (phase === this.phase) return;
+    this.phase = phase;
+    document.body.dataset.phase = phase;
+    this.reopen.hidden = phase !== 'over';
+    this.hooks.onPhase(phase);
+    if (phase === 'over') this.showReport();
+  }
+
+  /** Writes the bar and the hour panel. */
+  private refresh(): void {
+    const { clock, context, over } = this.day, { top, low } = this.light;
+    this.time.textContent = clockText(clock.hour);
+    this.name.textContent = formatDay(context.day, context.dow);
+    this.weather.textContent = weatherText(context);
+    this.go.textContent = clock.playing ? WORDS.pause : WORDS.play;
+    this.go.classList.toggle('main', !clock.playing);
+    this.go.disabled = over;
+    for (const b of this.speeds) b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === clock.speed));
+    this.list.querySelectorAll<HTMLElement>('[data-day]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.day) === this.day.day)));
+    this.sky.style.background = `linear-gradient(${css(top)}, ${css(low)})`;
+    this.sky.style.setProperty('--at', `${(100 * clock.hour) / FAIR_HOURS}%`);
+    this.sky.classList.toggle('moon', this.light.night > 0.9);
+    this.hour.update(this.day);
+    this.changes.update();
+  }
+
+  private showList(open: boolean): void {
+    this.list.hidden = !open;
+    this.pick.setAttribute('aria-expanded', String(open));
+  }
+
+  private openSheet({ panel, button }: Sheet, open: boolean): void {
+    // On a small screen there is room for one at a time.
+    if (open && matchMedia(`(max-width: ${DAY.sheetWidth}px)`).matches) for (const other of this.sheets) if (other.panel !== panel) this.openSheet(other, false);
+    panel.classList.toggle('open', open);
+    button.setAttribute('aria-pressed', String(open));
+    document.body.classList.toggle('sheet-up', this.sheets.some((s) => s.panel.classList.contains('open')));
+    panel.dispatchEvent(new CustomEvent('sheet', { bubbles: true, detail: { id: panel.id, open } }));
+  }
+
+  private showReport(): void {
+    const { report } = this.day;
+    if (!report) return;
+    const table = new DayTable(), again = el('button', { type: 'button' }, WORDS.again), close = el('button', { type: 'button', class: 'shut' }, WORDS.close);
+    table.add(report);
+    again.addEventListener('click', () => { this.report.close(); this.day.again(); this.changed(); });
+    close.addEventListener('click', () => this.report.close());
+    this.report.replaceChildren(el('header', {}, el('h2', {}, WORDS.report), close), el('div', { class: 'scroll' }, table.element), el('footer', {}, again));
+    if (!this.report.open) this.report.showModal();
+  }
+}

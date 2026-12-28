@@ -1,0 +1,13 @@
+{
+  "secondsPerHour": 90,
+  "speeds": [1, 2, 4],
+  "longestFrame": 2,
+  "clockStep": 5,
+  "sunStep": 10,
+  "easeSeconds": 0.25,
+  "sheetWidth": 900,
+  "lines": { "shown": 3, "shortest": 5, "long": 10 },
+  "rush": 1.3,
+  "steps": { "staff": 5, "lots": 3, "officers": 60 },
+  "zones": ["gate-plaza", "food-row", "midway", "painted-pony-district", "barns-and-exhibits", "concert-hall"]
+}

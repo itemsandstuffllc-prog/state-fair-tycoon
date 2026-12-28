@@ -1,4 +1,9 @@
 import { setUpCredits } from '../credits.ts';
+import { readDay } from '../day/address.ts';
+import { DayController } from '../day/controller.ts';
+import { mixLight, stillLight } from '../day/light.ts';
+import { DAY } from '../day/settings.ts';
+import { DayView } from '../day/view.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
 import { pensOf, wayOut, withPlots } from './layout.ts';
@@ -36,6 +41,8 @@ let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World
 // Motion is on unless the visitor's system asks for less of it, or the address says otherwise. The clock runs only while things move.
 let moving = address.motion ?? !calm, seconds = address.time ?? 0, labelled: View | null = null;
 let animals: AnimalSetting = address.animals ?? 'code';
+// How far the light has gone over from the Day and Night buttons to the clock of a running day.
+let onClock = 0, clockGoal = 0, lit = -1;
 const penOfExtra = extraPen(pensOf(map));
 
 /** Sets where the camera is heading. A fast move, such as a drag, lands at once. */
@@ -128,8 +135,9 @@ for (const type of ['pointerup', 'pointercancel'] as const) canvas.addEventListe
 canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideTip(); });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); go(zoomView(goal, Math.exp(Math.min(120, Math.max(-120, e.deltaY * (e.deltaMode ? 16 : 1))) * 0.0022), limits(), settings, [e.clientX, e.clientY], screen)); }, { passive: false });
 addEventListener('keydown', (e) => {
+  if (e.key === ' ' && e.target === canvas) { e.preventDefault(); return panels.toggle(); }
   const action = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
-  if (!action || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement || get<HTMLDialogElement>('credits').open) return;
+  if (!action || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, select, dialog')) return;
   e.preventDefault();
   ACTIONS[action]!();
 });
@@ -140,6 +148,28 @@ get('motion').addEventListener('click', () => setMotion(!moving));
 get('animals-code').addEventListener('click', () => setAnimals('code'));
 get('animals-modeled').addEventListener('click', () => setAnimals('modeled'));
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
+
+const asked = readDay(location.search), day = new DayController(asked.settings);
+day.open(asked.day);
+if (asked.hour) day.goTo(asked.hour);
+const panels = new DayView(get('fair-day'), day, {
+  places: DAY.zones.map((id) => map.zones.find((z) => z.id === id)?.name ?? ''),
+  onPhase: (phase) => {
+    clockGoal = phase === 'running' ? 1 : 0;
+    // The buttons come back with the light the day left behind.
+    if (phase !== 'running') setNight(phase === 'over' || (lit < 0 && address.night));
+    if (calm) onClock = clockGoal;
+    stale = true;
+  },
+});
+if (asked.hour) onClock = clockGoal;
+// The clock hangs under the header, which grows when its title wraps.
+const header = document.querySelector('header')!;
+new ResizeObserver(() => document.documentElement.style.setProperty('--head', `${header.offsetHeight}px`)).observe(header);
+// On a wide screen the zone list and the changes panel share the left side, so opening one puts the other away.
+const legend = get<HTMLDetailsElement>('legend');
+get('fair-day').addEventListener('sheet', (e) => { const { id, open } = (e as CustomEvent<{ id: string; open: boolean }>).detail; if (open && id === 'day-changes') legend.open = false; });
+legend.addEventListener('toggle', () => { if (legend.open) panels.closeSheet('day-changes'); });
 
 /** Fills the list under the search box. */
 function showFound(): Place[] {
@@ -210,15 +240,20 @@ function showCost(resting: boolean): void {
 /** Moves the camera and the light a little, and draws if anything changed. */
 function tick(now: number): void {
   running = requestAnimationFrame(tick);
-  const passed = Math.min(100, now - last), share = 1 - Math.exp(-passed * 0.009);
+  const before = last, passed = Math.min(100, now - last), share = 1 - Math.exp(-passed * 0.009);
   last = now;
   if (frames.length === 0) drawn = now - passed;
   if (view !== goal) { view = easeView(view, goal, share); stale = true; }
   if (night !== nightGoal) { night += (nightGoal - night) * share; if (Math.abs(night - nightGoal) < 0.004) night = nightGoal; stale = true; }
+  if (onClock !== clockGoal) { onClock += (clockGoal - onClock) * share; if (Math.abs(onClock - clockGoal) < 0.004) onClock = clockGoal; stale = true; }
+  panels.tick((now - before) / 1000);
+  // With motion off the light still follows the clock, a step at a time.
+  const step = Math.floor((day.clock.hour * 60) / DAY.clockStep);
+  if (step !== lit) { lit = step; stale = true; }
   if (moving) { seconds += passed / 1000; stale = true; }
   if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
-  world.setNight(night * night * (3 - 2 * night));
+  world.setLight(onClock > 0 ? mixLight(stillLight(night * night * (3 - 2 * night)), panels.light, onClock) : stillLight(night * night * (3 - 2 * night)));
   world.pose(seconds);
   cost = world.draw(view, screen, settings);
   if (labelled !== view) placeLabels();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCount, formatDay, formatHour, formatMoney, formatPercent, formatPoints } from '../../src/format.ts';
+import { formatCount, formatDay, formatHour, formatMoney, formatPercent, formatPoints, formatTime } from '../../src/format.ts';
 
 describe('formatMoney', () => {
   it('rounds to whole dollars and groups thousands', () => {
@@ -55,5 +55,13 @@ describe('formatHour', () => {
     expect(formatHour(12)).toBe('12 PM');
     expect(formatHour(22)).toBe('10 PM');
     expect(formatHour(24)).toBe('12 AM');
+  });
+});
+
+describe('formatTime', () => {
+  it('gives minutes, down to a step', () => {
+    expect([9, 12, 15.5, 23].map((h) => formatTime(h))).toEqual(['9:00 AM', '12:00 PM', '3:30 PM', '11:00 PM']);
+    expect(formatTime(14 + 59 / 60, 5)).toBe('2:55 PM');
+    expect(formatTime(10 + 1 / 3, 10)).toBe('10:20 AM');
   });
 });

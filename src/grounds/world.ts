@@ -1,5 +1,7 @@
-import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, Mesh, Object3D, OrthographicCamera, PCFShadowMap, Points, Scene, WebGLRenderer } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, Mesh, Object3D, OrthographicCamera, PCFShadowMap, Points, SRGBColorSpace, Scene, Vector3, WebGLRenderer } from 'three';
 import type { Material } from 'three';
+import { stillLight } from '../day/light.ts';
+import type { Light, Rgb } from '../day/light.ts';
 import { ANIMALS, herdsOf } from './animals.ts';
 import { drawYards } from './barns.ts';
 import { drawBuildings, newParts, roofTop } from './buildings.ts';
@@ -31,7 +33,7 @@ import { STYLE } from './style.ts';
 export interface Cost { calls: number; triangles: number }
 
 const LIGHT_CELL = 2;
-const mix = new Color(), hazy = new Color();
+const hazy = new Color(), paint = (c: Color, [r, g, b]: Rgb): Color => c.setRGB(r, g, b, SRGBColorSpace);
 
 /** The drawn fairgrounds. It only draws when asked to. */
 export class World {
@@ -46,6 +48,12 @@ export class World {
   private readonly movers: Movers;
   private readonly strips: Mesh;
   private shadow = { x: Infinity, z: 0, reach: 0 };
+  /** Where the sun stands, one long. */
+  private readonly from = new Vector3(0, 1, 0);
+  /** How thick the haze is against a clear day. */
+  private hazy = 1;
+  /** How many times the picture of the shadows has been drawn. */
+  shadowsDrawn = 0;
   private readonly map: GroundsMap;
   /** The animals: a mesh for each kind built in code, or for each barn when they are modeled. From far off they are too small to see and are left out. */
   private herds: Mesh[] = [];
@@ -137,7 +145,7 @@ export class World {
     texture.needsUpdate = true;
     shared.lamps.value = texture;
     shared.size.value.set(width, height);
-    this.setNight(0);
+    this.setLight(stillLight(0));
   }
 
   private add(models: readonly Model[], m: Material, casts = true, layers?: Parameters<typeof geometryOf>[1]): Mesh {
@@ -186,22 +194,26 @@ export class World {
     if (this.strips.visible) driftLights(seconds);
   }
 
-  /** Sets how far into the night it is, from 0 for day to 1. */
-  setNight(n: number): void {
-    const blend = (c: Color, day: string, night: string): void => { c.set(day).lerp(mix.set(night), n); };
+  /** Sets all the light at once: the sun or moon, the sky, the haze and how far the lamps are up. The shadows are drawn again only if the sun has moved. */
+  setLight(light: Light): void {
+    const n = light.night, air = shared.haze.value;
     shared.night.value = n;
-    blend(this.sun.color, '#ffe9c2', '#8fb0d8');
-    this.sun.intensity = 3.1 * (1 - n) + 0.55 * n;
-    blend(this.sky.color, '#c6dcf6', '#48678f');
-    blend(this.sky.groundColor, '#8d7f5a', '#1c2433');
-    this.sky.intensity = 1.6 * (1 - n) + 0.95 * n;
-    const { fill, haze } = STYLE.air, air = shared.haze.value;
-    blend(shared.fill.value, fill.day, fill.night);
-    shared.fill.value.multiplyScalar(fill.dayPower * (1 - n) + fill.nightPower * n);
-    blend(hazy, haze.day, haze.night);
+    paint(this.sun.color, light.sun);
+    this.sun.intensity = light.sunPower;
+    paint(this.sky.color, light.sky);
+    paint(this.sky.groundColor, light.ground);
+    this.sky.intensity = light.skyPower;
+    paint(shared.fill.value, light.fill).multiplyScalar(light.fillPower);
+    shared.away.value.set(...light.away);
+    paint(hazy, light.haze);
     air.set(hazy.r, hazy.g, hazy.b, air.w);
+    this.hazy = light.hazy;
     this.halos.visible = this.strips.visible = n > 0.01;
     this.movers.light(this.strips.visible);
+    const [x, y, z] = light.from;
+    if (this.from.x === x && this.from.y === y && this.from.z === z) return;
+    this.from.set(x, y, z);
+    this.shadow = { x: Infinity, z: 0, reach: 0 };
   }
 
   /** Fits the picture to the screen. */
@@ -216,7 +228,7 @@ export class World {
     cam.updateProjectionMatrix();
     shared.pixels.value = (screen.height * this.renderer.getPixelRatio()) / view.height;
     for (const mesh of this.herds) mesh.visible = view.height < STYLE.far.animals;
-    shared.haze.value.w = hazeAt(view.height);
+    shared.haze.value.w = Math.min(0.9, hazeAt(view.height) * this.hazy);
     shared.reach.value.set(far + view.height * STYLE.air.haze.near, far + view.height * STYLE.air.haze.far);
     this.fitShadow(view, Math.hypot(w, h / Math.sin(pitch)));
     this.renderer.render(this.scene, cam);
@@ -231,11 +243,12 @@ export class World {
     this.shadow = { x, z, reach };
     for (const mesh of this.herds) mesh.castShadow = reach < STYLE.far.animalShadows;
     sun.target.position.set(x, 0, z);
-    sun.position.set(x - 0.572 * 2500, 0.724 * 2500, z + 0.386 * 2500);
+    sun.position.set(x, 0, z).addScaledVector(this.from, 2500);
     Object.assign(c, { left: -reach, right: reach, top: reach, bottom: -reach, near: 2500 - reach * 1.2 - 80, far: 2500 + reach * 1.2 + 80 });
     c.updateProjectionMatrix();
     sun.shadow.normalBias = Math.max(0.06, (reach * 2.2) / sun.shadow.mapSize.x);
     sun.shadow.bias = -0.0006;
     this.renderer.shadowMap.needsUpdate = true;
+    this.shadowsDrawn++;
   }
 }

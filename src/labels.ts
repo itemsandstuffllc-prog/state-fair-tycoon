@@ -1,3 +1,4 @@
+import type { Department } from '@sim/core/day.ts';
 import type { CostLines, IncidentKind, RestroomLine, RevenueLines, SatisfactionLine, Weather } from '@sim/core/types.ts';
 
 // Plain words for the simulation's keys. The types make the build fail if the simulation adds a key that has no words here.
@@ -7,6 +8,9 @@ export const WEATHER_LABELS: Record<Weather, string> = { fine: 'Fine', normal: '
 
 /** Names for the kinds of trouble, as they read in the middle of a sentence. */
 export const INCIDENT_LABELS: Record<IncidentKind, string> = { vandalism: 'vandalism', brawl: 'fight', panic: 'crowd panic' };
+
+/** Trouble as the start of a sentence that ends with the zone. */
+export const TROUBLE_LABELS: Record<IncidentKind, string> = { vandalism: 'Something was broken in', brawl: 'A fight closed', panic: 'A crowd panic closed the grounds. It began in' };
 
 /** The simulation's six zones, in its order. Plain descriptions, since its own names are placeholders. */
 export const ZONE_LABELS: readonly string[] = ['Gate Plaza', 'Food Row', 'Midway', "Kids' Rides and Park", 'Barns and Exhibits', 'Concert Hall'];
@@ -36,4 +40,41 @@ export const COST_LABELS: Record<keyof CostLines, string> = {
   incidents: 'Trouble and heat illness', parcelUpkeep: 'Land upkeep', ownStands: "The fair's own stands", show: 'Closing shows', themes: 'Theme days',
   restrooms: 'Restrooms', chairlift: 'Chairlift crew', butter: 'Butter display', dairy: 'Dairy counter',
   carnival: 'Carnival guarantee',
+};
+
+/** Names for the food lines, outdoors and then in the halls: drinks, meals and snacks. */
+export const FOOD_LINE_LABELS: readonly (readonly string[])[] = [['Drinks, outside', 'Meals, outside', 'Snacks, outside'], ['Drinks, in the halls', 'Meals, in the halls', 'Snacks, in the halls']];
+
+/** Names for the ride lines, by kind of ride in the simulation's order. */
+export const RIDE_LINE_LABELS: readonly string[] = ['Thrill rides', 'Family rides', "Small kids' rides"];
+
+/** Names for the other lines. */
+export const OTHER_LINE_LABELS = { gate: 'The gates', chairlift: 'Chairlift', restrooms: 'Restrooms' };
+
+/** Names for the departments staff can be moved between. */
+export const DEPARTMENT_LABELS: Record<Department, string> = { gate: 'Gates', sanitation: 'Cleaning', maintenance: 'Ride repairs' };
+
+/** Names for the mood of a zone at night. */
+export const MOOD_LABELS = { calm: 'Calm', restless: 'Restless', tense: 'Tense', closed: 'Closed' };
+
+/** The words on the panels of a running day. */
+export const DAY_LABELS = {
+  controls: 'The day', pick: 'Pick a day', days: 'Days of the fair', again: 'Start this day again', againNote: 'Goes back to 9:00 and waits.', play: 'Play', pause: 'Pause', speed: 'Speed',
+  hour: 'This hour', guests: 'Guests now', arrivals: 'Came this hour', satisfaction: 'Satisfaction', income: 'Money in', costs: 'Money out', net: 'Net so far',
+  why: 'What moved the numbers', lines: 'Longest lines', noLines: 'No long lines.', moods: 'Mood tonight', close: 'Close', report: 'Day report',
+  waiting: 'The gates open at 9:00. Press play to start the day.', minutes: 'min',
+};
+
+/** The words on the panel of things a manager can change during a day. */
+export const CHANGE_LABELS = {
+  title: 'Changes', today: "Today's changes", none: 'None yet. A change takes hold at the next hour.', takeBack: 'Take back', less: 'Fewer', more: 'More', was: 'was',
+  free: 'no charge', costs: 'costs', saves: 'saves', from: `from`, shut: 'The grounds are closed. Nothing more can change today.',
+  officers: 'Officers', officersNote: 'They count and are paid from 6 PM. More officers calm a tense zone.', onDuty: 'tonight', onShift: 'on shift', running: 'running', working: 'working',
+  staff: 'Staff', staffNote: 'Gates keep the entry line short. Cleaning keeps litter down. Ride repairs get broken rides running.', move: 'Move', of: 'From department', to: 'To department', people: 'How many',
+  lots: 'Park and ride', lotsNote: 'Buses bring guests who would not fight for a parking spot.', lotsRunning: 'Lots running',
+  cool: 'Cool rooms', coolNote: 'On a hot day guests in the zone stay longer.', coolMild: 'It is not hot today, so a cool room would only cost money.', coolOpen: 'Open', zone: 'Zone', stations: 'cooling places',
+  zones: 'Close a zone', zonesNote: 'Some of its guests go home. The rest move to the zones still open.', closeZone: 'Close it', allOpen: 'All open', closedNow: 'closed',
+  grounds: 'Close early', groundsNote: 'No charge, but sales stop at that hour and guests do not like it.', closeAt: 'Close at', set: 'Set', closesAt: 'Closes at',
+  crew: 'Chairlift crew', crewNote: 'A full crew is 5 at each station. It stops with fewer than 2 at either.', crewDone: 'The chairlift has stopped for the night.',
+  askZone: 'Close this zone for the rest of the day?', askGrounds: 'Close the whole grounds early?', askNote: 'You can take it back until', yes: 'Yes, close', no: 'Keep it open',
 };

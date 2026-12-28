@@ -1,0 +1,136 @@
+/* The panels of a running day, in the look of the page's other panels. Wide screens first: the bar stands at the bottom between the page's own corners. */
+#fair-day { position: fixed; z-index: 1; left: 356px; right: calc(88px + var(--r)); bottom: var(--b); display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 8px; pointer-events: none; }
+#fair-day > * { pointer-events: auto; }
+body aside { max-width: 336px; }
+body[data-phase="running"] header .pair { display: none; }
+#fair-day h2, #fair-day h3, #fair-day dl, #fair-day dd { margin: 0; }
+#fair-day h2 { font-size: 17px; }
+#fair-day h3 { font-size: 13px; color: var(--soft); font-weight: 700; }
+#fair-day h3 span { font-weight: 500; }
+.soft, #fair-day small { color: var(--soft); font-weight: 500; }
+
+#day-pick { position: relative; display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 12px; min-width: 190px; padding: 12px 14px 4px; text-align: left; background: var(--body); border-color: transparent; border-radius: 8px; overflow: hidden; line-height: 1.25; }
+#day-pick strong { grid-row: span 2; font-size: 21px; min-width: 5.4em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#day-pick .name { font-size: 14px; white-space: nowrap; }
+#day-pick .soft { font-size: 13px; }
+#day-sky { position: absolute; inset: 0 0 auto; height: 9px; }
+#day-sky b { position: absolute; top: 1px; left: calc(var(--at) * .96); width: 7px; height: 7px; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 0 1px #0003; }
+#day-sky.moon b { background: #dfe8f6; }
+#day-list { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: min(26rem, 100vw - 24px); max-height: min(60vh, 27rem); overflow: auto; padding: 8px; }
+#day-list button { text-align: left; padding: 6px 12px; }
+#day-list small { display: block; }
+#day-list [aria-pressed="true"] small { color: #1d1d1dcc; }
+#day-again { grid-column: 1 / -1; }
+
+#day-bar { display: flex; align-items: center; gap: 12px; padding: 6px; }
+#day-bar .speeds, #day-bar .toggles { display: flex; gap: 4px; }
+#day-bar button { padding: 0 11px; white-space: nowrap; }
+#day-play { min-width: 74px; }
+#day-play.main { background: var(--trim); border-color: var(--trim); color: #1d1d1d; }
+#day-play:disabled { opacity: .5; cursor: default; }
+
+.sheet { position: fixed; display: flex; flex-direction: column; width: 328px; border-top: 3px solid var(--trim); visibility: hidden; opacity: 0; transition: opacity .18s, translate .22s, visibility 0s .22s; }
+.sheet.open { visibility: visible; opacity: 1; transition: opacity .18s, translate .22s; }
+#day-hour { right: var(--r); top: calc(var(--t) + 72px); max-height: calc(100vh - 366px); min-height: 200px; translate: 20px 0; }
+.sheet.open { translate: 0 0 !important; }
+#fair-day header { position: static; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border: 0; }
+.shut { min-height: 36px; font-size: 14px; }
+.scroll { overflow: auto; padding: 0 14px 12px; overscroll-behavior: contain; }
+.scroll section { margin-top: 10px; }
+.when { font-weight: 700; color: var(--trim); }
+#fair-day .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 10px; margin-top: 8px; }
+.tiles dt { color: var(--soft); font-size: 12px; line-height: 1.2; }
+.tiles dd { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tiles div { display: flex; flex-direction: column; justify-content: space-between; }
+.rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 14px; }
+.rows dd { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.moods [data-mood="restless"] dd { color: var(--trim); }
+.moods [data-mood="tense"] dd { color: #ff9a6b; }
+.moods [data-mood="closed"] dd { color: var(--soft); }
+#day-report-open { width: 100%; margin-top: 10px; }
+
+/* The day report is the season page's own table, one day of it, laid out as a block. */
+#day-report { width: min(46rem, 100vw - 24px); max-height: calc(100vh - 24px); color: var(--ink); border: 0; border-top: 3px solid var(--trim); padding: 0; overflow: hidden; }
+#day-report[open] { display: flex; flex-direction: column; }
+#day-report::backdrop { background: #0008; }
+#day-report footer { padding: 8px 14px 12px; }
+#day-report table, #day-report tbody, #day-report tr, #day-report th, #day-report td { display: block; }
+#day-report thead { display: none; }
+#day-report .day { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+#day-report .day th { font-size: 17px; text-align: left; }
+#day-report .day td { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; font-variant-numeric: tabular-nums; border-top: 1px solid var(--line); }
+#day-report .day td::before { content: attr(data-label); color: var(--soft); }
+#day-report .day td:nth-child(2) { justify-content: flex-end; border: 0; color: var(--trim); font-weight: 700; }
+#day-report .day td:nth-child(2)::before { content: none; }
+#day-report .day td:last-child { grid-column: 1 / -1; display: block; }
+#day-report .detail { margin-top: 8px; }
+#day-report .detail[hidden] { display: none; }
+#day-report .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 12px 24px; }
+#day-report .pairs div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+#day-report .pairs div:last-child { font-weight: 700; border: 0; }
+
+/* The changes panel. */
+#day-changes { left: var(--l); top: calc(var(--t) + 72px); width: 336px; max-height: calc(100vh - 318px); min-height: 200px; translate: -20px 0; }
+#day-changes .first { margin-top: 0; }
+.given li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; line-height: 1.3; }
+.given li + li { border-top: 1px solid var(--line); }
+.given small { display: block; }
+.given .waiting span { border-left: 3px solid var(--trim); padding-left: 8px; }
+.given button { min-height: 36px; padding: 0 9px; font-size: 13px; white-space: nowrap; }
+#day-changes details { border-top: 1px solid var(--line); }
+#day-changes .first + p + div { margin-top: 8px; }
+#day-changes summary { padding: 11px 0; }
+#day-changes summary span { float: right; }
+#day-changes .inside { display: grid; gap: 8px; padding-bottom: 12px; font-size: 14px; }
+.step { display: grid; grid-template-columns: 1fr 44px 34px 44px; align-items: center; gap: 4px; line-height: 1.25; }
+.step small { display: block; font-size: 12px; }
+.step output { text-align: center; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.step button { padding: 0; font-size: 20px; }
+.planned output, .planned small { color: var(--trim) !important; }
+#fair-day button:disabled { opacity: .45; cursor: default; }
+.ask { display: flex; flex-wrap: wrap; gap: 6px; }
+.ask select { flex: 1 1 88px; font: inherit; font-weight: 700; color: var(--ink); background: #33363e; border: 1px solid var(--line); border-radius: 6px; min-height: 44px; padding: 0 6px; }
+.ask button { flex: none; }
+.hold { color: var(--trim); font-size: 13px; }
+#day-ask { width: min(24rem, 100vw - 32px); color: var(--ink); border: 0; border-top: 3px solid var(--trim); padding: 16px; }
+#day-ask[open] { display: grid; gap: 10px; }
+#day-ask::backdrop { background: #0008; }
+#day-ask .main { background: var(--trim); border-color: var(--trim); color: #1d1d1d; }
+
+@media (max-width: 1280px) and (min-width: 901px) { #fair-day { right: calc(190px + var(--r)); } #day-bar { gap: 8px; } }
+
+/* Small screens: the clock stands under the header, the bar keeps left of the clear corner, and the panels slide up over the page's other controls. */
+@media (max-width: 900px) {
+  #fair-day { display: contents; }
+  #day-pick { position: fixed; z-index: 1; top: calc(var(--t) + var(--head, 63px) + 6px); left: var(--l); min-width: 0; }
+  #day-list { position: fixed; top: calc(var(--t) + var(--head, 63px) + 68px); bottom: auto; left: var(--l); translate: none; max-height: calc(100vh - 88px - var(--head, 63px) - var(--b)); }
+  #day-bar { position: fixed; z-index: 1; left: var(--l); bottom: var(--b); flex-wrap: wrap; gap: 4px 8px; max-width: calc(100vw - 100px - var(--l) - var(--r)); }
+  body aside { bottom: calc(var(--b) + 66px); }
+  .sheet, #day-hour, #day-changes { left: 0; right: 0; top: auto; bottom: calc(var(--b) + 88px); width: auto; max-width: 560px; margin: 0 auto; max-height: 48vh; min-height: 0; translate: 0 40px; }
+  body.sheet-up aside, body.sheet-up #controls { visibility: hidden; }
+}
+@media (max-width: 640px) {
+  #day-bar { gap: 4px; }
+  #day-bar button { padding: 0 9px; }
+  body aside { bottom: calc(var(--b) + 114px); }
+  body #controls { bottom: calc(112px + var(--b)); }
+  body #foot { max-width: calc(100vw - 190px); }
+  body[data-phase="running"] header { grid-template-columns: 1fr auto; }
+  body[data-phase="running"] header a { grid-column: auto; }
+  .sheet, #day-hour, #day-changes { bottom: calc(var(--b) + 112px); margin: 0 8px; }
+  #day-report .day { gap: 0 14px; font-size: 14px; }
+}
+/* The smallest phones: the drawing numbers step aside so the rest fits. */
+@media (max-width: 350px) {
+  #readout { display: none; }
+  #day-play { min-width: 54px; }
+  #day-bar button { padding: 0 7px; font-size: 14px; }
+}
+/* A phone on its side: the clock and the camera keep to the right, the panels to the left. */
+@media (max-height: 460px) {
+  #day-pick { left: auto; right: var(--r); }
+  #day-list { left: auto; right: var(--r); }
+  #day-bar { max-width: calc(100vw - 300px); }
+  .sheet, #day-hour, #day-changes { left: var(--l); right: auto; bottom: calc(var(--b) + 66px); margin: 0; width: min(560px, 100vw - 270px); max-height: calc(100vh - 170px); }
+}
+@media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }

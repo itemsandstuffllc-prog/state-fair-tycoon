@@ -2,6 +2,8 @@ import { BOTS } from '@sim/bots.ts';
 import { advanceHour, dayOver } from '@sim/core/day.ts';
 import { collectLoan, newFair, winter } from '@sim/core/offseason.ts';
 import { beginSeason, closeDay, finishSeason, openDay } from '@sim/core/season.ts';
+import type { DayState } from '@sim/core/day.ts';
+import type { SeasonState } from '@sim/core/season.ts';
 import type { DayContext, DayResult, FairState, SeasonResult } from '@sim/core/types.ts';
 import type { Settings } from './settings.ts';
 
@@ -34,6 +36,12 @@ export interface RunHooks {
   pause?(): Promise<void>;
 }
 
+/** Books a day whose hours have all been played, and gives the season a day later with the day's report. */
+export function bookDay(progress: SeasonState, day: DayState): { progress: SeasonState; played: PlayedDay } {
+  const next = closeDay(progress, day), result = next.days.at(-1)!, since = next.accident ? result.day - next.accidentDay : -1;
+  return { progress: next, played: { result, context: next.contexts[result.day]!, accident: since === 0 ? 'today' : since === 1 ? 'yesterday' : 'none' } };
+}
+
 /** Plays season one a day at a time with the simulation's own steps, then settles the loan. */
 export async function playSeason(settings: Settings, hooks: RunHooks = {}): Promise<SeasonRun> {
   const bot = BOTS[settings.manager];
@@ -41,12 +49,12 @@ export async function playSeason(settings: Settings, hooks: RunHooks = {}): Prom
   const policy = bot.policy(opening, null);
 
   let progress = beginSeason(opening, policy);
-  for (const context of progress.contexts) {
+  for (let left = progress.contexts.length; left > 0; left--) {
     let day = openDay(opening, policy, progress);
     while (!dayOver(day)) day = advanceHour(day);
-    progress = closeDay(progress, day);
-    const since = progress.accident ? context.day - progress.accidentDay : -1;
-    hooks.onDay?.({ result: progress.days.at(-1)!, context, accident: since === 0 ? 'today' : since === 1 ? 'yesterday' : 'none' });
+    const booked = bookDay(progress, day);
+    progress = booked.progress;
+    hooks.onDay?.(booked.played);
     await hooks.pause?.();
   }
 

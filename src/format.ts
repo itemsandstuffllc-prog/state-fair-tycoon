@@ -35,3 +35,9 @@ export function formatDay(day: number, weekday: number): string {
 export function formatHour(hour: number): string {
   return `${hour % 12 || 12} ${hour % 24 < 12 ? 'AM' : 'PM'}`;
 }
+
+/** A time of the 24 hour clock with minutes, for example 15.5 as 3:30 PM. Minutes go down to a whole step. */
+export function formatTime(hour: number, step = 1): string {
+  const minutes = Math.floor((hour * 60) / step + 1e-6) * step, h = Math.floor(minutes / 60);
+  return `${h % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${h % 24 < 12 ? 'AM' : 'PM'}`;
+}
