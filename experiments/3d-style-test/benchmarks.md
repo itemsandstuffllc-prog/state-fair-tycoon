@@ -368,3 +368,32 @@ Reading:
 - **The heaviest case, High with 6,000 guests by day, is 13.5 ms a frame, 81% of the budget.** That is where it stood two passes ago, before the gate and the pavilion.
 - **Medium and Low read about 2 ms lower than in every earlier table** (Medium 3.4 and 6.1 ms, where it read 5.5 and 8.3; Low 2.0 and 4.0, where it read 2.2 and 6.3). Nothing in those levels was made faster. Ending one timer and starting the next makes the browser hand the frame to the card sooner, and the wait the old single timer counted is gone. So the earlier Medium and Low figures were too high by about that much, and the earlier High night figures were about right.
 - **Every row holds 57 fps.**
+
+
+## After pass 7: livestock that moves, show ring, rides lit at night, December 28, 2026
+
+Second desktop PC, full screen in Chrome, run remotely by Claude. Settings: High, Restored, No theme, flat camera, canvas 1920 x 900. Graphics: AMD Radeon RX 5500. Shadow pass and main pass timed apart.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Shadow ms | Main ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 57.6 | 54.2 | 1.4 | 5.3 | 0.1 | 5.2 | 56 | 677,734 |
+| High | 1,000 | Day | 57.6 | 54.7 | 1.7 | 6.5 | 0.3 | 6.2 | 56 | 1,045,544 |
+| High | 3,000 | Day | 57.6 | 54.7 | 2.7 | 7.5 | 0.6 | 6.9 | 56 | 1,341,948 |
+| High | 6,000 | Day | 57.4 | 54.2 | 3.8 | 9.9 | 1.1 | 8.8 | 56 | 2,123,428 |
+| High | 250 | Night | 57.6 | 54.2 | 1.4 | 4.8 | 0.0 | 4.8 | 53 | 639,418 |
+| High | 1,000 | Night | 57.7 | 54.9 | 1.7 | 5.8 | 0.0 | 5.8 | 53 | 935,356 |
+| High | 3,000 | Night | 57.4 | 54.0 | 2.6 | 6.6 | 0.0 | 6.6 | 53 | 1,041,694 |
+| High | 6,000 | Night | 57.3 | 54.1 | 3.7 | 8.6 | 0.0 | 8.6 | 53 | 1,539,882 |
+| Medium | 1,000 | Night | 57.6 | 54.6 | 1.7 | 3.6 | 0.0 | 3.6 | 44 | 584,686 |
+| Medium | 6,000 | Night | 57.6 | 54.1 | 3.6 | 6.4 | 0.0 | 6.4 | 44 | 1,381,238 |
+| Low | 1,000 | Night | 57.6 | 54.2 | 1.8 | 2.3 | 0.0 | 2.3 | 40 | 470,518 |
+| Low | 6,000 | Night | 57.6 | 54.6 | 3.7 | 4.2 | 0.0 | 4.2 | 40 | 1,266,656 |
+
+Reading:
+
+- **Seventy animals and all the ride lights cost about 0.2 ms.** Night at High went from 8.4 to 8.6 ms with 6,000 guests. Day went from 9.8 to 9.9.
+- **The heaviest case, High with 6,000 guests by day, is 13.7 ms a frame, 82% of the budget.**
+- **Draw calls rose by three or four** at each level (five for the animals, one for their shadows by day, less two saved on ride bulbs). Triangles rose by about 24,000 at High and 37,000 at Medium and Low.
+- **Every row holds 57 fps.**
+
+A note on running this remotely with the PC's screen asleep: the page slows to 1 frame a second on and off for some minutes after the window is resized. Taking a full screenshot wakes it. The recipe that works is one batch that takes a small full screenshot, waits 7 seconds, presses the benchmark button and waits 98 seconds.
