@@ -1,0 +1,202 @@
+{
+ "about": {
+  "file": "Names for the simulation's 24 concert acts, keyed by the act ids in sim/src/data/acts.ts. Level and audience are copied from there.",
+  "date": "2026-12-27",
+  "note": "from is the id of the concert_acts entry in names.json the names came from. An empty parody means the act is fully invented. Parodies are not legally reviewed."
+ },
+ "acts": [
+  {
+   "id": "act01",
+   "level": "local",
+   "audience": "kids and families",
+   "parody": "",
+   "invented": "Professor Bubbles Kids Show",
+   "from": "act-professor-bubbles-kids-show"
+  },
+  {
+   "id": "act02",
+   "level": "local",
+   "audience": "kids and families",
+   "parody": "",
+   "invented": "Kazoo Kazam Magic Hour",
+   "from": "act-kazoo-kazam-magic-hour"
+  },
+  {
+   "id": "act03",
+   "level": "local",
+   "audience": "teens and young adults",
+   "parody": "DJ Monte Cristo",
+   "invented": "DJ Hayloft",
+   "from": "act-dj-hayloft"
+  },
+  {
+   "id": "act04",
+   "level": "local",
+   "audience": "teens and young adults",
+   "parody": "",
+   "invented": "Garage Door Heroes",
+   "from": "act-garage-door-heroes"
+  },
+  {
+   "id": "act05",
+   "level": "local",
+   "audience": "adults",
+   "parody": "",
+   "invented": "Mr. Drowsy the Hypnotist",
+   "from": "act-mr-drowsy-the-hypnotist"
+  },
+  {
+   "id": "act06",
+   "level": "local",
+   "audience": "adults",
+   "parody": "",
+   "invented": "The Screen Door Slammers",
+   "from": null,
+   "note": "names.json has only one local act for adults and the simulation needs two. New fully invented act, no parody."
+  },
+  {
+   "id": "act07",
+   "level": "local",
+   "audience": "older adults",
+   "parody": "",
+   "invented": "Pickaway Pickers County Band",
+   "from": "act-pickaway-pickers-county-band"
+  },
+  {
+   "id": "act08",
+   "level": "local",
+   "audience": "older adults",
+   "parody": "",
+   "invented": "Brass Hats Community Band",
+   "from": "act-brass-hats-community-band"
+  },
+  {
+   "id": "act09",
+   "level": "regional",
+   "audience": "kids and families",
+   "parody": "Walk Off The Hearth",
+   "invented": "The Kitchen Sink Band",
+   "from": "act-the-kitchen-sink-band"
+  },
+  {
+   "id": "act10",
+   "level": "regional",
+   "audience": "kids and families",
+   "parody": "Let's Sing Trailer",
+   "invented": "Sparkle Singalong",
+   "from": "act-sparkle-singalong"
+  },
+  {
+   "id": "act11",
+   "level": "regional",
+   "audience": "teens and young adults",
+   "parody": "Breadland",
+   "invented": "Cole Harbor",
+   "from": "act-cole-harbor"
+  },
+  {
+   "id": "act12",
+   "level": "regional",
+   "audience": "teens and young adults",
+   "parody": "Hay Bull",
+   "invented": "Tin Roof Club",
+   "from": "act-tin-roof-club"
+  },
+  {
+   "id": "act13",
+   "level": "regional",
+   "audience": "adults",
+   "parody": "Jade Beagleson",
+   "invented": "Tess Calloway",
+   "from": "act-tess-calloway"
+  },
+  {
+   "id": "act14",
+   "level": "regional",
+   "audience": "adults",
+   "parody": "Chandelier Walters",
+   "invented": "Sadie Corbin",
+   "from": "act-sadie-corbin"
+  },
+  {
+   "id": "act15",
+   "level": "regional",
+   "audience": "older adults",
+   "parody": "Corn Funk Shun",
+   "invented": "Brass Tractor",
+   "from": "act-brass-tractor"
+  },
+  {
+   "id": "act16",
+   "level": "national",
+   "audience": "kids and families",
+   "parody": "Kidz Popcorn",
+   "invented": "The Juice Box Jamboree",
+   "from": "act-the-juice-box-jamboree"
+  },
+  {
+   "id": "act17",
+   "level": "national",
+   "audience": "teens and young adults",
+   "parody": "Quinn XCOW",
+   "invented": "June Atlas",
+   "from": "act-june-atlas"
+  },
+  {
+   "id": "act18",
+   "level": "national",
+   "audience": "adults",
+   "parody": "Genuine Twine",
+   "invented": "Silk Meridian",
+   "from": "act-silk-meridian"
+  },
+  {
+   "id": "act19",
+   "level": "national",
+   "audience": "adults",
+   "parody": "Bleu Cheese Traveler",
+   "invented": "Junction Nine",
+   "from": "act-junction-nine"
+  },
+  {
+   "id": "act20",
+   "level": "national",
+   "audience": "older adults",
+   "parody": "Ohio Layers",
+   "invented": "The Buckle Street Funk",
+   "from": "act-the-buckle-street-funk"
+  },
+  {
+   "id": "act21",
+   "level": "headliner",
+   "audience": "kids and families",
+   "parody": "Weird Pal Yankapeach",
+   "invented": "Goofy Gus Live",
+   "from": "act-goofy-gus-live"
+  },
+  {
+   "id": "act22",
+   "level": "headliner",
+   "audience": "teens and young adults",
+   "parody": "Tee-Pane",
+   "invented": "Young Harvest",
+   "from": "act-young-harvest"
+  },
+  {
+   "id": "act23",
+   "level": "headliner",
+   "audience": "adults",
+   "parody": "Boyz II Hen",
+   "invented": "The Porch Light Four",
+   "from": "act-the-porch-light-four"
+  },
+  {
+   "id": "act24",
+   "level": "headliner",
+   "audience": "older adults",
+   "parody": "Corn Stix",
+   "invented": "Paper Comet",
+   "from": "act-paper-comet"
+  }
+ ]
+}

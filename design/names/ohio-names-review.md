@@ -7,7 +7,7 @@
 | Section | Count |
 |---|---|
 | Fair name options | 5 |
-| Places (8 districts, 53 places, 3 gates) | 64 |
+| Places (64 from the fair's legend and gates, 86 more from the game map) | 150 |
 | Food stands (134 today, 45 pop-ups) | 179 |
 | Rides (55 today, 26 run-down) | 81 |
 | Sponsors | 24 |
@@ -134,6 +134,104 @@ Real district: CENTRAL PARK
 | CARDINAL GATE 1 | Redbird Gate |
 | 17TH AVENUE GATE | Sunrise Gate |
 | OHIO GATE 8 | Homecoming Gate |
+
+### Map features: names
+
+Streets, buildings, shuttles, lots and parcels from the game map. Parcel names were already invented; only those with a real street name changed.
+
+| Real | Game |
+|---|---|
+| Cardinal District grounds | Redbird District grounds |
+| Grounds south of 17th Avenue | Grounds south of Sunrise Avenue |
+| 17TH AVENUE | Sunrise Avenue |
+| 11TH AVENUE | Haywagon Avenue |
+| CLARA STREET | Cornflower Street |
+| Unnamed road north of 17th Avenue | Unnamed road north of Sunrise Avenue |
+| KORBEL AVENUE | Bluebell Avenue |
+| LAUSCHE LANE | Sprout Lane |
+| OHIO AVENUE | Meadowlark Avenue |
+| VIADUCT WAY | Trestle Way |
+| RHODES CENTER | Hickory Center |
+| FFA | Young Growers Hall |
+| DENNY HALES ARENA | Sycamore Arena |
+| OHIO VILLAGE | Buckboard Village |
+| HIGHWAY PATROL ACADEMY | Road Trooper Academy |
+| 17th Avenue crossing (road closed during the fair) | Sunrise Avenue crossing |
+| Food Highway, east side | Snack Street, east side |
+| Food Highway, west side | Snack Street, west side |
+| VELMA AVENUE | Firefly Avenue |
+| LIVESTOCK GATEWAY | Big Barn Gateway |
+| BUTTER COW COURT | Butter Sculpture Court |
+| Town Square path (no printed name) | Clocktower Square path |
+| CASE IH FAIRGROUNDS SHUTTLES | Fair Loop Shuttles |
+| CASE IH FAIRGROUNDS SHUTTLES, stop 1 | Fair Loop Shuttles, stop 1 |
+| CASE IH FAIRGROUNDS SHUTTLES, stop 2 | Fair Loop Shuttles, stop 2 |
+| CASE IH FAIRGROUNDS SHUTTLES, stop 3 | Fair Loop Shuttles, stop 3 |
+| CASE IH FAIRGROUNDS SHUTTLES, stop 4 | Fair Loop Shuttles, stop 4 |
+| CASE IH FAIRGROUNDS SHUTTLES, stop 5 | Fair Loop Shuttles, stop 5 |
+| CASE IH FAIRGROUNDS SHUTTLES, stop 6 | Fair Loop Shuttles, stop 6 |
+| CASE IH FAIRGROUNDS SHUTTLES, stop 7 | Fair Loop Shuttles, stop 7 |
+| CASE IH FAIRGROUNDS SHUTTLES, stop 8 | Fair Loop Shuttles, stop 8 |
+| HISTORY CENTER SHUTTLE | History Hall Shuttle |
+| HISTORY CENTER SHUTTLE, stop 1 | History Hall Shuttle, stop 1 |
+| HISTORY CENTER SHUTTLE, stop 2 | History Hall Shuttle, stop 2 |
+| Lot marked P beside the History Center (no printed name) | Lot P by Buckboard History Hall |
+| Velma Avenue, midway side | Firefly Avenue, midway side |
+| Kiddieland edge | Little Acorn Land edge |
+| Town Square paths | Clocktower Square paths |
+| Bricker food court | Red Brick food court |
+| Agriculture Center food court | Harvest Center food court |
+| Cardinal District paths | Redbird District paths |
+| OHIO Gate plaza | Homecoming Gate plaza |
+| Town Square lawn | Clocktower Square lawn |
+| South Midway | South Midway |
+| Velma Food Frontage | Firefly Food Frontage |
+| Discovery Farm | Discovery Farm |
+| Korbel Campground | Bluebell Campground |
+| Grandstand Field | Grandstand Field |
+| North Shuttle Lot | North Shuttle Lot |
+| Vendor Village | Vendor Village |
+| Armory Lot | Armory Lot |
+
+### Map features: plain labels
+
+| Real | Game |
+|---|---|
+| Ohio Expo Center grounds, as drawn | Fairgrounds, as drawn |
+| PLAZA | Plaza |
+| RAILROAD | Railroad |
+| GATE 2 | Gate 2 |
+| GATE 7 | Gate 7 |
+| GATE 9 | Gate 9 |
+| GATE 10 | Gate 10 |
+| GATE 11 | Gate 11 |
+| FIRST AID | First aid |
+| RESTROOMS | Restrooms |
+| PRACTICE RING | Practice ring |
+| ADMIN | Admin office |
+| MAINT. OFFICE | Maintenance office |
+| MAINTENANCE COMPLEX | Maintenance complex |
+| Giant Slide | Giant slide |
+| Helicopter Rides | Helicopter rides |
+| Large pond (no printed name) | Large pond |
+| Small pond (no printed name) | Small pond |
+| Main path, east side (no printed name) | Main path, east side |
+| Main path, west side (no printed name) | Main path, west side |
+| MALLWAY | Mallway |
+| Tractor and hay wagon trolley | Hay wagon trolley |
+| Trolley stop | Trolley stop |
+| NORTH PARKING AREA | North parking area |
+| ACCESSIBLE PARKING | Accessible parking |
+| INFORMATION | Information |
+| UNIVERSAL CHANGING STATION | Universal changing station |
+| INFANT CARE & NURSING STATIONS | Infant care and nursing |
+| WHEELCHAIR CHARGING | Wheelchair charging |
+| QUIET ROOM | Quiet room |
+| OHIO BEER & WINE | Beer and wine |
+| RIDE WRISTBANDS & CREDITS | Ride wristbands and credits |
+| Main midway, north road edge | Main midway, north road edge |
+| Small midway edge | Small midway edge |
+| Carousel plaza | Carousel plaza |
 
 ## C. Food stands
 
@@ -780,6 +878,39 @@ Level and audience are my judgment. L local, R regional, N national, H headliner
 - 2025: [1](https://myfox28columbus.com/news/local/ohio-state-fair-announces-new-concerts-including-trace-adkins-and-taylor-swift-tribute-kidz-bob-foreignere-warren-zeiders-morris-day-and-the-time-tauren-wells-80s-tpain-ajr-trace-adkins-summer-ohio-expo-center), [2](https://abc6onyourside.com/news/local/ohio-state-fair-announces-final-concert-and-free-events-lineup-quinn-xcii-chelsea-cutler-wcol-celeste-center-band-choir-livestock-auction-sale-of-champions)
 - 2026: [1](https://www.ohiostatefair.com/events), [2](https://ohiostatefair.s3.us-east-1.amazonaws.com/marketing/web_dailyschedules.pdf)
 
+## H. The simulation's 24 acts
+
+Data file: `assets/data/ohio/acts.json`.
+
+| Act | L/A | Parody | Invented |
+|---|---|---|---|
+| act01 | L K | (none) | Professor Bubbles Kids Show |
+| act02 | L K | (none) | Kazoo Kazam Magic Hour |
+| act03 | L T | DJ Monte Cristo | DJ Hayloft |
+| act04 | L T | (none) | Garage Door Heroes |
+| act05 | L A | (none) | Mr. Drowsy the Hypnotist |
+| act06 | L A | (none) | The Screen Door Slammers |
+| act07 | L O | (none) | Pickaway Pickers County Band |
+| act08 | L O | (none) | Brass Hats Community Band |
+| act09 | R K | Walk Off The Hearth | The Kitchen Sink Band |
+| act10 | R K | Let's Sing Trailer | Sparkle Singalong |
+| act11 | R T | Breadland | Cole Harbor |
+| act12 | R T | Hay Bull | Tin Roof Club |
+| act13 | R A | Jade Beagleson | Tess Calloway |
+| act14 | R A | Chandelier Walters | Sadie Corbin |
+| act15 | R O | Corn Funk Shun | Brass Tractor |
+| act16 | N K | Kidz Popcorn | The Juice Box Jamboree |
+| act17 | N T | Quinn XCOW | June Atlas |
+| act18 | N A | Genuine Twine | Silk Meridian |
+| act19 | N A | Bleu Cheese Traveler | Junction Nine |
+| act20 | N O | Ohio Layers | The Buckle Street Funk |
+| act21 | H K | Weird Pal Yankapeach | Goofy Gus Live |
+| act22 | H T | Tee-Pane | Young Harvest |
+| act23 | H A | Boyz II Hen | The Porch Light Four |
+| act24 | H O | Corn Stix | Paper Comet |
+
+act06 is a new invented act: the list above had only one local act for adults.
+
 ## Names I am unsure about
 
 | Name | Why |
@@ -797,3 +928,7 @@ Level and audience are my judgment. L local, R regional, N national, H headliner
 | Gabriel Igloosias, La Merienda Norteña | Puns on Spanish-language names. Worth a second look. |
 | Weird Pal Yankapeach, Be Like Biscuit Tour, Sixteen Kettles | Weaker puns, or a name that also belongs to a film or show. |
 | Made-up band names | Not searched. One may match a real small band. |
+| Sycamore Arena, Hickory Center, Trestle Way and the new street names | Not searched. Common words that may be used somewhere. |
+| Plaza, Mallway | Printed on the map as names, but plain words, so kept. |
+| Armory Lot | Kept from the concept doc, though a real former armory lot exists on the grounds. |
+| The Screen Door Slammers | New act. Not searched. |

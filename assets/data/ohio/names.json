@@ -614,6 +614,643 @@
    "type": "gate",
    "real": "OHIO GATE 8",
    "name": "Homecoming Gate"
+  },
+  {
+   "id": "place-fairgrounds-as-drawn",
+   "type": "place",
+   "real": "Ohio Expo Center grounds, as drawn",
+   "name": "Fairgrounds, as drawn",
+   "invented": "Fairgrounds, as drawn",
+   "generic": true
+  },
+  {
+   "id": "place-redbird-district-grounds",
+   "type": "place",
+   "real": "Cardinal District grounds",
+   "name": "Redbird District grounds",
+   "invented": "Redbird District grounds"
+  },
+  {
+   "id": "place-grounds-south-of-sunrise-avenue",
+   "type": "place",
+   "real": "Grounds south of 17th Avenue",
+   "name": "Grounds south of Sunrise Avenue",
+   "invented": "Grounds south of Sunrise Avenue"
+  },
+  {
+   "id": "street-sunrise-avenue",
+   "type": "street",
+   "real": "17TH AVENUE",
+   "name": "Sunrise Avenue",
+   "invented": "Sunrise Avenue"
+  },
+  {
+   "id": "street-haywagon-avenue",
+   "type": "street",
+   "real": "11TH AVENUE",
+   "name": "Haywagon Avenue",
+   "invented": "Haywagon Avenue"
+  },
+  {
+   "id": "street-cornflower-street",
+   "type": "street",
+   "real": "CLARA STREET",
+   "name": "Cornflower Street",
+   "invented": "Cornflower Street"
+  },
+  {
+   "id": "street-plaza",
+   "type": "street",
+   "real": "PLAZA",
+   "name": "Plaza",
+   "invented": "Plaza",
+   "generic": true
+  },
+  {
+   "id": "street-unnamed-road-north-of-sunrise-avenue",
+   "type": "street",
+   "real": "Unnamed road north of 17th Avenue",
+   "name": "Unnamed road north of Sunrise Avenue",
+   "invented": "Unnamed road north of Sunrise Avenue"
+  },
+  {
+   "id": "street-bluebell-avenue",
+   "type": "street",
+   "real": "KORBEL AVENUE",
+   "name": "Bluebell Avenue",
+   "invented": "Bluebell Avenue"
+  },
+  {
+   "id": "street-sprout-lane",
+   "type": "street",
+   "real": "LAUSCHE LANE",
+   "name": "Sprout Lane",
+   "invented": "Sprout Lane"
+  },
+  {
+   "id": "street-meadowlark-avenue",
+   "type": "street",
+   "real": "OHIO AVENUE",
+   "name": "Meadowlark Avenue",
+   "invented": "Meadowlark Avenue"
+  },
+  {
+   "id": "street-trestle-way",
+   "type": "street",
+   "real": "VIADUCT WAY",
+   "name": "Trestle Way",
+   "invented": "Trestle Way"
+  },
+  {
+   "id": "place-railroad",
+   "type": "place",
+   "real": "RAILROAD",
+   "name": "Railroad",
+   "invented": "Railroad",
+   "generic": true
+  },
+  {
+   "id": "gate-gate-2",
+   "type": "gate",
+   "real": "GATE 2",
+   "name": "Gate 2",
+   "invented": "Gate 2",
+   "generic": true
+  },
+  {
+   "id": "gate-gate-7",
+   "type": "gate",
+   "real": "GATE 7",
+   "name": "Gate 7",
+   "invented": "Gate 7",
+   "generic": true
+  },
+  {
+   "id": "gate-gate-9",
+   "type": "gate",
+   "real": "GATE 9",
+   "name": "Gate 9",
+   "invented": "Gate 9",
+   "generic": true
+  },
+  {
+   "id": "gate-gate-10",
+   "type": "gate",
+   "real": "GATE 10",
+   "name": "Gate 10",
+   "invented": "Gate 10",
+   "generic": true
+  },
+  {
+   "id": "gate-gate-11",
+   "type": "gate",
+   "real": "GATE 11",
+   "name": "Gate 11",
+   "invented": "Gate 11",
+   "generic": true
+  },
+  {
+   "id": "service-first-aid",
+   "type": "service",
+   "real": "FIRST AID",
+   "name": "First aid",
+   "invented": "First aid",
+   "generic": true
+  },
+  {
+   "id": "service-restrooms",
+   "type": "service",
+   "real": "RESTROOMS",
+   "name": "Restrooms",
+   "invented": "Restrooms",
+   "generic": true
+  },
+  {
+   "id": "place-hickory-center",
+   "type": "place",
+   "real": "RHODES CENTER",
+   "name": "Hickory Center",
+   "invented": "Hickory Center"
+  },
+  {
+   "id": "place-young-growers-hall",
+   "type": "place",
+   "real": "FFA",
+   "name": "Young Growers Hall",
+   "invented": "Young Growers Hall"
+  },
+  {
+   "id": "place-practice-ring",
+   "type": "place",
+   "real": "PRACTICE RING",
+   "name": "Practice ring",
+   "invented": "Practice ring",
+   "generic": true
+  },
+  {
+   "id": "place-sycamore-arena",
+   "type": "place",
+   "real": "DENNY HALES ARENA",
+   "name": "Sycamore Arena",
+   "invented": "Sycamore Arena"
+  },
+  {
+   "id": "place-admin-office",
+   "type": "place",
+   "real": "ADMIN",
+   "name": "Admin office",
+   "invented": "Admin office",
+   "generic": true
+  },
+  {
+   "id": "place-maintenance-office",
+   "type": "place",
+   "real": "MAINT. OFFICE",
+   "name": "Maintenance office",
+   "invented": "Maintenance office",
+   "generic": true
+  },
+  {
+   "id": "place-maintenance-complex",
+   "type": "place",
+   "real": "MAINTENANCE COMPLEX",
+   "name": "Maintenance complex",
+   "invented": "Maintenance complex",
+   "generic": true
+  },
+  {
+   "id": "place-buckboard-village",
+   "type": "place",
+   "real": "OHIO VILLAGE",
+   "name": "Buckboard Village",
+   "invented": "Buckboard Village"
+  },
+  {
+   "id": "place-road-trooper-academy",
+   "type": "place",
+   "real": "HIGHWAY PATROL ACADEMY",
+   "name": "Road Trooper Academy",
+   "invented": "Road Trooper Academy"
+  },
+  {
+   "id": "place-giant-slide",
+   "type": "place",
+   "real": "Giant Slide",
+   "name": "Giant slide",
+   "invented": "Giant slide",
+   "generic": true
+  },
+  {
+   "id": "place-helicopter-rides",
+   "type": "place",
+   "real": "Helicopter Rides",
+   "name": "Helicopter rides",
+   "invented": "Helicopter rides",
+   "generic": true
+  },
+  {
+   "id": "place-large-pond",
+   "type": "place",
+   "real": "Large pond (no printed name)",
+   "name": "Large pond",
+   "invented": "Large pond",
+   "generic": true
+  },
+  {
+   "id": "place-small-pond",
+   "type": "place",
+   "real": "Small pond (no printed name)",
+   "name": "Small pond",
+   "invented": "Small pond",
+   "generic": true
+  },
+  {
+   "id": "walkway-main-path-east-side",
+   "type": "walkway",
+   "real": "Main path, east side (no printed name)",
+   "name": "Main path, east side",
+   "invented": "Main path, east side",
+   "generic": true
+  },
+  {
+   "id": "walkway-main-path-west-side",
+   "type": "walkway",
+   "real": "Main path, west side (no printed name)",
+   "name": "Main path, west side",
+   "invented": "Main path, west side",
+   "generic": true
+  },
+  {
+   "id": "walkway-sunrise-avenue-crossing",
+   "type": "walkway",
+   "real": "17th Avenue crossing (road closed during the fair)",
+   "name": "Sunrise Avenue crossing",
+   "invented": "Sunrise Avenue crossing"
+  },
+  {
+   "id": "walkway-snack-street-east-side",
+   "type": "walkway",
+   "real": "Food Highway, east side",
+   "name": "Snack Street, east side",
+   "invented": "Snack Street, east side"
+  },
+  {
+   "id": "walkway-snack-street-west-side",
+   "type": "walkway",
+   "real": "Food Highway, west side",
+   "name": "Snack Street, west side",
+   "invented": "Snack Street, west side"
+  },
+  {
+   "id": "street-firefly-avenue",
+   "type": "street",
+   "real": "VELMA AVENUE",
+   "name": "Firefly Avenue",
+   "invented": "Firefly Avenue"
+  },
+  {
+   "id": "walkway-mallway",
+   "type": "walkway",
+   "real": "MALLWAY",
+   "name": "Mallway",
+   "invented": "Mallway",
+   "generic": true
+  },
+  {
+   "id": "walkway-big-barn-gateway",
+   "type": "walkway",
+   "real": "LIVESTOCK GATEWAY",
+   "name": "Big Barn Gateway",
+   "invented": "Big Barn Gateway"
+  },
+  {
+   "id": "walkway-butter-sculpture-court",
+   "type": "walkway",
+   "real": "BUTTER COW COURT",
+   "name": "Butter Sculpture Court",
+   "invented": "Butter Sculpture Court"
+  },
+  {
+   "id": "walkway-clocktower-square-path",
+   "type": "walkway",
+   "real": "Town Square path (no printed name)",
+   "name": "Clocktower Square path",
+   "invented": "Clocktower Square path"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES",
+   "name": "Fair Loop Shuttles",
+   "invented": "Fair Loop Shuttles"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-1",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 1",
+   "name": "Fair Loop Shuttles, stop 1",
+   "invented": "Fair Loop Shuttles, stop 1"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-2",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 2",
+   "name": "Fair Loop Shuttles, stop 2",
+   "invented": "Fair Loop Shuttles, stop 2"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-3",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 3",
+   "name": "Fair Loop Shuttles, stop 3",
+   "invented": "Fair Loop Shuttles, stop 3"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-4",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 4",
+   "name": "Fair Loop Shuttles, stop 4",
+   "invented": "Fair Loop Shuttles, stop 4"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-5",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 5",
+   "name": "Fair Loop Shuttles, stop 5",
+   "invented": "Fair Loop Shuttles, stop 5"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-6",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 6",
+   "name": "Fair Loop Shuttles, stop 6",
+   "invented": "Fair Loop Shuttles, stop 6"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-7",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 7",
+   "name": "Fair Loop Shuttles, stop 7",
+   "invented": "Fair Loop Shuttles, stop 7"
+  },
+  {
+   "id": "shuttle-fair-loop-shuttles-stop-8",
+   "type": "shuttle",
+   "real": "CASE IH FAIRGROUNDS SHUTTLES, stop 8",
+   "name": "Fair Loop Shuttles, stop 8",
+   "invented": "Fair Loop Shuttles, stop 8"
+  },
+  {
+   "id": "shuttle-history-hall-shuttle",
+   "type": "shuttle",
+   "real": "HISTORY CENTER SHUTTLE",
+   "name": "History Hall Shuttle",
+   "invented": "History Hall Shuttle"
+  },
+  {
+   "id": "shuttle-history-hall-shuttle-stop-1",
+   "type": "shuttle",
+   "real": "HISTORY CENTER SHUTTLE, stop 1",
+   "name": "History Hall Shuttle, stop 1",
+   "invented": "History Hall Shuttle, stop 1"
+  },
+  {
+   "id": "shuttle-history-hall-shuttle-stop-2",
+   "type": "shuttle",
+   "real": "HISTORY CENTER SHUTTLE, stop 2",
+   "name": "History Hall Shuttle, stop 2",
+   "invented": "History Hall Shuttle, stop 2"
+  },
+  {
+   "id": "place-hay-wagon-trolley",
+   "type": "place",
+   "real": "Tractor and hay wagon trolley",
+   "name": "Hay wagon trolley",
+   "invented": "Hay wagon trolley",
+   "generic": true
+  },
+  {
+   "id": "place-trolley-stop",
+   "type": "place",
+   "real": "Trolley stop",
+   "name": "Trolley stop",
+   "invented": "Trolley stop",
+   "generic": true
+  },
+  {
+   "id": "parking-north-parking-area",
+   "type": "parking",
+   "real": "NORTH PARKING AREA",
+   "name": "North parking area",
+   "invented": "North parking area",
+   "generic": true
+  },
+  {
+   "id": "parking-accessible-parking",
+   "type": "parking",
+   "real": "ACCESSIBLE PARKING",
+   "name": "Accessible parking",
+   "invented": "Accessible parking",
+   "generic": true
+  },
+  {
+   "id": "parking-lot-p-by-buckboard-history-hall",
+   "type": "parking",
+   "real": "Lot marked P beside the History Center (no printed name)",
+   "name": "Lot P by Buckboard History Hall",
+   "invented": "Lot P by Buckboard History Hall"
+  },
+  {
+   "id": "service-information",
+   "type": "service",
+   "real": "INFORMATION",
+   "name": "Information",
+   "invented": "Information",
+   "generic": true
+  },
+  {
+   "id": "service-universal-changing-station",
+   "type": "service",
+   "real": "UNIVERSAL CHANGING STATION",
+   "name": "Universal changing station",
+   "invented": "Universal changing station",
+   "generic": true
+  },
+  {
+   "id": "service-infant-care-and-nursing",
+   "type": "service",
+   "real": "INFANT CARE & NURSING STATIONS",
+   "name": "Infant care and nursing",
+   "invented": "Infant care and nursing",
+   "generic": true
+  },
+  {
+   "id": "service-wheelchair-charging",
+   "type": "service",
+   "real": "WHEELCHAIR CHARGING",
+   "name": "Wheelchair charging",
+   "invented": "Wheelchair charging",
+   "generic": true
+  },
+  {
+   "id": "service-quiet-room",
+   "type": "service",
+   "real": "QUIET ROOM",
+   "name": "Quiet room",
+   "invented": "Quiet room",
+   "generic": true
+  },
+  {
+   "id": "service-beer-and-wine",
+   "type": "service",
+   "real": "OHIO BEER & WINE",
+   "name": "Beer and wine",
+   "invented": "Beer and wine",
+   "generic": true
+  },
+  {
+   "id": "service-ride-wristbands-and-credits",
+   "type": "service",
+   "real": "RIDE WRISTBANDS & CREDITS",
+   "name": "Ride wristbands and credits",
+   "invented": "Ride wristbands and credits",
+   "generic": true
+  },
+  {
+   "id": "lot-firefly-avenue-midway-side",
+   "type": "lot",
+   "real": "Velma Avenue, midway side",
+   "name": "Firefly Avenue, midway side",
+   "invented": "Firefly Avenue, midway side"
+  },
+  {
+   "id": "lot-main-midway-north-road-edge",
+   "type": "lot",
+   "real": "Main midway, north road edge",
+   "name": "Main midway, north road edge",
+   "invented": "Main midway, north road edge",
+   "generic": true
+  },
+  {
+   "id": "lot-small-midway-edge",
+   "type": "lot",
+   "real": "Small midway edge",
+   "name": "Small midway edge",
+   "invented": "Small midway edge",
+   "generic": true
+  },
+  {
+   "id": "lot-little-acorn-land-edge",
+   "type": "lot",
+   "real": "Kiddieland edge",
+   "name": "Little Acorn Land edge",
+   "invented": "Little Acorn Land edge"
+  },
+  {
+   "id": "lot-clocktower-square-paths",
+   "type": "lot",
+   "real": "Town Square paths",
+   "name": "Clocktower Square paths",
+   "invented": "Clocktower Square paths"
+  },
+  {
+   "id": "lot-carousel-plaza",
+   "type": "lot",
+   "real": "Carousel plaza",
+   "name": "Carousel plaza",
+   "invented": "Carousel plaza",
+   "generic": true
+  },
+  {
+   "id": "lot-red-brick-food-court",
+   "type": "lot",
+   "real": "Bricker food court",
+   "name": "Red Brick food court",
+   "invented": "Red Brick food court"
+  },
+  {
+   "id": "lot-harvest-center-food-court",
+   "type": "lot",
+   "real": "Agriculture Center food court",
+   "name": "Harvest Center food court",
+   "invented": "Harvest Center food court"
+  },
+  {
+   "id": "lot-redbird-district-paths",
+   "type": "lot",
+   "real": "Cardinal District paths",
+   "name": "Redbird District paths",
+   "invented": "Redbird District paths"
+  },
+  {
+   "id": "lot-homecoming-gate-plaza",
+   "type": "lot",
+   "real": "OHIO Gate plaza",
+   "name": "Homecoming Gate plaza",
+   "invented": "Homecoming Gate plaza"
+  },
+  {
+   "id": "lot-clocktower-square-lawn",
+   "type": "lot",
+   "real": "Town Square lawn",
+   "name": "Clocktower Square lawn",
+   "invented": "Clocktower Square lawn"
+  },
+  {
+   "id": "parcel-south-midway",
+   "type": "parcel",
+   "real": "South Midway",
+   "name": "South Midway",
+   "invented": "South Midway"
+  },
+  {
+   "id": "parcel-firefly-food-frontage",
+   "type": "parcel",
+   "real": "Velma Food Frontage",
+   "name": "Firefly Food Frontage",
+   "invented": "Firefly Food Frontage"
+  },
+  {
+   "id": "parcel-discovery-farm",
+   "type": "parcel",
+   "real": "Discovery Farm",
+   "name": "Discovery Farm",
+   "invented": "Discovery Farm"
+  },
+  {
+   "id": "parcel-bluebell-campground",
+   "type": "parcel",
+   "real": "Korbel Campground",
+   "name": "Bluebell Campground",
+   "invented": "Bluebell Campground"
+  },
+  {
+   "id": "parcel-grandstand-field",
+   "type": "parcel",
+   "real": "Grandstand Field",
+   "name": "Grandstand Field",
+   "invented": "Grandstand Field"
+  },
+  {
+   "id": "parcel-north-shuttle-lot",
+   "type": "parcel",
+   "real": "North Shuttle Lot",
+   "name": "North Shuttle Lot",
+   "invented": "North Shuttle Lot"
+  },
+  {
+   "id": "parcel-vendor-village",
+   "type": "parcel",
+   "real": "Vendor Village",
+   "name": "Vendor Village",
+   "invented": "Vendor Village"
+  },
+  {
+   "id": "parcel-armory-lot",
+   "type": "parcel",
+   "real": "Armory Lot",
+   "name": "Armory Lot",
+   "invented": "Armory Lot"
   }
  ],
  "food_stands": [
