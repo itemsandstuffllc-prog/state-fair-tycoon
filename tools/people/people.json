@@ -1,0 +1,38 @@
+{
+  "unit": 0.001, "turn": 0.00012207, "fine": 2048,
+  "sheet": { "size": 512, "maps": { "body": [0, 0, 512, 320], "head": [0, 322, 286, 190], "opacity": [288, 322, 224, 190] } },
+  "hidden": [{ "map": "head", "box": [0, 0.58, 0.205, 0.42] }],
+  "bearing": { "Neck": { "back": 5 }, "Head": { "back": 9 }, "Spine2": { "back": 2 }, "L_Clavicle": { "down": 5 }, "R_Clavicle": { "down": 5 } },
+  "levels": { "near": 2400, "far": 420, "tiny": 140 },
+  "quality": { "colors": 90, "marks": 75 },
+  "clips": {
+    "walk_stroll_01": { "rate": 20 }, "walk_stroll_02": { "rate": 20 }, "walk_slow_01": { "rate": 20 }, "walk_neutral_01": { "rate": 20 },
+    "idle_breathe_01": { "rate": 8 }, "idle_look_around_01": { "rate": 8 }, "idle_neutral_01": { "rate": 8, "least": 6, "most": 12 },
+    "gestic_talk_relaxed_01": { "rate": 10, "least": 8, "most": 14, "m": [2, 22], "f": [1, 17] },
+    "gestic_talk_neutral_01": { "rate": 10, "least": 8, "most": 14, "m": [0.5, 16], "f": [4, 14.5] },
+    "cheer_01": { "rate": 14, "least": 4, "most": 8, "m": [5, 23], "f": [1, 8] },
+    "claphands_01": { "rate": 20, "least": 2, "most": 5, "m": [0.8, 4.8], "f": [1.3, 14] },
+    "drink_drinking": { "rate": 8, "least": 10, "most": 13, "m": [0, 14] },
+    "cell_phone_textmessage": { "rate": 8, "bowed": true, "least": 6, "most": 10, "m": [5, 31], "f": [5, 17] },
+    "wave_01": { "rate": 14 },
+    "sit_table_idle_neutral_01": { "rate": 8, "least": 9, "most": 14, "m": [22, 42], "f": [0, 15] }
+  },
+  "people": {
+    "f01": {"folder": "Adults/Female_Adult_01", "set": "f"},
+    "f03": {"folder": "Adults/Female_Adult_03", "set": "f", "cloth": {"force": [{"map": "body", "box": [0.31, 0, 0.39, 0.27], "kind": 1}, {"map": "body", "box": [0, 0.27, 1, 0.235], "kind": 0}]}},
+    "f06": {"folder": "Adults/Female_Adult_06", "set": "f", "bare": true, "cloth": {"force": [{"map": "body", "box": [0.31, 0.5, 0.36, 0.5], "kind": 1}]}},
+    "f11": {"folder": "Adults/Female_Adult_11", "set": "f", "cloth": {"force": [{"map": "body", "box": [0, 0.27, 0.325, 0.135], "kind": 0}, {"map": "body", "box": [0.675, 0.27, 0.325, 0.135], "kind": 0}, {"map": "body", "box": [0, 0, 0.33, 0.28], "kind": 0}, {"map": "body", "box": [0.67, 0, 0.33, 0.28], "kind": 0}], "without": [2]}},
+    "f12": {"folder": "Adults/Female_Adult_12", "set": "f", "cloth": {"force": [{"map": "body", "box": [0.31, 0, 0.36, 0.06], "kind": 1}, {"map": "body", "box": [0, 0.735, 0.33, 0.265], "kind": 0}, {"map": "body", "box": [0.67, 0.735, 0.33, 0.265], "kind": 0}, {"map": "body", "box": [0, 0, 0.31, 0.3], "kind": 0}, {"map": "body", "box": [0.69, 0, 0.31, 0.3], "kind": 0}, {"map": "body", "box": [0.44, 0.43, 0.12, 0.05], "kind": 0}]}},
+    "f17": {"folder": "Adults/Female_Adult_17", "set": "f", "cloth": {"force": [{"map": "body", "box": [0.33, 0.82, 0.34, 0.08], "kind": 1}, {"map": "body", "box": [0.92, 0.3, 0.08, 0.17], "kind": 0}, {"map": "body", "box": [0, 0, 0.33, 0.29], "kind": 0}, {"map": "body", "box": [0.67, 0, 0.33, 0.29], "kind": 0}], "wipe": [{"map": "body", "box": [0.525, 0.558, 0.032, 0.018]}, {"map": "body", "box": [0.58, 0.76, 0.034, 0.03]}]}},
+    "m01": {"folder": "Adults/Male_Adult_01", "set": "m", "cloth": {"force": [{"map": "body", "box": [0.32, 0.33, 0.07, 0.23], "kind": 1}, {"map": "body", "box": [0.6, 0.33, 0.08, 0.23], "kind": 1}, {"map": "body", "box": [0, 0.255, 0.33, 0.165], "kind": 0}, {"map": "body", "box": [0.67, 0.255, 0.33, 0.165], "kind": 0}, {"map": "body", "box": [0, 0.615, 0.33, 0.385], "kind": 0}, {"map": "body", "box": [0.67, 0.615, 0.33, 0.385], "kind": 0}]}},
+    "m04": {"folder": "Adults/Male_Adult_04", "set": "m", "cloth": {"apart": ["#0a7f9e", "#b04fa8"]}},
+    "m05": {"folder": "Adults/Male_Adult_05", "set": "m", "cloth": {"skin": 0, "apart": ["#3c4a28", "#1d2a12"], "force": [{"map": "body", "box": [0, 0.435, 0.33, 0.4], "kind": 0}, {"map": "body", "box": [0.67, 0.435, 0.33, 0.4], "kind": 0}, {"map": "body", "box": [0.465, 0.52, 0.075, 0.3], "kind": 0}, {"map": "body", "box": [0.3, 0.74, 0.13, 0.06], "kind": 1}, {"map": "body", "box": [0.56, 0.74, 0.13, 0.06], "kind": 1}]}},
+    "m11": {"folder": "Adults/Male_Adult_11", "set": "m", "cloth": {"wipe": [{"map": "body", "box": [0.08, 0.05, 0.045, 0.05]}, {"map": "body", "box": [0.888, 0.05, 0.05, 0.055]}]}},
+    "m12": {"folder": "Adults/Male_Adult_12", "set": "m", "cloth": {"force": [{"map": "body", "box": [0.3, 0, 0.38, 0.085], "kind": 0}]}},
+    "m14": {"folder": "Adults/Male_Adult_14", "set": "m"},
+    "cf1": {"folder": "Children/Female_Child_01", "set": "f", "child": true, "cloth": {"force": [{"map": "body", "box": [0, 0.26, 0.33, 0.26], "kind": 0}, {"map": "body", "box": [0.67, 0.26, 0.33, 0.26], "kind": 0}], "wipe": [{"map": "body", "box": [0.57, 0.71, 0.04, 0.024]}, {"map": "body", "box": [0.862, 0.644, 0.015, 0.014]}]}},
+    "cf2": {"folder": "Children/Female_Child_02", "set": "f", "child": true},
+    "cm1": {"folder": "Children/Male_Child_01", "set": "m", "child": true, "cloth": {"wipe": [{"map": "body", "box": [0.485, 0.565, 0.029, 0.016]}]}},
+    "cm2": {"folder": "Children/Male_Child_02", "set": "m", "child": true, "cloth": {"force": [{"map": "body", "box": [0, 0.24, 0.33, 0.19], "kind": 0}, {"map": "body", "box": [0.67, 0.24, 0.33, 0.19], "kind": 0}, {"map": "body", "box": [0, 0.6, 0.33, 0.4], "kind": 0}, {"map": "body", "box": [0.67, 0.6, 0.33, 0.4], "kind": 0}]}}
+  }
+}

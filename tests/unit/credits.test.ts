@@ -13,5 +13,6 @@ describe('the credits', () => {
     for (const word of ['Low-Poly Animated Farm Animals', 'Code-Built Props', 'CC0', 'December 28, 2026']) expect(text).toContain(word);
     expect(CREDITS.map((c) => c.text).join()).not.toMatch(/Quaternius/);
   });
+  it('name the people, their maker and their license', () => { const text = CREDITS.find((c) => c.what === 'People')!.text; for (const word of ['Microsoft Rocketbox', 'Copyright (c) 2020 Microsoft', 'MIT']) expect(text).toContain(word); });
   it('use plain sentences with no long dashes', () => { for (const c of CREDITS) expect(c.text).not.toMatch(/[\u2013\u2014]/); });
 });

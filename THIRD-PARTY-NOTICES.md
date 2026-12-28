@@ -12,6 +12,7 @@ proper read before the game is shown to the public.
 | Helvetiker Bold typeface data (`three/examples/fonts/helvetiker_bold.typeface.json`) | ships with three.js 0.180.0 | The letters on the main gate, `src/grounds/gate.ts` | MgOpen license, copyright 2004 MAGENTA Ltd. Its notice must travel with every copy. The full text is at the end of this file |
 | "Golf cart" by Eric Wilson, a 3D model | published on Poly Pizza, https://poly.pizza/m/cHsYy--qKC0, taken December 28, 2026 | The parked staff carts, in `src/grounds/models.json` | Creative Commons Attribution 3.0 (CC BY 3.0), as listed there: https://creativecommons.org/licenses/by/3.0/. It needs a visible credit, which the Credits panel on both pages gives |
 | "Low-Poly Animated Farm Animals" 1.2.1 by Code-Built Props: a cow, pig, sheep, goat, horse, donkey, alpaca, rabbit, chicken, duck and goose, with their bones and four of their clips (idle, walk, eat, call) | the full pack, sold at https://leftitrunning.itch.io/animated-farm-animals, bought by the designer on December 28, 2026 | The living animals on the grounds page, in `src/grounds/livestock.json` | CC0 1.0, as the pack's own LICENSE.txt says: https://creativecommons.org/publicdomain/zero/1.0/. No credit is asked for. The Credits panel gives one anyway |
+| Microsoft Rocketbox avatars: twelve adults, four children and their clips | https://github.com/microsoft/microsoft-rocketbox, taken December 28, 2026 | The people on the people test page, in `src/people/people.json` and `src/people/pictures/` | MIT, copyright (c) 2020 Microsoft. The full notice is at the end of this file. The Credits panel names it too |
 
 What was changed in the golf cart: `tools/models/` baked it into one still shape, scaled it to metres, named its parts and
 dropped the original colors, so the game paints it itself.
@@ -21,6 +22,11 @@ each corner, and the clips are kept as the places and turns of the bones. The an
 side by side were drawn together, and the colors were read from the pack's three palettes. The pack's own notes say that an AI
 wrote the code that made the models. Its dog, fox and cat, and its other clips, are not used and are not in the game.
 The source files of both are kept out of the repository.
+
+What was changed in the people: `tools/people/` baked them to the game's own data. The meshes were thinned to three levels of
+detail, the bones cut down to 22, the color maps made into one small picture for each person, and the clips cut into loops and
+held a little more upright. A second small picture marks the clothes, so the game can color them. A slogan, a tape's label and
+a few small marks on the clothes were painted over. The source files are kept out of the repository.
 
 An earlier animal pack, the free Farm Animal Pack by Quaternius, was tried on December 28, 2026 and removed the same day.
 None of it is in the game now.
@@ -42,7 +48,7 @@ The font licenses above are as their publishers list them. Confirm each before t
 
 ## Used to build and test, never shipped
 
-Vite 8.4.6, Vitest 5.0.5, TypeScript 7.0.2, @types/node, @types/three. Each keeps its own license in `node_modules/`.
+Vite 8.4.6, Vitest 5.0.5, TypeScript 7.0.2, meshoptimizer 1.3.0 (thins the people in the bake), @types/node, @types/three. Each keeps its own license in `node_modules/`.
 
 ## The project template
 
@@ -103,4 +109,30 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
+```
+
+## Full text: MIT license (Microsoft Rocketbox people)
+
+```text
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```

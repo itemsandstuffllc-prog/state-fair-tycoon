@@ -1,0 +1,38 @@
+{
+  "seed": 7,
+  "closest": 10,
+  "start": { "people": 1500, "height": 40 },
+  "size": [0.95, 1.05],
+  "clothes": {
+    "fold": 0.85,
+    "tops": ["#e6e1d6", "#d3d0c8", "#9b9ea1", "#6f757b", "#2d3036", "#26344f", "#3f5c80", "#7d9db5", "#a03f37", "#74303a", "#c07f8c", "#6a5683", "#4d7350", "#5f6843", "#c79c4e", "#bd6e42", "#c2ad8c", "#3f7a80"],
+    "bottoms": ["#2f4a6d", "#4a6a90", "#7f9ab5", "#26282d", "#b39d74", "#6a5a48", "#5c6470", "#1f2c47"]
+  },
+  "fade": 0.4,
+  "held": {
+    "drink_drinking": { "along": 0.095, "palm": 0.04, "parts": [{ "low": 0.03, "high": 0.041, "tall": 0.12, "from": -0.05, "color": "#e9e4d8" }, { "low": 0.0425, "high": 0.0425, "tall": 0.01, "from": 0.07, "color": "#a03f37" }] },
+    "cell_phone_textmessage": { "along": 0.1, "palm": 0.03, "box": [0.072, 0.15, 0.011], "color": "#23262b", "face": "#9fc3dc" }
+  },
+  "detail": { "far": 32, "tiny": 150 },
+  "shade": { "wide": 0.56, "lean": 1, "most": 1.4, "power": 0.42, "seated": 0.7, "pale": { "from": 60, "to": 240, "least": 0.45 } },
+  "square": {
+    "least": 60, "room": 4.6, "lamps": { "every": 15 }, "edge": { "every": 7.5 },
+    "tables": { "share": 0.035, "least": 6, "most": 60, "apart": 4.4, "wide": 1.8, "deep": 0.75, "high": 0.76, "seat": 0.42, "bench": 0.46 },
+    "stage": { "wide": 9, "deep": 3.4, "high": 0.6, "rows": 4, "across": 8 },
+    "names": ["COLD LEMONADE", "SWEET CORN", "HOT PRETZELS", "ICE CREAM", "FUNNEL CAKE", "KETTLE CORN"],
+    "colors": { "paving": "#b3a88f", "border": "#a56f58", "grass": "#ffffff", "wood": "#a5835c", "leg": "#3a4048", "stage": "#8c2f2a", "deck": "#a5825c", "roof": "#2f7f86", "trim": "#f3ecdd" }
+  },
+  "counts": [250, 1500, 3000, 6000, 10000],
+  "parties": { "adults": [0.4, 0.42, 0.1, 0.08], "sameFamily": 0.4, "children": 3, "side": 0.66, "row": 0.6, "stagger": 0.12, "body": 0.27 },
+  "roles": { "talk": 0.13, "stand": 0.09, "stop": [14, 45], "stay": [5, 13] },
+  "acts": {
+    "alone": { "idle_neutral_01": 0.3, "idle_look_around_01": 0.24, "idle_breathe_01": 0.12, "cell_phone_textmessage": 0.18, "drink_drinking": 0.12, "wave_01": 0.04 },
+    "together": { "gestic_talk_relaxed_01": 0.27, "gestic_talk_neutral_01": 0.27, "idle_neutral_01": 0.2, "idle_breathe_01": 0.1, "drink_drinking": 0.1, "cell_phone_textmessage": 0.06 },
+    "watching": { "cheer_01": 0.42, "claphands_01": 0.4, "idle_neutral_01": 0.12, "wave_01": 0.06 },
+    "performing": { "wave_01": 0.4, "claphands_01": 0.3, "gestic_talk_relaxed_01": 0.3 },
+    "seated": "sit_table_idle_neutral_01",
+    "for": [6, 16]
+  },
+  "walk": { "step": 0.1, "think": 4, "pace": [0.8, 1.2], "family": [0.68, 0.95], "gain": 1.1, "bend": 1.05, "ahead": 3.2, "arrive": 2, "still": 0.18, "wait": 2.2, "gap": 0.06, "sway": [0, 0.35, -0.35, 0.75, -0.75, 1.25, -1.25, 1.9, -1.9, 2.7] },
+  "seat": 0.105
+}

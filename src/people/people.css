@@ -1,0 +1,15 @@
+/* What the people test adds to the look of the grounds page. */
+.set { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+#counts-title { padding-right: 6px; font-weight: 700; }
+header h1 { margin-right: auto; }
+#readout { max-width: calc(100vw - 260px); }
+
+@media (max-width: 900px) {
+  header { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+  .set button, .pair button, #motion, #clothes { min-height: 40px; padding: 0 8px; font-size: 13.5px; }
+  #counts { order: 3; }
+  #readout { max-width: calc(100vw - 200px); }
+}
+@media (max-width: 640px) { header h1 { flex: 1 1 auto; } #readout { max-width: 10.5rem; } }
+/* On a phone the five numbers fit on one line without their title. It is still read out. */
+@media (max-width: 640px) { #counts-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #counts { flex-wrap: nowrap; } }
