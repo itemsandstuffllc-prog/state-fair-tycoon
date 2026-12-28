@@ -1,19 +1,10 @@
 import type { Model, Vec } from './model.ts';
 import data from './models.json';
 
-/** One baked model, as tools/models writes it. The first pose has whole points and every other pose only what differs from it. */
-interface Baked { parts: Record<string, number[]>; poses: { name: string; clip: string; points: number[] }[] }
+/** One baked model, as tools/models writes it. A thing that stands still has one pose. Any other pose would hold only what differs from the first. */
+interface Baked { parts: Record<string, number[]>; poses: { name: string; points: number[] }[] }
 
 const MODELS = data.models as unknown as Record<string, Baked>, known = new Map<string, Vec[]>();
-
-/** The clip that holds an animal's standing poses. The walking poses are kept for later. */
-const STILL = 'Idle';
-
-/** True when a thing of this name has been baked. */
-export const isBaked = (name: string): boolean => name in MODELS;
-
-/** How many standing poses a baked animal has. They come first in the file. */
-export const stillPoses = (name: string): number => MODELS[name]!.poses.filter((p) => p.clip === STILL).length;
 
 /** How many triangles a baked model has. */
 export const trianglesOf = (name: string): number => Object.values(MODELS[name]!.parts).reduce((n, ids) => n + ids.length / 3, 0);

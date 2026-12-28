@@ -6,10 +6,9 @@ import { DAY } from '../day/settings.ts';
 import { DayView } from '../day/view.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
-import { pensOf, wayOut, withPlots } from './layout.ts';
+import { wayOut, withPlots } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
-import { ANIMAL_LOOKS, cornersOf, extraPen } from './pens.ts';
 import type { AnimalSetting } from './pens.ts';
 import { placesOf, searchPlaces } from './places.ts';
 import type { Place } from './places.ts';
@@ -40,10 +39,9 @@ let goal = keep({ x: sx, z: sz, height: address.height ?? start.height, turn: ad
 let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World | null = null, cost: Cost = { calls: 0, triangles: 0 };
 // Motion is on unless the visitor's system asks for less of it, or the address says otherwise. The clock runs only while things move.
 let moving = address.motion ?? !calm, seconds = address.time ?? 0, labelled: View | null = null;
-let animals: AnimalSetting = address.animals ?? 'code';
+let animals: AnimalSetting = address.animals ?? 'modeled';
 // How far the light has gone over from the Day and Night buttons to the clock of a running day.
 let onClock = 0, clockGoal = 0, lit = -1;
-const penOfExtra = extraPen(pensOf(map));
 
 /** Sets where the camera is heading. A fast move, such as a drag, lands at once. */
 function go(next: View, now = false): void {
@@ -82,7 +80,7 @@ function setMotion(on: boolean): void {
   stale = true;
 }
 
-/** Draws the animals the other way: built in code, or from the models. */
+/** Draws the animals the other way: built in code, or modeled and alive. */
 function setAnimals(setting: AnimalSetting): void {
   if (world && setting !== animals) world.setAnimals(setting);
   animals = setting;
@@ -92,16 +90,13 @@ function setAnimals(setting: AnimalSetting): void {
   stale = true;
 }
 
-/** The name of a pen that has one of its own: the one with the animals that only the models have. */
-const penName = (ground: Point): string | undefined => (animals === 'modeled' && penOfExtra && inside(ground, cornersOf(penOfExtra, 0.8)) ? ANIMAL_LOOKS.extra.name : undefined);
-
 function hideTip(): void { tip.hidden = true; }
 
 /** Shows the name of what is under a pixel: a marker first, then a building. */
 function point(at: Point, slack: number): void {
   if (!world) return;
   const near = world.markers.map((m) => ({ m, at: pixelOf(view, [m.at[0], m.y + 1.5, m.at[1]], screen, settings) })).map((q) => ({ ...q, off: Math.hypot(q.at[0] - at[0], q.at[1] - at[1]) })).sort((a, b) => a.off - b.off)[0];
-  const ground = groundAt(view, at, screen, settings), name = near && near.off < slack ? near.m.name : penName(ground) ?? map.buildings.find((b) => inside(ground, b.polygon))?.name;
+  const ground = groundAt(view, at, screen, settings), name = near && near.off < slack ? near.m.name : map.buildings.find((b) => inside(ground, b.polygon))?.name;
   if (!name) return hideTip();
   tip.textContent = name;
   tip.hidden = false;
@@ -254,7 +249,7 @@ function tick(now: number): void {
   if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
   world.setLight(onClock > 0 ? mixLight(stillLight(night * night * (3 - 2 * night)), panels.light, onClock) : stillLight(night * night * (3 - 2 * night)));
-  world.pose(seconds);
+  world.pose(seconds, !moving);
   cost = world.draw(view, screen, settings);
   if (labelled !== view) placeLabels();
   labelled = view;
@@ -269,7 +264,7 @@ function fail(text: string): void { get('notice').textContent = text; get('notic
 /** Builds the fair once the page has had a chance to draw. */
 function open(): void {
   try {
-    world = new World(canvas, map, touch, animals);
+    world = new World(canvas, map, touch, animals, asked.settings.seed);
   } catch (error) {
     console.error(error);
     return fail('This browser cannot show the 3D view. WebGL may be turned off.');

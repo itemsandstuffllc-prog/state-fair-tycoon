@@ -10,13 +10,20 @@ proper read before the game is shown to the public.
 |---|---|---|---|
 | three.js | 0.180.0 | All 3D drawing on the grounds page | MIT, copyright three.js authors |
 | Helvetiker Bold typeface data (`three/examples/fonts/helvetiker_bold.typeface.json`) | ships with three.js 0.180.0 | The letters on the main gate, `src/grounds/gate.ts` | MgOpen license, copyright 2004 MAGENTA Ltd. Its notice must travel with every copy. The full text is at the end of this file |
-
 | "Golf cart" by Eric Wilson, a 3D model | published on Poly Pizza, https://poly.pizza/m/cHsYy--qKC0, taken December 28, 2026 | The parked staff carts, in `src/grounds/models.json` | Creative Commons Attribution 3.0 (CC BY 3.0), as listed there: https://creativecommons.org/licenses/by/3.0/. It needs a visible credit, which the Credits panel on both pages gives |
-| Farm Animal Pack by Quaternius, 3D models of a cow, a pig, a sheep, a horse and a llama | a free pack of FBX files, downloaded by the designer from https://poly.pizza/bundle/Farm-Animal-Pack-1kUvRTPLzT on December 28, 2026. The files carry no maker's name or license text | The modeled animals on the grounds page, in `src/grounds/models.json` | CC0, as listed on the maker's own page for the pack, https://quaternius.com/packs/farmanimal.html, read on December 28, 2026. The maker also has a newer license for its site, dated August 28, 2026, which does not allow passing on the model files by themselves. For that reason the source files are kept out of the repository and only the baked shapes are in the game. Have this read by someone qualified before a public release |
+| "Low-Poly Animated Farm Animals" 1.2.1 by Code-Built Props: a cow, pig, sheep, goat, horse, donkey, alpaca, rabbit, chicken, duck and goose, with their bones and four of their clips (idle, walk, eat, call) | the full pack, sold at https://leftitrunning.itch.io/animated-farm-animals, bought by the designer on December 28, 2026 | The living animals on the grounds page, in `src/grounds/livestock.json` | CC0 1.0, as the pack's own LICENSE.txt says: https://creativecommons.org/publicdomain/zero/1.0/. No credit is asked for. The Credits panel gives one anyway |
 
-What was changed in the models: `tools/models/` baked them into still poses with no bones, scaled them to metres, named
-their parts and dropped the original colors, so the game paints them itself. Some poses have a head or a body turned a
-little further than the pack's own idle clip does. The source files are not in the repository.
+What was changed in the golf cart: `tools/models/` baked it into one still shape, scaled it to metres, named its parts and
+dropped the original colors, so the game paints it itself.
+
+What was changed in the animals: `tools/models/` baked each one to the game's own data. The mesh is kept once with a bone for
+each corner, and the clips are kept as the places and turns of the bones. The animals were made larger, triangles that lay flat
+side by side were drawn together, and the colors were read from the pack's three palettes. The pack's own notes say that an AI
+wrote the code that made the models. Its dog, fox and cat, and its other clips, are not used and are not in the game.
+The source files of both are kept out of the repository.
+
+An earlier animal pack, the free Farm Animal Pack by Quaternius, was tried on December 28, 2026 and removed the same day.
+None of it is in the game now.
 
 Nothing else is bundled. The build makes no requests to other sites at run time.
 

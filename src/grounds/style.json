@@ -53,7 +53,6 @@
   "barns": {
     "zone": "barns-and-exhibits",
     "pen": { "wide": 6.5, "deep": 4.6, "gap": 5 }, "yard": { "wide": 15, "deep": 11, "off": 5.4, "most": 3 },
-    "herds": { "woolly-barn": ["sheep"], "long-stable-complex": ["horse"], "prairie-stock-center": ["cow"], "happy-hog-barn": ["pig"], "hutch-coop-pavilion": ["goat"], "other": ["cow", "goat"] },
     "herd": { "pen": 2, "yard": 7, "full": 0.6 },
     "room": { "cow": 2.5, "horse": 2.5, "pig": 1.4, "sheep": 1.4, "goat": 1.4 },
     "coats": { "cow": ["#f4efe6", "#a5623c", "#4a4340", "#d8b48a"], "horse": ["#7a4a2c", "#4b3226", "#a8713f", "#d9cfc0"], "pig": ["#eeb0a4", "#e6a093", "#6b5a55", "#d9b9a4"], "sheep": ["#f3eee2", "#e6dfcf", "#fbf7ee"], "goat": ["#b98558", "#f0e8da", "#7a6350", "#d2a878"] },

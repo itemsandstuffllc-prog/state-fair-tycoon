@@ -4,7 +4,7 @@ export interface Credit { what: string; text: string }
 /** The things in the game that someone else made and that ask for a credit, or have earned one. The full notices are in THIRD-PARTY-NOTICES.md. */
 export const CREDITS: readonly Credit[] = [
   { what: 'Golf cart', text: '"Golf cart" by Eric Wilson, from Poly Pizza (poly.pizza/m/cHsYy--qKC0). License: Creative Commons Attribution 3.0, CC BY 3.0 (creativecommons.org/licenses/by/3.0). We scaled and recolored it.' },
-  { what: 'Farm animals', text: 'Cow, pig, sheep, horse and llama from the free Farm Animal Pack by Quaternius (quaternius.com). License: CC0, free for any use. We scaled and recolored them and set them in still poses.' },
+  { what: 'Farm animals', text: '"Low-Poly Animated Farm Animals" by Code-Built Props (leftitrunning.itch.io). License: CC0 1.0, free for any use. The designer bought the pack on December 28, 2026. We scaled the animals and changed the files into the game\'s own data. The way they move is the pack\'s own.' },
 ];
 
 /** Fills the credits panel of a page and lets its button open it. */

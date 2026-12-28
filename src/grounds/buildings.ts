@@ -1,4 +1,4 @@
-import { drawOpenBarn } from './barns.ts';
+import { drawOpenBarn, drawPens } from './barns.ts';
 import type { Building, GroundsMap, Point } from './map.ts';
 import { Model, foldedRing, heightIn } from './model.ts';
 import type { Profile } from './model.ts';
@@ -180,7 +180,7 @@ export function drawBuilding(p: Parts, b: Building, toward: Point): void {
     // services.ts draws this one, with its signs.
     if (look === 'restroom-block') return;
     if (b.kind === 'stage') return drawStage(p, box, front);
-    if (look === 'historic-open-pavilion') drawOpenHall(p, box, m); else drawMass(p, ring, box, m);
+    if (look === 'historic-open-pavilion') { drawOpenHall(p, box, m); if (isOpenBarn(b)) drawPens(p, ring, b.id, random(b.id.length), true); } else drawMass(p, ring, box, m);
     EXTRAS[look ?? b.kind]?.(p, box, m, front);
   });
 }
@@ -188,7 +188,7 @@ export function drawBuilding(p: Parts, b: Building, toward: Point): void {
 /** A roof on rows of posts, with a floor. */
 function drawOpenHall(p: Parts, box: Box, m: Mass): void {
   const l = box.length / 2, w = box.width / 2, ring: Point[] = [[-l, -w], [l, -w], [l, w], [-l, w]], profile = roofProfile(m.roof, box.width, m.height, m.rise), at = heightIn(profile), eaves = grow(ring, m.over);
-  p.solid.sheet(ring, 0.15, '#b7ab95');
+  p.solid.sheet(ring, 0.06, '#b7ab95');
   p.solid.roof(eaves, profile, m.cap);
   p.solid.walls(foldedRing(outward(eaves), profile), (q) => at(q) - 0.6, at, '#1f5a5c');
   p.solid.walls(foldedRing(outward(ring), profile), m.height - 0.7, at, m.wall);

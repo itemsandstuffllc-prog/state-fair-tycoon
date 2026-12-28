@@ -1,14 +1,15 @@
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, FloatType, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RGBAFormat, RepeatWrapping, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import type { Texture } from 'three';
 import type { Parts } from './buildings.ts';
 import type { Layer } from './ground.ts';
+import type { Hide } from './livestock.ts';
 import type { Model } from './model.ts';
 import { MAIN, SECOND } from './rides.ts';
 import { random } from './shapes.ts';
 import { STYLE } from './style.ts';
 
 /** Values every material shares. Night runs from 0 to 1. Away is the side the soft light comes from, across from the sun. */
-export const shared = { night: { value: 0 }, lamps: { value: null as DataTexture | null }, noise: { value: noise() }, size: { value: new Vector2(1, 1) }, pixels: { value: 1 }, fill: { value: new Color() }, away: { value: new Vector3() }, haze: { value: new Vector4() }, reach: { value: new Vector2(0, 1) } };
+export const shared = { night: { value: 0 }, lamps: { value: null as DataTexture | null }, noise: { value: noise() }, size: { value: new Vector2(1, 1) }, pixels: { value: 1 }, fill: { value: new Color() }, away: { value: new Vector3() }, bones: { value: null as DataTexture | null }, haze: { value: new Vector4() }, reach: { value: new Vector2(0, 1) } };
 
 /** Soft noise that repeats without a seam, in three channels. */
 function noise(): DataTexture {
@@ -36,6 +37,8 @@ const SURFACES = {
   leaf: 'float lf = texture2D(uNoise, vWorld.xz * .09 + vWorld.y * vec2(.13, .09)).b; diffuseColor.rgb *= .55 + .85 * lf;',
   glass: 'vec3 pane = diffuseColor.rgb; float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky)); if (diffuseColor.a < .99) diffuseColor.rgb = pane * (.72 + .5 * sky);',
   glow: '',
+  // Animals: a little darker toward the ground. The noise is left out, or it would slide over them as they walk.
+  beast: 'diffuseColor.rgb *= mix(.8, 1., smoothstep(0., .8, vWorld.y));',
   // Everything in one: plain (0), light (1) and window (2) surfaces, told apart corner by corner. A stand or a ride then takes one draw call.
   mixed: 'diffuseColor.rgb *= vInk; vec3 pane = diffuseColor.rgb; int part = int(vPart + .5); float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; if (part == 0) diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vOwn.x + vOwn.z * .7, vOwn.y * .8 + vOwn.z * .2) * .08).r); else if (part == 2) diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky));',
   ground: `vec2 q = vWorld.xz; vec3 n1 = texture2D(uNoise, q / 23.).rgb, n2 = texture2D(uNoise, vec2(q.y, -q.x) / 190. + .37).rgb, n3 = texture2D(uNoise, q.yx / 5.).rgb; int kind = int(vSurface + .5); vec3 tint = diffuseColor.rgb; float px = max(fwidth(q.x), fwidth(q.y)); n3 = mix(n3, vec3(.5), clamp(px * .9 - .3, 0., 1.));
@@ -63,7 +66,7 @@ export type SurfaceName = keyof typeof SURFACES;
 // Lamps light whatever is near them, and less the higher up it is.
 const LAMPLIGHT = 'outgoingLight += diffuseColor.rgb * texture2D(uLamps, vWorld.xz / uSize + .5).rgb * uNight * 1.7 * smoothstep(16., 1., vWorld.y);';
 const LIGHT: Record<SurfaceName, string> = {
-  solid: LAMPLIGHT, leaf: LAMPLIGHT, ground: LAMPLIGHT,
+  solid: LAMPLIGHT, leaf: LAMPLIGHT, ground: LAMPLIGHT, beast: LAMPLIGHT,
   // Clear glass is lit by the lanterns behind it.
   glass: 'outgoingLight = mix(outgoingLight + pane * .05, pane * (.65 + .8 * sky) * (diffuseColor.a < .99 ? vec3(.95, .74, .4) : vec3(1.)), uNight);',
   glow: 'outgoingLight = mix(max(outgoingLight, diffuseColor.rgb * .7), diffuseColor.rgb * 1.3, uNight);',
@@ -75,18 +78,33 @@ const FILL = 'vec3 wn = inverseTransformDirection(normalize(normal), viewMatrix)
 const HAZE = 'outgoingLight = mix(outgoingLight, uHaze.rgb, uHaze.a * smoothstep(uReach.x, uReach.y, vViewPosition.z));';
 const AIR = { uFill: shared.fill, uAway: shared.away, uHaze: shared.haze, uReach: shared.reach };
 
+// An animal's corners follow their bones. The picture holds a row for each frame, and for each bone a place and a turn. Each copy says which two rows it is between
+// (x and y), how far it has gone over from one to the other (z), and its look and whether it wears its bell (w). A corner marks its bone, and the bell's corners are told by a mark of their own.
+const BONES = `attribute vec4 coatB; attribute vec3 coatC; attribute float extra; attribute vec4 play; uniform highp sampler2D uBones;
+void boneAt(float row, int bone, out vec3 place, out vec4 turn) {
+  int r = int(row); float t = row - float(r);
+  place = mix(texelFetch(uBones, ivec2(bone * 2, r), 0).xyz, texelFetch(uBones, ivec2(bone * 2, r + 1), 0).xyz, t);
+  turn = mix(texelFetch(uBones, ivec2(bone * 2 + 1, r), 0), texelFetch(uBones, ivec2(bone * 2 + 1, r + 1), 0), t);
+}`;
+const POSED = `int bone = int(coatB.w * 255. + .5); vec3 place, other; vec4 turn, spun; boneAt(play.y, bone, place, turn); turn = normalize(turn);
+if (play.z < 1.) { boneAt(play.x, bone, other, spun); spun = normalize(spun); place = mix(other, place, play.z); turn = normalize(mix(dot(spun, turn) < 0. ? -spun : spun, turn, play.z)); }
+vec3 own = extra > .5 && play.w < 3.5 ? vec3(0.) : position; vec3 transformed = place + own + 2. * cross(turn.xyz, cross(turn.xyz, own) + turn.w * own);`;
+const COAT = '#include <color_vertex>\nfloat look = mod(play.w, 4.); vColor = look > 1.5 ? coatC : look > .5 ? coatB.rgb : vColor;';
+
 /** How thick the haze is at a view height: none close up, and its most when zoomed well out. */
 export function hazeAt(height: number): number { const { most, from, over } = STYLE.air.haze, t = Math.min(1, Math.max(0, (height - from) / over)); return most * t * t * (3 - 2 * t); }
 
 /** Makes one of the fair's materials: soft matte light, vertex colours, and the shared noise and lamps. */
 export function material(kind: SurfaceName): MeshLambertMaterial {
-  const flat = kind === 'ground', mixed = kind === 'mixed', m = new MeshLambertMaterial({ vertexColors: true, shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}), transparent: kind === 'glass' });
+  const flat = kind === 'ground', mixed = kind === 'mixed', beast = kind === 'beast', m = new MeshLambertMaterial({ vertexColors: true, flatShading: beast, shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}), transparent: kind === 'glass' });
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, ...AIR });
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}`)
+    Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, ...(beast ? { uBones: shared.bones } : {}), ...AIR });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}${beast ? BONES : ''}`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\nvec4 atWorld = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\natWorld = instanceMatrix * atWorld;\n#endif\nvWorld = (modelMatrix * atWorld).xyz;${flat ? 'vSurface = surface;' : ''}${mixed ? 'vOwn = position; vPart = mod(part, 4.); vInk = part > 7.5 ? tintB : part > 3.5 ? tintA : vec3(1.);' : ''}`);
+    // The light on an animal takes the slope of each face as it is drawn, so its corners carry none.
+    if (beast) shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0., 1., 0.);').replace('#include <begin_vertex>', POSED).replace('#include <color_vertex>', COAT);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize, uReach; uniform vec3 uFill, uAway; uniform vec4 uHaze;`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${LIGHT[kind]}\n${kind === 'solid' || kind === 'leaf' ? FILL : mixed ? `if (part == 0) { ${FILL} }` : ''}\n${HAZE}\n#include <opaque_fragment>`);
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${LIGHT[kind]}\n${kind === 'solid' || kind === 'leaf' || beast ? FILL : mixed ? `if (part == 0) { ${FILL} }` : ''}\n${HAZE}\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `grounds-${kind}`;
   return m;
@@ -142,6 +160,24 @@ export function geometryOf(models: readonly Pick<Model, 'points' | 'colors'>[], 
   g.setAttribute('color', new BufferAttribute(colors, size, true));
   if (layers) g.setAttribute('surface', new BufferAttribute(surface, 1));
   g.computeVertexNormals();
+  return g;
+}
+
+/** The bones of every animal in every frame, as a picture the graphics card can read. */
+export function bonesTexture({ width, height, values }: { width: number; height: number; values: Float32Array }): DataTexture {
+  const texture = new DataTexture(values, width, height, RGBAFormat, FloatType);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** The shape of one kind of animal for the beast material: corners shared by their triangles, each with its bone and its colour in three looks. */
+export function hideGeometry(h: Hide): BufferGeometry {
+  const n = h.of.length, coats = [new Uint8Array(n * 3), new Uint8Array(n * 4), new Uint8Array(n * 3)], g = new BufferGeometry();
+  h.colors.forEach((looks, i) => coats.forEach((list, k) => { const each = k === 1 ? 4 : 3; paint.set(looks[k]!); list.set([paint.r * 255, paint.g * 255, paint.b * 255], i * each); if (k === 1) list[i * each + 3] = h.of[i]!; }));
+  g.setAttribute('position', new BufferAttribute(h.points, 3));
+  (['color', 'coatB', 'coatC'] as const).forEach((name, k) => g.setAttribute(name, new BufferAttribute(coats[k]!, k === 1 ? 4 : 3, true)));
+  g.setAttribute('extra', new BufferAttribute(Uint8Array.from(h.of, (b) => Number(b === h.extra)), 1));
+  g.setIndex(new BufferAttribute(h.faces, 1));
   return g;
 }
 

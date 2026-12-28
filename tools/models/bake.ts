@@ -1,12 +1,8 @@
-// Turns a modeled animal with bones, or a plain OBJ model, into still poses made of whole numbers. Reads no files, so the tests can run it.
-import { AnimationMixer, Euler, MathUtils, Quaternion, Vector3 } from 'three';
-import type { AnimationClip, Material, Object3D, SkinnedMesh } from 'three';
+// Turns a plain OBJ model into still shapes made of whole numbers. Reads no files, so the tests can run it.
+import { MathUtils } from 'three';
 
-/** The only clips a pose may come from. */
-export const ALLOWED: readonly string[] = ['Idle', 'WalkSlow'];
-
-/** A moment to bake: a clip and a second in it, with extra turns for some bones, in degrees about x, y and z. */
-export interface Moment { name: string; clip: string; at: number; bend?: Record<string, readonly number[]> }
+/** A pose to bake: what it is called. A thing that stands still has one. */
+export interface Moment { name: string }
 
 /** Loose triangles: three numbers for each corner, and a material name for each triangle. */
 export interface Soup { points: number[]; materials: string[] }
@@ -15,54 +11,10 @@ export interface Soup { points: number[]; materials: string[] }
 export interface Split { from: string; to: string; low?: readonly (number | null)[]; high?: readonly (number | null)[] }
 
 /** One baked model. The first pose has whole points. Every other pose has only what differs from the first. All points are whole numbers of the file's unit. */
-export interface Baked { length: number; source: number; parts: Record<string, number[]>; poses: { name: string; clip: string; at: number; points: number[] }[] }
+export interface Baked { length: number; source: number; parts: Record<string, number[]>; poses: { name: string; points: number[] }[] }
 
 /** What to make: the length in metres, the unit of the whole numbers, a turn about the up axis in degrees, and a part name for each material. */
 export interface Recipe { length: number; unit: number; turn?: number; parts: Readonly<Record<string, string>>; splits?: readonly Split[] }
-
-/** Finds a clip by its plain name. Throws for a clip that is not allowed, whether the file has it or not. */
-export function clipOf(clips: readonly AnimationClip[], name: string): AnimationClip {
-  if (!ALLOWED.includes(name)) throw new Error(`the clip ${name} may not be baked`);
-  const clip = clips.find((c) => c.name.split('|').at(-1) === name);
-  if (!clip) throw new Error(`there is no clip named ${name}`);
-  return clip;
-}
-
-/** Evenly spaced moments of one clip, from its start to just before it comes round again. */
-export function evenly(clips: readonly AnimationClip[], name: string, count: number): Moment[] {
-  const { duration } = clipOf(clips, name);
-  return Array.from({ length: count }, (_, i) => ({ name: `${name} ${i + 1}`, clip: name, at: +((duration * i) / count).toFixed(3) }));
-}
-
-/** Poses a skinned mesh at a moment and gives every triangle where its corners then are. */
-export function poseAt(root: Object3D, clips: readonly AnimationClip[], moment: Moment): Soup {
-  const mixer = new AnimationMixer(root), out: Soup = { points: [], materials: [] }, v = new Vector3();
-  mixer.clipAction(clipOf(clips, moment.clip)).play();
-  mixer.setTime(moment.at);
-  for (const [name, turn] of Object.entries(moment.bend ?? {})) {
-    const bone = root.getObjectByName(name);
-    if (!bone) throw new Error(`there is no bone named ${name}`);
-    // The turn is about the model's own axes, so x always nods and y always looks aside, whichever way the bone was built.
-    root.updateMatrixWorld(true);
-    const [x = 0, y = 0, z = 0] = turn.map((d) => MathUtils.degToRad(d)), own = bone.parent!.getWorldQuaternion(new Quaternion()).premultiply(root.getWorldQuaternion(new Quaternion()).invert());
-    bone.quaternion.premultiply(own.clone().invert().multiply(new Quaternion().setFromEuler(new Euler(x, y, z, 'YXZ'))).multiply(own));
-  }
-  root.updateMatrixWorld(true);
-  root.traverse((o) => {
-    const mesh = o as SkinnedMesh;
-    if (!mesh.isSkinnedMesh) return;
-    mesh.skeleton.update();
-    const g = mesh.geometry, count = g.index?.count ?? g.getAttribute('position').count, list = ([] as Material[]).concat(mesh.material), groups = g.groups.length ? g.groups : [{ start: 0, count, materialIndex: 0 }];
-    for (const { start, count: n, materialIndex } of groups) for (let i = start; i < start + n; i++) {
-      mesh.getVertexPosition(g.index ? g.index.getX(i) : i, v).applyMatrix4(mesh.matrixWorld);
-      out.points.push(v.x, v.y, v.z);
-      if ((i - start) % 3 === 0) out.materials.push(list[materialIndex ?? 0]!.name);
-    }
-  });
-  mixer.stopAllAction();
-  mixer.uncacheRoot(root);
-  return out;
-}
 
 /** Reads the corners, faces and material names of an OBJ file. Faces with more than three corners are cut into triangles. Nothing else in the file is used. */
 export function readObj(text: string): Soup {
@@ -104,6 +56,6 @@ export function bake(poses: readonly { moment: Moment; soup: Soup }[], recipe: R
   });
   return {
     length: recipe.length, source: first.materials.length, parts,
-    poses: poses.map(({ moment: { name, clip, at } }, n) => ({ name, clip, at, points: shared.flatMap((i) => [0, 1, 2].map((k) => whole[n]![i * 3 + k]! - (n ? whole[0]![i * 3 + k]! : 0))) })),
+    poses: poses.map(({ moment: { name } }, n) => ({ name, points: shared.flatMap((i) => [0, 1, 2].map((k) => whole[n]![i * 3 + k]! - (n ? whole[0]![i * 3 + k]! : 0))) })),
   };
 }

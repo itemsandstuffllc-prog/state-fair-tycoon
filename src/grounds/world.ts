@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, 
 import type { Material } from 'three';
 import { stillLight } from '../day/light.ts';
 import type { Light, Rgb } from '../day/light.ts';
-import { ANIMALS, herdsOf } from './animals.ts';
+import { ANIMALS } from './animals.ts';
 import { drawYards } from './barns.ts';
 import { drawBuildings, newParts, roofTop } from './buildings.ts';
 import { headingOf } from './camera.ts';
@@ -11,6 +11,7 @@ import { cartsOf, drawCart } from './carts.ts';
 import { COPIES, drawGates, drawLift, drawPlots, drawSpots } from './features.ts';
 import { drawStalls } from './games.ts';
 import { glasshouseLights } from './glasshouse-plan.ts';
+import { Flock } from './flock.ts';
 import { groundLayers, lightField, nightLights } from './ground.ts';
 import { boothsOf, fencesOf, lampsOf, ridesOf, servicesOf, stallsOf, standsOf, takenGround, treeKinds, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
@@ -55,13 +56,21 @@ export class World {
   /** How many times the picture of the shadows has been drawn. */
   shadowsDrawn = 0;
   private readonly map: GroundsMap;
-  /** The animals: a mesh for each kind built in code, or for each barn when they are modeled. From far off they are too small to see and are left out. */
+  /** The animals that are built in code, a mesh for each kind. They stand still. */
   private herds: Mesh[] = [];
+  /** The living animals. From far off all animals are too small to see and are left out. */
+  private flock: Flock | null = null;
+  private readonly seed: number | undefined;
+  private readonly touch: boolean;
+  private seconds = 0;
+  private still = false;
   private readonly solid: Material;
 
   /** Builds everything from a map in scene units. Throws when the browser has no WebGL. */
-  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'code') {
+  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'modeled', seed?: number) {
     this.map = map;
+    this.seed = seed;
+    this.touch = touch;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.75 : 2));
     this.renderer.shadowMap.enabled = true;
@@ -177,19 +186,25 @@ export class World {
     return mesh;
   }
 
-  /** Draws all the animals again, built in code or modeled. Nothing else on the grounds changes. */
+  /** Draws the animals the other way: built in code, or modeled and alive. Nothing else on the grounds changes. */
   setAnimals(setting: AnimalSetting): void {
     for (const mesh of this.herds) { this.scene.remove(mesh); mesh.geometry.dispose(); if (mesh instanceof InstancedMesh) mesh.dispose(); }
-    const animals = animalsIn(pensOf(this.map), setting);
-    this.herds = setting === 'modeled'
-      ? herdsOf(animals).map((herd) => { const mesh = this.add([herd], this.solid); mesh.frustumCulled = true; return mesh; })
-      : Object.entries(ANIMALS).map(([kind, shape]) => this.copy(shape(), this.solid, animals.filter((a) => a.kind === kind), true, true));
+    if (this.flock) { this.scene.remove(...this.flock.meshes); this.flock.dispose(); }
+    this.herds = [];
+    this.flock = null;
+    const pens = pensOf(this.map);
+    if (setting === 'modeled') { this.flock = new Flock(pens, this.seed); this.scene.add(...this.flock.meshes); } else {
+      const animals = animalsIn(pens);
+      this.herds = Object.entries(ANIMALS).map(([kind, shape]) => this.copy(shape(), this.solid, animals.filter((a) => a.kind === kind), true, true));
+    }
     // The picture of the shadows still shows the old ones.
     this.shadow = { x: Infinity, z: 0, reach: 0 };
   }
 
-  /** Puts everything that moves where it is at a second. The still parts of the fair are not touched. */
-  pose(seconds: number): void {
+  /** Puts everything that moves where it is at a second. The still parts of the fair are not touched. Held still, the animals stand or eat instead of stopping in mid step. */
+  pose(seconds: number, still = false): void {
+    this.seconds = seconds;
+    this.still = still;
     this.movers.pose(seconds);
     if (this.strips.visible) driftLights(seconds);
   }
@@ -227,7 +242,10 @@ export class World {
     Object.assign(cam, { left: -w, right: w, top: h, bottom: -h, near: 1, far: far * 2.5 });
     cam.updateProjectionMatrix();
     shared.pixels.value = (screen.height * this.renderer.getPixelRatio()) / view.height;
-    for (const mesh of this.herds) mesh.visible = view.height < STYLE.far.animals;
+    const close = view.height < STYLE.far.animals;
+    for (const mesh of this.herds) mesh.visible = close;
+    if (close) this.flock?.pose(this.seconds, { x: view.x, z: view.z, heading: a, across: w, along: h / Math.sin(pitch), height: view.height }, this.from, shared.night.value > 0.5, this.still, this.touch);
+    else this.flock?.hide();
     shared.haze.value.w = Math.min(0.9, hazeAt(view.height) * this.hazy);
     shared.reach.value.set(far + view.height * STYLE.air.haze.near, far + view.height * STYLE.air.haze.far);
     this.fitShadow(view, Math.hypot(w, h / Math.sin(pitch)));
