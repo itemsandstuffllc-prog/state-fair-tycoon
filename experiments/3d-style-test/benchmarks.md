@@ -224,4 +224,31 @@ Reading:
 - **Draw calls did not change** (49 at High, 38 at Medium, 34 at Low at night) and triangle counts fell slightly.
 - At 6,000 guests knots still form at the busiest corners. About 1 walker in 17,000 at any moment has waited over 20 seconds.
 
-Still needed: this pass on the RX 5500 PC and on the phone.
+Still needed: this pass on the phone.
+
+### The same pass on the second desktop PC, full screen in Chrome, December 27, 2026
+
+Run remotely by Claude in one unbroken batch, so no row is spoiled by a gap. Settings: High, Restored, No theme, flat camera, canvas 1920 x 900. Graphics: AMD Radeon RX 5500.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 57.4 | 54.2 | 1.4 | 4.8 | 47 | 576,645 |
+| High | 1,000 | Day | 57.3 | 53.9 | 1.5 | 6.5 | 47 | 852,485 |
+| High | 3,000 | Day | 57.4 | 54.0 | 2.3 | 6.1 | 47 | 982,015 |
+| High | 6,000 | Day | 57.4 | 53.9 | 2.9 | 7.9 | 47 | 1,478,427 |
+| High | 250 | Night | 57.4 | 54.5 | 1.2 | 4.5 | 49 | 577,029 |
+| High | 1,000 | Night | 57.5 | 54.7 | 1.5 | 5.4 | 49 | 852,869 |
+| High | 3,000 | Night | 57.6 | 54.9 | 2.2 | 6.1 | 49 | 982,399 |
+| High | 6,000 | Night | 57.4 | 54.6 | 3.0 | 8.0 | 49 | 1,478,811 |
+| Medium | 1,000 | Night | 57.6 | 54.6 | 1.4 | 5.1 | 38 | 490,921 |
+| Medium | 6,000 | Night | 57.6 | 54.6 | 2.9 | 7.7 | 38 | 1,260,921 |
+| Low | 1,000 | Night | 57.5 | 54.5 | 1.5 | 2.1 | 34 | 407,128 |
+| Low | 6,000 | Night | 57.6 | 54.3 | 2.8 | 5.6 | 34 | 1,177,128 |
+
+Reading:
+
+- **Path finding costs about half a millisecond of script time at 3,000 and 6,000 guests.** CPU time went from 1.7 to 2.2 ms at 3,000 and from 2.4 to 3.0 ms at 6,000. At 1,000 guests it barely moved, 1.4 to 1.5 ms.
+- **Graphics time did not change.**
+- **The heaviest case** is still High with 6,000 guests at night: 11.0 ms a frame, 66% of the budget, up from 10.3 ms.
+- **Every row is valid** this time, and the frame rate never left 57 fps.
+
