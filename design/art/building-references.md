@@ -262,6 +262,25 @@ Source: eight photos from Alex of food stands at fairs. Vendor names, brand name
 
 In the game: every stand is assembled from these parts, so two stands of the same type and grade still differ. Neighbors never share a color pair. Flags are plain stripes or pennants in the stand's own colors. Because the camera looks down, the roof and the topper carry the look, so each roof gets something on it. Proposed: the sign shows whether a vendor sells one thing or a bit of everything.
 
+### Food trucks and a food trailer
+
+Source: four photos from Alex on December 28. Three are trucks and one is a trailer. Business names, phone numbers, web addresses, logos and the artwork on the real vehicles are not used.
+
+**What each one shows**
+
+1. **A step van in mint green with an orange-red band along the bottom.** A flat-fronted delivery van with a big windshield. The serving window runs most of the kerb side. Its cover lifts up on struts and becomes the awning. A steel shelf under the window holds sauce bottles. The name runs in a band along the top of the side. Roof hatches are propped open. A customer stands at the window.
+2. **A small old van with ribbed sides, cream on top and pale blue below.** A box sign stands on a frame on the roof, wider than the cab, with large raised letters. A scalloped orange awning hangs over the serving hatch. A chalkboard menu is fixed beside the hatch. Round headlights, pale wheels.
+3. **A step van with a wrap over the whole body.** One giant picture of the food fills the back third. A headline band along the roofline lists what it sells. The serving side opens in three bays under one long lift-up cover. Small picture cards hang in a row above the window and printed menus sit beside it. One bay is marked for ordering and one for pick-up. Polished steel under the window. A contact strip runs along the skirt. Blue roof hatches tilt open. A bin stands by the back wheel.
+4. **A box trailer in orange.** Two axles close together with white wheels under small mudguards. A tongue at the front with a hitch and a jockey wheel. A leg at each corner holds it level. A sliding glass window with a steel shelf that folds down. An air conditioning unit on the roof. A door in the end wall. Spotlights at the top corners. A menu board beside the window and food pictures across the lower half.
+
+**What goes into the game**
+
+- **Two truck bodies.** The step van: long, tall, flat front, twin back wheels. The small old van: short, rounded, ribbed, with a roof sign.
+- **Truck parts.** A window cover that lifts into an awning on struts, propped roof hatches, a name band along the roofline, a steel shelf with bottles, menu panels beside the window, a row of picture cards above it, a skirt strip, a bin by the back wheel, and a cab with windshield, mirrors, grille and lights.
+- **Trailer parts.** Twin axles with mudguards, a tongue with a jockey wheel, corner legs, a sliding window with a fold-down shelf, a roof air conditioner, an end door and corner spotlights.
+- **Wraps.** One large, simple picture of the stand's own food on the back third, made of flat shapes in the stand's colors. Never a copy of real artwork.
+- **Where they sit on the grade ladder.** Grade 1: a plain white trailer or a plain old van. Grade 2: a one-color step van with a band. Grade 3: a full wrap, or the small van with its roof sign and awning. Grade 4: a wrap with a roof sign and light bars.
+
 ## Big vendor hall
 
 Source: three photos from Alex: the entrance, and two inside.
@@ -407,7 +426,6 @@ Two photos of each is plenty. A view that shows the roof helps most, since the g
 1. Dairy building: the outside.
 2. One livestock barn up close.
 3. Fine arts building, as it looks now. Its current state is not confirmed.
-4. A food truck.
-5. A game stall from the front, at eye level.
-6. The butterfly house in the nature park, and where it and the bird house sit.
-7. The state-run food court, the kiddie ride area up close, and one of the other gates.
+4. A game stall from the front, at eye level.
+5. The butterfly house in the nature park, and where it and the bird house sit.
+6. The state-run food court, the kiddie ride area up close, and one of the other gates.
