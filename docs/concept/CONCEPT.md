@@ -1953,6 +1953,15 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 57. **A farm dog:** decided December 28: dropped for now. **Idea for a later
     fair:** a dog show.
 58. **Pull request 3** was merged into main on December 28 on your word.
+59. **The older games move:** decided December 28: yes. The ponies of Pony Dash
+    and the ducks of Duck Pond move, the way the balloons and the water race
+    of the newer stalls do.
+60. **Wear on game stalls and market booths:** decided December 28: no. They
+    get no grades. Only the food stands wear with their grade.
+61. **The pens after the llama and rabbit:** decided December 28: right as
+    built. Ducks and geese are in the two old rabbit pens, goats stand with
+    the donkeys, and the kids' barn has sheep with goats and chickens with
+    ducks.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
