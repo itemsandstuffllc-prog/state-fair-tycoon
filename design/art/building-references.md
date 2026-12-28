@@ -508,6 +508,39 @@ Source: two photos from Alex on December 28 of a butterfly house that is not at 
 - **Planters and upright evergreens** by the doors.
 - **The bird house beside it stays as it is,** a timber and mesh frame. The two should not look alike.
 
+## New showcase hall, with the food hall
+
+Source: two photos from Alex on December 28 of the newly built hall in the middle of the real grounds, with his words "we do have some newly constructed buildings at the grounds we could use". The two photos are the front and the side of one building: the hall holds a history exhibit and a food hall of six local restaurants with air conditioning (https://www.tribtoday.com/news/local-news/2026/07/ohio-state-fair-opens-for-171st-year/). The building's real name, the exhibit's name and the restaurants' names are not used. In the game it is the Hometown Showcase.
+
+**The front, seen from the chairlift**
+
+- A tall hall in red brick. The front wall rises to a shallow point, with square brick piers at the corners that stand a little proud of the wall.
+- One giant arched window of dark glass fills the middle of the front, three stories high. A dark band runs across its foot with the hall's name in white capital letters. The doors are set back under the band.
+- A tall narrow blade sign in teal with white letters stands up the left corner pier, like an old theater sign.
+- The side wall is plain brick divided by piers, with one tall dark window near the front.
+- Planters of flowers stand by the doors. A line of guests waits to get in.
+- The forecourt is pale concrete with curved score lines. On it: one very large round blue shade umbrella over picnic tables, a dark information post with a yellow top, lawn panels and a big tree.
+
+**The food hall side**
+
+- Two stories of the same red brick. A long covered gallery runs along the upper floor under a dark metal roof on thin posts.
+- An arched doorway at ground level with a dark band over it that says FOOD HALL in white letters.
+- Wide pale steps climb to a raised terrace with café tables and dark umbrellas.
+- Over the terrace, three curved canopies in a row, like slices of a barrel, in pale see-through panels on dark steel posts. Each one steps a little lower than the last.
+- At the left end, a taller brick block with a glass corner two stories high and a flat dark canopy over its door.
+- The plaza is red brick laid in a zigzag pattern with pale concrete bands. A round planting bed with dark mulch and low shrubs sits in the middle, ringed by a pale path. Black lamp posts with flat disc tops.
+
+**What goes into the game**
+
+- **The Hometown Showcase gets this look.** Red brick, a pointed front with a giant arched window, a blade sign, a name band, and on one side the gallery, the steps, the terrace and the three curved canopies.
+- **Its plaza:** brick paving, the round planting bed, disc-top lamps, and the big blue shade umbrella with picnic tables.
+- **At night** the arched window glows and the terrace is lit under its canopies.
+- Proposed, not decided: the food hall is six indoor restaurant spots the player fills. It is air conditioned, so it counts as a place to cool off on hot days and as shelter in rain.
+
+## The art gallery
+
+Alex, December 28: no photo could be found, and he thinks it is just a plain brick building. In the game the Willow Art Gallery is drawn as a small plain brick building with a few windows, one door and a small sign. No photo is needed.
+
 ## Size check: the map's buildings are too big
 
 Found December 27 from the floor plan above. The fair's printed visitor map draws buildings larger than life, and `assets/data/ohio/map.json` was traced from it.
@@ -544,5 +577,4 @@ Proposed: use the difference. Where a building has an old look and a renovated l
 Two photos of each is plenty. A view that shows the roof helps most, since the game looks down.
 
 1. One livestock barn up close.
-2. Fine arts building, as it looks now. Its current state is not confirmed.
-3. The state-run food court, the kiddie ride area up close, and one of the other gates.
+2. The state-run food court, the kiddie ride area up close, and one of the other gates.
