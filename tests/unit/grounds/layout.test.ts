@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import data from '../../../src/grounds/map.json';
 import { roofTop } from '../../../src/grounds/buildings.ts';
 import { groundLayers, lightField, mixColors } from '../../../src/grounds/ground.ts';
-import { boothsOf, fencesOf, lampsOf, ridesOf, slideOf, standsOf, takenGround, treesOf, wayOut } from '../../../src/grounds/layout.ts';
+import { boothsOf, fencesOf, hutOnWay, lampsOf, mapSpots, ridesOf, servicesOf, slideOf, standOnWay, standsOf, takenGround, treesOf, wayOut } from '../../../src/grounds/layout.ts';
 import { readMap, sceneMap } from '../../../src/grounds/map.ts';
 import { markersOf, placesOf, searchPlaces } from '../../../src/grounds/places.ts';
 import { inside, nearestOn } from '../../../src/grounds/shapes.ts';
-import { STYLE } from '../../../src/grounds/style.ts';
+import { STANDS, STYLE } from '../../../src/grounds/style.ts';
 
 const map = sceneMap(readMap(data)), taken = takenGround(map), rides = ridesOf(map, taken), lamps = lampsOf(map, taken), trees = treesOf(map, taken);
 const outdoor = map.foodLots.filter((r) => r.line);
@@ -19,6 +19,29 @@ describe('laying out the grounds', () => {
       expect(stands.length, row.id).toBe(row.count);
       expect(stands.filter((s) => map.buildings.some((b) => inside([s.x, s.z], b.polygon))), row.id).toEqual([]);
     }
+  });
+  it('moves no food stand and no outdoor service, since the map already has them on clear ground', () => {
+    for (const row of outdoor) {
+      const spots = mapSpots(row, map);
+      standsOf(row, map).forEach((s, i) => expect([s.x, s.z, s.turn, s.scale], `${row.id}, stand ${i + 1}`).toEqual([...spots[i]!.at, spots[i]!.turn, 1]));
+    }
+    for (const [i, s] of servicesOf(map).entries()) expect(s.at, s.id).toEqual(map.guestServices[i]!.at);
+  });
+  it('keeps every stand off the streets, the water and the other rows', () => {
+    const all = outdoor.flatMap((row) => standsOf(row, map).map((s) => ({ ...s, row: row.id })));
+    for (const s of all) {
+      expect(Math.min(...map.bounds.streets.map((w) => nearestOn([s.x, s.z], w.line).distance)), s.row).toBeGreaterThan(STYLE.widths.street / 2 + Math.hypot(STANDS.room.wide, STANDS.room.deep) / 2);
+      expect(map.water.some((w) => inside([s.x, s.z], w.polygon)), s.row).toBe(false);
+      for (const q of all) if (q.row !== s.row) expect(Math.hypot(q.x - s.x, q.z - s.z), `${s.row} and ${q.row}`).toBeGreaterThan(STANDS.room.wide);
+    }
+  });
+  it('knows a stand or a hut on a walkway, or too close to one, from one beside it', () => {
+    const line: [number, number][] = [[0, -50], [0, 50]], small = { ...map, walkways: [{ id: 'way', name: 'Way', line }] }, edge = STYLE.widths.path / 2, east = Math.PI / 2;
+    const stand = edge + STANDS.room.deep / 2, hut = edge + STYLE.services.room / 2;
+    expect([0, stand, stand + 0.4].map((x) => standOnWay([x, 0], -east, small))).toEqual([true, true, false]);
+    // Turned a little, one front corner reaches over the edge.
+    expect(standOnWay([stand + 0.4, 0], -east + 0.4, small)).toBe(true);
+    expect([0, hut, hut + 0.4].map((x) => hutOnWay([x, 0], small))).toEqual([true, true, false]);
   });
   it('faces both sides of the food street inward', () => {
     const [east, west] = ['east', 'west'].map((side) => standsOf(outdoor.find((r) => r.id === `snack-street-${side}-side`)!, map)[8]!);

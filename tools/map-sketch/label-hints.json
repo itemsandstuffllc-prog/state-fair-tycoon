@@ -40,6 +40,7 @@
     }
   },
   "markers": {
+    "information-3": [-6, 4],
     "first-aid-building": [-16, 0],
     "first-aid": [14, 0],
     "information-1": [-26, 0],
@@ -58,6 +59,7 @@
     "ohio-showcase-food-court": [52, -36],
     "agriculture-center-food-court": [54, 2],
     "carousel-plaza-food": [-4, 28],
+    "town-square-food": [10, 42],
     "cardinal-paths-booths": [0, 40]
   },
   "streets": [

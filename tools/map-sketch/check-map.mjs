@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runnerImport } from 'vite';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const map = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/ohio/map.json'), 'utf8'));
@@ -116,6 +117,18 @@ for (const s of [...map.transport.shuttles, map.transport.trolley]) {
   for (const t of s.stops) if (Math.min(...s.line.slice(1).map((p, i) => segDist(t.at, [s.line[i], p])), segDist(t.at, [s.line.at(-1), s.line[0]])) > EDGE) bad(`${t.id} is off its route`);
   for (const b of B) if (along(s.line, false).some((p) => inside(p, b.polygon) && edgeDist(p, b.polygon) > EDGE)) bad(`route ${s.id} runs through ${b.id}`);
 }
+
+// Food stands and outdoor services keep off the walkways. The rule and the spots come from the game's own layout code,
+// and its sizes from src/grounds/style.json and stands.json, so this check and the page cannot drift apart.
+const load = async (file) => (await runnerImport(path.join(root, file), { root, configFile: false, logLevel: 'error' })).module;
+const layout = await load('src/grounds/layout.ts'), scene = (await load('src/grounds/map.ts')).sceneMap(map);
+for (const row of scene.foodLots) {
+  const spots = layout.mapSpots(row, scene), on = spots.flatMap((s, i) => (layout.standOnWay(s.at, s.turn, scene) ? [i + 1] : []));
+  if (on.length) bad(`${row.id}: ${on.length} of ${spots.length} stands on or too close to a walkway, counted along the line: ${on.join(', ')}`);
+}
+const huts = scene.guestServices.filter((s) => !s.building);
+for (const s of huts) if (layout.hutOnWay(s.at, scene)) bad(`${s.id} is on or too close to a walkway, ${layout.nearestWay(s.at, scene.walkways).distance.toFixed(1)} m from its middle line`);
+console.log(`checked against the walkways: ${scene.foodLots.reduce((n, r) => n + layout.mapSpots(r, scene).length, 0)} outdoor stands, ${huts.length} outdoor services`);
 
 // Counts.
 const sum = (list, kind) => list.filter((f) => !kind || f.kind === kind).reduce((n, f) => n + f.count, 0);

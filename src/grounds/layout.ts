@@ -25,6 +25,28 @@ function footprint([x, z]: Point, turn: number, wide: number, deep: number): Poi
   return points;
 }
 
+/** The least gap between the edge of a walkway and a stand or a hut beside it, in metres. */
+const GAP = 0.3;
+
+/** True when a stand at a spot would stand on a walkway or too close to one. */
+export function standOnWay(p: Point, turn: number, map: GroundsMap, scale = 1): boolean {
+  const w = STANDS.room.wide * scale, d = STANDS.room.deep * scale, path = STYLE.widths.path / 2 + GAP, { distance } = nearestWay(p, map.walkways);
+  return distance < path + d / 2 || (distance < path + Math.hypot(w, d) / 2 && footprint(p, turn, w, d).some((q) => nearestWay(q, map.walkways).distance < path));
+}
+
+/** True when a hut at a spot would stand on a walkway or too close to one. */
+export const hutOnWay = (p: Point, map: GroundsMap): boolean => nearestWay(p, map.walkways).distance < (STYLE.widths.path + STYLE.services.room) / 2 + GAP;
+
+/** Where the map puts each stand of a row, before anything makes it step aside: evenly along the row's line, facing the guests. */
+export function mapSpots(row: Row, map: GroundsMap): { at: Point; along: Point; side: number; turn: number }[] {
+  return spread(row.line ?? [], row.line ? row.count : 0).map(({ at, along }) => {
+    const way = nearestWay(at, row.zone === map.foodSpine.zone ? [map.foodSpine] : map.walkways), area = map.rideAreas.find((r) => inside(at, r.polygon));
+    // Stands inside a ride area look into it, unless a walkway runs right by.
+    const to = area && way.distance > 25 ? centroid(area.polygon) : way.at, side = along[0] * (to[1] - at[1]) - along[1] * (to[0] - at[0]) > 0 ? 1 : -1;
+    return { at, along, side, turn: turnTo([-along[1] * side, along[0] * side]) };
+  });
+}
+
 /** Keeps the answer for each map, since the same layout is asked for many times. */
 function once<T>(make: (map: GroundsMap) => T): (map: GroundsMap) => T {
   const known = new WeakMap<GroundsMap, T>();
@@ -33,18 +55,13 @@ function once<T>(make: (map: GroundsMap) => T): (map: GroundsMap) => T {
 
 /** Where every outdoor food stand goes, by the id of its row. */
 const allStands = once((map: GroundsMap): Map<string, Copy[]> => {
-  const { wide, deep, street } = STANDS.room, solid = [...map.buildings, ...map.water], path = STYLE.widths.path / 2 + 0.3, placed: Copy[] = [], booths = map.merchandise.flatMap((r) => boothsOf(r, map)), spots = [...map.landmarks, ...map.stages, ...map.attractions].flatMap((f) => (f.at && !f.building ? [f.at] : [])), slide = slideOf(map);
+  const { wide, deep, street } = STANDS.room, solid = [...map.buildings, ...map.water], placed: Copy[] = [], booths = map.merchandise.flatMap((r) => boothsOf(r, map)), spots = [...map.landmarks, ...map.stages, ...map.attractions].flatMap((f) => (f.at && !f.building ? [f.at] : [])), slide = slideOf(map);
   return new Map(map.foodLots.map((row) => {
     if (!row.line) return [row.id, []];
     const line = row.line, share = lengthOf(line) / row.count, onStreet = row.zone === map.foodSpine.zone;
     // Small steps along the row and back from it, the nearest first.
     const steps = Array.from({ length: 41 }, (_, i) => ((i - 20) / 8) * share).flatMap((shift) => Array.from({ length: 44 }, (_, k) => ({ shift, back: k / 2, cost: k / 2 + Math.abs(shift) * 0.8 }))).sort((a, b) => a.cost - b.cost);
-    const bases = spread(line, row.count).map(({ at, along }) => {
-      const way = nearestWay(at, onStreet ? [map.foodSpine] : map.walkways), area = map.rideAreas.find((r) => inside(at, r.polygon));
-      // Stands inside a ride area look into it, unless a walkway runs right by.
-      const to = area && way.distance > 25 ? centroid(area.polygon) : way.at, side = along[0] * (to[1] - at[1]) - along[1] * (to[0] - at[0]) > 0 ? 1 : -1;
-      return { at, along, side, turn: turnTo([-along[1] * side, along[0] * side]) };
-    });
+    const bases = mapSpots(row, map);
     /** Lays the row with its stands at one size, or gives null when they do not all fit. */
     const lay = (scale: number): Copy[] | null => {
       const w = wide * scale, d = deep * scale, laid: Copy[] = [];
@@ -57,9 +74,8 @@ const allStands = once((map: GroundsMap): Map<string, Copy[]> => {
           // A walkway close by must run in front of the counter, not behind it.
           const next = nearestWay(p, map.walkways);
           if (next.distance < 25 && (next.at[0] - p[0]) * Math.sin(turn) + (next.at[1] - p[1]) * Math.cos(turn) < next.distance * (onStreet ? 0.4 : -0.1)) return false;
-          if (next.distance < path + d / 2 || (onStreet && nearestOn(p, map.foodSpine.line).distance < street)) return false;
-          const edge = footprint(p, turn, w, d), close = next.distance < path + Math.hypot(w, d) / 2;
-          return !edge.some((q) => (close && map.walkways.some((l) => nearestOn(q, l.line).distance < path)) || solid.some((b) => inside(q, b.polygon)));
+          if (standOnWay(p, turn, map, scale) || (onStreet && nearestOn(p, map.foodSpine.line).distance < street)) return false;
+          return !footprint(p, turn, w, d).some((q) => solid.some((b) => inside(q, b.polygon)));
         });
         if (!good) return null;
         const [x, z] = spot(good);
@@ -87,7 +103,7 @@ export const servicesOf = once((map: GroundsMap): PlacedService[] => {
   const r = STYLE.services.room / 2, huts: Point[] = [], stands = map.foodLots.flatMap((f) => standsOf(f, map)), booths = map.merchandise.flatMap((f) => boothsOf(f, map)), spots = [...map.landmarks, ...map.stages, ...map.attractions].flatMap((f) => (f.at && !f.building ? [f.at] : []));
   const clear = (p: Point): boolean => {
     const far = (q: Point): number => Math.hypot(q[0] - p[0], q[1] - p[1]);
-    return map.walkways.every((w) => nearestOn(p, w.line).distance >= STYLE.widths.path / 2 + r + 0.3) && ![...map.buildings, ...map.water].some((b) => inside(p, b.polygon) || nearestOn(p, closed(b.polygon)).distance < r + 0.5)
+    return !hutOnWay(p, map) && ![...map.buildings, ...map.water].some((b) => inside(p, b.polygon) || nearestOn(p, closed(b.polygon)).distance < r + 0.5)
       && !stands.some((s) => far([s.x, s.z]) < r + 5.5) && !booths.some((b) => far([b.x, b.z]) < r + 2) && !huts.some((q) => far(q) < r * 2) && !spots.some((q) => far(q) < r + 7);
   };
   return map.guestServices.map((s) => {
