@@ -35,7 +35,19 @@ In the game: one building type, "historic open pavilion", used for all three wit
 
 ## Dairy building
 
-Source: three photos from Alex of the inside, and his note that ice cream and milk are sold in the building. The outside is still needed. The version in the 3D style test is a pilot of what a code-built building can be, not a likeness of the real one.
+Source: three photos from Alex of the inside, his note that ice cream and milk are sold in the building, and one photo of the outside sent on December 28. Until pass 8 the version in the 3D style test was a pilot of what a code-built building can be, not a likeness of the real one.
+
+**Outside**
+
+- A two-story block in pale tan brick. The brick is laid plain, with a darker band at the foot of the wall.
+- A low hipped roof in gray shingles with very wide eaves. The underside of the eaves is boarded and dark. From above, the roof is most of what you see.
+- Upstairs: a row of tall windows in dark frames, three to a group, with a stone sill running under each group.
+- One wall carries a painted sign straight on the brick: a cow's head in pale cream on the left, the name of the butter display in large white capital letters beside it, and a line of small script above and below. Two spotlights on arms light it from the eaves.
+- The entrance is at the corner to the right of the painted wall. A flat dark canopy sticks out over glass double doors, and the word DAIRY stands on top of the canopy in white capital letters with nothing behind them.
+- To the left, a lower wing with a wall of dark glass from ground to roof.
+- Out front: a broad concrete apron with a drain slot across it, round wooden picnic tables with curved bench seats on black frames, black bins beside the door, and a planting bed edged with gravel along the glass wing.
+
+In the game: the dairy building follows this. Tan brick, a gray hipped roof with wide eaves, grouped dark windows, standing white letters on a dark canopy, and a painted wall with our own drawing of a cow and the display's name. The small script lines and the real artwork are not copied. This building gives up its bulb sign, which leaves bulb signs on the drop tower and the giant slide only. At a run-down fair the paint has faded, a letter is missing from the canopy and one window group is boarded.
 
 **Inside**
 
@@ -423,9 +435,8 @@ Proposed: use the difference. Where a building has an old look and a renovated l
 
 Two photos of each is plenty. A view that shows the roof helps most, since the game looks down.
 
-1. Dairy building: the outside.
-2. One livestock barn up close.
-3. Fine arts building, as it looks now. Its current state is not confirmed.
-4. A game stall from the front, at eye level.
-5. The butterfly house in the nature park, and where it and the bird house sit.
-6. The state-run food court, the kiddie ride area up close, and one of the other gates.
+1. One livestock barn up close.
+2. Fine arts building, as it looks now. Its current state is not confirmed.
+3. A game stall from the front, at eye level.
+4. The butterfly house in the nature park, and where it and the bird house sit.
+5. The state-run food court, the kiddie ride area up close, and one of the other gates.
