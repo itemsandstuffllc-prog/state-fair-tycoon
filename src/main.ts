@@ -1,3 +1,4 @@
+import { setUpCredits } from './credits.ts';
 import { fairName } from './fair-name.ts';
 import { DayTable, el, seasonSummary } from './page.ts';
 import { playSeason } from './season-run.ts';
@@ -51,6 +52,7 @@ seed.value = String(DEFAULT_SETTINGS.seed);
 start.value = startFromUrl(location.search);
 manager.value = DEFAULT_SETTINGS.manager;
 showSettings();
+setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
 get('controls').addEventListener('input', showSettings);
 get('controls').addEventListener('submit', async (event) => {

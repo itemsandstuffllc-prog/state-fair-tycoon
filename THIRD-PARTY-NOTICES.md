@@ -11,6 +11,13 @@ proper read before the game is shown to the public.
 | three.js | 0.180.0 | All 3D drawing on the grounds page | MIT, copyright three.js authors |
 | Helvetiker Bold typeface data (`three/examples/fonts/helvetiker_bold.typeface.json`) | ships with three.js 0.180.0 | The letters on the main gate, `src/grounds/gate.ts` | MgOpen license, copyright 2004 MAGENTA Ltd. Its notice must travel with every copy. The full text is at the end of this file |
 
+| "Golf cart" by Eric Wilson, a 3D model | published on Poly Pizza, https://poly.pizza/m/cHsYy--qKC0, taken December 28, 2026 | The parked staff carts, in `src/grounds/models.json` | Creative Commons Attribution 3.0 (CC BY 3.0), as listed there: https://creativecommons.org/licenses/by/3.0/. It needs a visible credit, which the Credits panel on both pages gives |
+| Farm Animal Pack by Quaternius, 3D models of a cow, a pig, a sheep, a horse and a llama | a free pack of FBX files, downloaded by the designer from https://poly.pizza/bundle/Farm-Animal-Pack-1kUvRTPLzT on December 28, 2026. The files carry no maker's name or license text | The modeled animals on the grounds page, in `src/grounds/models.json` | CC0, as listed on the maker's own page for the pack, https://quaternius.com/packs/farmanimal.html, read on December 28, 2026. The maker also has a newer license for its site, dated August 28, 2026, which does not allow passing on the model files by themselves. For that reason the source files are kept out of the repository and only the baked shapes are in the game. Have this read by someone qualified before a public release |
+
+What was changed in the models: `tools/models/` baked them into still poses with no bones, scaled them to metres, named
+their parts and dropped the original colors, so the game paints them itself. Some poses have a head or a body turned a
+little further than the pack's own idle clip does. The source files are not in the repository.
+
 Nothing else is bundled. The build makes no requests to other sites at run time.
 
 ## Loaded at run time by the 3D style test only (`experiments/3d-style-test/index.html`)
@@ -42,7 +49,7 @@ OpenRCT2 (GPL v3) was studied for how a park simulation is put together. No code
 
 ## Not used
 
-No 3D models, photos, sounds or music from anyone else are in the repository. Reference photos of the real fair are kept
+Apart from the baked models listed above, no 3D models, photos, sounds or music from anyone else are in the repository. Reference photos of the real fair are kept
 outside it and are described only in words.
 
 ## Full text: MgOpen license (Helvetiker typeface data)

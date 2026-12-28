@@ -1,4 +1,5 @@
 import type { Point } from './map.ts';
+import type { AnimalSetting } from './pens.ts';
 
 /** Where the camera looks: a spot on the ground, how many metres of view fit from top to bottom, and quarter turns. */
 export interface View { x: number; z: number; height: number; turn: number }
@@ -73,15 +74,16 @@ export function easeView(now: View, goal: View, share: number): View {
   return off < 0.0005 ? goal : next;
 }
 
-/** A view, whether it is night, whether things move, and the second to show them at, as read from the page's address. Map metres are used there. */
-export function readAddress(query: string): { at?: Point; height?: number; turn?: number; night: boolean; motion?: boolean; time?: number } {
+/** A view, whether it is night, how the animals are made, whether things move, and the second to show them at, as read from the page's address. Map metres are used there. */
+export function readAddress(query: string): { at?: Point; height?: number; turn?: number; night: boolean; motion?: boolean; time?: number; animals?: AnimalSetting } {
   const q = new URLSearchParams(query), number = (text: string | null | undefined): number | undefined => (text && Number.isFinite(Number(text)) ? Number(text) : undefined);
-  const [east, north] = (q.get('at') ?? '').split(',').map(number), height = number(q.get('height')), turn = number(q.get('turn')), time = number(q.get('time')), motion = q.get('motion');
+  const [east, north] = (q.get('at') ?? '').split(',').map(number), height = number(q.get('height')), turn = number(q.get('turn')), time = number(q.get('time')), motion = q.get('motion'), animals = q.get('animals');
   return {
     night: q.get('night') === '1',
     ...(east !== undefined && north !== undefined ? { at: [east, north] as Point } : {}),
     ...(height !== undefined && height > 0 ? { height } : {}),
     ...(motion === '1' || motion === '0' ? { motion: motion === '1' } : {}),
+    ...(animals === 'code' || animals === 'modeled' ? { animals } : {}),
     ...(time !== undefined && time >= 0 ? { time } : {}),
     ...(turn !== undefined && Number.isInteger(turn) ? { turn } : {}),
   };

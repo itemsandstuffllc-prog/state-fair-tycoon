@@ -1,3 +1,4 @@
+import looks from './animals.json';
 import type { Building, GroundsMap, Point } from './map.ts';
 import { inside, nearestOn, outward, pointAlong, random, turnTo } from './shapes.ts';
 import type { Taken } from './shapes.ts';
@@ -6,8 +7,14 @@ import { STYLE } from './style.ts';
 /** A pen for animals: its middle, the way its open side looks, its size, and the id of its barn. A yard is a pen out of doors. */
 export interface Pen { barn: string; x: number; z: number; turn: number; wide: number; deep: number; yard: boolean }
 
-/** One animal, standing still. */
-export interface Animal { kind: string; x: number; z: number; turn: number; scale: number; color: string }
+/** How the animals are made: built in code, or from the baked models. */
+export type AnimalSetting = 'code' | 'modeled';
+
+/** The colours of the modeled animals' parts, and the kind that only the models have. The values live in animals.json. */
+export const ANIMAL_LOOKS = looks;
+
+/** One animal, standing still, and the id of its barn. */
+export interface Animal { barn: string; kind: string; x: number; z: number; turn: number; scale: number; color: string }
 
 /** True for a barn that is drawn with open sides: those in the barns' own zone. */
 export const isOpenBarn = (b: Building): boolean => b.kind === 'barn' && b.zone === STYLE.barns.zone && !b.look;
@@ -72,19 +79,39 @@ export function placeYards(map: GroundsMap, taken: Taken): Pen[] {
   });
 }
 
-/** The animals in the pens, always the same ones. Each barn has its own kinds, and some pens stand empty. */
-export function animalsIn(pens: readonly Pen[]): Animal[] {
+/** The pen that the kind which only the models have is put into. */
+export function extraPen(pens: readonly Pen[]): Pen | null {
+  const { barn, pen } = ANIMAL_LOOKS.extra;
+  return pens.filter((p) => p.barn === barn)[pen] ?? null;
+}
+
+/** The animals of the kind that only the models have, in their one pen, clear of those that are in it already. */
+function extraIn(pens: readonly Pen[], others: readonly Animal[]): Animal[] {
+  const { barn, kind, count, room, coats } = ANIMAL_LOOKS.extra, pen = extraPen(pens), next = random(17), out: Animal[] = [];
+  if (!pen) return [];
+  const c = Math.cos(pen.turn), s = Math.sin(pen.turn);
+  for (let tries = 0; tries < 400 && out.length < count; tries++) {
+    const u = (next() - 0.5) * (pen.wide - room * 2), v = (next() - 0.5) * (pen.deep - room * 2), x = pen.x + u * c + v * s, z = pen.z - u * s + v * c;
+    if ([...others, ...out].some((q) => Math.hypot(q.x - x, q.z - z) < room)) continue;
+    out.push({ barn, kind, x, z, turn: next() * 2 * Math.PI, scale: 0.94 + next() * 0.12, color: coats[out.length % coats.length]! });
+  }
+  return out;
+}
+
+/** The animals in the pens, always the same ones. Each barn has its own kinds, and some pens stand empty. The modeled setting adds its own kind and changes nothing else. */
+export function animalsIn(pens: readonly Pen[], setting: AnimalSetting = 'code'): Animal[] {
   const next = random(41), { herds, coats, herd, room } = STYLE.barns, kinds = herds as Record<string, string[]>, colors = coats as Record<string, string[]>, space = room as Record<string, number>;
-  return pens.flatMap((pen, i) => {
+  const herdsIn = pens.flatMap((pen, i) => {
     const list = kinds[pen.barn] ?? kinds.other!, kind = list[Math.floor(i / 2) % list.length]!, need = space[kind]!, edge = need * (pen.yard ? 1.7 : 1.1), few = pen.yard ? herd.yard : herd.pen, out: Animal[] = [];
     if (!pen.yard && next() > herd.full) return [];
     const count = Math.max(1, Math.round(few * (0.7 + next() * 0.6) * (kind === 'cow' || kind === 'horse' ? 0.6 : 1)));
     for (let tries = 0; tries < 40 && out.length < count; tries++) {
       const u = (next() - 0.5) * (pen.wide - edge), v = (next() - 0.5) * (pen.deep - edge), c = Math.cos(pen.turn), s = Math.sin(pen.turn), x = pen.x + u * c + v * s, z = pen.z - u * s + v * c;
       if (out.some((q) => Math.hypot(q.x - x, q.z - z) < need)) continue;
-      out.push({ kind, x, z, turn: next() * 2 * Math.PI, scale: 0.92 + next() * 0.16, color: colors[kind]![Math.floor(next() * colors[kind]!.length)]! });
+      out.push({ barn: pen.barn, kind, x, z, turn: next() * 2 * Math.PI, scale: 0.92 + next() * 0.16, color: colors[kind]![Math.floor(next() * colors[kind]!.length)]! });
     }
     return out;
   });
+  return setting === 'modeled' ? [...herdsIn, ...extraIn(pens, herdsIn)] : herdsIn;
 }
 

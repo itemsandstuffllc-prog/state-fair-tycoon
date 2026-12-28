@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "cow": { "coat": "coat", "patches": { "#f4efe6": "#35302d", "#a5623c": "#efe2cd", "#4a4340": "#2f2a28", "#d8b48a": "#a97f55" }, "pink": "#d9a99a", "hooves": "#3b332d" },
+    "pig": { "coat": "coat", "snout": { "#6b5a55": "#4d403c", "other": "#d98c86" }, "hooves": "#3b332d" },
+    "sheep": { "coat": "coat", "dark": { "#fbf7ee": "#cdbfa8", "other": "#4a423c" } },
+    "horse": { "coat": "coat", "mane": { "#a8713f": "#e3cfa6", "#d9cfc0": "#8f877b", "other": "#2a2624" }, "hooves": "#3b332d" },
+    "llama": { "coat": "coat", "pale": "#efe6d6", "dark": "#4a423c" }
+  },
+  "extra": { "kind": "llama", "name": "Llamas and goats", "barn": "hutch-coop-pavilion", "pen": 29, "count": 3, "room": 1.9, "coats": ["#a9744a", "#efe3cd", "#6b4a35"] }
+}

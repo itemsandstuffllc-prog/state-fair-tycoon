@@ -8,6 +8,7 @@
   },
   "scripts": {
     "map": "node tools/map/build-map.ts",
+    "models": "node tools/models/bake-models.ts",
     "dev": "npm run map && vite",
     "build": "npm run map && tsc --noEmit && vite build && node tools/map/build-map.ts --check",
     "preview": "vite preview",

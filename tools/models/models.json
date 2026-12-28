@@ -1,0 +1,87 @@
+{
+ "note": "What the bake makes from each source file. Lengths are in metres, nose to tail. They are about a quarter longer than life on purpose: everything on the grounds that a guest looks at is drawn a little large so it reads from the game's camera, and the animals built in code are larger still. Bend adds a turn to a bone on top of the clip, in degrees about x, y and z, because the idle clip alone moves too little to see.",
+ "unit": 0.002,
+ "animals": {
+  "cow": {
+   "file": "Cow.fbx",
+   "length": 3.0,
+   "parts": {"White": "coat", "Black": "patches", "Pink": "pink"},
+   "walk": {"clip": "WalkSlow", "count": 8},
+   "poses": [
+    {"name": "standing", "clip": "Idle", "at": 0},
+    {"name": "head lower", "clip": "Idle", "at": 2, "bend": {"Neck": [42, 0, 0], "Head": [28, 0, 0]}},
+    {"name": "head turned", "clip": "Idle", "at": 4.6, "bend": {"Neck": [0, 28, 0], "Head": [4, 28, 0]}},
+    {"name": "weight shifted", "clip": "Idle", "at": 3.2, "bend": {"Body": [0, 0, 3], "Neck": [10, -20, 0], "Head": [0, -14, 0]}}
+   ],
+   "splits": [
+    {"from": "patches", "to": "hooves", "high": [null, 0.12, null]}
+   ]
+  },
+  "pig": {
+   "file": "Pig.fbx",
+   "length": 1.9,
+   "parts": {"Material.003": "coat", "Material": "hooves"},
+   "poses": [
+    {"name": "standing", "clip": "Idle", "at": 0},
+    {"name": "head lower", "clip": "Idle", "at": 2, "bend": {"Neck": [14, 0, 0], "Head": [12, 0, 0]}},
+    {"name": "head turned", "clip": "Idle", "at": 4.6, "bend": {"Neck": [0, 28, 0], "Head": [4, 28, 0]}},
+    {"name": "weight shifted", "clip": "Idle", "at": 3.2, "bend": {"Body": [0, 0, 3], "Neck": [3, -20, 0], "Head": [0, -14, 0]}}
+   ],
+   "splits": [
+    {"from": "coat", "to": "snout", "low": [null, null, 0.68]}
+   ]
+  },
+  "sheep": {
+   "file": "Sheep.fbx",
+   "length": 1.6,
+   "parts": {"White": "coat", "Black": "dark"},
+   "poses": [
+    {"name": "standing", "clip": "Idle", "at": 0},
+    {"name": "head lower", "clip": "Idle", "at": 2, "bend": {"Neck": [45, 0, 0], "Head": [30, 0, 0]}},
+    {"name": "head turned", "clip": "Idle", "at": 4.6, "bend": {"Neck": [0, 28, 0], "Head": [4, 28, 0]}},
+    {"name": "weight shifted", "clip": "Idle", "at": 3.2, "bend": {"Body": [0, 0, 3], "Neck": [11, -20, 0], "Head": [0, -14, 0]}}
+   ]
+  },
+  "horse": {
+   "file": "Horse.fbx",
+   "length": 3.0,
+   "parts": {"Material.003": "coat", "Material.006": "mane"},
+   "walk": {"clip": "WalkSlow", "count": 8},
+   "poses": [
+    {"name": "standing", "clip": "Idle", "at": 0},
+    {"name": "head lower", "clip": "Idle", "at": 2, "bend": {"Neck": [48, 0, 0], "Head": [22, 0, 0]}},
+    {"name": "head turned", "clip": "Idle", "at": 4.6, "bend": {"Neck": [0, 28, 0], "Head": [4, 28, 0]}},
+    {"name": "weight shifted", "clip": "Idle", "at": 3.2, "bend": {"Body": [0, 0, 3], "Neck": [12, -20, 0], "Head": [0, -14, 0]}}
+   ],
+   "splits": [
+    {"from": "mane", "to": "hooves", "high": [null, 0.14, null]}
+   ]
+  },
+  "llama": {
+   "file": "Llama.fbx",
+   "length": 2.1,
+   "parts": {"Brown": "coat", "White": "pale", "Grey": "dark"},
+   "poses": [
+    {"name": "standing", "clip": "Idle", "at": 0},
+    {"name": "head lower", "clip": "Idle", "at": 2, "bend": {"Neck": [38, 0, 0], "Head": [30, 0, 0]}},
+    {"name": "head turned", "clip": "Idle", "at": 4.6, "bend": {"Neck": [0, 28, 0], "Head": [4, 28, 0]}},
+    {"name": "weight shifted", "clip": "Idle", "at": 3.2, "bend": {"Body": [0, 0, 3], "Neck": [9, -20, 0], "Head": [0, -14, 0]}}
+   ]
+  }
+ },
+ "things": {
+  "cart": {
+   "file": "model.obj",
+   "length": 2.4,
+   "turn": 90,
+   "parts": {"mat21": "body", "mat17": "tires", "mat22": "seats", "mat16": "metal", "mat12": "lights", "mat15": "load", "mat9": "load", "mat18": "load"},
+   "splits": [
+    {"from": "body", "to": "roof", "low": [null, 1.55, null]},
+    {"from": "tires", "to": "trim", "low": [null, 0.5, null]},
+    {"from": "seats", "to": "hubs", "high": [null, 0.48, null]},
+    {"from": "body", "to": "hubs", "low": [0.6, null, null], "high": [null, 0.42, null]},
+    {"from": "body", "to": "hubs", "high": [-0.6, 0.42, null]}
+   ]
+  }
+ }
+}

@@ -1,8 +1,11 @@
+import { setUpCredits } from '../credits.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
-import { wayOut, withPlots } from './layout.ts';
+import { pensOf, wayOut, withPlots } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
+import { ANIMAL_LOOKS, cornersOf, extraPen } from './pens.ts';
+import type { AnimalSetting } from './pens.ts';
 import { placesOf, searchPlaces } from './places.ts';
 import type { Place } from './places.ts';
 import { centroid, inside } from './shapes.ts';
@@ -32,6 +35,8 @@ let goal = keep({ x: sx, z: sz, height: address.height ?? start.height, turn: ad
 let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World | null = null, cost: Cost = { calls: 0, triangles: 0 };
 // Motion is on unless the visitor's system asks for less of it, or the address says otherwise. The clock runs only while things move.
 let moving = address.motion ?? !calm, seconds = address.time ?? 0, labelled: View | null = null;
+let animals: AnimalSetting = address.animals ?? 'code';
+const penOfExtra = extraPen(pensOf(map));
 
 /** Sets where the camera is heading. A fast move, such as a drag, lands at once. */
 function go(next: View, now = false): void {
@@ -70,13 +75,26 @@ function setMotion(on: boolean): void {
   stale = true;
 }
 
+/** Draws the animals the other way: built in code, or from the models. */
+function setAnimals(setting: AnimalSetting): void {
+  if (world && setting !== animals) world.setAnimals(setting);
+  animals = setting;
+  get('animals-code').setAttribute('aria-pressed', String(setting === 'code'));
+  get('animals-modeled').setAttribute('aria-pressed', String(setting === 'modeled'));
+  hideTip();
+  stale = true;
+}
+
+/** The name of a pen that has one of its own: the one with the animals that only the models have. */
+const penName = (ground: Point): string | undefined => (animals === 'modeled' && penOfExtra && inside(ground, cornersOf(penOfExtra, 0.8)) ? ANIMAL_LOOKS.extra.name : undefined);
+
 function hideTip(): void { tip.hidden = true; }
 
 /** Shows the name of what is under a pixel: a marker first, then a building. */
 function point(at: Point, slack: number): void {
   if (!world) return;
   const near = world.markers.map((m) => ({ m, at: pixelOf(view, [m.at[0], m.y + 1.5, m.at[1]], screen, settings) })).map((q) => ({ ...q, off: Math.hypot(q.at[0] - at[0], q.at[1] - at[1]) })).sort((a, b) => a.off - b.off)[0];
-  const ground = groundAt(view, at, screen, settings), name = near && near.off < slack ? near.m.name : map.buildings.find((b) => inside(ground, b.polygon))?.name;
+  const ground = groundAt(view, at, screen, settings), name = near && near.off < slack ? near.m.name : penName(ground) ?? map.buildings.find((b) => inside(ground, b.polygon))?.name;
   if (!name) return hideTip();
   tip.textContent = name;
   tip.hidden = false;
@@ -111,7 +129,7 @@ canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') 
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); go(zoomView(goal, Math.exp(Math.min(120, Math.max(-120, e.deltaY * (e.deltaMode ? 16 : 1))) * 0.0022), limits(), settings, [e.clientX, e.clientY], screen)); }, { passive: false });
 addEventListener('keydown', (e) => {
   const action = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
-  if (!action || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
+  if (!action || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement || get<HTMLDialogElement>('credits').open) return;
   e.preventDefault();
   ACTIONS[action]!();
 });
@@ -119,6 +137,9 @@ get('controls').addEventListener('click', (e) => { const name = (e.target as HTM
 get('day').addEventListener('click', () => setNight(false));
 get('night').addEventListener('click', () => setNight(true));
 get('motion').addEventListener('click', () => setMotion(!moving));
+get('animals-code').addEventListener('click', () => setAnimals('code'));
+get('animals-modeled').addEventListener('click', () => setAnimals('modeled'));
+setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
 /** Fills the list under the search box. */
 function showFound(): Place[] {
@@ -213,7 +234,7 @@ function fail(text: string): void { get('notice').textContent = text; get('notic
 /** Builds the fair once the page has had a chance to draw. */
 function open(): void {
   try {
-    world = new World(canvas, map, touch);
+    world = new World(canvas, map, touch, animals);
   } catch (error) {
     console.error(error);
     return fail('This browser cannot show the 3D view. WebGL may be turned off.');
@@ -222,6 +243,7 @@ function open(): void {
   get('notice').hidden = true;
   setNight(nightGoal === 1);
   setMotion(moving);
+  setAnimals(animals);
   run();
 }
 

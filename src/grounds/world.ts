@@ -1,23 +1,25 @@
 import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, Mesh, Object3D, OrthographicCamera, PCFShadowMap, Points, Scene, WebGLRenderer } from 'three';
 import type { Material } from 'three';
-import { ANIMALS } from './animals.ts';
+import { ANIMALS, herdsOf } from './animals.ts';
 import { drawYards } from './barns.ts';
 import { drawBuildings, newParts, roofTop } from './buildings.ts';
 import { headingOf } from './camera.ts';
 import type { CameraSettings, Screen, View } from './camera.ts';
+import { cartsOf, drawCart } from './carts.ts';
 import { COPIES, drawGates, drawLift, drawPlots, drawSpots } from './features.ts';
 import { drawStalls } from './games.ts';
 import { glasshouseLights } from './glasshouse-plan.ts';
 import { groundLayers, lightField, nightLights } from './ground.ts';
 import { boothsOf, fencesOf, lampsOf, ridesOf, servicesOf, stallsOf, standsOf, takenGround, treeKinds, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
-import type { GroundsMap } from './map.ts';
+import type { GroundsMap, Point } from './map.ts';
 import { driftLights, standingLights, stripGeometry, stripMaterial } from './lights.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
 import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
 import type { Model } from './model.ts';
 import { Movers } from './movers.ts';
 import { animalsIn } from './pens.ts';
+import type { AnimalSetting } from './pens.ts';
 import { markersOf } from './places.ts';
 import { drawRides } from './rides.ts';
 import { drawServices, drawStops, serviceMarks } from './services.ts';
@@ -45,11 +47,12 @@ export class World {
   private readonly strips: Mesh;
   private shadow = { x: Infinity, z: 0, reach: 0 };
   private readonly map: GroundsMap;
-  /** The animals, a mesh for each kind. From far off they are too small to see and are left out. */
-  private readonly herds: Mesh[] = [];
+  /** The animals: a mesh for each kind built in code, or for each barn when they are modeled. From far off they are too small to see and are left out. */
+  private herds: Mesh[] = [];
+  private readonly solid: Material;
 
   /** Builds everything from a map in scene units. Throws when the browser has no WebGL. */
-  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean) {
+  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'code') {
     this.map = map;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.75 : 2));
@@ -76,16 +79,18 @@ export class World {
     drawStalls(parts, stalls, map.signs?.games);
     drawYards(parts, yardsOf(map));
     drawMarquees(parts, map, marqueesOf(map, rides));
+    const trees = treeKinds(map, taken), fences = fencesOf(map);
+    for (const c of cartsOf(map, [...lamps, ...[...trees.oaks, ...trees.pines, ...fences.fair, ...fences.plots].map((t): Point => [t.x, t.z])])) parts.solid.at(c.x, 0, c.z, c.turn, () => drawCart(parts.solid, c));
 
     const layers = groundLayers(map), ground = this.add([...layers.map((l) => l.model)], material('ground'), false, layers);
     ground.renderOrder = -1;
-    const solid = material('solid'), glow = material('glow');
+    const solid = this.solid = material('solid'), glow = material('glow');
     this.add([parts.solid], solid);
     // Drawn before the lights and shades that are also see-through, so windows never cover those.
     this.add([parts.glass], material('glass'), false).renderOrder = -1;
     this.add([parts.glow], glow, false);
 
-    const stands = map.foodLots.flatMap((r) => standsOf(r, map)), trees = treeKinds(map, taken), fences = fencesOf(map), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
+    const stands = map.foodLots.flatMap((r) => standsOf(r, map)), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
     // The stands are a mesh of their own, so a change of grade will only build them again.
     const kit = newParts();
     drawStands(kit, stands, map.signs?.stands);
@@ -102,8 +107,7 @@ export class World {
     signs.frustumCulled = false;
     this.scene.add(signs);
     this.copy(COPIES.booth(), solid, map.merchandise.flatMap((r) => boothsOf(r, map)));
-    const animals = animalsIn(pensOf(map));
-    for (const [kind, shape] of Object.entries(ANIMALS)) this.herds.push(this.copy(shape(), solid, animals.filter((a) => a.kind === kind), true, true));
+    this.setAnimals(setting);
     const leaf = material('leaf');
     this.copy(COPIES.oak(), leaf, trees.oaks);
     this.copy(COPIES.pine(), leaf, trees.pines);
@@ -163,6 +167,17 @@ export class World {
     if (together) mesh.computeBoundingSphere();
     this.scene.add(mesh);
     return mesh;
+  }
+
+  /** Draws all the animals again, built in code or modeled. Nothing else on the grounds changes. */
+  setAnimals(setting: AnimalSetting): void {
+    for (const mesh of this.herds) { this.scene.remove(mesh); mesh.geometry.dispose(); if (mesh instanceof InstancedMesh) mesh.dispose(); }
+    const animals = animalsIn(pensOf(this.map), setting);
+    this.herds = setting === 'modeled'
+      ? herdsOf(animals).map((herd) => { const mesh = this.add([herd], this.solid); mesh.frustumCulled = true; return mesh; })
+      : Object.entries(ANIMALS).map(([kind, shape]) => this.copy(shape(), this.solid, animals.filter((a) => a.kind === kind), true, true));
+    // The picture of the shadows still shows the old ones.
+    this.shadow = { x: Infinity, z: 0, reach: 0 };
   }
 
   /** Puts everything that moves where it is at a second. The still parts of the fair are not touched. */

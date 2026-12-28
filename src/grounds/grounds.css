@@ -31,11 +31,23 @@ header a { color: var(--trim); padding: 10px 0; white-space: nowrap; }
 aside { position: fixed; left: var(--l); bottom: var(--b); display: grid; gap: 8px; justify-items: start; pointer-events: none; }
 aside > * { pointer-events: auto; }
 summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
-#zones { padding: 0 6px 6px; }
+/* On a low screen the list scrolls, so it never reaches the header. */
+#zones { padding: 0 6px 6px; max-height: calc(100vh - 275px); overflow: auto; }
 #zones button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; text-align: left; background: none; border-color: transparent; font-weight: 500; }
 #zones button:hover { background: #3f434d; }
 #zones i { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--zone); }
 #readout { padding: 6px 12px; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+#animals { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; }
+#animals-title { padding: 0 6px 0 8px; font-weight: 700; }
+#foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#credits-open { background: var(--body); color: var(--trim); text-decoration: underline; }
+#credits { width: min(34rem, 100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; overflow-wrap: anywhere; color: var(--ink); border: 0; border-top: 3px solid var(--trim); padding: 18px; }
+#credits::backdrop { background: #0008; }
+#credits h2 { margin: 0 0 6px; font-size: 19px; }
+#credits dl { margin: 0; }
+#credits dt { margin-top: 12px; font-weight: 700; color: var(--trim); }
+#credits dd { margin: 0; }
+#credits form { margin-top: 16px; }
 /* The page host puts a round button over the bottom right corner, so the pad stands above it. 88 pixels are kept clear, and a little more. */
 #controls { position: fixed; right: var(--r); bottom: calc(88px + var(--b)); display: grid; grid-template-columns: repeat(3, 52px); gap: 4px; padding: 8px; }
 #controls button { padding: 0; font-size: 20px; }
@@ -59,5 +71,18 @@ summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
   #labels span { font-size: 11px; padding: 2px 6px; }
   #legend { max-width: calc(100vw - 192px); }
   #zones button { padding: 4px 6px; line-height: 1.2; }
+  #animals { max-width: calc(100vw - 190px); padding: 5px; }
+  #animals-title { flex-basis: 100%; font-size: 13px; }
+  #animals button { padding: 0 7px; font-size: 13.5px; }
+  #zones { max-height: calc(100vh - 385px); }
+  /* The Credits link drops under the numbers before it reaches the clear corner. */
+  #foot { max-width: calc(100vw - 112px); }
+  #credits-open { font-size: 14px; }
   #readout { font-size: 11px; padding: 5px 9px; max-width: 10.5rem; }
+}
+
+/* The smallest phones: the switch and the numbers stack, so the list above them gets less room. */
+@media (max-width: 350px) {
+  #zones { max-height: max(80px, calc(100vh - 470px)); }
+  #readout { max-width: calc(100vw - 190px); }
 }

@@ -27,7 +27,15 @@
 </header>
 <aside>
   <details id="legend" class="card"><summary>Zones</summary><ul id="zones"></ul></details>
-  <p id="readout" class="card"></p>
+  <div id="animals" class="card" role="group" aria-labelledby="animals-title">
+    <span id="animals-title">Animals</span>
+    <button id="animals-code" type="button" aria-pressed="true">Built in code</button>
+    <button id="animals-modeled" type="button" aria-pressed="false">Modeled</button>
+  </div>
+  <div id="foot">
+    <p id="readout" class="card"></p>
+    <button id="credits-open" type="button">Credits</button>
+  </div>
 </aside>
 <div id="controls" class="card" role="group" aria-label="Camera">
   <button type="button" data-do="left" aria-label="Turn left" title="Turn left (Q)">&#8634;</button>
@@ -41,6 +49,12 @@
   <button type="button" data-do="in" aria-label="Zoom in" title="Zoom in (+)">+</button>
 </div>
 <p id="notice" class="card" role="status">Laying out the grounds.</p>
+<dialog id="credits" class="card" aria-labelledby="credits-title">
+  <h2 id="credits-title">Credits</h2>
+  <p>These parts of the game were made by other people.</p>
+  <dl></dl>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
 <noscript><p>This page needs JavaScript.</p></noscript>
 <script type="module" src="./src/grounds/main.ts"></script>
 </body>
