@@ -1916,7 +1916,43 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     the real fair opens on a Wednesday, to finish setting up and work out problems
     before the weekend. **Proposed:** the first day has a small crowd and a few
     first-day problems to fix, such as a ride not yet signed off, a stand that
-    arrives late and staff who do not show. Default: not built until you say yes.
+    arrives late and staff who do not show. **Decided December 28:** yes. The
+    opening crowd at the run-down fair is 70% of a Wednesday; a fault shows up
+    when the first guest reaches it, not on a list at 9:00; from the second
+    season a manager can pay for a Tuesday walk-through that finds some faults
+    a day early; a ride safety inspection is to be tried as a further option
+    ("Maybe even a ride safety inspection"). The proposal is in
+    `design/balance/addendum-9-shakedown-wednesday.md`; it goes into the
+    simulation behind a switch that is off.
+48. **Realistic animals and people:** decided December 28 ("i like the
+    realistic"). The animals and the guests are ready-made realistic models
+    from a free library (MIT licence, see `THIRD-PARTY-NOTICES.md`). The box
+    figures and the earlier animals stay as choices in the Graphics panel.
+49. **Llama and rabbit:** decided December 28: remove them. They came from
+    other packs and do not match the realistic animals.
+50. **More people:** decided December 28: yes, add more, so that faces, hair
+    and headwear repeat less in a crowd.
+51. **Camera zoom:** decided December 28: the closest zoom is good as it is.
+52. **Stands:** decided December 28: bring the older tent, booth and stalls up
+    to the detail of the new trucks, trailer and game stalls. The four new game
+    stall names stay: Burst Barn, Clatter Shelf, Soggy Derby, Three In A Row.
+53. **The name that unlocks the next fair:** decided December 28: 0.95, down
+    from 1.10. In the simulation no manager ever reached 1.10, and "the game
+    shouldn't be impossible to beat". At 0.95 a sound manager gets there in
+    about season 8 to 11. It is one number and can be raised if it proves easy.
+54. **Night light on people:** decided December 28: people are lifted by a cool
+    fill light at night from the usual height ("Good for now") and by a softer
+    one in the close views ("Yes").
+55. **Stages:** decided December 28: a few performers stand on a stage while an
+    act is on; a stage roof fades when the view comes down to it, and so do
+    trees standing in front of it; the theater and the gazebo get stage lights
+    at night.
+56. **Lines and the theater:** decided December 28: people walk round a waiting
+    line, not through it, even if busy spots get tighter; every row of the
+    theater is a bench people can sit on.
+57. **A farm dog:** decided December 28: dropped for now. **Idea for a later
+    fair:** a dog show.
+58. **Pull request 3** was merged into main on December 28 on your word.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
