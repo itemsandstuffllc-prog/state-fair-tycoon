@@ -423,3 +423,31 @@ Reading:
 - **The heaviest case is still 13.7 ms a frame, 82% of the budget.**
 - **One row shows a slowest 1% of 41.1 fps** (High, 3,000 guests, night) with a normal average. That is one slow moment in a ten second sample, on a PC run remotely with its screen asleep. The rows either side are normal.
 - **Every row holds 57 fps.**
+
+## After pass 8: food trucks, trailers and the dairy building, December 28, 2026
+
+Second desktop PC, full screen in Chrome, run remotely by Claude. Settings: High, Restored, No theme, flat camera. Graphics: AMD Radeon RX 5500. Shadow pass and main pass timed apart.
+
+Two things differ from the runs above, so compare with care. The canvas was 1920 x 844, not 1920 x 900, because the browser showed a bar at the top of the window. That is 6% fewer pixels to fill. And the screen ran at 60 frames a second this time, where earlier runs topped out near 57.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Shadow ms | Main ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 59.9 | 59.4 | 1.8 | 5.2 | 0.1 | 5.0 | 55 | 679,411 |
+| High | 1,000 | Day | 59.9 | 59.3 | 2.1 | 6.4 | 0.3 | 6.1 | 55 | 1,047,221 |
+| High | 3,000 | Day | 59.9 | 59.5 | 3.1 | 7.4 | 0.6 | 6.8 | 55 | 1,346,421 |
+| High | 6,000 | Day | 59.9 | 59.5 | 4.1 | 9.7 | 1.1 | 8.6 | 55 | 2,129,405 |
+| High | 250 | Night | 59.9 | 59.3 | 1.7 | 4.7 | 0.0 | 4.7 | 52 | 641,187 |
+| High | 1,000 | Night | 59.9 | 59.4 | 2.1 | 5.7 | 0.0 | 5.7 | 52 | 937,125 |
+| High | 3,000 | Night | 59.9 | 59.5 | 3.1 | 6.5 | 0.0 | 6.5 | 52 | 1,044,629 |
+| High | 6,000 | Night | 59.9 | 59.5 | 4.4 | 8.5 | 0.0 | 8.5 | 52 | 1,543,603 |
+| Medium | 1,000 | Night | 59.9 | 59.5 | 2.1 | 3.5 | 0.0 | 3.5 | 44 | 591,841 |
+| Medium | 6,000 | Night | 59.9 | 59.5 | 4.3 | 6.3 | 0.0 | 6.3 | 44 | 1,390,879 |
+| Low | 1,000 | Night | 59.9 | 59.4 | 2.1 | 2.2 | 0.0 | 2.2 | 40 | 472,133 |
+| Low | 6,000 | Night | 59.9 | 59.5 | 3.9 | 4.1 | 0.0 | 4.1 | 40 | 1,270,195 |
+
+Reading:
+
+- **The trucks, trailers and the new dairy building cost nothing you can measure.** Draw calls are down by one at High, triangles are within 6,000 of the last run, and graphics time is within 0.2 ms on every row, some of which is the smaller canvas.
+- **Script time is up by 0.2 to 0.6 ms** on most rows. Guests now walk in and out of four kinds of doorway and sit at the dairy's tables. It may also be run-to-run noise: the next run will tell.
+- **The heaviest case, High with 6,000 guests by day, is 13.8 ms a frame, 83% of the budget.**
+- **Every row holds the screen's full rate.**
