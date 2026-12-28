@@ -206,9 +206,9 @@ Sim: `12_parcels.csv`, 600 seeds, five open seasons. Profit is after upkeep.
 | Parcel | What it opens | Price | Upkeep | Build | Added profit a year | Payback |
 |---|---|---|---|---|---|---|
 | South Midway | More rides and room, busier nights | $1,600,000 | $90,000 | 1 yr | $524,984 | 4.0 yrs |
-| Velma Food Frontage | 16 prime food lots | $900,000 | $40,000 | 1 yr | $273,662 | 4.3 yrs |
+| Firefly Food Frontage | 16 prime food lots | $900,000 | $40,000 | 1 yr | $273,662 | 4.3 yrs |
 | Discovery Farm | Family draw, happier guests | $1,100,000 | $60,000 | 1 yr | $330,561 | 4.3 yrs |
-| Korbel Campground | Camping income | $1,350,000 | $45,000 | 1 yr | $343,940 | 4.9 yrs |
+| Bluebell Campground | Camping income | $1,350,000 | $45,000 | 1 yr | $343,940 | 4.9 yrs |
 | Grandstand Field | Bigger concert crowds | $2,400,000 | $120,000 | 1 yr | $486,214 | 5.9 yrs |
 | North Shuttle Lot | Cheaper, larger park and ride | $260,000 | $12,000 | None | $29,116 | 8.9 yrs |
 | Vendor Village | 40 more RV hookups, better applicants | $350,000 | $14,000 | None | $36,900 | 9.5 yrs |
@@ -229,7 +229,7 @@ cannot be located on it (question 12).
 **Three parcels sit on land the real fair already uses** (Alex). The Clara Street
 land is where the helicopter rides take off. The fair also uses the lot by the
 History Center (the North Shuttle Lot parcel) and the land west of Korbel Avenue
-(the Korbel Campground parcel). Whether they stay land to buy in the game is
+(the Bluebell Campground parcel). Whether they stay land to buy in the game is
 question 25.
 
 **Proposed: helicopter rides.** A premium paid ride from the Clara Street field.
@@ -1159,7 +1159,7 @@ simulated.
 
 ### 3.19 Restrooms
 
-Approved by the designer on December 27. Not built yet.
+Approved by the designer on December 27. Built in the simulation on December 28.
 
 **Rule.** Guests need restrooms, small children and older adults more often.
 Visits rise in the hour after each meal rush and with evening beer sales. The
@@ -1173,8 +1173,25 @@ Portable units count against it however clean they are. The run-down fair has 8
 of the 23 buildings closed: 5 in Barns and Exhibits, and 1 each in Gate Plaza,
 Kiddieland and Park, and Concert Hall. Each can be repaired in winter. A new
 building costs much more, up to two new ones a zone.
+A building has 16 fixtures and each serves 27 visits an hour. A portable unit
+serves 20 visits an hour and rents for $600 a season, or $950 if accessible. A
+guest waits in line at most 12 minutes, after a 1.5 minute walk if they go to
+another zone. A full attendant complement is two a building at the seasonal wage.
+Repairing a closed building costs $10,000 and a new one $150,000.
 
-Sim: Addendum 6, not built yet.
+Sim: `47b_rent_or_repair.csv`, run-down start, default settings and no loan. The
+five-season net is after the repair bill.
+
+| Plan | Repair bill | Net, year 1 | Net, year 5 | Five-season net |
+|---|---|---|---|---|
+| Do nothing | $0 | $187,202 | $664,599 | $1,950,522 |
+| Rent portable units every year | $0 | $109,998 | $596,764 | $1,574,174 |
+| Rent in year one, reopen all 8 in the first winter | $80,000 | $109,998 | $684,288 | $1,830,586 |
+| Reopen all 8 in the first winter, never rent | $80,000 | $187,202 | $684,679 | $1,908,159 |
+
+Repairing beats renting. A fair that never improves still does best by doing
+nothing, but under the balanced manager, who rebuilds the rest of the fair,
+reopening all 8 adds $323,719 over five seasons (`47c_repair_and_grow.csv`).
 
 **Player decides:** repairs and new buildings in winter, portable units by zone
 before the season, and attendants by day.
@@ -1186,7 +1203,7 @@ are design choices.
 
 ### 3.20 Chairlift crews and tickets
 
-Approved by the designer on December 27. Not built yet.
+Approved by the designer on December 27. Built in the simulation on December 28.
 
 **Rule.** The fair runs the chairlift itself, apart from the carnival contract
 and the wristband, and sells one-way and round-trip tickets. Chairs do not stop,
@@ -1197,8 +1214,24 @@ weather (none in a storm), the price and the ride's condition. Before it is
 repaired at the run-down fair, capacity and demand are both lower. Riders who
 cannot be carried wait in line. Some give up, which loses the sale and costs
 satisfaction.
+A full crew carries 450 riders an hour each way, and each attendant short takes
+20% off. Tickets are $5 one way and $8 round trip, from 9:00 to 22:00. Riders
+wait at most 20 minutes. Before the repair, capacity is down 30% and demand down
+35%.
 
-Sim: Addendum 6, not built yet.
+Sim: `49_chairlift_crews.csv`, the same crew at both stations all day, at the 2026
+prices. The net leaves out power and upkeep, which are in the fixed running costs.
+
+| Day | Crew a station | Tickets sold | Sales lost to the line | Net for the day |
+|---|---|---|---|---|
+| Normal Tuesday | 3 | 3,514 | $0 | $21,432 |
+| Normal Tuesday | 5 | 3,514 | $0 | $20,844 |
+| Fine Saturday | 3 | 4,412 | $8,169 | $27,135 |
+| Fine Saturday | 5 | 5,699 | $0 | $34,720 |
+
+Match the crew to the day: 3 is enough on a normal Tuesday, and a fine Saturday
+wants a full one. On that Saturday $5 one way gives the best net of any price
+tried from $2 to $10 (`50_chairlift_price.csv`).
 
 **Player decides:** the ticket prices, and the crew by the day, with changes
 allowed between hours.
@@ -1209,7 +1242,7 @@ one way was $3. Capacity and ridership are not published.
 
 ### 3.21 The butter display
 
-Approved by the designer on December 27. Not built yet.
+Approved by the designer on December 27. Built in the simulation on December 28.
 
 **Rule.** Each winter the fair keeps last year's butter theme or pays more for a
 new one. The cow and calf are in it every year. A new theme lifts interest, most
@@ -1220,8 +1253,24 @@ condition gives less lift, and before the dairy building is repaired at the
 run-down fair the lift is halved. A sponsor can buy the right to present the
 display. It is worth more with a bigger crowd in Barns and Exhibits and a
 landmark in better condition, and counts toward the share of sponsor assets sold.
+Keeping the theme costs $15,000 a year and a new one $60,000 more. A new theme
+adds 3% to visits on opening day, and each day after gets 70% of the lift of the
+day before. It adds 0.4 landmark points. From the third year the display loses
+0.25 points a year, at most 0.75. The presenter pays $40,000 at today's crowd in
+the barns.
 
-Sim: Addendum 6, not built yet.
+Sim: `51_butter.csv`, five seasons, today start, no loan. The presenter's place is
+on offer in all three.
+
+| New theme | Spent on the display | Visitors, year 1 | Reputation after year 5 | Five-season net |
+|---|---|---|---|---|
+| Never | $75,000 | 1,028,857 | 0.972 | $2,406,942 |
+| Every other year | $255,000 | 1,036,121 | 0.982 | $2,748,150 |
+| Every year | $375,000 | 1,036,121 | 0.982 | $2,896,680 |
+
+A new theme pays at a healthy fair: it brings 0.71% more visitors that season,
+and new every year is best. It becomes a real choice when money is tight in the
+first years. The presenter brings about $38,393 a season.
 
 **Player decides:** keep the theme or commission a new one, and whether to sell
 the presenter's place.
@@ -1231,7 +1280,7 @@ names a presenting group. What it costs is not published.
 
 ### 3.22 The dairy counter
 
-Approved by the designer on December 27. Not built yet.
+Approved by the designer on December 27. Built in the simulation on December 28.
 
 **Rule.** One fair-run stand has a fixed place: a counter inside the dairy
 building, beside the butter display, selling ice cream and milk. It follows the
@@ -1240,8 +1289,23 @@ places. It is indoors, so rain does not hurt it, and a hot day lifts it. Its
 customers come from the people visiting the butter display, not the passing
 crowd, and a new butter theme lifts it for the same days. At the run-down fair it
 stays closed until the dairy building is repaired.
+A visit to the display is worth $0.64 at the counter, and it can sell at most
+$4,500 in an hour. A hot day lifts frozen sales by half and brings 1.35 times
+the normal visits to the display. A rainy day brings 1.1 times.
 
-Sim: Addendum 6, not built yet.
+Sim: `52_dairy.csv`, one day each, today fair. Net is after stock, labor and one
+twelfth of the setup cost.
+
+| Day | Price against market | Counter net | Indoor drink stands' sales |
+|---|---|---|---|
+| Mild Tuesday | 100% | $944 | no change |
+| Mild Tuesday | 40% | -$2,202 | down 24.8% |
+| Hot Saturday | 100% | $8,102 | no change |
+| Hot Saturday | 40% | -$1,535 | down 3.4% |
+
+At market price it earns a little every day and a lot in the heat. At 40% of
+market it loses money and takes trade from the indoor drink stands, though on a
+hot Saturday they barely notice.
 
 **Player decides:** open or closed, and the price level.
 
@@ -1250,7 +1314,7 @@ display (Alex). New York's 25 cent milk bar poured nearly 300,000 cups in 2026.
 
 ### 3.23 Shade and the nature park
 
-Approved by the designer on December 27. Not built yet.
+Approved by the designer on December 27. Built in the simulation on December 28.
 
 **Rule.** Every outdoor zone has some shade and a number of shaded places to
 rest. The zone with the nature park, Kiddieland and Park, has by far the most.
@@ -1262,13 +1326,43 @@ is repaired at the run-down fair, its shaded places are halved. In winter the
 fair can plant shade trees in an outdoor zone. They cost money at once, give
 nothing the first season, then add a little shade and a few places each season
 for several seasons.
+In a hot hour 30% of outdoor guests look for shade, and the deepest shade gives
+80% heat relief. Resting guests spend 65% of normal on food. Gate Plaza, Food
+Row, the Midway and Kiddieland and Park have 700, 500, 300 and 4,500 places to
+rest. A planting costs $15,000, then adds 300 places and 0.06 of shade a season
+for 8 seasons.
 
-Sim: Addendum 6, not built yet.
+Sim: `53_shade.csv`, a heat wave Saturday, today fair, and `54_trees.csv`.
+
+| Relief | Early exits | Food and rides per head | Day contribution |
+|---|---|---|---|
+| No relief | 8,491 | $12.33 | $1,038,501 |
+| Shade only | 7,673 | $11.73 | $1,029,343 |
+| Cooling stations only, one a zone | 2,252 | $12.78 | $1,052,312 |
+| Both | 2,207 | $12.10 | $1,039,913 |
+
+Shade helps a little and cooling stations help a lot, and resting guests spend
+less. Trees planted in Food Row are a slow buy: $14,126 behind after season three
+and $22,569 ahead after season eight, against no trees.
 
 **Player decides:** where to plant shade trees, and when.
 
 **Real anchors.** None. Alex's photos show the real nature park in deep shade,
 with long benches facing a pond.
+
+**What the first results say.** The chairlift clears $250,793 in a season, and
+crew wages are the only cost charged to it. It takes no money from rides or food.
+Repairing restrooms beats renting portable units. Half a crew of restroom
+attendants scores -3.83 on condition on a fine Saturday, against -4.33 with none
+and -1.87 with a full crew (`48_attendants.csv`). Milk at 40% of market cuts
+indoor drink stand sales by 3.4% to 24.8%, depending on the day. In a separate
+check of 400 fairs, shade trees had paid for themselves by season eight in about
+six of ten. With all five parts on, the today fair nets $736,853 in year one
+against $531,193 with them off, but satisfaction falls from 73.35 to 72.01,
+mainly from restrooms, and the five-season net is a little lower, $2,266,695
+against $2,309,282. From the run-down start, the balanced manager reaches 90% of
+today by year eight in 64% of runs, against 80.7% with the parts off, or 72% if
+it reopens the restrooms (`54b_all_parts.csv`).
 
 ---
 
@@ -1652,7 +1746,7 @@ No calendar dates until phase 1 gives a basis for them.
 
 | Phase | What gets built | Exit test |
 |---|---|---|
-| **0. Research and simulation** (done) | Reports, rosters, balance model | 120 of 120 balance target checks hit; 192 tests pass |
+| **0. Research and simulation** (done) | Reports, rosters, balance model | 142 of 145 balance target checks hit, and the three misses belong to fixes that are switched off; 281 of 284 tests pass and the other 3 mark those misses |
 | **1. 3D style test and art rules** | Test scene, stand kit, one ride, one landmark, day and night, four headings | Benchmark results recorded, done on three machines, with a laptop on integrated graphics still to run. Browser chosen on those results. Alex approved the look on December 27 and asked for more detail; the detail pass and a benchmark rerun are still to do. Art rules on one page |
 | **2. A playable Ohio season** | Twelve days on the real map, prices, vendors, staff, security, daily report, save export | A default season in the game matches the headless core exactly for the same seed. A new player can say why attendance moved, from the report alone |
 | **3. The multi-year loop** | Winter, repairs, contracts, loan, board, parcels, storm protection, warnings | A ten-season run finishes. All 120 target checks are rerun and any change is explained. No tester is fired without having seen a warning |
@@ -1765,6 +1859,19 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 40. **Giant slide direction:** **Answered December 27:** the top is at the south
     end and riders face north going down. There are no outside stairs. Riders
     enter at ground level.
+41. **Balance fixes:** which of the nine do you want turned on? A review found
+    that rebuilding loses money, the lowest commission always wins, and the loan
+    is mostly a weather test. Each fix is built as a switch, and every switch is
+    off. The recommended set is the first six: the running cost curve, a limit on
+    signature stands, a storm clause on the loan, a chaperone rule that needs
+    officers, empty booths when rent is over market, and two readouts. With the
+    first five on, a sound manager is fired in 5.5% of runs instead of 17.5% and
+    earns $16.69M over ten seasons instead of $6.63M, which is more money than
+    the late game has a use for yet. The full list, with what each one breaks, is in
+    `design/balance/fix-pick-list.md`. Default: none on until you pick.
+42. **Milestone 2:** go ahead with "a day", and with which of four small choices?
+    See `production/milestones/milestone-2-a-day-plan.md`. Default: wait for your
+    word.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
@@ -1785,7 +1892,10 @@ or a public records request, improves the model right away.
 
 ### Balance targets
 
-120 of 120 checks hit. Sim: `targets.csv`. All 192 tests pass.
+142 of 145 checks hit. Sim: `targets.csv`. All 132 targets up to Addendum 6 hit. Addendum 7 added 13 checks for
+balance fixes that are built but switched off, and three of those miss: 74b, 74c and
+75a. They are written up in `design/balance/fix-pick-list.md`. The simulation has 284
+tests: 281 pass and 3 mark those known misses.
 
 **What a hit means.** The design team set every target, and the model was tuned to
 meet it. A hit shows the game can behave as designed. It does not show that it
@@ -1855,6 +1965,23 @@ and 34 confirm that nothing earlier moved.
 | 51a | 25% commission, warning by day 4 | At least 90% of runs | 93.7% |
 | 57a | Balanced bill, five-season net | Beats all-local and star-heavy | $3.36M against $0.94M and $1.92M |
 | 58 | Headliner with Grandstand Field | At least one profits on tickets | $176,856 |
+
+**Targets 59 to 70:** 12 checks.
+
+| Id | Target | Goal | Measured |
+|---|---|---|---|
+| 59 | Every Addendum 6 part off | All earlier targets pass | 120 of 120 pass |
+| 60 | Every part on: stepped against whole days, and the books | Every field equal, money conserves | 0 differ over 1,800 days; 0 of 300 seasons out of balance |
+| 61 | Restrooms in today, all open, no portable units | Tuesday no wait over 2 minutes; Saturday longest 5 to 15 in Food Row or Midway, lines cost 0.5 to 2.0 points | Tue 1.9 minutes, Sat 13.5 in Food Row, 1.88 points |
+| 62 | Run-down restrooms, fine Saturday | Closed cost 3 points or more; portable units cut lines 80% and leave 0.5 points of condition; reopening removes 80% of both | Closed 3.29 points; portable units cut lines 91.0%, condition 0.97; reopening cuts lines 88.5%, condition 84.2% |
+| 63 | Reopen in the first winter against renting every year | Higher five-season net | $1.83M against $1.57M |
+| 64 | No restroom attendants, fine Saturday | At least 1.5 points worse than a full crew, half in between | None 4.33, half 3.83, full 1.87 points |
+| 65 | Chairlift crews of 3 and 5 | Saturday 3 loses 15% or more and 5 nets more; Tuesday 3 loses under 2% and nets more | Sat 22.6% lost, $27,135 against $34,720; Tue 0.0%, $21,432 against $20,844 |
+| 66 | Best one-way chairlift price, fine Saturday | $4 to $7 | $5 ($34,720) |
+| 67 | A new butter theme | Attendance up 0.3% to 1.5%; every year beats every other year beats never | +0.7%; $2.90M, $2.75M, $2.41M |
+| 68 | The dairy counter | Hot Saturday sells 1.5 times a mild one; positive net on all four days at market; at 40% nearby drink stands lose 2% or more | 1.60 times; $944, $3,493, $8,102, $1,190; -24.8%, -16.8%, -3.4%, -20.6% |
+| 69 | Shade on a heat wave Saturday | Shade 5% to 20% fewer heat exits, stations more, both more than either and less than the sum; resting guests spend less | Shade 9.6%, stations 73.5%, both 74.0%; $2.32 an hour resting against $4.20 |
+| 70 | Shade trees in Food Row against none | Behind through season three, ahead by season eight | Season 3 -$14,126; season 8 $22,569 |
 
 ### What the simulation does not cover
 
