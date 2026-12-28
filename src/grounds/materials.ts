@@ -1,12 +1,14 @@
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping, ShaderMaterial, Vector2 } from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping, ShaderMaterial, Vector2, Vector4 } from 'three';
+import type { Texture } from 'three';
 import type { Parts } from './buildings.ts';
 import type { Layer } from './ground.ts';
 import type { Model } from './model.ts';
 import { MAIN, SECOND } from './rides.ts';
 import { random } from './shapes.ts';
+import { STYLE } from './style.ts';
 
 /** Values every material shares. Night runs from 0 to 1. */
-export const shared = { night: { value: 0 }, lamps: { value: null as DataTexture | null }, noise: { value: noise() }, size: { value: new Vector2(1, 1) }, pixels: { value: 1 } };
+export const shared = { night: { value: 0 }, lamps: { value: null as DataTexture | null }, noise: { value: noise() }, size: { value: new Vector2(1, 1) }, pixels: { value: 1 }, fill: { value: new Color() }, haze: { value: new Vector4() }, reach: { value: new Vector2(0, 1) } };
 
 /** Soft noise that repeats without a seam, in three channels. */
 function noise(): DataTexture {
@@ -67,17 +69,35 @@ const LIGHT: Record<SurfaceName, string> = {
   mixed: `if (part == 1) outgoingLight = mix(max(outgoingLight, diffuseColor.rgb * .7), diffuseColor.rgb * 1.3, uNight); else if (part == 2) outgoingLight = mix(outgoingLight + pane * .05, pane * (.65 + .8 * sky), uNight); else ${LAMPLIGHT}`,
 };
 
+// Soft light from the side away from the sun and up from the warm ground, so shaded walls keep their colour. Then the haze, which is thicker the further off a thing is.
+const FILL = 'vec3 wn = inverseTransformDirection(normalize(normal), viewMatrix); outgoingLight += diffuseColor.rgb * (uFill * max(0., dot(wn, vec3(.8, .12, -.58))) + vec3(.1, .085, .05) * (1. - uNight) * max(0., .5 - wn.y) * smoothstep(7., 0., vWorld.y));';
+const HAZE = 'outgoingLight = mix(outgoingLight, uHaze.rgb, uHaze.a * smoothstep(uReach.x, uReach.y, vViewPosition.z));';
+const AIR = { uFill: shared.fill, uHaze: shared.haze, uReach: shared.reach };
+
+/** How thick the haze is at a view height: none close up, and its most when zoomed well out. */
+export function hazeAt(height: number): number { const { most, from, over } = STYLE.air.haze, t = Math.min(1, Math.max(0, (height - from) / over)); return most * t * t * (3 - 2 * t); }
+
 /** Makes one of the fair's materials: soft matte light, vertex colours, and the shared noise and lamps. */
 export function material(kind: SurfaceName): MeshLambertMaterial {
   const flat = kind === 'ground', mixed = kind === 'mixed', m = new MeshLambertMaterial({ vertexColors: true, shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}) });
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size });
+    Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, ...AIR });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\nvec4 atWorld = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\natWorld = instanceMatrix * atWorld;\n#endif\nvWorld = (modelMatrix * atWorld).xyz;${flat ? 'vSurface = surface;' : ''}${mixed ? 'vOwn = position; vPart = mod(part, 4.); vInk = part > 7.5 ? tintB : part > 3.5 ? tintA : vec3(1.);' : ''}`);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize;`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${LIGHT[kind]}\n#include <opaque_fragment>`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize, uReach; uniform vec3 uFill; uniform vec4 uHaze;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${LIGHT[kind]}\n${kind === 'solid' || kind === 'leaf' ? FILL : mixed ? `if (part == 0) { ${FILL} }` : ''}\n${HAZE}\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `grounds-${kind}`;
+  return m;
+}
+
+/** The painted signs, from their one shared picture. They stay readable by day and light up at night. */
+export function signMaterial(picture: Texture): MeshLambertMaterial {
+  const m = new MeshLambertMaterial({ map: picture, alphaTest: 0.5, shadowSide: DoubleSide });
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { uNight: shared.night, uHaze: shared.haze, uReach: shared.reach });
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; uniform vec2 uReach; uniform vec4 uHaze;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * mix(.3, .85, uNight);\n' + HAZE + '\n#include <opaque_fragment>');
+  };
   return m;
 }
 

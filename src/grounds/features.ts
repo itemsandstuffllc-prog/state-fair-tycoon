@@ -54,10 +54,16 @@ export function drawLift(p: Parts, lift: Landmark): void {
   });
 }
 
+/** How high the giant slide is at a share of the way down, with its humps. */
+export function slideHeight(t: number): number { const { high } = STYLE.slide, u = t / 0.94; return t > 0.94 ? 0.3 : 0.3 + (high - 0.3) * (1 - u) + Math.sin(u * Math.PI * 6) * 0.55 * Math.sin(u * Math.PI); }
+
+/** How far along its own length the giant slide is at a share of the way down, from its middle. */
+export function slideAlong(t: number): number { const { length } = STYLE.slide; return -length / 2 + 4 + (length - 4) * t; }
+
 /** The giant slide, with the bottom of the run toward +z. Riders go in at ground level under the top, so there are no outside stairs. */
 export function drawSlide(p: Parts, at: Copy): void {
   const { length, width, high, lanes } = STYLE.slide, steps = 22;
-  const y = (t: number): number => (t > 0.94 ? 0.3 : 0.3 + (high - 0.3) * (1 - t / 0.94) + Math.sin((t / 0.94) * Math.PI * 6) * 0.55 * Math.sin((t / 0.94) * Math.PI)), z = (t: number): number => -length / 2 + 4 + (length - 4) * t;
+  const y = slideHeight, z = slideAlong;
   place(p, at.x, 0, at.z, at.turn, () => {
     for (let i = 0; i < steps; i++) {
       const a = i / steps, b = (i + 1) / steps;

@@ -40,34 +40,34 @@ describe('where the stands stand', () => {
 
 describe('what the stands look like', () => {
   it('picks the same look for the same stand every time', () => { for (const i of [0, 7, 105]) expect(standLook(i, 2)).toEqual(standLook(i, 2)); });
-  it('has at least four types and three signs, all in use, with no two neighbours alike', () => {
+  it('has at least four types and six signs, all in use, with no two neighbours alike', () => {
     const looks = stands.map((_, i) => standLook(i, 2));
     expect(types.length).toBeGreaterThanOrEqual(4);
     expect(new Set(looks.map((l) => l.type)).size).toBe(types.length);
-    expect(new Set(looks.map((l) => l.sign)).size).toBe(3);
+    expect(new Set(looks.map((l) => l.sign)).size).toBe(6);
     looks.slice(1).forEach((l, i) => { expect(l.type).not.toBe(looks[i]!.type); expect(l.main).not.toBe(looks[i]!.main); });
     // Each type turns up with each sign.
-    expect(new Set(looks.map((l) => `${l.type} ${l.sign}`)).size).toBe(types.length * 3);
+    expect(new Set(looks.map((l) => `${l.type} ${l.sign}`)).size).toBe(types.length * 6);
   });
   it('gets brighter and taller with its grade', () => {
     const strength = (hex: string): number => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
     for (let i = 0; i < 12; i++) {
-      const at = GRADES.map((g) => standLook(i, g)), tall = GRADES.map((g) => { const p = newParts(); drawStand(p, standLook(i, g)); return Math.max(...p.solid.points.filter((_, k) => k % 3 === 1)); });
+      const at = GRADES.map((g) => standLook(i, g)), tall = GRADES.map((g) => { const p = newParts(); drawStand(p, standLook(i, g), 1, 'TEST NAME'); return Math.max(...p.signs.points.filter((_, k) => k % 3 === 1)); });
       for (let g = 1; g < 4; g++) { expect(strength(at[g]!.main)).toBeGreaterThan(strength(at[g - 1]!.main)); expect(at[g]!.type).toBe(at[0]!.type); }
-      expect(tall[3]).toBeGreaterThan(tall[0]! + 0.3);
+      // Lettering on an awning and a board on the ground do not reach above the roof.
+      if (!['awning', 'sandwich'].includes(at[0]!.sign)) expect(tall[3]).toBeGreaterThan(tall[0]! + 0.3);
     }
   });
   it('keeps every type and sign inside the ground it is given, standing on it', () => {
     const { wide, deep } = STANDS.room;
-    for (let i = 0; i < 12; i++) for (const g of GRADES) {
+    for (let i = 0; i < 24; i++) for (const g of GRADES) {
       const p = newParts(), xs: number[] = [], zs: number[] = [], ys: number[] = [];
-      drawStand(p, standLook(i, g));
-      for (const m of [p.solid, p.glass, p.glow]) m.points.forEach((v, k) => { [xs, ys, zs][k % 3]!.push(v); });
+      drawStand(p, standLook(i, g), 1, 'TEST NAME');
+      for (const m of [p.solid, p.glass, p.glow, p.signs]) m.points.forEach((v, k) => { [xs, ys, zs][k % 3]!.push(v); });
       const name = `${standLook(i, g).type} ${standLook(i, g).sign}`;
       expect(Math.max(...xs.map(Math.abs)), name).toBeLessThanOrEqual(wide / 2 + 0.01);
       expect(Math.max(...zs.map(Math.abs)), name).toBeLessThanOrEqual(deep / 2 + 0.01);
       expect(Math.min(...ys), name).toBeGreaterThanOrEqual(0);
-      expect(p.glow.triangles, name).toBeGreaterThan(0);
     }
   });
   it('gives each type a shape of its own', () => {

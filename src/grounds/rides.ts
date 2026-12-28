@@ -19,7 +19,7 @@ const BASES: Record<string, (p: Parts, i: number) => void> = {
   wheel: (p) => { for (const z of [-1.6, 1.6]) for (const x of [-7, 7]) p.solid.bar([x, 0, z * 2], [0, HUB.wheel, z * 1.25], 0.7, '#f4efe2'); p.solid.box(16, 0.8, 9, 0, 0, 0, BASE); },
   tower: (p) => {
     for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) p.solid.box(0.35, 36, 0.35, x, 0, z, '#d9dee1');
-    for (let y = 0; y < 35; y += 3) { p.solid.bar([-1, y, 1], [1, y + 3, 1], 0.2, '#b8c0c5'); p.solid.bar([1, y, -1], [-1, y + 3, -1], 0.2, '#b8c0c5'); p.glow.box(0.4, 1.8, 0.4, 1.3, y + 0.6, 1.3, y % 2 ? '#ff7f6b' : '#8fd0ff'); p.glow.box(0.4, 1.8, 0.4, -1.3, y + 0.6, -1.3, y % 2 ? '#8fd0ff' : '#ff7f6b'); }
+    for (let y = 0; y < 35; y += 3) { p.solid.bar([-1, y, 1], [1, y + 3, 1], 0.2, '#b8c0c5'); p.solid.bar([1, y, -1], [-1, y + 3, -1], 0.2, '#b8c0c5'); }
     p.solid.round(1.8, 0, 3, 0, 36, 0, '#c8402f', 8);
     p.solid.round(6, 6, 0.7, 0, 0, 0, BASE, 12);
   },
@@ -35,7 +35,6 @@ const BASES: Record<string, (p: Parts, i: number) => void> = {
   funhouse: (p) => {
     p.solid.box(14, 6, 6, 0, 0, -1, '#7b5aa0', '#a9a3b5'); p.solid.box(15, 3, 0.6, 0, 5, 2.3, '#e0a92e'); p.solid.box(4, 3.4, 0.3, -3, 0, 2.1, '#23262b');
     for (let k = 0; k < 5; k++) p.solid.box(1.8, 1.8, 0.2, -5.6 + k * 2.8, 5.6, 2.7, STRIPES[k]![0]);
-    for (let k = 0; k < 14; k++) p.glow.box(0.35, 0.35, 0.35, -7 + (k * 14) / 13, 8.1, 2.4, k % 2 ? '#ffe08a' : '#ff9cc8');
   },
   // Three game tents side by side.
   tents: (p, i) => { [-6.6, 0, 6.6].forEach((x, k) => { const s = STRIPES[(i + k) % 5]!; p.solid.box(5.4, 1.2, 5.4, x, 0, 0, s[0]); for (const a of [-2.5, 2.5]) for (const b of [-2.5, 2.5]) p.solid.box(0.18, 3, 0.18, x + a, 0, b, '#f4efe2'); p.solid.at(x, 0, 0, Math.PI / 4, () => p.solid.round(4.2, 0, 2.6, 0, 3, 0, s, 8)); p.glow.box(4.6, 0.25, 0.25, x, 2.8, 2.7, '#ffe08a'); }); },

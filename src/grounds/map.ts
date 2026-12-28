@@ -20,12 +20,16 @@ export interface Parking extends Feature { polygons: Point[][] }
 export interface Line extends Path { loop?: boolean; stops: Spot[] }
 export interface Service extends Spot { kind: string }
 
+/** The words painted on signs, all invented or plain English. */
+export interface Signs { stands: { sign: string; grade: number }[]; dropTower: string; restroom: string[]; games: { kind: string; name: string }[] }
+
 /** The game's map, as the build step writes it. */
 export interface GroundsMap {
   fair: string;
   bounds: { frame: { width: number; height: number }; site: Area; gatedGrounds: Area[]; streets: Path[]; railroad: Path };
   gates: Gate[]; zones: Zone[]; buildings: Building[]; landmarks: Landmark[]; rideAreas: Area[]; stages: Spot[]; attractions: Spot[];
   water: Area[]; foodSpine: Path & Area; walkways: Path[]; parking: Parking[]; guestServices: Service[]; foodLots: Row[]; merchandise: Row[]; parcels: Parcel[];
+  signs?: Signs;
   transport?: { shuttles?: Line[]; trolley?: Line };
 }
 
@@ -58,6 +62,7 @@ export function readMap(data: unknown): GroundsMap {
   for (const f of [map.bounds.site, ...map.bounds.gatedGrounds, ...map.bounds.streets, map.bounds.railroad, map.foodSpine]) checkFeature(f);
   for (const b of map.buildings) need(b.polygon && b.kind, `${b.id} has no outline or kind`);
   for (const line of [...(map.transport?.shuttles ?? []), ...(map.transport?.trolley ? [map.transport.trolley] : [])]) { checkFeature(line); need(Array.isArray(line.stops), `${line.id} has no stops`); line.stops.forEach(checkFeature); }
+  if (map.signs) need(map.signs.stands?.length > 0 && map.signs.stands.every((s) => typeof s.sign === 'string' && s.sign !== '' && s.grade >= 1 && s.grade <= 4) && map.signs.dropTower && map.signs.restroom?.length === 2 && map.signs.games?.length > 0, 'a sign has no words');
   need(map.gates.filter((g) => g.main).length === 1, 'there must be one main gate');
   const ids = new Set(map.buildings.map((b) => b.id));
   for (const list of ['landmarks', 'stages', 'attractions'] as const) for (const f of map[list]) need(!f.building || ids.has(f.building), `${f.id} is in an unknown building`);

@@ -1,20 +1,22 @@
+import { drawOpenBarn } from './barns.ts';
 import type { Building, GroundsMap, Point } from './map.ts';
 import { Model, foldedRing, heightIn } from './model.ts';
 import type { Profile } from './model.ts';
+import { isOpenBarn } from './pens.ts';
 import { boxOf, grow, inside, intoBox, nearestOn, outward, random } from './shapes.ts';
 import type { Box } from './shapes.ts';
 import { massOf } from './style.ts';
 import type { Mass } from './style.ts';
 
-/** What the fair is built into: plain surfaces, window glass that warms at night, and lights. */
-export interface Parts { solid: Model; glass: Model; glow: Model }
+/** What the fair is built into: plain surfaces, window glass that warms at night, lights, and lettered signs (see signs.ts). */
+export interface Parts { solid: Model; glass: Model; glow: Model; signs: Model }
 
 /** An empty set of parts. */
-export const newParts = (): Parts => ({ solid: new Model(), glass: new Model(), glow: new Model() });
+export const newParts = (): Parts => ({ solid: new Model(), glass: new Model(), glow: new Model(), signs: new Model() });
 
 /** Draws into all the parts from one spot. */
 export function place(p: Parts, x: number, y: number, z: number, turn: number, draw: () => void, scale = 1): void {
-  p.solid.at(x, y, z, turn, () => p.glass.at(x, y, z, turn, () => p.glow.at(x, y, z, turn, draw, scale), scale), scale);
+  p.solid.at(x, y, z, turn, () => p.glass.at(x, y, z, turn, () => p.glow.at(x, y, z, turn, () => p.signs.at(x, y, z, turn, draw, scale), scale), scale), scale);
 }
 
 /** The cross section of a roof over a building this wide, from one eave to the other. */
@@ -22,13 +24,15 @@ export function roofProfile(roof: Mass['roof'], width: number, eaves: number, ri
   const half = width / 2;
   if (roof === 'flat') return [[-half, eaves], [half, eaves]];
   if (roof === 'gable') return [[-half, eaves], [0, eaves + rise], [half, eaves]];
+  // Two pitches: steep over the sides, then shallow up to the ridge.
+  if (roof === 'gambrel') return [[-half, eaves], [-half * 0.6, eaves + rise * 0.66], [0, eaves + rise], [half * 0.6, eaves + rise * 0.66], [half, eaves]];
   // Part of a circle through both eaves and the top.
   const r = (half * half + rise * rise) / (2 * rise), steps = 10;
   return Array.from({ length: steps + 1 }, (_, i): Point => { const v = -half + (width * i) / steps; return [v, eaves + rise - r + Math.sqrt(r * r - v * v)]; });
 }
 
-/** The look a building is drawn with: its own, or the style the map gives it. */
-export const lookOf = (b: Building): string | undefined => b.look ?? b.style;
+/** The look a building is drawn with: its own, the style the map gives it, or the open sides of a barn in the barns' zone. */
+export const lookOf = (b: Building): string | undefined => b.look ?? b.style ?? (isOpenBarn(b) ? 'open-barn' : undefined);
 
 /** The top of a building's roof, in metres. */
 export function roofTop(b: Building): number {
@@ -71,7 +75,7 @@ function panes(glass: Model, ring: readonly Point[], { low, high, wide, every }:
 }
 
 /** A small square turret with a peaked cap and a flagpole. */
-function cupola(p: Parts, x: number, y: number, z: number, size: number, wall: string, cap: string, flag?: string): void {
+export function cupola(p: Parts, x: number, y: number, z: number, size: number, wall: string, cap: string, flag?: string): void {
   p.solid.box(size, size * 0.9, size, x, y, z, wall);
   place(p, x, 0, z, Math.PI / 4, () => p.solid.round(size * 0.95, 0, size * 0.7, 0, y + size * 0.9, 0, cap, 4));
   if (!flag) return;
@@ -171,7 +175,10 @@ export function drawBuilding(p: Parts, b: Building, toward: Point): void {
   const look = lookOf(b), m = massOf(b.kind, look), box = boxOf(b.polygon), ring = b.polygon.map((q) => intoBox(q, box)), front = sideFacing(box, toward);
   place(p, box.x, 0, box.z, box.turn, () => {
     if (look === 'open-ring') return drawRing(p, ring);
+    if (look === 'open-barn') return drawOpenBarn(p, b, box, m);
     if (look === 'village') return drawVillage(p, ring);
+    // services.ts draws this one, with its signs.
+    if (look === 'restroom-block') return;
     if (b.kind === 'stage') return drawStage(p, box, front);
     if (look === 'historic-open-pavilion') drawOpenHall(p, box, m); else drawMass(p, ring, box, m);
     EXTRAS[look ?? b.kind]?.(p, box, m, front);
@@ -226,10 +233,11 @@ function drawStage(p: Parts, box: Box, front: 0 | 1 | 2 | 3): void {
 }
 
 /** Draws every building. Doors look toward the nearest walkway, and rather to the food street when it is not much further. */
-export function drawBuildings(p: Parts, map: GroundsMap): void {
+export function drawBuildings(p: Parts, map: GroundsMap): void { for (const b of map.buildings) drawBuilding(p, b, doorSide(b, map)); }
+
+/** The point on a walkway that a building's door looks at. */
+export function doorSide(b: Building, map: GroundsMap): Point {
   const ways = [...map.walkways.map((w) => ({ line: w.line, pull: 1 })), { line: map.foodSpine.line, pull: 0.5 }];
-  for (const b of map.buildings) {
-    const box = boxOf(b.polygon), near = ways.map((w) => { const n = nearestOn([box.x, box.z], w.line); return { at: n.at, distance: n.distance * w.pull }; }).reduce((a, c) => (c.distance < a.distance ? c : a));
-    drawBuilding(p, b, near.at);
-  }
+  const box = boxOf(b.polygon);
+  return ways.map((w) => { const n = nearestOn([box.x, box.z], w.line); return { at: n.at, distance: n.distance * w.pull }; }).reduce((a, c) => (c.distance < a.distance ? c : a)).at;
 }

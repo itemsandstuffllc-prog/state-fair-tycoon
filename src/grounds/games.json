@@ -1,0 +1,10 @@
+{
+  "sizes": { "pony-dash": { "wide": 11.8, "deep": 6.4 }, "duck-pond": { "wide": 9.8, "deep": 5.4 }, "star-toss": { "wide": 6.2, "deep": 6.2 }, "prize-patch": { "wide": 7.2, "deep": 6 } },
+  "place": { "each": 4, "apart": 17, "insets": [1.2, 15, 22], "front": 3, "step": 2 },
+  "colors": {
+    "plush": ["#f0557a", "#3fb6c9", "#f6c22f", "#7ac74f", "#9a63d1", "#f58a34", "#f4f0ea", "#4a7be0"],
+    "ponies": ["#c98a55", "#7a4a2c", "#f0e8da", "#4a4540"],
+    "blue": "#24407e", "gold": "#efbd3a", "red": "#c63a2c", "cream": "#f8ecd2", "teal": "#1f9aa0", "navy": "#1f4f9c", "orange": "#e8662c", "pink": "#d93d78", "water": "#3f9fdc", "duck": "#ffd23a",
+    "wood": "#b98a58", "floor": "#a89a80", "dark": "#2b2d33", "warm": "#ffd48a"
+  }
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import source from '../../../assets/data/ohio/map.json';
 import names from '../../../assets/data/ohio/names.json';
 import looks from '../../../tools/map/looks.json';
+import words from '../../../tools/map/signs.json';
 import { displayNames, facingOf, makeGameMap, replacedIds } from '../../../tools/map/game-map.ts';
 import { closedNames, findNames, isOpen, nameKeys, plainWords } from '../../../tools/map/real-names.ts';
 
@@ -47,12 +48,19 @@ describe('making the game map', () => {
     const ids = [...JSON.stringify(makeGameMap(source, names, looks)).matchAll(/"id":"([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
   });
+  it('carries the invented words for the signs, and nothing else from the names file', () => {
+    const { signs } = makeGameMap(source, names, looks, words) as { signs: { stands: object[]; dropTower: string; games: { name: string }[] } };
+    expect(signs.stands).toEqual(names.food_stands.map(({ sign, grade }) => ({ sign, grade })));
+    expect((names.rides as { name: string }[]).some((r) => r.name === signs.dropTower)).toBe(true);
+    expect(signs.games).toHaveLength(4);
+    expect(findNames(JSON.stringify(signs), closed)).toEqual([]);
+  });
   it('reads which way the slide faces', () => {
     expect(facingOf('top at the south end; riders face north going down')).toBe('north');
     expect(facingOf(undefined)).toBeNull();
   });
   it('has the saved file up to date with the map and the names', () => {
-    expect(saved?.trim(), 'run npm run map').toBe(JSON.stringify(makeGameMap(source, names, looks)));
+    expect(saved?.trim(), 'run npm run map').toBe(JSON.stringify(makeGameMap(source, names, looks, words)));
   });
 });
 

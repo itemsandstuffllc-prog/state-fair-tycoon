@@ -1,9 +1,10 @@
-import { onSide, place, sideFacing } from './buildings.ts';
+import { lookOf, onSide, place, sideFacing } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import { letters } from './gate.ts';
 import { dropOffOf, nearestWay, trolleyStop } from './layout.ts';
 import type { PlacedService } from './layout.ts';
 import type { Building, GroundsMap, Point } from './map.ts';
+import { drawRestroom } from './restroom.ts';
 import { boxOf, grow, turnTo } from './shapes.ts';
 import { STYLE, massOf } from './style.ts';
 
@@ -23,14 +24,7 @@ function cross(p: Parts, y: number, z: number): void {
   p.solid.box(0.36, 1.1, 0.1, 0, y + 0.2, z + 0.08, '#f7f5ef');
 }
 
-/** Two blue doors with a lamp between them. */
-function doors(p: Parts, z: number, apart: number): void {
-  for (const x of [-apart, apart]) { p.solid.box(1.3, 2.3, 0.12, x, 0, z, BLUE); p.solid.box(1.6, 0.14, 0.2, x, 2.3, z, '#f7f5ef'); }
-  p.glow.box(0.5, 0.3, 0.25, 0, 2.2, z + 0.05, '#ffe6b0');
-}
-
 const HUTS: Record<string, (p: Parts) => void> = {
-  restroom: (p) => { hut(p, 6, 4.4, 3, BLUE); doors(p, 2.22, 1.7); for (const x of [-2, 2]) p.solid.box(0.7, 0.4, 0.7, x, 3.7, -0.8, '#a8adb0'); },
   'first-aid': (p) => { hut(p, 5, 4, 3, '#3f8a55'); cross(p, 1.2, 2); },
   // A round kiosk with a big letter on top.
   information: (p) => {
@@ -46,24 +40,29 @@ const HUTS: Record<string, (p: Parts) => void> = {
   'nursing-station': (p) => { hut(p, 4, 3.4, 2.7, '#d65f8a', '#f7f0e6'); p.solid.box(1.1, 2.1, 0.12, -0.9, 0, 1.7, '#d65f8a'); p.glass.box(1.2, 0.9, 0.1, 1, 1.2, 1.7, WARM); },
   'wheelchair-charging': (p) => { for (const x of [-1.8, 1.8]) p.solid.box(0.2, 2.6, 0.2, x, 0, 0, DARK); p.solid.box(4.4, 0.25, 2.4, 0, 2.6, 0, '#2f7f86'); p.solid.box(3, 0.02, 2.2, 0, 0.03, 0.4, BLUE); for (const x of [-0.9, 0.9]) { p.solid.box(0.45, 1.3, 0.35, x, 0, -0.6, '#d9dee1'); p.glow.box(0.25, 0.25, 0.05, x, 0.9, -0.4, '#8fe0a0'); } },
   'beer-and-wine': (p) => { for (const x of [-2.4, 2.4]) for (const z of [-1.6, 1.6]) p.solid.box(0.14, 2.6, 0.14, x, 0, z, WOOD); p.solid.quad([-2.8, 2.5, 2], [2.8, 2.5, 2], [2.8, 3.6, 0], [-2.8, 3.6, 0], '#e0b13a'); p.solid.quad([2.8, 2.5, -2], [-2.8, 2.5, -2], [-2.8, 3.6, 0], [2.8, 3.6, 0], '#c98f2e'); p.solid.box(4.4, 1, 0.6, 0, 0, 1.4, WOOD, '#d8b888'); for (const x of [-1.5, -0.4, 0.7]) p.solid.round(0.4, 0.4, 1, x, 0, -0.8, ['#7d4a3a', '#6d3f30'], 8); p.glow.box(4.4, 0.1, 0.1, 0, 2.4, 1.6, '#ffe2a0'); },
-  'ride-credits': (p) => { hut(p, 3.2, 2.8, 2.7, '#c8402f', '#f6efdd'); for (const x of [-0.75, 0.75]) p.glass.box(1.1, 1, 0.1, x, 1.2, 1.4, WARM); p.solid.box(2.4, 1, 0.2, 0, 3.4, 0, '#e0a92e'); p.solid.box(1.9, 0.55, 0.3, 0, 3.62, 0, '#c8402f'); for (let i = 0; i < 5; i++) p.glow.box(0.16, 0.16, 0.16, -1 + i * 0.5, 4.45, 0.08, '#ffe2a0'); },
+  'ride-credits': (p) => { hut(p, 3.2, 2.8, 2.7, '#c8402f', '#f6efdd'); for (const x of [-0.75, 0.75]) p.glass.box(1.1, 1, 0.1, x, 1.2, 1.4, WARM); p.solid.box(2.4, 1, 0.2, 0, 3.4, 0, '#e0a92e'); p.solid.box(1.9, 0.55, 0.3, 0, 3.62, 0, '#c8402f'); },
 };
 
-/** Dresses a service building of the map's own as what it is: a blue band and doors for restrooms, a green one and a cross for first aid. */
-function dress(p: Parts, b: Building, kind: string, toward: Point): void {
-  const { height } = massOf(b.kind, b.look ?? b.style), rest = kind === 'restroom', ring = grow(b.polygon, 0.75), box = boxOf(b.polygon);
-  p.solid.walls(ring, height - 0.35, height + 0.7, rest ? BLUE : '#3f8a55');
-  p.solid.walls([...ring].reverse(), height - 0.35, height + 0.7, rest ? BLUE : '#3f8a55');
-  place(p, box.x, 0, box.z, box.turn, () => onSide(p, box, sideFacing(box, toward), () => { if (rest) doors(p, 0.1, 2.2); else { cross(p, 1.4, 0.15); p.solid.box(5, 0.3, 2.4, 0, 3, 1.2, '#f7f5ef'); } }));
+/** Dresses a service building of the map's own as what it is: the restroom building fills its outline, and first aid gets a green band and a cross. */
+function dress(p: Parts, b: Building, kind: string, toward: Point, words: readonly string[]): void {
+  const { height } = massOf(b.kind, lookOf(b)), ring = grow(b.polygon, 0.75), box = boxOf(b.polygon), side = sideFacing(box, toward);
+  if (kind === 'restroom') {
+    const { margin, front, high } = STYLE.restroom.building, across = side % 2 === 0;
+    // It stands back a little, so that its screen walls are inside the outline too.
+    return place(p, box.x, 0, box.z, box.turn + [0, Math.PI / 2, Math.PI, -Math.PI / 2][side]!, () => place(p, 0, 0, -front / 2, 0, () => drawRestroom(p, { wide: (across ? box.length : box.width) - margin * 2, deep: (across ? box.width : box.length) - margin * 2 - front, high }, words)));
+  }
+  p.solid.walls(ring, height - 0.35, height + 0.7, '#3f8a55');
+  p.solid.walls([...ring].reverse(), height - 0.35, height + 0.7, '#3f8a55');
+  place(p, box.x, 0, box.z, box.turn, () => onSide(p, box, side, () => { cross(p, 1.4, 0.15); p.solid.box(5, 0.3, 2.4, 0, 3, 1.2, '#f7f5ef'); }));
 }
 
 /** Draws the guest services: a hut for each one outdoors, and the right dress for the service buildings. Those inside a hall have only their marker. */
 export function drawServices(p: Parts, map: GroundsMap, services: readonly PlacedService[]): void {
-  const dressed = new Set<string>();
+  const dressed = new Set<string>(), words = map.signs?.restroom ?? [];
   for (const s of services) {
     const b = map.buildings.find((q) => q.id === s.building);
-    if (!s.indoors) place(p, s.at[0], 0, s.at[1], s.turn, () => (HUTS[s.kind] ?? HUTS.information!)(p));
-    else if (b?.kind === 'service' && !dressed.has(b.id)) { dressed.add(b.id); dress(p, b, s.kind, nearestWay(s.at, map.walkways).at); }
+    if (!s.indoors) place(p, s.at[0], 0, s.at[1], s.turn, () => { if (s.kind === 'restroom') drawRestroom(p, STYLE.restroom.hut, words); else (HUTS[s.kind] ?? HUTS.information!)(p); });
+    else if (b?.kind === 'service' && !dressed.has(b.id)) { dressed.add(b.id); dress(p, b, s.kind, nearestWay(s.at, map.walkways).at, words); }
   }
 }
 

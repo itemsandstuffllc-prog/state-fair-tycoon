@@ -5,7 +5,13 @@ type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Fields = { [key: string]: Json };
 
 /** The parts of names.json the map needs. */
-export interface NamesFile { fair_names: readonly { name: string; recommended: boolean }[]; places: readonly PlaceName[] }
+export interface NamesFile {
+  fair_names: readonly { name: string; recommended: boolean }[]; places: readonly PlaceName[];
+  food_stands?: readonly { sign: string; grade: number }[]; rides?: readonly { name: string; kind?: string; real?: string }[];
+}
+
+/** Words for signs that no other file holds: the restrooms and the game stalls. All are invented or plain English. */
+export interface SignWords { restroom: readonly string[]; games: readonly { kind: string; name: string }[] }
 
 /** The fields that are copied. Anything else in the source map is left behind, so a new note there cannot leak. */
 const COPIED = new Set([
@@ -71,11 +77,18 @@ export function facingOf(direction: Json | undefined): string | null {
   return typeof direction === 'string' ? /riders face (north|south|east|west)\b/.exec(direction)?.[1] ?? null : null;
 }
 
+/** The words the grounds view paints on its signs: the invented name of every food stand with its grade, the drop tower's name, the restrooms and the game stalls. */
+export function signsOf(names: NamesFile, words: SignWords): object {
+  const tower = names.rides?.find((r) => r.kind === 'drop tower');
+  if (!names.food_stands?.length || !tower) throw new Error('names.json has no food stands or no drop tower');
+  return { stands: names.food_stands.map(({ sign, grade }) => ({ sign, grade })), dropTower: tower.name, restroom: words.restroom, games: words.games };
+}
+
 /**
  * Makes the game's own map from the source map and the names file. Every nameKey becomes an invented name.
  * Notes, sources, legends and labels are dropped. Looks says which shape a feature is drawn with, by source id.
  */
-export function makeGameMap(source: object, names: NamesFile, looks: Readonly<Record<string, string>> = {}): object {
+export function makeGameMap(source: object, names: NamesFile, looks: Readonly<Record<string, string>> = {}, words?: SignWords): object {
   const display = displayNames(names.places);
   const ids = replacedIds(source as Json, names);
   const swap = (id: Json): Json => (Array.isArray(id) ? id.map(swap) : typeof id === 'string' ? ids.get(id) ?? id : id);
@@ -97,5 +110,5 @@ export function makeGameMap(source: object, names: NamesFile, looks: Readonly<Re
   };
   const fair = names.fair_names.find((n) => n.recommended);
   if (!fair) throw new Error('no fair name is marked as recommended');
-  return { fair: fair.name, ...(copy(source as Json) as Fields) };
+  return { fair: fair.name, ...(copy(source as Json) as Fields), ...(words ? { signs: signsOf(names, words) } : {}) };
 }

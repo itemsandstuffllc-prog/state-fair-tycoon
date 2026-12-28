@@ -1,0 +1,14 @@
+{
+  "sets": {
+    "rainbow": ["#ff4040", "#ff9a2a", "#ffe64a", "#3fe86a", "#38c0ff", "#8f5cff", "#ff55c0"],
+    "violet": ["#a24dff", "#ff4db4", "#5583ff"],
+    "amber": ["#ffa31f", "#ff5232", "#ffc83a"],
+    "aqua": ["#2fe0d8", "#48ea84", "#38a8ff"],
+    "warm": ["#ffd27a"]
+  },
+  "steps": 16,
+  "drift": 48,
+  "wave": 6,
+  "dip": 0.22,
+  "thick": 0.24
+}

@@ -48,3 +48,20 @@ describe('the name on the main gate', () => {
     for (let i = 0; i < front.length; i += 3) { const [a, b, c] = [front[i]!, front[i + 1]!, front[i + 2]!]; expect((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])).toBeGreaterThan(0); }
   });
 });
+
+describe('what is left out of the picture', () => {
+  it('holds every ride of a mesh in its round space at any second, so none vanishes while in view', () => {
+    const movers = new Movers(map, rides), m = new Matrix4(), spot = new Vector3();
+    movers.light(true);
+    for (const t of [0, 9, 21, 60]) {
+      movers.pose(t);
+      for (const mesh of [...movers.meshes, ...movers.lights]) if (mesh.frustumCulled) for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, m);
+        spot.setFromMatrixPosition(m);
+        // The widest ride reaches 16 metres from its middle.
+        expect(mesh.boundingSphere!.center.distanceTo(spot) + 16).toBeLessThanOrEqual(mesh.boundingSphere!.radius);
+      }
+    }
+    expect(movers.meshes.filter((q) => q.frustumCulled).length).toBeGreaterThan(5);
+  });
+});

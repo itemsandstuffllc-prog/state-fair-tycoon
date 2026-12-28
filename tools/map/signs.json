@@ -1,0 +1,9 @@
+{
+  "restroom": ["Restroom", "Family restroom"],
+  "games": [
+    { "kind": "pony-dash", "name": "Pony Dash" },
+    { "kind": "star-toss", "name": "Star Toss" },
+    { "kind": "prize-patch", "name": "Prize Patch" },
+    { "kind": "duck-pond", "name": "Duck Pond" }
+  ]
+}

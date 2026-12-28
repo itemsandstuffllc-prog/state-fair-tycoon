@@ -1,19 +1,26 @@
 import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, Mesh, Object3D, OrthographicCamera, PCFShadowMap, Points, Scene, WebGLRenderer } from 'three';
 import type { Material } from 'three';
+import { ANIMALS } from './animals.ts';
+import { drawYards } from './barns.ts';
 import { drawBuildings, newParts, roofTop } from './buildings.ts';
 import { headingOf } from './camera.ts';
 import type { CameraSettings, Screen, View } from './camera.ts';
 import { COPIES, drawGates, drawLift, drawPlots, drawSpots } from './features.ts';
+import { drawStalls } from './games.ts';
 import { groundLayers, lightField, nightLights } from './ground.ts';
-import { boothsOf, fencesOf, lampsOf, ridesOf, servicesOf, standsOf, takenGround, treesOf } from './layout.ts';
+import { boothsOf, fencesOf, lampsOf, ridesOf, servicesOf, stallsOf, standsOf, takenGround, treesOf, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap } from './map.ts';
-import { geometryOf, haloMaterial, kitGeometry, material, shared } from './materials.ts';
+import { driftLights, standingLights, stripGeometry, stripMaterial } from './lights.ts';
+import { drawMarquees, marqueesOf } from './marquees.ts';
+import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
 import type { Model } from './model.ts';
 import { Movers } from './movers.ts';
+import { animalsIn } from './pens.ts';
 import { markersOf } from './places.ts';
 import { drawRides } from './rides.ts';
 import { drawServices, drawStops, serviceMarks } from './services.ts';
+import { signSheet } from './signs.ts';
 import { drawStands } from './stands.ts';
 import { STYLE } from './style.ts';
 
@@ -21,7 +28,7 @@ import { STYLE } from './style.ts';
 export interface Cost { calls: number; triangles: number }
 
 const LIGHT_CELL = 2;
-const mix = new Color();
+const mix = new Color(), hazy = new Color();
 
 /** The drawn fairgrounds. It only draws when asked to. */
 export class World {
@@ -34,8 +41,11 @@ export class World {
   private readonly sky = new HemisphereLight('#c6dcf6', '#8d7f5a', 1.6);
   private readonly halos: Points;
   private readonly movers: Movers;
+  private readonly strips: Mesh;
   private shadow = { x: Infinity, z: 0, reach: 0 };
   private readonly map: GroundsMap;
+  /** The animals, a mesh for each kind. From far off they are too small to see and are left out. */
+  private readonly herds: Mesh[] = [];
 
   /** Builds everything from a map in scene units. Throws when the browser has no WebGL. */
   constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean) {
@@ -61,6 +71,10 @@ export class World {
     if (lift) drawLift(parts, lift);
     drawServices(parts, map, services);
     drawStops(parts, map);
+    const stalls = stallsOf(map);
+    drawStalls(parts, stalls, map.signs?.games);
+    drawYards(parts, yardsOf(map));
+    drawMarquees(parts, map, marqueesOf(map, rides));
 
     const layers = groundLayers(map), ground = this.add([...layers.map((l) => l.model)], material('ground'), false, layers);
     ground.renderOrder = -1;
@@ -72,12 +86,22 @@ export class World {
     const stands = map.foodLots.flatMap((r) => standsOf(r, map)), trees = treesOf(map, taken), fences = fencesOf(map), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
     // The stands are a mesh of their own, so a change of grade will only build them again.
     const kit = newParts();
-    drawStands(kit, stands);
+    drawStands(kit, stands, map.signs?.stands);
     const row = new Mesh(kitGeometry(kit), material('mixed'));
     row.castShadow = row.receiveShadow = true;
     row.frustumCulled = false;
     this.scene.add(row);
+    // Every lettered sign shares one picture.
+    parts.signs.points.push(...kit.signs.points);
+    parts.signs.colors.push(...kit.signs.colors);
+    const { geometry, texture: painted } = signSheet(parts.signs, touch, this.renderer.capabilities.getMaxAnisotropy()), signs = new Mesh(geometry, signMaterial(painted));
+    // The boards behind the words are solid and cast the shadow.
+    signs.receiveShadow = true;
+    signs.frustumCulled = false;
+    this.scene.add(signs);
     this.copy(COPIES.booth(), solid, map.merchandise.flatMap((r) => boothsOf(r, map)));
+    const animals = animalsIn(pensOf(map));
+    for (const [kind, shape] of Object.entries(ANIMALS)) this.herds.push(this.copy(shape(), solid, animals.filter((a) => a.kind === kind), true, true));
     const leaf = material('leaf');
     this.copy(COPIES.oak(), leaf, trees.filter((_, i) => i % 5 !== 0));
     this.copy(COPIES.pine(), leaf, trees.filter((_, i) => i % 5 === 0));
@@ -88,8 +112,11 @@ export class World {
     const named = markersOf(map, roofTop, STYLE.markerHeights, STYLE.markerHeights.low), served = serviceMarks(map, services, roofTop), { mark, markSize } = STYLE.services;
     this.markers = [...named, ...served];
     this.copy(COPIES.marker(), glow, this.markers.map((m, i): Copy => ({ x: m.at[0], y: m.y, z: m.at[1], turn: 0, ...(i < named.length ? { color: STYLE.markerColor } : { color: mark, scale: markSize }) })), false);
-    this.movers = new Movers(map, rides);
-    this.scene.add(...this.movers.meshes);
+    const strips = stripMaterial();
+    this.movers = new Movers(map, rides, strips);
+    this.strips = new Mesh(stripGeometry(standingLights(map, rides)), strips);
+    this.strips.frustumCulled = false;
+    this.scene.add(...this.movers.meshes, ...this.movers.lights, this.strips);
     this.pose(0);
 
     const spots = new BufferGeometry();
@@ -99,7 +126,7 @@ export class World {
     this.scene.add(this.halos);
 
     const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
-    const texture = new DataTexture(lightField(nightLights(map, lamps, [...stands, ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides), { width, height }, columns, rows), columns, rows);
+    const texture = new DataTexture(lightField(nightLights(map, lamps, [...stands, ...stalls, ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides), { width, height }, columns, rows), columns, rows);
     texture.magFilter = texture.minFilter = LinearFilter;
     texture.needsUpdate = true;
     shared.lamps.value = texture;
@@ -116,7 +143,8 @@ export class World {
     return mesh;
   }
 
-  private copy(model: Model, m: Material, list: readonly Copy[], casts = true): void {
+  /** Adds one mesh with a copy of a shape for each place. Things that stand close together are left out while none is in view. */
+  private copy(model: Model, m: Material, list: readonly Copy[], casts = true, together = false): Mesh {
     const mesh = new InstancedMesh(geometryOf([model]), m, list.length), o = new Object3D(), c = new Color();
     list.forEach((t, i) => {
       o.position.set(t.x, t.y ?? 0, t.z);
@@ -129,12 +157,17 @@ export class World {
     });
     mesh.castShadow = casts;
     mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
+    mesh.frustumCulled = together;
+    if (together) mesh.computeBoundingSphere();
     this.scene.add(mesh);
+    return mesh;
   }
 
   /** Puts everything that moves where it is at a second. The still parts of the fair are not touched. */
-  pose(seconds: number): void { this.movers.pose(seconds); }
+  pose(seconds: number): void {
+    this.movers.pose(seconds);
+    if (this.strips.visible) driftLights(seconds);
+  }
 
   /** Sets how far into the night it is, from 0 for day to 1. */
   setNight(n: number): void {
@@ -145,7 +178,13 @@ export class World {
     blend(this.sky.color, '#c6dcf6', '#48678f');
     blend(this.sky.groundColor, '#8d7f5a', '#1c2433');
     this.sky.intensity = 1.6 * (1 - n) + 0.95 * n;
-    this.halos.visible = n > 0.01;
+    const { fill, haze } = STYLE.air, air = shared.haze.value;
+    blend(shared.fill.value, fill.day, fill.night);
+    shared.fill.value.multiplyScalar(fill.dayPower * (1 - n) + fill.nightPower * n);
+    blend(hazy, haze.day, haze.night);
+    air.set(hazy.r, hazy.g, hazy.b, air.w);
+    this.halos.visible = this.strips.visible = n > 0.01;
+    this.movers.light(this.strips.visible);
   }
 
   /** Fits the picture to the screen. */
@@ -159,6 +198,9 @@ export class World {
     Object.assign(cam, { left: -w, right: w, top: h, bottom: -h, near: 1, far: far * 2.5 });
     cam.updateProjectionMatrix();
     shared.pixels.value = (screen.height * this.renderer.getPixelRatio()) / view.height;
+    for (const mesh of this.herds) mesh.visible = view.height < STYLE.far.animals;
+    shared.haze.value.w = hazeAt(view.height);
+    shared.reach.value.set(far + view.height * STYLE.air.haze.near, far + view.height * STYLE.air.haze.far);
     this.fitShadow(view, Math.hypot(w, h / Math.sin(pitch)));
     this.renderer.render(this.scene, cam);
     return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
@@ -170,6 +212,7 @@ export class World {
     if (seen <= old.reach * 1.02 && seen + moved <= old.reach * 1.05 && reach > old.reach * 0.55 || (reach === most && old.reach === most)) return;
     const x = reach === most ? 0 : view.x, z = reach === most ? 0 : view.z, { sun } = this, c = sun.shadow.camera;
     this.shadow = { x, z, reach };
+    for (const mesh of this.herds) mesh.castShadow = reach < STYLE.far.animalShadows;
     sun.target.position.set(x, 0, z);
     sun.position.set(x - 0.572 * 2500, 0.724 * 2500, z + 0.386 * 2500);
     Object.assign(c, { left: -reach, right: reach, top: reach, bottom: -reach, near: 2500 - reach * 1.2 - 80, far: 2500 + reach * 1.2 + 80 });

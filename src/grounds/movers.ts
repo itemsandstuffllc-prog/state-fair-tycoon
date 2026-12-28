@@ -1,8 +1,9 @@
-import { Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Object3D, PlaneGeometry } from 'three';
+import { Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Object3D, PlaneGeometry, Sphere, Vector3 } from 'three';
 import type { Material } from 'three';
 import { trolleyRoute } from './layout.ts';
 import type { Ride } from './layout.ts';
 import type { GroundsMap } from './map.ts';
+import { LIT_TURNERS, stripGeometry, stripMaterial, turningLights } from './lights.ts';
 import { kitGeometry, material, shadeMaterial } from './materials.ts';
 import type { Parts } from './buildings.ts';
 import { cableHeight, chairAt, chairCount, dropHeight, trolleyAt, turnAt } from './motion.ts';
@@ -26,14 +27,20 @@ interface Shade { size: readonly [number, number]; at: (seconds: number) => Pose
 export class Movers {
   /** The meshes to put in the scene. */
   readonly meshes: InstancedMesh[];
+  /** The light strips on what turns. They are out of the picture by day. */
+  readonly lights: InstancedMesh[] = [];
   private readonly movers: Mover[] = [];
+  private readonly strips: Mover[] = [];
   private readonly shades: Shade[] = [];
   private readonly shade: InstancedMesh;
   private readonly spot = new Object3D();
   private posed = -1;
+  private lit = false;
+  private readonly glow: Material;
 
   /** Builds the rides' moving parts, the chairlift, and the tractor with its wagon. */
-  constructor(map: GroundsMap, rides: readonly Ride[]) {
+  constructor(map: GroundsMap, rides: readonly Ride[], glow: Material = stripMaterial()) {
+    this.glow = glow;
     this.spot.rotation.order = 'YXZ';
     const skin = material('mixed'), turners = turnersOf(map, rides);
     for (const kind of ['wheel', 'tower', 'carousel', 'swing', 'spinner', 'loop']) this.addRides(kind, turners.filter((t) => t.kind === kind), skin);
@@ -54,7 +61,7 @@ export class Movers {
     for (const t of turners.filter((q) => q.kind === 'tower')) this.shades.push({ size: [8, 8], at: (s) => ({ x: t.at[0], y: dropHeight(s, t.share), z: t.at[1], turn: 0 }) });
     this.shade = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shadeMaterial(MOTION.shadow.power), this.shades.length);
     this.meshes = [...this.movers.map((m) => m.mesh), this.shade];
-    for (const mesh of this.meshes) { mesh.instanceMatrix.setUsage(DynamicDrawUsage); mesh.frustumCulled = false; }
+    for (const mesh of [...this.meshes, ...this.lights]) { mesh.instanceMatrix.setUsage(DynamicDrawUsage); mesh.frustumCulled = mesh.boundingSphere !== null; }
   }
 
   private add(parts: Parts, skin: Material, count: number, at: Mover['at'], tints?: (index: number) => readonly [string, string], casts = false): void {
@@ -70,13 +77,34 @@ export class Movers {
     this.movers.push({ mesh, at });
   }
 
+  /** Leaves a mesh of rides out of the picture while none of them is in view. They never leave their places, so one round space holds them all. */
+  private bound(mesh: InstancedMesh, list: readonly Turner[]): void {
+    const spots = list.map((t) => new Vector3(t.at[0], HUB.wheel, t.at[1])), ball = new Sphere().setFromPoints(spots);
+    ball.radius += STYLE.rideReach;
+    mesh.boundingSphere = ball;
+    mesh.frustumCulled = true;
+  }
+
   private addRides(kind: string, list: readonly Turner[], skin: Material): void {
     if (list.length === 0) return;
+    const first = this.movers.length, lit = this.strips.length;
+    this.addRideParts(kind, list, skin);
+    for (const m of [...this.movers.slice(first), ...this.strips.slice(lit)]) this.bound(m.mesh, list);
+  }
+
+  private addRideParts(kind: string, list: readonly Turner[], skin: Material): void {
     const upright = kind in HUB, middle = upright ? HUB[kind as keyof typeof HUB] : 0;
-    this.add(turner(kind), skin, list.length, (i, t) => {
+    const at: Mover['at'] = (i, t) => {
       const r = list[i]!, turn = turnAt(kind, t, r.share), y = kind === 'tower' ? dropHeight(t, r.share) : middle;
       return { x: r.at[0], y, z: r.at[1], turn: upright ? r.turn : r.turn + turn, spin: upright ? turn : 0, scale: r.scale };
-    }, (i) => [list[i]!.main, list[i]!.second], kind !== 'tower' && kind !== 'loop');
+    };
+    this.add(turner(kind), skin, list.length, at, (i) => [list[i]!.main, list[i]!.second], kind !== 'tower' && kind !== 'loop');
+    if (LIT_TURNERS.includes(kind)) {
+      const mesh = new InstancedMesh(stripGeometry(turningLights(kind)), this.glow, list.length);
+      mesh.visible = false;
+      this.lights.push(mesh);
+      this.strips.push({ mesh, at });
+    }
     if (kind !== 'wheel') return;
     // The cabins go round with the wheel but always hang straight down.
     const { reach, count } = CABINS, colors = ['#c8402f', '#e0a92e', '#2f7f86', '#7b5aa0', '#3f8a55'];
@@ -86,12 +114,21 @@ export class Movers {
     }, (i) => [colors[i % colors.length]!, '#ffffff']);
   }
 
+  /** Turns the light strips on or off. While they are off they cost nothing. */
+  light(on: boolean): void {
+    if (on === this.lit) return;
+    this.lit = on;
+    for (const mesh of this.lights) mesh.visible = on;
+    // They were not kept in step while they were off.
+    this.posed = -1;
+  }
+
   /** Puts everything where it is at a second. */
   pose(seconds: number): void {
     if (seconds === this.posed) return;
     this.posed = seconds;
     const o = this.spot;
-    for (const { mesh, at } of this.movers) {
+    for (const { mesh, at } of this.lit ? [...this.movers, ...this.strips] : this.movers) {
       for (let i = 0; i < mesh.count; i++) {
         const p = at(i, seconds);
         o.position.set(p.x, p.y, p.z);

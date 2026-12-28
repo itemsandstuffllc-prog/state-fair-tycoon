@@ -25,7 +25,7 @@ if (process.argv.includes('--check')) {
   for (const file of files) check(`dist/${file}`, readFileSync(new URL(`dist/${file}`, root), 'utf8'));
   console.log(`No real place or ride name in ${files.length} built files.`);
 } else {
-  const text = `${JSON.stringify(makeGameMap(source, names, read('tools/map/looks.json')))}\n`;
+  const text = `${JSON.stringify(makeGameMap(source, names, read('tools/map/looks.json'), read('tools/map/signs.json')))}\n`;
   check('the game map', text);
   writeFileSync(new URL('src/grounds/map.json', root), text);
   console.log(`src/grounds/map.json written, ${(text.length / 1024).toFixed(0)} kB.`);

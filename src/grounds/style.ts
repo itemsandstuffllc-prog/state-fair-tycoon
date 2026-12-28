@@ -4,7 +4,7 @@ import data from './style.json';
 
 /** How a kind of building is drawn. Bands colour the wall from the ground up, each to its own height. */
 export interface Mass {
-  height: number; roof: 'flat' | 'gable' | 'arch'; rise: number; over: number; wall: string; cap: string;
+  height: number; roof: 'flat' | 'gable' | 'gambrel' | 'arch'; rise: number; over: number; wall: string; cap: string;
   bands?: [number, string][]; panes?: { low: number; high: number; wide: number; every: number } | null; trim?: string; doors?: string; vents?: string;
 }
 
