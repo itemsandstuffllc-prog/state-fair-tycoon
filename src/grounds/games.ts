@@ -8,6 +8,7 @@ import { cornersOf, edgesOf, patchFree } from './pens.ts';
 import { inside, nearestOn, pointAlong, turnTo } from './shapes.ts';
 import type { Taken } from './shapes.ts';
 import { bothSides } from './signs.ts';
+import { STALLS } from './stalls.ts';
 import { STYLE } from './style.ts';
 
 /** A game stall: which design it is, the ride area it belongs to, where it stands and which way its counter looks. */
@@ -19,14 +20,19 @@ export const GAMES = data;
 /** How much ground a design covers. */
 export const stallSize = (kind: string): { wide: number; deep: number } => (data.sizes as Record<string, { wide: number; deep: number }>)[kind]!;
 
+/** The ground that a stall takes, from its middle: how wide it is, how far it reaches back, and how far out to where its players stand. An awning may reach over them. */
+export function stallGround(kind: string): { wide: number; back: number; front: number } { const { wide, deep, front } = stallSize(kind) as { wide: number; deep: number; front?: number }; return { wide, back: -deep / 2, front: front ?? deep / 2 }; }
+
+/** The designs that stand in a ride area, in the order in which they take the best places. */
+export const lotsIn = (area: string): readonly string[] => { const lots = data.place.lots as Record<string, string[]>; return lots[area] ?? lots.other!; };
+
 /** Puts a few game stalls along the edge of each ride area, with their counters toward the nearest path, on ground that nothing else has. Marks them as taken. */
 export function placeStalls(map: GroundsMap, taken: Taken): Stall[] {
-  const kinds = Object.keys(data.sizes), { each, apart, insets, front, step } = data.place;
-  let turnOf = 0;
+  const { apart, insets, front, step } = data.place;
   return map.rideAreas.flatMap((area) => {
     const mine: Stall[] = [];
-    for (let k = 0; k < each; k++) {
-      const kind = kinds[(turnOf + k) % kinds.length]!, { wide, deep } = stallSize(kind);
+    for (const kind of lotsIn(area.id)) {
+      const { wide, deep } = stallSize(kind);
       let best: Stall | null = null, least = Infinity;
       // Where stands already line the edge, a stall goes into a second row behind them.
       for (const inset of insets) if (!best) for (const e of edgesOf(area.polygon)) for (let s = wide / 2 + 1; s < e.long - wide / 2; s += step) {
@@ -43,7 +49,6 @@ export function placeStalls(map: GroundsMap, taken: Taken): Stall[] {
       mine.push(best);
       taken.area(cornersOf({ ...best, wide, deep }), front);
     }
-    turnOf += each;
     return mine;
   });
 }
@@ -172,7 +177,10 @@ function duck(p: Parts): void {
   p.solid.box(0.1, 0.05, 0.12, 0, 0.33, 0.28, C.orange);
 }
 
-/** Draws the game stalls with their names from the map. */
+/** The name on a stall: the one the map gives it, or else the one from games.json. */
+export const stallName = (kind: string, names: readonly { kind: string; name: string }[] = []): string => names.find((n) => n.kind === kind)?.name ?? (data.names as Record<string, string>)[kind] ?? '';
+
+/** Draws the game stalls with their names. What moves on them is in play.ts. */
 export function drawStalls(p: Parts, stalls: readonly Stall[], names: readonly { kind: string; name: string }[] = []): void {
-  for (const s of stalls) place(p, s.x, 0, s.z, s.turn, () => DESIGNS[s.kind]!(p, names.find((n) => n.kind === s.kind)?.name ?? ''));
+  for (const s of stalls) place(p, s.x, 0, s.z, s.turn, () => (DESIGNS[s.kind] ?? STALLS[s.kind])!(p, stallName(s.kind, names)));
 }

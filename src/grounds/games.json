@@ -1,6 +1,21 @@
 {
-  "sizes": { "pony-dash": { "wide": 11.8, "deep": 6.4 }, "duck-pond": { "wide": 9.8, "deep": 5.4 }, "star-toss": { "wide": 6.2, "deep": 6.2 }, "prize-patch": { "wide": 7.2, "deep": 6 } },
-  "place": { "each": 4, "apart": 17, "insets": [1.2, 15, 22], "front": 3, "step": 2 },
+  "sizes": {
+    "pony-dash": { "wide": 11.8, "deep": 6.4 }, "duck-pond": { "wide": 9.8, "deep": 5.4 }, "star-toss": { "wide": 6.2, "deep": 6.2 }, "prize-patch": { "wide": 7.2, "deep": 6 },
+    "balloons": { "wide": 6.6, "deep": 6.6, "front": 2.25 }, "bottles": { "wide": 8.6, "deep": 6, "front": 2.4 }, "water-race": { "wide": 12.2, "deep": 6, "front": 2.65 }, "three-games": { "wide": 13.6, "deep": 5.6, "front": 2.05 }
+  },
+  "place": {
+    "lots": {
+      "midway-main": ["water-race", "balloons", "bottles", "three-games", "duck-pond", "star-toss"],
+      "midway-small": ["pony-dash", "balloons", "prize-patch"],
+      "other": ["duck-pond", "star-toss", "bottles", "pony-dash"]
+    },
+    "apart": 17, "insets": [1.2, 15, 22], "front": 3, "step": 2
+  },
+  "names": { "balloons": "Burst Barn", "bottles": "Clatter Shelf", "water-race": "Soggy Derby", "three-games": "Three In A Row" },
+  "cards": {
+    "pony-dash": [5.2, 0.56, 2], "duck-pond": [4.1, 0.5, 2.55], "star-toss": [2.2, 0.55, 2.86], "prize-patch": [3.05, 0.5, 1.9],
+    "balloons": [1.75, 0.5, 2.27], "bottles": [3.45, 0.5, 2.43], "water-race": [5.25, 0.55, 1.56], "three-games": [5.8, 0.5, 2.01]
+  },
   "colors": {
     "plush": ["#f0557a", "#3fb6c9", "#f6c22f", "#7ac74f", "#9a63d1", "#f58a34", "#f4f0ea", "#4a7be0"],
     "ponies": ["#c98a55", "#7a4a2c", "#f0e8da", "#4a4540"],

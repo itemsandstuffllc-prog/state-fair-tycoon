@@ -14,6 +14,7 @@ import type { Limits, Screen, View } from './camera.ts';
 import { wayOut, withPlots } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
+import { gradeSetting } from './stands.ts';
 import type { AnimalSetting } from './pens.ts';
 import { placesOf, searchPlaces } from './places.ts';
 import type { Place } from './places.ts';
@@ -277,7 +278,7 @@ function fail(text: string): void { get('notice').textContent = text; get('notic
 /** Builds the fair once the page has had a chance to draw. */
 function open(): void {
   try {
-    world = new World(canvas, map, touch, animals, asked.settings.seed);
+    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeSetting(location.search));
   } catch (error) {
     console.error(error);
     return fail('This browser cannot show the 3D view. WebGL may be turned off.');
@@ -285,9 +286,10 @@ function open(): void {
   world.onChange = () => { stale = true; };
   world.resize(screen);
   const most = peopleSetting(location.search);
+  world.lotCards = (most === 'none' || !most ? levelFor(touch) : most) !== 'low';
   if (most !== 'none') {
     const level = most ?? levelFor(touch);
-    people = new People(new Crowd(new Walks(map), CROWD.levels[level], asked.settings.seed), level);
+    people = new People(new Crowd(new Walks(map, gradeSetting(location.search)), CROWD.levels[level], asked.settings.seed), level);
     world.setPeople(people);
   }
   get('notice').hidden = true;

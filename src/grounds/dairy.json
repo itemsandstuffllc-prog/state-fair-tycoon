@@ -1,0 +1,16 @@
+{
+  "eave": 7.4, "rise": 4.6, "over": 1.6, "floor": 3.7, "back": 2.6,
+  "wing": { "wide": 12, "high": 4.6, "front": 2.4, "back": 3, "room": 5, "panes": 5 },
+  "door": { "in": 5.4, "wide": 4.4, "high": 2.9, "deep": 3.2 },
+  "canopy": { "wide": 9.6, "deep": 2.4 },
+  "letters": { "text": "DAIRY", "high": 1.75 },
+  "painting": { "words": "Butter Sculpture", "wide": 11.5, "high": 2.7, "y": 1.05, "cow": 1.32 },
+  "windows": { "wide": 1.5, "high": 1.95, "y": 5.75, "every": 9.4 },
+  "tables": [[3, 2.9], [9, 3.1], [15, 2.8]], "table": 1.9, "bins": [-3.4, 3.2],
+  "roof": { "rows": 12, "tile": 2.4, "color": "#8b8985", "spread": 0.2 },
+  "colors": {
+    "brick": "#c2aa7f", "course": "#b0976c", "corner": "#b69d71", "foot": "#8c7452", "dark": "#24282b", "eave": "#3c2f26", "sill": "#d9ccab", "surround": "#a38a60", "panes": ["#ffd68a", "#ffc96e", "#f7dca6", "#ffe0a0"], "letter": "#f7f5ee", "letterSide": "#cfc9ba",
+    "paint": "#fbf8ee", "canopy": "#2e2b29", "lobby": "#d8b67c", "floor": "#cfc4ad", "glass": "#a9c6d2", "seen": 0.22, "roofFlat": "#a5a59f", "metal": "#b4babd", "steel": "#5d666b", "dock": "#a9a294", "gold": "#e7b549", "light": "#fff2cf",
+    "butter": "#f8df8e", "butterDark": "#eccb6c", "stand": "#cba95a", "sky": "#4d7285", "room": "#232d34", "bed": "#3d2d20", "gravel": "#b3aa9b", "leaves": ["#4a7431", "#5f8f3c", "#3f6a38"], "flowers": ["#f4f0e2", "#f2c230", "#e77fa4"], "wood": "#b97b45", "iron": "#1d1f21", "bin": "#1c1d1f"
+  }
+}

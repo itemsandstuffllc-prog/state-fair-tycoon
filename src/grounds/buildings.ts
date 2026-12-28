@@ -1,4 +1,5 @@
 import { drawOpenBarn, drawPens } from './barns.ts';
+import { drawDairy } from './dairy.ts';
 import { mainWays } from './map.ts';
 import type { Building, GroundsMap, Point } from './map.ts';
 import { Model, foldedRing, heightIn } from './model.ts';
@@ -140,10 +141,6 @@ const EXTRAS: Record<string, (p: Parts, box: Box, m: Mass, front: 0 | 1 | 2 | 3)
     for (let i = 0; i < 8; i++) p.solid.box(2.2, 1, 2.2, -box.length / 2 + (box.length * (i + 0.5)) / 8, m.height + m.rise - 0.5, 0, '#8f979c');
   },
   'cream-hall': (p, box, _m, front) => onSide(p, box, front, () => { for (const x of [-5, 5]) p.solid.box(1.8, 9.5, 1.8, x, 0, 1, '#8e4a3a'); p.solid.box(8, 0.3, 3, 0, 3.4, 1.8, '#c8a877'); p.glass.box(7, 3, 0.2, 0, 0.2, 0.2, '#ffd48a'); }),
-  'dairy-barn': (p, box, m, front) => {
-    cupola(p, 0, m.height + m.rise - 0.6, 0, 3.4, '#f1ede2', '#8c2f2a', '#e9b84a');
-    onSide(p, box, front, () => { p.solid.box(14, 0.4, 5, 0, 4, 2.5, '#8c2f2a'); for (const x of [-6, 6]) p.solid.box(0.5, 4, 0.5, x, 0, 4.6, '#f7f5ef'); p.glass.box(10, 3, 0.2, 0, 0.3, 0.2, '#ffd48a'); });
-  },
   barn: (p, box, m) => {
     for (let x = -box.length / 2 + 9; x < box.length / 2 - 4; x += 16) cupola(p, x, m.height + m.rise - 0.7, 0, 2, m.vents ?? m.cap, '#7a8287');
     for (const side of [1, 3] as const) onSide(p, box, side, () => { p.solid.box(6, 4.6, 0.3, 0, 0, 0.1, m.doors ?? m.wall); p.solid.box(6.8, 0.4, 0.5, 0, 4.6, 0.15, m.trim ?? m.wall); });
@@ -173,7 +170,9 @@ const EXTRAS: Record<string, (p: Parts, box: Box, m: Mass, front: 0 | 1 | 2 | 3)
 
 /** Draws one building. Toward is where its door should look, in scene units. */
 export function drawBuilding(p: Parts, b: Building, toward: Point): void {
-  const look = lookOf(b), m = massOf(b.kind, look), box = boxOf(b.polygon), ring = b.polygon.map((q) => intoBox(q, box)), front = sideFacing(box, toward);
+  const look = lookOf(b);
+  if (look === 'dairy-barn') return drawDairy(p, b, toward);
+  const m = massOf(b.kind, look), box = boxOf(b.polygon), ring = b.polygon.map((q) => intoBox(q, box)), front = sideFacing(box, toward);
   place(p, box.x, 0, box.z, box.turn, () => {
     if (look === 'open-ring') return drawRing(p, ring);
     if (look === 'open-barn') return drawOpenBarn(p, b, box, m);

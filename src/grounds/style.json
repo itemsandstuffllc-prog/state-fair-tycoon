@@ -23,7 +23,7 @@
     "green-roof-arena": { "roof": "gable", "height": 6, "rise": 4, "wall": "#cdb893", "cap": "#4f8a68" },
     "open-ring": { "height": 0 },
     "cream-hall": { "height": 7, "rise": 3, "wall": "#efe6cd", "cap": "#a0a7aa", "bands": [] },
-    "dairy-barn": { "height": 7, "rise": 5, "wall": "#f1ede2", "cap": "#2f6d72", "bands": [[1.2, "#8c2f2a"]] },
+    "dairy-barn": { "height": 7.4, "rise": 4.6 },
     "village": { "height": 0 },
     "office-block": { "height": 12, "roof": "flat", "rise": 0, "over": 0, "wall": "#b7aa92", "cap": "#9d988e", "bands": [[1.5, "#7f7667"]], "panes": { "low": 3, "high": 5, "wide": 3, "every": 5 } },
     "open-barn": { "height": 5.2, "roof": "gambrel", "rise": 9, "over": 1.4, "wall": "#9c3a2c", "cap": "#6b6f76", "trim": "#f3ecdd", "bands": [], "panes": null },
@@ -66,7 +66,7 @@
   "signs": { "width": 4096, "high": 112, "stretch": 1.8, "font": "'Arial Black', 'Archivo Black', Impact, 'Helvetica Neue', Arial, sans-serif" },
   "marquee": {
     "face": "#1a1b1f", "ink": "#f6bb3e", "rim": "#c8402f", "bulb": "#ffe3a0", "spacing": 0.44, "size": 0.2, "deep": 0.5,
-    "dairy": { "wide": 13, "high": 3.4, "y": 4.4, "z": 4.6 }, "tower": { "wide": 6, "high": 3.6, "y": 36.4 }, "slide": { "wide": 11.4, "high": 2.8, "over": 4.6, "ahead": 1.2 }
+    "tower": { "wide": 6, "high": 3.6, "y": 36.4 }, "slide": { "wide": 11.4, "high": 2.8, "over": 4.6, "ahead": 1.2 }
   },
   "lamps": { "every": 30, "side": 6.2, "high": 4.6, "reach": 15 },
   "fence": { "every": 4, "high": 1.7, "gateGap": 9, "color": "#3a4048" }

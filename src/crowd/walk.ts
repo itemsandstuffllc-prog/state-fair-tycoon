@@ -1,6 +1,7 @@
 import { DAY } from '../day/settings.ts';
 import { doorSide, sideFacing } from '../grounds/buildings.ts';
-import { stallSize } from '../grounds/games.ts';
+import { dairyDoor } from '../grounds/dairy-plan.ts';
+import { stallGround } from '../grounds/games.ts';
 import { dropOffOf, furnitureOf, servicesOf, slideOf, stallsOf, trolleyStop, wayOut } from '../grounds/layout.ts';
 import { mainWays } from '../grounds/map.ts';
 import type { GroundsMap, Point } from '../grounds/map.ts';
@@ -8,6 +9,8 @@ import { doorsOf, isOpenBarn } from '../grounds/pens.ts';
 import { LANDMARK_CAROUSEL } from '../grounds/rides.ts';
 import { boxOf, centroid, closed, inside, intoBox, lengthOf, nearestOn, pointAlong, random, turnTo } from '../grounds/shapes.ts';
 import { glasshousesOf } from '../grounds/glasshouse-plan.ts';
+import { plainGrade } from '../grounds/stands.ts';
+import type { Grade } from '../grounds/stands.ts';
 import { STYLE } from '../grounds/style.ts';
 import { Ground, solidsOf, standsIn } from './ground.ts';
 import { CROWD } from './settings.ts';
@@ -46,6 +49,7 @@ export class Walks {
   readonly doors: Door[] = [];
   readonly ground: Ground;
   private readonly map: GroundsMap;
+  private readonly gradeOf: (index: number) => Grade;
   private readonly zoneOf: (id: string | null | undefined) => number;
   private readonly bins = new Map<number, number[]>();
   private readonly near: Int32Array;
@@ -58,10 +62,11 @@ export class Walks {
   private readonly ways = new Map<number, Int16Array>();
   private readonly far = new Map<number, Float32Array>();
 
-  constructor(map: GroundsMap) {
+  constructor(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade) {
     this.map = map;
+    this.gradeOf = gradeOf;
     this.zoneOf = zoneIndex(map);
-    this.ground = new Ground(map, solidsOf(map));
+    this.ground = new Ground(map, solidsOf(map, gradeOf));
     const cells = this.ground.room.length;
     this.near = new Int32Array(cells).fill(-1); this.mark = new Int32Array(cells); this.spent = new Float64Array(cells); this.came = new Int32Array(cells);
     this.layWays();
@@ -295,7 +300,7 @@ export class Walks {
     const nearest = (p: Point): Point => { const k = this.knots[this.about(p[0], p[1], 90)[0] ?? 0]!; return [k.x, k.z]; }, stand = G.body + 0.3;
     // Heads of lines are set before any line is laid, so that no line stands in another's way.
     const lines: (() => void)[] = [], line = (kind: PlaceKind, id: string, zone: number, head: Slot, count: number, sort = 0, inside = false): void => { if (zone < 0) return; taken.push([head.x, head.z]); lines.push(() => { taken.splice(taken.findIndex((q) => q[0] === head.x && q[1] === head.z), 1); this.add(kind, id, zone, head, this.lineFrom(head, count, taken), { line: true, sort, inside }); }); };
-    for (const s of standsIn(map)) line('stand', `${s.row}-${s.index + 1}`, zoneOf(s.zone), ahead(s.x, s.z, s.turn, s.front + stand), P.stand, CROWD.food[s.index % CROWD.food.length]!);
+    for (const s of standsIn(map, this.gradeOf)) line('stand', `${s.row}-${s.index + 1}`, zoneOf(s.zone), ahead(s.x, s.z, s.turn, s.front + stand), P.stand, CROWD.food[s.index % CROWD.food.length]!);
     const rides = furnitureOf(map).rides, room = STYLE.rideRoom as Record<string, number>, sorts = CROWD.rides as Record<string, number>;
     const toRide = (kind: string, id: string, at: Point, r: number, zone: number): void => { const to = nearest(at), turn = turnTo([to[0] - at[0], to[1] - at[1]]), spot = [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2, 3].map((a) => ahead(at[0], at[1], turn + a, r + stand)).find((p) => this.ground.roomAt(p.x, p.z) >= G.body); if (spot) line('ride', id, zone, spot, P.ride, sorts[kind] ?? 1); };
     rides.forEach((r, i) => {
@@ -311,11 +316,14 @@ export class Walks {
       const front = h.kind === 'restroom' ? CROWD.blocks.restroom.front : CROWD.blocks.hut / 2, spot = ahead(h.at[0], h.at[1], h.turn, front + stand);
       if (h.kind === 'restroom') line('restroom', h.id, zoneOf(h.zone), spot, P.restroom, 0, true); else line('service', h.id, zoneOf(h.zone), spot, P.service);
     }
-    for (const s of stallsOf(map)) { const { deep } = stallSize(s.kind), spot = ahead(s.x, s.z, s.turn, deep / 2 + stand); this.add('game', `${s.area}-${s.kind}`, zoneOf(map.rideAreas.find((r) => r.id === s.area)?.zone), spot, this.audience([s.x - Math.sin(s.turn) * 2, s.z - Math.cos(s.turn) * 2], s.turn, deep / 2 + 2 + stand, P.game, 0.9)); }
+    for (const s of stallsOf(map)) { const { front } = stallGround(s.kind), spot = ahead(s.x, s.z, s.turn, front + stand); this.add('game', `${s.area}-${s.kind}`, zoneOf(map.rideAreas.find((r) => r.id === s.area)?.zone), spot, this.audience([s.x - Math.sin(s.turn) * 2, s.z - Math.cos(s.turn) * 2], s.turn, front + 2 + stand, P.game, 0.9)); }
     for (const b of map.buildings) {
       if (b.public === false || !b.zone || b.kind === 'stage' || (b.kind === 'service' && b.look !== 'restroom-block')) continue;
       const box = boxOf(b.polygon), c = Math.cos(box.turn), s = Math.sin(box.turn), from = (u: number, v: number): Point => [box.x + u * c + v * s, box.z + v * c - u * s], doors: Slot[] = [];
-      if (isOpenBarn(b)) for (const d of doorsOf(b.polygon.map((q) => intoBox(q, box)))) { const at = from(d.at[0] + d.out[0] * P.door, d.at[1] + d.out[1] * P.door); doors.push({ x: at[0], z: at[1], turn: turnTo(from(d.at[0] - d.out[0], d.at[1] - d.out[1]).map((v, i) => v - at[i]!) as unknown as Point) }); }
+      const door = dairyDoor(b, map);
+      // The dairy building's doors are at one corner of its front.
+      if (door) doors.push({ x: door.at[0] + Math.sin(door.turn) * P.door, z: door.at[1] + Math.cos(door.turn) * P.door, turn: door.turn + Math.PI });
+      else if (isOpenBarn(b)) for (const d of doorsOf(b.polygon.map((q) => intoBox(q, box)))) { const at = from(d.at[0] + d.out[0] * P.door, d.at[1] + d.out[1] * P.door); doors.push({ x: at[0], z: at[1], turn: turnTo(from(d.at[0] - d.out[0], d.at[1] - d.out[1]).map((v, i) => v - at[i]!) as unknown as Point) }); }
       else {
         // The front door, and one on each other side of a big hall that has room.
         const front = sideFacing(box, doorSide(b, map)), big = box.length > 45;

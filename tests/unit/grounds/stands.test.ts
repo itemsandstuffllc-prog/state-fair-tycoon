@@ -6,7 +6,7 @@ import type { Copy } from '../../../src/grounds/layout.ts';
 import { readMap, sceneMap } from '../../../src/grounds/map.ts';
 import type { Point } from '../../../src/grounds/map.ts';
 import { inside, nearestOn, turnTo } from '../../../src/grounds/shapes.ts';
-import { GRADES, drawStand, standLook } from '../../../src/grounds/stands.ts';
+import { GRADES, bodyFor, drawStand, gradeSetting, plainGrade, standGround, standLook } from '../../../src/grounds/stands.ts';
 import { STANDS, STYLE } from '../../../src/grounds/style.ts';
 
 const map = sceneMap(readMap(data)), rows = map.foodLots.filter((r) => r.line), stands = rows.flatMap((r) => standsOf(r, map)), types = Object.keys(STANDS.types);
@@ -46,14 +46,14 @@ describe('what the stands look like', () => {
     expect(new Set(looks.map((l) => l.type)).size).toBe(types.length);
     expect(new Set(looks.map((l) => l.sign)).size).toBe(6);
     looks.slice(1).forEach((l, i) => { expect(l.type).not.toBe(looks[i]!.type); expect(l.main).not.toBe(looks[i]!.main); });
-    // Each type turns up with each sign.
-    expect(new Set(looks.map((l) => `${l.type} ${l.sign}`)).size).toBe(types.length * 6);
+    // Each family turns up with each sign.
+    expect(new Set(looks.map((l) => `${l.family} ${l.sign}`)).size).toBe(STANDS.families.length * 6);
   });
   it('gets brighter and taller with its grade', () => {
     const strength = (hex: string): number => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
     for (let i = 0; i < 12; i++) {
       const at = GRADES.map((g) => standLook(i, g)), tall = GRADES.map((g) => { const p = newParts(); drawStand(p, standLook(i, g), 1, 'TEST NAME'); return Math.max(...p.signs.points.filter((_, k) => k % 3 === 1)); });
-      for (let g = 1; g < 4; g++) { expect(strength(at[g]!.main)).toBeGreaterThan(strength(at[g - 1]!.main)); expect(at[g]!.type).toBe(at[0]!.type); }
+      for (let g = 1; g < 4; g++) { expect(strength(at[g]!.main)).toBeGreaterThan(strength(at[g - 1]!.main)); expect(at[g]!.family).toBe(at[0]!.family); }
       // Lettering on an awning and a board on the ground do not reach above the roof.
       if (!['awning', 'sandwich'].includes(at[0]!.sign)) expect(tall[3]).toBeGreaterThan(tall[0]! + 0.3);
     }
@@ -73,5 +73,39 @@ describe('what the stands look like', () => {
   it('gives each type a shape of its own', () => {
     const counts = types.map((type) => { const p = newParts(); drawStand(p, { ...standLook(0, 2), type }); return p.solid.triangles; });
     expect(new Set(counts).size).toBe(types.length);
+  });
+});
+
+describe('the bodies of trucks and trailers', () => {
+  const mix = STANDS.mix as unknown as Record<string, Record<string, number>[]>, count = 4000;
+  it('follow from the data, the grade and the seed', () => {
+    for (const family of STANDS.families) for (const g of GRADES) {
+      const shares = mix[family]![g - 1]!, all = Object.values(shares).reduce((a, b) => a + b, 0), got = Array.from({ length: count }, (_, i) => bodyFor(family, i, g));
+      expect(got).toEqual(Array.from({ length: count }, (_, i) => bodyFor(family, i, g)));
+      expect(new Set(got)).toEqual(new Set(Object.keys(shares)));
+      for (const [type, share] of Object.entries(shares)) expect(Math.abs(got.filter((t) => t === type).length / count - share / all), `${family} ${g} ${type}`).toBeLessThan(0.04);
+    }
+    const bodies = (seed: number): string[] => Array.from({ length: 60 }, (_, i) => bodyFor('truck', i, 2, seed));
+    expect(bodies(1)).toEqual(bodies(1));
+    expect(bodies(1)).not.toEqual(bodies(2));
+  });
+  it('use every body on the real rows at every grade that has it, and only measured ones', () => {
+    for (const g of GRADES) expect(new Set(stands.map((_, i) => standLook(i, g).type))).toEqual(new Set(STANDS.families.flatMap((f) => Object.keys(mix[f]![g - 1]!))));
+    for (const type of types) { expect(STANDS.ground).toHaveProperty(type); expect(STANDS.cards).toHaveProperty(type); }
+  });
+  it('take their grade from the address only when it makes sense', () => {
+    expect(gradeSetting('?stands=4')(7)).toBe(4);
+    for (const q of ['', '?stands=9', '?stands=x', '?stands=2.5']) expect(gradeSetting(q)).toBe(plainGrade);
+  });
+  it('stand on the ground that guests keep off, and have their window on the front', () => {
+    for (const type of ['step', 'van', 'tandem']) for (const g of GRADES) {
+      const p = newParts(), { wide, back, front } = standGround(type), low: Point[] = [];
+      drawStand(p, { ...standLook(0, g), type, sign: 'letters' }, 1, 'TEST NAME');
+      for (const m of [p.solid, p.glass, p.glow]) for (let i = 0; i < m.points.length; i += 3) if (m.points[i + 1]! < 2) low.push([m.points[i]!, m.points[i + 2]!]);
+      for (const [x, z] of low) { expect(Math.abs(x), `${type} ${g}`).toBeLessThanOrEqual(wide / 2 + 0.02); expect(z, `${type} ${g}`).toBeGreaterThanOrEqual(back - 0.02); expect(z, `${type} ${g}`).toBeLessThanOrEqual(front + 0.02); }
+      // The solid ground is no wider than it has to be, and the counter reaches out farther than the far wall does.
+      expect(Math.max(...low.map(([x]) => Math.abs(x))), `${type} ${g}`).toBeGreaterThan(wide / 2 - 0.5);
+      expect(Math.max(...low.map(([, z]) => z)), `${type} ${g}`).toBeGreaterThan(-Math.min(...low.map(([, z]) => z)));
+    }
   });
 });

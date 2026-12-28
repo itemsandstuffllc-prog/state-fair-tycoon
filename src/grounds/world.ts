@@ -28,8 +28,11 @@ import { markersOf } from './places.ts';
 import { drawRides } from './rides.ts';
 import { drawServices, drawStops, serviceMarks } from './services.ts';
 import { signSheet } from './signs.ts';
-import { drawStands } from './stands.ts';
-import { STYLE } from './style.ts';
+import { drawLotCards, lotsOf } from './lots.ts';
+import { StallPlay } from './play.ts';
+import { drawStands, plainGrade } from './stands.ts';
+import type { Grade } from './stands.ts';
+import { STANDS, STYLE } from './style.ts';
 
 /** What the last drawing took. */
 export interface Cost { calls: number; triangles: number }
@@ -49,6 +52,12 @@ export class World {
   private readonly halos: Points;
   private readonly movers: Movers;
   private readonly strips: Mesh;
+  /** What moves on the game stalls. */
+  private readonly play: StallPlay;
+  /** The painted signs, and how much of them there is without the lot cards, which come last. */
+  private readonly signs: { geometry: BufferGeometry; plain: number };
+  /** Whether the lot number cards may show. They are too small to read at the low setting. */
+  lotCards = true;
   private shadow = { x: Infinity, z: 0, reach: 0 };
   /** Where the sun stands, one long. */
   private readonly from = new Vector3(0, 1, 0);
@@ -76,7 +85,7 @@ export class World {
   private readonly changed = (): void => this.onChange();
 
   /** Builds everything from a map in scene units. Throws when the browser has no WebGL. */
-  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'realistic', seed?: number) {
+  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'realistic', seed?: number, gradeOf: (index: number) => Grade = plainGrade) {
     this.map = map;
     this.seed = seed;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -102,7 +111,7 @@ export class World {
     const stalls = stallsOf(map);
     drawStalls(parts, stalls, map.signs?.games);
     drawYards(parts, yardsOf(map));
-    drawMarquees(parts, map, marqueesOf(map, rides));
+    drawMarquees(parts, marqueesOf(map, rides));
     for (const c of parkedCarts(map)) parts.solid.at(c.x, 0, c.z, c.turn, () => drawCart(parts.solid, c));
 
     const layers = groundLayers(map), ground = this.add([...layers.map((l) => l.model)], material('ground'), false, layers);
@@ -116,7 +125,7 @@ export class World {
     const stands = map.foodLots.flatMap((r) => standsOf(r, map)), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
     // The stands are a mesh of their own, so a change of grade will only build them again.
     const kit = newParts();
-    drawStands(kit, stands, map.signs?.stands);
+    drawStands(kit, stands, map.signs?.stands, gradeOf);
     const row = new Mesh(kitGeometry(kit), material('mixed'));
     row.castShadow = row.receiveShadow = true;
     row.frustumCulled = false;
@@ -124,7 +133,10 @@ export class World {
     // Every lettered sign shares one picture.
     parts.signs.points.push(...kit.signs.points);
     parts.signs.colors.push(...kit.signs.colors);
+    const plain = parts.signs.colors.length;
+    drawLotCards(parts, lotsOf(map, gradeOf));
     const { geometry, texture: painted } = signSheet(parts.signs, touch, this.renderer.capabilities.getMaxAnisotropy()), signs = new Mesh(geometry, signMaterial(painted));
+    this.signs = { geometry, plain };
     // The boards behind the words are solid and cast the shadow.
     signs.receiveShadow = true;
     signs.frustumCulled = false;
@@ -145,7 +157,8 @@ export class World {
     this.movers = new Movers(map, rides, strips);
     this.strips = new Mesh(stripGeometry(standingLights(map, rides)), strips);
     this.strips.frustumCulled = false;
-    this.scene.add(...this.movers.meshes, ...this.movers.lights, this.strips);
+    this.play = new StallPlay(stalls);
+    this.scene.add(...this.play.meshes, ...this.movers.meshes, ...this.movers.lights, this.strips);
     this.pose(0);
 
     const spots = new BufferGeometry();
@@ -255,6 +268,8 @@ export class World {
     for (const mesh of this.herds) mesh.visible = close;
     if (close) this.flock?.pose(this.seconds, seenBy(view, screen, s), this.from, shared.night.value > 0.5, this.still);
     else this.flock?.hide();
+    this.play.pose(this.seconds, this.still, seenBy(view, screen, s));
+    this.signs.geometry.setDrawRange(0, this.lotCards && view.height < STANDS.card.near ? Infinity : this.signs.plain);
     const start = performance.now();
     this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds);
     this.peopleTime = performance.now() - start;

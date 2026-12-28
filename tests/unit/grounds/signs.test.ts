@@ -42,12 +42,12 @@ describe('stand signs', () => {
 
 describe('marquees', () => {
   const marquees = marqueesOf(map, rides);
-  it('stand on three landmarks only, with their names from the map', () => {
-    expect(marquees.map((m) => m.on)).toEqual(['dairy', 'tower', 'slide']);
-    expect(marquees.map((m) => m.name)).toEqual([map.buildings.find((b) => b.look === 'dairy-barn')!.name, map.signs!.dropTower, map.landmarks.find((l) => l.look === 'giant-slide')!.name]);
-    expect(rides.find((r) => r.kind === 'tower')!.at).toEqual(marquees[1]!.at);
+  it('stand on two landmarks only, with their names from the map', () => {
+    expect(marquees.map((m) => m.on)).toEqual(['tower', 'slide']);
+    expect(marquees.map((m) => m.name)).toEqual([map.signs!.dropTower, map.landmarks.find((l) => l.look === 'giant-slide')!.name]);
+    expect(rides.find((r) => r.kind === 'tower')!.at).toEqual(marquees[0]!.at);
   });
-  it('have bulbs', () => { const p = newParts(); drawMarquees(p, map, marquees); expect(p.glow.triangles).toBeGreaterThan(1000); expect(paintsOf(p.signs)).toHaveLength(3); });
+  it('have bulbs', () => { const p = newParts(); drawMarquees(p, marquees); expect(p.glow.triangles).toBeGreaterThan(1000); expect(paintsOf(p.signs)).toHaveLength(2); });
 });
 
 describe('the shared picture of signs', () => {

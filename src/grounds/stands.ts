@@ -3,23 +3,47 @@ import type { Parts } from './buildings.ts';
 import { mixColors } from './ground.ts';
 import type { Copy } from './layout.ts';
 import { bothSides, signFace, signQuad } from './signs.ts';
+import { drawRig, isRig } from './rigs.ts';
+import { random } from './shapes.ts';
 import { STANDS } from './style.ts';
 
 /** How good a stand looks, from 1, faded and plain, to 4, the brightest. */
 export type Grade = 1 | 2 | 3 | 4;
 export const GRADES: readonly Grade[] = [1, 2, 3, 4];
 
-/** Everything that decides what a stand looks like. Colours are #rrggbb and already faded by the grade. */
-export interface StandLook { type: string; sign: string; main: string; second: string; body: string; grade: Grade }
+/** Everything that decides what a stand looks like. The family is what it is, such as a truck, and the type is its body. Colours are #rrggbb and already faded by the grade. */
+export interface StandLook { family: string; type: string; sign: string; main: string; second: string; body: string; grade: Grade }
 
 const pick = <T>(list: readonly T[], i: number): T => list[i % list.length]!;
 
+/** Until the game supplies grades, every stand has the one from stands.json. */
+export const plainGrade = (): Grade => STANDS.grade as Grade;
+
+/** The grades that the page's address asks for, one for all stands, such as stands=4. Without it, or with one that makes no sense, they have their own. */
+export function gradeSetting(query: string): (index: number) => Grade {
+  const asked = Number(new URLSearchParams(query).get('stands'));
+  return GRADES.includes(asked as Grade) ? () => asked as Grade : plainGrade;
+}
+
+/** The body of a stand of a family, from its place in the count, its grade and a seed. How often each body turns up at each grade is in stands.json. */
+export function bodyFor(family: string, index: number, grade: Grade, seed = STANDS.seed): string {
+  const mix = Object.entries((STANDS.mix as unknown as Record<string, Record<string, number>[]>)[family]![grade - 1]!), all = mix.reduce((sum, [, share]) => sum + share, 0);
+  let left = random(seed * 1009 + index)() * all;
+  return (mix.find(([, share]) => (left -= share) < 0) ?? mix.at(-1)!)[0];
+}
+
+/** The ground a stand's body covers, in metres before its row's own scale: how wide it is, and how far it reaches back and out to the edge of its counter. */
+export function standGround(type: string): { wide: number; back: number; front: number } {
+  const { wide, back, front } = (STANDS.ground as Record<string, { wide: number; back: number; front: number }>)[type]!, k = STANDS.scale;
+  return { wide: wide * k, back: back * k, front: front * k };
+}
+
 /** The look of a stand from its place in the count of all stands. The same number and grade always give the same look, and neighbours differ. */
 export function standLook(index: number, grade: Grade): StandLook {
-  const types = Object.keys(STANDS.types), { fade } = STANDS.grades[grade - 1]!, tone = (c: string): string => mixColors(c, STANDS.faded, fade);
-  // Each row of four holds every type once, and the next row starts two further on.
-  const type = pick(types, index * 3 + Math.floor(index / 4) * 2), [main, second] = pick(STANDS.pairs, index * 3) as [string, string];
-  return { type, sign: pick(STANDS.signs, index + Math.floor(index / 4)), main: tone(main), second: tone(second), body: tone(pick(STANDS.bodies, index * 2 + Math.floor(index / 5))), grade };
+  const { fade } = STANDS.grades[grade - 1]!, tone = (c: string): string => mixColors(c, STANDS.faded, fade);
+  // Each row of four holds every family once, and the next row starts two further on.
+  const family = pick(STANDS.families, index * 3 + Math.floor(index / 4) * 2), [main, second] = pick(STANDS.pairs, index * 3) as [string, string];
+  return { family, type: bodyFor(family, index, grade), sign: pick(STANDS.signs, index + Math.floor(index / 4)), main: tone(main), second: tone(second), body: tone(pick(STANDS.bodies, index * 2 + Math.floor(index / 5))), grade };
 }
 
 const DARK = '#2b2d33', STEEL = '#a8adb0', WARM = '#ffd48a';
@@ -52,23 +76,6 @@ const BODIES: Record<string, (p: Parts, l: StandLook) => void> = {
     p.solid.box(4.2, 0.1, 0.5, 0.75, 1.5, 0.8, STANDS.wood);
     p.solid.box(1, 0.35, 0.8, 2, 3.1, -1, STEEL);
     awning(p, l, 4.4, 0.75, 2.95, 0.56, 1.5, 0.45);
-  },
-  // A truck with a cab at one end, a rounded nose and a serving window in its side.
-  truck: (p, l) => {
-    p.solid.box(4.4, 2.8, 2.2, 0.95, 0.5, -0.5, l.main, mixColors(l.main, '#ffffff', 0.35));
-    p.solid.box(4.44, 0.5, 2.24, 0.95, 0.75, -0.5, l.second);
-    p.solid.box(1.35, 1.9, 2, -1.9, 0.5, -0.5, l.main);
-    p.solid.box(0.75, 0.95, 1.9, -2.9, 0.5, -0.5, l.second);
-    p.glass.box(0.08, 0.8, 1.6, -2.6, 1.5, -0.5, WARM);
-    p.glass.box(0.8, 0.7, 2.06, -2, 1.55, -0.5, WARM);
-    for (const x of [-2.4, 2.1]) for (const z of [-1.55, 0.55]) p.solid.at(x, 0.48, z, Math.PI / 2, () => p.solid.wheel(0.48, 0.28, 0, 0, 0, DARK, STEEL));
-    for (const z of [-1.2, 0.2]) p.glow.box(0.06, 0.24, 0.24, -3.3, 0.85, z, '#ffe9b8');
-    p.glass.box(2.7, 1, 0.08, 1.1, 1.75, 0.62, WARM);
-    p.solid.box(2.9, 0.1, 0.5, 1.1, 1.6, 0.85, '#d9dee1');
-    // The window's own flap, propped straight out.
-    p.solid.box(2.9, 0.1, 1.1, 1.1, 2.85, 1.15, l.second);
-    p.solid.box(0.7, 0.4, 0.7, 2.3, 3.3, -0.9, STEEL);
-    p.solid.box(0.7, 0.3, 0.7, 0, 3.3, -0.9, '#d9dee1');
   },
   // Four poles, a peaked top in stripes, and a table with a cloth round three sides.
   tent: (p, l) => {
@@ -182,11 +189,14 @@ function stepFor(length: number): number {
 
 /** Draws one stand of any type, sign and grade round its own middle, with its counter toward +z and its name on its sign. */
 export function drawStand(p: Parts, look: StandLook, size = 1, words = ''): void {
-  const spot = (STANDS.types as Record<string, SignSpot>)[look.type]!;
-  place(p, 0, 0, 0, 0, () => { BODIES[look.type]!(p, look); SIGNS[look.sign]!(p, look, spot, words); }, STANDS.scale * size);
+  const spot = (STANDS.types as unknown as Record<string, SignSpot>)[look.type]!, { type } = look;
+  place(p, 0, 0, 0, 0, () => {
+    // A truck carries its name on its own sides and roof. The only other sign it may have is a board on the ground.
+    if (isRig(type)) { drawRig(p, type, look, words); if (look.sign === 'sandwich') SIGNS.sandwich!(p, look, spot, words); } else { BODIES[type]!(p, look); SIGNS[look.sign]!(p, look, spot, words); }
+  }, STANDS.scale * size);
 }
 
 /** Draws all the stands. Their number in the list picks their looks and their names. Until the game supplies grades, all have the one from stands.json. */
-export function drawStands(p: Parts, stands: readonly Copy[], names: readonly { sign: string; grade: number }[] = [], gradeOf: (index: number) => Grade = () => STANDS.grade as Grade): void {
+export function drawStands(p: Parts, stands: readonly Copy[], names: readonly { sign: string; grade: number }[] = [], gradeOf: (index: number) => Grade = plainGrade): void {
   stands.forEach((s, i) => place(p, s.x, 0, s.z, s.turn, () => drawStand(p, standLook(i, gradeOf(i)), s.scale, standName(i, gradeOf(i), names))));
 }

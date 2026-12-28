@@ -1,5 +1,6 @@
 import { parkedCarts } from '../grounds/carts.ts';
-import { stallSize } from '../grounds/games.ts';
+import { stallGround } from '../grounds/games.ts';
+import { dairyOutside } from '../grounds/dairy-plan.ts';
 import { glasshousesOf } from '../grounds/glasshouse-plan.ts';
 import { boothsOf, furnitureOf, servicesOf, slideOf, stallsOf, standsOf, wayOut, yardsOf } from '../grounds/layout.ts';
 import type { Copy } from '../grounds/layout.ts';
@@ -8,7 +9,8 @@ import type { GroundsMap, Point } from '../grounds/map.ts';
 import { cornersOf } from '../grounds/pens.ts';
 import { LANDMARK_CAROUSEL } from '../grounds/rides.ts';
 import { closed, grow, inside, nearestOn, pointAlong, lengthOf, turnTo } from '../grounds/shapes.ts';
-import { standLook } from '../grounds/stands.ts';
+import { plainGrade, standGround, standLook } from '../grounds/stands.ts';
+import type { Grade } from '../grounds/stands.ts';
 import { STANDS, STYLE } from '../grounds/style.ts';
 import { CROWD } from './settings.ts';
 
@@ -17,15 +19,14 @@ import { CROWD } from './settings.ts';
 const G = CROWD.ground, B = CROWD.blocks;
 
 /** A stand with where its counter is. */
-export interface Stand { x: number; z: number; turn: number; scale: number; row: string; zone: string; front: number; index: number }
+export interface Stand { x: number; z: number; turn: number; scale: number; row: string; zone: string; wide: number; back: number; front: number; index: number }
 
-/** Every outdoor food stand, with how far out its counter reaches. */
-export function standsIn(map: GroundsMap): Stand[] {
-  // The type comes from the stand's place in the count of all stands, as the page draws it.
+/** Every outdoor food stand, with the ground its body covers. A long truck covers more than a hut, so what is solid follows the body that the page draws for the stand's grade. */
+export function standsIn(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade): Stand[] {
   let index = 0;
   return map.foodLots.flatMap((row) => standsOf(row, map).map((s): Stand => {
-    const { type } = standLook(index, 2), scale = STANDS.scale * (s.scale ?? 1);
-    return { x: s.x, z: s.z, turn: s.turn, scale, row: row.id, zone: row.zone ?? '', front: (B.stand.front as Record<string, number>)[type]! * scale, index: index++ };
+    const k = s.scale ?? 1, { wide, back, front } = standGround(standLook(index, gradeOf(index)).type);
+    return { x: s.x, z: s.z, turn: s.turn, scale: STANDS.scale * k, row: row.id, zone: row.zone ?? '', wide: wide * k, back: back * k, front: front * k, index: index++ };
   }));
 }
 
@@ -36,14 +37,14 @@ const patch = (x: number, z: number, turn: number, wide: number, back: number, f
 export interface Solids { rings: { ring: readonly Point[]; what: string; gap: number }[]; rounds: { at: Point; r: number; what: string }[]; lines: { line: readonly Point[]; r: number; what: string }[] }
 
 /** Lists everything that a guest may not walk through. */
-export function solidsOf(map: GroundsMap): Solids {
+export function solidsOf(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade): Solids {
   const { rides, lamps, trees, fences } = furnitureOf(map), s: Solids = { rings: [], rounds: [], lines: [] };
   const ring = (points: readonly Point[], what: string, gap = 0): void => { s.rings.push({ ring: points, what, gap }); }, round = (at: Point, r: number, what: string): void => { s.rounds.push({ at, r, what }); };
   for (const b of map.buildings) ring(b.polygon, b.kind === 'stage' ? 'stage' : 'building', 0.2);
   for (const w of map.water) ring(w.polygon, 'water', B.water);
-  for (const t of standsIn(map)) ring(patch(t.x, t.z, t.turn, (B.stand.wide * t.scale) / STANDS.scale, (B.stand.back * t.scale) / STANDS.scale, t.front), 'stand');
+  for (const t of standsIn(map, gradeOf)) ring(patch(t.x, t.z, t.turn, t.wide, t.back, t.front), 'stand');
   for (const row of map.merchandise) for (const b of boothsOf(row, map)) ring(patch(b.x, b.z, b.turn, B.booth, -B.booth / 2, B.booth / 2), 'booth');
-  for (const t of stallsOf(map)) ring(cornersOf({ ...t, ...stallSize(t.kind) }), 'stall');
+  for (const t of stallsOf(map)) { const { wide, back, front } = stallGround(t.kind); ring(patch(t.x, t.z, t.turn, wide, back, front), 'stall'); }
   for (const h of servicesOf(map)) if (!h.indoors) ring(h.kind === 'restroom' ? patch(h.at[0], h.at[1], h.turn, B.restroom.wide, B.restroom.back, B.restroom.front) : patch(h.at[0], h.at[1], h.turn, B.hut, -B.hut / 2, B.hut / 2), 'hut');
   for (const y of yardsOf(map)) ring(cornersOf(y), 'pen', B.pen);
   // A funhouse is a building with a door. Every other ride needs the round of ground it moves over.
@@ -58,6 +59,8 @@ export function solidsOf(map: GroundsMap): Solids {
     if (look === 'mesh-house') ring(patch(at[0], at[1], turn, 16.6, -5.4, 5.4), 'building');
     if (look === 'timber-arch') for (const x of [-5, 5]) round([at[0] + Math.cos(turn) * x, at[1] - Math.sin(turn) * x], 1.9, 'gate');
   }
+  // The tables and bins before the dairy building.
+  for (const { at, r } of dairyOutside(map)) round(at, r, 'table');
   for (const g of glasshousesOf(map)) ring(g.house, 'building', 0.3);
   const slide = slideOf(map);
   if (slide) ring(patch(slide.x, slide.z, slide.turn, STYLE.slide.width + 7, -STYLE.slide.length / 2 - 0.5, STYLE.slide.length / 2 + 4), 'ride');

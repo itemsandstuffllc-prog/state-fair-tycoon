@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from '../../../src/grounds/map.json';
 import { newParts } from '../../../src/grounds/buildings.ts';
-import { GAMES, drawStalls, stallSize } from '../../../src/grounds/games.ts';
+import { GAMES, drawStalls, lotsIn, stallName, stallSize } from '../../../src/grounds/games.ts';
 import { ridesOf, servicesOf, stallsOf, standsOf, takenGround } from '../../../src/grounds/layout.ts';
 import { readMap, sceneMap } from '../../../src/grounds/map.ts';
 import { cornersOf } from '../../../src/grounds/pens.ts';
@@ -12,8 +12,8 @@ import { STANDS, STYLE } from '../../../src/grounds/style.ts';
 const map = sceneMap(readMap(data)), stalls = stallsOf(map), kinds = Object.keys(GAMES.sizes);
 
 describe('game stalls', () => {
-  it('stand in every ride area, a few in each, in all four designs', () => {
-    for (const a of map.rideAreas) { const mine = stalls.filter((s) => s.area === a.id); expect(mine.length, a.id).toBeGreaterThanOrEqual(3); expect(mine.length).toBeLessThanOrEqual(GAMES.place.each); }
+  it('stand in every ride area, a few in each, in all eight designs', () => {
+    for (const a of map.rideAreas) { const mine = stalls.filter((s) => s.area === a.id); expect(mine.length, a.id).toBeGreaterThanOrEqual(3); expect(mine.length).toBeLessThanOrEqual(lotsIn(a.id).length); for (const s of mine) expect(lotsIn(a.id)).toContain(s.kind); expect(new Set(mine.map((s) => s.kind)).size, a.id).toBe(mine.length); }
     expect(new Set(stalls.map((s) => s.kind))).toEqual(new Set(kinds));
   });
   it('stay in their area, off the paths, the stands, the huts and each other', () => {
@@ -36,13 +36,14 @@ describe('game stalls', () => {
     const room = STYLE.rideRoom as Record<string, number>;
     for (const r of ridesOf(map, takenGround(map))) for (const s of stalls) expect(Math.hypot(r.at[0] - s.x, r.at[1] - s.z)).toBeGreaterThan(room[r.kind]! * 0.9);
   });
-  it('fit their ground and carry their names, with no bulbs', () => {
+  it('fit their ground and carry their names', () => {
     for (const kind of kinds) {
       const p = newParts(), { wide, deep } = stallSize(kind);
       drawStalls(p, [{ kind, area: '', x: 0, z: 0, turn: 0 }], map.signs!.games);
       for (const m of [p.solid, p.glass, p.glow, p.signs]) m.points.forEach((v, i) => { if (i % 3 === 0) expect(Math.abs(v), kind).toBeLessThanOrEqual(wide / 2 + 0.01); if (i % 3 === 1) expect(v).toBeGreaterThanOrEqual(-0.01); if (i % 3 === 2) expect(Math.abs(v), kind).toBeLessThanOrEqual(deep / 2 + 0.05); });
-      expect(paintsOf(p.signs).map((q) => JSON.parse(q).text)).toEqual([map.signs!.games.find((g) => g.kind === kind)!.name.toUpperCase()]);
-      expect(p.glow.triangles).toBeLessThan(20);
+      expect(paintsOf(p.signs).map((q) => JSON.parse(q).text)).toContain(stallName(kind, map.signs!.games).toUpperCase());
+      // The numbers of the lanes are the only other lettering.
+      expect(paintsOf(p.signs).map((q) => JSON.parse(q).text as string).filter((t) => !/^\d?$|^ $/.test(t) && t !== stallName(kind, map.signs!.games).toUpperCase())).toEqual([]);
     }
   });
 });
