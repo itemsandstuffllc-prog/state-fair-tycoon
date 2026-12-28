@@ -3,7 +3,7 @@ import { CROWD } from './settings.ts';
 // What helps the eye from far off. A person is a dozen pixels high from the game's usual height, and has to read as one at a glance, by day and at night.
 // So with the height of the view everybody is drawn a little larger and fuller, with a firmer shade, lighter clothes and a floor under the light.
 // Every number here hangs on the height of the view and on nothing else. None of it may ever know who a person is: the same factors, the same light and the
-// same formula for the clothes go to everybody, and the colours of skin and hair are never touched. Near by it all fades out.
+// same formula for the clothes go to everybody, and the colours of skin and hair are never touched. Near by it all fades out, but for a smaller floor under the light at night.
 
 const A = CROWD.afar;
 
@@ -19,7 +19,7 @@ export interface Afar { tall: number; wide: number; shade: number; cloth: number
 /** What everybody is drawn with at a view height. Night runs from 0 to 1. The clothes are lifted more at night, since pale paving helps by day. */
 export function afar(height: number, night = 0): Afar {
   const t = farOut(height), up = (most: number): number => 1 + (most - 1) * t, light = (of: readonly number[]): Three => of.map((v) => v * t) as Three;
-  return { tall: up(A.tall), wide: up(A.wide), shade: up(A.shade), cloth: (A.cloth.day + (A.cloth.night - A.cloth.day) * night) * t, day: light(A.day), night: light(A.night) };
+  return { tall: up(A.tall), wide: up(A.wide), shade: up(A.shade), cloth: (A.cloth.day + (A.cloth.night - A.cloth.day) * night) * t, day: light(A.day), night: A.nightNear.map((v, i) => v + (A.night[i]! - v) * t) as Three };
 }
 
 /** A colour of cloth, lifted by a share from 0 to 1. The whole colour is made brighter by one factor, so it stays the same colour. Dark cloth gains most, and white stays white. */

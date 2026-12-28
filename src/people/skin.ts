@@ -51,6 +51,18 @@ export function commonOf(): Common { const c: Common = { uDyes: { value: PLAIN.m
 /** Sets the cloth and the floor under the light for a height of the view. */
 export function light(c: Common, { cloth, day, night }: Afar): void { c.uFloorDay.value.set(...day); c.uFloorNight.value.set(...night); PLAIN.forEach((p, i) => c.uDyes.value[i]!.setRGB(...liftCloth(p, cloth))); }
 
+/** Puts the floor of a crowd under the light of a material made from the grounds' own, for what people hold and carry, so that nothing in a hand is darker than who has it. */
+export function floored(m: MeshLambertMaterial, { uFloorDay, uFloorNight }: Common): MeshLambertMaterial {
+  const before = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (shader, renderer) => {
+    before.call(m, shader, renderer);
+    Object.assign(shader.uniforms, { uFloorDay, uFloorNight });
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFloorDay, uFloorNight;').replace(HAZED, FLOOR + HAZED);
+  };
+  m.customProgramCacheKey = () => `${key}-floored`;
+  return m;
+}
+
 /** The material of one person: the grounds' own, with that person's body and pictures. Turn is the part of the pixels that this copy takes, from 0 to 1, while two levels of detail take turns. */
 export function skinOf(who: number, bones: DataTexture, picture: Texture, marks: Texture, turn: { value: Vector2 } = { value: new Vector2(-1, 2) }, common: Common = commonOf()): MeshLambertMaterial {
   const m = material('solid'), grounds = m.onBeforeCompile, { places } = frameOf(who), rest = Array.from({ length: BONES }, (_, b) => new Vector3(places[b * 3], places[b * 3 + 1], places[b * 3 + 2])), even = brightnessOf(who).map((v) => (v > 0 ? 1 / v : 0));

@@ -73,8 +73,8 @@ export class Crowd {
   private readonly shade: InstancedMesh;
   /** The part of the pixels that each level takes, for everybody. */
   private readonly turns = LEVELS.map(() => ({ value: new Vector2(-1, 2) }));
-  /** The colours of the cloth and the floor under the light, for everybody. */
-  private readonly common = commonOf();
+  /** The colours of the cloth and the floor under the light, for everybody and for what they carry. */
+  readonly common = commonOf();
   /** Things that throw a shade in the next picture: where they are and how high. */
   private readonly things: number[] = [];
   /** What some clips put in the hand, by the clip's number. */
@@ -93,7 +93,7 @@ export class Crowd {
     this.shade = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shadeMaterial(), 0);
     this.shade.instanceMatrix = list(64, 16);
     this.shade.frustumCulled = false;
-    this.held = heldThings(bones);
+    this.held = heldThings(bones, this.common);
     this.meshes.push(this.shade, ...[...this.held.values()].map((h) => h.mesh));
   }
 

@@ -1,12 +1,13 @@
 import { Color, ShaderLib, Texture, UniformsUtils, Vector2, Vector3 } from 'three';
 import type { DataTexture, InstancedMesh, MeshLambertMaterial, WebGLProgramParametersWithUniforms, WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
-import { shared } from '../../../src/grounds/materials.ts';
+import { material, shared } from '../../../src/grounds/materials.ts';
 import { STYLE } from '../../../src/grounds/style.ts';
 import { afar, farOut, liftCloth } from '../../../src/people/afar.ts';
 import { Crowd } from '../../../src/people/crowd.ts';
 import { LEVELS, PEOPLE, clipNumber, isChild } from '../../../src/people/library.ts';
 import { CROWD } from '../../../src/people/settings.ts';
+import { floored } from '../../../src/people/skin.ts';
 
 const HEIGHTS = [10, 24, 36, 40, 60, 75, 90, 112, 168, 400, 1500], blank = PEOPLE.map(() => new Texture()), marks = PEOPLE.map(() => new Texture());
 const SUN = new Vector3(0.5, 0.7, 0.5).normalize(), STAND = clipNumber('idle_neutral_01'), CLOTHES = [...CROWD.clothes.tops, ...CROWD.clothes.bottoms];
@@ -27,7 +28,7 @@ function shaderOf(mesh: InstancedMesh): WebGLProgramParametersWithUniforms {
 
 describe('people from far off', () => {
   it('are as they are in life at the closest view, on the grounds page and one step out', () => {
-    for (const h of [CROWD.closest, STYLE.camera.closest, STYLE.camera.closest * STYLE.camera.zoomStep]) { expect(farOut(h)).toBe(0); expect(afar(h)).toEqual({ tall: 1, wide: 1, shade: 1, cloth: 0, day: [0, 0, 0], night: [0, 0, 0] }); }
+    for (const h of [CROWD.closest, STYLE.camera.closest, STYLE.camera.closest * STYLE.camera.zoomStep]) { expect(farOut(h)).toBe(0); expect(afar(h)).toEqual({ tall: 1, wide: 1, shade: 1, cloth: 0, day: [0, 0, 0], night: CROWD.afar.nightNear }); }
   });
   it('are never smaller than in life, and grow evenly with the height of the view', () => {
     let last = afar(HEIGHTS[0]!);
@@ -51,7 +52,26 @@ describe('people from far off', () => {
     // The floor works on the light, just before the haze.
     expect(first.fragmentShader).toMatch(/outgoingLight = sqrt\([^;]*floorLight[^;]*;\s*outgoingLight = mix\(outgoingLight, uHaze/);
     c.draw(seen(24), SUN);
-    for (const s of shaders) expect((s.uniforms.uFloorNight!.value as Vector3).length()).toBe(0);
+    for (const s of shaders) { expect((s.uniforms.uFloorNight!.value as Vector3).toArray()).toEqual(CROWD.afar.nightNear); expect((s.uniforms.uFloorDay!.value as Vector3).length()).toBe(0); }
+  });
+  it('have a floor under the night light near by too, which runs to the one from far off without a step or a fall', () => {
+    const { nightNear, night } = CROWD.afar, all = Array.from({ length: 1500 }, (_, i) => afar(10 + i / 10).night);
+    expect(all[0]).toEqual(nightNear);
+    all.at(-1)!.forEach((v, k) => expect(v).toBeCloseTo(night[k]!, 9));
+    nightNear.forEach((v, k) => { expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(night[k]! * 0.7); });
+    // A tenth of a metre never changes the light by more than a hundredth of the way.
+    all.slice(1).forEach((a, i) => a.forEach((v, k) => { expect(v).toBeGreaterThanOrEqual(all[i]![k]!); expect(v - all[i]![k]!).toBeLessThan(night[k]! * 0.01); }));
+  });
+  it('share their floor with what they hold and carry', () => {
+    const c = row(), carried = floored(material('thing'), c.common), held = c.meshes.slice(PEOPLE.length * LEVELS.length + 1).map((m) => m.material as MeshLambertMaterial);
+    expect(held).toHaveLength(Object.keys(CROWD.held).length);
+    for (const m of [carried, ...held]) {
+      const s = shaderOf({ material: m } as unknown as InstancedMesh);
+      expect(s.uniforms.uFloorDay).toBe(c.common.uFloorDay); expect(s.uniforms.uFloorNight).toBe(c.common.uFloorNight);
+      expect(s.fragmentShader).toMatch(/outgoingLight = sqrt\([^;]*floorLight[^;]*;\s*outgoingLight = mix\(outgoingLight, uHaze/); expect(s.fragmentShader.match(/uniform vec3 uFloorDay/g)).toHaveLength(1);
+    }
+    // The figures built in code carry the same shapes without it, so the two may not share a program.
+    expect(carried.customProgramCacheKey()).not.toBe(material('thing').customProgramCacheKey());
   });
   it('have a cool light at night, and one without a tint worth naming by day', () => {
     const { day, night } = afar(STYLE.camera.home.height);

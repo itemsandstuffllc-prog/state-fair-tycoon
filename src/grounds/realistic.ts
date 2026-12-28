@@ -11,6 +11,7 @@ import { Crowd as Drawn } from '../people/crowd.ts';
 import type { Shares, Wardrobe } from '../people/crowd.ts';
 import { hipsOf } from '../people/library.ts';
 import { CROWD as PEOPLE } from '../people/settings.ts';
+import { floored } from '../people/skin.ts';
 import { thingShape } from './body.ts';
 import type { Seen } from './camera.ts';
 import { material, shared } from './materials.ts';
@@ -60,7 +61,7 @@ export class RealPeople implements Guests {
     for (const [name, a] of Object.entries(shape.attributes)) g.setAttribute(name, a);
     g.setIndex(shape.index);
     g.setAttribute('pose', this.pose = list()); g.setAttribute('move', this.move = list());
-    this.things = new Mesh(g, material('thing', { turn: this.turn }));
+    this.things = new Mesh(g, floored(material('thing', { turn: this.turn }), this.drawn.common));
     this.things.frustumCulled = false; this.things.receiveShadow = true;
     this.meshes = [...this.drawn.meshes, this.things];
   }
