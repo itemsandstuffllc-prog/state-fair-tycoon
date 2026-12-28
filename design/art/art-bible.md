@@ -369,7 +369,7 @@ Latest pass (7): Radeon RX 5500, Chrome, 1920 by 900, restored, no theme, flat. 
 
 - No real names, sponsor names, logos or mascots anywhere on screen. A real bear mascot stood in the real nature park. It is never drawn. A giant ear of corn takes its place.
 - Reference photos are for looking at only. None is in the repository and none is traced.
-- A guest's skin tone, hair and outfit are random, independent of each other and of anything the guest does. Nothing singles guests out by how they look. Restroom doors are not chosen by a guest's look.
+- Who a guest is, is an even random draw from the whole set of realistic people, by the seed and the guest's number only, independent of anything the guest does, where they go and what happens around them. Clothes colors are drawn separately from who the person is. The box figures, kept as a second choice, still mix skin tone, hair and outfit independently. Nothing singles guests out by how they look. (Reworded December 28, 2026, when the designer chose realistic people.) Restroom doors are not chosen by a guest's look.
 - Night trouble is shown without gore. It is about unsupervised groups and tied to no group of people.
 - Light effects stay gentle: no strobing, no full-screen flashes.
 - OpenRCT2 was studied for how a park simulation is put together. Nothing is copied from it.

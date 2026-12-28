@@ -1539,9 +1539,15 @@ natural.
   brings caps and uniform colors, College Student Day matching school shirts,
   Senior Day sun hats and canes, Kids Day balloons and strollers, Cause Day one
   shirt color. No real insignia, school names or logos.
-- **One rule for looks:** skin tone, hair and outfit are random and independent of
-  each other and of anything a guest does. Nothing in the game, night trouble
-  included, singles out guests by how they look.
+- **One rule for looks:** who a guest is, is an even random draw from the whole
+  set of people, by the seed and the guest's number only. It is independent of
+  anything the guest does, where they go and what happens around them. Clothes
+  colors are drawn separately from who the person is. Nothing in the game, night
+  trouble included, singles out guests by how they look. Changed December 28,
+  2026, when the designer chose realistic people: a ready-made person's face,
+  hair and build come together, so they can no longer be mixed one by one. The
+  box figures, kept as a second choice, still mix skin tone, hair and outfit
+  independently.
 - **Placement:** slightly off the grid, so nothing looks stamped.
 - **Wear:** the run-down fair shows faded paint, weeds and cracked asphalt, and
   repairs visibly freshen it.
