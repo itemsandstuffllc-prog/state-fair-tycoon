@@ -1,6 +1,6 @@
 # Addendum 8: things to buy, giving back, and the next fair
 
-**Status.** Proposed on December 28, 2026. The designer approved the ideas in outline that morning: the butterfly house as a purchase, the food hall, "the other things you can buy", and "giving back could buff some stats". The numbers below are first proposals and wait for his okay. Nothing here is in the simulation yet. Every price and effect is a design choice unless a line says it is a real figure.
+**Status.** Proposed on December 28, 2026, and amended the same morning with the designer's answers. He approved the ideas in outline ("i like the other things you can buy", "giving back could buff some stats"), agreed the stake ("that sounds good"), and decided how the next fair unlocks and when the parade runs. Those answers are marked below. Nothing here is in the simulation yet. Every price and effect is a design choice unless a line says it is a real figure.
 
 ## 1. Why
 
@@ -15,21 +15,25 @@ This addendum gives that money four uses:
 
 ## 2. The goal: the next fair
 
-**Rule.** When three things are true at the end of a season, the player is offered a second run-down fair:
+**Rule.** When three things are true at the end of a season, the player can unlock a second fair:
 
 - the loan is cleared,
 - the fair's name stands at 1.10 or better (it runs from 0.80 to 1.20),
 - there is $5.0 million in the bank.
 
-The $5.0 million is the stake. It becomes the new fair's opening cash and pays for its first repairs, so the new fair starts with no loan.
+Unlocking costs the $5.0 million. Agreed by the designer on December 28.
 
-**What happens to Ohio.** Ohio keeps running on the player's last settings under a hired manager. It pays its net into the shared bank each winter, less a manager's fee of 10%. The player can come back to Ohio in any winter to change settings or buy things.
+**No money rolls over.** Decided by the designer on December 28: "you can unlock the fair but maybe the money doesn't roll over". The $5.0 million is the price of the unlock and leaves Ohio's bank. The new fair starts the way Ohio did, with its own loan, its own opening cash and its own books. Ohio's money stays in Ohio. The player can go back to Ohio at any time and carry on there.
 
-**Which fair.** The player is offered a choice of two or three, each with its own character. A hot, dry Southwest fair in the autumn would have heat all day and its busy hours in the evening. A northern fair would have twelve days and the biggest daily crowds. A southern giant would run twenty-four days. These are written later, one at a time, after Ohio is finished.
+**Every new fair has mechanics and buildings of its own region.** Decided by the designer on December 28: "new unlocked fairs should have unique mechanics and buildings to the region". A new fair is not Ohio with a different map. Each one brings at least one rule Ohio does not have and its own landmark buildings. They are designed later, one at a time, after Ohio is finished. Examples of the kind of thing meant, none of them decided:
 
-**Why $5.0 million.** It is about four good late seasons of saving for a player who also keeps spending on Ohio, and it is more than twice the opening loan. A player who buys nothing reaches it sooner but with a weaker Ohio paying in afterwards.
+- A Southwest fair in the autumn: dry heat all day, so shade and water matter from opening time, and the busy hours move to the evening. A rodeo arena, low sun-baked halls with deep porches, and sudden dust storms.
+- A northern fair: twelve days, the biggest daily crowds on a tight site, so moving people is the whole game. A giant grandstand and food sold on a stick at every turn.
+- A southern giant: twenty-four days, and one football weekend that doubles a day's crowd. A towering figure of our own design at the gate.
 
-**In the Ohio game on its own, this is the win.** Reaching the offer ends the first campaign with a score: seasons taken, the fair's name, and what Ohio pays each year.
+**Why $5.0 million.** It is about four good late seasons of saving for a player who also keeps spending on Ohio, and it is more than twice the opening loan. Because it is spent and not carried over, the player has to decide whether Ohio is finished enough to leave $5.0 million poorer.
+
+**In the Ohio game on its own, the unlock is the win.** It ends the first campaign with a score: seasons taken, the fair's name, and the state Ohio is left in.
 
 ## 3. Building projects
 
@@ -70,15 +74,24 @@ Total: $8.55 million.
 
 ## 6. A daily parade
 
-**Rule.** The player can schedule a parade for any day, at 2 p.m. or at dusk, along the main food street. It costs $9,000 a day for bands, floats and crew.
+**Rule.** The player can schedule a parade for any day along the main food street. It costs $9,000 a day for bands, floats and crew. It runs at 2 p.m. unless the player moves it. Decided by the designer on December 28: "2pm should be optimal and by default, maybe other times could effect stats".
+
+At 2 p.m.:
 
 - About one guest in ten goes to the route.
 - Stands on the route sell 10% more in the hour before and the hour after. Stands elsewhere sell 5% less while it passes.
 - The walkway on the route is slow for twenty minutes.
 - Satisfaction rises by 1 point for the day.
-- A dusk parade keeps families about twenty minutes longer.
 - A sponsor can pay $15,000 a season for a float. At most six.
 - A theme day changes the parade to match.
+
+2 p.m. is the best hour because it falls in the slow stretch between the lunch rush and the dinner rush, when the grounds are full and the stands are not. The other hours trade some of that for one thing each:
+
+| Hour | What it gives | What it costs |
+|---|---|---|
+| 11 a.m. | Brings some families and older guests in earlier: 3% more arrivals before noon | Fewer people are on the grounds to watch. Route stands gain 4%, not 10%, and satisfaction rises by half a point |
+| 2 p.m. | The full effect above | Nothing extra |
+| Dusk | Families stay about twenty minutes longer, and night tension on the route eases a little while it passes | It runs into the dinner rush and the concert. Route stands gain 5%, not 10% |
 
 **Why.** Other big fairs run one daily or nightly. It is something to watch on the 3D grounds, and it gives the player a way to move a crowd on purpose.
 
@@ -131,23 +144,23 @@ All six together cost about $580,000 a year plus one day's gate.
 
 - One-time purchases: $8.55 million of projects, up to about $3.5 million of rides, and $0.6 million of buses. About $12.6 million in all.
 - Pledges and other yearly costs: up to about $0.8 million a year.
-- The stake: $5.0 million.
+- The unlock: $5.0 million, spent and not carried over.
 
-A player who earns $16.69 million over ten seasons can clear the stake and buy about half the list. A player who earns $6.63 million has to choose between the stake and the projects. In both cases the money has somewhere to go, and what to buy first is a real choice.
+A player who earns $16.69 million over ten seasons can pay for the unlock and buy about half the list. A player who earns $6.63 million has to choose between the unlock and the projects. In both cases the money has somewhere to go, and what to buy first is a real choice.
 
 None of this has been run. The first job in the simulation is to check those two sentences.
 
 ## 11. Building it
 
 - Everything here is something the player chooses to buy, so a game where nothing is bought plays exactly as it does now. The existing results should not change.
-- First into the simulation: the stake and the offer, the five projects, the pledges and the parade. They need a new scripted manager that buys late-game things, or the numbers cannot be tested.
+- First into the simulation: the unlock and its three conditions, the five projects, the pledges and the parade with its three hours. They need a new scripted manager that buys late-game things, or the numbers cannot be tested.
 - Second: permanent rides, the bus fleet, off-season rentals and rain insurance.
 - The second fair itself is outside this addendum.
-- New balance targets are needed, for example: the balanced manager with fixes 1 to 5 on reaches the offer in a median of nine to eleven seasons, and no single purchase pays back in under four seasons.
+- New balance targets are needed, for example: the balanced manager with fixes 1 to 5 on can pay for the unlock in a median of nine to eleven seasons, and no single purchase pays back in under four seasons.
 
 ## 12. Choices for the designer
 
-1. **The stake.** $5.0 million, or more, or less?
-2. **Is the offer the end of the Ohio campaign,** or does play carry straight on into the second fair?
-3. **The parade's hour.** Player's choice of 2 p.m. or dusk, as written, or one fixed time?
-4. **Anything to drop** from sections 3 to 8?
+1. **The stake.** **Answered December 28:** $5.0 million.
+2. **Is the unlock the end of the Ohio campaign?** **Answered December 28:** it unlocks the next fair, the money does not roll over, and each new fair has mechanics and buildings of its own region.
+3. **The parade's hour.** **Answered December 28:** 2 p.m. is the default and the best. Other hours are allowed and change what the parade does.
+4. **Anything to drop** from sections 3 to 8? Not answered yet. Nothing is dropped.

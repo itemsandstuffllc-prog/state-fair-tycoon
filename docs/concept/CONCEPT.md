@@ -1893,13 +1893,15 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     code-built animals stay until you choose.
 46. **Late-game money:** what is there to buy once the fair is rebuilt?
     **Proposed December 28,** after you asked and liked the list: a $5.0 million
-    stake that unlocks a second run-down fair, five building projects, permanent
-    rides and a bus fleet the fair owns, off-season hall rentals, a daily parade,
-    six yearly "giving back" pledges that each lift one of the fair's numbers, and
-    rain insurance. It also puts first numbers on questions 43 and 44. Nothing is
-    in the simulation. The full proposal is in
-    `design/balance/addendum-8-things-to-buy.md`. Default: wait for your okay on
-    the numbers.
+    unlock for a second fair, five building projects, permanent rides and a bus
+    fleet the fair owns, off-season hall rentals, a daily parade, six yearly
+    "giving back" pledges that each lift one of the fair's numbers, and rain
+    insurance. It also puts first numbers on questions 43 and 44. **Your answers
+    the same morning:** $5.0 million is right; the money does not roll over, so a
+    new fair starts with its own loan and books; every new fair has mechanics and
+    buildings of its own region; the parade runs at 2 p.m. by default, and other
+    hours change what it does. Nothing is in the simulation. The full proposal is
+    in `design/balance/addendum-8-things-to-buy.md`.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
