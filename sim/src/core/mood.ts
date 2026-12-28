@@ -41,7 +41,7 @@ export function vendorMoods(state: FairState, p: Policy, days: readonly DayResul
   const books = settle(state, p, [...days]), g = grievances(state, p), market = foodMarkets(state, p);
   // The same for every vendor, so worked out once.
   const fairTerms: Policy = { ...p, commission: Math.min(p.commission, V.defaultCommission), primeOffset: Math.min(p.primeOffset, V.primeOffset) };
-  const noDeals = { ...g, dealsOver: 0 }, noStands = { ...g, undercut: [0, 0, 0] };
+  const noDeals = { ...g, dealsOver: 0 }, noStands = { ...g, undercut: [0, 0, 0], undercutHall: 0 };
   const planned = [...new Set(p.dealDays)], dealt = pace(played.filter((d) => isDealDay(p, d)));
   const dealGrowth = dealt > 0 ? pace(planned) / dealt : 0;
 

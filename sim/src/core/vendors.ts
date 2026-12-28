@@ -5,6 +5,7 @@ import { dealDepth, isDealDay } from './events.ts';
 import { ITEM_COUNT, hasDeal, itemsOf, varietyEffect } from './items.ts';
 import type { VarietyEffect } from './items.ts';
 import { parcelEffects } from './policy.ts';
+import { dairyPlan } from './dairy.ts';
 import { ownStandCount } from './site.ts';
 import type { DayResult, FairState, LotKind, Policy, Tier, Vendor, VendorSettlement, WinterReport } from './types.ts';
 
@@ -212,13 +213,14 @@ export function settle(state: FairState, p: Policy, days: DayResult[]): VendorSe
 }
 
 /** Season-wide reasons to leave that do not show in a vendor's own books. */
-export interface Grievances { /** Extra chance to quit by category, from the fair's own cheap stands. */ undercut: number[]; exclusive: boolean; /** Deal days past the tolerated number, deeper ones counting more. */ dealsOver: number }
+export interface Grievances { /** Extra chance to quit by category, from the fair's own cheap stands. */ undercut: number[]; /** The same for drink stands indoors, from a cheap dairy counter. */ undercutHall: number; exclusive: boolean; /** Deal days past the tolerated number, deeper ones counting more. */ dealsOver: number }
 
 /** The fair's own cheap stands and an exclusive drink deal sour the vendors who compete with them. So do too many deal days. */
 export function grievances(state: FairState, p: Policy): Grievances {
   const undercut = [0, 0, 0];
   for (let i = 0; i < ownStandCount(p); i++) undercut[T.ownStands.categories[i % T.ownStands.categories.length]!]! += T.ownStands.undercut * clamp(1 - p.ownStandPrice, 0, 1);
-  return { undercut, exclusive: hasDeal(state, 'drinks'), dealsOver: Math.max(0, new Set(p.dealDays).size - T.dealDay.tolerated) * dealDepth(p.dealPrice) };
+  const dairy = state.parts.dairy ? dairyPlan(state, p) : null;
+  return { undercut, undercutHall: dairy ? T.ownStands.undercut * clamp(1 - dairy.price, 0, 1) : 0, exclusive: hasDeal(state, 'drinks'), dealsOver: Math.max(0, new Set(p.dealDays).size - T.dealDay.tolerated) * dealDepth(p.dealPrice) };
 }
 
 /**
@@ -243,6 +245,7 @@ export function quitOdds(v: Vendor, p: Policy, dealCost: number, g: Grievances):
   }
   extra += T.dealDay.leave[v.tier] * g.dealsOver;
   if (side(v) === 0) extra += g.undercut[v.category]!;
+  else if (v.category === 0) extra += g.undercutHall;
   if (g.exclusive && v.category === 0) extra += T.sponsors.exclusiveLeave;
   return { chance: clamp(V.baseAttrition + extra + 1 / (1 + Math.exp(-V.leaveSteepness * (1 - ratio))), 0, 1), countered, discount };
 }
@@ -260,13 +263,13 @@ export function winterVendors(state: FairState, p: Policy, settlements: VendorSe
   const stay: Vendor[] = [];
   let big = 0, bigStayed = 0;
   const byCategory = [0, 0, 0], stayedByCategory = [0, 0, 0];
-  const { undercut, exclusive, dealsOver } = grievances(state, p);
+  const gripes = grievances(state, p);
   const byGrade = [0, 0, 0, 0], stayedByGrade = [0, 0, 0, 0];
   for (let i = 0; i < pool.length; i++) {
     const v = pool[i]!;
     const roll = rng(), hookRoll = rng();
     v.trend = V.memory * (settlements[i]!.gross / v.normalGross) + (1 - V.memory) * v.trend;
-    const { chance: leave, countered, discount } = quitOdds(v, p, settlements[i]!.dealCost, { undercut, exclusive, dealsOver });
+    const { chance: leave, countered, discount } = quitOdds(v, p, settlements[i]!.dealCost, gripes);
     if (countered) report.countered++;
     v.discount = discount;
     const stranded = needsHookup(v.tier) && !v.hasHookup && hookRoll < T.rv.noHookupLeave;

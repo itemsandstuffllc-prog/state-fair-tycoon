@@ -67,7 +67,7 @@ test('broken rides take nobody, and guests with a choice leave the scarce rides 
 
 test('a day keeps its ride books, and lines only ever take sales away', () => {
   for (const w of ['fine', 'normal', 'hot', 'rain', 'storm'] as Weather[]) for (let s = 1; s <= 12; s++) {
-    const p = defaultPolicy(), on = day(s, p, w), off = runDay(s, p, makeContext(s, 1, SATURDAY, w), newFair(s, 'today', true, false));
+    const p = defaultPolicy(), on = day(s, p, w), off = runDay(s, p, makeContext(s, 1, SATURDAY, w), newFair(s, 'today', true, false, false));
     near(on.rides, sum(on.ridesHourly));
     assert.ok(on.rides <= off.rides + 1e-6);
     // Whatever is not sold was lost to a line. Trouble at night can differ between the two, so only quiet days add up exactly.

@@ -16,6 +16,7 @@ import { runGrowthLab } from './growth.ts';
 import { runHoursLab } from './hours.ts';
 import { runLinesLab } from './lines.ts';
 import { runActsLab } from './acts.ts';
+import { runGroundsLab } from './grounds.ts';
 import { runMoodLab } from './mood.ts';
 import { runThemesLab } from './themes.ts';
 import { mean, quantile, seeds, share } from './stats.ts';
@@ -54,9 +55,9 @@ export function reputationValue(base: SeasonResult[]): number {
 
 export interface Lab { tables: Table[]; metrics: Record<string, number> }
 
-/** Every experiment. Addendum 5 runs on its own fairs, so the earlier tables come out the same with or without it. */
+/** Every experiment. Addenda 5 and 6 run on their own fairs, so the earlier tables come out the same with or without them. */
 export function runLab(n = 1000): Lab {
-  const labs = [runEarlierLab(n), runHoursLab(n), runLinesLab(n), runMoodLab(n), runActsLab(n)];
+  const labs = [runEarlierLab(n), runHoursLab(n), runLinesLab(n), runMoodLab(n), runActsLab(n), runGroundsLab(n)];
   return { tables: labs.flatMap((l) => l.tables), metrics: Object.assign({}, ...labs.map((l) => l.metrics)) };
 }
 

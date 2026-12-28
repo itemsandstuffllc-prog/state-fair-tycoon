@@ -60,6 +60,11 @@ function todayPolicy(): Policy {
     exitStaff: 1,
     calendar: Array(12).fill(null),
     bill: null,
+    portables: [0, 0, 0, 0, 0, 0],
+    attendants: Array(12).fill(1),
+    chairlift: { oneWay: T.chairlift.oneWay, roundTrip: T.chairlift.roundTrip, crew: Array.from({ length: 12 }, () => [T.chairlift.fullCrew, T.chairlift.fullCrew]) },
+    newButterTheme: false,
+    dairy: { open: true, price: 1 },
   };
 }
 

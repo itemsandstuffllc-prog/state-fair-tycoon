@@ -8,10 +8,17 @@ import { dealEffect, showCost, showPull, showTonight } from './events.ts';
 import { serveRides } from './lines.ts';
 import { smallChildChoice } from './rides.ts';
 import { themeFor, themeLift } from './themes.ts';
+import { butterLift } from './butter.ts';
+import { liftHour } from './chairlift.ts';
+import { dairyBonus, dairyDayCost, dairyHour } from './dairy.ts';
+import { openGrounds } from './grounds.ts';
+import type { GroundsNow } from './grounds.ts';
+import { afterMeals, attendantCost, restroomHour, restroomScore } from './restrooms.ts';
+import { seekShade, shadeRelief } from './shade.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
 import type { ShowState } from './events.ts';
-import type { DayContext, DayResult, FairState, Incident, IncidentKind, Policy, SatisfactionLine, ThemeCard } from './types.ts';
+import type { DayContext, DayResult, FairState, GroundsDay, Incident, IncidentKind, Policy, RestroomLine, SatisfactionLine, ThemeCard } from './types.ts';
 
 const S = 4, Z = 6, H = T.calendar.hours, NIGHT = T.calendar.nightStart;
 const normalise = (rows: readonly (readonly number[])[]) => rows.map((r) => { const t = sum(r); return r.map((x) => x / t); });
@@ -121,6 +128,8 @@ export interface DayNow {
   indoorHours: number; ridesHourly: number[];
   eveningCrowd: number; eveningUnsup: number; incidentCost: number; incidentRep: number;
   seen: Record<IncidentKind, number>;
+  /** Restrooms, the chairlift, the dairy counter and shade so far. Null while every part of Addendum 6 is off. */
+  grounds: GroundsNow | null;
 }
 
 /** A day in progress. Plain data: it survives JSON, so a game can save between any two hours. */
@@ -142,6 +151,8 @@ export interface HourChange {
   closeZones?: number[];
   /** Close the grounds at this hour index, 14 is 23:00. Only earlier than planned. */
   closeHour?: number;
+  /** Chairlift crew at each station from now on: Kiddieland, then the Cardinal Gate. */
+  chairliftCrew?: [number, number];
 }
 
 /** Sorts out parking and buses for a day's demand. */
@@ -184,7 +195,8 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
     * Math.max(0.5, 1 + D.iconicPull * (market.iconic - T.vendors.tierCount.iconic)) * market.offer ** D.foodPull
     * (1 + D.marketingPull * Math.log(Math.max(0.05, p.marketing / T.money.marketing)))
     * (state.underConstruction ? 1 - D.constructionPenalty : 1)
-    * parkingFactor * (1 - ctx.press) * ctx.demandNoise * site.draw * (1 - ctx.shifted) * buzz(state, p);
+    * parkingFactor * (1 - ctx.press) * ctx.demandNoise * site.draw * (1 - ctx.shifted) * buzz(state, p)
+    * (site.grounds?.butter ? 1 + butterLift(site.grounds.butter, ctx.day) : 1);
   const want: number[] = [];
   for (let s = 0; s < S; s++) {
     want.push(draw * seg.share[s]! * gatePriceFactor(p.gatePrice, fair, seg.priceSensitivity[s]!) * (s === 3 ? 1 + e.teenPull : 1));
@@ -265,6 +277,7 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
       rideUnits: 0, beer: 0, lateTension: 0, dayPeak: 0, dayGap: 0, guestHours: 0, rides: 0, freeEntry: 0,
       crowdPain: 0, litterPain: 0, gateQueue: 0, foodQueue: 0, relief: 0, reliefWeight: 0, worstQueue: 0, indoorHours: 0, ridesHourly: zeros(H),
       eveningCrowd: 0, eveningUnsup: 0, incidentCost: 0, incidentRep: 0, seen: { vandalism: 0, brawl: 0, panic: 0 },
+      grounds: site.grounds ? openGrounds(site.grounds, p, ctx.day) : null,
     },
   };
 }
@@ -342,6 +355,10 @@ function applyChange({ inputs, now }: DayState, c: HourChange): void {
     now.postedClose = Math.min(now.postedClose, now.closeHour);
     if (now.show === 'on' && now.closeHour <= T.show.hour) now.show = 'cancelled';
   }
+  if (c.chairliftCrew) {
+    if (c.chairliftCrew.length !== 2 || c.chairliftCrew.some((n) => !(n >= 0))) throw new Error('chairliftCrew needs a number of zero or more for each station');
+    if (now.grounds?.chairlift) now.grounds.chairlift.crew = [...c.chairliftCrew];
+  }
   if (now.shut.every(Boolean)) now.closeHour = h;
 }
 
@@ -351,12 +368,13 @@ function playHour({ inputs, now }: DayState): void {
   const { policy: p, market, parcels: e, ctx, site, concertSeg, pull, comfort, lighting, downtime, ridePrice, cheapRides, unsupervised, chaperoneStay } = inputs;
   const { crowd, litter, tension, peakTension, closed, bySegment, food, foodHourly, backlog, foodLost, hourlyCrowd, incidents, ridesHourly, seen, officers, show } = now;
   const { people, mornings } = now.access;
+  const plan = site.grounds, extra = now.grounds;
   const h = now.hour++;
   if (h >= now.closeHour) { crowd.fill(0); return; }
   const weather = ctx.weather, hot = weather === 'hot';
   const deal = dealEffect(p, ctx.day, market.items);
   const card = themeFor(p, ctx.day)?.card, freeMorning = card?.freeMorning === true;
-  const zone = Array<number>(Z).fill(0), teenZone = Array<number>(Z).fill(0);
+  const zone = Array<number>(Z).fill(0), teenZone = Array<number>(Z).fill(0), needZone = Array<number>(Z).fill(0);
   const stationsOn = !p.coolingHotDaysOnly || hot;
   const coolingAt = (z: number, guests: number) => coolingRelief((stationsOn ? p.cooling[z]! : 0) + now.coolRooms[z]!, guests);
   const gateCapacity = T.staff.gatePerHour * site.staff * now.staff.gate * (p.bagChecks ? 1 - T.staff.bagCheckSlowdown : 1);
@@ -415,6 +433,7 @@ function playHour({ inputs, now }: DayState): void {
       const n = (crowd[s]! * row[z]! * (z === 5 ? hallPull : z === 4 ? barnsOpen : 1)) / norm;
       zone[z]! += n;
       if (s === 3) teenZone[z] = n;
+      needZone[z]! += n * T.restrooms.visitsPerHour[s as 0];
     }
   }
   let shift = stormNow ? 0.6 : W.indoorShift[weather];
@@ -424,6 +443,8 @@ function playHour({ inputs, now }: DayState): void {
     for (let z = 0; z < 4; z++) {
       const moved = zone[z]! * shift;
       const teens = teenZone[z]! * shift;
+      const needs = needZone[z]! * shift;
+      needZone[z]! -= needs; needZone[4]! += needs * barnShare; needZone[5]! += needs * (1 - barnShare);
       zone[z]! -= moved; teenZone[z]! -= teens;
       zone[4]! += moved * barnShare; zone[5]! += moved * (1 - barnShare);
       teenZone[4]! += teens * barnShare; teenZone[5]! += teens * (1 - barnShare);
@@ -435,7 +456,7 @@ function playHour({ inputs, now }: DayState): void {
     const [a, b] = SH.viewing;
     for (let z = 0; z < 4; z++) {
       if (z === a || z === b) continue;
-      for (const zs of [zone, teenZone]) {
+      for (const zs of [zone, teenZone, needZone]) {
         const moved = zs[z]! * SH.gather;
         zs[z]! -= moved;
         zs[a]! += moved / 2;
@@ -447,7 +468,7 @@ function playHour({ inputs, now }: DayState): void {
   const openGuests = now.shut.some(Boolean) ? sum(zone.filter((_, z) => !now.shut[z])) : 0;
   if (openGuests > 0) {
     const part = zone.map((n, z) => (now.shut[z] ? 0 : n / openGuests));
-    for (const zs of [zone, teenZone]) {
+    for (const zs of [zone, teenZone, needZone]) {
       const moved = sum(zs.filter((_, z) => now.shut[z]));
       for (let z = 0; z < Z; z++) zs[z] = now.shut[z] ? 0 : zs[z]! + moved * part[z]!;
     }
@@ -455,21 +476,42 @@ function playHour({ inputs, now }: DayState): void {
   const indoorNow = total > 0 ? zone[4]! / total : 0;
   now.indoorHours += zone[4]!;
 
+  // In the heat of the day some guests rest in the shade, where they need no room on the paths and spend little.
+  const heatNow = hot && h >= W.hotShiftHours[0] && h < W.hotShiftHours[1];
+  const resting = Array<number>(Z).fill(0);
+  if (plan?.shade && heatNow && !stormNow) {
+    const before = [...zone];
+    // A closed zone has nobody in it and takes nobody in.
+    const open = plan.shade.places.map((n, z) => (now.shut[z] ? 0 : n));
+    seekShade({ value: plan.shade.value, places: open }, zone).forEach((n, z) => { resting[z] = n; });
+    for (let z = 0; z < 4; z++) if (before[z]! > 0) needZone[z]! *= zone[z]! / before[z]!;
+  }
+  /** Guests in a zone who are not buying because they are resting. */
+  const idle = resting.map((n) => n * (1 - T.shade.restSpend)), awake = total > 0 ? 1 - sum(idle) / total : 1;
+
   // Crowding, litter, relief from heat
   let hourRelief = 0;
   for (let z = 0; z < Z; z++) {
-    const density = zone[z]! / comfort[z]!;
+    const density = (zone[z]! - resting[z]!) / comfort[z]!;
     now.crowdPain += Math.max(0, density - 1) * zone[z]!;
     litter[z] = clamp(litter[z]! + T.staff.littering * density - T.staff.cleaning * litterStart, 0, 1);
     now.litterPain += litter[z]! * zone[z]!;
-    if (hot && zone[z]! > 0) hourRelief += zone[z]! * coolingAt(z, zone[z]!);
+    if (hot && zone[z]! > 0) {
+      const cooled = coolingAt(z, zone[z]!);
+      hourRelief += zone[z]! * cooled;
+      if (resting[z]! > 0) hourRelief += resting[z]! * shadeRelief(plan!.shade!, z, cooled);
+    }
   }
   if (total > 0) hourRelief /= total;
   now.relief += hourRelief * total; now.reliefWeight += total;
 
   // Food: demand by side and category, served up to kitchen capacity, the rest queues or walks off
   const watching = show === 'on' && h === SH.hour ? SH.showSpend : 1;
-  const spendingOpen = !stormNow;
+  const spendingOpen = !stormNow, beerBefore = now.beer;
+  // The dairy counter serves the people at the butter display. A low price there takes sales from the drink stands indoors.
+  const news = plan?.butter && plan.butter.lift > 0 ? butterLift(plan.butter, ctx.day) / T.butter.lift : 0;
+  const dairyTaken = plan?.dairy && extra?.dairy && !closed[4] ? dairyHour(plan.dairy, extra.dairy, crowd, h, weather, news, h + 1 < now.closeHour) : 0;
+  let outdoorFood = 0;
   for (let sd = 0; sd < 2; sd++) {
     for (let c = 0; c < 3; c++) {
       let wantFood = 0;
@@ -477,7 +519,7 @@ function playHour({ inputs, now }: DayState): void {
         if (closed[z] || zone[z]! <= 0) continue;
         // Zones differ by who is in them; crowd mix is close enough to site-wide for spending.
         const free = c === 0 && hot ? 1 - T.cooling.drinkLoss * (coolingAt(z, zone[z]!) / T.cooling.maxRelief) : 1;
-        wantFood += zone[z]! * T.zones.foodAppeal[z]! * free;
+        wantFood += (zone[z]! - idle[z]!) * T.zones.foodAppeal[z]! * free;
       }
       if (total <= 0) { backlog[sd]![c] = 0; continue; }
       let appetite = 0;
@@ -486,14 +528,16 @@ function playHour({ inputs, now }: DayState): void {
       // Beer is a share of evening drink sales. A card can raise it, and evening food with it.
       const dry = (c === 0 && h >= p.beerCutoff ? 1 - T.tension.beerShare : 1)
         * (c === 0 && serving ? 1 + T.tension.beerShare * (beerNow - 1) : 1) * (night ? card?.eveningFood ?? 1 : 1);
-      const demand = wantFood * (appetite / total) * T.appetite[c as 0 | 1 | 2][h]! * W.foodMood[weather][c as 0 | 1 | 2]
+      let demand = wantFood * (appetite / total) * T.appetite[c as 0 | 1 | 2][h]! * W.foodMood[weather][c as 0 | 1 | 2]
         * market.spend[sd]![c]! * market.offer ** T.vendors.offerToSpend * (sd === 0 && !spendingOpen ? 0 : 1) * dry * watching * (deal ? deal.items * deal.sale : 1) + backlog[sd]![c]!;
+      if (dairyTaken > 0 && sd === 1 && c === 0) demand = Math.max(0, demand - dairyTaken);
       const cap = market.capacity[sd]![c]! * (sd === 0 && !spendingOpen ? 0 : 1) * (deal ? deal.capacity : 1);
       const served = Math.min(demand, cap);
       const over = demand - served;
       backlog[sd]![c] = h + 1 < now.closeHour ? over * T.vendors.queuePatience : 0;
       foodLost[c]! += over - backlog[sd]![c]!;
       food[sd]![c]! += served;
+      if (sd === 0) outdoorFood += served;
       foodHourly[c]![h]! += served;
       if (c === 0 && serving) now.beer += (served * T.tension.beerShare * beerNow) / (1 + T.tension.beerShare * (beerNow - 1));
       if (cap > 0) {
@@ -511,7 +555,7 @@ function playHour({ inputs, now }: DayState): void {
     let units = 0;
     const wants: [number, number][] = [];
     for (let s = 0; s < S; s++) {
-      let spend = crowd[s]! * seg.ridesPerHour[s]! * site.rides[s]!;
+      let spend = crowd[s]! * seg.ridesPerHour[s]! * site.rides[s]! * awake;
       if (card?.quietRides && h < card.quietRides.to) spend *= 1 - T.rides.taste[s as 0][0] * (1 - card.quietRides.spend);
       const cheap = card?.rides !== undefined && h >= card.rides.from && h < card.rides.to && card.rides.segments.includes(s);
       const paid = cheap ? spend * cheapRides : spend;
@@ -540,6 +584,31 @@ function playHour({ inputs, now }: DayState): void {
     // A storm or a closed Midway breaks up the lines.
     for (const band of now.rideLine) band.forEach((q, k) => { now.rideLost[k]! += q[1]!; });
     now.rideLine = noLines();
+  }
+
+  // The chairlift, apart from the carnival and its wristband
+  if (plan?.chairlift && extra?.chairlift && h < T.chairlift.lastHour) {
+    const stopped = stormNow || T.chairlift.stations.some((z) => closed[z]);
+    now.ridePain += liftHour(plan.chairlift, extra.chairlift, total, h, weather, stopped, h + 1 < Math.min(now.closeHour, T.chairlift.lastHour));
+  }
+
+  // What resting costs the stands and rides, against everyone else outdoors in the same hour
+  if (extra?.shade && sum(resting) > 0) {
+    const weigh = (n: (z: number) => number) => sum([0, 1, 2, 3].map((z) => (closed[z] ? 0 : n(z) * T.zones.foodAppeal[z as 0])));
+    const rest = sum(resting), still = T.shade.restSpend, all = weigh((z) => zone[z]! - idle[z]!), outside = sum(zone.slice(0, 4));
+    const food = all > 0 ? (outdoorFood * still * weigh((z) => resting[z]!)) / all : 0, ride = (ridesHourly[h]! * still * rest) / (total * awake);
+    const allRides = (ridesHourly[h]! * (outside - rest * (1 - still))) / (total * awake);
+    extra.shade.restHours += rest; extra.shade.restSpend += food + ride;
+    extra.shade.otherHours += outside - rest; extra.shade.otherSpend += outdoorFood - food + allRides - ride;
+  }
+
+  // Restrooms: more visits after meals and with beer in the evening
+  if (plan?.restrooms && extra?.restrooms && total > 0) {
+    const meals = afterMeals(h), beerVisits = (now.beer - beerBefore) * T.restrooms.beerVisits, all = sum(needZone);
+    const need = needZone.map((n) => n * meals + (all > 0 ? (beerVisits * n) / all : 0));
+    const home = restroomHour(plan.restrooms, extra.restrooms, need, h, p.attendants[ctx.day] ?? 0, h + 1 < now.closeHour);
+    const stay = 1 - Math.min(1, home / total);
+    for (let s = 0; s < S; s++) crowd[s]! *= stay;
   }
 
   // Night tension
@@ -598,8 +667,8 @@ function playHour({ inputs, now }: DayState): void {
 
   // Departures
   const waiting = pull > 0 && h >= SH.stayFrom && h < SH.hour ? 1 - SH.stay * pull : 1;
-  const heatNow = hot && h >= W.hotShiftHours[0] && h < W.hotShiftHours[1];
   for (let s = 0; s < S; s++) {
+    if (extra && heatNow) extra.heatExits += (crowd[s]! / seg.stay[s]!) * W.heatExit * seg.heatWeight[s]! * (1 - hourRelief);
     const rate = (1 / seg.stay[s]!) * (heatNow ? 1 + W.heatExit * seg.heatWeight[s]! * (1 - hourRelief) : 1)
       * (s === 0 && night ? 1 + (card?.leaveEarly ?? 0) : 1);
     crowd[s]! *= Math.max(0, 1 - rate * (1 + (site.hall.leave - 1) * indoorNow) * waiting);
@@ -690,7 +759,9 @@ export function finishDay({ inputs, now }: DayState): DayResult {
     * ((p.bagChecks ? C.bagChecks : 0) + (p.chaperone ? C.chaperone : 0) + (H - now.postedClose) * C.earlyClose)
     + (show === 'on' && p.show !== 'none' ? SH.noise[p.show] : 0);
   const litterMean = litterPain / gh;
-  const lines: Record<SatisfactionLine, number> = {
+  const plan = site.grounds, extra = now.grounds;
+  const restroomPay = plan?.restrooms ? attendantCost(plan.restrooms, p.attendants[ctx.day] ?? 0) : 0;
+  const lines: Record<SatisfactionLine, number> & Partial<Record<RestroomLine, number>> = {
     start: Q.start,
     landmarks: Q.landmarks * site.landmarks - site.clutter,
     shows: capped(concert.show, Q.shows),
@@ -721,12 +792,31 @@ export function finishDay({ inputs, now }: DayState): DayResult {
     exitQueue: -capped(Math.max(0, exitLoad / (SH.exitBase + SH.exitCrew * p.exitStaff) - 1), SH.exitQueue),
     familyRides: visitors > 0 ? -site.familyRides * (bySegment[0]! / visitors) : 0,
   };
+  if (plan?.butter) lines.landmarks += plan.butter.points;
+  if (plan?.dairy) lines.ownStands += dairyBonus(plan.dairy);
+  if (extra?.restrooms) {
+    const score = restroomScore(extra.restrooms, visitors, mixOf(T.restrooms.weight));
+    lines.restroomLines = score.lines;
+    lines.restroomCondition = score.condition;
+  }
   // No negative zeros, which JSON would lose.
   for (const k of Object.keys(lines) as SatisfactionLine[]) lines[k] += 0;
   const satisfaction = clamp(sum(Object.values(lines)), 0, 100);
 
   const contribution = gate + parking + foodCommission + rides * T.midway.fairShare + concertRevenue + rainGear * W.rainGearShare
-    - concert.cost - busCost - securityCost - coolingCost - activityCost - variableCost - heatCost - incidentCost + ownSales - ownCost - nightShow - (card?.cost ?? 0);
+    - concert.cost - busCost - securityCost - coolingCost - activityCost - variableCost - heatCost - incidentCost + ownSales - ownCost - nightShow - (card?.cost ?? 0)
+    + (extra?.chairlift ? extra.chairlift.sales - extra.chairlift.crewCost : 0) + (plan?.dairy && extra?.dairy ? extra.dairy.sales - dairyDayCost(plan.dairy, extra.dairy.sales) : 0) - restroomPay;
+  const r = extra?.restrooms, l = extra?.chairlift, k = extra?.dairy, sh = extra?.shade;
+  const grounds: GroundsDay | null = extra ? {
+    heatExits: extra.heatExits,
+    restrooms: r ? {
+      visits: r.visits, waits: r.waits, leftEarly: r.leftEarly, condition: r.inBuildings > 0 ? 1 - r.dirt / r.inBuildings : 1,
+      portableShare: r.inPortables / Math.max(1, r.inBuildings + r.inPortables), attendantCost: restroomPay,
+    } : null,
+    chairlift: l ? { rides: l.rides, tickets: l.tickets, sales: l.sales, lost: l.lost, waits: l.waits, crewCost: l.crewCost } : null,
+    dairy: plan?.dairy && k ? { sales: k.sales, cost: dairyDayCost(plan.dairy, k.sales), taken: k.taken } : null,
+    shade: sh ? { restHours: sh.restHours, restSpend: sh.restHours > 0 ? sh.restSpend / sh.restHours : 0, otherSpend: sh.otherHours > 0 ? sh.otherSpend / sh.otherHours : 0 } : null,
+  } : null;
 
   return {
     day: ctx.day, dow: ctx.dow, weather, visitors, bySegment, turnedAway, capUsed: (cars - shifted) / Math.max(1, carCap),
@@ -736,6 +826,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
     concertTickets: tickets, concertRevenue, concertCost: concert.cost, hallGuests, busCost, busRiders, securityCost, coolingCost, activityCost,
     variableCost, heatEvents, heatCost, incidents, incidentCost, incidentReputation: incidentRep, peakTension, complaints,
     contribution, foodCommission, ownSales, ownCost, indoorShare: indoorHours / gh, show, showCost: nightShow,
+    ...(grounds ? { grounds } : {}),
   };
 }
 

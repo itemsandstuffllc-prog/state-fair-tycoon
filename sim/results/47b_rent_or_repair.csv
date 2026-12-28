@@ -1,0 +1,5 @@
+plan,repair bill $,"attendants and rent, five seasons $",net yr 1,net yr 5,"satisfaction, 5-yr mean",visitors yr 5,five-season net after repairs
+Do nothing,0,162720,187202,664599,58.49,629555,1950522
+Rent portable units every year,0,551720,109998,596764,58.56,630598,1574174
+"Rent in year one, reopen all 8 in the first winter",80000,309947,109998,684288,59.13,637962,1830586
+"Reopen all 8 in the first winter, never rent",80000,232147,187202,684679,59.14,638010,1908159

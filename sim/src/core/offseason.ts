@@ -8,7 +8,9 @@ import { makeLineup, nextContract, todayLineup, winterRides } from './rides.ts';
 import { NO_WORKS, applyWorks } from './site.ts';
 import { openingDeals, winterDeals } from './sponsors.ts';
 import { openingVendors, rundownVendors, winterVendors } from './vendors.ts';
-import type { FairState, Loan, ParcelId, Policy, SeasonResult, StartKind, WinterReport, Works } from './types.ts';
+import { someParts } from './grounds.ts';
+import { RESTROOMS_CLOSED, RESTROOM_BUILDINGS } from '../data/ohio_restrooms.ts';
+import type { FairState, GroundsPart, Loan, ParcelId, Policy, SeasonResult, StartKind, WinterReport, Works } from './types.ts';
 
 export function annuity(balance: number, rate: number, years: number): number {
   return years <= 0 ? balance : (balance * rate) / (1 - (1 + rate) ** -years);
@@ -16,9 +18,10 @@ export function annuity(balance: number, rate: number, years: number): number {
 
 /**
  * A fresh fair. `rundown` is the game's default start. `today` is the calibration reference, with the new systems
- * (grades, variety, lineup, halls, sponsor deals) held neutral unless `live` is set. Ride lines follow `live` unless set apart.
+ * (grades, variety, lineup, halls, sponsor deals) held neutral unless `live` is set. Ride lines and the parts of Addendum 6
+ * follow `live` unless set apart. `grounds` takes true, false or a list of parts.
  */
-export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown', rideLines = live): FairState {
+export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown', rideLines = live, grounds: boolean | readonly GroundsPart[] = live): FairState {
   const opening = openingVendors(seed);
   const L = T.loan, R = T.starts.rundown;
   const base: FairState = {
@@ -30,6 +33,8 @@ export function newFair(seed: number, start: StartKind = T.starts.default, live 
     start, live, lots: { ...T.vendors.openingLots }, hallStage: T.halls.booths.length - 1, landmarks: 1, projects: T.projects.list.map((x) => x.id),
     crowdIndex: 1, carnival: T.rides.contracts.length - 1, shunned: 0, rides: todayLineup(), booths: [...T.halls.todayMix],
     deals: openingDeals(defaultPolicy().sponsorAssets, 1, 1), itemAge: T.items.list.map(() => 99), rideLines, bookings: null,
+    // The display's theme is in its second year at the start, which neither adds nor takes away.
+    parts: someParts(grounds), restrooms: { open: [...RESTROOM_BUILDINGS], built: RESTROOM_BUILDINGS.map(() => 0) }, butterAge: 1, trees: [],
   };
   if (start === 'today') return base;
   const vendors = rundownVendors(seed, opening.perWeight);
@@ -38,6 +43,7 @@ export function newFair(seed: number, start: StartKind = T.starts.default, live 
     ...base, reputation: R.reputation, wear: R.wear, vendors, nextVendorId: vendors.length,
     lots: { ...R.lots }, hallStage: R.hallStage, landmarks: R.landmarks, projects: [], crowdIndex: R.crowdIndex, carnival: R.carnival,
     rides: makeLineup(apportion(R.rideMix, c.rides), c.age, c.copies), booths: apportion(T.halls.todayMix, openBooths(R.hallStage)),
+    restrooms: { open: RESTROOM_BUILDINGS.map((n, z) => n - RESTROOMS_CLOSED[z]!), built: RESTROOM_BUILDINGS.map(() => 0) },
     deals: openingDeals(R.sponsors, R.crowdIndex, R.reputation),
     itemAge: T.items.list.map((_, i) => (vendors.some((v) => v.item === i) ? 99 : -1)),
   };
@@ -131,6 +137,7 @@ export function winter(state: FairState, season: SeasonResult, next: Policy, buy
       novelty: clamp(novelty, N.min, N.max),
       wear: clamp(state.wear + M.wearPerSeason - M.inspectionRestore * next.staff.maintenance, 0, 1),
       vendors: v.vendors, nextVendorId: v.nextId,
+      butterAge: !state.parts.butter ? state.butterAge : next.newButterTheme ? 0 : state.butterAge + 1,
     },
   };
 }

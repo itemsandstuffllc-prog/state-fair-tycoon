@@ -1,0 +1,9 @@
+day,price against market,visitors,sales $,servings,net $,"indoor drink stands sell, counter shut $",counter open $,change %,satisfaction,effect on the day $
+Mild Tuesday,100%,76667,7837,980,944,20322,20322,0,0.17,944
+Mild Tuesday,40%,76667,15581,4869,-2202,20322,15289,-24.8,0.39,-3083
+Mild Saturday,100%,115252,11759,1470,3493,30235,30235,0,0.18,3493
+Mild Saturday,40%,115252,19579,6119,-1703,30235,25152,-16.8,0.38,-2585
+Hot Saturday,100%,101081,18849,2356,8102,41273,41273,0,0.17,8102
+Hot Saturday,40%,101081,20917,6537,-1535,41273,39886,-3.4,0.39,-1778
+Rainy Tuesday,100%,73148,8215,1027,1190,25669,25669,0,0.17,1190
+Rainy Tuesday,40%,73148,16332,5104,-2108,25669,20392,-20.6,0.39,-3032

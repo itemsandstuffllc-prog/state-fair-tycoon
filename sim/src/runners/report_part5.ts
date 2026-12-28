@@ -22,6 +22,8 @@ export function partFive(lab: Lab, all: Target[]): string {
     return `${g.length - miss.length} of ${g.length} checks hit.\n\n${md(['id', 'target', 'goal', 'measured', 'result'], g.map((t) => [t.id, t.name, t.goal, t.measured, t.hit ? 'hit' : `missed (${t.gap})`]))}\n${miss.length ? `\n${miss.map((t) => `- ${t.id} gave way: ${KNOWN_MISSES[t.id] ?? 'not explained yet'}`).join('\n')}\n` : ''}`;
   };
   const L = T.lines, A = T.acts, react = (k: string) => m[`react_${k}`];
+  /** Smallest and largest ticket loss among the headliners on one night. */
+  const starLoss = (night: 'tue' | 'sat') => { const xs = ['act21', 'act22', 'act23', 'act24'].map((a) => -m[`act_${a}_${night}_own`]!); return `${usd(Math.min(...xs))} to ${usd(Math.max(...xs))}`; };
   const bill = (name: string, col: string) => at('44_bills', [name], col);
 
   return `# Part 5. Addendum 5: hourly steps, ride lines, vendor mood and concert acts
@@ -177,7 +179,7 @@ Targets 54 and 56 pull against each other. A star can charge more on a Saturday,
 
 ### What matters most
 
-1. **A star does not pay for itself in the hall.** Every headliner loses ${usd(-m.field_bestWithout!)} or more on tickets, even at its best price. On a quiet weekday its fans' other spending covers that. On a packed Saturday they take parking from guests who would have paid the gate.
+1. **A star does not pay for itself in the hall.** Even at their best price, the four headliners lose ${starLoss('tue')} on tickets on a Tuesday and ${starLoss('sat')} on a packed Saturday. On the Tuesday their fans' other spending covers that. On the Saturday they take parking from guests who would have paid the gate.
 2. **The middle of the bill makes the money.** Over five seasons the balanced bill nets ${mil(m.bill_balanced_five)}, star-heavy ${mil(m.bill_stars_five)}, all-local ${mil(m.bill_local_five)}.
 3. **Deposits hurt before the show does.** The star-heavy bill leaves cash ${mil(-Number(bill('Star-heavy', 'cash change after first winter')))} lower after the first winter, in spite of the season's profit.
 4. **Grandstand Field changes the answer.** With its extra seats the best headliner clears ${usd(m.field_best)} on tickets alone.

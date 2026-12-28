@@ -5,7 +5,7 @@ import { makeContext } from '../core/context.ts';
 import { advanceHour, beginDay, dayOver, finishDay, simulateDay } from '../core/day.ts';
 import type { DayState } from '../core/day.ts';
 import { isDealDay } from '../core/events.ts';
-import { newFair } from '../core/offseason.ts';
+import { addendumFive as newFair } from './earlier.ts';
 import { defaultPolicy, parcelEffects } from '../core/policy.ts';
 import { foodMarkets } from '../core/vendors.ts';
 import type { FairState, Policy, Weather } from '../core/types.ts';

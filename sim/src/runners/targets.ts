@@ -202,13 +202,42 @@ export function checkActTargets(m: Record<string, number>, earlier: Target[]): T
   return out;
 }
 
+/** Targets 59 to 70, Addendum 6. `earlier` is every target checked before it on the same run. */
+export function checkGroundsTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m);
+  const missed = earlier.filter((t) => !t.hit).map((t) => t.id), v = (k: string) => m[k]!, two = (x: number) => x.toFixed(2);
+  rule('59', 'Regression: every Addendum 6 part off', 'all earlier targets pass', missed.length ? `missed: ${missed.join(', ')}` : `${earlier.length} of ${earlier.length} pass`, missed.length === 0);
+  rule('60', 'Every Addendum 6 part on: stepped day against the whole day, and the books', 'every field equal for every seed, money conserves', `${num(v('a6_differ'))} of the values differ over ${num(v('a6_days'))} days, ${num(v('a6_off'))} of ${num(v('a6_seasons'))} seasons out of balance`, v('a6_differ') === 0 && v('a6_off') === 0 && v('a6_seeds') >= 200);
+  const zone = ['Gate Plaza', 'Food Row', 'Midway', 'Kiddieland and Park', 'Barns and Exhibits', 'Concert Hall'][v('wc_sat_zone')];
+  rule('61', 'Restrooms in today, all open, no portable units', 'Tuesday no wait over 2 minutes; Saturday longest 5 to 15 in Food Row or Midway, lines cost 0.5 to 2.0 points', `Tue ${num(v('wc_tue_longest'), 1)} minutes, Sat ${num(v('wc_sat_longest'), 1)} in ${zone}, ${two(v('wc_sat_lines'))} points`,
+    v('wc_tue_longest') <= 2 && v('wc_sat_longest') >= 5 && v('wc_sat_longest') <= 15 && [1, 2].includes(v('wc_sat_zone')) && v('wc_sat_lines') >= 0.5 && v('wc_sat_lines') <= 2);
+  const cut = (a: string, k: string) => 1 - v(`rwc_${a}_${k}`) / v(`rwc_closed_${k}`);
+  rule('62', 'Run-down restrooms on a fine Saturday', 'closed cost 3 points or more; portable units cut lines 80% and leave 0.5 points of condition; reopening removes 80% of both', `closed ${two(v('rwc_closed_lines') + v('rwc_closed_state'))} points; portable units cut lines ${pct(cut('rent', 'lines'))}, condition ${two(v('rwc_rent_state'))}; reopening cuts lines ${pct(cut('open', 'lines'))}, condition ${pct(cut('open', 'state'))}`,
+    v('rwc_closed_lines') + v('rwc_closed_state') >= 3 && cut('rent', 'lines') >= 0.8 && v('rwc_rent_state') >= 0.5 && cut('open', 'lines') >= 0.8 && cut('open', 'state') >= 0.8);
+  rule('63', 'Reopening in the first winter against renting every year', 'higher five-season net', `${mil(v('rwc_five_repair'))} against ${mil(v('rwc_five_rent'))}`, v('rwc_five_repair') > v('rwc_five_rent'));
+  rule('64', 'Restroom condition with no attendants on a fine Saturday', 'at least 1.5 points worse than a full complement, half in between', `none ${two(v('attend_0'))}, half ${two(v('attend_0.5'))}, full ${two(v('attend_1'))} points`, v('attend_0') - v('attend_1') >= 1.5 && v('attend_0.5') < v('attend_0') && v('attend_0.5') > v('attend_1'));
+  rule('65', 'Chairlift crews of 3 and 5 a station', 'Saturday 3 loses 15% or more and 5 nets more; Tuesday 3 loses under 2% and nets more', `Sat ${pct(v('lift_sat_3_short'))} lost, ${usd(v('lift_sat_3_net'), 0)} against ${usd(v('lift_sat_5_net'), 0)}; Tue ${pct(v('lift_tue_3_short'))}, ${usd(v('lift_tue_3_net'), 0)} against ${usd(v('lift_tue_5_net'), 0)}`,
+    v('lift_sat_3_short') >= 0.15 && v('lift_sat_5_net') > v('lift_sat_3_net') && v('lift_tue_3_short') < 0.02 && v('lift_tue_3_net') > v('lift_tue_5_net'));
+  rule('66', 'Chairlift price: best one-way price on a fine Saturday', '$4 to $7', `$${v('lift_best')} (${usd(v('lift_bestNet'), 0)})`, v('lift_best') >= 4 && v('lift_best') <= 7);
+  rule('67', 'A new butter theme', 'attendance up 0.3% to 1.5%; every year beats every other year beats never on five-season net', `+${pct(v('butter_every_lift')).replace('%', '')}%; every ${mil(v('butter_every_five'))}, every other ${mil(v('butter_other_five'))}, never ${mil(v('butter_never_five'))}`,
+    v('butter_every_lift') >= 0.003 && v('butter_every_lift') <= 0.015 && v('butter_every_five') > v('butter_other_five') && v('butter_other_five') > v('butter_never_five'));
+  const days = ['tue', 'sat', 'hot', 'rain'];
+  rule('68', 'The dairy counter', 'hot Saturday sells 1.5 times a mild one; positive net on all four days at market price; at 40% nearby drink stands lose 2% or more', `${two(v('dairy_hot_100_sales') / v('dairy_sat_100_sales'))} times; net ${days.map((d) => usd(v(`dairy_${d}_100_net`), 0)).join(', ')}; drink stands ${days.map((d) => pct(v(`dairy_${d}_40_rivals`))).join(', ')} (mild Tue, mild Sat, hot Sat, rainy Tue)`,
+    v('dairy_hot_100_sales') >= 1.5 * v('dairy_sat_100_sales') && days.every((d) => v(`dairy_${d}_100_net`) > 0 && v(`dairy_${d}_40_rivals`) <= -0.02));
+  rule('69', 'Shade on a heat wave Saturday: fewer heat exits', 'shade 5% to 20%, stations more, both more than either and less than the sum; resting guests spend less', `shade ${pct(v('heat_shade'))}, stations ${pct(v('heat_cool'))}, both ${pct(v('heat_both'))}; ${usd(v('rest_spend'))} an hour resting against ${usd(v('rest_other'))}`,
+    v('heat_shade') >= 0.05 && v('heat_shade') <= 0.2 && v('heat_cool') > v('heat_shade') && v('heat_both') > v('heat_cool') && v('heat_both') < v('heat_cool') + v('heat_shade') && v('rest_spend') < v('rest_other'));
+  rule('70', 'Shade trees in Food Row: running total against none', 'behind through season three, ahead by season eight', `${[1, 2, 3, 8].map((y) => `season ${y} ${usd(v(`trees_${y}`), 0)}`).join(', ')}`, [1, 2, 3].every((y) => v(`trees_${y}`) < 0) && v('trees_8') > 0);
+  return out;
+}
+
 /** Every target, in order. */
 export function allTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
   const second = [...first, ...checkGrowthTargets(m, first)];
   const third = [...second, ...checkEventTargets(m, second)];
   const fourth = [...third, ...checkThemeTargets(m, third)];
-  return [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
+  const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
+  return [...fifth, ...checkGroundsTargets(m, fifth)];
 }
 
 /** Targets that gave way, by id, with the reason. Empty means every target is met. */

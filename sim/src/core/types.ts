@@ -8,7 +8,7 @@ export type ParcelId = 'armory' | 'campground' | 'shuttle' | 'southmidway' | 'fr
 
 export type StartKind = 'today' | 'rundown';
 export type ProjectId = 'dairy' | 'chairlift' | 'park' | 'hall1' | 'hall2' | 'hall3';
-export type AssetId = 'midway' | 'chairlift' | 'hall' | 'days' | 'packages' | 'stages' | 'gates' | 'kids' | 'drinks' | 'drones';
+export type AssetId = 'midway' | 'chairlift' | 'hall' | 'days' | 'packages' | 'stages' | 'gates' | 'kids' | 'drinks' | 'drones' | 'butter';
 export type ShowKind = 'none' | 'fireworks' | 'drones';
 
 /** Everything the player decides before a season. */
@@ -82,7 +82,24 @@ export interface Policy {
   // Addendum 5. Null by default.
   /** An act and a ticket price, or nothing, for each of the 12 nights. Null keeps the three original tiers in `concerts`. */
   bill: (Booking | null)[] | null;
+  // Addendum 6. Each acts only while its part is on (FairState.parts).
+  /** Portable restroom units rented for the season, by zone. The model makes one in twenty an accessible unit. */
+  portables: number[];
+  /** Restroom attendants on each of the 12 days. 0 is none, 1 is a full complement for the buildings that are open. */
+  attendants: number[];
+  chairlift: ChairliftPlan;
+  /** Winter: pay for a new butter display theme for the coming fair. False keeps last year's. */
+  newButterTheme: boolean;
+  /** The counter inside the dairy building, and its price against market. */
+  dairy: { open: boolean; price: number };
 }
+
+/** Ticket prices, and the crew at the Kiddieland and Cardinal Gate stations on each of the 12 days. */
+export interface ChairliftPlan { oneWay: number; roundTrip: number; crew: [number, number][] }
+
+/** The five parts of Addendum 6, each with its own switch. */
+export type GroundsPart = 'restrooms' | 'chairlift' | 'butter' | 'dairy' | 'shade';
+export type GroundsParts = Record<GroundsPart, boolean>;
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }
@@ -124,7 +141,13 @@ export interface ThemeCard {
 }
 
 /** Repairs ordered in winter. They finish before the next season. */
-export interface Works { lots: number; projects: ProjectId[] }
+export interface Works {
+  lots: number; projects: ProjectId[];
+  /** Closed restroom buildings to reopen, and new ones to build, by zone. */
+  reopenRestrooms?: number[]; buildRestrooms?: number[];
+  /** An outdoor zone to plant with shade trees. */
+  plantTrees?: number;
+}
 
 export interface Ride { cls: number; model: number; name: string; /** Riders an hour while it runs. */ perHour: number; /** Heights admitted, inches. */ min: number; max: number; age: number; /** Seasons since it joined this lineup, 99 for an old hand. */ since: number }
 
@@ -199,6 +222,14 @@ export interface FairState {
   rideLines: boolean;
   /** Acts signed last winter with a deposit. Null before the first winter, and while the bill is not in use. */
   bookings: PaidBooking[] | null;
+  /** Which parts of Addendum 6 act. They follow `live` unless set apart. */
+  parts: GroundsParts;
+  /** Restroom buildings open by zone, and how many of them the player had built. */
+  restrooms: { open: number[]; built: number[] };
+  /** Seasons the butter display's theme has already been shown: 0 is new this year. */
+  butterAge: number;
+  /** Shade trees by zone, with the first season they stood. */
+  trees: { zone: number; planted: number }[];
 }
 
 export interface DayContext {
@@ -229,6 +260,34 @@ export type SatisfactionLine =
   | 'parkingPrice' | 'fullLots' | 'rides' | 'patrols' | 'incidents' | 'busRide' | 'complaints'
   | 'shabby' | 'halls' | 'ownStands' | 'familyRides'
   | 'dealDay' | 'show' | 'exitQueue' | 'rideQueue';
+/** Lines that are only there while restrooms are on. */
+export type RestroomLine = 'restroomLines' | 'restroomCondition';
+
+/** What Addendum 6 adds to a day. A part that is off is null. */
+export interface GroundsDay {
+  /** Guests who left early because of the heat. */
+  heatExits: number;
+  restrooms: {
+    visits: number;
+    /** Minutes from needing a restroom to reaching one, by [zone][hour]: the walk to another zone plus the line. */
+    waits: number[][];
+    /** Guests who went home over it. */
+    leftEarly: number;
+    /** Average condition met by those who used a building, 0 to 1, and the share of all visits made to portable units. */
+    condition: number; portableShare: number;
+    attendantCost: number;
+  } | null;
+  chairlift: {
+    /** Trips up or down the line, tickets sold, ticket sales, and sales lost to the line. */
+    rides: number; tickets: number; sales: number; lost: number;
+    waits: number[]; crewCost: number;
+  } | null;
+  dairy: { sales: number; cost: number; /** Sales that nearby private drink vendors lost to a low price. */ taken: number } | null;
+  shade: {
+    /** Hours guests spent resting in shade, and food and ride dollars an hour from those guests and from everyone else outdoors at the time. */
+    restHours: number; restSpend: number; otherSpend: number;
+  } | null;
+}
 
 export interface DayResult {
   day: number;
@@ -243,7 +302,7 @@ export interface DayResult {
   eveningCrowd: number; // mean guests on the grounds, 18:00 to 23:00
   eveningUnsupervised: number;
   satisfaction: number;
-  satisfactionLines: Record<SatisfactionLine, number>;
+  satisfactionLines: Record<SatisfactionLine, number> & Partial<Record<RestroomLine, number>>;
   /** Guest spending on food by [side][category]. */
   food: number[][];
   foodHourly: number[][]; // [category][hour]
@@ -300,12 +359,15 @@ export interface DayResult {
   indoorShare: number;
   show: 'none' | 'on' | 'cancelled';
   showCost: number;
+  /** Left out altogether while every part of Addendum 6 is off. */
+  grounds?: GroundsDay;
 }
 
 export interface RevenueLines {
   gate: number; parking: number; foodCommission: number; boothRent: number; rainGear: number; midwayShare: number;
   concerts: number; sponsorship: number; rentals: number; camping: number; rvFees: number;
   ownStands: number;
+  chairlift: number; dairy: number;
 }
 export interface CostLines {
   wages: number; security: number; sanitation: number; entertainment: number; buses: number; utilities: number;
@@ -314,6 +376,7 @@ export interface CostLines {
   ownStands: number;
   show: number;
   themes: number;
+  restrooms: number; chairlift: number; butter: number; dairy: number;
 }
 
 export interface VendorSettlement { id: number; gross: number; commission: number; take: number; /** Extra cost of deal portions, not part of the split. */ dealCost: number }

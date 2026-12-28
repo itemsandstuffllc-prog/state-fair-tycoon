@@ -9,18 +9,20 @@ Needs Node 22.18 or newer, which runs TypeScript directly.
 ```
 npm install
 npm test                 # type check, unit tests, then one test per balance target
-npm run experiments      # writes results/*.csv and results/REPORT.md (about 15 minutes)
+npm run experiments      # writes results/*.csv and results/REPORT.md (about 20 to 25 minutes)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
 npm run calibrate        # prints the default season beside the anchors
 ```
 
-`npm test` takes about 10 minutes. `TARGET_SEEDS=1000 npm test` checks the targets with as many seeds as the report. The default is 500. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
+`npm test` takes about 15 to 20 minutes. `TARGET_SEEDS=1000 npm test` checks the targets with as many seeds as the report. The default is 500. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
 
 ## Two starts
 
 `newFair(seed)` gives the game's default start, `rundown`: a neglected fair with half its food lots shut, mostly pop-up stands, a small old carnival, one half-used exhibit hall and tired landmarks. `defaultPolicy('rundown')` gives the settings that go with it.
 
-`newFair(seed, 'today')` gives the real 2026 fair as first modeled. It is the calibration reference for targets 1 to 14. Vendor grades, food and ride variety, exhibit halls and sponsor deals are held neutral there. `newFair(seed, 'today', true)` switches them on. Ride lines come on with them. `newFair(seed, 'today', true, false)` leaves the lines out, and season one is then identical to the plain start, with later seasons drifting.
+`newFair(seed, 'today')` gives the real 2026 fair as first modeled. It is the calibration reference for targets 1 to 14. Vendor grades, food and ride variety, exhibit halls and sponsor deals are held neutral there. `newFair(seed, 'today', true)` switches them on. Ride lines come on with them. `newFair(seed, 'today', true, false)` leaves the lines out, and season one is then identical to the plain start, with later seasons drifting. That comparison also needs the parts of Addendum 6 off, see below.
+
+Restrooms, the chairlift, the butter display, the dairy counter and shade follow the newer systems too: on in `rundown`, off in the plain `today`, on in `newFair(seed, 'today', true)`. A fifth argument sets them apart. `false` turns all five off, and a list such as `['restrooms', 'shade']` turns on only those. `src/runners/earlier.ts` holds the starts that each earlier addendum was measured with.
 
 Food deal days, closing shows, theme cards and the bill of concert acts are off in both starts until the policy asks for them. A policy with no `bill` keeps the three original concert tiers.
 
@@ -43,6 +45,14 @@ Food deal days, closing shows, theme cards and the bill of concert acts are off 
 | `src/core/lines.ts` | Ride capacity: who wants which ride, who waits and who gives up |
 | `src/core/mood.ts` | Vendor mood by day, its causes, and warnings. A readout. Nothing uses it |
 | `src/core/acts.ts` | The concert bill: demand, ticket price, bookings and deposits |
+| `src/core/grounds.ts` | Addendum 6 in one place: the five switches and what each part starts a day with |
+| `src/core/restrooms.ts` | Restroom visits, the walk to other zones, lines, condition, attendants, portable units |
+| `src/core/chairlift.ts` | Chairlift tickets, the crew at each station and the line at each |
+| `src/core/butter.ts` | The butter display's theme, its lift and its sponsor |
+| `src/core/dairy.ts` | The counter beside the butter display |
+| `src/core/shade.ts` | Shaded places, who rests in them on a hot day, and trees |
+| `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
+| `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |
 | `src/data/ohio_rides.ts` | Ohio's 2026 ride list with height limits and riders an hour. Swappable, the names are not final |
 | `src/data/acts.ts` | The 24 concert acts by id. Display names belong in a separate file, never here |
 | `src/core/season.ts` | Twelve days and the profit and loss |
@@ -59,6 +69,8 @@ Food deal days, closing shows, theme cards and the bill of concert acts are off 
 4. `winter` pays deposits on next year's acts, then runs repairs, vendor decisions, reputation, land purchases, the carnival contract, booth lets and sponsor deals, and returns next year's state.
 
 All of these return new data and leave their inputs alone. Each random stream is named, so changing a policy never changes the weather.
+
+Winter work goes in the last argument of `winter`: lots and projects as before, plus `reopenRestrooms` and `buildRestrooms` by zone and `plantTrees` for one outdoor zone. The policy handed to `winter` decides whether the butter display gets a new theme. In the policy, `portables`, `attendants`, `chairlift` and `dairy` hold the rest of Addendum 6. A day's results for these parts are in `grounds` on the day, which is left out when all five are off.
 
 Vendor mood is separate: `seasonMood(state, policy, daysSoFar)` gives every vendor's mood, the causes and any warnings after the days played. Call it whenever the player looks.
 
@@ -87,11 +99,12 @@ const result = finishSeason(state, policy, season);
 
 With no changes this gives exactly what `simulateSeason` gives. For a single day outside a season, use `beginDay`, `advanceHour` and `finishDay`.
 
-`advanceHour` takes a second argument with any of these: `officers` by zone, `moveStaff` between departments, `parkAndRide` lots, `openCoolRooms`, `closeZones`, `closeHour`. The day passed in is not changed, so keeping it is an undo. `day` and `season` are plain data: save them with `JSON.stringify` between any two hours. Don't edit the policy during the season. The game's mid-day choices go through `advanceHour`.
+`advanceHour` takes a second argument with any of these: `officers` by zone, `moveStaff` between departments, `parkAndRide` lots, `openCoolRooms`, `closeZones`, `closeHour`, `chairliftCrew` (Kiddieland, then the Cardinal Gate). The day passed in is not changed, so keeping it is an undo. `day` and `season` are plain data: save them with `JSON.stringify` between any two hours. Don't edit the policy during the season. The game's mid-day choices go through `advanceHour`.
 
 ## Rules for new data
 
 - An act in `src/data/acts.ts` has an id, a level, an audience, a draw, a booking price, a reference price and a price band. It has no name and no kind of music. What a concert does to the night comes only from the size and age mix of its crowd.
 - The same goes for the night in general: trouble comes from unsupervised teens and crowding, never from who people are.
+- Restroom visit rates have one number for each existing guest group and differ only by age-linked need. Nothing else about a guest may enter them.
 
 Nothing here is copied from OpenRCT2. Parcel and landmark names are placeholders until licensing is settled.

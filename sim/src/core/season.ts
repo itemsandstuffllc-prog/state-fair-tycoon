@@ -10,6 +10,8 @@ import { parcelEffects } from './policy.ts';
 import { TIERS, foodMarkets, hookupsRented, meanQuality, settle } from './vendors.ts';
 import { isDealDay } from './events.ts';
 import { hallRent } from './halls.ts';
+import { butterCost } from './butter.ts';
+import { portableRent } from './restrooms.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
 import type { ParcelEffects } from './policy.ts';
@@ -107,6 +109,8 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     camping: e.camping * Math.min(1.1, state.reputation),
     rvFees: usedHookups * p.rvFee,
     ownStands: total((d) => d.ownSales),
+    chairlift: total((d) => d.grounds?.chairlift?.sales ?? 0),
+    dairy: total((d) => d.grounds?.dairy?.sales ?? 0),
   };
   const seasonHours = T.staff.wage * T.staff.hoursPerDay * T.calendar.seasonDays;
   const P = T.policies;
@@ -129,6 +133,10 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     ownStands: total((d) => d.ownCost) + market.ownStands * T.ownStands.setup,
     show: total((d) => d.showCost),
     themes: total((d) => d.themeCost),
+    restrooms: state.parts.restrooms ? total((d) => d.grounds?.restrooms?.attendantCost ?? 0) + portableRent(p) : 0,
+    chairlift: total((d) => d.grounds?.chairlift?.crewCost ?? 0),
+    butter: state.parts.butter ? butterCost(state.butterAge) : 0,
+    dairy: site.grounds?.dairy ? total((d) => d.grounds?.dairy?.cost ?? 0) + T.ownStands.setup : 0,
   };
   const totalRevenue = sum(Object.values(revenue));
   const totalCost = sum(Object.values(costs));

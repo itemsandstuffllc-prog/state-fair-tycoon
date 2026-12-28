@@ -6,6 +6,9 @@ import { lineupIndex, rideMultipliers, smallChildChoice } from './rides.ts';
 import { linePlan } from './lines.ts';
 import type { LinePlan } from './lines.ts';
 import { clutter } from './sponsors.ts';
+import { groundsPlan } from './grounds.ts';
+import type { GroundsPlan } from './grounds.ts';
+import { closedRestrooms } from './restrooms.ts';
 import type { FairState, LotKind, Policy, ProjectId, Works } from './types.ts';
 
 const S = T.site;
@@ -35,6 +38,8 @@ export interface SiteEffects {
   ownStands: number;
   /** Who wants which rides, and what each ride can take. Null while ride lines are off. */
   lines: LinePlan | null;
+  /** Restrooms, the chairlift, the butter display, the dairy counter and shade. Null while all of them are off. */
+  grounds: GroundsPlan | null;
 }
 
 /** Share of the real fair that is open, from lots, booths, landmarks and the carnival. */
@@ -49,9 +54,9 @@ export function openShare(state: FairState): number {
 export function siteEffects(state: FairState, p: Policy): SiteEffects {
   const O = T.ownStands, n = ownStandCount(p);
   const ownStands = O.localBonus[0] * Math.min(1, n * O.localBonus[1]) + O.cheapBonus * n * clamp(1 - p.ownStandPrice, 0, 1);
-  const lines = state.rideLines ? linePlan(state.rides) : null;
+  const lines = state.rideLines ? linePlan(state.rides) : null, grounds = groundsPlan(state, p);
   if (!state.live) {
-    return { lines, draw: 1, comfort: 1, cost: 1, staff: 1, rentals: 1, landmarks: 1, clutter: 0, rides: [1, 1, 1, 1], familyRides: 0, hall: hallEffect(state), shabby: 0, foodCap: 1, ownStands };
+    return { lines, grounds, draw: 1, comfort: 1, cost: 1, staff: 1, rentals: 1, landmarks: 1, clutter: 0, rides: [1, 1, 1, 1], familyRides: 0, hall: hallEffect(state), shabby: 0, foodCap: 1, ownStands };
   }
   const open = openShare(state);
   const booths = T.halls.booths[state.hallStage]! / T.money.indoorBooths;
@@ -64,13 +69,13 @@ export function siteEffects(state: FairState, p: Policy): SiteEffects {
     staff: S.staffFloor + (1 - S.staffFloor) * state.crowdIndex,
     rentals: S.rentalsFloor + (1 - S.rentalsFloor) * booths,
     landmarks: state.landmarks,
-    clutter: clutter(state.deals),
+    clutter: clutter(state.deals, state.parts.butter),
     rides: rideMultipliers(state.rides),
     familyRides: clamp(F[0] * (1 - smallChildChoice(state.rides)), 0, F[1]),
     hall: hallEffect(state),
     shabby: clamp(G.shabby[0] * (popups - G.shabbyFrom), 0, G.shabby[1]),
     foodCap: 1 - (G.foodCapCut * Math.max(0, popups - G.shabbyFrom)) / (1 - G.shabbyFrom),
-    ownStands, lines,
+    ownStands, lines, grounds,
   };
 }
 
@@ -98,7 +103,7 @@ export const lotRepairCost = (state: Pick<FairState, 'lots'>, count: number): nu
 export const projectPrice = (id: ProjectId): number => T.projects.list.find((x) => x.id === id)!.price;
 
 /** Winter building work. Anything the fair cannot pay for, or cannot start yet, is skipped. */
-export function applyWorks(state: FairState, works: Works): Pick<FairState, 'cash' | 'lots' | 'hallStage' | 'landmarks' | 'projects'> {
+export function applyWorks(state: FairState, works: Works): Pick<FairState, 'cash' | 'lots' | 'hallStage' | 'landmarks' | 'projects' | 'restrooms' | 'trees'> {
   let { hallStage, landmarks, cash } = state;
   const projects = [...state.projects];
   for (const id of works.projects) {
@@ -116,5 +121,19 @@ export function applyWorks(state: FairState, works: Works): Pick<FairState, 'cas
     cash -= T.projects.lotRepair[k];
     lots[k]++;
   }
-  return { lots, hallStage, landmarks, projects, cash };
+  // Restroom buildings and trees come last, by zone.
+  const R = T.restrooms, open = [...state.restrooms.open], built = [...state.restrooms.built], trees = [...state.trees];
+  if (state.parts.restrooms) {
+    const shut = closedRestrooms(state);
+    shut.forEach((n, z) => {
+      for (let i = 0; i < Math.min(n, works.reopenRestrooms?.[z] ?? 0) && cash >= R.repair; i++) { cash -= R.repair; open[z]!++; }
+      for (let i = 0; i < (works.buildRestrooms?.[z] ?? 0) && built[z]! < R.mostNew && cash >= R.build; i++) { cash -= R.build; open[z]!++; built[z]!++; }
+    });
+  }
+  const spot = works.plantTrees;
+  if (state.parts.shade && spot !== undefined && T.zones.indoor[spot as 0] === false && !trees.some((t) => t.zone === spot) && cash >= T.shade.trees.price) {
+    cash -= T.shade.trees.price;
+    trees.push({ zone: spot, planted: state.year + 1 });
+  }
+  return { lots, hallStage, landmarks, projects, cash, restrooms: { open, built }, trees };
 }

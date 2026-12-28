@@ -830,4 +830,94 @@ export const TUNABLES = {
     satisfaction: [7, 5], // design choice: points lost per hour in ride lines per visitor, cap
     test: { oldRidesReputation: 0.756 }, // used by experiment 38 only: the reputation that draws 75% of today's crowd to the old rides
   },
+
+  // ---------------------------------------------------------------------------------------------
+  // Addendum 6. None of it acts in the `today` start with the later systems neutral. Each part has its own switch in FairState.parts.
+  // ---------------------------------------------------------------------------------------------
+
+  grounds: {
+    neglected: 0.5, // spec for the butter display (its lift is halved), the same for the other landmarks: condition before their project is done
+  },
+
+  // F1. Building counts by zone are in src/data/ohio_restrooms.ts. Visit rates, fixture counts and prices are not published.
+  restrooms: {
+    // Visits per guest-hour: families, adults, seniors, teens. design choice. The gaps between groups come only from age: small children
+    // and older adults go more often.
+    visitsPerHour: [0.3, 0.22, 0.32, 0.2],
+    afterMeal: 0.2, // design choice: more visits in an hour, per unit of meal appetite above 1 in the hour before
+    beerVisits: 0.2, // design choice: visits per dollar of evening beer sold
+    fixtures: 16, // design choice: fixtures in one building
+    visitsPerFixture: 27, // design choice: visits one fixture serves in an hour
+    visitsPerPortable: 20, // design choice: a unit is one fixture, and slower to use
+    accessibleShare: 0.05, // ANCHOR (U.S. Access Board guide to the ADA standards: at least 5% of the single-user units in each cluster)
+    walk: 1.5, // design choice: minutes to a neighboring zone, counted as waiting
+    walkRounds: 3, // design choice: times the overflow looks again for a neighbor with room
+    patience: 12, // design choice: minutes a guest will stand in line
+    goHome: 0.15, // design choice: share of those who give up who leave the fair. The rest hold on or go later
+    weight: [1.3, 0.85, 1, 0.7], // design choice: how much each segment minds. Families the most (spec)
+    lines: [14, 5], // design choice: satisfaction lost per hour of waiting per visitor, cap
+    condition: [4.5, 5], // design choice: satisfaction lost when every building used is as bad as it can be, cap
+    portablePenalty: 2.5, // design choice: satisfaction lost if every visit were to a portable unit, however clean
+    wear: 0.45, // design choice: condition lost in an hour with every fixture busy
+    restore: 0.37, // design choice: condition a full complement of attendants restores in an hour
+    attendantsPerBuilding: 2, // design choice. Paid the seasonal wage for the usual shift
+    unitRent: 600, // design choice: one portable unit for the season, with daily service
+    accessibleRent: 950, // design choice
+    repair: 10_000, // design choice: to reopen one closed building
+    build: 150_000, // design choice: a new building
+    mostNew: 2, // spec: new buildings in any one zone
+    test: { portables: [20, 0, 30, 25, 30, 20] }, // used by experiment 47 only: enough units to clear the run-down fair's lines
+  },
+
+  // F2. ANCHOR for the prices, the hours and the two stations (Ohio 2026 rides page). Capacity and ridership are not published.
+  chairlift: {
+    oneWay: 5, roundTrip: 8, // ANCHOR (Ohio 2026: $5 one way, $8 round trip, apart from the wristband. A one-way ticket was $3 in 2024)
+    lastHour: 13, // ANCHOR (Ohio 2026: runs 9:00 to 22:00), as an hour index
+    stations: [3, 0], // ANCHOR (Kiddieland and near the Cardinal Gate)
+    fullCrew: 5, // spec: at each station
+    leastCrew: 2, // spec: with fewer at either station it cannot run
+    perMissing: 0.2, // design choice: share of a station's capacity lost for each attendant short
+    capacity: 450, // design choice: riders an hour each way, a two-seat chair every 16 seconds
+    perGuestHour: 0.0118, // design choice: tickets wanted per guest-hour at the 2026 prices
+    pricePower: 2, // design choice: ticket income peaks at the 2026 price when chairs are no limit. Higher is a sharper peak
+    roundShare: 0.45, // design choice: buyers who choose the round trip at the 2026 prices
+    roundMost: 0.9, // design choice
+    weather: { fine: 1.05, normal: 1, hot: 0.95, rain: 0.35, storm: 0.4 }, // design choice. None at all while a storm closes the grounds (spec)
+    patience: 20, // design choice: minutes a guest will wait for a chair
+    wornCapacity: 0.6, // design choice: capacity lost at condition 0, so 30% before the chairlift project
+    wornDemand: 0.7, // design choice: the same for demand, so 35%
+  },
+
+  // F3. ANCHOR for the habit only: Ohio's display has a new theme every year and a presenting group on its wall. Its cost is not published.
+  butter: {
+    keepCost: 15_000, // design choice: the cow, the calf and last year's scene
+    newCost: 60_000, // design choice: extra for a new scene
+    lift: 0.03, // design choice: extra visits on opening day
+    fade: 0.7, // design choice: share of the lift left each day after
+    points: 0.4, // design choice: added to the landmark bonus all season
+    stale: [0.25, 0.75], // design choice: landmark points lost per season from the third year of one theme, cap
+    normalBarnsHours: 976_600, // DERIVED: guest-hours in Barns and Exhibits in this model's mean `today` season
+    sponsor: { id: 'butter', name: 'Presenter of the butter display', value: 40_000, zone: 4, opening: false }, // design choice, one more B6 asset
+  },
+
+  // F4. ANCHOR for the idea: Ohio's dairy building sells ice cream and milk beside the display (designer's note). New York's 25 cent milk
+  // bar poured nearly 300,000 cups in 2026. Stock share, labor, setup and the effect of a low price are those of `ownStands`.
+  dairy: {
+    visits: [0.05, 0.036, 0.075, 0.018], // design choice: guests who come to see the display, per guest-hour, by segment
+    visitWeather: { fine: 1, normal: 1, hot: 1.35, rain: 1.1, storm: 1 }, // design choice: a cool room draws more people in heat, a dry one in rain (A1)
+    themeLift: 0.25, // design choice: more visits to the display on opening day of a new theme, fading with it
+    spend: 0.64, // design choice: dollars at the counter for each person at the display
+    capacityPerHour: 4_500, // design choice: a long counter that only scoops and pours
+  },
+
+  // F5. ANCHOR: none. The designer's photos show the real nature park in deep shade with long benches.
+  shade: {
+    value: [0.35, 0.25, 0.2, 0.9], // design choice: depth of the shade in the outdoor zones, 0 to 1
+    places: [700, 500, 300, 4_500], // design choice: places to rest in it
+    seek: 0.3, // design choice: share of outdoor guests who look for shade in a hot hour
+    relief: 0.8, // design choice: heat relief for a guest resting in the deepest shade, a little under a cooling station's
+    restSpend: 0.65, // design choice: food and ride spending of a guest while resting, against one who is not
+    neglectedPlaces: 0.5, // spec: the park's places before its project is done
+    trees: { price: 15_000, seasons: 8, value: 0.06, places: 300 }, // design choice: one zone planted, and what it adds each season after the first
+  },
 } as const;

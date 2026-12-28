@@ -2,7 +2,7 @@
 import { TUNABLES as T } from '../tunables.ts';
 import { THEME_BOTS } from '../bots.ts';
 import { makeContext } from '../core/context.ts';
-import { newFair } from '../core/offseason.ts';
+import { addendumFive as newFair } from './earlier.ts';
 import { defaultPolicy } from '../core/policy.ts';
 import { makeLineup } from '../core/rides.ts';
 import { fixedBot, runFair } from '../core/run.ts';

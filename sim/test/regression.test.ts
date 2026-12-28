@@ -1,12 +1,18 @@
 /**
  * Addendum 5 must not move an earlier result. These are fingerprints of all 53 earlier tables at 12 seeds, taken from the code as it stood
  * before Addendum 5. The full-size files in results/ were compared byte by byte as well, see Part 5 of the report.
+ * Addendum 6 must not move those either, nor the 13 tables of Addendum 5. Their fingerprints were taken just before Addendum 6.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { toCsv } from '../src/runners/csv.ts';
+import { runActsLab } from '../src/runners/acts.ts';
+import { runHoursLab } from '../src/runners/hours.ts';
 import { runEarlierLab } from '../src/runners/lab.ts';
+import type { Lab } from '../src/runners/lab.ts';
+import { runLinesLab } from '../src/runners/lines.ts';
+import { runMoodLab } from '../src/runners/mood.ts';
 
 const BEFORE: Record<string, string> = {
   '01_baseline_pnl': 'd833dd62a7d4',
@@ -64,7 +70,22 @@ const BEFORE: Record<string, string> = {
   '36_repeats': '94adf2762185',
 };
 
-test('every result table from the spec and Addenda 1 to 4 is unchanged', () => {
-  const now = Object.fromEntries(runEarlierLab(12).tables.map((t) => [t.id, createHash('sha256').update(toCsv(t)).digest('hex').slice(0, 12)]));
-  assert.deepEqual(now, BEFORE);
-});
+const BEFORE_SIX: Record<string, string> = {
+  '38a_ride_lines': '596bb0aa71fd',
+  '38b_mechanics': '04c847aeae88',
+  '39a_theme_lines': 'f388d7f97102',
+  '39b_lines_seasons': 'bfa49e8f662a',
+  '40a_mood_by_grade': '59772d736f9d',
+  '40b_mood_bands': '815a867a6259',
+  '41a_warnings': '5f04210db5f8',
+  '41b_listening': '4431a7580911',
+  '42_acts': '684392036e40',
+  '43_ticket_price': '2fc5f06ef08f',
+  '44_bills': 'b564af42c4f2',
+  '45_grandstand': '1e15d1fbc7ed',
+  '37_stepped': '9cc9f2488573',
+};
+const prints = (labs: Lab[]) => Object.fromEntries(labs.flatMap((l) => l.tables).map((t) => [t.id, createHash('sha256').update(toCsv(t)).digest('hex').slice(0, 12)]));
+
+test('every result table from the spec and Addenda 1 to 4 is unchanged', () => assert.deepEqual(prints([runEarlierLab(12)]), BEFORE));
+test('every result table from Addendum 5 is unchanged', () => assert.deepEqual(prints([runLinesLab(12), runMoodLab(12), runActsLab(12), runHoursLab(12)]), BEFORE_SIX));
