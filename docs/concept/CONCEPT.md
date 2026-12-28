@@ -1891,6 +1891,15 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     golf cart on December 28. They will be tried in the game beside the animals
     built in code, with a switch on the page, so you can pick. Default: the
     code-built animals stay until you choose.
+46. **Late-game money:** what is there to buy once the fair is rebuilt?
+    **Proposed December 28,** after you asked and liked the list: a $5.0 million
+    stake that unlocks a second run-down fair, five building projects, permanent
+    rides and a bus fleet the fair owns, off-season hall rentals, a daily parade,
+    six yearly "giving back" pledges that each lift one of the fair's numbers, and
+    rain insurance. It also puts first numbers on questions 43 and 44. Nothing is
+    in the simulation. The full proposal is in
+    `design/balance/addendum-8-things-to-buy.md`. Default: wait for your okay on
+    the numbers.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
