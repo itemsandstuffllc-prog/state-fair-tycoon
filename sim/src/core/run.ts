@@ -1,4 +1,5 @@
 import { collectLoan, newFair, winter } from './offseason.ts';
+import { seasonMood } from './mood.ts';
 import { simulateSeason } from './season.ts';
 import type { FairState, ParcelId, Policy, SeasonResult, WinterReport, Works } from './types.ts';
 
@@ -9,6 +10,8 @@ export interface Bot {
   buy(state: FairState, last: SeasonResult): ParcelId[];
   /** Repairs to order this winter. Paid for before any land. */
   works?(state: FairState, last: SeasonResult): Works;
+  /** Fills in `SeasonResult.mood` for this manager. It changes nothing by itself. */
+  readsMood?: boolean;
 }
 
 export interface YearLog {
@@ -34,7 +37,8 @@ export function runFair(seed: number, bot: Bot, seasons: number, start?: FairSta
   const years: YearLog[] = [];
   for (let i = 0; i < seasons && !state.fired; i++) {
     const policy = bot.policy(state, last);
-    const season = simulateSeason(state, policy);
+    const played = simulateSeason(state, policy);
+    const season = bot.readsMood ? { ...played, mood: seasonMood(state, policy, played.days) } : played;
     const c = collectLoan(state, season, policy);
     let report: WinterReport | null = null;
     state = c.state;

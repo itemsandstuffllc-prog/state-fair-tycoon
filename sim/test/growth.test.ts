@@ -35,7 +35,7 @@ test('the game starts run-down unless told otherwise', () => {
 test('today is neutral: switching the systems on changes nothing in season one', () => {
   for (let seed = 1; seed <= 10; seed++) {
     const p = defaultPolicy();
-    const off = simulateSeason(newFair(seed, 'today'), p), on = simulateSeason(newFair(seed, 'today', true), p);
+    const off = simulateSeason(newFair(seed, 'today'), p), on = simulateSeason(newFair(seed, 'today', true, false), p);
     near(on.net, off.net, 1e-9); near(on.visitors, off.visitors, 1e-9); near(on.satisfaction, off.satisfaction, 1e-9); near(on.foodSpend, off.foodSpend, 1e-9);
   }
 });

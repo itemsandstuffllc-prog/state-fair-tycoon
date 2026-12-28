@@ -348,3 +348,81 @@ Approved by the designer. Build this after Addendum 3 is complete and its tests 
 44. Veterans and Military Day with zero officers: the serious incident chance that night is 10% to 25% lower than on the same day with no card (relative, not points). It never replaces coverage: an unpatrolled Saturday with the card stays above 45%.
 
 Bots: `baseline` uses no cards, `cautious` uses Senior Day and Family Discount Day on weekdays, `balanced` runs a calendar close to the real one, `greedy` uses none.
+
+## Addendum 5: hourly steps, ride lines and vendor mood (December 27)
+
+Approved by the designer. Three parts, built in this order. Everything already built stays. All numbers here are design choices unless an anchor is given.
+
+### E1. Hourly steps
+
+- The game needs to pause between hours so the player can respond at night. Today `simulateDay` runs all 14 hours in one call.
+- Split the day into three public calls: begin a day, advance one hour, finish the day. The whole-day call stays and is built on them.
+- The day's state between hours must be a plain value that can be saved and restored, with no hidden state and no dependence on wall-clock time. The random stream must be consumed in the same order either way.
+- Between hours the caller may change only what the game will let a player change mid-day: officers by zone, staff moved between departments, buses, opening a cool room, closing a zone or the fair early. Changing nothing must give exactly the whole-day result.
+- This part changes no behavior and no result.
+
+### E2. Ride capacity and lines
+
+- Every ride gets an hourly capacity (riders an hour), set by its class and kind, in the ride data file. A broken-down ride has none until it is fixed.
+- Turn ride spending into ride attempts by guest group and hour, using each group's class preferences and the minimum and maximum heights already in the model. Wristband holders attempt more rides than guests paying by the ride.
+- When attempts on a class and height band exceed its capacity in an hour, a line forms. Guests wait up to a tolerance, then give up. That is lost ride sales and a new capped satisfaction line for ride lines, beside the existing one for food lines.
+- Family Discount Day (cheap wristbands until 17:00) and Kids Day (cheap kiddie rides at midday) push extra attempts onto the rides small children can use, in those hours.
+- Player levers already in the model apply: lineup mix, the size of the carnival contract, maintenance level.
+- Follow the pattern of the other newer systems: off in the legacy `today` runs so files 01 to 16 do not move, on where the newer systems are on.
+- Real anchors: in 2022 rides cost $1 a credit with at least 3 credits a ride, and a wristband was $30. In 2026 the wristband was $38. Ride capacities are not published.
+
+### E3. Vendor mood during the season
+
+- Each food vendor gets a mood value that is updated every day of the fair. It compares what the vendor is taking home so far with what it needs, and it names its causes: commission, deal days, a cheap fair-run stand nearby, no hookup, long lines at its counter, slow days from weather.
+- Mood is a readout. It must not change any outcome. The winter decision keeps its current rule. Mood exists so the player can see the winter decision coming.
+- Warnings: when the share of unhappy vendors in a grade passes a threshold, raise a warning that names the grade and the top two causes. Warnings come in order: a note, then a letter from a named group of vendors, then a public complaint.
+- Give the `balanced` bot a simple reaction for next season (drop a deal day, or lower commission one step) so the value of a warning can be measured. Keep that bot variant separate so earlier loan results stay comparable.
+
+### Extra experiments
+
+37. Stepped against whole days: at least 200 seeds across weather, both starts and several settings, compared field by field.
+38. Ride lines by day: sales lost to lines and the longest wait by class, on a normal Tuesday and a fine Saturday, for Ohio's real lineup, a kiddie-poor lineup and the run-down fair's old rides.
+39. Ride lines on theme days: Family Discount Day on a Monday and Kids Day, with the real lineup and with eight more kiddie rides.
+40. Vendor mood: season-end mood against the winter decision, by grade, at 15%, 20% and 25% commission and with 0, 2 and 12 deal days.
+41. Warnings: the day each warning first fires in those same settings, and the five-season net of the `balanced` variant that reacts to warnings against the one that does not.
+
+### Extra targets
+
+45. Stepped and whole days match exactly on every field, for every seed tested.
+46. Regression: with ride lines off and mood ignored, every earlier target passes and every earlier result file is unchanged. Turning mood on changes no result file.
+47. Ride lines in `today` with the newer systems on: ride spend per head stays between $3.00 and $3.50. A fine Saturday loses 3% to 8% of ride sales to lines. A normal Tuesday loses under 1%.
+48. Family Discount Day on a Monday at least doubles the longest wait on rides for small children against a normal Monday. Kids Day does the same at midday. Eight more kiddie rides cut the sales lost on those days by at least half.
+49. The run-down fair's old rides, at a crowd of 75% of today's on a fine Saturday, lose at least 10% of ride sales to lines.
+50. Mood predicts the winter decision: vendors in the lowest mood band leave at least three times as often as those in the highest.
+51. Warnings: at 25% commission a warning fires by day 4 of season one in at least 90% of runs. At 15% with two deal days one fires in at most 10% of runs. With twelve deal days one fires by day 6 in at least 90% of runs.
+52. Every warning names two causes, and the first cause matches the setting that was changed in at least 80% of the runs in target 51.
+
+### E4. Concert acts with booking prices (designer's addition, built last)
+
+- Replace the three concert tiers with a roster of about 24 acts held as data. The simulation knows an act only by an id. Display names live in a separate names file.
+- Each act has: a level (`local`, `regional`, `national`, `headliner`), an audience (`kids and families`, `teens and young adults`, `adults`, `older adults`), a draw (expected ticket demand at a reference price on a reference night), a booking price, and a ticket price band its fans will bear.
+- Booking price rises faster than draw, so a star costs more for each seat it fills. The fair hopes to recoup the booking price from ticket sales plus what ticket holders and their friends spend inside.
+- The player books acts in winter for named nights, pays half the booking price then and the rest at the fair, and sets the ticket price inside or outside the band. A show can also be free with admission.
+- Ticket demand is draw times the night of the week, reputation, weather and the price response, capped by the seats in the hall (10,200 in Ohio's concert hall; the Grandstand Field parcel adds more). A ticket still includes admission.
+- A big name on the bill lifts interest in the whole fair a little, scaled by its draw. Keep this small and mark it as a design choice.
+- An act shifts the age mix of that evening's crowd through its audience. That feeds the existing systems for food, beer, rides and the night. Hard rule: an act's effect on the night comes only from crowd size and age mix. No kind of music carries a trouble value of its own.
+- Keep the old three tiers as three reference acts with their old numbers in the legacy runs, so earlier files do not move.
+- Real anchors: Ohio's 2022 bill had six named acts and its 2026 schedule ten ticketed concerts. Nearly 54,000 tickets sold over ten concerts in 2022. Iowa's grandstand took in $8.33 million against $7.97 million in costs (FY2025). What Ohio pays its acts is not published.
+
+### More experiments
+
+42. Act table: every act on a Tuesday and on a packed Saturday at its best price: tickets sold, ticket profit after the booking price, and total effect on the day.
+43. Ticket price curve for one `regional` act and one `headliner`.
+44. A season's bill: all `local`, a balanced bill and a star-heavy bill: attendance, season net, the low point of winter cash after deposits, five-season net.
+45. Grandstand Field: the best `headliner` with and without the parcel.
+
+### More targets
+
+53. Regression: the legacy three-tier results are unchanged.
+54. Every act has a best ticket price inside its band. Pricing 50% above the top of the band lowers ticket income.
+55. Booking price for each expected ticket rises from `local` to `headliner`.
+56. At its best price a `headliner` has a positive total effect on a weekday with spare parking and a negative one on a packed Saturday in the current hall.
+57. The balanced bill beats both the all-`local` bill and the star-heavy bill on five-season net. The star-heavy bill has the highest attendance and the lowest winter cash.
+58. With Grandstand Field, at least one `headliner` turns a ticket profit on its own.
+
+As before, if two targets fight, say which gave way and why.

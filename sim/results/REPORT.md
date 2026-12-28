@@ -2,7 +2,7 @@
 
 Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has four parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2, 3 and 4 are Addenda 2, 3 and 4, each with its own targets table.
+The report has five parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 5 are Addenda 2 to 5, each with its own targets tables.
 
 | part | targets | checks hit |
 |---|---|---|
@@ -10,6 +10,7 @@ The report has four parts. Part 1 is the spec and Addendum 1, run in the `today`
 | 2. Growth: run-down start, grades, variety, halls, own stands, sponsors | 15 to 24 | 27 of 27 |
 | 3. Food deal day and closing show | 25 to 33 | 18 of 18 |
 | 4. Themed days | 34 to 44 | 17 of 17 |
+| 5. Hourly steps, ride lines, vendor mood and concert acts | 45 to 58 | 24 of 24 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -1244,7 +1245,7 @@ Ordinary weather every day. Cards run from Monday to Thursday of the second week
 - **Shifted visits are worked out from the calendar before any weather**, so the order of play cannot change them.
 - **The real calendar here is the cards alone.** The $3 Thursdays are shown as a separate row, because they belong to Addendum 3. The first Thursday was also a kids' day in Ohio. One card a day means it holds the sensory morning only.
 - **The everyday-discount plan alternates Family Discount Day and Senior Day**, the two deepest cuts.
-- **"A heavy load on kiddie rides" is not modeled.** Rides have no queues or capacity yet.
+- **"A heavy load on kiddie rides" is not modeled.** Rides have no queues or capacity in this part. Addendum 5 adds them.
 - **Health screenings and the free tribute concert** from Ohio's Senior Day are left out.
 
 ## What looked wrong or arbitrary in Addendum 4
@@ -1261,6 +1262,465 @@ Ordinary weather every day. Cards run from Monday to Thursday of the second week
 
 ## Next steps across Addenda 2 to 4
 
+Addendum 5 has since done the first two.
+
 1. **Give rides capacity and queues.** Family Discount Day and Kids Day should strain the kiddie rides, and today they cannot.
 2. **Show vendor mood during the season.** Commission, deal days and cheap own stands all look like free money until winter.
 3. **Test the systems together.** Each was tuned mostly on its own. The managers in the last tables of parts 3 and 4 are the only combined runs.
+
+# Part 5. Addendum 5: hourly steps, ride lines, vendor mood and concert acts
+
+Four parts, built in order. Experiments 1 to 36 and their targets still run with all of them off, and their files did not change by a byte.
+
+## E1. Hourly steps
+
+### Target 45
+
+1 of 1 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 45 | Stepped day against the whole day | every field equal for every seed | 0 of the values differ over 3,600 days, 300 seeds in each of 12 settings | hit |
+
+### What matters most
+
+1. **The game can stop between any two hours.** `beginDay`, `advanceHour` and `finishDay` give the same day as one `simulateDay` call, down to the last digit.
+2. **A saved game is plain JSON.** The test turns the day into text and back before every hour.
+3. **The luck of a day is drawn before it starts**, so stopping, saving or replaying an hour cannot change it. Making a different choice at 20:00 and replaying meets the same luck.
+
+### Experiments
+
+#### Hour by hour against the whole day
+
+| start | settings | days compared | values compared | incidents in them | values that differ |
+|---|---|---|---|---|---|
+| today, newer systems neutral | Default | 300 | 66,320 | 4 | 0 |
+| today, newer systems neutral | Greedy, no officers | 300 | 66,965 | 133 | 0 |
+| today, newer systems neutral | Balanced with events and cards | 300 | 66,340 | 8 | 0 |
+| today, newer systems neutral | Every switch on | 300 | 66,300 | 0 | 0 |
+| today, newer systems on | Default | 300 | 66,320 | 4 | 0 |
+| today, newer systems on | Greedy, no officers | 300 | 66,965 | 133 | 0 |
+| today, newer systems on | Balanced with events and cards | 300 | 66,350 | 10 | 0 |
+| today, newer systems on | Every switch on | 300 | 66,300 | 0 | 0 |
+| run-down | Default | 300 | 66,300 | 0 | 0 |
+| run-down | Greedy, no officers | 300 | 66,500 | 40 | 0 |
+| run-down | Balanced with events and cards | 300 | 66,300 | 0 | 0 |
+| run-down | Every switch on | 300 | 66,300 | 0 | 0 |
+
+Weather and day of the season rotate with the seed, so all five kinds of weather and all twelve days appear in every row. The stepped day is turned into JSON text and read back before each hour.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| Guests who go home when the player closes their zone | 25% | design choice, under the 35% who leave after a fight |
+
+### How E1 was read, and what was added
+
+- **Officers can be changed at any hour but count and are paid only from 18:00**, as in the original plan. Extra ones cost the usual hourly rate from the hour they start.
+- **Buses called mid-day reach only the guests still to come.** The lot is charged for the hours left.
+- **A cool room is one more cooling station**, for that zone and day, charged for the hours left and with no setup cost.
+- **Closing a zone** sends some of its guests home and the rest to the zones still open, which get more crowded. Closing the fair before 22:00 cancels a booked show, and half its price is still owed.
+- **Staff move by headcount** between gate, sanitation and maintenance. Total wages stay the same.
+- **Added:** the season loop was split the same way (`beginSeason`, `openDay`, `closeDay`, `finishSeason`), so a game does not have to copy the rules for bad press and shifted visits.
+
+### What looked wrong or arbitrary in E1
+
+- **Officers can be added at any hour with no call-out fee or delay.** A player could run bare until trouble shows, then flood a zone.
+- **Closing early on a concert night refunds nobody.** The original early-close policy has the same gap.
+
+### Questions for the designer, E1
+
+1. Should officers called in at night cost more, or take an hour to arrive?
+2. Should closing early on a concert night refund the tickets?
+
+## E2. Ride capacity and lines
+
+### Targets 46 to 49
+
+7 of 7 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 46a | Regression: ride lines off and mood ignored | all earlier targets pass | 96 of 96 pass | hit |
+| 47a | Ride lines on: ride spend per head over a season | $3.00 to $3.50 | $3.18 | hit |
+| 47b | Ride sales lost to lines | fine Saturday 3% to 8%, normal Tuesday under 1% | Sat 7.2%, Tue 0.0% | hit |
+| 48a | Family Discount Day on a Monday: longest wait on rides for small children | at least doubled, and at least 5 minutes | 25.0 against 0.2 minutes | hit |
+| 48b | Kids Day at midday: longest wait on rides for small children | at least doubled, and at least 5 minutes | 24.3 against 0.2 minutes | hit |
+| 48c | Eight more kiddie rides on those days: sales lost to lines | cut by at least half | Family Discount Day 55.9% less, Kids Day 97.9% less | hit |
+| 49 | The run-down fair's old rides on a fine Saturday | at least 10% of ride sales lost at 75% of today's crowd | 10.5% at 74.9% | hit |
+
+Target 48 asks for a doubled wait. A normal Monday has almost no wait, so doubling alone would mean little. The check also asks for at least five minutes.
+
+### What matters most
+
+1. **Lines are a Saturday problem.** A fine Saturday loses 7.2% of ride sales, mostly on thrill rides, and a normal Tuesday loses 0.0%. Over a season it is 1.24%.
+2. **A discount only sells what the rides can carry.** Family Discount Day loses $12,182 of ride sales to lines. Eight more kiddie rides bring that down to $5,371.
+3. **The old carnival is the choke point of the run-down fair.** At three quarters of today's crowd it loses 10.5% of ride sales, so a better contract has to come before the crowd does.
+4. **Mechanics earn their pay on busy days.** With none, a fine Saturday loses 24.8% of ride sales. At the normal level it loses 7.2%.
+
+### Experiments
+
+#### Ride lines by day and lineup
+
+| day | lineup, thrill / family / kiddie | visitors | rides wanted per head | ride spend per head | lost to lines $ | lost % | thrill lost $ | family lost $ | kiddie lost $ | thrill wait, min | family wait | kiddie wait | small children wait | ride line score |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Normal Tuesday | Ohio 2026 list, 24 / 14 / 17 | 76,660 | 1 | 3.61 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 1 | -0.01 |
+| Normal Tuesday | Poor in kiddie rides, 45 / 8 / 2 | 76,452 | 0.94 | 3.23 | 11,747 | 4.54 | 0 | 31 | 11,716 | 0 | 4 | 32 | 25 | -0.24 |
+| Normal Tuesday | Run-down fair's old rides, 75% of today's crowd | 57,238 | 0.57 | 2.04 | 744 | 0.63 | 733 | 7 | 3 | 27 | 1 | 0 | 0 | -0.22 |
+| Fine Saturday | Ohio 2026 list, 24 / 14 / 17 | 119,742 | 0.99 | 3.33 | 31,122 | 7.24 | 27,030 | 6 | 4,086 | 45 | 4 | 25 | 25 | -1.45 |
+| Fine Saturday | Poor in kiddie rides, 45 / 8 / 2 | 119,506 | 0.93 | 3.03 | 38,175 | 9.54 | 33 | 10,908 | 27,233 | 3 | 45 | 45 | 25 | -0.87 |
+| Fine Saturday | Run-down fair's old rides, 75% of today's crowd | 89,719 | 0.57 | 1.85 | 19,486 | 10.5 | 18,939 | 404 | 143 | 45 | 21 | 8 | 5 | -0.87 |
+
+Waits are the day's longest, averaged over days. Guests give up after 25, 35, 45 minutes (small children, older children, everyone else), so no wait goes past that.
+
+#### Maintenance level on a fine Saturday
+
+Going from half a crew to a full one pays for itself in a day. Past the normal level the gain is smaller than the wages.
+
+| maintenance level | ride-hours broken | lost to lines % | lost to lines $ | fair share of rides $ | crew wages, day $ |
+|---|---|---|---|---|---|
+| 0 | 210.7 | 24.8 | 106,699 | 113,058 | 0 |
+| 0.5 | 93.7 | 10.7 | 45,949 | 134,315 | 4,068 |
+| 1 | 49.6 | 7.2 | 31,122 | 139,504 | 8,136 |
+| 1.5 | 33.5 | 6.3 | 26,932 | 140,970 | 12,204 |
+| 2 | 25.5 | 5.8 | 25,064 | 141,623 | 16,272 |
+
+One day only. The usual yearly effect of maintenance on wear comes on top.
+
+#### Ride lines on theme days
+
+Family Discount Day was a sure crowd-pleaser in Part 4. With lines on it costs some satisfaction, and the ride money it was missing shows up as people walking away.
+
+| day | card | lineup | visitors | rides wanted | ride spend per head | lost to lines $ | lost % | kiddie lost $ | small children wait, min | the same, 11:00 to 14:00 | ride line score |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Monday | No card | Ohio 2026 list | 70,319 | 70,981 | 3.65 | 1 | 0 | 0 | 0.2 | 0 | 0 |
+| Monday | Family Discount Day | Ohio 2026 list | 78,082 | 110,806 | 3.37 | 12,182 | 4.42 | 11,072 | 25 | 25 | -1.2 |
+| Monday | No card | Eight more kiddie rides | 70,452 | 74,054 | 3.8 | 1 | 0 | 0 | 0.2 | 0 | 0 |
+| Monday | Family Discount Day | Eight more kiddie rides | 78,230 | 116,302 | 3.62 | 5,371 | 1.86 | 4,211 | 25 | 22.6 | -1.15 |
+| Tuesday | No card | Ohio 2026 list | 76,660 | 76,624 | 3.61 | 2 | 0 | 0 | 0.6 | 0.2 | -0.01 |
+| Tuesday | Kids Day | Ohio 2026 list | 80,505 | 87,065 | 3.6 | 1,122 | 0.39 | 1,109 | 24.3 | 24.3 | -0.09 |
+| Tuesday | No card | Eight more kiddie rides | 76,794 | 79,811 | 3.76 | 2 | 0 | 0 | 0.5 | 0.2 | -0.01 |
+| Tuesday | Kids Day | Eight more kiddie rides | 81,470 | 92,323 | 3.78 | 24 | 0.01 | 10 | 4.3 | 3.8 | -0.03 |
+
+Normal weather. The last two waits are the longest on rides that small children can use.
+
+#### Whole seasons with ride lines off and on
+
+Lines cost a little reputation each year, and most of the five-season loss comes from that rather than from lost ride sales.
+
+| ride lines | ride spend per head yr 1 | lost to lines yr 1 % | satisfaction yr 1 | net yr 1 | five-season net | reputation after yr 5 | balanced: loan paid by yr 6 % | balanced: 90% of today by yr 8 % |
+|---|---|---|---|---|---|---|---|---|
+| off | 3.22 | 0 | 73.72 | 545,645 | 2,599,729 | 0.997 | 87 | 82.3 |
+| on | 3.18 | 1.24 | 73.35 | 531,193 | 2,309,282 | 0.992 | 87 | 80.7 |
+
+The first six figures are the `today` start with the newer systems on and default settings, no loan. The last two are the balanced manager with events and cards from the run-down start.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| Riders an hour | thrill 185, family 260, kiddie 155, others 110 to 335 | design choice by kind of ride, in `src/data/ohio_rides.ts`. Not published |
+| Rides on one wristband | 12 | design choice, about $3.17 a ride at $38 |
+| Price of a single ride | $4.50 | design choice around 3 credits at $1 (Ohio 2022) |
+| Patience: small children, older children, others | 25, 35, 45 minutes | design choice |
+| Time to fix a ride | 2 hours at the normal crew | design choice |
+| Breakdowns per year of age past 7 | +9% | design choice |
+| Ride line score | 7 points per hour in line per visitor, at most 5 | design choice |
+
+### How E2 was read, and what was added
+
+- **Lines switch on with the newer systems**, in the run-down start and in `today` with them on. The last argument of `newFair` turns them off. Experiments 1 to 36 use that.
+- **Guests with the fewest rides open to them are placed first.** Everyone else walks to a shorter line. A small child cannot, so children wait longest.
+- **A guest who gives up is a lost sale**, wristband or not. In life a wristband is already paid for, so the loss would come later, as fewer wristbands sold.
+- **Breakdowns are now separate events.** The older average downtime still trims ride demand as before, and a broken ride also takes no riders until it is fixed. A small part of that is counted twice.
+- **Added: older rides break more often.** Without it the run-down fair's rides lost just under 10%.
+- **The South Midway parcel** adds the same share to capacity as it does to demand.
+
+### What looked wrong or arbitrary in E2
+
+- **The capacities are low for real rides.** Ride spending is anchored near $3.20 a guest, which works out to about one ride each. For 55 rides to fill up on that, each must carry only 110 to 335 people an hour.
+- **Thrill rides hold the longest lines on Saturday**, at the 45 minute limit for most of the evening. Teens are 14% of guests and take over a third of the rides.
+- **A longer wait does not send anyone to buy food or see an exhibit.** They stay on the Midway and keep spending as before.
+
+### Questions for the designer, E2
+
+1. Should the player be able to sell a pass that skips the line, or cap wristband sales on a busy day?
+2. Should people in line spend less on food, or more?
+3. Is a loss of about 7% on a fine Saturday enough for the player to notice?
+
+## E3. Vendor mood during the season
+
+### Targets 46 and 50 to 52
+
+7 of 7 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 46b | Vendor mood switched on | no result changes | 0 of 120 five-season runs changed | hit |
+| 50 | Mood and the winter decision | lowest band leaves at least three times as often as the highest | 91.8% against 3.1% | hit |
+| 51a | 25% commission: a warning by day 4 of season one | at least 90% of runs | 93.7% | hit |
+| 51b | 15% with two deal days: a warning at any time in season one | at most 10% of runs | 8.0% | hit |
+| 51c | Twelve deal days: a warning by day 6 of season one | at least 90% of runs | 100.0% | hit |
+| 52a | Every warning names two different causes | all of them | 6162 of 6162 | hit |
+| 52b | The first cause matches the setting that was changed | at least 80% of the runs in target 51 | 25% commission 93.5%, twelve deal days 100.0% | hit |
+
+Target 51 does not name a start. It is measured in `today` with the newer systems on. In the run-down start the same 25% commission brings a warning in only 6.7% of first seasons, because pop-ups and plain trailers accept almost any terms and few of them leave. That is a true reading of the winter rule, not a fault in the mood.
+
+### What matters most
+
+1. **Mood tells the truth about winter.** Vendors in the lowest band leave 91.8% of the time and those in the highest 3.1%. It uses the same rule as the winter decision, and that rule did not change.
+2. **Greed shows within days.** At 25% commission 93.7% of fairs hear about it by day 4. Twelve deal days bring a note on day 1.
+3. **Listening pays, except when nothing is wrong.** A manager who opens at 25% and answers warnings ends five seasons $2.15M better off than one who does not. With twelve deal days it is $0.90M. At sensible settings, answering the rare warning costs $47,865.
+4. **Rain makes some of the noise.** At 15% the few warnings that come are led by the weather, which the player cannot fix.
+
+### Experiments
+
+#### Vendor mood at closing day and who left that winter, by grade
+
+| start | commission | deal days | grade 1 mood | grade 1 left % | grade 2 mood | grade 2 left % | grade 3 mood | grade 3 left % | grade 4 mood | grade 4 left % |
+|---|---|---|---|---|---|---|---|---|---|---|
+| today | 15% | 0 |  |  | 97 | 3 | 98 | 2 | 94 | 6 |
+| today | 15% | 2 |  |  | 97 | 3 | 98 | 2 | 92 | 8 |
+| today | 15% | 12 |  |  | 89 | 11 | 78 | 22 | 24 | 75 |
+| today | 20% | 0 |  |  | 93 | 7 | 96 | 4 | 84 | 17 |
+| today | 20% | 2 |  |  | 92 | 7 | 95 | 5 | 78 | 23 |
+| today | 20% | 12 |  |  | 71 | 29 | 51 | 48 | 2 | 97 |
+| today | 25% | 0 |  |  | 78 | 22 | 87 | 13 | 59 | 42 |
+| today | 25% | 2 |  |  | 75 | 26 | 82 | 17 | 48 | 52 |
+| today | 25% | 12 |  |  | 29 | 71 | 12 | 88 | 0 | 100 |
+| rundown | 15% | 0 | 98 | 2 | 97 | 3 |  |  |  |  |
+| rundown | 15% | 2 | 98 | 2 | 97 | 3 |  |  |  |  |
+| rundown | 15% | 12 | 98 | 2 | 84 | 17 |  |  |  |  |
+| rundown | 20% | 0 | 98 | 2 | 95 | 5 |  |  |  |  |
+| rundown | 20% | 2 | 98 | 2 | 94 | 6 |  |  |  |  |
+| rundown | 20% | 12 | 95 | 5 | 70 | 30 |  |  |  |  |
+| rundown | 25% | 0 | 98 | 2 | 90 | 10 |  |  |  |  |
+| rundown | 25% | 2 | 97 | 3 | 88 | 12 |  |  |  |  |
+| rundown | 25% | 12 | 88 | 12 | 42 | 57 |  |  |  |  |
+
+Season one, default settings except the two shown. Mood runs from 0 to 100. A blank means the fair has no stands of that grade.
+
+#### What each mood band did in winter
+
+| band | mood | vendors | mean mood | left % |
+|---|---|---|---|---|
+| ready to leave | 0 to 40 | 73,947 | 8 | 91.8 |
+| unhappy | 40 to 65 | 23,210 | 53 | 46.7 |
+| uneasy | 65 to 86 | 50,309 | 80 | 19.7 |
+| settled | 86 to 100 | 395,234 | 97 | 3.1 |
+
+Every vendor from the table above, all settings together.
+
+#### When vendors start to complain, season one
+
+| start | commission | deal days | warned by day 4 % | by day 6 % | at any time % | note, mean day | letter, mean day | public complaint, mean day | reach a letter % | reach a complaint % | first cause | second cause |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| today | 15% | 0 | 0.7 | 1.7 | 4.7 | 7.9 | 7.6 |  | 2.7 | 1.3 | slow days from weather (100%) | long lines (100%) |
+| today | 15% | 2 | 1 | 2.3 | 8 | 7.9 | 8.3 | 8.5 | 3.7 | 2 | slow days from weather (100%) | deal days (100%) |
+| today | 15% | 12 | 100 | 100 | 100 | 1 | 2 | 3 | 100 | 100 | deal days (100%) | slow days from weather (66%) |
+| today | 20% | 0 | 18 | 26.7 | 38 | 5.4 | 7.5 | 8.9 | 17.3 | 9 | slow days from weather (80%) | commission (80%) |
+| today | 20% | 2 | 37 | 47.7 | 58 | 4.4 | 6.6 | 8.3 | 27.3 | 15.3 | slow days from weather (60%) | commission (60%) |
+| today | 20% | 12 | 100 | 100 | 100 | 1 | 2 | 3 | 100 | 100 | deal days (100%) | commission (76%) |
+| today | 25% | 0 | 93.7 | 96 | 98 | 1.7 | 3.8 | 5.5 | 89 | 61 | commission (94%) | slow days from weather (77%) |
+| today | 25% | 2 | 99.7 | 100 | 100 | 1.4 | 2.7 | 4.3 | 96.7 | 82.7 | commission (94%) | slow days from weather (65%) |
+| today | 25% | 12 | 100 | 100 | 100 | 1 | 2 | 3 | 100 | 100 | deal days (100%) | commission (100%) |
+| rundown | 15% | 0 | 0 | 0 | 0 |  |  |  | 0 | 0 |  |  |
+| rundown | 15% | 2 | 0 | 0 | 0.3 |  |  |  | 0 | 0 |  |  |
+| rundown | 15% | 12 | 4.3 | 7.7 | 13 | 6.4 | 5.9 |  | 2.7 | 1.7 | deal days (82%) | slow days from weather (82%) |
+| rundown | 20% | 0 | 0.7 | 0.7 | 1.7 |  |  |  | 0.3 | 0 |  |  |
+| rundown | 20% | 2 | 0.7 | 1.7 | 2.7 | 5.6 |  |  | 0.7 | 0 | slow days from weather (100%) | commission (100%) |
+| rundown | 20% | 12 | 62 | 67 | 75.7 | 2.9 | 4.3 | 5.2 | 33.3 | 11 | deal days (94%) | commission (67%) |
+| rundown | 25% | 0 | 4 | 5.7 | 6.7 | 3.9 | 5 |  | 3 | 1.3 | commission (75%) | slow days from weather (75%) |
+| rundown | 25% | 2 | 7.7 | 10.7 | 13 | 4.3 | 4.4 |  | 4.7 | 1.7 | commission (69%) | slow days from weather (69%) |
+| rundown | 25% | 12 | 99.7 | 100 | 100 | 1 | 2.3 | 4.3 | 95.7 | 70.3 | deal days (49%) | commission (53%) |
+
+Days count from 1. Cause columns show the most common first and second cause of the first warning, with its share of the runs that had one.
+
+#### The balanced manager with a bad habit, ignoring or answering warnings
+
+One step for each warning is slow. A manager who opens with twelve deal days still runs several of them in year five.
+
+| start | opening commission | opening deal days | five-season net, ignores | five-season net, answers | difference | p10 | p90 | seasons with a warning | commission in yr 5 % | deal days in yr 5 | grade 4 stands yr 5, ignores | grade 4 stands yr 5, answers |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| today | 15% | 2 | 5,296,068 | 5,248,204 | -47,865 | -170,272 | 0 | 0.6 | 15 | 1.5 | 18.2 | 18.4 |
+| today | 20% | 2 | 4,569,152 | 5,029,922 | 460,770 | -149,637 | 1,505,402 | 1.5 | 16.5 | 1.8 | 6.7 | 11.8 |
+| today | 25% | 0 | 2,372,736 | 4,524,357 | 2,151,621 | 461,494 | 4,936,419 | 1.8 | 17.1 | 0 | 4.1 | 11.4 |
+| today | 15% | 12 | 2,079,944 | 2,981,412 | 901,468 | 276,161 | 1,596,570 | 3.6 | 15 | 3.6 | 2.3 | 7 |
+| today | 25% | 12 | -7,053,673 | -4,847,607 | 2,206,066 | 991,263 | 3,687,179 | 3.3 | 21.3 | 8 | 0 | 0 |
+| rundown | 25% | 0 | -229,736 | 264,713 | 494,449 | 0 | 1,143,128 | 1.3 | 21.2 | 0 | 0 | 0 |
+| rundown | 15% | 12 | 1,721,410 | 1,952,538 | 231,128 | 57,360 | 449,000 | 1.7 | 15 | 8.6 | 0.4 | 0.9 |
+
+Five seasons, no loan. The manager opens with the commission and deal days shown. Answering a warning costs 2.5 points of commission or one deal day the next season, never below 15%.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| Mood that counts as unhappy | under 86 | design choice |
+| Share of a grade for a note, a letter, a public complaint | 28%, 50%, 65% | design choice |
+| Points lost to weather that nobody blames on the fair | 50% | design choice |
+| Smallest grade that speaks up | 3 stands | design choice |
+
+### How E3 was read, and what was added
+
+- **Mood is the chance of coming back**, from 0 to 100. Each vendor takes its sales so far, assumes normal trade for the days left, and applies the winter rule. By closing day no guess is left.
+- **A cause is worth the mood it would give back if it were taken away.** Weather is measured against fine days, commission against 15%.
+- **There is one ladder of warnings a season**, one step a day at most, and the angriest grade speaks. The groups have placeholder names.
+- **Vendors excuse the weather in part** before they write in. Without that, a wet week at fair terms set off as many warnings as target 51 allows.
+- **The reading is only worked out for managers who ask for it**, which keeps every other run as fast as before.
+
+### What looked wrong or arbitrary in E3
+
+- **Grade 4 does nearly all the complaining.** There are 14 of them and they want the most, so four unhappy ones set off a note.
+- **At 20% commission most first warnings blame the weather.** Rain tips over vendors whom the higher fee had already pushed to the edge. Commission comes second in those notes, and the fee is the part the player can change.
+- **The second cause can be small.** Target 52 wants two, so a note about commission may name slow days that cost a point or two.
+- **Twelve deal days are punished before they happen.** Vendors know the calendar, so the note comes on day 1.
+
+### Questions for the designer, E3
+
+1. Should the run-down fair's pop-ups complain more loudly, so a new player gets the lesson in year one?
+2. Should answering a warning during the season calm vendors, or only a change for next year?
+3. Should each grade have its own ladder?
+
+## E4. Concert acts with booking prices
+
+### Targets 53 to 58
+
+9 of 9 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 53 | Regression: the three original tiers | targets 7a and 7b as before | 2 of 2 pass, $1,431 tickets, $26,702 overall; -$34,991 tickets; overall Tue $10,022, Sat -$32,338 | hit |
+| 54a | Best ticket price inside the band | every act, Tuesday and Saturday | 100.0% | hit |
+| 54b | A price 50% over the top of the band | lowers ticket income for every act | 100.0% | hit |
+| 55 | Booking price for each expected ticket | rises from local to headliner | local $17.32, regional $32.29, national $46.81, headliner $66.27 | hit |
+| 56 | Headliners at their best price in the hall | positive on a Tuesday, negative on a packed Saturday | act21 $12,177 and -$9,843, act22 $14,646 and -$35,517, act23 $14,002 and -$11,794, act24 $6,591 and -$7,182 | hit |
+| 57a | Balanced bill: five-season net | beats all-local and star-heavy | local $0.94M, balanced $3.36M, stars $1.92M | hit |
+| 57b | Star-heavy bill: attendance | highest of the three | local 962,000, balanced 1,040,617, stars 1,068,898 | hit |
+| 57c | Star-heavy bill: lowest winter cash | lowest of the three | local -$0.60M, balanced -$1.17M, stars -$2.85M | hit |
+| 58 | A headliner with Grandstand Field | at least one turns a ticket profit | best $176,856 with, -$29,995 without | hit |
+
+Targets 54 and 56 pull against each other. A star can charge more on a Saturday, which would make it pay on the very day the spec wants it to lose. Neither target gave way, because big names here draw almost the same crowd on any night (weight 0.2 on the night factor).
+
+### What matters most
+
+1. **A star does not pay for itself in the hall.** Every headliner loses $29,995 or more on tickets, even at its best price. On a quiet weekday its fans' other spending covers that. On a packed Saturday they take parking from guests who would have paid the gate.
+2. **The middle of the bill makes the money.** Over five seasons the balanced bill nets $3.36M, star-heavy $1.92M, all-local $0.94M.
+3. **Deposits hurt before the show does.** The star-heavy bill leaves cash $2.11M lower after the first winter, in spite of the season's profit.
+4. **Grandstand Field changes the answer.** With its extra seats the best headliner clears $176,856 on tickets alone.
+5. **Pricing 50% over the band always loses.** So does giving a costly show away.
+
+### Experiments
+
+#### Every act on a Tuesday and on a packed Saturday, at its best price
+
+| act | level | audience | draw | booking price | booking per expected ticket | price band | Tue price | Tue tickets | Tue ticket profit | Tue effect on the day | Sat price | Sat tickets | Sat ticket profit | Sat effect on the day | Sat serious incident % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| act01 | local | kids and families | 2,100 | 31,000 | 14.8 | $11 to $19 | $15 | 2,121 | 814 | 8,725 | $15 | 2,420 | 5,304 | 19,625 | 4 |
+| act02 | local | kids and families | 2,900 | 47,000 | 16.2 | $12 to $20 | $16 | 2,929 | -138 | 11,528 | $16 | 3,342 | 6,476 | 22,803 | 4.5 |
+| act03 | local | teens and young adults | 2,200 | 36,000 | 16.4 | $12 to $20 | $16 | 2,222 | -449 | 10,711 | $16 | 2,536 | 4,568 | 15,855 | 6.3 |
+| act04 | local | teens and young adults | 3,100 | 56,000 | 18.1 | $13 to $23 | $18 | 3,131 | 356 | 16,871 | $18 | 3,573 | 8,310 | 19,520 | 8.5 |
+| act05 | local | adults | 2,600 | 47,000 | 18.1 | $13 to $23 | $18 | 2,626 | 266 | 10,683 | $18 | 2,997 | 6,937 | 22,289 | 4.5 |
+| act06 | local | adults | 3,400 | 68,000 | 20 | $15 to $25 | $20 | 3,434 | 678 | 14,890 | $20 | 3,919 | 10,370 | 26,501 | 5.3 |
+| act07 | local | older adults | 2,400 | 41,000 | 17.1 | $13 to $21 | $17 | 2,424 | 207 | 7,164 | $17 | 2,766 | 6,022 | 19,828 | 3.8 |
+| act08 | local | older adults | 3,000 | 54,000 | 18 | $13 to $23 | $18 | 3,030 | 538 | 9,721 | $18 | 3,458 | 8,235 | 23,508 | 3.8 |
+| act09 | regional | kids and families | 4,300 | 116,000 | 27 | $20 to $34 | $27 | 4,343 | 1,257 | 20,107 | $27 | 4,891 | 16,060 | 33,746 | 5.5 |
+| act10 | regional | kids and families | 5,200 | 156,000 | 30 | $22 to $38 | $30 | 5,252 | 1,555 | 24,608 | $30 | 5,915 | 21,445 | 38,934 | 6.3 |
+| act11 | regional | teens and young adults | 4,800 | 154,000 | 32.1 | $24 to $40 | $32 | 4,848 | 1,131 | 28,337 | $32 | 5,460 | 20,715 | 28,249 | 12.5 |
+| act12 | regional | teens and young adults | 5,600 | 196,000 | 35 | $26 to $44 | $35 | 5,656 | 1,953 | 33,857 | $35 | 6,370 | 26,944 | 31,587 | 14.2 |
+| act13 | regional | adults | 5,000 | 170,000 | 34 | $25 to $43 | $34 | 5,050 | 1,694 | 24,063 | $34 | 5,687 | 23,370 | 40,223 | 6.8 |
+| act14 | regional | adults | 5,800 | 209,000 | 36 | $27 to $45 | $36 | 5,858 | 1,881 | 27,979 | $36 | 6,597 | 28,504 | 45,354 | 6.8 |
+| act15 | regional | older adults | 5,100 | 163,000 | 32 | $24 to $40 | $32 | 5,151 | 1,826 | 19,410 | $32 | 5,801 | 22,635 | 40,175 | 4 |
+| act16 | national | kids and families | 6,900 | 304,000 | 44.1 | $32 to $54 | $43 | 6,969 | -4,343 | 27,422 | $43 | 7,537 | 20,107 | 35,758 | 7.2 |
+| act17 | national | teens and young adults | 7,600 | 365,000 | 48 | $35 to $59 | $47 | 7,676 | -4,241 | 39,719 | $47 | 8,300 | 25,111 | 22,790 | 18 |
+| act18 | national | adults | 7,200 | 338,000 | 46.9 | $34 to $58 | $46 | 7,272 | -3,500 | 30,045 | $46 | 7,865 | 23,792 | 37,315 | 9 |
+| act19 | national | adults | 8,300 | 415,000 | 50 | $36 to $62 | $49 | 8,377 | -4,517 | 34,589 | $50 | 8,857 | 27,848 | 38,314 | 10 |
+| act20 | national | older adults | 7,000 | 315,000 | 45 | $33 to $55 | $44 | 7,070 | -3,931 | 21,532 | $44 | 7,647 | 21,450 | 36,438 | 4.8 |
+| act21 | headliner | kids and families | 10,800 | 687,000 | 63.6 | $46 to $84 | $69 | 9,474 | -33,290 | 12,177 | $70 | 9,499 | -22,075 | -9,843 | 8.5 |
+| act22 | headliner | teens and young adults | 12,400 | 852,000 | 68.7 | $52 to $95 | $85 | 9,543 | -40,860 | 14,646 | $85 | 9,676 | -29,581 | -35,517 | 20.5 |
+| act23 | headliner | adults | 11,600 | 787,000 | 67.8 | $51 to $92 | $79 | 9,551 | -32,479 | 14,002 | $80 | 9,578 | -20,723 | -11,794 | 10.8 |
+| act24 | headliner | older adults | 11,000 | 714,000 | 64.9 | $48 to $87 | $72 | 9,500 | -29,995 | 6,591 | $73 | 9,527 | -18,547 | -7,182 | 5.5 |
+
+Default settings, one concert in the season. The effect on the day is against the same day with the hall dark, after the booking price. A Saturday with no concert has a 8.3% chance of a serious incident under the same default security.
+
+#### Ticket price for a regional act and a headliner, Tuesday
+
+Below its best price the headliner simply sells out. Every dollar under it is given away.
+
+| act | level | price point | ticket | people in the hall | seats filled % | ticket income | ticket profit | fair visitors | effect on the day |
+|---|---|---|---|---|---|---|---|---|---|
+| act13 | regional | free with admission | $0 | 7,533 | 73.9 | 0 | -170,000 | 75,206 | -104,260 |
+| act13 | regional | half the floor | $13 | 7,266 | 71.2 | 94,457 | -75,543 | 77,543 | -42,997 |
+| act13 | regional | floor of the band | $25 | 6,258 | 61.4 | 156,458 | -13,542 | 76,415 | 14,394 |
+| act13 | regional | reference | $34 | 5,050 | 49.5 | 171,694 | 1,694 | 75,061 | 24,063 |
+| act13 | regional | top of the band | $43 | 3,669 | 36 | 157,756 | -12,244 | 73,515 | 3,689 |
+| act13 | regional | 25% over the top | $54 | 2,112 | 20.7 | 114,063 | -55,937 | 71,771 | -47,318 |
+| act13 | regional | 50% over the top | $65 | 998 | 9.8 | 64,869 | -105,131 | 70,523 | -101,756 |
+| act23 | headliner | free with admission | $0 | 10,200 | 100 | 0 | -787,000 | 77,571 | -694,061 |
+| act23 | headliner | half the floor | $26 | 10,200 | 100 | 265,200 | -521,800 | 81,141 | -472,362 |
+| act23 | headliner | floor of the band | $51 | 10,199 | 100 | 520,135 | -266,865 | 81,139 | -217,432 |
+| act23 | headliner | reference | $68 | 10,141 | 99.4 | 689,584 | -97,416 | 81,075 | -48,247 |
+| act23 | headliner | top of the band | $92 | 7,458 | 73.1 | 686,130 | -100,870 | 78,070 | -63,930 |
+| act23 | headliner | 25% over the top | $115 | 3,948 | 38.7 | 453,999 | -333,001 | 74,138 | -312,225 |
+| act23 | headliner | 50% over the top | $138 | 1,672 | 16.4 | 230,747 | -556,253 | 71,590 | -546,163 |
+
+#### A season's bill, today start
+
+| bill | booking prices | tickets yr 1 | ticket profit yr 1 | visitors yr 1 | visitors, 5-yr mean | net yr 1 | satisfaction yr 1 | cash change after first winter | lowest winter cash change | reputation after yr 5 | five-season net | acts lost for want of a deposit, 5 yrs | balanced: loan paid by yr 5 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| All local | 504,000 | 29,458 | 22,507 | 992,395 | 962,000 | 419,534 | 71.73 | 167,534 | -603,084 | 0.974 | 941,432 | 7.4 | 54.3 |
+| Balanced | 2,915,000 | 65,260 | -3,978 | 1,045,197 | 1,040,617 | 694,154 | 73.4 | -763,346 | -1,166,323 | 0.995 | 3,356,531 | 9 | 80.7 |
+| Star-heavy | 4,986,000 | 77,249 | -472,427 | 1,070,114 | 1,068,898 | 384,741 | 73.36 | -2,108,259 | -2,848,421 | 0.993 | 1,918,308 | 20.7 | 71.7 |
+
+Ten nights at the best ticket price for each night. The run has no loan and enough cash that no deposit is ever missed, so the winter cash figures are changes from opening day. The last two columns use the balanced manager with the real loan and the real starting cash.
+
+#### Headliners with and without Grandstand Field, Tuesday
+
+| act | audience | Grandstand Field | seats | best price | tickets | ticket profit | effect on the day |
+|---|---|---|---|---|---|---|---|
+| act21 | kids and families | without | 10,200 | $69 | 9,474 | -33,290 | 12,177 |
+| act21 | kids and families | with | 16,200 | $63 | 12,661 | 110,648 | 170,576 |
+| act22 | teens and young adults | without | 10,200 | $85 | 9,543 | -40,860 | 14,646 |
+| act22 | teens and young adults | with | 16,200 | $73 | 14,094 | 176,856 | 247,883 |
+| act23 | adults | without | 10,200 | $79 | 9,551 | -32,479 | 14,002 |
+| act23 | adults | with | 16,200 | $69 | 13,605 | 151,750 | 216,690 |
+| act24 | older adults | without | 10,200 | $72 | 9,500 | -29,995 | 6,591 |
+| act24 | older adults | with | 16,200 | $65 | 12,900 | 124,501 | 173,256 |
+
+The parcel costs $2,400,000 and $120,000 a year to keep, not counted here.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| The roster | 24 acts | design choice, in `src/data/acts.ts`. Ohio does not publish what it pays |
+| Price response | power 2.5 | design choice. Income peaks at the reference price when seats are no limit |
+| Headliners before they share the same fans | 2 | design choice |
+| Lift in the whole fair from a big name | about 0.3% for one headliner, 2% at most | design choice, small on purpose |
+| Deposit | 50% | spec |
+| Share of a free show's crowd that came for it | 35% | design choice |
+
+### How E4 was read, and what was added
+
+- **A policy with no bill keeps the three original tiers**, numbers and all. That is still the default, so the scripted managers did not move. The game should set `bill`.
+- **An act is an id, a level, an audience and four numbers.** A test fails if anyone adds a field. There is no name and no kind of music in the simulation.
+- **An act reaches the night only through its crowd.** Teens and young adults raise the unsupervised share, older adults lower it, by the same rule as any other guest.
+- **Friends come from the act's own audience.** The original tiers spread them over all guests.
+- **Season one has no winter before it**, so its acts are paid in full at the fair. The first deposits fall due the next winter, before repairs and land.
+- **An act the fair cannot put a deposit on is not booked**, in calendar order. Dropping a signed act forfeits the deposit.
+- **Added: headliners share fans.** Past two a season each draws a little less, like deal days and closing shows.
+
+### What looked wrong or arbitrary in E4
+
+- **Deposits are heavy next to the real starting cash.** With the loan running, the balanced manager loses 9 acts over five years on the balanced bill for want of a deposit, and 20.7 on the star-heavy one.
+- **The best price is almost always the reference price.** Only headliners in the hall have a real pricing decision, since they sell out.
+- **Acts for teens lose some of their Saturday value** to trouble, because the default Saturday security is thin. With the weighted plan that should shrink. It was not tested here.
+- **The Saturday loss on a headliner is small next to its price.** A few thousand dollars either way on a booking near $700,000 decides it, so a small change elsewhere in the model could tip it.
+- **The effect on a packed Saturday leans on parking.** With a park-and-ride lot running, a Saturday headliner may pay. That was not tested either.
+
+### Questions for the designer, E4
+
+1. Should an act's price band be shown to the player, or learned from last year's sales?
+2. When cash is short, should the fair keep the act it wants most instead of the first on the calendar?
+3. Should the same act draw less if it comes back the next year?

@@ -79,7 +79,14 @@ export interface Policy {
   // Addendum 4. Empty by default.
   /** One theme card or none for each of the 12 days. */
   calendar: (CardId | null)[];
+  // Addendum 5. Null by default.
+  /** An act and a ticket price, or nothing, for each of the 12 nights. Null keeps the three original tiers in `concerts`. */
+  bill: (Booking | null)[] | null;
 }
+
+/** A price of 0 makes the show free with admission. */
+export interface Booking { act: string; price: number }
+export interface PaidBooking { day: number; act: string; /** Deposit paid last winter. */ paid: number }
 
 export type CardId = 'senior' | 'freeMorning' | 'seniorMorning' | 'family' | 'veterans' | 'college' | 'kids' | 'sensory' | 'charity' | 'cause';
 
@@ -119,7 +126,7 @@ export interface ThemeCard {
 /** Repairs ordered in winter. They finish before the next season. */
 export interface Works { lots: number; projects: ProjectId[] }
 
-export interface Ride { cls: number; model: number; name: string; /** Heights admitted, inches. */ min: number; max: number; age: number; /** Seasons since it joined this lineup, 99 for an old hand. */ since: number }
+export interface Ride { cls: number; model: number; name: string; /** Riders an hour while it runs. */ perHour: number; /** Heights admitted, inches. */ min: number; max: number; age: number; /** Seasons since it joined this lineup, 99 for an old hand. */ since: number }
 
 export interface Deal { asset: AssetId; amount: number; yearsLeft: number }
 
@@ -188,6 +195,10 @@ export interface FairState {
   deals: Deal[];
   /** Seasons since each food item arrived, -1 when nobody sells it. */
   itemAge: number[];
+  /** True when rides have an hourly capacity and lines (Addendum 5). Follows `live` unless set apart. */
+  rideLines: boolean;
+  /** Acts signed last winter with a deposit. Null before the first winter, and while the bill is not in use. */
+  bookings: PaidBooking[] | null;
 }
 
 export interface DayContext {
@@ -217,7 +228,7 @@ export type SatisfactionLine =
   | 'crowding' | 'gateQueue' | 'foodQueue' | 'litter' | 'heat' | 'price' | 'menuPrice'
   | 'parkingPrice' | 'fullLots' | 'rides' | 'patrols' | 'incidents' | 'busRide' | 'complaints'
   | 'shabby' | 'halls' | 'ownStands' | 'familyRides'
-  | 'dealDay' | 'show' | 'exitQueue';
+  | 'dealDay' | 'show' | 'exitQueue' | 'rideQueue';
 
 export interface DayResult {
   day: number;
@@ -244,6 +255,15 @@ export interface DayResult {
   ridesHourly: number[];
   /** Ride spending at normal prices, a count of rides taken. */
   rideUnits: number;
+  // Addendum 5. All zero while ride lines are off.
+  /** Rides guests set out to take, and ride spending lost to lines by class: thrill, family, kiddie. */
+  rideAttempts: number;
+  rideLost: number[];
+  /** Minutes in line by [class][hour], and by hour on the slowest rides for small children. */
+  rideWaits: number[][];
+  smallWaits: number[];
+  /** Ride-hours lost to breakdowns. */
+  rideOutages: number;
   /** Beer sold after 18:00, part of drink sales. */
   beer: number;
   /** Mean tension over the zones from 20:00. */
@@ -255,6 +275,8 @@ export interface DayResult {
   concertTickets: number;
   concertRevenue: number;
   concertCost: number;
+  /** People in the hall. The same as tickets sold unless the show was free. */
+  hallGuests: number;
   busCost: number;
   busRiders: number;
   securityCost: number;
@@ -320,6 +342,46 @@ export interface SeasonResult {
   incidents: Incident[];
   accident: boolean;
   reputationHit: number;
+  /** Deposits for this season's acts that left the bank before it began. Counted in the costs, so given back to cash once. */
+  prepaid: number;
+  /** Only filled in for managers that read it. Nothing in the simulation uses it. */
+  mood?: SeasonMood;
+}
+
+/** Why a vendor is unhappy. */
+export type MoodCause = 'commission' | 'dealDays' | 'cheapStand' | 'noHookup' | 'longLines' | 'weather';
+
+export interface VendorMood {
+  id: number;
+  tier: Tier;
+  /** 0 to 100. 100 is sure to come back. */
+  mood: number;
+  /** Mood points each cause takes away on its own, largest first. Causes that take nothing are left out. */
+  causes: { cause: MoodCause; points: number }[];
+}
+
+/** Warnings come in this order, one step a day at most. */
+export type WarningKind = 'note' | 'letter' | 'complaint';
+export interface MoodWarning {
+  day: number;
+  kind: WarningKind;
+  /** The grade of stand it speaks for, 1 to 4, and what to call the group. */
+  grade: number;
+  from: string;
+  /** Share of that grade that is unhappy. */
+  unhappy: number;
+  /** The two largest causes, largest first. */
+  causes: [MoodCause, MoodCause];
+}
+
+export interface SeasonMood {
+  /** After each day: average mood, and the share of unhappy vendors in each grade (0 for a grade with no stands). */
+  days: { day: number; mood: number; unhappy: number[] }[];
+  /** Every vendor at closing day. */
+  vendors: VendorMood[];
+  warnings: MoodWarning[];
+  /** The settings that vendors were living with. */
+  plan: { commission: number; dealDays: number[] };
 }
 
 export interface WinterReport {
@@ -339,4 +401,6 @@ export interface WinterReport {
   returnByCategory: number[];
   /** Return rate of vendors by grade. */
   returnByGrade: number[];
+  /** Acts left unsigned because the deposit was out of reach. */
+  actsDropped: number;
 }

@@ -1,4 +1,5 @@
 import { TUNABLES as T } from '../tunables.ts';
+import { bookActs } from './acts.ts';
 import { clamp } from './rng.ts';
 import { apportion, openBooths, winterBooths } from './halls.ts';
 import { nextItemAges } from './items.ts';
@@ -15,9 +16,9 @@ export function annuity(balance: number, rate: number, years: number): number {
 
 /**
  * A fresh fair. `rundown` is the game's default start. `today` is the calibration reference, with the new systems
- * (grades, variety, lineup, halls, sponsor deals) held neutral unless `live` is set.
+ * (grades, variety, lineup, halls, sponsor deals) held neutral unless `live` is set. Ride lines follow `live` unless set apart.
  */
-export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown'): FairState {
+export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown', rideLines = live): FairState {
   const opening = openingVendors(seed);
   const L = T.loan, R = T.starts.rundown;
   const base: FairState = {
@@ -28,7 +29,7 @@ export function newFair(seed: number, start: StartKind = T.starts.default, live 
     fired: false,
     start, live, lots: { ...T.vendors.openingLots }, hallStage: T.halls.booths.length - 1, landmarks: 1, projects: T.projects.list.map((x) => x.id),
     crowdIndex: 1, carnival: T.rides.contracts.length - 1, shunned: 0, rides: todayLineup(), booths: [...T.halls.todayMix],
-    deals: openingDeals(defaultPolicy().sponsorAssets, 1, 1), itemAge: T.items.list.map(() => 99),
+    deals: openingDeals(defaultPolicy().sponsorAssets, 1, 1), itemAge: T.items.list.map(() => 99), rideLines, bookings: null,
   };
   if (start === 'today') return base;
   const vendors = rundownVendors(seed, opening.perWeight);
@@ -45,7 +46,7 @@ export function newFair(seed: number, start: StartKind = T.starts.default, live 
 /** Closing day: bank the season, pay the lender, and deal with a missed payment. */
 export function collectLoan(state: FairState, season: SeasonResult, p: Policy): { state: FairState; missed: boolean; paid: number; sold: ParcelId | null } {
   const L = T.loan;
-  let cash = state.cash + season.net;
+  let cash = state.cash + season.net + season.prepaid;
   let parcels = state.parcels;
   const loan: Loan = { ...state.loan };
   let sold: ParcelId | null = null;
@@ -95,7 +96,9 @@ export function winter(state: FairState, season: SeasonResult, next: Policy, buy
   const target = 1 + R.perPoint * (season.satisfaction - T.satisfaction.reference);
   const reputation = clamp(state.reputation + R.adjust * (target - state.reputation) - season.reputationHit, R.min, R.max);
 
-  const { cash: left, ...built } = applyWorks(state, works);
+  // Acts are signed before anything is built.
+  const signed = bookActs(next, state.cash);
+  const { cash: left, ...built } = applyWorks({ ...state, cash: signed.cash }, works);
   let cash = left;
   const parcels = [...state.parcels];
   let building = false;
@@ -121,9 +124,9 @@ export function winter(state: FairState, season: SeasonResult, next: Policy, buy
   } : {};
 
   return {
-    report: v.report,
+    report: { ...v.report, actsDropped: signed.dropped },
     state: {
-      ...state, ...built, ...live, cash, reputation, parcels, underConstruction: building,
+      ...state, ...built, ...live, bookings: signed.bookings, cash, reputation, parcels, underConstruction: building,
       year: state.year + 1,
       novelty: clamp(novelty, N.min, N.max),
       wear: clamp(state.wear + M.wearPerSeason - M.inspectionRestore * next.staff.maintenance, 0, 1),

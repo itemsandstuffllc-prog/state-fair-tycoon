@@ -3,6 +3,8 @@ import { clamp, sum } from './rng.ts';
 import { hallEffect } from './halls.ts';
 import type { HallEffect } from './halls.ts';
 import { lineupIndex, rideMultipliers, smallChildChoice } from './rides.ts';
+import { linePlan } from './lines.ts';
+import type { LinePlan } from './lines.ts';
 import { clutter } from './sponsors.ts';
 import type { FairState, LotKind, Policy, ProjectId, Works } from './types.ts';
 
@@ -31,6 +33,8 @@ export interface SiteEffects {
   foodCap: number;
   /** Satisfaction from the fair's own stands. */
   ownStands: number;
+  /** Who wants which rides, and what each ride can take. Null while ride lines are off. */
+  lines: LinePlan | null;
 }
 
 /** Share of the real fair that is open, from lots, booths, landmarks and the carnival. */
@@ -45,8 +49,9 @@ export function openShare(state: FairState): number {
 export function siteEffects(state: FairState, p: Policy): SiteEffects {
   const O = T.ownStands, n = ownStandCount(p);
   const ownStands = O.localBonus[0] * Math.min(1, n * O.localBonus[1]) + O.cheapBonus * n * clamp(1 - p.ownStandPrice, 0, 1);
+  const lines = state.rideLines ? linePlan(state.rides) : null;
   if (!state.live) {
-    return { draw: 1, comfort: 1, cost: 1, staff: 1, rentals: 1, landmarks: 1, clutter: 0, rides: [1, 1, 1, 1], familyRides: 0, hall: hallEffect(state), shabby: 0, foodCap: 1, ownStands };
+    return { lines, draw: 1, comfort: 1, cost: 1, staff: 1, rentals: 1, landmarks: 1, clutter: 0, rides: [1, 1, 1, 1], familyRides: 0, hall: hallEffect(state), shabby: 0, foodCap: 1, ownStands };
   }
   const open = openShare(state);
   const booths = T.halls.booths[state.hallStage]! / T.money.indoorBooths;
@@ -65,7 +70,7 @@ export function siteEffects(state: FairState, p: Policy): SiteEffects {
     hall: hallEffect(state),
     shabby: clamp(G.shabby[0] * (popups - G.shabbyFrom), 0, G.shabby[1]),
     foodCap: 1 - (G.foodCapCut * Math.max(0, popups - G.shabbyFrom)) / (1 - G.shabbyFrom),
-    ownStands,
+    ownStands, lines,
   };
 }
 

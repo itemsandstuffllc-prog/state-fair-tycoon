@@ -59,6 +59,7 @@ function todayPolicy(): Policy {
     showDays: [],
     exitStaff: 1,
     calendar: Array(12).fill(null),
+    bill: null,
   };
 }
 

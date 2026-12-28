@@ -218,7 +218,7 @@ ${md(['setting', 'value', 'where it comes from'], [
 - **Shifted visits are worked out from the calendar before any weather**, so the order of play cannot change them.
 - **The real calendar here is the cards alone.** The $3 Thursdays are shown as a separate row, because they belong to Addendum 3. The first Thursday was also a kids' day in Ohio. One card a day means it holds the sensory morning only.
 - **The everyday-discount plan alternates Family Discount Day and Senior Day**, the two deepest cuts.
-- **"A heavy load on kiddie rides" is not modeled.** Rides have no queues or capacity yet.
+- **"A heavy load on kiddie rides" is not modeled.** Rides have no queues or capacity in this part. Addendum 5 adds them.
 - **Health screenings and the free tribute concert** from Ohio's Senior Day are left out.
 
 ## What looked wrong or arbitrary in Addendum 4
@@ -234,6 +234,8 @@ ${md(['setting', 'value', 'where it comes from'], [
 3. Should some guests dislike a calendar with too many cause and sponsor days?
 
 ## Next steps across Addenda 2 to 4
+
+Addendum 5 has since done the first two.
 
 1. **Give rides capacity and queues.** Family Discount Day and Kids Day should strain the kiddie rides, and today they cannot.
 2. **Show vendor mood during the season.** Commission, deal days and cheap own stands all look like free money until winter.

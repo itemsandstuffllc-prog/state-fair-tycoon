@@ -1,7 +1,9 @@
 import { TUNABLES as T } from '../tunables.ts';
+import { depositsPaid } from './acts.ts';
 import { stream, sum } from './rng.ts';
 import { seasonContexts } from './context.ts';
-import { simulateDay, spareRoom } from './day.ts';
+import { beginDay, dayOver, finishDay, playThrough, spareRoom } from './day.ts';
+import type { DayState } from './day.ts';
 import { smallChildChoice } from './rides.ts';
 import { shiftedVisits } from './themes.ts';
 import { parcelEffects } from './policy.ts';
@@ -9,11 +11,26 @@ import { TIERS, foodMarkets, hookupsRented, meanQuality, settle } from './vendor
 import { isDealDay } from './events.ts';
 import { hallRent } from './halls.ts';
 import { siteEffects } from './site.ts';
+import type { SiteEffects } from './site.ts';
+import type { ParcelEffects } from './policy.ts';
+import type { FoodMarkets } from './vendors.ts';
 import { sponsorIncome } from './sponsors.ts';
 import type { CostLines, DayContext, DayResult, FairState, Policy, RevenueLines, SeasonResult } from './types.ts';
 
-/** Plays the 12 days and settles the books. Does not change the state. */
-export function simulateSeason(state: FairState, p: Policy, forced?: DayContext[]): SeasonResult {
+/** A season under way. Plain data, like DayState, so a game can save between days. */
+export interface SeasonState {
+  contexts: DayContext[]; summer: string;
+  market: FoodMarkets; dealMarket: FoodMarkets; parcels: ParcelEffects; site: SiteEffects;
+  /** Share of each day's draw that moves to discount days. */
+  moved: number[];
+  accident: boolean; accidentDay: number;
+  /** Share of tomorrow's demand lost to bad press. */
+  press: number;
+  days: DayResult[];
+}
+
+/** Opens a season: markets, weather and the season's luck are settled, and no day has been played. */
+export function beginSeason(state: FairState, p: Policy, forced?: DayContext[]): SeasonState {
   const drawn = seasonContexts(state.seed, state.year);
   const contexts = forced ?? drawn.days;
   const market = foodMarkets(state, p);
@@ -21,8 +38,6 @@ export function simulateSeason(state: FairState, p: Policy, forced?: DayContext[
   const dealMarket = p.dealDays.length > 0 ? foodMarkets(state, p, true) : market;
   const e = parcelEffects(state);
   const site = siteEffects(state, p);
-  const days: DayResult[] = [];
-  const M = T.money;
 
   // A serious ride accident is rare. It shuts the midway the next day and scars the fair's name.
   const luck = stream(state.seed, 'accident', state.year);
@@ -34,23 +49,47 @@ export function simulateSeason(state: FairState, p: Policy, forced?: DayContext[
   const usual = T.demand.baseDraw * state.reputation * state.novelty * site.draw;
   const moved = p.calendar.some((c) => c !== null)
     ? shiftedVisits(p, weights, smallChildChoice(state.rides), (d) => spareRoom(usual * weights[d]!, p, e, T.themes.crowdedOut)) : weights.map(() => 0);
+  return { contexts, summer: drawn.summer, market, dealMarket, parcels: e, site, moved, accident, accidentDay, press: 0, days: [] };
+}
 
-  let press = 0;
-  for (const c of contexts) {
-    let d = simulateDay(state, p, isDealDay(p, c.day) ? dealMarket : market, e, { ...c, press, shifted: moved[c.day] ?? 0 }, site);
-    if (accident && c.day === accidentDay + 1) d = { ...d, contribution: d.contribution - d.rides * T.midway.fairShare, rides: 0, rideUnits: 0, ridesHourly: d.ridesHourly.map(() => 0) };
-    days.push(d);
-    press *= T.demand.pressDecay;
-    for (const i of d.incidents) press += i.kind === 'brawl' ? T.incidents.brawlPress : i.kind === 'panic' ? T.incidents.panicPress : 0;
-    if (accident && c.day === accidentDay) press += T.midway.accidentReputation;
-    press = Math.min(0.4, press);
-  }
+/** Opens the next day of a season at 9:00. Step it with advanceHour, then hand it to closeDay. */
+export function openDay(state: FairState, p: Policy, season: SeasonState): DayState {
+  const c = season.contexts[season.days.length];
+  if (!c) throw new Error('every day of this season has been played');
+  const ctx = { ...c, press: season.press, shifted: season.moved[c.day] ?? 0 };
+  return beginDay(state, p, isDealDay(p, c.day) ? season.dealMarket : season.market, season.parcels, ctx, season.site);
+}
 
+/** Books a finished day and carries its press into the next one. Returns the season a day later. */
+export function closeDay(season: SeasonState, day: DayState): SeasonState {
+  if (!dayOver(day)) throw new Error('play every hour before closing the day');
+  const { accident, accidentDay } = season;
+  let d = finishDay(day);
+  if (accident && d.day === accidentDay + 1) d = { ...d, contribution: d.contribution - d.rides * T.midway.fairShare, rides: 0, rideUnits: 0, ridesHourly: d.ridesHourly.map(() => 0), rideAttempts: 0, rideLost: [0, 0, 0], rideWaits: d.rideWaits.map((r) => r.map(() => 0)), smallWaits: d.smallWaits.map(() => 0), satisfaction: d.satisfaction - d.satisfactionLines.rideQueue, satisfactionLines: { ...d.satisfactionLines, rideQueue: 0 } };
+  let press = season.press * T.demand.pressDecay;
+  for (const i of d.incidents) press += i.kind === 'brawl' ? T.incidents.brawlPress : i.kind === 'panic' ? T.incidents.panicPress : 0;
+  if (accident && d.day === accidentDay) press += T.midway.accidentReputation;
+  return { ...season, press: Math.min(0.4, press), days: [...season.days, d] };
+}
+
+/** Plays the 12 days and settles the books. Does not change the state. */
+export function simulateSeason(state: FairState, p: Policy, forced?: DayContext[]): SeasonResult {
+  let season = beginSeason(state, p, forced);
+  while (season.days.length < season.contexts.length) season = closeDay(season, playThrough(openDay(state, p, season)));
+  return finishSeason(state, p, season);
+}
+
+/** Settles the books once every day has been played. */
+export function finishSeason(state: FairState, p: Policy, season: SeasonState): SeasonResult {
+  const { days, market, parcels: e, site, accident } = season;
+  if (days.length < season.contexts.length) throw new Error('the season is not over');
+  const M = T.money;
   const total = (f: (d: DayResult) => number) => sum(days.map(f));
   const visitors = total((d) => d.visitors);
   const foodSpend = total((d) => sum(d.food[0]!) + sum(d.food[1]!));
   const rideSpend = total((d) => d.rides);
   const settlements = settle(state, p, days);
+  const deposits = depositsPaid(state, p);
   const usedHookups = hookupsRented(state, p);
 
   const revenue: RevenueLines = {
@@ -75,7 +114,7 @@ export function simulateSeason(state: FairState, p: Policy, forced?: DayContext[
     wages: site.staff * seasonHours * (T.staff.gate * p.staff.gate + T.staff.sanitation * p.staff.sanitation + T.staff.maintenance * p.staff.maintenance + T.staff.other),
     security: total((d) => d.securityCost) + T.security.fixed * site.cost,
     sanitation: M.sanitationFixed * site.cost + visitors * M.sanitationPerGuest,
-    entertainment: M.freeStages * site.cost + total((d) => d.concertCost),
+    entertainment: M.freeStages * site.cost + total((d) => d.concertCost) + deposits.lost,
     buses: total((d) => d.busCost),
     utilities: M.utilitiesFixed * site.cost + visitors * M.utilitiesPerGuest,
     marketing: p.marketing,
@@ -94,7 +133,7 @@ export function simulateSeason(state: FairState, p: Policy, forced?: DayContext[
   const totalRevenue = sum(Object.values(revenue));
   const totalCost = sum(Object.values(costs));
   return {
-    year: state.year, summer: drawn.summer, days, visitors,
+    year: state.year, summer: season.summer, days, visitors,
     satisfaction: visitors > 0 ? total((d) => d.satisfaction * d.visitors) / visitors : 0,
     foodSpend, rideSpend, revenue, costs, totalRevenue, totalCost, net: totalRevenue - totalCost,
     vendorCount: state.vendors.length,
@@ -104,5 +143,6 @@ export function simulateSeason(state: FairState, p: Policy, forced?: DayContext[
     vendorQuality: meanQuality(state.vendors),
     settlements, incidents: days.flatMap((d) => d.incidents), accident,
     reputationHit: total((d) => d.incidentReputation) + (accident ? T.midway.accidentReputation : 0),
+    prepaid: deposits.credit,
   };
 }

@@ -1,15 +1,13 @@
 /** Runs every experiment, writes results/*.csv and results/REPORT.md. Usage: node src/runners/experiments.ts [seeds] */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { runLab } from './lab.ts';
-import type { Table } from './lab.ts';
+import { toCsv as csv } from './csv.ts';
 import { buildReport } from './report.ts';
 import { allTargets } from './targets.ts';
 
 const n = Number(process.argv[2] ?? 1000);
 const out = new URL('../../results/', import.meta.url);
 mkdirSync(out, { recursive: true });
-const csv = (t: Pick<Table, 'columns' | 'rows'>) => [t.columns, ...t.rows]
-  .map((r) => r.map((c) => (/[",\n]/.test(String(c)) ? `"${String(c).replaceAll('"', '""')}"` : c)).join(',')).join('\n') + '\n';
 
 const lab = runLab(n);
 const targets = allTargets(lab.metrics);

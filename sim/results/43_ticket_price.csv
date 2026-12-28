@@ -1,0 +1,15 @@
+act,level,price point,ticket,people in the hall,seats filled %,ticket income,ticket profit,fair visitors,effect on the day
+act13,regional,free with admission,$0,7533,73.9,0,-170000,75206,-104260
+act13,regional,half the floor,$13,7266,71.2,94457,-75543,77543,-42997
+act13,regional,floor of the band,$25,6258,61.4,156458,-13542,76415,14394
+act13,regional,reference,$34,5050,49.5,171694,1694,75061,24063
+act13,regional,top of the band,$43,3669,36,157756,-12244,73515,3689
+act13,regional,25% over the top,$54,2112,20.7,114063,-55937,71771,-47318
+act13,regional,50% over the top,$65,998,9.8,64869,-105131,70523,-101756
+act23,headliner,free with admission,$0,10200,100,0,-787000,77571,-694061
+act23,headliner,half the floor,$26,10200,100,265200,-521800,81141,-472362
+act23,headliner,floor of the band,$51,10199,100,520135,-266865,81139,-217432
+act23,headliner,reference,$68,10141,99.4,689584,-97416,81075,-48247
+act23,headliner,top of the band,$92,7458,73.1,686130,-100870,78070,-63930
+act23,headliner,25% over the top,$115,3948,38.7,453999,-333001,74138,-312225
+act23,headliner,50% over the top,$138,1672,16.4,230747,-556253,71590,-546163

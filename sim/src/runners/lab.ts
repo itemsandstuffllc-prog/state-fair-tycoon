@@ -4,7 +4,7 @@ import { BOTS } from '../bots.ts';
 import { makeContext, seasonContexts } from '../core/context.ts';
 import { simulateDay } from '../core/day.ts';
 import { isDealDay } from '../core/events.ts';
-import { newFair } from '../core/offseason.ts';
+import { earlierFair as newFair } from './earlier.ts';
 import { defaultPolicy, parcelEffects } from '../core/policy.ts';
 import { fixedBot, runFair } from '../core/run.ts';
 import type { RunResult } from '../core/run.ts';
@@ -13,6 +13,10 @@ import { foodMarkets, side } from '../core/vendors.ts';
 import type { DayContext, DayResult, FairState, Policy, SeasonResult, Weather } from '../core/types.ts';
 import { runEventsLab } from './events.ts';
 import { runGrowthLab } from './growth.ts';
+import { runHoursLab } from './hours.ts';
+import { runLinesLab } from './lines.ts';
+import { runActsLab } from './acts.ts';
+import { runMoodLab } from './mood.ts';
 import { runThemesLab } from './themes.ts';
 import { mean, quantile, seeds, share } from './stats.ts';
 
@@ -50,7 +54,14 @@ export function reputationValue(base: SeasonResult[]): number {
 
 export interface Lab { tables: Table[]; metrics: Record<string, number> }
 
+/** Every experiment. Addendum 5 runs on its own fairs, so the earlier tables come out the same with or without it. */
 export function runLab(n = 1000): Lab {
+  const labs = [runEarlierLab(n), runHoursLab(n), runLinesLab(n), runMoodLab(n), runActsLab(n)];
+  return { tables: labs.flatMap((l) => l.tables), metrics: Object.assign({}, ...labs.map((l) => l.metrics)) };
+}
+
+/** Experiments 1 to 36: the spec and Addenda 1 to 4, with every Addendum 5 system off. */
+export function runEarlierLab(n = 1000): Lab {
   const tables: Table[] = [];
   const M: Record<string, number> = {};
   const base = seeds(n).map((s) => simulateSeason(newFair(s, 'today'), defaultPolicy()));

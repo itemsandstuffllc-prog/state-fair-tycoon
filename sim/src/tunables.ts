@@ -769,4 +769,65 @@ export const TUNABLES = {
     // ANCHOR: Ohio 2026, one card for each named day (the first Thursday also had a kids' day). null is an unnamed day.
     ohio2026: ['kids', 'sensory', 'cause', 'cause', 'veterans', 'family', 'senior', null, 'college', 'charity', 'cause', null],
   },
+
+  // ---------------------------------------------------------------------------------------------
+  // Addendum 5. None of it acts in the `today` start with the later systems neutral.
+  // ---------------------------------------------------------------------------------------------
+
+  // E1. What a player can do between two hours. The changes themselves reuse the settings above.
+  midday: {
+    closeLeave: 0.25, // design choice: share of a zone's guests who go home when the player closes it early, below a fight's 0.35
+  },
+
+  // E3. Vendor mood, a readout of the winter decision to come. Nothing here changes an outcome.
+  mood: {
+    unhappyBelow: 86, // design choice: mood under which a vendor counts as unhappy, so a chance of leaving above about one in seven
+    bands: [40, 65, 86], // design choice: under these a vendor is ready to leave, unhappy, uneasy. The rest are settled
+    smallestGroup: 3, // design choice: a grade with fewer stands than this does not speak up
+    // design choice: share of a grade that has to be unhappy for each warning, in order
+    warnings: [['note', 0.28], ['letter', 0.5], ['complaint', 0.65]],
+    groups: ['the pop-up stands', 'the trailer owners', 'the established operators', 'the signature stands'], // placeholders
+    settle: 1, // design choice: how far a vendor counts on normal trade for the days still to come. 0 would project today's pace
+    weatherExcuse: 0.5, // design choice: share of the points lost to weather that nobody blames on the fair
+    reactStep: 0.025, // design choice: how much the reacting manager lowers commission for each warning
+  },
+
+  // E4. Concert acts. The roster is in src/data/acts.ts. Used only when the policy has a bill.
+  acts: {
+    pricePower: 2.5, // design choice: with no limit on seats, ticket income peaks at an act's reference price. Higher is a sharper peak
+    night: [0.94, 1, 1, 1.02, 1.1, 1.15, 0.97], // Mon..Sun, design choice: ticket demand by night, a Tuesday is the reference
+    nightWeight: { local: 1, regional: 0.9, national: 0.6, headliner: 0.2 }, // design choice: fans of a big name come on any night
+    weather: { fine: 1, normal: 1, hot: 0.99, rain: 0.97, storm: 0.9 }, // design choice, storm as for the original tiers
+    // Who buys the tickets, by segment: families, adults, seniors, teens. design choice. This is all an audience is.
+    audiences: {
+      'kids and families': [0.74, 0.16, 0.04, 0.06],
+      'teens and young adults': [0.06, 0.42, 0, 0.52],
+      adults: [0.1, 0.74, 0.06, 0.1],
+      'older adults': [0.04, 0.38, 0.54, 0.04],
+    },
+    show: { local: 0.5, regional: 0.95, national: 1.25, headliner: 1.6 }, // design choice: show points, on the original scale of 0.5, 1.0 and 1.6
+    freeOwnDraw: 0.35, // design choice: share of a free show's crowd that came to the fair for it. The rest were there anyway
+    buzz: 0.0000006, // design choice, small on purpose: lift in every day's demand per ticket of draw above buzzFrom
+    buzzFrom: 6_000, // design choice
+    buzzCap: 0.02, // design choice
+    freshStars: 2, // design choice: headliners a season before they share the same fans and wallets
+    starFade: 0.2, // design choice
+    deposit: 0.5, // spec: half in winter
+  },
+
+  // E2. Ride capacity and lines. Riders an hour by kind of ride are in src/data/ohio_rides.ts.
+  // Real prices: $1 a credit and at least 3 credits a ride in 2022, a $38 wristband in 2026. Capacities are not published.
+  lines: {
+    wristbandRides: 12, // design choice: rides a wristband holder takes, so about $3.17 each at $38
+    payPerRide: 4.5, // design choice around the ANCHOR of at least 3 credits a ride at $1 (Ohio 2022)
+    wristbandShare: [0.6, 0.4, 0.1, 0.65], // design choice: share of ride spending that is wristbands, by segment
+    bands: [42, 55], // design choice: under 42 inches is a small child, under 55 an older child
+    patience: [25, 35, 45], // design choice: minutes guests will wait: small children, older children, everyone else
+    repairHours: 2, // design choice: hours to fix a ride at maintenance level 1.0
+    ordinaryAge: 7, // design choice: the major contract's opening age, where a ride breaks as often as the Midway's wear implies
+    frailPerYear: 0.09, // design choice: more breakdowns per year of age past that, fewer for newer rides
+    frailLeast: 0.4, // design choice
+    satisfaction: [7, 5], // design choice: points lost per hour in ride lines per visitor, cap
+    test: { oldRidesReputation: 0.756 }, // used by experiment 38 only: the reputation that draws 75% of today's crowd to the old rides
+  },
 } as const;

@@ -1,0 +1,13 @@
+start,settings,days compared,values compared,incidents in them,values that differ
+"today, newer systems neutral",Default,300,66320,4,0
+"today, newer systems neutral","Greedy, no officers",300,66965,133,0
+"today, newer systems neutral",Balanced with events and cards,300,66340,8,0
+"today, newer systems neutral",Every switch on,300,66300,0,0
+"today, newer systems on",Default,300,66320,4,0
+"today, newer systems on","Greedy, no officers",300,66965,133,0
+"today, newer systems on",Balanced with events and cards,300,66350,10,0
+"today, newer systems on",Every switch on,300,66300,0,0
+run-down,Default,300,66300,0,0
+run-down,"Greedy, no officers",300,66500,40,0
+run-down,Balanced with events and cards,300,66300,0,0
+run-down,Every switch on,300,66300,0,0

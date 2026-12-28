@@ -183,6 +183,29 @@ export const THEME_BOTS: typeof BOTS = {
   balanced: withEvents(EVENT_BOTS.balanced, (p, state, last) => { p.calendar = [...(state.live && expected(state, last) < 0.85 ? LEAN_CALENDAR : BALANCED_CALENDAR)]; }),
 };
 
+/**
+ * The balanced manager with events, held to a commission and a number of deal days it would not pick itself, to measure what a warning
+ * is worth. One that `reacts` answers each warning before the next season: the first cause it can do something about costs it one
+ * commission step or one deal day. The other never changes course. Kept apart from the sets above, like the event managers.
+ */
+export function moodBot(name: string, reacts: boolean, commission: number, dealDays: number[]): Bot {
+  const base = EVENT_BOTS.balanced;
+  return {
+    ...base, name, readsMood: reacts,
+    policy: (state, last) => {
+      const p = base.policy(state, last), plan = reacts ? last?.mood?.plan : undefined;
+      p.commission = plan?.commission ?? commission;
+      p.dealDays = [...(plan?.dealDays ?? dealDays)];
+      if (reacts) for (const w of last?.mood?.warnings ?? []) {
+        const cause = w.causes.find((c) => c === 'commission' || c === 'dealDays');
+        if (cause === 'commission') p.commission = Math.max(T.vendors.defaultCommission, p.commission - T.mood.reactStep);
+        else if (cause === 'dealDays') p.dealDays.pop();
+      }
+      return p;
+    },
+  };
+}
+
 function withEvents(bot: Bot, change: (p: Policy, state: FairState, last: SeasonResult | null) => void): Bot {
   return { ...bot, policy: (state, last) => { const p = bot.policy(state, last); change(p, state, last); return p; } };
 }

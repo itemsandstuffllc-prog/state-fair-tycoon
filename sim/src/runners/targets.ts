@@ -152,12 +152,63 @@ export function checkThemeTargets(m: Record<string, number>, earlier: Target[]):
   return out;
 }
 
+/** Targets 45 to 49, Addendum 5 parts E1 and E2. `earlier` is every target checked before it on the same run. */
+export function checkHourAndLineTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, num, usd, pct, rule } = checker(m);
+  const missed = earlier.filter((t) => !t.hit).map((t) => t.id);
+  rule('45', 'Stepped day against the whole day', 'every field equal for every seed', `${num(m.steps_differ!)} of the values differ over ${num(m.steps_days!)} days, ${num(m.steps_seeds!)} seeds in each of 12 settings`, m.steps_differ === 0 && m.steps_seeds! >= 200);
+  rule('46a', 'Regression: ride lines off and mood ignored', 'all earlier targets pass', missed.length ? `missed: ${missed.join(', ')}` : `${earlier.length} of ${earlier.length} pass`, missed.length === 0);
+  rule('47a', 'Ride lines on: ride spend per head over a season', '$3.00 to $3.50', usd(m.season_on_ridesPerHead!), m.season_on_ridesPerHead! >= 3 && m.season_on_ridesPerHead! <= 3.5);
+  rule('47b', 'Ride sales lost to lines', 'fine Saturday 3% to 8%, normal Tuesday under 1%', `Sat ${pct(m.lines_real_sat!)}, Tue ${pct(m.lines_real_tue!)}`, m.lines_real_sat! >= 0.03 && m.lines_real_sat! <= 0.08 && m.lines_real_tue! < 0.01);
+  const w = (day: string, k: string) => `${num(m[`theme_${day}_real_card_${k}`]!, 1)} against ${num(m[`theme_${day}_real_plain_${k}`]!, 1)} minutes`;
+  const doubled = (day: string, k: string) => m[`theme_${day}_real_card_${k}`]! >= 2 * m[`theme_${day}_real_plain_${k}`]! && m[`theme_${day}_real_card_${k}`]! >= 5;
+  rule('48a', 'Family Discount Day on a Monday: longest wait on rides for small children', 'at least doubled, and at least 5 minutes', w('family', 'wait'), doubled('family', 'wait'));
+  rule('48b', 'Kids Day at midday: longest wait on rides for small children', 'at least doubled, and at least 5 minutes', w('kids', 'midday'), doubled('kids', 'midday'));
+  const cut = (day: string) => 1 - m[`theme_${day}_more_card_lost`]! / m[`theme_${day}_real_card_lost`]!;
+  rule('48c', 'Eight more kiddie rides on those days: sales lost to lines', 'cut by at least half', `Family Discount Day ${pct(cut('family'))} less, Kids Day ${pct(cut('kids'))} less`, cut('family') >= 0.5 && cut('kids') >= 0.5);
+  rule('49', "The run-down fair's old rides on a fine Saturday", 'at least 10% of ride sales lost at 75% of today\'s crowd', `${pct(m.lines_old_sat!)} at ${pct(m.lines_old_sat_crowd!)}`, m.lines_old_sat! >= 0.1 && Math.abs(m.lines_old_sat_crowd! - 0.75) < 0.02);
+  return out;
+}
+
+/** Targets 46 and 50 to 52, Addendum 5 part E3. */
+export function checkMoodTargets(m: Record<string, number>): Target[] {
+  const { out, pct, rule } = checker(m);
+  rule('46b', 'Vendor mood switched on', 'no result changes', `${m.mood_moved!} of ${m.mood_runs!} five-season runs changed`, m.mood_moved === 0);
+  rule('50', 'Mood and the winter decision', 'lowest band leaves at least three times as often as the highest', `${pct(m.mood_low_left!)} against ${pct(m.mood_high_left!)}`, m.mood_low_left! >= 3 * m.mood_high_left!);
+  rule('51a', '25% commission: a warning by day 4 of season one', 'at least 90% of runs', pct(m.warn_c250_d0_day4!), m.warn_c250_d0_day4! >= 0.9);
+  rule('51b', '15% with two deal days: a warning at any time in season one', 'at most 10% of runs', pct(m.warn_c150_d2_ever!), m.warn_c150_d2_ever! <= 0.1);
+  rule('51c', 'Twelve deal days: a warning by day 6 of season one', 'at least 90% of runs', pct(m.warn_c150_d12_day6!), m.warn_c150_d12_day6! >= 0.9);
+  rule('52a', 'Every warning names two different causes', 'all of them', `${m.warn_two!} of ${m.warn_all!}`, m.warn_two === m.warn_all);
+  rule('52b', 'The first cause matches the setting that was changed', 'at least 80% of the runs in target 51', `25% commission ${pct(m.warn_c250_d0_match!)}, twelve deal days ${pct(m.warn_c150_d12_match!)}`, Math.min(m.warn_c250_d0_match!, m.warn_c150_d12_match!) >= 0.8);
+  return out;
+}
+
+/** Targets 53 to 58, Addendum 5 part E4. `earlier` is every target up to Addendum 4 on the same run. */
+export function checkActTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m);
+  const old = earlier.filter((t) => t.id === '7a' || t.id === '7b');
+  rule('53', 'Regression: the three original tiers', 'targets 7a and 7b as before', `${old.filter((t) => t.hit).length} of 2 pass, ${old.map((t) => t.measured).join('; ')}`, old.length === 2 && old.every((t) => t.hit));
+  rule('54a', 'Best ticket price inside the band', 'every act, Tuesday and Saturday', pct(m.acts_inBand!), m.acts_inBand === 1);
+  rule('54b', 'A price 50% over the top of the band', 'lowers ticket income for every act', pct(m.acts_pastTop!), m.acts_pastTop === 1);
+  const levels = ['local', 'regional', 'national', 'headliner'];
+  rule('55', 'Booking price for each expected ticket', 'rises from local to headliner', levels.map((l) => `${l} ${usd(m[`acts_per_${l}`]!)}`).join(', '), levels.every((l, i) => i === 0 || m[`acts_per_${l}_min`]! > m[`acts_per_${levels[i - 1]}_max`]!));
+  const stars = ['act21', 'act22', 'act23', 'act24'];
+  rule('56', 'Headliners at their best price in the hall', 'positive on a Tuesday, negative on a packed Saturday', stars.map((a) => `${a} ${usd(m[`act_${a}_tue_all`]!, 0)} and ${usd(m[`act_${a}_sat_all`]!, 0)}`).join(', '), stars.every((a) => m[`act_${a}_tue_all`]! > 0 && m[`act_${a}_sat_all`]! < 0));
+  const three = (k: string, f: (x: number) => string) => `local ${f(m[`bill_local_${k}`]!)}, balanced ${f(m[`bill_balanced_${k}`]!)}, stars ${f(m[`bill_stars_${k}`]!)}`;
+  rule('57a', 'Balanced bill: five-season net', 'beats all-local and star-heavy', three('five', mil), m.bill_balanced_five! > Math.max(m.bill_local_five!, m.bill_stars_five!));
+  rule('57b', 'Star-heavy bill: attendance', 'highest of the three', three('vis', (x) => num(x)), m.bill_stars_vis! > Math.max(m.bill_local_vis!, m.bill_balanced_vis!));
+  rule('57c', 'Star-heavy bill: lowest winter cash', 'lowest of the three', three('low', mil), m.bill_stars_low! < Math.min(m.bill_local_low!, m.bill_balanced_low!));
+  rule('58', 'A headliner with Grandstand Field', 'at least one turns a ticket profit', `best ${usd(m.field_best!, 0)} with, ${usd(m.field_bestWithout!, 0)} without`, m.field_best! > 0);
+  return out;
+}
+
 /** Every target, in order. */
 export function allTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
   const second = [...first, ...checkGrowthTargets(m, first)];
   const third = [...second, ...checkEventTargets(m, second)];
-  return [...third, ...checkThemeTargets(m, third)];
+  const fourth = [...third, ...checkThemeTargets(m, third)];
+  return [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
 }
 
 /** Targets that gave way, by id, with the reason. Empty means every target is met. */

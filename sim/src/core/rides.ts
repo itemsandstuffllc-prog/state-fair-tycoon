@@ -1,5 +1,5 @@
 import { TUNABLES as T } from '../tunables.ts';
-import { OHIO_RIDES } from '../data/ohio_rides.ts';
+import { OHIO_RIDES, RIDES_PER_HOUR } from '../data/ohio_rides.ts';
 import { apportion } from './halls.ts';
 import { sum } from './rng.ts';
 import type { FairState, Policy, Ride } from './types.ts';
@@ -8,12 +8,12 @@ const R = T.rides;
 const CLASSES = [0, 1, 2];
 const KINDS = CLASSES.map((c) => OHIO_RIDES.filter((r) => r[1] === c));
 /** Every height that appears in a segment. */
-const HEIGHTS = [...new Set(R.heights.flatMap((rows) => rows.map(([h]) => h as number)))];
+export const HEIGHTS = [...new Set(R.heights.flatMap((rows) => rows.map(([h]) => h as number)))];
 
 /** A ride of a class, with the height limits of a real one of that class. `named` keeps the real name too. */
 function rideOf(cls: number, index: number, model: number, age: number, since: number, named = false): Ride {
   const kind = KINDS[cls]![index % KINDS[cls]!.length]!;
-  return { cls, model, name: named ? kind[0] : `${R.classes[cls]} ride ${model}`, min: kind[2], max: kind[3], age, since };
+  return { cls, model, name: named ? kind[0] : `${R.classes[cls]} ride ${model}`, min: kind[2], max: kind[3], perHour: RIDES_PER_HOUR[kind[5]], age, since };
 }
 
 /** Appeal of one ride before duplicates are counted. */
@@ -62,6 +62,13 @@ const strengthAt = (rides: readonly Ride[], segment: number, height: number): nu
   const have = classAppeal(rides, height), ref = REFERENCE.get(height)!;
   return sum(tasteAt(segment, height).map((w, k) => (w > 0 ? w * (have[k]! / ref[k]!) ** R.depth : 0)));
 };
+
+/** What one segment wants from this lineup, by height and class. Adds up to its spending multiplier. */
+export const wantsByHeight = (rides: readonly Ride[], segment: number): { height: number; byClass: number[] }[] =>
+  R.heights[segment as 0].map(([height, share]) => {
+    const have = classAppeal(rides, height), ref = REFERENCE.get(height)!;
+    return { height, byClass: tasteAt(segment, height).map((w, k) => (w > 0 ? share * w * (have[k]! / ref[k]!) ** R.depth : 0)) };
+  });
 
 /** Ride spending multiplier per segment against today's lineup, given who is tall enough for what. */
 export const rideMultipliers = (rides: readonly Ride[]): number[] =>
