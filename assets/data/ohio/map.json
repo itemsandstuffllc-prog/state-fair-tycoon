@@ -14,7 +14,8 @@
     "names": "nameKey is the real name as printed on the map, for lookup only. Swap in the invented name for display. Proposals and unnamed things carry a plain working name. label is a short name for the sketch.",
     "confidence": "high = printed and clearly placed; medium = shape or spot is simplified; low = a guess or a proposal with little support. source \"proposal\" means the map does not show it.",
     "fields": "legend is the printed legend entry, as district-number. zone null means outside every game zone. setting is a reading of how the building is drawn, \"unknown\" where that cannot be told.",
-    "readFrom": "docs/research/notes/design/ohio_map_layout.md"
+    "readFrom": "docs/research/notes/design/ohio_map_layout.md",
+    "buildingSizes": "Building footprints were traced from the visitor map, which draws buildings larger than life. On December 27, 2026 each was shrunk about its centre to a published size where one exists and by a typical factor where none does. The traced outline is kept as tracedPolygon, and size records the basis and confidence. See docs/research/notes/design/ohio_building_sizes.md."
   },
   "bounds": {
     "frame": {
@@ -324,7 +325,15 @@
       "setting": "indoor",
       "zone": "gate-plaza",
       "legend": "cardinal-6",
-      "polygon": [[549, 1287], [549, 1103], [669, 1103], [669, 1287]]
+      "polygon": [[571, 1254], [571, 1136], [647, 1136], [647, 1254]],
+      "tracedPolygon": [[549, 1287], [549, 1103], [669, 1103], [669, 1287]],
+      "size": {
+        "meters": [76, 118],
+        "shrunkBy": [0.64, 0.64],
+        "basis": "Published exhibit floor, 75,000 sq ft, plus 30% for the lobby, meeting rooms and cafe.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
     },
     {
       "id": "lausche-youth-space",
@@ -336,7 +345,15 @@
       "setting": "indoor",
       "zone": "gate-plaza",
       "legend": "cardinal-5",
-      "polygon": [[334, 1471], [334, 1280], [430, 1280], [430, 1471]]
+      "polygon": [[356, 1427], [356, 1324], [408, 1324], [408, 1427]],
+      "tracedPolygon": [[334, 1471], [334, 1280], [430, 1280], [430, 1471]],
+      "size": {
+        "meters": [52, 103],
+        "shrunkBy": [0.54, 0.54],
+        "basis": "Published event floor, 52,000 sq ft, plus 10%.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
     },
     {
       "id": "first-aid-building",
@@ -347,7 +364,15 @@
       "kind": "service",
       "setting": "indoor",
       "zone": "gate-plaza",
-      "polygon": [[563, 1393], [563, 1337], [628, 1337], [628, 1393]]
+      "polygon": [[581, 1378], [581, 1352], [610, 1352], [610, 1378]],
+      "tracedPolygon": [[563, 1393], [563, 1337], [628, 1337], [628, 1393]],
+      "size": {
+        "meters": [29, 26],
+        "shrunkBy": [0.45, 0.45],
+        "basis": "No published size. Small service buildings are drawn the most oversized on the visitor map, so this one is shrunk to 45% each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "cardinal-gate-restrooms",
@@ -358,8 +383,16 @@
       "kind": "service",
       "setting": "indoor",
       "zone": "gate-plaza",
-      "polygon": [[529, 1460], [529, 1433], [558, 1433], [558, 1460]],
-      "note": "Small hut with a restroom symbol, no printed name."
+      "polygon": [[537, 1453], [537, 1440], [550, 1440], [550, 1453]],
+      "note": "Small hut with a restroom symbol, no printed name.",
+      "tracedPolygon": [[529, 1460], [529, 1433], [558, 1433], [558, 1460]],
+      "size": {
+        "meters": [13, 13],
+        "shrunkBy": [0.45, 0.45],
+        "basis": "No published size. Small service buildings are drawn the most oversized on the visitor map, so this one is shrunk to 45% each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "cardinal-stage",
@@ -371,7 +404,15 @@
       "setting": "outdoor",
       "zone": "gate-plaza",
       "legend": "cardinal-8",
-      "polygon": [[516, 1139], [516, 1084], [548, 1084], [548, 1139]]
+      "polygon": [[522, 1129], [522, 1094], [542, 1094], [542, 1129]],
+      "tracedPolygon": [[516, 1139], [516, 1084], [548, 1084], [548, 1139]],
+      "size": {
+        "meters": [20, 35],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "rhodes-center",
@@ -383,8 +424,16 @@
       "setting": "indoor",
       "zone": "gate-plaza",
       "public": false,
-      "polygon": [[417, 1206], [417, 1136], [293, 1136], [293, 1148], [227, 1148], [227, 1172], [289, 1172], [289, 1190], [227, 1190], [227, 1226], [289, 1226], [289, 1260], [313, 1260], [313, 1206]],
-      "note": "Faded on the map."
+      "polygon": [[366, 1201], [366, 1175], [309, 1175], [309, 1180], [278, 1180], [278, 1188], [307, 1188], [307, 1195], [278, 1195], [278, 1208], [307, 1208], [307, 1221], [318, 1221], [318, 1201]],
+      "note": "Faded on the map.",
+      "tracedPolygon": [[417, 1206], [417, 1136], [293, 1136], [293, 1148], [227, 1148], [227, 1172], [289, 1172], [289, 1190], [227, 1190], [227, 1226], [289, 1226], [289, 1260], [313, 1260], [313, 1206]],
+      "size": {
+        "meters": [88, 46],
+        "shrunkBy": [0.47, 0.37],
+        "basis": "Read off the venue floor plan: two halls 96 ft and 138 ft long and 70 to 72 ft wide, beside a cafeteria 100 ft by 65 ft.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/buildings-and-floorplans/rhodes-center",
+        "confidence": "medium"
+      }
     },
     {
       "id": "ffa-building",
@@ -396,8 +445,16 @@
       "setting": "indoor",
       "zone": "gate-plaza",
       "public": false,
-      "polygon": [[343, 1255], [343, 1222], [389, 1222], [389, 1255]],
-      "note": "Faded on the map. Not in the layout note's footprint table; measured by eye from a close-up."
+      "polygon": [[352, 1249], [352, 1228], [380, 1228], [380, 1249]],
+      "note": "Faded on the map. Not in the layout note's footprint table; measured by eye from a close-up.",
+      "tracedPolygon": [[343, 1255], [343, 1222], [389, 1222], [389, 1255]],
+      "size": {
+        "meters": [28, 21],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "celeste-center",
@@ -409,7 +466,15 @@
       "setting": "indoor",
       "zone": "concert-hall",
       "legend": "midway-3",
-      "polygon": [[527, 884], [527, 729], [633, 729], [633, 884]]
+      "polygon": [[544, 859], [544, 754], [616, 754], [616, 859]],
+      "tracedPolygon": [[527, 884], [527, 729], [633, 729], [633, 884]],
+      "size": {
+        "meters": [72, 105],
+        "shrunkBy": [0.68, 0.68],
+        "basis": "Published open floor, 60,000 sq ft, plus 35% for backstage, lobby and walls. The allowance is a guess.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
     },
     {
       "id": "the-barnyard",
@@ -421,8 +486,16 @@
       "setting": "unknown",
       "zone": "midway",
       "legend": "midway-4",
-      "polygon": [[535, 688], [535, 594], [608, 594], [608, 688]],
-      "note": "Pig races and petting zoo. Drawn as a block; the map does not say if it is roofed."
+      "polygon": [[549, 671], [549, 611], [594, 611], [594, 671]],
+      "note": "Pig races and petting zoo. Drawn as a block; the map does not say if it is roofed.",
+      "tracedPolygon": [[535, 688], [535, 594], [608, 594], [608, 688]],
+      "size": {
+        "meters": [45, 60],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "agriculture-center",
@@ -434,8 +507,16 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "midway-6",
-      "polygon": [[991, 612], [991, 423], [873, 423], [873, 410], [783, 410], [783, 495], [827, 495], [827, 630], [892, 630], [892, 612]],
-      "note": "L-shaped. Four small unnamed boxes at its southwest corner are left off."
+      "polygon": [[951, 577], [951, 460], [878, 460], [878, 452], [823, 452], [823, 505], [850, 505], [850, 588], [890, 588], [890, 577]],
+      "note": "L-shaped. Four small unnamed boxes at its southwest corner are left off.",
+      "tracedPolygon": [[991, 612], [991, 423], [873, 423], [873, 410], [783, 410], [783, 495], [827, 495], [827, 630], [892, 630], [892, 612]],
+      "size": {
+        "meters": [128, 136],
+        "shrunkBy": [0.62, 0.62],
+        "basis": "Published total, 177,491 sq ft, of which 100,760 is exhibit floor. Taken as 85% on the ground. The share is a guess.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
     },
     {
       "id": "brown-sheep-building",
@@ -447,7 +528,15 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "livestock-1",
-      "polygon": [[234, 1051], [234, 949], [453, 949], [453, 1051]]
+      "polygon": [[270, 1034], [270, 966], [417, 966], [417, 1034]],
+      "tracedPolygon": [[234, 1051], [234, 949], [453, 949], [453, 1051]],
+      "size": {
+        "meters": [147, 68],
+        "shrunkBy": [0.67, 0.67],
+        "basis": "Published event floor, 104,000 sq ft, plus 5% for walls.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
     },
     {
       "id": "bricker-marketplace",
@@ -459,8 +548,16 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "main-street-2",
-      "polygon": [[248, 936], [248, 770], [439, 770], [439, 936]],
-      "note": "In the Main Street District on the map. The zone plan groups it with the exhibit halls."
+      "polygon": [[278, 910], [278, 796], [409, 796], [409, 910]],
+      "note": "In the Main Street District on the map. The zone plan groups it with the exhibit halls.",
+      "tracedPolygon": [[248, 936], [248, 770], [439, 770], [439, 936]],
+      "size": {
+        "meters": [131, 114],
+        "shrunkBy": [0.69, 0.69],
+        "basis": "Published event floor, 155,000 sq ft, plus 5% for walls.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
     },
     {
       "id": "practice-ring",
@@ -472,8 +569,16 @@
       "setting": "unknown",
       "zone": "barns-and-exhibits",
       "public": false,
-      "polygon": [[268, 767], [268, 725], [433, 725], [433, 767]],
-      "note": "Faded on the map."
+      "polygon": [[290, 762], [290, 730], [411, 730], [411, 762]],
+      "note": "Faded on the map.",
+      "tracedPolygon": [[268, 767], [268, 725], [433, 725], [433, 767]],
+      "size": {
+        "meters": [121, 32],
+        "shrunkBy": [0.74, 0.74],
+        "basis": "Published size of the paddock, 40,660 sq ft. That the paddock is this ring is our matching.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
     },
     {
       "id": "taft-coliseum",
@@ -485,7 +590,15 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "livestock-2",
-      "polygon": [[264, 718], [264, 608], [412, 608], [412, 718]]
+      "polygon": [[288, 700], [288, 626], [388, 626], [388, 700]],
+      "tracedPolygon": [[264, 718], [264, 608], [412, 608], [412, 718]],
+      "size": {
+        "meters": [100, 74],
+        "shrunkBy": [0.68, 0.68],
+        "basis": "Published arena floor only, 25,200 sq ft. Multiplied by 3.2 for seating, concourses and wings, which is a guess.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
     },
     {
       "id": "gilligan-complex",
@@ -497,7 +610,15 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "livestock-3",
-      "polygon": [[201, 1010], [235, 657], [225, 630], [80, 621], [64, 774], [54, 986], [90, 1004]]
+      "polygon": [[172, 911], [189, 737], [184, 724], [113, 720], [105, 795], [100, 900], [118, 908]],
+      "tracedPolygon": [[201, 1010], [235, 657], [225, 630], [80, 621], [64, 774], [54, 986], [90, 1004]],
+      "size": {
+        "meters": [89, 191],
+        "shrunkBy": [0.49, 0.49],
+        "basis": "Published south half, 70,000 sq ft, doubled, plus 10%.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
     },
     {
       "id": "dairy-building",
@@ -509,7 +630,15 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "livestock-5",
-      "polygon": [[217, 601], [217, 540], [286, 540], [286, 601]]
+      "polygon": [[230, 590], [230, 551], [273, 551], [273, 590]],
+      "tracedPolygon": [[217, 601], [217, 540], [286, 540], [286, 601]],
+      "size": {
+        "meters": [43, 39],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "cooper-arena",
@@ -521,7 +650,15 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "livestock-6",
-      "polygon": [[86, 601], [86, 545], [208, 545], [208, 601]]
+      "polygon": [[105, 592], [105, 554], [189, 554], [189, 592]],
+      "tracedPolygon": [[86, 601], [86, 545], [208, 545], [208, 601]],
+      "size": {
+        "meters": [84, 38],
+        "shrunkBy": [0.7, 0.7],
+        "basis": "Published arena floor only, 14,212 sq ft. Multiplied by 2.5 for seating and walls, which is a guess.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
     },
     {
       "id": "voinovich-livestock-center",
@@ -533,7 +670,15 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "livestock-7",
-      "polygon": [[105, 527], [105, 380], [258, 380], [258, 527]]
+      "polygon": [[138, 495], [138, 412], [225, 412], [225, 495]],
+      "tracedPolygon": [[105, 527], [105, 380], [258, 380], [258, 527]],
+      "size": {
+        "meters": [87, 83],
+        "shrunkBy": [0.57, 0.57],
+        "basis": "Published event floor, 71,000 sq ft, plus 10% for the annex and rooms.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
     },
     {
       "id": "oneill-swine-building",
@@ -545,7 +690,15 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "livestock-8",
-      "polygon": [[127, 353], [127, 227], [252, 227], [252, 353]]
+      "polygon": [[146, 334], [146, 246], [233, 246], [233, 334]],
+      "tracedPolygon": [[127, 353], [127, 227], [252, 227], [252, 353]],
+      "size": {
+        "meters": [87, 88],
+        "shrunkBy": [0.7, 0.7],
+        "basis": "Published event floor, 78,000 sq ft, plus 5% for walls.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
     },
     {
       "id": "denny-hales-arena",
@@ -557,8 +710,16 @@
       "setting": "unknown",
       "zone": "barns-and-exhibits",
       "public": false,
-      "polygon": [[264, 360], [264, 232], [331, 232], [331, 360]],
-      "note": "Faded on the map."
+      "polygon": [[278, 342], [278, 250], [317, 250], [317, 342]],
+      "note": "Faded on the map.",
+      "tracedPolygon": [[264, 360], [264, 232], [331, 232], [331, 360]],
+      "size": {
+        "meters": [39, 92],
+        "shrunkBy": [0.58, 0.71],
+        "basis": "Published outer size, 300 ft by 128 ft.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "high"
+      }
     },
     {
       "id": "ohio-showcase",
@@ -570,7 +731,15 @@
       "setting": "indoor",
       "zone": "town-square",
       "legend": "town-square-1",
-      "polygon": [[506, 565], [506, 470], [637, 470], [637, 565]]
+      "polygon": [[550, 533], [550, 502], [593, 502], [593, 533]],
+      "tracedPolygon": [[506, 565], [506, 470], [637, 470], [637, 565]],
+      "size": {
+        "meters": [43, 31],
+        "shrunkBy": [0.32, 0.32],
+        "basis": "No building size is published, only rooms of 1,866, 4,868 and 4,293 sq ft. Taken as about 14,000 sq ft on the ground, which is a guess.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "low"
+      }
     },
     {
       "id": "machinery-social-hall",
@@ -582,9 +751,17 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "carousel-3",
-      "polygon": [[531, 302], [531, 247], [721, 247], [721, 302]],
+      "polygon": [[572, 290], [572, 259], [680, 259], [680, 290]],
       "style": "historic-open-pavilion",
-      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings."
+      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
+      "tracedPolygon": [[531, 302], [531, 247], [721, 247], [721, 302]],
+      "size": {
+        "meters": [108, 31],
+        "shrunkBy": [0.57, 0.57],
+        "basis": "Published floor of the North Commercial pavilion, 36,288 sq ft. Which pavilion is which is our matching.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
     },
     {
       "id": "fair-flea-market",
@@ -596,9 +773,17 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "carousel-4",
-      "polygon": [[531, 239], [531, 194], [721, 194], [721, 239]],
+      "polygon": [[576, 228], [576, 205], [676, 205], [676, 228]],
       "style": "historic-open-pavilion",
-      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings."
+      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
+      "tracedPolygon": [[531, 239], [531, 194], [721, 194], [721, 239]],
+      "size": {
+        "meters": [100, 23],
+        "shrunkBy": [0.53, 0.53],
+        "basis": "Published floor of the South Commercial pavilion, 25,740 sq ft. Which pavilion is which is our matching.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
     },
     {
       "id": "rabbit-and-poultry",
@@ -610,9 +795,17 @@
       "setting": "indoor",
       "zone": "barns-and-exhibits",
       "legend": "carousel-5",
-      "polygon": [[531, 189], [531, 130], [721, 130], [721, 189]],
+      "polygon": [[574, 176], [574, 143], [678, 143], [678, 176]],
       "style": "historic-open-pavilion",
-      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings."
+      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
+      "tracedPolygon": [[531, 189], [531, 130], [721, 130], [721, 189]],
+      "size": {
+        "meters": [104, 33],
+        "shrunkBy": [0.55, 0.55],
+        "basis": "Published floor of the Poultry Pavilion, 36,288 sq ft. Which pavilion is which is our matching.",
+        "source": "https://www.ohioexpocenter.com/p/planevent/pricing",
+        "confidence": "medium"
+      }
     },
     {
       "id": "cox-fine-arts",
@@ -624,8 +817,16 @@
       "setting": "indoor",
       "zone": "kiddieland-and-park",
       "legend": "carousel-8",
-      "polygon": [[376, 256], [376, 169], [433, 169], [433, 256]],
-      "note": "A small gallery surrounded by the Carousel District, so it stays in that zone rather than becoming an island of Barns and Exhibits."
+      "polygon": [[387, 240], [387, 185], [422, 185], [422, 240]],
+      "note": "A small gallery surrounded by the Carousel District, so it stays in that zone rather than becoming an island of Barns and Exhibits.",
+      "tracedPolygon": [[376, 256], [376, 169], [433, 169], [433, 256]],
+      "size": {
+        "meters": [35, 55],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "admin-building",
@@ -637,8 +838,16 @@
       "setting": "indoor",
       "zone": "kiddieland-and-park",
       "public": false,
-      "polygon": [[336, 598], [336, 544], [363, 544], [363, 598]],
-      "note": "Faded on the map. Not in the footprint table; measured by eye."
+      "polygon": [[343, 583], [343, 559], [356, 559], [356, 583]],
+      "note": "Faded on the map. Not in the footprint table; measured by eye.",
+      "tracedPolygon": [[336, 598], [336, 544], [363, 544], [363, 598]],
+      "size": {
+        "meters": [13, 24],
+        "shrunkBy": [0.45, 0.45],
+        "basis": "No published size. Small service buildings are drawn the most oversized on the visitor map, so this one is shrunk to 45% each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "maintenance-office",
@@ -650,8 +859,16 @@
       "setting": "indoor",
       "zone": "kiddieland-and-park",
       "public": false,
-      "polygon": [[261, 180], [261, 106], [334, 106], [334, 180]],
-      "note": "Faded on the map."
+      "polygon": [[281, 160], [281, 126], [314, 126], [314, 160]],
+      "note": "Faded on the map.",
+      "tracedPolygon": [[261, 180], [261, 106], [334, 106], [334, 180]],
+      "size": {
+        "meters": [33, 34],
+        "shrunkBy": [0.45, 0.45],
+        "basis": "No published size. Small service buildings are drawn the most oversized on the visitor map, so this one is shrunk to 45% each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "maintenance-complex",
@@ -663,8 +880,16 @@
       "setting": "indoor",
       "zone": null,
       "public": false,
-      "polygon": [[923, 360], [923, 234], [979, 234], [979, 360]],
-      "note": "Faded on the map, on plain gray land in no district."
+      "polygon": [[938, 325], [938, 269], [964, 269], [964, 325]],
+      "note": "Faded on the map, on plain gray land in no district.",
+      "tracedPolygon": [[923, 360], [923, 234], [979, 234], [979, 360]],
+      "size": {
+        "meters": [26, 56],
+        "shrunkBy": [0.45, 0.45],
+        "basis": "No published size. Small service buildings are drawn the most oversized on the visitor map, so this one is shrunk to 45% each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "ohio-history-center",
@@ -676,8 +901,16 @@
       "setting": "indoor",
       "zone": null,
       "legend": "cardinal-1",
-      "polygon": [[801, 1645], [801, 1566], [882, 1566], [882, 1645]],
-      "note": "Outside the gates, reached by its own shuttle. Listed under the Cardinal District in the legend."
+      "polygon": [[816, 1630], [816, 1581], [867, 1581], [867, 1630]],
+      "note": "Outside the gates, reached by its own shuttle. Listed under the Cardinal District in the legend.",
+      "tracedPolygon": [[801, 1645], [801, 1566], [882, 1566], [882, 1645]],
+      "size": {
+        "meters": [51, 49],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "ohio-village",
@@ -689,8 +922,16 @@
       "setting": "outdoor",
       "zone": null,
       "legend": "cardinal-1",
-      "polygon": [[847, 1778], [866, 1688], [770, 1688], [690, 1735], [706, 1796]],
-      "note": "A group of small buildings, given here as one outline. It runs to the edge of the map."
+      "polygon": [[821, 1765], [833, 1708], [773, 1708], [723, 1738], [733, 1776]],
+      "note": "A group of small buildings, given here as one outline. It runs to the edge of the map.",
+      "tracedPolygon": [[847, 1778], [866, 1688], [770, 1688], [690, 1735], [706, 1796]],
+      "size": {
+        "meters": [110, 68],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
     },
     {
       "id": "highway-patrol-academy",
@@ -702,8 +943,16 @@
       "setting": "indoor",
       "zone": null,
       "public": false,
-      "polygon": [[710, 1413], [710, 1159], [865, 1159], [865, 1413]],
-      "note": "A neighbor, not part of the fair."
+      "polygon": [[739, 1366], [739, 1206], [836, 1206], [836, 1366]],
+      "note": "A neighbor, not part of the fair.",
+      "tracedPolygon": [[710, 1413], [710, 1159], [865, 1159], [865, 1413]],
+      "size": {
+        "meters": [97, 160],
+        "shrunkBy": [0.63, 0.63],
+        "basis": "No published size. Shrunk by the typical factor of the buildings that have one, 0.63 each way.",
+        "source": null,
+        "confidence": "low"
+      }
     }
   ],
   "landmarks": [
@@ -903,7 +1152,7 @@
       "label": "Fair History",
       "legend": "cardinal-7",
       "zone": "gate-plaza",
-      "at": [581, 1125],
+      "at": [591, 1150],
       "building": "kasich-hall"
     },
     {
@@ -914,7 +1163,7 @@
       "label": "Milk-A-Cow",
       "legend": "midway-5",
       "zone": "barns-and-exhibits",
-      "at": [957, 569],
+      "at": [930, 550],
       "building": "agriculture-center"
     },
     {
@@ -925,7 +1174,7 @@
       "label": "Vets and baby animals",
       "legend": "midway-7",
       "zone": "barns-and-exhibits",
-      "at": [864, 454],
+      "at": [873, 479],
       "building": "agriculture-center"
     },
     {
@@ -936,7 +1185,7 @@
       "label": "Taste of Ohio Café",
       "legend": "midway-8",
       "zone": "barns-and-exhibits",
-      "at": [816, 454],
+      "at": [843, 479],
       "building": "agriculture-center"
     },
     {
@@ -947,7 +1196,7 @@
       "label": "1886 Restaurant",
       "legend": "livestock-4",
       "zone": "barns-and-exhibits",
-      "at": [207, 652],
+      "at": [175, 735],
       "building": "gilligan-complex"
     },
     {
@@ -958,7 +1207,7 @@
       "label": "Ohio Food Court",
       "legend": "town-square-2",
       "zone": "town-square",
-      "at": [542, 481],
+      "at": [562, 506],
       "building": "ohio-showcase"
     },
     {
@@ -1409,7 +1658,7 @@
       "label": "First aid",
       "building": "first-aid-building",
       "zone": "gate-plaza",
-      "at": [595, 1368],
+      "at": [595, 1366],
       "note": "The only one on the map. None is marked south of 17th Avenue."
     },
     {
@@ -1512,7 +1761,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "gate-plaza",
-      "at": [544, 1448],
+      "at": [544, 1447],
       "building": "cardinal-gate-restrooms"
     },
     {
@@ -1522,7 +1771,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "gate-plaza",
-      "at": [583, 1244],
+      "at": [592, 1226],
       "building": "kasich-hall"
     },
     {
@@ -1532,7 +1781,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "gate-plaza",
-      "at": [357, 1303],
+      "at": [369, 1336],
       "building": "lausche-youth-space"
     },
     {
@@ -1542,7 +1791,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [975, 514],
+      "at": [942, 516],
       "building": "agriculture-center"
     },
     {
@@ -1552,7 +1801,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [847, 557],
+      "at": [862, 543],
       "building": "agriculture-center"
     },
     {
@@ -1562,7 +1811,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "concert-hall",
-      "at": [555, 876],
+      "at": [563, 854],
       "building": "celeste-center"
     },
     {
@@ -1572,7 +1821,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "concert-hall",
-      "at": [555, 734],
+      "at": [563, 757],
       "building": "celeste-center"
     },
     {
@@ -1582,7 +1831,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "town-square",
-      "at": [631, 523],
+      "at": [591, 519],
       "building": "ohio-showcase"
     },
     {
@@ -1592,7 +1841,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [442, 1026],
+      "at": [410, 1018],
       "building": "brown-sheep-building"
     },
     {
@@ -1602,7 +1851,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [242, 978],
+      "at": [275, 985],
       "building": "brown-sheep-building"
     },
     {
@@ -1612,7 +1861,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [428, 878],
+      "at": [402, 870],
       "building": "bricker-marketplace"
     },
     {
@@ -1622,7 +1871,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [428, 811],
+      "at": [402, 824],
       "building": "bricker-marketplace"
     },
     {
@@ -1632,7 +1881,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [284, 923],
+      "at": [302, 901],
       "building": "bricker-marketplace"
     },
     {
@@ -1651,7 +1900,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [108, 778],
+      "at": [127, 797],
       "building": "gilligan-complex"
     },
     {
@@ -1661,7 +1910,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [387, 630],
+      "at": [371, 641],
       "building": "taft-coliseum"
     },
     {
@@ -1671,7 +1920,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [289, 630],
+      "at": [305, 641],
       "building": "taft-coliseum"
     },
     {
@@ -1681,7 +1930,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [280, 568],
+      "at": [269, 569],
       "building": "dairy-building"
     },
     {
@@ -1691,7 +1940,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [170, 600],
+      "at": [163, 592],
       "building": "cooper-arena"
     },
     {
@@ -1701,7 +1950,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [244, 501],
+      "at": [217, 480],
       "building": "voinovich-livestock-center"
     },
     {
@@ -1711,7 +1960,7 @@
       "confidence": "medium",
       "kind": "restroom",
       "zone": "barns-and-exhibits",
-      "at": [227, 243],
+      "at": [216, 257],
       "building": "oneill-swine-building"
     },
     {
@@ -1739,7 +1988,7 @@
       "confidence": "medium",
       "kind": "changing-station",
       "zone": "gate-plaza",
-      "at": [605, 1344],
+      "at": [600, 1356],
       "building": "first-aid-building"
     },
     {
@@ -1749,7 +1998,7 @@
       "confidence": "medium",
       "kind": "changing-station",
       "zone": "barns-and-exhibits",
-      "at": [847, 578],
+      "at": [862, 556],
       "building": "agriculture-center"
     },
     {
@@ -1759,7 +2008,7 @@
       "confidence": "medium",
       "kind": "changing-station",
       "zone": "town-square",
-      "at": [631, 498],
+      "at": [591, 511],
       "building": "ohio-showcase"
     },
     {
@@ -1778,7 +2027,7 @@
       "confidence": "medium",
       "kind": "changing-station",
       "zone": "barns-and-exhibits",
-      "at": [365, 630],
+      "at": [356, 641],
       "building": "taft-coliseum"
     },
     {
@@ -1788,7 +2037,7 @@
       "confidence": "medium",
       "kind": "changing-station",
       "zone": "barns-and-exhibits",
-      "at": [280, 547],
+      "at": [269, 556],
       "building": "dairy-building"
     },
     {
@@ -1798,7 +2047,7 @@
       "confidence": "medium",
       "kind": "nursing-station",
       "zone": "gate-plaza",
-      "at": [414, 1300],
+      "at": [399, 1335],
       "building": "lausche-youth-space"
     },
     {
@@ -1808,7 +2057,7 @@
       "confidence": "medium",
       "kind": "nursing-station",
       "zone": "gate-plaza",
-      "at": [583, 1223],
+      "at": [592, 1213],
       "building": "kasich-hall"
     },
     {
@@ -1818,7 +2067,7 @@
       "confidence": "medium",
       "kind": "nursing-station",
       "zone": "barns-and-exhibits",
-      "at": [573, 296],
+      "at": [596, 287],
       "building": "machinery-social-hall"
     },
     {
@@ -1837,7 +2086,7 @@
       "confidence": "medium",
       "kind": "wheelchair-charging",
       "zone": "gate-plaza",
-      "at": [414, 1322],
+      "at": [399, 1347],
       "building": "lausche-youth-space"
     },
     {
@@ -1847,7 +2096,7 @@
       "confidence": "medium",
       "kind": "wheelchair-charging",
       "zone": "gate-plaza",
-      "at": [583, 1267],
+      "at": [592, 1241],
       "building": "kasich-hall"
     },
     {
@@ -1857,7 +2106,7 @@
       "confidence": "medium",
       "kind": "wheelchair-charging",
       "zone": "barns-and-exhibits",
-      "at": [847, 536],
+      "at": [862, 530],
       "building": "agriculture-center"
     },
     {
@@ -1867,7 +2116,7 @@
       "confidence": "medium",
       "kind": "wheelchair-charging",
       "zone": "concert-hall",
-      "at": [530, 802],
+      "at": [546, 803],
       "building": "celeste-center"
     },
     {
@@ -1877,7 +2126,7 @@
       "confidence": "medium",
       "kind": "wheelchair-charging",
       "zone": "town-square",
-      "at": [523, 522],
+      "at": [556, 519],
       "building": "ohio-showcase"
     },
     {
@@ -1887,7 +2136,7 @@
       "confidence": "medium",
       "kind": "wheelchair-charging",
       "zone": "barns-and-exhibits",
-      "at": [428, 900],
+      "at": [402, 885],
       "building": "bricker-marketplace"
     },
     {
@@ -1897,7 +2146,7 @@
       "confidence": "medium",
       "kind": "wheelchair-charging",
       "zone": "barns-and-exhibits",
-      "at": [219, 481],
+      "at": [203, 469],
       "building": "voinovich-livestock-center"
     },
     {
@@ -1916,7 +2165,7 @@
       "confidence": "medium",
       "kind": "quiet-room",
       "zone": "concert-hall",
-      "at": [555, 853],
+      "at": [563, 838],
       "building": "celeste-center"
     },
     {
@@ -1926,7 +2175,7 @@
       "confidence": "medium",
       "kind": "quiet-room",
       "zone": "town-square",
-      "at": [612, 552],
+      "at": [585, 529],
       "building": "ohio-showcase"
     },
     {
@@ -1936,7 +2185,7 @@
       "confidence": "medium",
       "kind": "beer-and-wine",
       "zone": "gate-plaza",
-      "at": [519, 1138],
+      "at": [524, 1128],
       "building": "cardinal-stage"
     },
     {
@@ -1946,7 +2195,7 @@
       "confidence": "medium",
       "kind": "beer-and-wine",
       "zone": "barns-and-exhibits",
-      "at": [801, 479],
+      "at": [834, 495],
       "building": "agriculture-center"
     },
     {
@@ -1956,7 +2205,7 @@
       "confidence": "medium",
       "kind": "beer-and-wine",
       "zone": "concert-hall",
-      "at": [576, 734],
+      "at": [577, 757],
       "building": "celeste-center"
     },
     {
@@ -1966,7 +2215,7 @@
       "confidence": "medium",
       "kind": "beer-and-wine",
       "zone": "town-square",
-      "at": [598, 479],
+      "at": [580, 505],
       "building": "ohio-showcase"
     },
     {
@@ -1976,7 +2225,7 @@
       "confidence": "medium",
       "kind": "beer-and-wine",
       "zone": "barns-and-exhibits",
-      "at": [661, 295],
+      "at": [646, 286],
       "building": "machinery-social-hall"
     },
     {
@@ -1995,7 +2244,7 @@
       "confidence": "medium",
       "kind": "beer-and-wine",
       "zone": "barns-and-exhibits",
-      "at": [311, 923],
+      "at": [321, 901],
       "building": "bricker-marketplace"
     },
     {
@@ -2014,7 +2263,7 @@
       "confidence": "medium",
       "kind": "beer-and-wine",
       "zone": "barns-and-exhibits",
-      "at": [231, 663],
+      "at": [187, 740],
       "building": "gilligan-complex"
     },
     {
@@ -2163,7 +2412,7 @@
       "kind": "indoor",
       "zone": "barns-and-exhibits",
       "building": "bricker-marketplace",
-      "at": [308, 900],
+      "at": [319, 885],
       "note": "The legend lists a food court in this hall."
     },
     {
@@ -2175,7 +2424,7 @@
       "kind": "indoor",
       "zone": "barns-and-exhibits",
       "building": "agriculture-center",
-      "at": [911, 522],
+      "at": [902, 521],
       "note": "The legend lists a food court in this hall."
     },
     {
@@ -2187,7 +2436,7 @@
       "kind": "indoor",
       "zone": "town-square",
       "building": "ohio-showcase",
-      "at": [552, 522],
+      "at": [565, 519],
       "note": "The legend lists the Ohio Food Court in this hall."
     }
   ],
@@ -2256,7 +2505,7 @@
       "kind": "indoor",
       "zone": "barns-and-exhibits",
       "building": "bricker-marketplace",
-      "at": [308, 824],
+      "at": [319, 833],
       "note": "The legend lists shopping here. The count is ours."
     },
     {
@@ -2268,7 +2517,7 @@
       "kind": "indoor",
       "zone": "barns-and-exhibits",
       "building": "fair-flea-market",
-      "at": [680, 217],
+      "at": [655, 217],
       "note": "The legend lists collectibles here. The count is ours."
     }
   ],
