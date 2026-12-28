@@ -1872,8 +1872,12 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     the late game has a use for yet. The full list, with what each one breaks, is in
     `design/balance/fix-pick-list.md`. Default: none on until you pick.
 42. **Milestone 2:** go ahead with "a day", and with which of four small choices?
-    See `production/milestones/milestone-2-a-day-plan.md`. Default: wait for your
-    word.
+    **Answered December 28:** a day takes about 20 minutes at normal speed, with
+    pause and faster speeds, so there is time to manage while the fair runs. More
+    figures on screen: up to 6,000 at High. It opens on Day 1, the opening
+    Wednesday. Night trouble stays as words in the panel. The things a manager
+    changes on the day are in this milestone too. See
+    `production/milestones/milestone-2-a-day-plan.md`.
 43. **The butterfly house:** **Decided December 28.** The one at the real fair is
     not much to look at, so the game's is a glasshouse with a giant butterfly over
     the doors, modeled on a different butterfly house the designer chose. At the
@@ -1902,6 +1906,11 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     buildings of its own region; the parade runs at 2 p.m. by default, and other
     hours change what it does. Nothing is in the simulation. The full proposal is
     in `design/balance/addendum-8-things-to-buy.md`.
+47. **Opening Wednesday as a shakedown day:** you pointed out on December 28 that
+    the real fair opens on a Wednesday, to finish setting up and work out problems
+    before the weekend. **Proposed:** the first day has a small crowd and a few
+    first-day problems to fix, such as a ride not yet signed off, a stand that
+    arrives late and staff who do not show. Default: not built until you say yes.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

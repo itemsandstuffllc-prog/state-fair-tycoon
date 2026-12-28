@@ -1,6 +1,6 @@
 # Milestone 2, "A day": plan
 
-*Written December 28, 2026. Not started. It needs your go-ahead and four small choices.*
+*Written December 28, 2026. Amended the same morning with the designer's answers to the four choices, which are taken as his go-ahead. Building starts when the game's build slot is free.*
 
 ## What you get
 
@@ -8,7 +8,7 @@ You open the grounds, press play, and watch one day of the fair from 9 in the mo
 Guests come in through the gates, spread over the grounds, eat, ride, rest and go home.
 The sky and the light follow the weather and the hour.
 A panel tells you, hour by hour, what happened and why.
-You make no choices yet. The manager from the season report page runs the fair. Your choices come in milestone 3.
+While the day runs you can pause and change the things a fair manager changes on the day: where officers and staff are, how many buses run, whether a cool room opens, whether a zone or the whole grounds closes early. The manager from the season report page sets everything else. The choices made before opening and in winter come in milestone 3.
 
 ## What already exists
 
@@ -26,7 +26,7 @@ You make no choices yet. The manager from the season report page runs the fair. 
 
 ## What is left out on purpose
 
-No player choices, no night trouble on screen beyond what the panel says, no saving, no season. Each has its own milestone.
+No choices made before opening or in winter, no night trouble on screen beyond what the panel says, no saving, no season. Each has its own milestone.
 
 ## The hard part
 
@@ -34,27 +34,30 @@ A fine Saturday brings about 120,000 visits, with tens of thousands of people on
 So one figure on screen stands for many guests, and the count on the panel is the true one.
 The risk is that the fair looks empty in the morning or the same all day. The plan is to keep a floor of figures per open zone so no zone ever looks dead, and to let lines at stands and rides show the true crowding.
 
-## Four choices for you
+## Four choices, as answered on December 28
 
-| # | Choice | My default |
-|---|---|---|
-| 1 | How long a day takes to watch at normal speed | 7 minutes (30 seconds an hour), with 2x and 4x |
-| 2 | Most figures on screen | 800 on Low, 1,500 on Medium, 3,000 on High |
-| 3 | Which day opens first | Day 4, a sunny Saturday at the run-down fair, with a picker for the other eleven |
-| 4 | Night trouble | Words in the panel only for now. Showing it on the grounds waits for milestone 4 |
+| # | Choice | First proposal | The designer's answer | What is built |
+|---|---|---|---|---|
+| 1 | How long a day takes at normal speed | 7 minutes | "I think this could be longer, I would like to micro manage while the fair is running and make changes." | About 20 minutes: 90 seconds for each hour of the fair, with pause, 2x and 4x. The length is one number in a data file. You can change things at any moment, paused or not, and a change takes hold at the next hour |
+| 2 | Most figures on screen | 800, 1,500, 3,000 | "I think we can do more guest especially since the fairgrounds is going to be much larger" | 1,500 on Low, 3,000 on Medium, 6,000 on High, and 10,000 on a new top level if a strong PC holds its frame rate. The older PC's benchmark has the last word on each |
+| 3 | Which day opens first | Day 4, a sunny Saturday | "The ohio state fair opens on a Wednesday, I think they do this to finish setting up and workout issues before the weekend rush." | Day 1, the opening Wednesday, at the run-down fair, with a picker for the other eleven days |
+| 4 | Night trouble | Words in the panel only | No change asked | Words in the panel only for now. Showing it on the grounds waits for milestone 4 |
+
+**An idea from answer 3, proposed and not built:** opening Wednesday as a shakedown day. The crowd is small, and a few things go wrong that a real fair finds on its first day: a ride that is not signed off yet, a stand that arrives late, staff who do not show. What the player fixes on Wednesday and Thursday is fixed before the weekend rush. It belongs with the choices in milestone 3 and needs the designer's yes.
 
 ## How it would be built
 
-Three steps, each one you can open and judge:
+Four steps, each one you can open and judge:
 
-1. The clock, the sky and the hour panel, on the grounds as they are now.
-2. Guests walking the real paths in the simulation's numbers.
-3. Weather, shade, lines and the zone tap.
+1. The clock, the sky and the hour panel, on the grounds as they are now, with pause and speeds.
+2. Your hands on it: the panel of things you can change while the day runs.
+3. Guests walking the real paths in the simulation's numbers. The nature park gets real paths on the map first.
+4. Weather, shade, lines and the zone tap.
 
 Tests come first for everything that is plain arithmetic: how many figures a zone gets, where arrivals enter, what the panel says for a given hour.
 Speed is checked on the older PC after each step, with the shadow pass and the main pass timed apart from the start.
 
-## What I would need first
+## What it needed first
 
-- Your "go" and the four choices above, or "use your defaults".
-- The map clean-up now under way, so stands and service huts are not on the paths the guests walk.
+- The designer's go and the four choices: given on December 28, as above.
+- The map clean-up, so stands and service huts are not on the paths the guests walk: done.
