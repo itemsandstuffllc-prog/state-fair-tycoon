@@ -318,7 +318,7 @@ In the game: a flat roof, so the roof needs equipment on it, and the tall canopy
 
 ## Game stalls and ticket booths
 
-Source: seen in the chairlift photos, from above and at a distance, and two eye-level photos of balloon games from Alex on December 28, described at the end of this section.
+Source: seen in the chairlift photos, from above and at a distance, and three eye-level photos from Alex on December 28, two of balloon games and one of a bottle game, described at the end of this section.
 
 - A long game trailer with a counter down one side, a row of stools at the counter, a stars and stripes awning, and prizes hung in a row along the top. Players sit side by side and race.
 - A small square stall under a blue peaked top with a star pattern, with prizes hung around all four sides.
@@ -345,6 +345,27 @@ Source: two photos from Alex on December 28 of balloon popping games at fairs. T
 - **Bulbs.** These photos show them, so a game stall may carry bulb rows under its awning and on its standing letters. The balloon game does, and at most one other game stall. Big bulb signs on buildings stay on the drop tower and the giant slide.
 - **Flags** stay plain stripes or pennants in the stall's own colors, as on the food stands.
 - **Grades.** A worn stall has gaps in the balloon board, few prizes, dead bulbs and a faded skirt. A top one is the full wall of prizes with every light working.
+
+### Bottle game, from the front
+
+Source: one photo from Alex on December 28 of a bottle knock-down game at a fair. The wording on its signs is not copied. Most of the prizes in the photo are well-known characters, and none of them are used. The people in the photo are not described.
+
+**What it shows**
+
+- **A wide, deep stall under two peaked tent tops side by side.** The tops are striped in orange, yellow and pale blue, running from the peak down to a plain orange band at the edge. Thin steel posts at the corners and one between the two tops.
+- **The front is open across its whole width.** A waist-high wall closes the bottom, covered in a skirt of plain color blocks in the same three colors, with a scalloped top edge.
+- **The game sits well back from the counter.** A long shelf runs across the back with small stands on it, and on each stand a little stack of white bottles. The wall behind the bottles is shiny ribbed metal. A yellow band with red capital letters runs along the front of the shelf.
+- **Prizes fill everything above the shelf.** Large soft toys hang on a red wire grid in blocks of one kind each, and more hang in a row from the edge of the tent top, so they frame the opening.
+- **One worker stands inside the counter with a ball in hand.** A second stands at the far end.
+- **A small white card with a lot number** is fixed to the corner of the skirt.
+
+**What goes into the game**
+
+- **A new game: the bottle game.** Players throw a ball from the counter at stacks of bottles on a shelf at the back. The stack falls, and the worker sets it up again. It gets an invented name.
+- **A third stall body: the twin-peak tent.** Two striped tops over one wide, deep stall, open across the front, with a block-color skirt.
+- **Parts for any game stall.** A shiny ribbed back wall, a shelf with a lettered band, prizes hung from the edge of the top as well as on the grid, a worker inside the counter, and a lot number card on the corner.
+- **The lot number card** is worth having on every stall and food stand. It is the number of the lot on the fair's map, so the player can match what they see to the lot list.
+- **Prizes** are our own plain round animals in the stall's colors, hung in blocks of one color.
 
 ## Long modern hall north of 17th Avenue
 
