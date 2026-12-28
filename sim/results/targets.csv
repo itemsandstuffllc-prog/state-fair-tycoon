@@ -131,3 +131,16 @@ id,target,goal,measured,result,gap
 68,The dairy counter,hot Saturday sells 1.5 times a mild one; positive net on all four days at market price; at 40% nearby drink stands lose 2% or more,"1.60 times; net $944, $3,493, $8,102, $1,190; drink stands -24.8%, -16.8%, -3.4%, -20.6% (mild Tue, mild Sat, hot Sat, rainy Tue)",hit,
 69,Shade on a heat wave Saturday: fewer heat exits,"shade 5% to 20%, stations more, both more than either and less than the sum; resting guests spend less","shade 9.6%, stations 73.5%, both 74.0%; $2.32 an hour resting against $4.20",hit,
 70,Shade trees in Food Row: running total against none,"behind through season three, ahead by season eight","season 1 -$15,000, season 2 -$15,000, season 3 -$14,126, season 8 $22,569",hit,
+71,Regression: every balance switch off,all earlier targets pass,132 of 132 pass,hit,
+72,"No staff of any kind, in any weather: numbers that are not finite",none,"0 of 3,600 days",hit,
+73a,"costCurve on: one more visitor at seven sizes, 60% to 120% of today",$0.50 to $4,"$2.23, $2.24, $2.22, $2.13, $1.73, $1.11, $0.95",hit,
+73b,"costCurve on: every repair in the first winter against none, ten seasons",at least $3M better,$8.40M (off: -$3.55M),hit,
+74a,signatureLimit on: most grade 4 stands in any season,at most 20,20,hit,
+74b,"signatureLimit and costCurve on, run-down start: net at 10%, 12.5%, 15%, 17.5%",within 10% of the best,"$16.19M, $16.78M, $16.19M, $14.79M, widest gap 11.9%",missed,see measured value
+74c,"signatureLimit and costCurve on, mature fair: net at 10%, 12.5%, 15%, 17.5%",within 10% of the best,"$19.30M, $20.80M, $21.72M, $21.38M, widest gap 11.2%",missed,see measured value
+75a,stormClause on: balanced fired in ten seasons,at most 8%,11.3% (off: 18.3%),missed,see measured value
+75b,stormClause on: greedy fired by season 10,every run,100.0%,hit,
+76a,"chaperoneNeedsOfficers on: no officers, with and without the rule",the same tension in every zone,0 values differ over 800 nights,hit,
+76b,"chaperoneNeedsOfficers on: no officers plus the rule, fired",at least twice as often as the normal plan,40.0% against 18.0% (off: 7.3%),hit,
+77,"rentVacancy on: any rent from 0.8 to 1.6 against market, six seasons",at most $0.05M better,"0.8: -$0.30M, 0.9: -$0.15M, 1.1: -$0.02M, 1.2: -$0.08M, 1.35: -$0.16M, 1.6: -$1.33M",hit,
+78,readouts on,no result changes,0 of 200 three-season runs changed,hit,

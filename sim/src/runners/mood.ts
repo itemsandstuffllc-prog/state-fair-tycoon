@@ -77,9 +77,9 @@ export function runMoodLab(n = 1000): Lab {
   {
     const rows: Cell[][] = [], few = Math.min(n, 200);
     for (const [start, commission, deals] of [['today', 0.15, 2], ['today', 0.2, 2], ['today', 0.25, 0], ['today', 0.15, 12], ['today', 0.25, 12], ['rundown', 0.25, 0], ['rundown', 0.15, 12]] as const) {
-      const run = (reacts: boolean) => seeds(few).map((s) => runFair(s, moodBot(reacts ? 'reacts' : 'ignores', reacts, commission, DEALS[deals]!), 5, start === 'today' ? linedToday(s) : newFair(s), true)).map((r) => ({
+      const run = (reacts: boolean) => seeds(few).map((s) => slim(runFair(s, moodBot(reacts ? 'reacts' : 'ignores', reacts, commission, DEALS[deals]!), 5, start === 'today' ? linedToday(s) : newFair(s), true))).map((r) => ({
         five: fiveYear(r), last: r.years[4]!, end: r.years[4]!.season.mood?.plan, warned: r.years.filter((y) => (y.season.mood?.warnings.length ?? 0) > 0).length,
-        iconic: r.years[4]!.season.iconicCount, vendors: slim(r).years[4]!.season.vendorQuality,
+        iconic: r.years[4]!.season.iconicCount, vendors: r.years[4]!.season.vendorQuality,
       }));
       const a = run(false), b = run(true), gain = a.map((x, i) => b[i]!.five - x.five);
       M[`react_${start}_c${1000 * commission}_d${deals}`] = avg(gain, (x) => x);

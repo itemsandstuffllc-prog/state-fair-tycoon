@@ -323,7 +323,7 @@ export function runGrowthLab(n = 1000): Lab {
     const rows4: Cell[][] = [];
     const runDeal = (label: string, key: string, assets: AssetId[]) => {
       const p = tweak((q) => { q.sponsorAssets = assets; });
-      const rs = seeds(m).map((s) => runFair(s, fixedBot(p), 5, liveToday(s, (x) => { x.deals = openingDeals(assets, 1, 1); }), true));
+      const rs = seeds(m).map((s) => slim(runFair(s, fixedBot(p), 5, liveToday(s, (x) => { x.deals = openingDeals(assets, 1, 1); }), true), 1));
       const first = (f: (s: SeasonResult) => number) => avg(rs, (r) => f(r.years[0]!.season));
       const drinks = (s: SeasonResult) => s.days.reduce((a, d) => a + d.food[0]![0]! + d.food[1]![0]!, 0) / s.visitors;
       M[`${key}_income`] = avg(rs, (r) => mean(r.years.map((l) => l.season.revenue.sponsorship)));

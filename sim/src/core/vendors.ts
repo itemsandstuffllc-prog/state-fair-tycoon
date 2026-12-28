@@ -1,6 +1,7 @@
 import { TUNABLES as T } from '../tunables.ts';
 import { clamp, normal, pick, stream, sum } from './rng.ts';
 import type { Rng } from './rng.ts';
+import { houseRules } from './balance.ts';
 import { dealDepth, isDealDay } from './events.ts';
 import { ITEM_COUNT, hasDeal, itemsOf, varietyEffect } from './items.ts';
 import type { VarietyEffect } from './items.ts';
@@ -17,7 +18,7 @@ export const TIERS: readonly Tier[] = ['popup', 'local', 'established', 'iconic'
 
 export function rateFor(v: Pick<Vendor, 'lot' | 'discount'>, p: Policy): number {
   const offset = v.lot === 'hall' ? V.hallOffset : v.lot === 'prime' ? p.primeOffset : 0;
-  return clamp(p.commission + offset - v.discount, V.minRate, 0.6);
+  return clamp(p.commission + offset - v.discount, p.rateFloor ?? V.minRate, 0.6);
 }
 
 /** Menu price against normal. Vendors pass part of any fee change into prices. */
@@ -130,7 +131,8 @@ export interface FoodMarkets {
   items: number;
 }
 
-export function foodMarkets(state: FairState, p: Policy, deal = false): FoodMarkets {
+export function foodMarkets(state: FairState, policy: Policy, deal = false): FoodMarkets {
+  const p = houseRules(state, policy);
   const zero = () => [[0, 0, 0], [0, 0, 0]];
   const capacity = zero(), num = zero(), den = zero(), fee = zero();
   let iconic = 0, pw = 0, w = 0, qw = 0, stands = 0;
@@ -187,7 +189,8 @@ function pullOf(v: Vendor, p: Policy, variety: VarietyEffect, deal: boolean): nu
 }
 
 /** Splits the season's private market sales over vendors. Gross always equals commission plus what the vendor keeps. */
-export function settle(state: FairState, p: Policy, days: DayResult[]): VendorSettlement[] {
+export function settle(state: FairState, policy: Policy, days: DayResult[]): VendorSettlement[] {
+  const p = houseRules(state, policy);
   const variety = varietyEffect(state);
   const gross = state.vendors.map(() => 0), onDeal = state.vendors.map(() => 0);
   for (const deal of [false, true]) {
@@ -251,7 +254,8 @@ export function quitOdds(v: Vendor, p: Policy, dealCost: number, g: Grievances):
 }
 
 /** Winter: every vendor returns, counters or leaves, then outside applicants fill the empty lots. */
-export function winterVendors(state: FairState, p: Policy, settlements: VendorSettlement[]): { vendors: Vendor[]; nextId: number; report: WinterReport; newcomers: number } {
+export function winterVendors(state: FairState, policy: Policy, settlements: VendorSettlement[]): { vendors: Vendor[]; nextId: number; report: WinterReport; newcomers: number } {
+  const p = houseRules(state, policy);
   const rng = stream(state.seed, 'winter', state.year);
   const hookups = hookupCount({ ...state, year: state.year + 1 }, p);
   const pool = state.vendors.map((v) => ({ ...v }));
@@ -284,7 +288,7 @@ export function winterVendors(state: FairState, p: Policy, settlements: VendorSe
   report.bigReturnRate = big ? bigStayed / big : 1;
   report.returnByCategory = byCategory.map((n, c) => (n ? stayedByCategory[c]! / n : 1));
   report.returnByGrade = byGrade.map((n, g) => (n ? stayedByGrade[g]! / n : 1));
-  if (state.live) report.climbed = climb(state, p, stay, pool, settlements, hookups);
+  if (state.live) report.climbed = climb(state, p, stay, pool, settlements, hookups, report);
 
   // Open lots by kind, best first.
   const e = parcelEffects({ ...state, year: state.year + 1 });
@@ -326,6 +330,7 @@ export function winterVendors(state: FairState, p: Policy, settlements: VendorSe
   const hired: Vendor[] = [];
   for (const v of applicants) {
     if (hired.length >= lots.length) break;
+    if (v.tier === 'iconic' && signatureFull(state, stay, hired)) { report.signatureFull = (report.signatureFull ?? 0) + 1; continue; }
     if (needsHookup(v.tier)) { if (freeHookups <= 0) continue; freeHookups--; }
     v.lot = lots[hired.length]!;
     v.weight = V.weight[v.tier] * V.lotWeight[v.lot];
@@ -339,8 +344,12 @@ export function winterVendors(state: FairState, p: Policy, settlements: VendorSe
   return { vendors, nextId: state.nextVendorId + applicants.length, report, newcomers: hired.length };
 }
 
+/** True when the signature limit is on and every signature spot is taken. */
+const signatureFull = (state: FairState, ...groups: Vendor[][]): boolean =>
+  state.balance.signatureLimit && groups.flat().filter((v) => v.tier === 'iconic').length >= V.maxIconic;
+
 /** Moves vendors that earned well two seasons running up one grade. Returns how many climbed. */
-function climb(state: FairState, p: Policy, stay: Vendor[], pool: Vendor[], settlements: VendorSettlement[], hookups: number): number {
+function climb(state: FairState, p: Policy, stay: Vendor[], pool: Vendor[], settlements: VendorSettlement[], hookups: number, report: WinterReport): number {
   const G = T.grades;
   const books = new Map(pool.map((v, i) => [v.id, settlements[i]!]));
   let free = hookups - stay.filter((v) => needsHookup(v.tier)).length;
@@ -355,6 +364,7 @@ function climb(state: FairState, p: Policy, stay: Vendor[], pool: Vendor[], sett
     const grade = TIERS.indexOf(v.tier);
     if (grade >= TIERS.length - 1 || v.streak < G.streak) continue;
     const to = TIERS[grade + 1]!;
+    if (to === 'iconic' && signatureFull(state, stay)) { report.signatureFull = (report.signatureFull ?? 0) + 1; continue; }
     if (needsHookup(to) && !needsHookup(v.tier) && free <= 0) continue;
     const chance = G.climb[grade as 0] * clamp((take - G.goodYear) / G.climbSpan, 0, 1) * Math.exp(-G.climbFee * Math.max(0, p.commission - V.defaultCommission));
     if (roll >= chance) continue;
@@ -418,6 +428,7 @@ function hireByGrade(state: FairState, p: Policy, settlements: VendorSettlement[
     for (let i = 1; i < waiting.length; i++) if (worth(waiting[i]!) > worth(waiting[best]!)) best = i;
     const v = waiting.splice(best, 1)[0]!;
     if (needsHookup(v.tier) && free <= 0) continue;
+    if (v.tier === 'iconic' && signatureFull(state, stay, hired)) { w.report.signatureFull = (w.report.signatureFull ?? 0) + 1; continue; }
     let lot = lots.shift();
     if (!lot) {
       // No free lot. A better applicant can take over a pop-up's spot if the fair allows it.

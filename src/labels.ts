@@ -35,4 +35,5 @@ export const COST_LABELS: Record<keyof CostLines, string> = {
   marketing: 'Marketing', insurance: 'Insurance', overhead: 'Overhead', premiums: 'Livestock prizes', cooling: 'Cooling stations', policies: 'Safety rules',
   incidents: 'Trouble and heat illness', parcelUpkeep: 'Land upkeep', ownStands: "The fair's own stands", show: 'Closing shows', themes: 'Theme days',
   restrooms: 'Restrooms', chairlift: 'Chairlift crew', butter: 'Butter display', dairy: 'Dairy counter',
+  carnival: 'Carnival guarantee',
 };

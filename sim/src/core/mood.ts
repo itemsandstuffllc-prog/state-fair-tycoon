@@ -1,5 +1,6 @@
 /** Vendor mood: a daily readout of how the winter decision is shaping up, and why. It reads results and changes nothing. */
 import { TUNABLES as T } from '../tunables.ts';
+import { houseRules } from './balance.ts';
 import { dayOfWeek } from './context.ts';
 import { isDealDay } from './events.ts';
 import { sum } from './rng.ts';
@@ -35,7 +36,8 @@ function gone(v: Vendor, p: Policy, dealCost: number, g: ReturnType<typeof griev
  * rule. A cause is worth the mood it would give back if it were taken away and everything else stayed. With `allCauses` off, causes
  * are worked out only for vendors who are unhappy, which is all a warning needs.
  */
-export function vendorMoods(state: FairState, p: Policy, days: readonly DayResult[], allCauses = true): VendorMood[] {
+export function vendorMoods(state: FairState, policy: Policy, days: readonly DayResult[], allCauses = true): VendorMood[] {
+  const p = houseRules(state, policy);
   if (days.length === 0) return state.vendors.map((v) => ({ id: v.id, tier: v.tier, mood: 100, causes: [] }));
   const played = days.map((d) => d.day), done = pace(played) / FULL;
   const books = settle(state, p, [...days]), g = grievances(state, p), market = foodMarkets(state, p);
@@ -98,7 +100,8 @@ export function nextWarning(moods: readonly VendorMood[], sent: readonly MoodWar
 }
 
 /** Mood after every day of a season, with the warnings in the order they came. */
-export function seasonMood(state: FairState, p: Policy, days: readonly DayResult[]): SeasonMood {
+export function seasonMood(state: FairState, policy: Policy, days: readonly DayResult[]): SeasonMood {
+  const p = houseRules(state, policy);
   const out: SeasonMood = { days: [], vendors: [], warnings: [], plan: { commission: p.commission, dealDays: [...p.dealDays] } };
   days.forEach((d, i) => {
     out.vendors = vendorMoods(state, p, days.slice(0, i + 1), i === days.length - 1);

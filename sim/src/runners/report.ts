@@ -5,6 +5,7 @@ import type { Target } from './targets.ts';
 import { addendumSections } from './report_addenda.ts';
 import { partFive } from './report_part5.ts';
 import { partSix } from './report_part6.ts';
+import { partSeven } from './report_part7.ts';
 
 export const show = (c: Cell): string => (typeof c !== 'number' ? c : c < 0 ? `-${Math.abs(c).toLocaleString('en-US')}` : c.toLocaleString('en-US'));
 export const md = (columns: string[], rows: Cell[][]): string => [`| ${columns.join(' | ')} |`, `|${columns.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(show).join(' | ')} |`)].join('\n');
@@ -30,7 +31,7 @@ export function buildReport(lab: Lab, all: Target[], n: number): string {
   const block = (t: Table, text = '') => `### ${t.title}\n\n${text ? `${text}\n\n` : ''}${md(t.columns, t.rows)}\n${t.note ? `\n${t.note}\n` : ''}`;
   const hits = targets.filter((t) => t.hit).length;
   const group = (lo: number, hi: number) => all.filter((t) => { const k = parseInt(t.id, 10); return k >= lo && k <= hi; });
-  const parts: Cell[][] = [['1. Spec and Addendum 1', 1, 14], ['2. Growth: run-down start, grades, variety, halls, own stands, sponsors', 15, 24], ['3. Food deal day and closing show', 25, 33], ['4. Themed days', 34, 44], ['5. Hourly steps, ride lines, vendor mood and concert acts', 45, 58], ['6. Restrooms, chairlift crews, butter display, dairy counter and shade', 59, 70]]
+  const parts: Cell[][] = [['1. Spec and Addendum 1', 1, 14], ['2. Growth: run-down start, grades, variety, halls, own stands, sponsors', 15, 24], ['3. Food deal day and closing show', 25, 33], ['4. Themed days', 34, 44], ['5. Hourly steps, ride lines, vendor mood and concert acts', 45, 58], ['6. Restrooms, chairlift crews, butter display, dairy counter and shade', 59, 70], ['7. Balance fixes as switches', 71, 78]]
     .map(([name, lo, hi]) => { const g = group(Number(lo), Number(hi)); return [name!, `${lo} to ${hi}`, `${g.filter((t) => t.hit).length} of ${g.length}`]; });
   const sec = table('06_security').rows;
   const cheapest = (night: string) => sec.filter((r) => r[0] === night).reduce((a, b) => (Number(b[12]) < Number(a[12]) ? b : a));
@@ -40,7 +41,7 @@ export function buildReport(lab: Lab, all: Target[], n: number): string {
 
 Written by \`npm run experiments\` from ${n.toLocaleString('en-US')} seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has six parts. Part 1 is the spec and Addendum 1, run in the \`today\` start with every later system neutral. Parts 2 to 6 are Addenda 2 to 6, each with its own targets tables.
+The report has seven parts. Part 1 is the spec and Addendum 1, run in the \`today\` start with every later system neutral. Parts 2 to 7 are Addenda 2 to 7, each with its own targets tables.
 
 ${md(['part', 'targets', 'checks hit'], parts)}
 
@@ -150,5 +151,6 @@ Addendum 1 arrived before the simulation code was running, so its features were 
 
 ${addendumSections(lab, all)}
 ${partFive(lab, all)}
-${partSix(lab, all)}`;
+${partSix(lab, all)}
+${partSeven(lab, all)}`;
 }

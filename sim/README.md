@@ -9,12 +9,13 @@ Needs Node 22.18 or newer, which runs TypeScript directly.
 ```
 npm install
 npm test                 # type check, unit tests, then one test per balance target
-npm run experiments      # writes results/*.csv and results/REPORT.md (about 20 to 25 minutes)
+npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
 npm run calibrate        # prints the default season beside the anchors
+node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
 
-`npm test` takes about 15 to 20 minutes. `TARGET_SEEDS=1000 npm test` checks the targets with as many seeds as the report. The default is 500. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
+`npm test` takes about 20 to 25 minutes. `TARGET_SEEDS=1000 npm test` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
 
 ## Two starts
 
@@ -24,7 +25,27 @@ npm run calibrate        # prints the default season beside the anchors
 
 Restrooms, the chairlift, the butter display, the dairy counter and shade follow the newer systems too: on in `rundown`, off in the plain `today`, on in `newFair(seed, 'today', true)`. A fifth argument sets them apart. `false` turns all five off, and a list such as `['restrooms', 'shade']` turns on only those. `src/runners/earlier.ts` holds the starts that each earlier addendum was measured with.
 
+A sixth argument turns on balance fixes from Addendum 7, see below.
+
 Food deal days, closing shows, theme cards and the bill of concert acts are off in both starts until the policy asks for them. A policy with no `bill` keeps the three original concert tiers.
+
+## Balance switches
+
+Addendum 7 holds nine fixes from the balance review, each with its own switch in `FairState.balance`. All of them are off. `newFair(seed, 'rundown', true, true, true, ['costCurve', 'stormClause'])` turns on the two that it names. To make one part of the game, add its name to `balance.on` in `src/tunables.ts`. Every new fair then starts with it, and the fingerprints in `test/regression.test.ts` have to be taken again.
+
+| Switch | What it does |
+|---|---|
+| `costCurve` | Running costs follow the crowd in a straight line with no cap, and lots and landmarks cost less to keep open |
+| `signatureLimit` | At most 20 signature stands, and no commission under 10% |
+| `stormClause` | One loan payment can wait a year after a season with three storm days or more |
+| `chaperoneNeedsOfficers` | The chaperone rule works only as far as officers are there to check |
+| `rentVacancy` | Booth rent over market leaves the same share of every category empty |
+| `readouts` | Records security coverage in `coverage` on each day. `loanWarning(state, policy)` in `src/core/readouts.ts` works with or without it. No outcome changes |
+| `hallsByCrowd` | Which booths guests like depends on who came and on rain |
+| `carnivalGuarantee` | The two larger carnivals cost a yearly guarantee and can be lost after a poor season |
+| `coolingCapacity` | A cooling station serves 3,000 guests in a zone and needs staff |
+
+The numbers behind each are in `../design/balance/fix-pick-list.md` and Part 7 of the report.
 
 ## How it is organized
 
@@ -51,6 +72,8 @@ Food deal days, closing shows, theme cards and the bill of concert acts are off 
 | `src/core/butter.ts` | The butter display's theme, its lift and its sponsor |
 | `src/core/dairy.ts` | The counter beside the butter display |
 | `src/core/shade.ts` | Shaded places, who rests in them on a hot day, and trees |
+| `src/core/balance.ts` | Addendum 7: the list of switches, and the commission floor |
+| `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |
 | `src/data/ohio_rides.ts` | Ohio's 2026 ride list with height limits and riders an hour. Swappable, the names are not final |
@@ -105,6 +128,7 @@ With no changes this gives exactly what `simulateSeason` gives. For a single day
 
 - An act in `src/data/acts.ts` has an id, a level, an audience, a draw, a booking price, a reference price and a price band. It has no name and no kind of music. What a concert does to the night comes only from the size and age mix of its crowd.
 - The same goes for the night in general: trouble comes from unsupervised teens and crowding, never from who people are.
+- Tastes in exhibit booths are by the four existing age groups, as for rides. Saturation and vacancy have one number for every booth category.
 - Restroom visit rates have one number for each existing guest group and differ only by age-linked need. Nothing else about a guest may enter them.
 
 Nothing here is copied from OpenRCT2. Parcel and landmark names are placeholders until licensing is settled.

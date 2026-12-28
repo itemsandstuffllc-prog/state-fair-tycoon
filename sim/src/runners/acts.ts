@@ -7,7 +7,7 @@ import { actOf, concertOn } from '../core/acts.ts';
 import { makeContext } from '../core/context.ts';
 import { fixedBot, runFair } from '../core/run.ts';
 import type { Booking, DayResult, FairState, Policy, Weather } from '../core/types.ts';
-import { SATURDAY, TUESDAY, avg, fiveYear, runDay, serious, tweak } from './lab.ts';
+import { SATURDAY, TUESDAY, avg, fiveYear, runDay, serious, slim, tweak } from './lab.ts';
 import type { Cell, Lab, Table } from './lab.ts';
 import { linedToday } from './lines.ts';
 import { mean, seeds, share } from './stats.ts';
@@ -110,11 +110,11 @@ export function runActsLab(n = 1000): Lab {
     for (const [name, key] of [['All local', 'local'], ['Balanced', 'balanced'], ['Star-heavy', 'stars']] as const) {
       const bill = priceBill(BILLS[key]), p = withBill(bill);
       const booking = bill.reduce((a, b) => a + (b ? actOf(b.act).booking : 0), 0);
-      const rs = seeds(few).map((s) => runFair(s, fixedBot(p), 5, freeOfDebt(linedToday(s), CUSHION)));
+      const rs = seeds(few).map((s) => slim(runFair(s, fixedBot(p), 5, freeOfDebt(linedToday(s), CUSHION)), 1));
       const y1 = (f: (r: (typeof rs)[0]['years'][0]['season']) => number) => avg(rs, (r) => f(r.years[0]!.season));
       // Cash after a winter's deposits, against the day the run began.
       const low = avg(rs, (r) => Math.min(...r.years.map((y) => y.cash)) - CUSHION), first = avg(rs, (r) => r.years[0]!.cash - CUSHION);
-      const real = seeds(few).map((s) => runFair(s, { ...BOTS.balanced, policy: (st, last) => { const q = BOTS.balanced.policy(st, last); q.bill = bill; return q; } }, 5, linedToday(s)));
+      const real = seeds(few).map((s) => slim(runFair(s, { ...BOTS.balanced, policy: (st, last) => { const q = BOTS.balanced.policy(st, last); q.bill = bill; return q; } }, 5, linedToday(s))));
       const dropped = real.map((r) => r.years.reduce((a, y) => a + (y.winter?.actsDropped ?? 0), 0));
       const paid = share(real.map((r) => (r.years.find((l) => l.loanBalance <= 0)?.year ?? 99) <= 5));
       M[`bill_${key}_vis`] = avg(rs, (r) => mean(r.years.map((y) => y.season.visitors))); M[`bill_${key}_low`] = low; M[`bill_${key}_first`] = first; M[`bill_${key}_five`] = avg(rs, fiveYear);

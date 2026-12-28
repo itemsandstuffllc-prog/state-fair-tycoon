@@ -17,6 +17,7 @@ import { runHoursLab } from './hours.ts';
 import { runLinesLab } from './lines.ts';
 import { runActsLab } from './acts.ts';
 import { runGroundsLab } from './grounds.ts';
+import { runBalanceLab } from './balance.ts';
 import { runMoodLab } from './mood.ts';
 import { runThemesLab } from './themes.ts';
 import { mean, quantile, seeds, share } from './stats.ts';
@@ -38,9 +39,9 @@ export const manyDays = (n: number, p: Policy, day: number, weather: Weather): D
   seeds(n).map((s) => runDay(s, p, makeContext(s, 1, day, weather)));
 
 export const avg = <X>(xs: X[], f: (x: X) => number) => mean(xs.map(f));
-/** Drops the daily detail of a finished run. Long experiments only need season totals, and the detail fills memory. */
-export const slim = (r: RunResult): RunResult => ({
-  ...r, years: r.years.map((l) => ({ ...l, season: { ...l.season, days: [], settlements: [], incidents: [] }, next: { ...l.next, vendors: [] } })),
+/** Drops the daily detail of a finished run, except for the first `keep` seasons. Long experiments only need season totals, and the detail fills memory. */
+export const slim = (r: RunResult, keep = 0): RunResult => ({
+  ...r, years: r.years.map((l, i) => ({ ...l, season: i < keep ? l.season : { ...l.season, days: [], settlements: [], incidents: [] }, next: { ...l.next, vendors: [] } })),
 });
 export const fiveYear = (r: RunResult) => r.years.reduce((a, y) => a + y.season.net, 0);
 const steady = (n: number, p: Policy, years = 5) => seeds(n).map((s) => slim(runFair(s, fixedBot(p), years, newFair(s, 'today'), true)));
@@ -55,9 +56,9 @@ export function reputationValue(base: SeasonResult[]): number {
 
 export interface Lab { tables: Table[]; metrics: Record<string, number> }
 
-/** Every experiment. Addenda 5 and 6 run on their own fairs, so the earlier tables come out the same with or without them. */
-export function runLab(n = 1000): Lab {
-  const labs = [runEarlierLab(n), runHoursLab(n), runLinesLab(n), runMoodLab(n), runActsLab(n), runGroundsLab(n)];
+/** Every experiment. Addenda 5 to 7 run on their own fairs, so the earlier tables come out the same with or without them. `balance` off leaves out Addendum 7. */
+export function runLab(n = 1000, balance = true): Lab {
+  const labs = [runEarlierLab(n), runHoursLab(n), runLinesLab(n), runMoodLab(n), runActsLab(n), runGroundsLab(n), ...(balance ? [runBalanceLab(n)] : [])];
   return { tables: labs.flatMap((l) => l.tables), metrics: Object.assign({}, ...labs.map((l) => l.metrics)) };
 }
 
@@ -332,7 +333,7 @@ export function runEarlierLab(n = 1000): Lab {
       const go = (own: boolean) => seeds(m).map((s) => {
         const st = newFair(s, 'today');
         if (own) { st.parcels = [{ id: def.id, opensYear: 1 }]; st.novelty += def.novelty; }
-        return runFair(s, fixedBot(p), 5, st, true);
+        return slim(runFair(s, fixedBot(p), 5, st, true));
       });
       const gain = (avg(go(true), fiveYear) - avg(go(false), fiveYear)) / 5;
       rows.push([def.name, def.effect, def.price, def.upkeep, def.build, Math.round(gain), gain > 0 ? +(def.price / gain + def.build).toFixed(1) : 'never']);

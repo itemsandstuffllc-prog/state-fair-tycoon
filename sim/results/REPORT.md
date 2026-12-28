@@ -2,7 +2,7 @@
 
 Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has six parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 6 are Addenda 2 to 6, each with its own targets tables.
+The report has seven parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 7 are Addenda 2 to 7, each with its own targets tables.
 
 | part | targets | checks hit |
 |---|---|---|
@@ -12,6 +12,7 @@ The report has six parts. Part 1 is the spec and Addendum 1, run in the `today` 
 | 4. Themed days | 34 to 44 | 17 of 17 |
 | 5. Hourly steps, ride lines, vendor mood and concert acts | 45 to 58 | 24 of 24 |
 | 6. Restrooms, chairlift crews, butter display, dairy counter and shade | 59 to 70 | 12 of 12 |
+| 7. Balance fixes as switches | 71 to 78 | 10 of 13 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -2162,3 +2163,287 @@ Today start, default settings, no loan, the usual mix of weather. The trees are 
 
 1. Should guests spend more later in the day after a rest? That would make shade worth having on the day itself.
 2. Should trees also lift the look of a zone, so they are worth something in a cool summer?
+
+# Part 7. Addendum 7: balance fixes as switches
+
+Nine switches, all off. An independent review (`design/balance/balance-audit.md`) found that the ten-season game does not hold up, and the designer asked to see every fix before picking. Nothing here is part of the game until its name goes into `balance.on` in `src/tunables.ts`. Experiments 1 to 54 still run with every switch off, and their files did not change by a byte. The plain-words version of this part is `design/balance/fix-pick-list.md`.
+
+### Targets 71 to 78
+
+Targets 73 to 77 are measured with the named switch on. They do not have to hold with it off.
+
+10 of 13 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 71 | Regression: every balance switch off | all earlier targets pass | 132 of 132 pass | hit |
+| 72 | No staff of any kind, in any weather: numbers that are not finite | none | 0 of 3,600 days | hit |
+| 73a | costCurve on: one more visitor at seven sizes, 60% to 120% of today | $0.50 to $4 | $2.23, $2.24, $2.22, $2.13, $1.73, $1.11, $0.95 | hit |
+| 73b | costCurve on: every repair in the first winter against none, ten seasons | at least $3M better | $8.40M (off: -$3.55M) | hit |
+| 74a | signatureLimit on: most grade 4 stands in any season | at most 20 | 20 | hit |
+| 74b | signatureLimit and costCurve on, run-down start: net at 10%, 12.5%, 15%, 17.5% | within 10% of the best | $16.19M, $16.78M, $16.19M, $14.79M, widest gap 11.9% | missed (see measured value) |
+| 74c | signatureLimit and costCurve on, mature fair: net at 10%, 12.5%, 15%, 17.5% | within 10% of the best | $19.30M, $20.80M, $21.72M, $21.38M, widest gap 11.2% | missed (see measured value) |
+| 75a | stormClause on: balanced fired in ten seasons | at most 8% | 11.3% (off: 18.3%) | missed (see measured value) |
+| 75b | stormClause on: greedy fired by season 10 | every run | 100.0% | hit |
+| 76a | chaperoneNeedsOfficers on: no officers, with and without the rule | the same tension in every zone | 0 values differ over 800 nights | hit |
+| 76b | chaperoneNeedsOfficers on: no officers plus the rule, fired | at least twice as often as the normal plan | 40.0% against 18.0% (off: 7.3%) | hit |
+| 77 | rentVacancy on: any rent from 0.8 to 1.6 against market, six seasons | at most $0.05M better | 0.8: -$0.30M, 0.9: -$0.15M, 1.1: -$0.02M, 1.2: -$0.08M, 1.35: -$0.16M, 1.6: -$1.33M | hit |
+| 78 | readouts on | no result changes | 0 of 200 three-season runs changed | hit |
+
+- 74b gave way: the gap is a little over 10%. 17.5% is the rate that falls short
+- 74c gave way: the gap is a little over 10%. With low rates no longer buying ever more signature stands, 10% simply collects less than 15%
+- 75a gave way: the clause cuts firings by more than a third, not to 8%. The review measured 6% on the code before Addendum 6. The game is harder since then: this manager was fired in about 13% of runs with no clause, and is now fired in about 18%. With all five fixes on it is under 8%
+
+### What matters most
+
+1. **The running cost curve is the fix that matters.** The balanced manager's ten-season net goes from $6.63M to $15.90M, and every repair done in the first winter goes from -$3.55M to $8.40M.
+2. **It also makes money plentiful.** The balanced manager ends season ten with a median $9.71M in cash instead of $1.44M. Nothing in the game yet uses that much.
+3. **The storm clause helps, but misses its target alone.** Over 400 seeds the balanced manager is fired in 11.3% of runs instead of 18.3%. The goal was 8%. A greedy one is still always fired, but later.
+4. **The signature limit ends the race to the lowest rate, by making low rates earn less.** At the mature fair 8% falls from $10.01M to $2.65M and the best rate moves to 15%. It belongs beside the cost curve, which gives every rate more to earn.
+5. **The cost curve breaks the real 2026 calendar (target 37c).** Its discount days bring visitors who pay less than they now cost. The storm clause breaks the target on how soon greed is punished (18c). The pick list has every broken target with old and new values.
+6. **All five together** take the balanced manager from $6.63M and 17.5% fired to $16.69M and 5.5%.
+
+### Experiments
+
+#### Each balance switch: ten seasons, in millions of dollars
+
+| switch on | careless: net | change | +- | careless: fired % | balanced: net | change | +- | balanced: fired % | greedy: net | change | +- | greedy: fired % | mature fair: net | change | +- |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | 2.66 | 0 | 0 | 52 | 6.63 | 0 | 0 | 17.5 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| costCurve | 2.93 | 0.27 | 0.07 | 46.5 | 15.9 | 9.28 | 0.26 | 11.5 | -1.2 | 0.21 | 0.01 | 100 | 21.89 | 17.54 | 0.09 |
+| signatureLimit | 2.66 | 0 | 0 | 52 | 6.61 | -0.02 | 0.01 | 17.5 | -1.41 | 0 | 0 | 100 | 3.85 | -0.5 | 0.06 |
+| stormClause | 3.22 | 0.56 | 0.09 | 40 | 7 | 0.37 | 0.11 | 11.5 | -1.7 | -0.29 | 0.04 | 100 | 4.34 | 0 | 0 |
+| chaperoneNeedsOfficers | 2.66 | 0 | 0 | 52 | 6.63 | 0 | 0 | 17.5 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| rentVacancy | 2.66 | 0 | 0 | 52 | 6.63 | 0 | 0 | 17.5 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| readouts | 2.66 | 0 | 0 | 52 | 6.63 | 0 | 0 | 17.5 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| hallsByCrowd | 2.66 | 0 | 0 | 52 | 6.63 | 0 | 0.01 | 17.5 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| carnivalGuarantee | 2.66 | 0 | 0 | 52 | 6.11 | -0.51 | 0.04 | 17.5 | -1.41 | 0 | 0 | 100 | 3.35 | -0.99 | 0 |
+| coolingCapacity | 2.66 | 0 | 0 | 52 | 6.47 | -0.16 | 0.04 | 17 | -1.41 | 0 | 0 | 100 | 4.34 | 0 | 0 |
+| the five fixes | 3.5 | 0.84 | 0.11 | 34 | 16.69 | 10.06 | 0.21 | 5.5 | -1.43 | -0.02 | 0.03 | 100 | 21.55 | 17.21 | 0.11 |
+| every switch | 3.5 | 0.84 | 0.11 | 34 | 15.93 | 9.3 | 0.2 | 5.5 | -1.43 | -0.02 | 0.03 | 100 | 20.56 | 16.21 | 0.11 |
+
+200 seeds, the same ones in every row. Changes are against the row "none". Net is before the loan, land and repairs. A run that is fired stops earning, so its total covers only the seasons it played. Careless is the baseline manager, who changes nothing.
+
+#### The balanced manager under each switch
+
+| switch on | missed a payment % | loan paid by yr 6 % | median cash after yr 10 | visitors yr 10 | net yr 1 | yr 3 | yr 5 | yr 7 | yr 8 | yr 10 | most signature stands, mature fair |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | 45.5 | 85.5 | 1.44 | 1,017,150 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.72 | 22.5 |
+| costCurve | 33 | 88.5 | 9.71 | 1,032,513 | 0.24 | 1.07 | 2.32 | 2.13 | 2.18 | 2.81 | 22.8 |
+| signatureLimit | 46 | 85.5 | 1.42 | 1,016,176 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.71 | 18.5 |
+| stormClause | 34.5 | 90.5 | 1.45 | 1,014,747 | 0.22 | 0.9 | 1.3 | 0.75 | 0.47 | 0.69 | 22.5 |
+| chaperoneNeedsOfficers | 45.5 | 85.5 | 1.44 | 1,017,150 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.72 | 22.5 |
+| rentVacancy | 45.5 | 85.5 | 1.44 | 1,017,150 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.72 | 22.5 |
+| readouts | 45.5 | 85.5 | 1.44 | 1,017,150 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.72 | 22.5 |
+| hallsByCrowd | 46 | 85.5 | 1.45 | 1,017,254 | 0.22 | 0.9 | 1.31 | 0.73 | 0.42 | 0.72 | 22.5 |
+| carnivalGuarantee | 50.5 | 85.5 | 1.39 | 1,014,047 | 0.22 | 0.89 | 1.26 | 0.68 | 0.31 | 0.61 | 22.5 |
+| coolingCapacity | 45.5 | 85 | 1.44 | 1,014,104 | 0.22 | 0.89 | 1.3 | 0.71 | 0.4 | 0.66 | 22.5 |
+| the five fixes | 22 | 94 | 9.65 | 1,026,798 | 0.24 | 1.07 | 2.29 | 2.14 | 2.2 | 2.77 | 18.6 |
+| every switch | 22.5 | 94.5 | 8.66 | 1,025,078 | 0.23 | 1.04 | 2.25 | 2.03 | 2.06 | 2.58 | 18.6 |
+
+Same runs. Season columns are the mean net of the runs still going, in millions. Median cash and visitors leave out runs that were fired.
+
+#### What one more visitor is worth, by size of fair
+
+With the switch off a visitor is worth less and less, then costs money, then suddenly pays well once the crowd passes today's and the cost stops growing.
+
+| crowd, % of today | visitors | season net, switch off | one more visitor $, switch off | season net, costCurve on | one more visitor $, costCurve on |
+|---|---|---|---|---|---|
+| 60 | 616,203 | 601,947 | 3.05 | 1,891,031 | 2.23 |
+| 70 | 718,901 | 846,385 | 1.73 | 2,120,277 | 2.24 |
+| 80 | 821,600 | 954,140 | 0.38 | 2,349,950 | 2.22 |
+| 90 | 924,351 | 919,121 | -1.05 | 2,574,072 | 2.13 |
+| 100 | 1,026,898 | 1,084,468 | 6.12 | 2,777,417 | 1.73 |
+| 110 | 1,129,306 | 1,928,189 | 9.64 | 2,921,118 | 1.11 |
+| 120 | 1,231,041 | 2,924,838 | 9.94 | 3,007,345 | 0.95 |
+
+The mature fair with the whole site open and staff settled at that crowd. 60 seeds a point. Worth is measured between a crowd 3% smaller and one 3% larger.
+
+#### What repairs earn over ten seasons, in millions of dollars
+
+Lots alone still do not pay for themselves with the switch on (-$0.76M). They pay as part of a full rebuild.
+
+| repaired | net, switch off | change | +- | net, costCurve on | change | +- |
+|---|---|---|---|---|---|---|
+| No repairs | 7.9 | 0 | 0 | 9.07 | 0 | 0 |
+| Every repair | 4.35 | -3.55 | 0.14 | 17.47 | 8.4 | 0.1 |
+| All 67 lots | 3.12 | -4.78 | 0.08 | 8.3 | -0.76 | 0.08 |
+| Three halls | 10.54 | 2.63 | 0.05 | 14.74 | 5.67 | 0.04 |
+| One landmark (butter cow hall) | 6.77 | -1.13 | 0.04 | 9.46 | 0.39 | 0.03 |
+| Three landmarks | 4.64 | -3.26 | 0.07 | 10.5 | 1.43 | 0.06 |
+
+Run-down start, balanced manager, no loan and no land. Everything is done in the first winter. 80 paired seeds. The price of the repairs themselves is left out.
+
+#### Commission over ten seasons, in millions of dollars
+
+| commission | mature: net, switches off | most signature stands | signatureLimit on | most signature stands | with costCurve too | most signature stands | run-down: net, both on | fired % |
+|---|---|---|---|---|---|---|---|---|
+| 8% | 10.01 | 68.5 | 2.65 | 20 | 19.3 | 20 | 16.19 | 8.3 |
+| 10% | 9.02 | 57.6 | 2.65 | 20 | 19.3 | 20 | 16.19 | 8.3 |
+| 12.5% | 6.36 | 37.9 | 3.61 | 19.8 | 20.8 | 19.9 | 16.78 | 8.3 |
+| 15% | 4.38 | 22 | 3.96 | 18.3 | 21.72 | 18.4 | 16.19 | 10 |
+| 17.5% | 3.52 | 15.4 | 3.53 | 15.3 | 21.38 | 15.3 | 14.79 | 11.7 |
+| 20% | 1.61 | 14 | 1.61 | 14 | 19.08 | 14 |  |  |
+| 22.5% | -1.11 | 14 | -1.11 | 14 | 15.92 | 14 |  |  |
+| 25% | -7.72 | 14 | -7.72 | 14 | 8.74 | 14 |  |  |
+
+60 seeds. The mature fair has no loan. "Most signature stands" is the highest count in any of the ten seasons, averaged over runs. With the limit on, 8% is charged as 10%, so those two rows match. The last two columns are the balanced manager from the run-down start with the loan.
+
+#### Firings by storm days in seasons one and two
+
+| storm days | runs | missed a payment %, switch off | fired %, switch off | missed a payment %, stormClause on | fired %, stormClause on |
+|---|---|---|---|---|---|
+| 0 | 134 | 26.9 | 4.5 | 19.4 | 3 |
+| 1 | 96 | 39.6 | 10.4 | 34.4 | 8.3 |
+| 2 | 76 | 60.5 | 17.1 | 59.2 | 13.2 |
+| 3 | 44 | 77.3 | 34.1 | 56.8 | 22.7 |
+| 4 or more | 50 | 96 | 58 | 60 | 26 |
+| all runs | 400 | 50.5 | 18.3 | 39.8 | 11.3 |
+
+Run-down start with the loan, balanced manager, ten seasons.
+
+#### Officers and the chaperone rule from the run-down start
+
+With the switch off, sending every officer home and buying the $45,000 rule is safer than the normal plan. The table also shows that doubling officers is the surest way to be fired.
+
+| officers | chaperone rule | fired %, switch off | net, switch off | fired %, chaperoneNeedsOfficers on | net, chaperoneNeedsOfficers on |
+|---|---|---|---|---|---|
+| Normal plan | no | 18 | 6.55 | 18 | 6.55 |
+| No officers | no | 36 | 3.63 | 36 | 3.63 |
+| No officers | yes | 7.3 | 8.04 | 40 | 3.09 |
+| A quarter | yes | 10 | 8.01 | 10 | 7.47 |
+| Half | yes | 13.3 | 7.29 | 12.7 | 7.35 |
+| Normal plan | yes | 26.7 | 5.3 | 26.7 | 5.3 |
+| Half as many again | yes | 59.3 | 2.27 | 59.3 | 2.27 |
+| Double | yes | 87.3 | 0.26 | 87.3 | 0.26 |
+
+Balanced manager with the loan, ten seasons, 150 seeds. The share of officers applies day and night. Net is in millions.
+
+#### Booth rent against market: change in six-season net, in millions
+
+| rent, times market | change, switch off | +- | change, rentVacancy on | +- |
+|---|---|---|---|---|
+| 0.8 | -0.3 | 0 | -0.3 | 0 |
+| 0.9 | -0.15 | 0 | -0.15 | 0 |
+| 1 | 0 | 0 | 0 | 0 |
+| 1.1 | 0.15 | 0 | -0.02 | 0.007 |
+| 1.2 | 0.3 | 0.001 | -0.08 | 0.009 |
+| 1.35 | 0.49 | 0.007 | -0.16 | 0.014 |
+| 1.6 | -1.33 | 0.046 | -1.33 | 0.046 |
+
+Mature fair, no loan, 40 paired seeds. A rent of 1 is the market rate.
+
+#### Security coverage by zone, busiest night hour
+
+| day | zone | officers | full cover | most that help | wasted |
+|---|---|---|---|---|---|
+| Normal Tuesday | Gate Plaza | 7 | 11 | 14 | 0 |
+| Normal Tuesday | Food Row | 8 | 21 | 27 | 0 |
+| Normal Tuesday | Midway | 14 | 28 | 35 | 0 |
+| Normal Tuesday | Kiddieland and Park | 4 | 13 | 16 | 0 |
+| Normal Tuesday | Barns and Exhibits | 5 | 10 | 13 | 0 |
+| Normal Tuesday | Concert Hall | 7 | 15 | 19 | 0 |
+| Fine Saturday | Gate Plaza | 18 | 17 | 21 | 0 |
+| Fine Saturday | Food Row | 23 | 32 | 40 | 0 |
+| Fine Saturday | Midway | 39 | 42 | 53 | 0 |
+| Fine Saturday | Kiddieland and Park | 12 | 20 | 25 | 0 |
+| Fine Saturday | Barns and Exhibits | 14 | 15 | 19 | 0 |
+| Fine Saturday | Concert Hall | 18 | 23 | 28 | 0 |
+
+The mature fair with officers weighted to busy nights. Full cover stops every fight. Officers past the useful number do nothing at all.
+
+#### The loan warning against what happened
+
+Over all three managers a season that was warned about ended in a missed payment 34.0% of the time, and one with no warning 4.9%.
+
+| manager | seasons with a loan | warned | of those, missed % | not warned | of those, missed % | rough summer, warned | missed % | rough summer, not warned | missed % |
+|---|---|---|---|---|---|---|---|---|---|
+| balanced | 162 | 83 | 22.9 | 79 | 5.1 | 18 | 50 | 21 | 19 |
+| cautious | 154 | 135 | 38.5 | 19 | 5.3 | 33 | 66.7 | 4 | 0 |
+| careless | 156 | 132 | 36.4 | 24 | 4.2 | 31 | 67.7 | 7 | 0 |
+
+Run-down start, first five seasons, 40 seeds. The warning is given before the season and does not know its weather.
+
+#### Hall mixes: change against the default mix, in millions
+
+The crowd at the two Ohio starts is nearly the same, so the best mix is too. H7 works as asked, but Ohio gives it almost nothing to follow.
+
+| mix | mature, switch off | +- | mature, hallsByCrowd on | +- | run-down, switch off | +- | run-down, hallsByCrowd on | +- |
+|---|---|---|---|---|---|---|---|---|
+| Default mix | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Old best mix | 0.36 | 0.04 | 0.34 | 0.04 | -0.23 | 0.07 | -0.21 | 0.07 |
+| Best for this fair's crowd | 0.36 | 0.04 | 0.34 | 0.04 | -0.23 | 0.07 | -0.21 | 0.07 |
+| Best for a rainy day | 0.35 | 0.04 | 0.36 | 0.04 | -0.24 | 0.06 | -0.21 | 0.07 |
+| Best for families | 0.42 | 0.04 | 0.4 | 0.04 | -0.24 | 0.08 | -0.24 | 0.09 |
+| Best for seniors | 0.36 | 0.04 | 0.34 | 0.04 | -0.23 | 0.07 | -0.21 | 0.07 |
+
+The first four numbers are six seasons at the mature fair, the last four are ten seasons from the run-down start. No loan, 40 paired seeds.
+
+#### Which carnival to ask for: change in ten-season net against the budget one, in millions
+
+With every other switch off, a bigger carnival already loses money before it has a price, because hosting it raises running costs. Its price makes sense only once the cost curve is straight.
+
+| best contract asked for | change, switch off | +- | fired % | change, carnivalGuarantee on | +- | fired % | change, with the five fixes too | +- | fired % |
+|---|---|---|---|---|---|---|---|---|---|
+| Budget | 0 | 0 | 17.5 | 0 | 0 | 17.5 | 0 | 0 | 5 |
+| Regional | -0.34 | 0.08 | 17.5 | -0.62 | 0.1 | 20 | 0.59 | 0.07 | 5 |
+| Major | -0.54 | 0.1 | 20 | -1.07 | 0.13 | 22.5 | 0.64 | 0.09 | 5 |
+
+Run-down start with the loan, balanced manager, 40 paired seeds.
+
+#### Cooling stations in each of five zones: change against none, in millions
+
+| stations a zone | mature, switch off | +- | mature, coolingCapacity on | +- | run-down, switch off | +- | run-down, coolingCapacity on | +- |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 0.44 | 0.05 | 0.17 | 0.04 | 0.6 | 0.1 | 0.19 | 0.1 |
+| 2 | 0.16 | 0.05 | 0.05 | 0.05 | 0.09 | 0.1 | -0.09 | 0.1 |
+| 3 | -0.16 | 0.04 | -0.23 | 0.04 | -0.44 | 0.09 | -0.59 | 0.09 |
+
+The first four numbers are six seasons at the mature fair, the last four are ten seasons from the run-down start. No loan, 40 paired seeds. Stations run on hot days only.
+
+#### Two settings with no price, in millions
+
+These are the two settings the review called free. Trailers replacing pop-ups is always right. The variety preference does next to nothing.
+
+| setting | net | change | +- | fired % |
+|---|---|---|---|---|
+| As the balanced manager plays | 6.58 | 0 | 0 | 20 |
+| Trailers may not replace pop-ups | 3.87 | -2.71 | 0.44 | 42.5 |
+| No preference for new kinds of food | 6.27 | -0.31 | 0.16 | 22.5 |
+
+Run-down start with the loan, ten seasons, every switch off, 40 paired seeds. Reported only. Nothing was changed.
+
+### New settings that matter
+
+| setting | value | where it comes from |
+|---|---|---|
+| H1. Running cost: floor, site, crowd, power | -0.1759, 0.3, 0.77, 1 | the audit, was 0, 0.42, 0.58, 2 |
+| H1. Weight of lots, booths, landmarks, carnival | 0.25, 0.25, 0.03, 0.25 | the audit, was 0.35, 0.25, 0.15, 0.25 |
+| H2. Signature spots, lowest commission | 20, 10% | the audit |
+| H3. Storm days that let one payment wait | 3 | the audit |
+| H4. Officers per 100,000 visitors wanted | 35 | the audit. At 60 it would break target 9c |
+| H5. Booths left empty per +100% rent | 100%, the same for every category | the audit |
+| H6. Poor summers tried for the loan warning | 8 | design choice |
+| H8. Guarantee: budget, regional, major | $0, $40,000, $100,000 | design choice. Real contracts are private |
+| H8. A carnival steps down below | 95% of the crowd it asked to see first | design choice |
+| H9. Guests one station serves | 3,000, was 7,000 | design choice |
+| H9. Staff on each station | 4 | design choice |
+
+### How the addendum was read, and what was added
+
+- **The crash is fixed outright.** An empty gate now counts as one guest an hour, so an hour with no arrivals has no line. No staff level was given a minimum, since that would have moved earlier files.
+- **H1 changes running costs only.** The audit's prototype changed the weights in one shared table, which also narrowed the paths of a restored fair by 4%, and its lower cost cut outdoor booth rent by 17%. Here both stay as they were.
+- **H2 holds the slider and every vendor's own rate at 10%.** A signature stand's discount cannot take it lower. The winter report counts the stands turned away for want of a spot.
+- **H3 adds the delayed year at the end of the loan.** Clearing the loan clears the clause, so a later loan gets its own.
+- **H4 uses the plan made before the season.** An officer sent home at 18:00 during live play does not weaken the rule yet. With nobody to enforce it, the rule also turns no families away. Its cost and complaints stay.
+- **H6 coverage is recorded by the day itself**, in `coverage` on the day's result. The loan warning tries the plan on 8 rough summers from other seeds, so it cannot give away the real weather.
+- **H7 keeps the default mix neutral for every crowd.** Tastes are by age group, as for rides. Storm days count as rain.
+- **H8 drops a contract one step a year at most**, and also when the player asks for less.
+
+### What looked wrong or arbitrary
+
+- **More money for everyone is not a design.** With the cost curve on, the late game has no pressure left until something costs more.
+- **Doubling the officers is still a trap.** H6 shows where they stop helping, but does not make them cheaper.
+- **The best hall mix is still one mix**, because one crowd comes to Ohio whatever the player does.
+- **One cooling station a zone is still the best number** with H9 on. It is just worth less.

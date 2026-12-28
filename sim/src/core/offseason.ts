@@ -1,5 +1,6 @@
 import { TUNABLES as T } from '../tunables.ts';
 import { bookActs } from './acts.ts';
+import { someSwitches } from './balance.ts';
 import { clamp } from './rng.ts';
 import { apportion, openBooths, winterBooths } from './halls.ts';
 import { nextItemAges } from './items.ts';
@@ -10,7 +11,7 @@ import { openingDeals, winterDeals } from './sponsors.ts';
 import { openingVendors, rundownVendors, winterVendors } from './vendors.ts';
 import { someParts } from './grounds.ts';
 import { RESTROOMS_CLOSED, RESTROOM_BUILDINGS } from '../data/ohio_restrooms.ts';
-import type { FairState, GroundsPart, Loan, ParcelId, Policy, SeasonResult, StartKind, WinterReport, Works } from './types.ts';
+import type { BalanceSwitch, FairState, GroundsPart, Loan, ParcelId, Policy, SeasonResult, StartKind, WinterReport, Works } from './types.ts';
 
 export function annuity(balance: number, rate: number, years: number): number {
   return years <= 0 ? balance : (balance * rate) / (1 - (1 + rate) ** -years);
@@ -19,9 +20,10 @@ export function annuity(balance: number, rate: number, years: number): number {
 /**
  * A fresh fair. `rundown` is the game's default start. `today` is the calibration reference, with the new systems
  * (grades, variety, lineup, halls, sponsor deals) held neutral unless `live` is set. Ride lines and the parts of Addendum 6
- * follow `live` unless set apart. `grounds` takes true, false or a list of parts.
+ * follow `live` unless set apart. `grounds` takes true, false or a list of parts. `balance` does the same for the fixes of Addendum 7,
+ * which are off unless named.
  */
-export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown', rideLines = live, grounds: boolean | readonly GroundsPart[] = live): FairState {
+export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown', rideLines = live, grounds: boolean | readonly GroundsPart[] = live, balance: boolean | readonly BalanceSwitch[] = T.balance.on): FairState {
   const opening = openingVendors(seed);
   const L = T.loan, R = T.starts.rundown;
   const base: FairState = {
@@ -34,7 +36,7 @@ export function newFair(seed: number, start: StartKind = T.starts.default, live 
     crowdIndex: 1, carnival: T.rides.contracts.length - 1, shunned: 0, rides: todayLineup(), booths: [...T.halls.todayMix],
     deals: openingDeals(defaultPolicy().sponsorAssets, 1, 1), itemAge: T.items.list.map(() => 99), rideLines, bookings: null,
     // The display's theme is in its second year at the start, which neither adds nor takes away.
-    parts: someParts(grounds), restrooms: { open: [...RESTROOM_BUILDINGS], built: RESTROOM_BUILDINGS.map(() => 0) }, butterAge: 1, trees: [],
+    parts: someParts(grounds), restrooms: { open: [...RESTROOM_BUILDINGS], built: RESTROOM_BUILDINGS.map(() => 0) }, butterAge: 1, trees: [], balance: someSwitches(balance),
   };
   if (start === 'today') return base;
   const vendors = rundownVendors(seed, opening.perWeight);
@@ -72,8 +74,18 @@ export function collectLoan(state: FairState, season: SeasonResult, p: Policy): 
       loan.yearsLeft = 0;
       loan.paidOffYear = state.year;
       loan.misses = 0; // a cleared loan wipes the slate
+      delete loan.deferred;
     }
     return { state: { ...state, cash: cash - paid, loan }, missed: false, paid, sold };
+  }
+
+  // Storm clause: after a stormy season the unpaid part waits a year at the normal rate. No miss, no penalty, no land sale. Once a loan.
+  if (state.balance.stormClause && loan.balance > 0 && !loan.deferred && season.days.filter((d) => d.weather === 'storm').length >= L.stormDays) {
+    const paid = clamp(cash, 0, due);
+    loan.balance = owed - paid + Math.max(0, -cash);
+    loan.payment = annuity(loan.balance, L.rate, Math.max(1, loan.yearsLeft)); // the delayed year is added at the end
+    loan.deferred = true;
+    return { state: { ...state, cash: Math.max(0, cash - paid), loan }, missed: false, paid, sold };
   }
 
   // Missed. A second miss ends the run. The first rolls the shortfall into a new, dearer loan.
@@ -120,12 +132,12 @@ export function winter(state: FairState, season: SeasonResult, next: Policy, buy
   for (const o of parcels) if (o.opensYear === state.year + 1) novelty += T.parcels.find((x) => x.id === o.id)!.novelty;
 
   // Payroll grows at once with the crowd and shrinks slowly.
-  const crowd = season.visitors / T.starts.todayVisitors, seen = Math.min(1, crowd);
+  const crowd = season.visitors / T.starts.todayVisitors, seen = state.balance.costCurve ? crowd : Math.min(1, crowd);
   const carnival = nextContract(state, next, crowd);
   const live = state.live ? {
     crowdIndex: seen > state.crowdIndex ? seen : state.crowdIndex - T.site.crowdFall * (state.crowdIndex - seen),
     shunned: Math.max(0, state.shunned + R.adjust * (Math.max(0, R.min - target) * R.shunPer - state.shunned)),
-    carnival, rides: winterRides(state, next, carnival), booths: winterBooths(next, built.hallStage, reputation, crowd),
+    carnival, rides: winterRides(state, next, carnival), booths: winterBooths(next, built.hallStage, reputation, crowd, state.balance.rentVacancy),
     deals: winterDeals(state, next, reputation, season), itemAge: nextItemAges(state.itemAge, v.vendors),
   } : {};
 

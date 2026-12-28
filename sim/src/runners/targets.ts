@@ -230,6 +230,29 @@ export function checkGroundsTargets(m: Record<string, number>, earlier: Target[]
   return out;
 }
 
+/** Targets 71 to 78, Addendum 7. `earlier` is every target checked before it on the same run, with every balance switch off. */
+export function checkBalanceTargets(m: Record<string, number>, earlier: Target[]): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m);
+  const missed = earlier.filter((t) => !t.hit).map((t) => t.id), v = (k: string) => m[k]!;
+  rule('71', 'Regression: every balance switch off', 'all earlier targets pass', missed.length ? `missed: ${missed.join(', ')}` : `${earlier.length} of ${earlier.length} pass`, missed.length === 0);
+  rule('72', 'No staff of any kind, in any weather: numbers that are not finite', 'none', `${num(v('finite_broken'))} of ${num(v('finite_days'))} days`, v('finite_broken') === 0);
+  const worth = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2].map((s) => v(`worth_on_${s}`));
+  rule('73a', 'costCurve on: one more visitor at seven sizes, 60% to 120% of today', '$0.50 to $4', worth.map((x) => usd(x)).join(', '), worth.every((x) => x >= 0.5 && x <= 4));
+  rule('73b', 'costCurve on: every repair in the first winter against none, ten seasons', 'at least $3M better', `${mil(v('repair_on_all'))} (off: ${mil(v('repair_off_all'))})`, v('repair_on_all') >= 3_000_000);
+  rule('74a', 'signatureLimit on: most grade 4 stands in any season', 'at most 20', num(v('fee_most')), v('fee_most') <= 20);
+  const close = (k: string) => { const xs = [100, 125, 150, 175].map((r) => v(`fee_${k}_${r}`)), top = Math.max(...xs); return { worst: 1 - Math.min(...xs) / top, text: `${xs.map(mil).join(', ')}, widest gap ${pct(1 - Math.min(...xs) / top)}` }; };
+  rule('74b', 'signatureLimit and costCurve on, run-down start: net at 10%, 12.5%, 15%, 17.5%', 'within 10% of the best', close('rundown').text, close('rundown').worst <= 0.1);
+  rule('74c', 'signatureLimit and costCurve on, mature fair: net at 10%, 12.5%, 15%, 17.5%', 'within 10% of the best', close('both').text, close('both').worst <= 0.1);
+  rule('75a', 'stormClause on: balanced fired in ten seasons', 'at most 8%', `${pct(v('storm_on'))} (off: ${pct(v('storm_off'))})`, v('storm_on') <= 0.08);
+  rule('75b', 'stormClause on: greedy fired by season 10', 'every run', pct(v('storm_greedy')), v('storm_greedy') === 1);
+  rule('76a', 'chaperoneNeedsOfficers on: no officers, with and without the rule', 'the same tension in every zone', `${num(v('chap_differ'))} values differ over ${num(v('chap_nights'))} nights`, v('chap_differ') === 0);
+  rule('76b', 'chaperoneNeedsOfficers on: no officers plus the rule, fired', 'at least twice as often as the normal plan', `${pct(v('chap_on_rule0'))} against ${pct(v('chap_on_plan'))} (off: ${pct(v('chap_off_rule0'))})`, v('chap_on_rule0') >= 2 * v('chap_on_plan'));
+  const rents = [0.8, 0.9, 1.1, 1.2, 1.35, 1.6];
+  rule('77', 'rentVacancy on: any rent from 0.8 to 1.6 against market, six seasons', 'at most $0.05M better', rents.map((r) => `${r}: ${mil(v(`rent_on_${r}`))}`).join(', '), rents.every((r) => v(`rent_on_${r}`) <= 50_000));
+  rule('78', 'readouts on', 'no result changes', `${num(v('readout_changed'))} of ${num(v('readout_runs'))} three-season runs changed`, v('readout_changed') === 0);
+  return out;
+}
+
 /** Every target, in order. */
 export function allTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
@@ -237,8 +260,15 @@ export function allTargets(m: Record<string, number>): Target[] {
   const third = [...second, ...checkEventTargets(m, second)];
   const fourth = [...third, ...checkThemeTargets(m, third)];
   const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
-  return [...fifth, ...checkGroundsTargets(m, fifth)];
+  const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
+  // Left out when only the earlier experiments were run.
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth)];
 }
 
-/** Targets that gave way, by id, with the reason. Empty means every target is met. */
-export const KNOWN_MISSES: Record<string, string> = {};
+/** Targets that gave way, by id, with the reason. An empty list means every target is met. */
+export const KNOWN_MISSES: Record<string, string> = {
+  // Addendum 7. The rule there is to record what a switch does and not to retune around it. All three need a switch that is off by default.
+  '74b': 'the gap is a little over 10%. 17.5% is the rate that falls short',
+  '74c': 'the gap is a little over 10%. With low rates no longer buying ever more signature stands, 10% simply collects less than 15%',
+  '75a': 'the clause cuts firings by more than a third, not to 8%. The review measured 6% on the code before Addendum 6. The game is harder since then: this manager was fired in about 13% of runs with no clause, and is now fired in about 18%. With all five fixes on it is under 8%',
+};

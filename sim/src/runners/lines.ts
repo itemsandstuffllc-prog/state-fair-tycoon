@@ -81,7 +81,7 @@ export function runLinesLab(n = 1000): Lab {
   {
     const rows: Cell[][] = [], few = Math.min(n, 300);
     for (const on of [false, true]) {
-      const rs = seeds(few).map((s) => runFair(s, fixedBot(defaultPolicy()), 5, newFair(s, 'today', true, on), true));
+      const rs = seeds(few).map((s) => slim(runFair(s, fixedBot(defaultPolicy()), 5, newFair(s, 'today', true, on), true), 1));
       const y1 = (f: (r: (typeof rs)[0]['years'][0]['season']) => number) => avg(rs, (r) => f(r.years[0]!.season));
       M[`season_${on ? 'on' : 'off'}_ridesPerHead`] = y1((s) => s.rideSpend) / y1((s) => s.visitors);
       M[`season_${on ? 'on' : 'off'}_five`] = avg(rs, fiveYear);

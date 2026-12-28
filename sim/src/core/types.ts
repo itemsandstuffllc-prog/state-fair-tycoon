@@ -92,6 +92,9 @@ export interface Policy {
   newButterTheme: boolean;
   /** The counter inside the dairy building, and its price against market. */
   dairy: { open: boolean; price: number };
+  // Addendum 7. Filled in by the house rules (core/balance.ts), never by the player.
+  /** Lowest rate any vendor pays. Left out, it is `vendors.minRate`. */
+  rateFloor?: number;
 }
 
 /** Ticket prices, and the crew at the Kiddieland and Cardinal Gate stations on each of the 12 days. */
@@ -100,6 +103,11 @@ export interface ChairliftPlan { oneWay: number; roundTrip: number; crew: [numbe
 /** The five parts of Addendum 6, each with its own switch. */
 export type GroundsPart = 'restrooms' | 'chairlift' | 'butter' | 'dairy' | 'shade';
 export type GroundsParts = Record<GroundsPart, boolean>;
+
+/** The balance switches of Addendum 7. All off by default. */
+export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
+  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity';
+export type BalanceSwitches = Record<BalanceSwitch, boolean>;
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }
@@ -180,6 +188,8 @@ export interface Loan {
   yearsLeft: number;
   misses: number;
   paidOffYear: number | null;
+  /** Set once the storm clause has been used on this loan. */
+  deferred?: boolean;
 }
 
 export interface FairState {
@@ -230,6 +240,8 @@ export interface FairState {
   butterAge: number;
   /** Shade trees by zone, with the first season they stood. */
   trees: { zone: number; planted: number }[];
+  /** Which balance fixes of Addendum 7 act. */
+  balance: BalanceSwitches;
 }
 
 export interface DayContext {
@@ -361,6 +373,16 @@ export interface DayResult {
   showCost: number;
   /** Left out altogether while every part of Addendum 6 is off. */
   grounds?: GroundsDay;
+  /** How well the grounds were patrolled. Only there with the `readouts` switch on. */
+  coverage?: Coverage;
+}
+
+/** Officers on duty against the most that can do any good. Nothing in the simulation reads it. */
+export interface Coverage {
+  /** By [zone][hour from 18:00]. `full` stops all incidents, and officers past `useful` add nothing. Zero when nobody is there. */
+  officers: number[][]; full: number[][]; useful: number[][];
+  /** The daytime patrol against the busiest hour before 18:00. */
+  day: { officers: number; useful: number };
 }
 
 export interface RevenueLines {
@@ -377,6 +399,8 @@ export interface CostLines {
   show: number;
   themes: number;
   restrooms: number; chairlift: number; butter: number; dairy: number;
+  /** The yearly guarantee to the carnival. Zero unless `carnivalGuarantee` is on. */
+  carnival: number;
 }
 
 export interface VendorSettlement { id: number; gross: number; commission: number; take: number; /** Extra cost of deal portions, not part of the split. */ dealCost: number }
@@ -466,4 +490,6 @@ export interface WinterReport {
   returnByGrade: number[];
   /** Acts left unsigned because the deposit was out of reach. */
   actsDropped: number;
+  /** Signature stands, or trailers ready to become one, turned down this winter because every signature spot is taken. Only with `signatureLimit` on. */
+  signatureFull?: number;
 }

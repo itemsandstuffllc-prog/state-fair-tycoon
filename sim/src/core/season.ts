@@ -99,7 +99,7 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     parking: total((d) => d.parking),
     foodCommission: sum(settlements.map((s) => s.commission)),
     // Outdoor merchandise thins out on a neglected site. Indoor rent follows the booths let.
-    boothRent: (M.outdoorBooths * M.outdoorBoothFeet * M.outdoorRentPerFoot * (state.live ? Math.min(1, site.cost) : 1)
+    boothRent: (M.outdoorBooths * M.outdoorBoothFeet * M.outdoorRentPerFoot * site.trade
       + (state.live ? hallRent(state.booths, p.boothRent) : M.indoorBooths * M.indoorRent)) * Math.min(1.05, state.reputation),
     rainGear: total((d) => d.rainGear) * T.weather.rainGearShare,
     midwayShare: rideSpend * T.midway.fairShare,
@@ -137,6 +137,7 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     chairlift: total((d) => d.grounds?.chairlift?.crewCost ?? 0),
     butter: state.parts.butter ? butterCost(state.butterAge) : 0,
     dairy: site.grounds?.dairy ? total((d) => d.grounds?.dairy?.cost ?? 0) + T.ownStands.setup : 0,
+    carnival: state.live && state.balance.carnivalGuarantee ? T.balance.carnival.guarantee[state.carnival as 0] : 0,
   };
   const totalRevenue = sum(Object.values(revenue));
   const totalCost = sum(Object.values(costs));

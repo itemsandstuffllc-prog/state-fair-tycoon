@@ -6,6 +6,7 @@ import { buzz, concertOn, showPoints } from './acts.ts';
 import type { Tonight } from './acts.ts';
 import { dealEffect, showCost, showPull, showTonight } from './events.ts';
 import { serveRides } from './lines.ts';
+import { hallDay } from './halls.ts';
 import { smallChildChoice } from './rides.ts';
 import { themeFor, themeLift } from './themes.ts';
 import { butterLift } from './butter.ts';
@@ -18,7 +19,7 @@ import { seekShade, shadeRelief } from './shade.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
 import type { ShowState } from './events.ts';
-import type { DayContext, DayResult, FairState, GroundsDay, Incident, IncidentKind, Policy, RestroomLine, SatisfactionLine, ThemeCard } from './types.ts';
+import type { BalanceSwitches, DayContext, DayResult, FairState, GroundsDay, Incident, IncidentKind, Policy, RestroomLine, SatisfactionLine, ThemeCard } from './types.ts';
 
 const S = 4, Z = 6, H = T.calendar.hours, NIGHT = T.calendar.nightStart;
 const normalise = (rows: readonly (readonly number[])[]) => rows.map((r) => { const t = sum(r); return r.map((x) => x / t); });
@@ -81,6 +82,10 @@ export interface DayInputs {
   comfort: number[]; lighting: number[];
   downtime: number; ridePrice: number; cheapRides: number;
   unsupervised: number; chaperoneStay: number;
+  /** How far the chaperone rule is enforced tonight, 0 to 1. Below 1 only with `chaperoneNeedsOfficers` on. */
+  enforced: number;
+  /** Balance switches that act during a day. */
+  balance: BalanceSwitches;
   /** Officers by zone at 18:00 under the plan. */
   officers: number[];
   /** How much running each ride stands before it breaks today. Empty while ride lines are off. */
@@ -130,6 +135,8 @@ export interface DayNow {
   seen: Record<IncidentKind, number>;
   /** Restrooms, the chairlift, the dairy counter and shade so far. Null while every part of Addendum 6 is off. */
   grounds: GroundsNow | null;
+  /** Officers, full cover and the most that help, by [zone][night hour]. Only with the `readouts` switch on. */
+  coverage?: { officers: number[][]; full: number[][]; useful: number[][] };
 }
 
 /** A day in progress. Plain data: it survives JSON, so a game can save between any two hours. */
@@ -241,13 +248,17 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
   const tiltTotal = ARRIVAL.map((row) => sum(row.map((x, h) => x * tilt(card, h))));
   const ridePrice = rideSpendAt(p.wristband);
   let unsupervised = seg.unsupervisedEvening;
-  let chaperoneStay = 1;
+  let chaperoneStay = 1, enforced = 1;
   if (card?.calm) unsupervised *= 1 - card.calm.teens;
   if (p.lateActivity) unsupervised *= 1 - T.tension.activityTeens;
   if (p.chaperone) {
-    const gone = unsupervised * T.policies.chaperoneCut * (1 - T.policies.chaperoneConverted);
+    // Somebody has to stand at the gate and ask. This is about groups with no adult, and nothing else about them.
+    const onDuty = sum(p.security.night) * p.security.byDay[dayGroup(ctx.dow)]!;
+    if (state.balance.chaperoneNeedsOfficers) enforced = clamp(onDuty / Math.max(1, (T.balance.chaperoneOfficers * sum(want)) / 100_000), 0, 1);
+    const cut = T.policies.chaperoneCut * enforced;
+    const gone = unsupervised * cut * (1 - T.policies.chaperoneConverted);
     chaperoneStay = 1 - gone;
-    unsupervised = (unsupervised * (1 - T.policies.chaperoneCut)) / chaperoneStay;
+    unsupervised = (unsupervised * (1 - cut)) / chaperoneStay;
   }
   const show = showTonight(p, ctx);
   const officers = p.security.night.map((n) => n * p.security.byDay[dayGroup(ctx.dow)]!);
@@ -263,7 +274,7 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
       lighting: T.zones.lighting.map((l) => Math.min(1, l + (p.lights ? T.tension.lightsUpgrade : 0))),
       downtime: clamp(T.midway.baseDowntime + T.midway.wearDowntime * state.wear, 0, 0.6),
       ridePrice, cheapRides: card?.rides ? rideSpendAt(p.wristband * card.rides.price) / ridePrice : 1,
-      unsupervised, chaperoneStay, officers,
+      unsupervised, chaperoneStay, enforced, balance: state.balance, officers,
       rideLuck: breakdownLuck(state, site, ctx.day),
     },
     now: {
@@ -278,9 +289,12 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
       crowdPain: 0, litterPain: 0, gateQueue: 0, foodQueue: 0, relief: 0, reliefWeight: 0, worstQueue: 0, indoorHours: 0, ridesHourly: zeros(H),
       eveningCrowd: 0, eveningUnsup: 0, incidentCost: 0, incidentRep: 0, seen: { vandalism: 0, brawl: 0, panic: 0 },
       grounds: site.grounds ? openGrounds(site.grounds, p, ctx.day) : null,
+      ...(state.balance.readouts ? { coverage: { officers: nightTable(), full: nightTable(), useful: nightTable() } } : {}),
     },
   };
 }
+
+const nightTable = (): number[][] => Array.from({ length: Z }, () => Array<number>(H - NIGHT).fill(0));
 
 /** Nobody in line: attempts, dollars and purchases by [height band][class]. */
 const noLines = (): number[][][] => [0, 1, 2].map(() => [0, 1, 2].map(() => [0, 0, 0]));
@@ -340,7 +354,7 @@ function applyChange({ inputs, now }: DayState, c: HourChange): void {
   }
   for (const z of c.openCoolRooms ?? []) {
     now.coolRooms[z]!++;
-    now.extraCooling += (T.cooling.dailyCost * (H - h)) / H;
+    now.extraCooling += (stationCost(inputs.balance) * (H - h)) / H;
   }
   for (const z of c.closeZones ?? []) {
     if (now.closed[z]) { now.shut[z] = true; continue; }
@@ -366,6 +380,7 @@ function applyChange({ inputs, now }: DayState, c: HourChange): void {
 function playHour({ inputs, now }: DayState): void {
   const W = T.weather, SH = T.show, seg = T.segments;
   const { policy: p, market, parcels: e, ctx, site, concertSeg, pull, comfort, lighting, downtime, ridePrice, cheapRides, unsupervised, chaperoneStay } = inputs;
+  const turnedOff = 1 - T.policies.chaperoneFamilyDrop * inputs.enforced;
   const { crowd, litter, tension, peakTension, closed, bySegment, food, foodHourly, backlog, foodLost, hourlyCrowd, incidents, ridesHourly, seen, officers, show } = now;
   const { people, mornings } = now.access;
   const plan = site.grounds, extra = now.grounds;
@@ -376,7 +391,8 @@ function playHour({ inputs, now }: DayState): void {
   const card = themeFor(p, ctx.day)?.card, freeMorning = card?.freeMorning === true;
   const zone = Array<number>(Z).fill(0), teenZone = Array<number>(Z).fill(0), needZone = Array<number>(Z).fill(0);
   const stationsOn = !p.coolingHotDaysOnly || hot;
-  const coolingAt = (z: number, guests: number) => coolingRelief((stationsOn ? p.cooling[z]! : 0) + now.coolRooms[z]!, guests);
+  const served = inputs.balance.coolingCapacity ? T.balance.cooling.guestsPerStation : T.cooling.guestsPerStation;
+  const coolingAt = (z: number, guests: number) => coolingRelief((stationsOn ? p.cooling[z]! : 0) + now.coolRooms[z]!, guests, served);
   const gateCapacity = T.staff.gatePerHour * site.staff * now.staff.gate * (p.bagChecks ? 1 - T.staff.bagCheckSlowdown : 1);
   const litterStart = now.staff.sanitation * site.staff;
   const beerNow = card?.beer ?? 1;
@@ -384,7 +400,7 @@ function playHour({ inputs, now }: DayState): void {
   const stormNow = h >= ctx.stormFrom && h < ctx.stormTo;
   if (h === NIGHT && p.chaperone) {
     crowd[3]! *= chaperoneStay;
-    crowd[0]! *= 1 - T.policies.chaperoneFamilyDrop;
+    crowd[0]! *= turnedOff;
   }
 
   // Arrivals
@@ -401,7 +417,7 @@ function playHour({ inputs, now }: DayState): void {
         } else a *= 1 - T.promotions.freeMorningShift;
       }
       if (night && s === 3 && p.chaperone) a *= chaperoneStay;
-      if (night && s === 0 && p.chaperone) a *= 1 - T.policies.chaperoneFamilyDrop;
+      if (night && s === 0 && p.chaperone) a *= turnedOff;
       if (pull > 0 && h >= SH.arrivalsFrom) a *= 1 + SH.arrivals[ctx.dow === 4 || ctx.dow === 5 ? 1 : 0]! * pull;
       if (h >= 7 && h <= 10) a += concertSeg[s]! / 4;
       crowd[s]! += a;
@@ -418,7 +434,8 @@ function playHour({ inputs, now }: DayState): void {
     now.dayPeak = Math.max(now.dayPeak, total);
     now.dayGap = 1 - Math.min(1, p.security.dayOfficers / Math.max(1, (now.dayPeak / 1000) * T.security.dayNeedPerThousand));
   }
-  const lineAtGate = Math.max(0, arriving / gateCapacity - T.staff.gateNeed);
+  // An empty gate counts as one guest an hour, so an hour with no arrivals has no line and a busy one has the worst line there is.
+  const lineAtGate = Math.max(0, arriving / Math.max(1, gateCapacity) - T.staff.gateNeed);
   now.gateQueue += lineAtGate * arriving;
 
   // Where everyone is
@@ -629,6 +646,11 @@ function playHour({ inputs, now }: DayState): void {
         const density = zone[z]! / comfort[z]!;
         const need = Math.max(1, (zone[z]! / 1000) * T.security.needPerThousand);
         const coverage = officers[z]! / need;
+        if (now.coverage && zone[z]! > 0) {
+          now.coverage.officers[z]![h - NIGHT] = officers[z]!;
+          now.coverage.full[z]![h - NIGHT] = Math.ceil(need);
+          now.coverage.useful[z]![h - NIGHT] = Math.ceil(need * K.officersMax);
+        }
         const up = K.teen * ((teenZone[z]! * unsupervised) / comfort[z]!) * ctx.teenMood[z]!
           + K.crowd * Math.max(0, density - K.crowdStart)
           + (K.litter * litter[z]! + K.dark * (h >= 12 ? 1 - lighting[z]! : 0) + (h >= 11 && h < p.beerCutoff ? K.beer * beerNow : 0)
@@ -743,7 +765,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
   const securityCost = T.security.hourlyRate * (p.security.dayOfficers * NIGHT + sum(officers) * nightHours + now.extraOfficerHours);
   const busCost = lots * PR.lotCost * (1 - e.busDiscount) + now.extraBuses;
   const stations = sum(p.cooling);
-  const coolingCost = (stationsOn ? stations * T.cooling.dailyCost : 0) + now.extraCooling;
+  const coolingCost = (stationsOn ? stations * stationCost(inputs.balance) : 0) + now.extraCooling;
   const activityCost = p.lateActivity ? T.policies.activityCostPerNight : 0;
   const meanRelief = reliefWeight > 0 ? relief / reliefWeight : 0;
   const heatEvents = hot ? (T.cooling.illnessPer100k * visitors) / 100_000 * (1 - meanRelief) * (card?.heatRisk ?? 1) : 0;
@@ -784,7 +806,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
     busRide: visitors > 0 ? -(busRiders / visitors) * PR.satisfactionToll : 0,
     complaints: -complaints * T.policies.complaintToSatisfaction,
     shabby: -site.shabby,
-    halls: site.hall.perIndoor * (indoorHours / gh),
+    halls: (site.hall.booths ? hallDay(site.hall.booths, bySegment, weather) : site.hall.perIndoor) * (indoorHours / gh),
     ownStands: site.ownStands,
     dealDay: deal ? deal.taste : 0,
     rideQueue: -capped((now.ridePain / Math.max(1, visitors)) * mixOf(seg.queueWeight), T.lines.satisfaction),
@@ -827,6 +849,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
     variableCost, heatEvents, heatCost, incidents, incidentCost, incidentReputation: incidentRep, peakTension, complaints,
     contribution, foodCommission, ownSales, ownCost, indoorShare: indoorHours / gh, show, showCost: nightShow,
     ...(grounds ? { grounds } : {}),
+    ...(now.coverage ? { coverage: { ...now.coverage, day: { officers: p.security.dayOfficers, useful: Math.ceil((now.dayPeak / 1000) * T.security.dayNeedPerThousand) } } } : {}),
   };
 }
 
@@ -836,9 +859,12 @@ function rideSpendAt(wristband: number): number {
   return (1 + x) * Math.exp(-(T.prices.wristbandLinear * x + T.prices.wristbandQuad * x * Math.abs(x)));
 }
 
+/** One cooling station for a day. With `coolingCapacity` on it needs people too. */
+const stationCost = (on: BalanceSwitches): number => T.cooling.dailyCost + (on.coolingCapacity ? T.balance.cooling.staff * T.staff.wage * T.staff.hoursPerDay : 0);
+
 /** Share of the heat penalty removed in a zone with this many stations and cool rooms. */
-function coolingRelief(n: number, guests: number): number {
-  return n <= 0 ? 0 : T.cooling.maxRelief * Math.min(1, (n * T.cooling.guestsPerStation) / Math.max(1, guests));
+function coolingRelief(n: number, guests: number, served: number): number {
+  return n <= 0 ? 0 : T.cooling.maxRelief * Math.min(1, (n * served) / Math.max(1, guests));
 }
 
 /** Rough score at 18:00, enough to carry a bad day into the night. */

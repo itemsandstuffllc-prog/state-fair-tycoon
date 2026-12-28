@@ -1,3 +1,5 @@
+import type { BalanceSwitch } from './core/types.ts';
+
 /**
  * Every number the simulation uses.
  *
@@ -203,6 +205,7 @@ export const TUNABLES = {
     counterCut: 0.025, // design choice: points it asks for
     refusedExtraLeave: 0.06, // design choice
     minRate: 0.08, // design choice
+    maxIconic: 20, // design choice, Addendum 7 H2: signature spots. Used only with the `signatureLimit` switch on
     applicants: 65, // design choice: outside applicants in a normal winter at a 15% fee
     applicantRepPower: 3, // design choice
     applicantFeeSlope: 5, // design choice: exp(-slope * (fee - 15%))
@@ -427,6 +430,7 @@ export const TUNABLES = {
     restructureExtraYears: 1, // design choice
     parcelSaleShare: 0.7, // design choice
     missesAllowed: 1, // spec: a second miss ends the run
+    stormDays: 3, // design choice, Addendum 7 H3: storm days in a season that let one payment wait. Used only with the `stormClause` switch on
   },
 
   // Names are placeholders. All prices and effects are design choices unless marked.
@@ -593,6 +597,23 @@ export const TUNABLES = {
       { id: 'health', name: 'Health and massage', rent: 1_100, appeal: 0.5, push: 0.5, hold: 0.5, saturation: 0.2, pool: 60 },
       { id: 'public', name: 'Public agencies and schools', rent: 900, appeal: 0.65, push: 0.1, hold: 0.6, saturation: 0.2, pool: 60 },
     ],
+    /**
+     * Addendum 7 H7, used only with the `hallsByCrowd` switch on: how much families, adults, seniors and teens like each category, in the
+     * order above, and how rain changes that. At today's crowd the averages match `appeal`. Tastes are by age group, as for rides. Rent,
+     * pushiness and saturation do not depend on who comes. design choice.
+     */
+    crowd: [
+      { likes: [0.2, 0.35, 0.2, 0.05], rain: 1 }, // home improvement
+      { likes: [0.1, 0.12, 0.1, 0], rain: 1 }, // insurance and financial
+      { likes: [0.3, 0.3, 0.35, 0.2], rain: 1 }, // outreach
+      { likes: [0.35, 0.7, 1, 0.25], rain: 1.4 }, // cookware demos: somewhere to stand and watch while it pours
+      { likes: [0.3, 0.5, 0.75, 0.2], rain: 1.3 }, // cleaning products
+      { likes: [0.65, 0.6, 0.2, 0.7], rain: 1.6 }, // gadgets
+      { likes: [1, 0.8, 0.5, 1], rain: 0.75 }, // bulk candy
+      { likes: [0.75, 1, 1, 0.6], rain: 1 }, // crafts and local makers
+      { likes: [0.1, 0.7, 1, 0.2], rain: 1.4 }, // health and massage: a seat indoors
+      { likes: [1, 0.45, 0.4, 0.4], rain: 0.65 }, // public agencies and schools
+    ],
     todayMix: [28, 22, 24, 20, 18, 24, 20, 28, 18, 18], // design choice, 220 booths
     pushCost: 0.5, // design choice: points of appeal undone by full pushiness
     points: 10, // design choice: satisfaction per unit of hall score for a guest who spends the whole day indoors
@@ -600,6 +621,7 @@ export const TUNABLES = {
     sizePower: 0.4, // design choice: a small hall is less of a day out
     holdPull: 0.25, // design choice: how far demos slow departures of guests who are indoors
     rentSlope: 1.6, // design choice: applicants lost per +100% rent over market
+    vacancy: 1.0, // design choice, Addendum 7 H5: share of booths left empty per +100% rent over market, for every category. Used only with the `rentVacancy` switch on
     applicantPower: 2, // design choice: applicants follow reputation x crowd to this power
   },
 
@@ -919,5 +941,39 @@ export const TUNABLES = {
     restSpend: 0.65, // design choice: food and ride spending of a guest while resting, against one who is not
     neglectedPlaces: 0.5, // spec: the park's places before its project is done
     trees: { price: 15_000, seasons: 8, value: 0.06, places: 300 }, // design choice: one zone planted, and what it adds each season after the first
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  // Addendum 7. Fixes from design/balance/balance-audit.md, each behind its own switch in FairState.balance.
+  // ---------------------------------------------------------------------------------------------
+
+  balance: {
+    /** Switches a new fair starts with. Empty until the designer picks. Name one here to make it part of the game. */
+    on: [] as readonly BalanceSwitch[],
+    // H1. Takes the place of the running cost settings in `site`. Everything not listed here stays as it is there.
+    cost: {
+      floor: -0.1759, // design choice: keeps the run-down fair's opening cost where it was
+      site: 0.30, // design choice: was 0.42
+      crowd: 0.77, // design choice: was 0.58, and squared
+      power: 1, // design choice: a straight line, so every visitor costs the same to host
+      least: 0.25, // design choice: no fair runs on less than this share of today's fixed costs
+      // design choice: open share for running costs. They add up to 0.78 on purpose, which is the profit a full rebuild was missing
+      weights: { lots: 0.25, booths: 0.25, landmarks: 0.03, carnival: 0.25 },
+    },
+    commissionFloor: 0.10, // design choice, H2: lowest commission the player can set, and lowest rate any vendor pays
+    // H4. design choice: officers on duty at night per 100,000 visitors wanted that day for the chaperone rule to work in full
+    chaperoneOfficers: 35,
+    // H8. By contract: budget, regional, major.
+    carnival: {
+      guarantee: [0, 40_000, 100_000], // design choice: what the fair promises the carnival each year. Real contracts are private
+      keep: 0.95, // design choice: a carnival leaves after a season with less than this share of the crowd it asked to see first
+    },
+    // H9. Takes the place of `cooling.guestsPerStation`.
+    cooling: {
+      guestsPerStation: 3_000, // design choice: guests in a zone that one station serves in full in an hour. It was 7,000, more than almost any zone holds
+      staff: 4, // design choice: people on each station, at the seasonal wage, on the days it runs
+    },
+    // H6. The loan warning tries the plan on this many poor summers, drawn from their own seeds. A readout, so no outcome depends on it.
+    warning: { summer: 'rough', seasons: 8, firstSeed: 900_001 }, // design choice
   },
 } as const;

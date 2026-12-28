@@ -96,6 +96,10 @@ export function matchedMix(): number[] {
 /** Best contract on offer: capped by what the player asks for and by the crowd just seen. */
 export function nextContract(state: FairState, p: Policy, crowd: number): number {
   let level = state.carnival;
+  if (state.balance.carnivalGuarantee) {
+    // One step down a year: the player asks for less, or the carnival saw too small a crowd to come back at that size.
+    if (level > p.carnival || crowd < R.contracts[level]!.crowd * T.balance.carnival.keep) return Math.max(0, level - 1);
+  }
   while (level < Math.min(p.carnival, R.contracts.length - 1) && crowd >= R.contracts[level + 1]!.crowd) level++;
   return level;
 }
@@ -112,7 +116,8 @@ export function winterRides(state: FairState, p: Policy, level: number): Ride[] 
   for (const r of rides) if (seen.has(r.model)) copies.add(r); else seen.add(r.model);
   const order = [...rides].sort((a, b) => Number(copies.has(b)) - Number(copies.has(a)) || b.age - a.age);
   const gone = new Set<Ride>();
-  for (let i = 0; i < c.swaps; i++) {
+  // A smaller contract also takes the rides that no longer fit.
+  for (let i = 0; i < c.swaps + Math.max(0, rides.length - c.rides); i++) {
     const heavy = CLASSES.reduce((a, b) => (have[b]! - target[b]! > have[a]! - target[a]! ? b : a));
     const drop = order.find((r) => !gone.has(r) && (have[heavy]! <= target[heavy]! || r.cls === heavy));
     if (!drop) break;
