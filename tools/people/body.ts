@@ -30,7 +30,7 @@ export function easeHands(body: Body, film: Film): void {
   body.points.forEach((p, i) => { const go = moved.get(body.names[i]![0]!); if (go) go(p); });
 }
 
-/** Joins the corners that are the same, and drops what nobody will see: the inside of the mouth, the lashes and, for a bare one, everything that is cut out with the opacity map, such as a fringe. */
+/** Joins the corners that are the same, and drops what nobody should see: the inside of the mouth, the lashes, the lining of a long top, which would show through it when they sit, and, for a bare one, everything that is cut out with the opacity map, such as a fringe. */
 export function joined(body: Body, sheet: Sheet, hidden: readonly { map: string; box: readonly [number, number, number, number] }[], bare = false): Loose {
   const m: Loose = { points: [], uvs: [], bones: [], first: [], faces: [] }, known = new Map<string, number>(), done = new Set<string>();
   body.maps.forEach((map, t) => {
@@ -50,6 +50,12 @@ export function joined(body: Body, sheet: Sheet, hidden: readonly { map: string;
     if (new Set(ids).size === 3) m.faces.push(...ids);
   });
   return m;
+}
+
+/** The same body with some cloth drawn in toward the limb by so many metres, such as trousers under a long shirt, so that it stays under what is worn over it when the legs move. Boxes are on the library's own maps, as in a person's cloth. */
+export function drawnIn(m: Loose, sheet: Sheet, under: readonly { map: string; box: readonly [number, number, number, number]; by: number }[]): Loose {
+  const slopes = normalsOf(m), fields = under.map(({ map, box: [u, v, w, h], by }) => ({ low: onSheet(sheet, map, u, 1 - v), high: onSheet(sheet, map, u + w, 1 - v - h), by }));
+  return { ...m, points: m.points.map((p, i) => { const [u, v] = m.uvs[i]!, f = fields.find(({ low, high }) => u >= low[0] && u <= high[0] && v >= low[1] && v <= high[1]); return f ? p.clone().addScaledVector(slopes[i]!, -f.by) : p; }) };
 }
 
 /** The same body with about this many triangles. The seams of the picture hold as long as they can. */

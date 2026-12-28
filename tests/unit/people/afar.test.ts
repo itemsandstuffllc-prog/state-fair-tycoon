@@ -7,7 +7,7 @@ import { afar, farOut, liftCloth } from '../../../src/people/afar.ts';
 import { Crowd } from '../../../src/people/crowd.ts';
 import { LEVELS, PEOPLE, clipNumber, isChild } from '../../../src/people/library.ts';
 import { CROWD } from '../../../src/people/settings.ts';
-import { floored } from '../../../src/people/skin.ts';
+import { TOGETHER, floored } from '../../../src/people/skin.ts';
 
 const HEIGHTS = [10, 24, 36, 40, 60, 75, 90, 112, 168, 400, 1500], blank = PEOPLE.map(() => new Texture()), marks = PEOPLE.map(() => new Texture());
 const SUN = new Vector3(0.5, 0.7, 0.5).normalize(), STAND = clipNumber('idle_neutral_01'), CLOTHES = [...CROWD.clothes.tops, ...CROWD.clothes.bottoms];
@@ -18,7 +18,8 @@ function row(): Crowd {
   PEOPLE.forEach((_, who) => { c.enter(who, { who, size: 1, top: 4, bottom: 3, start: 0 }); c.put(who, who, 0, 0, STAND, 0); });
   return c;
 }
-const bodies = (c: Crowd): InstancedMesh[] => c.meshes.slice(0, PEOPLE.length * LEVELS.length);
+/** The mesh that draws each person at each level, in the order of the set. */
+const bodies = (c: Crowd): InstancedMesh[] => PEOPLE.flatMap((_, who) => LEVELS.map((level) => c.meshOf(who, level)));
 /** What the graphics card is given for one body: its shader and what is set in it. */
 function shaderOf(mesh: InstancedMesh): WebGLProgramParametersWithUniforms {
   const shader = { uniforms: UniformsUtils.clone(ShaderLib.lambert!.uniforms), vertexShader: ShaderLib.lambert!.vertexShader, fragmentShader: ShaderLib.lambert!.fragmentShader } as unknown as WebGLProgramParametersWithUniforms;
@@ -36,7 +37,7 @@ describe('people from far off', () => {
     expect(farOut(STYLE.camera.home.height)).toBe(1);
   });
   it('grow by the same factor, whoever they are', () => {
-    const c = row(), sizes = (h: number): number[][] => { c.draw(seen(h), SUN); return PEOPLE.map((_, who) => { const m = bodies(c)[who * LEVELS.length]!.instanceMatrix.array; return [m[0]!, m[5]!, m[10]!]; }); };
+    const c = row(), sizes = (h: number): number[][] => { c.draw(seen(h), SUN); return PEOPLE.map((_, who) => { const m = bodies(c)[who * LEVELS.length]!.instanceMatrix.array, o = (who % TOGETHER) * 16; return [m[o]!, m[o + 5]!, m[o + 10]!]; }); };
     for (const h of HEIGHTS) { const all = sizes(h), a = afar(h); for (const [x, y, z] of all) { expect(x).toBeCloseTo(a.tall * a.wide, 5); expect(y).toBeCloseTo(a.tall, 5); expect(z).toBeCloseTo(x!, 6); } }
     expect(PEOPLE.some((_, who) => isChild(who))).toBe(true);
   });
@@ -63,7 +64,7 @@ describe('people from far off', () => {
     all.slice(1).forEach((a, i) => a.forEach((v, k) => { expect(v).toBeGreaterThanOrEqual(all[i]![k]!); expect(v - all[i]![k]!).toBeLessThan(night[k]! * 0.01); }));
   });
   it('share their floor with what they hold and carry', () => {
-    const c = row(), carried = floored(material('thing'), c.common), held = c.meshes.slice(PEOPLE.length * LEVELS.length + 1).map((m) => m.material as MeshLambertMaterial);
+    const c = row(), carried = floored(material('thing'), c.common), held = c.meshes.slice(c.meshes.indexOf(c.shades) + 1).map((m) => m.material as MeshLambertMaterial);
     expect(held).toHaveLength(Object.keys(CROWD.held).length);
     for (const m of [carried, ...held]) {
       const s = shaderOf({ material: m } as unknown as InstancedMesh);
@@ -99,7 +100,7 @@ describe('the colours of clothes from far off', () => {
     far.forEach((d, i) => expect(d).toEqual(liftCloth(near[i] as [number, number, number], afar(112).cloth)));
     shaders.forEach((s, i) => {
       const who = Math.floor(i / LEVELS.length);
-      expect(s.uniforms.uPicture!.value).toBe(blank[who]); expect(s.uniforms.uMarks!.value).toBe(marks[who]); expect(s.uniforms.uTurn!.value).toBeInstanceOf(Vector2);
+      expect((s.uniforms.uPicture!.value as Texture[])[who % TOGETHER]).toBe(blank[who]); expect((s.uniforms.uMarks!.value as Texture[])[who % TOGETHER]).toBe(marks[who]); expect((s.uniforms.uWho!.value as number[])[who % TOGETHER]).toBe(who); expect(s.uniforms.uTurn!.value).toBeInstanceOf(Vector2);
       expect(s.uniforms.uDyes).toBe(shaders[0]!.uniforms.uDyes);
     });
     shared.night.value = 1;

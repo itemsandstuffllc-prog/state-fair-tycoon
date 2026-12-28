@@ -76,8 +76,8 @@ describe('the realistic crowd on the grounds', () => {
     for (const pairs of [zone, act, place]) { expect(pairs.length).toBeGreaterThan(20000); expect(tied(pairs)).toBeLessThan(1.5); }
     const everyone = start(3, 10000);
     everyone.advance(4, crowds.slice(0, 4), null);
-    const kids = (test: (p: Crowd['parties'][number]) => boolean): number => { const list = everyone.parties.filter(test).flatMap((p) => p.people as Folk[]); return list.filter((p) => isChild(p.guest.who)).length / list.length; };
-    for (const z of [0, 1, 2, 3, 4, 5]) expect(Math.abs(kids((p) => p.zone === z) - 0.25), `zone ${z}`).toBeLessThan(0.06);
+    const young = PEOPLE.filter((_, who) => isChild(who)).length / PEOPLE.length, kids = (test: (p: Crowd['parties'][number]) => boolean): number => { const list = everyone.parties.filter(test).flatMap((p) => p.people as Folk[]); return list.filter((p) => isChild(p.guest.who)).length / list.length; };
+    for (const z of [0, 1, 2, 3, 4, 5]) expect(Math.abs(kids((p) => p.zone === z) - young), `zone ${z}`).toBeLessThan(0.06);
   }, 30_000);
   it('keeps every child in reach of an adult of its party', () => {
     const crowd = start();

@@ -7,7 +7,7 @@ export const CREDITS: readonly Credit[] = [
   { what: 'Realistic animals', text: 'The realistic cattle, pigs, sheep, goats, horses, donkeys, chickens, ducks and geese are from the Microsoft Rocketbox library (github.com/microsoft/Microsoft-Rocketbox). Copyright (c) 2020 Microsoft. License: MIT. We scaled them, made their pictures smaller and changed the files into the game\'s own data.' },
   { what: 'Modeled animals', text: 'The modeled cow, pig, sheep, horse and llama are from the Farm Animal Pack by Quaternius (quaternius.com). License: CC0 1.0, free for any use. We scaled and recolored them.' },
   { what: 'How the animals move, and the rabbit', text: '"Low-Poly Animated Farm Animals" by Code-Built Props (leftitrunning.itch.io). License: CC0 1.0, free for any use. The designer bought the pack on December 28, 2026. We carried its walking, resting and calling over to the other animals\' bones. The rabbit is the pack\'s own.' },
-  { what: 'People', text: 'Sixteen people and their movements from the Microsoft Rocketbox avatar library. Copyright (c) 2020 Microsoft. License: MIT. We thinned the models, made their pictures smaller and changed the files into the game\'s own data.' },
+  { what: 'People', text: 'Twenty-eight people and their movements from the Microsoft Rocketbox avatar library. Copyright (c) 2020 Microsoft. License: MIT. We thinned the models, made their pictures smaller and changed the files into the game\'s own data.' },
 ];
 
 /** Fills the credits panel of a page and lets its button open it. */

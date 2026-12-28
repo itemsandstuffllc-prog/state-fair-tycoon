@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import data from '../../../src/people/people.json';
+import notices from '../../../THIRD-PARTY-NOTICES.md?raw';
+import { CREDITS } from '../../../src/credits.ts';
+import recipes from '../../../tools/people/people.json';
 import { cornerAt } from '../../../src/people/bones.ts';
 import { BONES, CLIP_NAMES, LEVELS, PEOPLE, brightnessOf, clipNumber, framePicture, frameOf, isChild, isWalk, paceOf, rowOf, secondsOf, shapeOf, tallOf } from '../../../src/people/library.ts';
 
@@ -8,11 +11,12 @@ const boneAt = (who: number, row: number, bone: number): number[] => { const o =
 const corner = (who: number, shape: ReturnType<typeof shapeOf>, i: number, row: number): [number, number, number] => cornerAt(frameOf(who), picture.values, row * picture.width * 4 + who * BONES * 8, [...shape.points.subarray(i * 3, i * 3 + 3)], [shape.bones[i * 2]!, shape.bones[i * 2 + 1]!], shape.first[i]!);
 
 describe('the baked people', () => {
-  it('are twelve adults and four children, half of each build', () => {
-    expect(PEOPLE).toHaveLength(16);
-    expect(ALL.filter(isChild)).toHaveLength(4);
-    const sets = Object.values(data.people).map((p) => p.set);
-    expect(sets.filter((s) => s === 'm')).toHaveLength(8);
+  it('are everybody the list of the bake names, in its order', () => { expect(PEOPLE).toEqual(Object.keys(recipes.people)); expect(new Set(Object.values(recipes.people).map((p) => p.folder)).size).toBe(PEOPLE.length); });
+  it('are as many women as men and as many girls as boys, all from the everyday folders', () => {
+    const sets = (young: boolean): string[] => Object.values(recipes.people).filter((p) => ('child' in p) === young).map((p) => p.set);
+    for (const young of [true, false]) expect(sets(young).filter((s) => s === 'm').length * 2).toBe(sets(young).length);
+    expect(ALL.filter((who) => !isChild(who)).length).toBeGreaterThanOrEqual(18); expect(ALL.filter(isChild).length).toBe(sets(true).length);
+    for (const p of Object.values(recipes.people)) expect(p.folder).toMatch('child' in p ? /^Children\/(Fem|M)ale_Child_\d+$/ : /^Adults\/(Fem|M)ale_Adult_\d+$/);
     for (const who of ALL) { expect(tallOf(who)).toBeGreaterThan(isChild(who) ? 1.2 : 1.6); expect(tallOf(who)).toBeLessThan(isChild(who) ? 1.6 : 2); }
   });
   it('have good bones, weights and triangles at every level', () => {
@@ -27,7 +31,19 @@ describe('the baked people', () => {
     const count = (who: number, level: 'near' | 'far' | 'tiny'): number => shapeOf(who, level).faces.length / 3;
     for (const who of ALL) { expect(count(who, 'near')).toBeLessThan(2700); expect(count(who, 'far')).toBeLessThan(480); expect(count(who, 'tiny')).toBeLessThan(200); }
   });
-  it('wear a top, and a bottom but for the one in a dress', () => { for (const who of ALL) { expect(brightnessOf(who)[0]).toBeGreaterThan(0); if (PEOPLE[who] !== 'f11') expect(brightnessOf(who)[1]).toBeGreaterThan(0); } });
+  it('wear a top, and a bottom but for those whose clothes are of one piece', () => {
+    Object.values(recipes.people as Record<string, { cloth?: { without?: number[] } }>).forEach((p, who) => [1, 2].forEach((kind) => { const bright = brightnessOf(who)[kind - 1]!; if (p.cloth?.without?.includes(kind)) expect(bright).toBe(0); else expect(bright).toBeGreaterThan(0); }));
+  });
+  it('are as many as the credits and the notices say', () => {
+    const say = (n: number): string => ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n % 10]!, tens = (n: number): string => (n < 10 ? say(n) : `twenty${n % 10 ? `-${say(n)}` : ''}`), kids = ALL.filter(isChild).length;
+    expect(ALL.length).toBeLessThan(30); expect(ALL.length - kids).toBeGreaterThanOrEqual(20);
+    expect(CREDITS.find((c) => c.what === 'People')!.text.toLowerCase()).toMatch(new RegExp(`^${tens(ALL.length)} people`));
+    expect(notices).toContain(`Its avatars: ${tens(ALL.length - kids)} adults and ${tens(kids)} children`);
+  });
+  it('have a picture and its marks each, and none is left over', () => {
+    const files = Object.keys(import.meta.glob('../../../src/people/pictures/*.webp', { query: '?url', eager: false })).map((f) => f.split('/').at(-1)!).sort();
+    expect(files).toEqual(PEOPLE.flatMap((p) => [`${p}-marks.webp`, `${p}.webp`]).sort());
+  });
   it('stand on the ground when they stand', () => {
     const clip = clipNumber('idle_neutral_01');
     for (const who of ALL) { const s = shapeOf(who, 'near'), low = Math.min(...Array.from(s.first, (_, i) => corner(who, s, i, rowOf(who, clip, 0))[1])); expect(Math.abs(low)).toBeLessThan(0.015); }

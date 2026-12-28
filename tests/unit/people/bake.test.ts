@@ -2,7 +2,7 @@ import { Bone, Group, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import data from '../../../src/people/people.json';
 import recipes from '../../../tools/people/people.json';
-import { packed, thinned, written } from '../../../tools/people/body.ts';
+import { drawnIn, packed, thinned, written } from '../../../tools/people/body.ts';
 import type { Loose } from '../../../tools/people/body.ts';
 import { ALLOWED, cutLoop, fileOf, inPlace, sampled, unlike, writtenClip } from '../../../tools/people/clips.ts';
 import { BONES, FINGERS, bonesIn, keptBone, plainName, twoWeights } from '../../../tools/people/fbx.ts';
@@ -79,6 +79,17 @@ describe('the clips', () => {
     expect(c.frames).toBe(11);
     expect(c.moves.every(Number.isInteger)).toBe(true);
     expect(c.moves.slice(c.frames, c.frames * 2).reduce((a, b) => a + b, 0)).toBe(1000);
+  });
+});
+
+describe('cloth under a long top', () => {
+  it('is drawn in by what the list says, and nothing else moves', () => {
+    // A flat patch that faces up, half of it inside the box.
+    const m: Loose = { points: [[0, 0, 0], [0, 0, 1], [1, 0, 0], [5, 0, 0], [5, 0, 1], [6, 0, 0]].map((p) => new Vector3(...p)), uvs: [[0.1, 0.1], [0.1, 0.2], [0.2, 0.1], [0.8, 0.1], [0.8, 0.2], [0.9, 0.1]], bones: [], first: [], faces: [0, 1, 2, 3, 4, 5] }, sheet = { size: 512, maps: { body: [0, 0, 512, 512] as const } };
+    const out = drawnIn(m, sheet, [{ map: 'body', box: [0, 0, 0.5, 0.5], by: 0.02 }]);
+    expect(out.points.map((p) => +p.y.toFixed(6))).toEqual([-0.02, -0.02, -0.02, 0, 0, 0]);
+    expect(m.points.every((p) => p.y === 0)).toBe(true);
+    expect(drawnIn(m, sheet, []).points).toEqual(m.points);
   });
 });
 

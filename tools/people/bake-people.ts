@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { cornerAt, pose } from '../../src/people/bones.ts';
-import { easeHands, joined, patchesOf, thinned, written } from './body.ts';
+import { drawnIn, easeHands, joined, patchesOf, thinned, written } from './body.ts';
 import type { Loose } from './body.ts';
 import { cutLoop, fileOf, inPlace, legOf, sampled, upright, writtenClip } from './clips.ts';
 import type { BakedClip, Bearing, Loop } from './clips.ts';
@@ -17,7 +17,7 @@ import { paintPerson, readTga } from './picture.ts';
 import type { Box, Cloth, Picture, Sheet } from './picture.ts';
 
 type SetName = 'm' | 'f';
-interface Recipe { folder: string; set: SetName; child?: boolean; bare?: boolean; cloth?: Cloth }
+interface Recipe { folder: string; set: SetName; child?: boolean; bare?: boolean; lining?: { map: string; box: Box }[]; under?: { map: string; box: Box; by: number }[]; cloth?: Cloth }
 interface ClipRecipe { rate: number; bowed?: boolean; least?: number; most?: number; m?: [number, number]; f?: [number, number] }
 interface Recipes { unit: number; turn: number; fine: number; sheet: Sheet; hidden: { map: string; box: Box }[]; bearing: Bearing; levels: Record<string, number>; quality: { colors: number; marks: number }; clips: Record<string, ClipRecipe>; people: Record<string, Recipe> }
 
@@ -51,7 +51,7 @@ for (const [name, r] of Object.entries(list.people)) {
   for (const file of readdirSync(join(home, 'Textures'))) { const map = /_(body|head|opacity)_color\.tga$/.exec(file)?.[1]; if (map) maps[map] = readTga(readFileSync(join(home, 'Textures', file))); }
   const { all, hands } = patchesOf(body, list.sheet), painted = paintPerson(list.sheet, maps, all, hands, r.cloth ?? {});
   easeHands(body, stand[r.set]);
-  const whole = joined(body, list.sheet, list.hidden, r.bare), levels: Record<string, Loose> = {};
+  const whole = drawnIn(joined(body, list.sheet, [...list.hidden, ...(r.lining ?? [])], r.bare), list.sheet, r.under ?? []), levels: Record<string, Loose> = {};
   for (const [level, triangles] of Object.entries(list.levels)) levels[level] = await thinned(whole, triangles);
   // How far a clip must be raised or lowered so that the soles meet the ground, found on the full body.
   const places = body.rest.places.flatMap((p) => p.toArray()), turns = body.rest.turns.flatMap((q) => q.toArray()), frame = { places, turns, from: BONES.map((b) => b.from), leg: legOf(body.rest) }, feet = new Set(['L_Foot', 'R_Foot', 'L_Toe0', 'R_Toe0'].map(boneOf));

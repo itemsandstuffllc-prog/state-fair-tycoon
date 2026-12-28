@@ -3,16 +3,36 @@ import type { DataTexture, InstancedMesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { Crowd, levelAt } from '../../../src/people/crowd.ts';
 import type { Guest } from '../../../src/people/guests.ts';
-import { LEVELS, PEOPLE, clipNumber, paceOf, rowOf, secondsOf, walkFor } from '../../../src/people/library.ts';
+import { LEVELS, PEOPLE, clipNumber, paceOf, rowOf, secondsOf, shapeOf, walkFor } from '../../../src/people/library.ts';
 import { CROWD } from '../../../src/people/settings.ts';
+import { SIDE, TOGETHER } from '../../../src/people/skin.ts';
 
 // The crowd fills lists for the graphics card. They can be read here without one.
 const blank = PEOPLE.map(() => new Texture()), crowd = (): Crowd => new Crowd({ pictures: blank, marks: blank, bones: new Texture() as unknown as DataTexture }), SUN = new Vector3(0.5, 0.7, 0.5).normalize(), seen = { x: 0, z: 0, heading: 0, across: 50, along: 50, height: 60 };
-const guest = (who: number, more: Partial<Guest> = {}): Guest => ({ who, size: 1, top: 3, bottom: 2, start: 0.25, ...more }), meshOf = (c: Crowd, who: number, level = 'far'): InstancedMesh => c.meshes[who * LEVELS.length + LEVELS.indexOf(level as 'far')]!;
+const guest = (who: number, more: Partial<Guest> = {}): Guest => ({ who, size: 1, top: 3, bottom: 2, start: 0.25, ...more }), meshOf = (c: Crowd, who: number): InstancedMesh => c.meshOf(who, 'far');
 const playOf = (c: Crowd, who: number, i = 0): number[] => [...meshOf(c, who).geometry.getAttribute('play').array.slice(i * 4, i * 4 + 4)], STAND = clipNumber('idle_neutral_01'), WALK = clipNumber('walk_stroll_01');
 
 describe('the crowd', () => {
-  it('draws one mesh for each person in view, however many copies there are', () => {
+  it('draws two people of the set with one call, whoever they are, and tells every copy which of them it is', () => {
+    const c = crowd();
+    PEOPLE.forEach((_, who) => { for (const k of [0, 1]) { const i = who * 2 + k; c.enter(i, guest(who)); c.put(i, who - PEOPLE.length / 2, k, 0, STAND, 0); } });
+    c.draw(seen, SUN);
+    expect(new Set(PEOPLE.map((_, who) => c.meshOf(who, 'far'))).size).toBe(Math.ceil(PEOPLE.length / TOGETHER));
+    // All of them, and the shade.
+    expect(c.meshes.filter((m) => m.visible)).toHaveLength(Math.ceil(PEOPLE.length / TOGETHER) + 1);
+    PEOPLE.forEach((_, who) => { const mesh = c.meshOf(who, 'far'), side = who % TOGETHER; expect(Math.floor(playOf(c, who, side * 2)[3]! / SIDE)).toBe(side); expect(mesh.instanceMatrix.array[side * 2 * 16 + 12]).toBeCloseTo(who - PEOPLE.length / 2, 5); });
+  });
+  it('holds every corner of both people in their mesh', () => {
+    const c = crowd();
+    PEOPLE.forEach((_, who) => LEVELS.forEach((level) => {
+      const s = shapeOf(who, level), g = c.meshOf(who, level).geometry, limb = g.getAttribute('limb').array, own = Array.from({ length: limb.length / 3 }, (_v, i) => i).filter((i) => Math.floor(limb[i * 3]! / 100) === who % TOGETHER);
+      expect(own).toHaveLength(s.first.length);
+      expect([...own.slice(0, 5).map((i) => limb[i * 3]! % 100)]).toEqual([...s.bones].filter((_b, i) => i % 2 === 0).slice(0, 5));
+      const from = own[0]!, mine = Array.from(g.index!.array).filter((i) => i >= from && i < from + own.length);
+      expect(mine.map((i) => i - from)).toEqual([...s.faces]);
+    }));
+  });
+  it('draws one mesh for each pair in view, however many copies there are', () => {
     const c = crowd();
     for (let i = 0; i < 300; i++) { c.enter(i, guest(i % 2 ? 4 : 9)); c.put(i, (i % 20) - 10, Math.floor(i / 20) - 7, 0, STAND, 0); }
     c.draw(seen, SUN);
@@ -51,8 +71,8 @@ describe('the crowd', () => {
   it('dresses each guest in their own colours, or in none', () => {
     const c = crowd();
     c.enter(0, guest(1, { top: 5, bottom: 7 })); c.put(0, 0, 0, 0, STAND, 0);
-    c.draw(seen, SUN); expect(playOf(c, 1)[3]).toBe(5 * 64 + 8);
-    c.dyed = false; c.draw(seen, SUN); expect(playOf(c, 1)[3]).toBe(0);
+    c.draw(seen, SUN); expect(playOf(c, 1)[3]).toBe((1 % TOGETHER) * SIDE + 5 * 64 + 8);
+    c.dyed = false; c.draw(seen, SUN); expect(playOf(c, 1)[3]).toBe((1 % TOGETHER) * SIDE);
   });
   it('puts a cup in the hand of whoever drinks', () => {
     const c = crowd();
@@ -66,7 +86,7 @@ describe('the crowd', () => {
 
 describe('the shade of somebody on a stage', () => {
   it('lies on the deck, as long as on the ground', () => {
-    const c = crowd(), shade = c.meshes[PEOPLE.length * LEVELS.length]!;
+    const c = crowd(), shade = c.shades;
     c.enter(0, guest(0)); c.enter(1, guest(0));
     c.put(0, 0, 0, 0, STAND, 0); c.put(1, 4, 0, 0, STAND, 0, 1.1, 1.1);
     c.draw(seen, SUN);

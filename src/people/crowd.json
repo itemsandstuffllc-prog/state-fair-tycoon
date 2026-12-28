@@ -1,6 +1,7 @@
 {
   "seed": 7,
   "closest": 10,
+  "together": 2,
   "start": { "people": 1500, "height": 40 },
   "size": [0.95, 1.05],
   "clothes": {

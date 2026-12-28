@@ -10,7 +10,7 @@ import { heldThings } from './held.ts';
 import type { Held } from './held.ts';
 import { afar } from './afar.ts';
 import { CROWD } from './settings.ts';
-import { bonesTexture, commonOf, geometryOf, light, pictureAt, shadeMaterial, skinOf } from './skin.ts';
+import { SIDE, TOGETHER, bonesTexture, commonOf, geometryOf, light, pictureAt, shadeMaterial, skinOf } from './skin.ts';
 
 // HOW TO USE THE CROWD
 //
@@ -53,14 +53,14 @@ export const levelAt = (height: number): Level => (height > CROWD.detail.tiny ? 
 /** How much of the pixels each level of detail takes, finest first. They add up to 1. */
 export type Shares = readonly [near: number, far: number, tiny: number];
 
-/** One person of the set: a mesh for each level of detail, and the lists that all of them read: where each copy is, and what it plays and wears. */
+/** People of the set who are drawn together, next to each other in its list: a mesh for each level of detail, and the lists that all of them read: where each copy is, and what it plays and wears, with which of the people it is. */
 interface Kind { levels: InstancedMesh[]; matrix: InstancedBufferAttribute; play: InstancedBufferAttribute; many: number }
 /** One guest: who they are, where they are, their clip with its second and its pace, the clip before, and how far they have gone over from it, from 0 to 1. */
 interface Shown { guest: Guest; x: number; high: number; floor: number; z: number; turn: number; clip: number; second: number; rate: number; was: number; before: number; mix: number }
 
 const list = (room: number, each: number): InstancedBufferAttribute => new InstancedBufferAttribute(new Float32Array(room * each), each).setUsage(DynamicDrawUsage);
 
-/** A crowd of people on the graphics card: one draw call for each person of the set, however many copies there are, one for the shade of all of them, and one for each thing they hold. */
+/** A crowd of people on the graphics card: one draw call for every few people of the set (crowd.json, together), however many copies there are, one for the shade of all of them, and one for each thing they hold. */
 export class Crowd {
   /** The meshes to put in the scene. They stay the same however the crowd changes. */
   readonly meshes: InstancedMesh[] = [];
@@ -82,8 +82,9 @@ export class Crowd {
 
   /** Sets up an empty crowd. */
   constructor({ pictures, marks, bones }: Wardrobe) {
-    this.kinds = PEOPLE.map((_, who): Kind => {
-      const kind: Kind = { levels: LEVELS.map((level, l) => new InstancedMesh(geometryOf(shapeOf(who, level)), skinOf(who, bones, pictures[who]!, marks[who]!, this.turns[l], this.common), 0)), matrix: list(1, 16), play: list(1, 4), many: 0 };
+    this.kinds = Array.from({ length: Math.ceil(PEOPLE.length / TOGETHER) }, (_, k): Kind => {
+      const people = PEOPLE.flatMap((_p, who) => (Math.floor(who / TOGETHER) === k ? [who] : []));
+      const kind: Kind = { levels: LEVELS.map((level, l) => new InstancedMesh(geometryOf(people.map((who) => shapeOf(who, level))), skinOf(people, bones, pictures, marks, this.turns[l], this.common), 0)), matrix: list(1, 16), play: list(1, 4), many: 0 };
       // The picture of the shadows does not follow what moves. A shade of their own goes with them instead.
       for (const mesh of kind.levels) { mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.visible = false; }
       this.widen(kind, 64);
@@ -97,7 +98,12 @@ export class Crowd {
     this.meshes.push(this.shade, ...[...this.held.values()].map((h) => h.mesh));
   }
 
-  /** Makes room for more copies of one person. */
+  /** The mesh that draws a person of the set at a level of detail. */
+  meshOf(who: number, level: Level): InstancedMesh { return this.kinds[Math.floor(who / TOGETHER)]!.levels[LEVELS.indexOf(level)]!; }
+  /** What draws the shade of everybody. */
+  get shades(): InstancedMesh { return this.shade; }
+
+  /** Makes room for more copies in one mesh. */
   private widen(kind: Kind, room: number): void {
     const { matrix, play } = kind;
     kind.matrix = list(room, 16); kind.play = list(room, 4);
@@ -160,11 +166,11 @@ export class Crowd {
     const lay = (x: number, z: number, far: number, w: number, floor = 0): void => { const l = far / 0.84, h = n++ * 16, mid = far / 2; shades[h] = ca * w; shades[h + 2] = -sa * w; shades[h + 5] = 1; shades[h + 8] = sa * l; shades[h + 10] = ca * l; shades[h + 12] = x + sa * mid; shades[h + 13] = floor + 0.02; shades[h + 14] = z + ca * mid; shades[h + 15] = 1; };
     for (const p of this.people) {
       if (!p || p.clip < 0 || !inView(seen, p, 2.4 * big)) continue;
-      const { who, top, bottom } = p.guest, size = p.guest.size * big, broad = size * far.wide, k = this.kinds[who]!, m = k.many++;
+      const { who, top, bottom } = p.guest, size = p.guest.size * big, broad = size * far.wide, k = this.kinds[Math.floor(who / TOGETHER)]!, m = k.many++;
       if (m >= k.play.count) this.widen(k, m * 2);
       const s = Math.sin(p.turn) * broad, c = Math.cos(p.turn) * broad, o = m * 16, a = k.matrix.array as Float32Array, q = k.play.array as Float32Array, t = p.mix, row = rowOf(who, p.clip, p.second);
       a[o] = c; a[o + 2] = -s; a[o + 5] = size; a[o + 8] = s; a[o + 10] = c; a[o + 12] = p.x; a[o + 13] = p.high; a[o + 14] = p.z; a[o + 15] = 1;
-      q[m * 4] = t < 1 ? rowOf(who, p.was, p.before) : row; q[m * 4 + 1] = row; q[m * 4 + 2] = t * t * (3 - 2 * t); q[m * 4 + 3] = this.dyed ? top * 64 + bottom + 1 : 0;
+      q[m * 4] = t < 1 ? rowOf(who, p.was, p.before) : row; q[m * 4 + 1] = row; q[m * 4 + 2] = t * t * (3 - 2 * t); q[m * 4 + 3] = (who % TOGETHER) * SIDE + (this.dyed ? top * 64 + bottom + 1 : 0);
       const thing = close ? this.held.get(p.clip) : undefined;
       if (thing) {
         if (thing.many >= thing.play.count) { const { matrix, play } = thing; thing.matrix = list(thing.many * 2, 16); thing.play = list(thing.many * 2, 4); thing.matrix.array.set(matrix.array); thing.play.array.set(play.array); thing.mesh.instanceMatrix = thing.matrix; thing.mesh.geometry.setAttribute('play', thing.play); }
