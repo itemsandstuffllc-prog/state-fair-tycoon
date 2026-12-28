@@ -59,7 +59,7 @@ export class StageCraft {
         const was = s.clip;
         if (p.speed > 0) { s.clip = walkOf(s.guest.who, p.speed / s.guest.size); s.until = 0; } else if (lived >= s.until) { s.clip = performFor(drawFor(this.seed + 1, p.number, s.turns++)); s.until = lived + keepFor(drawFor(this.seed + 1, p.number, s.turns++)); }
         if (still && was !== s.clip) this.drawn.hide(id);
-        this.drawn.put(id, p.x, p.z, p.turn, s.clip, p.speed * fast, p.high);
+        this.drawn.put(id, p.x, p.z, p.turn, s.clip, p.speed * fast, p.high, p.high);
       }
     });
     this.gear.visible = any && seen.height < G.far;

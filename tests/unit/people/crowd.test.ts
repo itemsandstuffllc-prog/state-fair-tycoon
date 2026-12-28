@@ -63,3 +63,15 @@ describe('the crowd', () => {
   it('shows less detail from higher up', () => { expect([20, 60, 300].map(levelAt)).toEqual([...LEVELS]); });
   it('finds the walk that suits a speed', () => { for (const who of [0, 8, 14]) { expect(walkFor(who, 0.3)).toBe(clipNumber('walk_stroll_02')); expect(walkFor(who, 1.4)).toBe(clipNumber('walk_neutral_01')); } });
 });
+
+describe('the shade of somebody on a stage', () => {
+  it('lies on the deck, as long as on the ground', () => {
+    const c = crowd(), shade = c.meshes[PEOPLE.length * LEVELS.length]!;
+    c.enter(0, guest(0)); c.enter(1, guest(0));
+    c.put(0, 0, 0, 0, STAND, 0); c.put(1, 4, 0, 0, STAND, 0, 1.1, 1.1);
+    c.draw(seen, SUN);
+    const m = shade.instanceMatrix.array;
+    expect(m[13]).toBeCloseTo(0.02, 6); expect(m[16 + 13]).toBeCloseTo(1.12, 6);
+    expect(Math.hypot(m[16 + 8]!, m[16 + 10]!)).toBeCloseTo(Math.hypot(m[8]!, m[10]!), 6);
+  });
+});

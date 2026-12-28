@@ -10,15 +10,15 @@ import type { Box } from './shapes.ts';
 import { massOf } from './style.ts';
 import type { Mass } from './style.ts';
 
-/** What the fair is built into: plain surfaces, window glass that warms at night, lights, and lettered signs (see signs.ts). */
-export interface Parts { solid: Model; glass: Model; glow: Model; signs: Model }
+/** What the fair is built into: plain surfaces, window glass that warms at night, lights, lettered signs (see signs.ts), and what covers an outdoor stage, which fades when the view is close (see roofs.ts). */
+export interface Parts { solid: Model; glass: Model; glow: Model; signs: Model; cover: Model }
 
 /** An empty set of parts. */
-export const newParts = (): Parts => ({ solid: new Model(), glass: new Model(), glow: new Model(), signs: new Model() });
+export const newParts = (): Parts => ({ solid: new Model(), glass: new Model(), glow: new Model(), signs: new Model(), cover: new Model() });
 
 /** Draws into all the parts from one spot. */
 export function place(p: Parts, x: number, y: number, z: number, turn: number, draw: () => void, scale = 1): void {
-  p.solid.at(x, y, z, turn, () => p.glass.at(x, y, z, turn, () => p.glow.at(x, y, z, turn, () => p.signs.at(x, y, z, turn, draw, scale), scale), scale), scale);
+  p.solid.at(x, y, z, turn, () => p.glass.at(x, y, z, turn, () => p.glow.at(x, y, z, turn, () => p.signs.at(x, y, z, turn, () => p.cover.at(x, y, z, turn, draw, scale), scale), scale), scale), scale);
 }
 
 /** The cross section of a roof over a building this wide, from one eave to the other. */
@@ -219,15 +219,15 @@ function drawVillage(p: Parts, ring: readonly Point[]): void {
   }
 }
 
-/** An outdoor stage: a deck, a dark back wall, and a slanted roof on trusses. */
+/** An outdoor stage: a deck, a dark back wall, and a slanted roof on trusses. The wall fades with the roof, or it would hide the performers from behind. */
 function drawStage(p: Parts, box: Box, front: 0 | 1 | 2 | 3): void {
   onSide(p, box, front, (l) => {
     const d = front % 2 === 0 ? box.width : box.length, w = l * 0.92;
     p.solid.box(w, 1.3, d * 0.9, 0, 0, -d / 2, '#4b4640', '#8c7355');
-    p.solid.box(w, 7, 0.6, 0, 1.3, -d * 0.93, '#2f3a44');
+    p.cover.box(w, 7, 0.6, 0, 1.3, -d * 0.93, '#2f3a44');
     for (const x of [-w / 2 + 0.6, w / 2 - 0.6]) for (const z of [-1.4, -d * 0.88]) p.solid.box(0.8, 8.4, 0.8, x, 0, z, '#6f767c');
-    p.solid.quad([-w / 2 - 1, 9.6, 1], [w / 2 + 1, 9.6, 1], [w / 2 + 1, 8.2, -d], [-w / 2 - 1, 8.2, -d], '#c8503a');
-    p.solid.box(w + 2, 1, 0.5, 0, 8.7, 0.9, '#e9b84a');
+    p.cover.quad([-w / 2 - 1, 9.6, 1], [w / 2 + 1, 9.6, 1], [w / 2 + 1, 8.2, -d], [-w / 2 - 1, 8.2, -d], '#c8503a');
+    p.cover.box(w + 2, 1, 0.5, 0, 8.7, 0.9, '#e9b84a');
     for (let i = 0; i < 6; i++) p.glow.box(0.7, 0.7, 0.7, -w / 2 + (w * (i + 0.5)) / 6, 8.1, 0.2, ['#ff8f6b', '#ffe08a', '#8fd0ff'][i % 3]!);
   });
 }

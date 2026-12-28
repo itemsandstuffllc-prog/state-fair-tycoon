@@ -26,6 +26,7 @@ import { animalsIn } from './pens.ts';
 import type { AnimalSetting } from './pens.ts';
 import { markersOf } from './places.ts';
 import { drawRides } from './rides.ts';
+import { StageRoofs, roofedStages } from './roofs.ts';
 import { drawServices, drawStops, serviceMarks } from './services.ts';
 import { signSheet } from './signs.ts';
 import { drawLotCards, lotsOf } from './lots.ts';
@@ -52,6 +53,12 @@ export class World {
   private readonly halos: Points;
   private readonly movers: Movers;
   private readonly strips: Mesh;
+  /** The roofs of the stages, and the markers, which step aside with them. */
+  private readonly roofs: StageRoofs;
+  private readonly marks: InstancedMesh;
+  /** How many of the markers are the big ones, which come first. */
+  private readonly named: number;
+  private readonly spot = new Object3D();
   /** What moves on the game stalls. */
   private readonly play: StallPlay;
   /** The painted signs, and how much of them there is without the lot cards, which come last. */
@@ -118,6 +125,8 @@ export class World {
     ground.renderOrder = -1;
     const solid = this.solid = material('solid'), glow = material('glow');
     this.add([parts.solid], solid);
+    this.roofs = new StageRoofs(roofedStages(map), parts.cover);
+    this.scene.add(...this.roofs.meshes);
     // Drawn before the lights and shades that are also see-through, so windows never cover those.
     this.add([parts.glass], material('glass'), false).renderOrder = -1;
     this.add([parts.glow], glow, false);
@@ -152,7 +161,8 @@ export class World {
     this.copy(COPIES.rail(), solid, fences.plots);
     const named = markersOf(map, roofTop, STYLE.markerHeights, STYLE.markerHeights.low), served = serviceMarks(map, services, roofTop), { mark, markSize } = STYLE.services;
     this.markers = [...named, ...served];
-    this.copy(COPIES.marker(), glow, this.markers.map((m, i): Copy => ({ x: m.at[0], y: m.y, z: m.at[1], turn: 0, ...(i < named.length ? { color: STYLE.markerColor } : { color: mark, scale: markSize }) })), false);
+    this.named = named.length;
+    this.marks = this.copy(COPIES.marker(), glow, this.markers.map((m, i): Copy => ({ x: m.at[0], y: m.y, z: m.at[1], turn: 0, ...(i < named.length ? { color: STYLE.markerColor } : { color: mark, scale: markSize }) })), false);
     const strips = stripMaterial();
     this.movers = new Movers(map, rides, strips);
     this.strips = new Mesh(stripGeometry(standingLights(map, rides)), strips);
@@ -186,7 +196,7 @@ export class World {
   }
 
   /** Adds one mesh with a copy of a shape for each place. Things that stand close together are left out while none is in view. */
-  private copy(model: Model, m: Material, list: readonly Copy[], casts = true, together = false): Mesh {
+  private copy(model: Model, m: Material, list: readonly Copy[], casts = true, together = false): InstancedMesh {
     const mesh = new InstancedMesh(geometryOf([model]), m, list.length), o = new Object3D(), c = new Color();
     list.forEach((t, i) => {
       o.position.set(t.x, t.y ?? 0, t.z);
@@ -255,6 +265,17 @@ export class World {
     if (this.from.x === x && this.from.y === y && this.from.z === z) return;
     this.from.set(x, y, z);
     this.shadow = { x: Infinity, z: 0, reach: 0 };
+  }
+
+  /** Lets the roof of a stage that the view is close to fade, or come back, over some seconds. True while one is on its way. */
+  watchStages(view: View, screen: Screen, seconds: number): boolean {
+    const { roofs, marks } = this, before = roofs.shadows;
+    if (!roofs.watch(view, screen.width / screen.height, seconds)) return false;
+    // Without its roof the sun reaches a stage. The picture of the shadows is drawn again once for that, half way through.
+    if (roofs.shadows !== before) this.shadow = { x: Infinity, z: 0, reach: 0 };
+    this.markers.forEach((m, i) => { const size = roofs.markerAt(m.at) * (i < this.named ? 1 : STYLE.services.markSize), o = this.spot; o.position.set(m.at[0], m.y, m.at[1]); o.scale.setScalar(size); o.updateMatrix(); marks.setMatrixAt(i, o.matrix); });
+    marks.instanceMatrix.needsUpdate = true;
+    return true;
   }
 
   /** Fits the picture to the screen. */

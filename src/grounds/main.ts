@@ -299,6 +299,7 @@ function tick(now: number): void {
   const step = Math.floor((day.clock.hour * 60) / DAY.clockStep);
   if (step !== lit) { lit = step; stale = true; }
   if (moving) { seconds += passed / 1000; stale = true; }
+  if (world?.watchStages(view, screen, calm ? Infinity : passed / 1000)) stale = true;
   if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
   world.setLight(onClock > 0 ? mixLight(stillLight(night * night * (3 - 2 * night)), panels.light, onClock) : stillLight(night * night * (3 - 2 * night)));

@@ -56,7 +56,7 @@ export type Shares = readonly [near: number, far: number, tiny: number];
 /** One person of the set: a mesh for each level of detail, and the lists that all of them read: where each copy is, and what it plays and wears. */
 interface Kind { levels: InstancedMesh[]; matrix: InstancedBufferAttribute; play: InstancedBufferAttribute; many: number }
 /** One guest: who they are, where they are, their clip with its second and its pace, the clip before, and how far they have gone over from it, from 0 to 1. */
-interface Shown { guest: Guest; x: number; high: number; z: number; turn: number; clip: number; second: number; rate: number; was: number; before: number; mix: number }
+interface Shown { guest: Guest; x: number; high: number; floor: number; z: number; turn: number; clip: number; second: number; rate: number; was: number; before: number; mix: number }
 
 const list = (room: number, each: number): InstancedBufferAttribute => new InstancedBufferAttribute(new Float32Array(room * each), each).setUsage(DynamicDrawUsage);
 
@@ -106,7 +106,7 @@ export class Crowd {
   }
 
   /** Lets a guest in under a number, or changes who has it. They are not seen until they are put somewhere. */
-  enter(i: number, guest: Guest): void { this.people[i] = { guest, x: 0, high: 0, z: 0, turn: 0, clip: -1, second: 0, rate: 1, was: 0, before: 0, mix: 1 }; }
+  enter(i: number, guest: Guest): void { this.people[i] = { guest, x: 0, high: 0, floor: 0, z: 0, turn: 0, clip: -1, second: 0, rate: 1, was: 0, before: 0, mix: 1 }; }
 
   /** Takes a guest out. */
   leave(i: number): void { this.people[i] = undefined; }
@@ -117,12 +117,12 @@ export class Crowd {
   /** Adds the shade of a thing this high, for the next picture only. */
   shadeOf(x: number, z: number, tall: number): void { this.things.push(x, z, tall); }
 
-  /** Says where a guest is, in metres, which way they face, which clip they play, and how fast they go, in metres a second. High is how far off the ground they are, for benches and stages. */
-  put(i: number, x: number, z: number, turn: number, clip: number, speed: number, high = 0): void {
+  /** Says where a guest is, in metres, which way they face, which clip they play, and how fast they go, in metres a second. High is how far off the ground they are, for benches and stages, and floor is how high the floor is that their shade falls on, for stages. */
+  put(i: number, x: number, z: number, turn: number, clip: number, speed: number, high = 0, floor = 0): void {
     const p = this.people[i];
     if (!p) throw new Error(`nobody has entered as guest ${i}`);
     const { who, size, start } = p.guest, old = p.clip;
-    p.x = x; p.z = z; p.turn = turn; p.high = high;
+    p.x = x; p.z = z; p.turn = turn; p.high = high; p.floor = floor;
     p.rate = isWalk[clip] ? speed / (paceOf(who, clip) * size) : 1;
     if (old === clip) return;
     if (old < 0) { p.was = clip; p.mix = 1; } else if (p.mix >= 0.5) { p.was = old; p.before = p.second; p.mix = 0; }
@@ -157,7 +157,7 @@ export class Crowd {
     const room = this.people.length + this.things.length / 3;
     if (this.shade.instanceMatrix.count < room) this.shade.instanceMatrix = list(room * 2, 16);
     const shades = this.shade.instanceMatrix.array as Float32Array;
-    const lay = (x: number, z: number, far: number, w: number): void => { const l = far / 0.84, h = n++ * 16, mid = far / 2; shades[h] = ca * w; shades[h + 2] = -sa * w; shades[h + 5] = 1; shades[h + 8] = sa * l; shades[h + 10] = ca * l; shades[h + 12] = x + sa * mid; shades[h + 13] = 0.02; shades[h + 14] = z + ca * mid; shades[h + 15] = 1; };
+    const lay = (x: number, z: number, far: number, w: number, floor = 0): void => { const l = far / 0.84, h = n++ * 16, mid = far / 2; shades[h] = ca * w; shades[h + 2] = -sa * w; shades[h + 5] = 1; shades[h + 8] = sa * l; shades[h + 10] = ca * l; shades[h + 12] = x + sa * mid; shades[h + 13] = floor + 0.02; shades[h + 14] = z + ca * mid; shades[h + 15] = 1; };
     for (const p of this.people) {
       if (!p || p.clip < 0 || !inView(seen, p, 2.4 * big)) continue;
       const { who, top, bottom } = p.guest, size = p.guest.size * big, broad = size * far.wide, k = this.kinds[who]!, m = k.many++;
@@ -173,7 +173,7 @@ export class Crowd {
         own.set(q.subarray(m * 4, m * 4 + 3), h * 4); own[h * 4 + 3] = who + buildOf(who) * 500;
       }
       // The shade runs from the feet away from the sun, as long as the person is tall and the sun is low. The patch is a little longer at both ends.
-      lay(p.x, p.z, tallOf(who) * size * slant * (p.high ? seated : 1), wide * broad);
+      lay(p.x, p.z, tallOf(who) * size * slant * (p.high !== p.floor ? seated : 1), wide * broad, p.floor);
     }
     this.shown = n;
     for (let i = 0; i < this.things.length; i += 3) lay(this.things[i]!, this.things[i + 1]!, this.things[i + 2]! * slant, wide * big);

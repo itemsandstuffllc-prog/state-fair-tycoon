@@ -10,6 +10,7 @@ import { Model } from './model.ts';
 import type { Vec } from './model.ts';
 import { cableHeight } from './motion.ts';
 import { LANDMARK_CAROUSEL, drawRideBase } from './rides.ts';
+import { LIT } from './roofs.ts';
 import { centroid, inside, lengthOf, nearestOn, pointAlong, turnTo } from './shapes.ts';
 import { STYLE } from './style.ts';
 
@@ -116,15 +117,15 @@ const SPOTS: Record<string, (p: Parts, i: number, s: Spot) => void> = {
     p.solid.box(3, 1, 0.2, 0, 3, 5.2, i % 2 ? '#7b5aa0' : '#2f66a3');
   },
   'glass-house': (p, _i, s) => drawGlasshouse(p, s.name),
-  gazebo: (p) => { p.solid.round(5, 5, 0.9, 0, 0, 0, '#d9d0bd', 8); for (let k = 0; k < 8; k++) { const a = (k / 8) * 2 * Math.PI; p.solid.box(0.35, 4, 0.35, Math.sin(a) * 4.4, 0.9, Math.cos(a) * 4.4, '#f4f1e8'); if (k) p.solid.bar([Math.sin(a) * 4.4, 1.8, Math.cos(a) * 4.4], [Math.sin(a + 0.785) * 4.4, 1.8, Math.cos(a + 0.785) * 4.4], 0.16, '#f4f1e8'); } p.solid.round(5.6, 1, 2.2, 0, 4.9, 0, '#8c2f2a', 8); p.solid.round(1, 0, 1.4, 0, 7.1, 0, '#8c2f2a', 8); p.glow.ball(0.4, 0, 4.4, 0, '#ffe2a0'); },
+  gazebo: (p) => { p.solid.round(5, 5, 0.9, 0, 0, 0, '#d9d0bd', 8); for (let k = 0; k < 8; k++) { const a = (k / 8) * 2 * Math.PI; p.solid.box(0.35, 4, 0.35, Math.sin(a) * 4.4, 0.9, Math.cos(a) * 4.4, '#f4f1e8'); if (k) p.solid.bar([Math.sin(a) * 4.4, 1.8, Math.cos(a) * 4.4], [Math.sin(a + 0.785) * 4.4, 1.8, Math.cos(a + 0.785) * 4.4], 0.16, '#f4f1e8'); } p.cover.round(5.6, 1, 2.2, 0, 4.9, 0, '#8c2f2a', 8); p.cover.round(1, 0, 1.4, 0, 7.1, 0, '#8c2f2a', 8); p.glow.ball(0.4, 0, 4.4, 0, '#ffe2a0'); },
   amphitheater: (p) => {
-    p.solid.box(14, 1.1, 8, 0, 0, -10, '#5a4a3c', '#a5825c'); for (const x of [-7, 7]) for (const z of [-13.4, -6.6]) p.solid.box(0.6, 7, 0.6, x, 0, z, '#4a5058'); p.solid.quad([-8, 8.2, -5.6], [8, 8.2, -5.6], [8, 6.8, -14.4], [-8, 6.8, -14.4], '#2f7f86'); p.solid.box(16, 0.8, 0.4, 0, 7.5, -5.7, '#e9b84a');
+    p.solid.box(14, 1.1, 8, 0, 0, -10, '#5a4a3c', '#a5825c'); for (const x of [-7, 7]) for (const z of [-13.4, -6.6]) p.solid.box(0.6, 7, 0.6, x, 0, z, '#4a5058'); p.cover.quad([-8, 8.2, -5.6], [8, 8.2, -5.6], [8, 6.8, -14.4], [-8, 6.8, -14.4], '#2f7f86'); p.cover.box(16, 0.8, 0.4, 0, 7.5, -5.7, '#e9b84a');
     for (let r = 0; r < 5; r++) for (let k = -4; k <= 4; k++) { const a = k * 0.17, q = 9 + r * 2.4; p.solid.at(Math.sin(a) * q, 0, Math.cos(a) * q - 10, a, () => p.solid.box(q * 0.15, 0.5 + r * 0.35, 0.8, 0, 0, 0, '#b9a888')); }
     for (let k = 0; k < 5; k++) p.glow.box(0.6, 0.5, 0.5, -5 + k * 2.5, 6.9, -6, k % 2 ? '#8fd0ff' : '#ffe08a');
   },
   'timber-stage': (p) => {
     p.solid.box(14, 0.8, 9, 0, 0, 0, '#6d4f36', '#a07a52'); for (const x of [-5, 5]) for (const z of [-3, 3]) p.solid.box(0.7, 5, 0.7, x, 0.8, z, '#6d4f36');
-    p.solid.quad([-6, 5.6, 4], [0, 8.4, 4], [0, 8.4, -4], [-6, 5.6, -4], '#7d5a3c'); p.solid.quad([6, 5.6, -4], [0, 8.4, -4], [0, 8.4, 4], [6, 5.6, 4], '#7d5a3c'); p.solid.bar([-6, 5.7, 3.9], [6, 5.7, 3.9], 0.5, '#5a402b'); p.glow.box(3, 0.4, 0.4, 0, 5.2, 3.6, '#ffe2a0');
+    p.cover.quad([-6, 5.6, 4], [0, 8.4, 4], [0, 8.4, -4], [-6, 5.6, -4], '#7d5a3c'); p.cover.quad([6, 5.6, -4], [0, 8.4, -4], [0, 8.4, 4], [6, 5.6, 4], '#7d5a3c'); p.cover.bar([-6, 5.7, 3.9], [6, 5.7, 3.9], 0.5, '#5a402b'); p.cover.box(3, 0.4, 0.4, 0, 5.2, 3.6, `#ffe2a0${LIT}`);
   },
   helipad: (p) => {
     p.solid.round(9, 9, 0.12, 0, 0, 0, '#77736b', 20); p.solid.at(0, 0.14, 0, 0, () => { p.solid.sheet([[-2.6, -3], [-1.6, -3], [-1.6, 3], [-2.6, 3]], 0, '#f4f1e8'); p.solid.sheet([[1.6, -3], [2.6, -3], [2.6, 3], [1.6, 3]], 0, '#f4f1e8'); p.solid.sheet([[-1.6, -0.5], [1.6, -0.5], [1.6, 0.5], [-1.6, 0.5]], 0, '#f4f1e8'); });
