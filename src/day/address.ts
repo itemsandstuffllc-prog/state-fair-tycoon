@@ -14,3 +14,8 @@ export function readDay(query: string): DayAddress {
     hour: clock >= 0 && clock <= FAIR_HOURS ? clock : null,
   };
 }
+
+/** The address that opens one day of a season on the grounds page. `day` counts from 0 as the simulation does; the address counts from 1 as people do. The manager is left out: the grounds page plays the day by hand. */
+export function dayAddress(settings: Settings, day: number): string {
+  return `./grounds.html?${new URLSearchParams({ seed: String(settings.seed), start: settings.start, day: String(day + 1) })}`;
+}

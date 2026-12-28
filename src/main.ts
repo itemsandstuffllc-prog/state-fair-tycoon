@@ -30,7 +30,7 @@ function showSettings(): void {
 
 /** Runs one season and fills in the page as each day ends. */
 async function runSeason(settings: Settings): Promise<void> {
-  const table = new DayTable();
+  const table = new DayTable(settings);
   get('results-title').textContent = `${describe(settings)}, ${MANAGERS[settings.manager].toLowerCase()} manager`;
   get('summary').replaceChildren();
   get('days').replaceChildren(table.element);
