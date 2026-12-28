@@ -426,3 +426,84 @@ Approved by the designer. Three parts, built in this order. Everything already b
 58. With Grandstand Field, at least one `headliner` turns a ticket profit on its own.
 
 As before, if two targets fight, say which gave way and why.
+
+## Addendum 6: restrooms, chairlift crews, the butter display, the dairy counter and shade (December 27)
+
+Approved by the designer on December 27 from photos and notes of the real grounds. Five parts, built in this order. Everything already built stays. All numbers here are design choices unless an anchor is given. Tune them to the targets.
+
+Follow the pattern of the other newer systems: each part is off in the legacy `today` runs and in every earlier experiment, so files 01 to 45 do not move, and on where the newer systems are on. Each part must work the same in stepped and whole-day runs.
+
+### F1. Restrooms
+
+- Guests need restrooms. Each guest group has a visit rate for each hour on the grounds. Small children and older adults go more often. The rate rises in the hour after each meal rush and with beer sales in the evening.
+- The grounds have permanent restroom buildings, held as data by zone. Ohio's 2026 map marks 23: Gate Plaza 3, Food Row 0, Midway 0, Kiddieland and Park 3, Barns and Exhibits 15, Concert Hall 2. Each building has a number of fixtures and each fixture serves a set number of visits an hour.
+- The fair can also rent portable units, by zone, for the season. A portable unit is one fixture. At least one portable unit in twenty in each zone must be an accessible unit, which costs more. The model enforces this.
+- When visits in a zone and hour exceed its capacity, the overflow walks to the neighboring zones and uses their spare capacity, with the walk counted as waiting. What is still unserved waits in line. Guests wait up to a tolerance, then some leave the fair early.
+- Two new capped satisfaction lines: restroom lines (from minutes waited) and restroom condition. Condition falls with every visit and is restored by attendants, a new staff line paid by the day. Portable units count against condition by their share of all visits, however clean they are. Families weigh both lines more.
+- In `rundown`, 8 of the 23 buildings are closed: 5 in Barns and Exhibits, 1 in Gate Plaza, 1 in Kiddieland and Park, 1 in Concert Hall. Each can be reopened in winter for a repair price. The fair may also build a new restroom building in any zone, at a much higher price, up to two a zone.
+- The player decides: repairs and new buildings in winter, portable units by zone before the season, attendants by day.
+- Real anchors: 23 restroom locations on Ohio's 2026 map. The Access Board's guide to the ADA standards says at least 5% of the single-user portable units in each cluster must be accessible. Visit rates, fixture counts and prices are not published and are design choices.
+
+### F2. Chairlift crews
+
+- The chairlift becomes a ride the fair runs, apart from the carnival contract and the wristband. It sells one-way and round-trip tickets at prices the player sets.
+- It has an hourly capacity each way. Chairs do not stop, so capacity depends on how fast riders are seated, which depends on the crew at each of its two stations.
+- A full crew is five at each station. Each attendant short of five lowers that station's capacity. With fewer than two at either station the chairlift cannot run that hour. Crew is set by the day and paid by the hour, and may be changed between hours.
+- Demand for a ride scales with the crowd on the grounds, the weather (none in a storm), the ticket price and the landmark's condition. Before the `chairlift` project is done in `rundown`, capacity and demand are both lower.
+- Demand above capacity forms a line. Use the line rules of E2: guests wait up to a tolerance and then give up. That is lost ticket sales, and it adds to the existing ride line item in satisfaction.
+- Real anchors: the fair calls it a half-mile ride with stations in Kiddieland and near the Cardinal Gate. In 2026 a one-way ticket was $5 and a round trip $8, sold apart from the wristband, and it ran 9:00 to 22:00. In 2024 a one-way ticket was $3. It opened in 1969. Its hourly capacity and ridership are not published.
+
+### F3. The butter display
+
+- Each winter the player commissions the butter display for the coming fair: keep last year's theme, or pay more for a new one. The cow and calf are in it every year.
+- A new theme gives a small lift in interest that is strongest on opening day and fades over the first days, and a small addition to the landmark bonus for the whole fair. A theme kept for a second year gives neither. From the third year in a row the landmark bonus for the display is trimmed.
+- The lift scales with the display's condition. Before the `dairy` project is done in `rundown`, it is halved.
+- Add one sponsorable asset to B6: presenter of the butter display. Its value follows the crowd through Barns and Exhibits and the landmark's condition. Selling it counts toward the share of assets sold, like any other.
+- Real anchor: the real display changes its theme every year, and its wall names a presenting group. What the display costs is not published.
+
+### F4. The dairy counter
+
+- One fair-run stand has a fixed place: a counter inside the dairy building, beside the butter display, selling ice cream and milk. It follows the B5 rules for fair-run stands and is counted apart from the stands the player places.
+- It is indoors, in Barns and Exhibits, in the drinks and frozen category. Rain does not hurt it. A hot day lifts it by the A1 rule.
+- Its customers come from the people who visit the butter display, so its demand follows the landmark's draw and condition, not the passing crowd in the zone. A new butter theme lifts it for the same days.
+- It is closed in `rundown` until the `dairy` project is done.
+- The player decides: open or closed, and its price level.
+- Real anchors: the real dairy building sells ice cream and milk beside the display (designer's note). New York's 25 cent milk bar poured nearly 300,000 cups in 2026.
+
+### F5. Shade
+
+- Every outdoor zone gets a shade value from 0 to 1 and a number of shaded places to rest. Kiddieland and Park, which holds the nature park, has by far the most of both.
+- In the hot hours of a hot day, a share of the guests in outdoor zones move to shaded places, up to the number of places. For those guests the heat penalty and the heat-driven early exits are reduced, as with a cooling station, at no running cost.
+- The trade-off: resting guests are away from the stands and spend less in that hour. A cooling station keeps people near the stands. The two overlap, so together they help less than their sum.
+- Before the `park` project is done in `rundown`, the park's shaded places are halved.
+- A new winter purchase: plant shade trees in one outdoor zone. It costs money at once, adds nothing in the first season, and then adds a little shade and a few places each season for several seasons.
+- Real anchor: none. The designer's photos show the real nature park in deep shade with long benches facing a pond.
+
+### Extra experiments
+
+46. Restrooms by day in `today` with the newer systems on, all 23 buildings open and no portable units: longest wait by zone and hour, and both restroom lines, on a normal Tuesday and a fine Saturday.
+47. Restrooms in `rundown` season one on a fine Saturday: with the 8 buildings closed and no portable units, with enough portable units to clear the lines, and with the buildings reopened. Then the five-season net of renting every year against repairing in the first winter.
+48. Attendants: restroom condition on a fine Saturday with none, half and a full complement.
+49. Chairlift crews: riders, ticket sales lost to the line and the chairlift's net for the day at crews of 2, 3, 4 and 5 a station, on a normal Tuesday and a fine Saturday.
+50. Chairlift price: the one-way price from $2 to $10 on a fine Saturday with full crews.
+51. Butter display over five seasons: a new theme every year, every other year, and never.
+52. Dairy counter: sales and net on a mild Tuesday, a mild Saturday, a hot Saturday and a rain day, at market price and at 40% of market price, with the effect on drink and frozen vendors in Barns and Exhibits.
+53. Shade on a heat wave Saturday: no relief, shade only, cooling stations only, and both. Heat penalty, early exits and spend per head.
+54. Shade trees: planted in the first winter in Food Row, against not planting, over ten seasons on the normal weather mix.
+
+### Extra targets
+
+59. Regression: with every Addendum 6 part off, every earlier target passes and every earlier result file is unchanged.
+60. Stepped and whole days match exactly with every Addendum 6 part on, for every seed tested. Money still conserves.
+61. Restrooms in `today`, all buildings open, no portable units: no wait over 2 minutes in any zone on a normal Tuesday. On a fine Saturday the longest wait is between 5 and 15 minutes, it falls in Food Row or Midway, and the restroom lines item costs between 0.5 and 2.0 points.
+62. Restrooms in `rundown` on a fine Saturday: with the 8 buildings closed and no portable units the two restroom lines together cost at least 3 points. Enough portable units to clear the lines cut the lines item by at least 80% and leave a condition cost of at least 0.5 points. Reopening the buildings removes at least 80% of both.
+63. Reopening the closed buildings in the first winter beats renting enough portable units every year on five-season net.
+64. With no attendants on a fine Saturday the condition item costs at least 1.5 points more than with a full complement. Half lands in between.
+65. Chairlift crews: on a fine Saturday a crew of 3 a station loses at least 15% of ticket sales to the line against a crew of 5, and 5 gives the higher net. On a normal Tuesday a crew of 3 loses under 2%, and 3 gives the higher net.
+66. Chairlift price: net for the day peaks at a one-way price between $4 and $7.
+67. A new butter theme lifts season attendance by between 0.3% and 1.5% against keeping last year's. A new theme every year beats never changing on five-season net, and every other year lands in between.
+68. The dairy counter sells at least 1.5 times as much on a hot Saturday as on a mild Saturday. At market price its net is positive on all four day types in `today`. At 40% of market price it lowers the take of drink and frozen vendors in its zone by at least 2%.
+69. Shade on a heat wave Saturday: shade alone cuts heat-driven early exits by between 5% and 20%. Cooling stations in every zone cut them by more. Both together beat either one and are less than the sum of the two. Spend per head among resting guests is lower in the hours they rest.
+70. Shade trees are behind on net through season three and ahead by season eight.
+
+As before, if two targets fight, say which gave way and why.
