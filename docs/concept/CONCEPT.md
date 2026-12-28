@@ -140,6 +140,14 @@ north-up game map. It has no scale bar, so check sizes against aerial images.
 the two halves of the grounds (Alex). A north-up layout built from this reading is
 in `assets/data/ohio/map.json`, with a sketch in `design/maps/`.
 
+**Building sizes were fixed on December 27.** The map's building footprints were
+traced from the visitor map, which draws buildings larger than life, about 1.5 to 2
+times too long and wide. Each one was shrunk about its centre: to a published size
+where the venue gives one, and by a typical factor where it does not. Positions did
+not move. 11 of the 31 rest on a published size. The other 20 are estimates and are
+marked low confidence in the data. See
+`docs/research/notes/design/ohio_building_sizes.md`.
+
 **Proposed: use the fair's own districts as the zones.** The map already divides
 the grounds into eight named districts and parks. Reason: the borders are already
 drawn, and visitors know the names. Town Square becomes a seventh zone, or one zone
@@ -164,7 +172,7 @@ Players cannot move or sell these.
 |---|---|---|
 | Butter cow, Dairy Building | Shown since 1903; more than 2,200 lb of butter; about 500,000 visitors a year | Confirmed |
 | SkyGlider | Half-mile ride from 1969; $5 one way, $8 round trip (2026). North end in the Cardinal District, between Cardinal Stage and Rhodes Center. South end where Town Square, Central Park and Kiddieland meet. Riders board at ground level, and the line slopes up after each station and back down into the next (Alex) | **A chairlift, not a gondola.** Owner needs checking |
-| Smokey Bear, Natural Resources Park | At the fair since 1959; 14 feet tall; 8-acre park | Confirmed |
+| Smokey Bear, Natural Resources Park | At the fair since 1959; 14 feet tall; 8-acre park | Confirmed. A protected real character, so **not used in the game.** Its place in the park is taken by the game's own landmark, The Giant Ear of Corn |
 | Carousel, Carousel District | Near OHIO Gate on 11th Avenue. New in 2026; 32 figures; $3; about 26,000 rides | Confirmed |
 | Celeste Center | 10,200 seats, indoor | Confirmed |
 | Giant Slide | Opened in 1969. On the 2022 map it stands at the north edge of Kiddieland, beside the SkyGlider's south station | **In the game, by Alex's decision,** at its 2022 spot. Whether it still stood in 2026 is unconfirmed: it is not on the 2026 map, which names no individual midway rides, or on the carnival's 2026 list, which covers only the carnival's own 55 rides |
@@ -1149,6 +1157,119 @@ sponsors all year. Reason: it gives twelve days a finale and makes sponsor relat
 visible. Ohio's Sale of Champions closed the 2026 fair and raised $396,500. Not
 simulated.
 
+### 3.19 Restrooms
+
+Approved by the designer on December 27. Not built yet.
+
+**Rule.** Guests need restrooms, small children and older adults more often.
+Visits rise in the hour after each meal rush and with evening beer sales. The
+grounds have permanent restroom buildings, and the fair can rent portable units
+by zone for the season. At least one portable unit in twenty in each zone must be
+accessible, and it costs more. When a zone is full, guests walk to the
+neighboring zones and then wait in line, and some leave early. Long waits and
+poor condition each cost satisfaction, up to a cap, and families mind both more.
+Condition falls with every visit and attendants, paid by the day, restore it.
+Portable units count against it however clean they are. The run-down fair has 8
+of the 23 buildings closed: 5 in Barns and Exhibits, and 1 each in Gate Plaza,
+Kiddieland and Park, and Concert Hall. Each can be repaired in winter. A new
+building costs much more, up to two new ones a zone.
+
+Sim: Addendum 6, not built yet.
+
+**Player decides:** repairs and new buildings in winter, portable units by zone
+before the season, and attendants by day.
+
+**Real anchors.** Ohio's 2026 map marks 23 restroom locations. The Access
+Board's guide to the ADA standards says at least 5% of the single-user portable
+units in each cluster must be accessible. Visit rates, fixture counts and prices
+are design choices.
+
+### 3.20 Chairlift crews and tickets
+
+Approved by the designer on December 27. Not built yet.
+
+**Rule.** The fair runs the chairlift itself, apart from the carnival contract
+and the wristband, and sells one-way and round-trip tickets. Chairs do not stop,
+so capacity depends on how fast the crew at each station can seat riders. A full
+crew is five a station. Each one short slows that station, and with fewer than
+two at either end the ride cannot run that hour. Demand follows the crowd, the
+weather (none in a storm), the price and the ride's condition. Before it is
+repaired at the run-down fair, capacity and demand are both lower. Riders who
+cannot be carried wait in line. Some give up, which loses the sale and costs
+satisfaction.
+
+Sim: Addendum 6, not built yet.
+
+**Player decides:** the ticket prices, and the crew by the day, with changes
+allowed between hours.
+
+**Real anchors.** The fair calls it a half-mile ride, opened in 1969. In 2026 a
+one-way ticket was $5 and a round trip $8, and it ran 9:00 to 22:00. In 2024
+one way was $3. Capacity and ridership are not published.
+
+### 3.21 The butter display
+
+Approved by the designer on December 27. Not built yet.
+
+**Rule.** Each winter the fair keeps last year's butter theme or pays more for a
+new one. The cow and calf are in it every year. A new theme lifts interest, most
+on opening day and fading over the first days, and adds a little to the landmark
+bonus for the whole fair. A theme kept for a second year does neither. From the
+third year in a row the display's landmark bonus is trimmed. A display in poor
+condition gives less lift, and before the dairy building is repaired at the
+run-down fair the lift is halved. A sponsor can buy the right to present the
+display. It is worth more with a bigger crowd in Barns and Exhibits and a
+landmark in better condition, and counts toward the share of sponsor assets sold.
+
+Sim: Addendum 6, not built yet.
+
+**Player decides:** keep the theme or commission a new one, and whether to sell
+the presenter's place.
+
+**Real anchors.** The real display changes its theme every year, and its wall
+names a presenting group. What it costs is not published.
+
+### 3.22 The dairy counter
+
+Approved by the designer on December 27. Not built yet.
+
+**Rule.** One fair-run stand has a fixed place: a counter inside the dairy
+building, beside the butter display, selling ice cream and milk. It follows the
+rules for fair-run stands (3.17) and is counted apart from the stands the player
+places. It is indoors, so rain does not hurt it, and a hot day lifts it. Its
+customers come from the people visiting the butter display, not the passing
+crowd, and a new butter theme lifts it for the same days. At the run-down fair it
+stays closed until the dairy building is repaired.
+
+Sim: Addendum 6, not built yet.
+
+**Player decides:** open or closed, and the price level.
+
+**Real anchors.** The real dairy building sells ice cream and milk beside the
+display (Alex). New York's 25 cent milk bar poured nearly 300,000 cups in 2026.
+
+### 3.23 Shade and the nature park
+
+Approved by the designer on December 27. Not built yet.
+
+**Rule.** Every outdoor zone has some shade and a number of shaded places to
+rest. The zone with the nature park, Kiddieland and Park, has by far the most.
+In the hot hours of a hot day some guests move into the shade, which eases the
+heat and keeps more of them from leaving early, at no running cost. While they
+rest they are away from the stands and spend less. A cooling station keeps people
+near the stands, and the two together help less than their sum. Before the park
+is repaired at the run-down fair, its shaded places are halved. In winter the
+fair can plant shade trees in an outdoor zone. They cost money at once, give
+nothing the first season, then add a little shade and a few places each season
+for several seasons.
+
+Sim: Addendum 6, not built yet.
+
+**Player decides:** where to plant shade trees, and when.
+
+**Real anchors.** None. Alex's photos show the real nature park in deep shade,
+with long benches facing a pond.
+
 ---
 
 ## 4. A season in numbers
@@ -1313,7 +1434,8 @@ natural.
   letters that guests walk under, ticket booths with windows between the towers,
   an iron fence either side and a paved plaza. The letters come from the fair's
   display name, so they change if the name does.
-- **Proposed: the gate shows your staffing.** Open ticket windows match the gate
+- **The gate shows your staffing** (approved by the designer on December 27, not
+  built yet). Open ticket windows match the gate
   crew you hired, shut windows show a short crew, and the line outside is the
   gate line the simulation already measures. Reason: the player sees an
   understaffed gate without opening a panel.
@@ -1409,6 +1531,85 @@ Figures are the latest found: mostly 2026, with youth policies from 2023 to 2026
 Rosters are partial and must be spot-checked before use. Two landmarks to leave
 out: Tulsa's sky ride (shipped away in 2023) and Oklahoma City's tower
 (dismantled from 2018) are gone.
+
+### What the photos settled
+
+Every item below: Approved by the designer on December 27. Not built yet. Detail
+is in `design/art/building-references.md`. No real building, sponsor or vendor
+name appears in the game.
+
+**Buildings and landmarks**
+
+- **Main gate:** open dark steel towers, a long pale canopy with big separate
+  letters that guests walk under, and ticket booths between the towers.
+- **Gate staffing:** open ticket windows match the gate crew, and the line
+  outside is the simulation's gate line.
+- **Three pavilions:** one historic open type. White clapboard, teal and dark red
+  trim, two towers, open ground floor, long gray roofs with small cupolas.
+- **Arena:** a long arched roof of gray metal over a red brick front with two
+  tall piers. When a show is on, its event card uses a view of the floor.
+- **Concert hall:** a plain gray box with three red-capped cupolas. The entrance
+  board shows the act booked that night and stays dark without a concert.
+- **Big vendor hall:** long, flat-roofed red brick, with a tall concrete canopy
+  and large letters marking the door.
+- **Inside the vendor hall:** opening it lifts the roof, so the booth mix is set
+  on the floor itself. Booths are drape or table booths, colored by category.
+- **Long modern hall, north of 17th Avenue:** a plain gray roof, a white band cut
+  by diagonal lines over red brick, and a glass box above the doors.
+- **Second hall, north of 17th Avenue:** plain and gabled, told apart by diamond
+  letter tiles and a round wall opening. It has a stage and a cool room to eat in.
+- **Butter display:** a long glass case in the dairy building. The cow and calf
+  stay every year, rope posts hold the crowd back, and guests stop for pictures.
+- **Three building eras on one grounds:** wooden pavilions, the brick arena and
+  the modern hall.
+- **Old and new looks:** where a building was renovated, the old look is its
+  run-down state and the new look is its restored state.
+
+**Sponsor places a player can see**
+
+- The arena's end wall, the backs of the chairlift chairs and the wall over the
+  butter display.
+
+**The nature park**
+
+- **The look:** a stone and wood park gate, a shaded pond with a fountain and
+  waterfalls, a timber stage on a deck and curved benches. The calm corner of the
+  grounds.
+- **Timber shows** on the pond, one of the fixed daily events.
+- **A big red bird statue** of the fair's own design, as a meeting point and
+  photo spot.
+- **The bear's place** in the park is taken by the game's own landmark, The Giant Ear of Corn, never the real bear.
+- **A bird house and a butterfly house.** Not yet placed on the map.
+- **Shade:** guests drift here to rest on hot days (3.23).
+
+**Midway, food and games**
+
+- **Food midway look target:** stands shoulder to shoulder, signs bigger than the
+  stands, brick paving down the middle, small groups and long clear shadows.
+- **Night look target:** the dusk photo. Rides are outlined in light strips that
+  come on at dusk, and a run-down ride has dead sections.
+- **Around the rides:** vendor and operator trailers park in the lot behind them,
+  and a plain made-up skyline sits on the southern horizon.
+- **Stand types:** one-side box trailer, corner trailer, wrapped trailer with a
+  sign topper, fabric-roof built stand, canopy tent, cart or kiosk, food truck
+  and game stall. The food truck still needs a reference.
+- **Parts that vary:** topper, edge, roof, awning, skirt, apron, loose items and
+  two colors per vendor. Neighbors never share a color pair.
+- **Four grades, shown in the sign:** (1) plain trailer with a tied banner,
+  (2) sign boards with bulbs and flags, (3) full wrap or clean white body with an
+  awning and planters, (4) a sign taller than the stand, with light bars.
+- **One thing or everything:** the sign shows which a vendor sells.
+- **Game stalls:** long race trailers, small peaked or striped stalls hung with
+  prizes, and painted trailers. **Ticket booths:** tall blue boxes, yellow signs.
+
+**Rides, facilities and life**
+
+- **Chairlift:** entered at ground level, with a slope up from each station and
+  down into the next. A station is an open fenced pen with a crew, not a
+  building. Guests line up along the fence. Chair canopy colors are mixed.
+- **Restrooms:** real restroom buildings as well as portable units (3.19).
+- **Livestock** is animated.
+- **Guests** walk more naturally and cast clear shadows, the stroller included.
 
 ---
 
@@ -1551,6 +1752,14 @@ Defaults 26 to 36 are my recommendations.
     Recommended: only next year, so the trap keeps its cost.
 35. **Warning ladders:** one for each grade? Recommended: no, one is easier to read.
 36. **Repeat acts:** draw less the next year? Recommended: yes, a little.
+
+Questions 37 to 40 have no default yet.
+
+37. **The gate photo:** which real gate does it show?
+38. **Bird house and butterfly house:** where do they sit in the nature park?
+39. **Fine arts building:** has it changed? Its current look is not confirmed.
+40. **Giant slide direction:** is it right as recorded, with the top at the south
+    end, riders sliding north and the stairs on the west side?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

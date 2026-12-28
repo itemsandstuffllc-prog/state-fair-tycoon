@@ -363,7 +363,7 @@ Map check: `map.json` has this as the nature amphitheater in the southeast corne
 - A bear mascot figure for forest fire safety (Alex). It is a protected real character and is not used in the game.
 - Behind the statue in the photo: a white peaked tent with a banner where guests rent wheelchairs and scooters.
 
-In the game: the fair gets its own big red bird statue, of our own design, as a meeting point and photo spot. It fits the fair's game name. The park gets its own ranger mascot, not the real bear. Scooter rental is a guest service, already in `map.json`.
+In the game: the fair gets its own big red bird statue, of our own design, as a meeting point and photo spot. It fits the fair's game name. The bear's place in the park is taken by the game's own landmark, The Giant Ear of Corn, which `names.json` already has. Scooter rental is a guest service, already in `map.json`.
 
 Neither is in `map.json` yet. The printed map's legend does not list them, and where they sit in the park is not known.
 
@@ -383,7 +383,9 @@ Found December 27 from the floor plan above. The fair's printed visitor map draw
 
 Published figures are from the venue's rate sheet and building pages: https://www.ohioexpocenter.com/p/planevent/pricing and https://www.ohioexpocenter.com/p/facilities/celeste-center. Some are floor space inside the walls, so the real gap for those is smaller than shown, but every building checked comes out too big.
 
-Why it matters: oversized buildings leave walkways that are too narrow, which would squeeze the crowd in the game. To do before the real grounds are built: collect a published size for every building, pin the map's scale to one known distance, and shrink each footprint around its center.
+Why it matters: oversized buildings leave walkways that are too narrow, which would squeeze the crowd in the game.
+
+Fixed December 27. The chairlift pins the scale: the fair calls it a half-mile ride and the map's line is about 720 m, so the scale is sound and only the buildings were too big. Each footprint was shrunk about its centre, to a published size where the venue gives one and by a typical factor of 0.63 where it does not. Buildings on the map went from about 437,000 sq m in all to about 156,000. 11 of the 31 rest on a published size. The other 20 are estimates, marked low confidence in `map.json`. Details: `docs/research/notes/design/ohio_building_sizes.md`.
 
 ## What changed on the real grounds for 2026
 
