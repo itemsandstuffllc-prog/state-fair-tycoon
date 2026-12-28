@@ -1,0 +1,41 @@
+{
+  "camera": { "pitch": 40, "heading": 28, "closest": 24, "zoomStep": 1.5, "edge": 0.2, "home": { "height": 112, "turn": 2, "ahead": -16 } },
+  "zoneColors": ["#d98a4e", "#e6c04a", "#b87fc0", "#6fae7a", "#5fa9b8", "#b5865a", "#cf6f6a"],
+  "ground": {
+    "grass": "#ffffff", "outside": "#c9d2b4", "zoneTint": 0.42, "apron": "#a9a08e", "path": "#b3a88f", "street": "#77756f", "streetLine": "#d8cf9a", "asphalt": "#8d8980",
+    "parking": "#827f79", "brick": "#a56f58", "band": "#cfbf9f", "water": "#3f7f8c", "bank": "#8d8460", "ballast": "#7b7168", "rail": "#5b5652", "parcel": "#ffe9a0", "dirt": "#a88f66"
+  },
+  "widths": { "street": 11, "path": 9, "rail": 6, "brick": 9, "band": 0.7, "apron": 5 },
+  "kinds": {
+    "hall": { "height": 7, "roof": "gable", "rise": 3, "over": 1, "wall": "#d9d0bd", "cap": "#9aa2a8", "bands": [[1.4, "#8e4a3a"]], "panes": { "low": 2.2, "high": 4.6, "wide": 2.6, "every": 6.5 } },
+    "barn": { "height": 5.5, "roof": "gable", "rise": 6, "over": 1.6, "wall": "#a8402f", "cap": "#8f979c", "bands": [[1, "#cfc4ae"]], "trim": "#f1ede2", "doors": "#6d2a20", "vents": "#a7afb4", "panes": { "low": 2, "high": 3.4, "wide": 1.5, "every": 7 } },
+    "arena": { "height": 6, "roof": "arch", "rise": 5, "over": 1, "wall": "#c9b998", "cap": "#a5adb2", "bands": [[1.6, "#8e4a3a"]], "panes": { "low": 2.4, "high": 4, "wide": 2, "every": 6 } },
+    "concert hall": { "height": 13, "roof": "gable", "rise": 5, "over": 1.2, "wall": "#a9afb3", "cap": "#8b9399", "bands": [[2, "#c4b08a"]] },
+    "service": { "height": 3.6, "roof": "flat", "rise": 0, "over": 0.5, "wall": "#d6cbb4", "cap": "#b9b4a8", "bands": [[0.9, "#9a8f7c"]], "panes": { "low": 1.4, "high": 2.6, "wide": 1.4, "every": 4.5 } },
+    "stage": { "height": 7, "roof": "flat", "rise": 0, "over": 0, "wall": "#2f3a44", "cap": "#c8503a" },
+    "other": { "height": 5, "roof": "gable", "rise": 2.6, "over": 0.8, "wall": "#e4dac2", "cap": "#8a6a52", "panes": { "low": 1.6, "high": 3.2, "wide": 1.6, "every": 5 } }
+  },
+  "looks": {
+    "long-modern-hall": { "height": 9, "rise": 5, "wall": "#f1efe8", "cap": "#8c949a", "bands": [[3.2, "#94503f"]], "panes": null },
+    "vendor-hall": { "height": 9, "roof": "flat", "rise": 0, "over": 0.4, "wall": "#8f4635", "cap": "#c3bfb5", "bands": [[7.6, "#94503f"], [9, "#4b3b37"]], "panes": null },
+    "brick-arena": { "height": 11, "rise": 9, "wall": "#a3aaae", "cap": "#b4bbbf", "bands": [[8, "#8a4131"]], "panes": { "low": 1.6, "high": 6.6, "wide": 2, "every": 4.4 } },
+    "arched-shed": { "height": 6, "rise": 5 },
+    "green-roof-arena": { "roof": "gable", "height": 6, "rise": 4, "wall": "#cdb893", "cap": "#4f8a68" },
+    "open-ring": { "height": 0 },
+    "cream-hall": { "height": 7, "rise": 3, "wall": "#efe6cd", "cap": "#a0a7aa", "bands": [] },
+    "dairy-barn": { "height": 7, "rise": 5, "wall": "#f1ede2", "cap": "#2f6d72", "bands": [[1.2, "#8c2f2a"]] },
+    "village": { "height": 0 },
+    "office-block": { "height": 12, "roof": "flat", "rise": 0, "over": 0, "wall": "#b7aa92", "cap": "#9d988e", "bands": [[1.5, "#7f7667"]], "panes": { "low": 3, "high": 5, "wide": 3, "every": 5 } },
+    "historic-open-pavilion": { "height": 5.2, "rise": 5, "over": 1.4, "wall": "#f1ede2", "cap": "#99a1a6", "bands": [], "panes": null }
+  },
+  "markerHeights": { "giant-corn": 15, "red-bird": 9, "carousel": 11, "giant-slide": 17, "timber-arch": 8, "gazebo": 9, "timber-stage": 9, "mesh-house": 6, "low": 3 },
+  "gate": { "towers": 7, "span": 78, "high": 17, "canopy": 7, "deep": 9, "letter": 3.6 },
+  "lift": { "height": 10, "low": 3.2, "slope": 38, "towerEvery": 60, "chairEvery": 14, "apart": 2.6, "canopies": ["#3f8a55", "#c8402f", "#e0b13a", "#3a72a8"] },
+  "slide": { "length": 44, "width": 11, "high": 12, "lanes": 10 },
+  "rides": { "midway-main": ["wheel", "tower", "carousel", "swing", "spinner", "loop", "spinner", "swing", "funhouse", "spinner", "tents", "carousel", "tents", "spinner", "tents", "swing", "loop", "spinner", "carousel", "tents", "funhouse", "spinner", "tower", "tents"], "midway-small": ["swing", "spinner", "funhouse", "tents"], "other": ["carousel", "small", "small", "small", "tents", "small", "small", "small"] },
+  "rideRoom": { "wheel": 20, "tower": 10, "carousel": 12, "swing": 13, "spinner": 12, "loop": 14, "funhouse": 12, "tents": 11, "small": 8 },
+  "stands": { "scale": 1.45, "colors": ["#c8402f", "#e0a92e", "#2f7f86", "#d8683a", "#7b5aa0", "#3f8a55", "#d65f8a", "#3a72a8"] },
+  "trees": { "woods": { "zone": "painted-pony-district", "polygon": 1, "gap": 7.6 }, "park": { "zone": "painted-pony-district", "polygon": 0, "gap": 15 }, "square": { "zone": "clocktower-square-district", "polygon": 0, "gap": 24 }, "pathEvery": 19, "pathSide": 9, "outsideEvery": 48, "edge": 220 },
+  "lamps": { "every": 30, "side": 6.2, "high": 4.6, "reach": 15 },
+  "fence": { "every": 4, "high": 1.7, "gateGap": 9, "color": "#3a4048" }
+}

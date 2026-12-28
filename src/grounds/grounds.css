@@ -1,0 +1,58 @@
+/* The look of the style test: a charcoal body, cream lettering and one butter yellow accent. */
+:root { color-scheme: dark; --body: #23252b; --line: #474a53; --ink: #f5efe0; --soft: #bdb8aa; --trim: #e9b84a;
+  --l: max(12px, env(safe-area-inset-left, 0px)); --r: max(12px, env(safe-area-inset-right, 0px)); --b: max(12px, env(safe-area-inset-bottom, 0px)); --t: max(12px, env(safe-area-inset-top, 0px)); }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #55703a; color: var(--ink); font: 500 15px/1.4 system-ui, sans-serif; }
+h1, p, ul { margin: 0; padding: 0; list-style: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#view.dragging { cursor: grabbing; }
+.card { background: var(--body); border-radius: 8px; box-shadow: 0 0 0 1px #0006, 0 6px 18px #0005; }
+button, input { font: inherit; font-weight: 700; color: var(--ink); background: #33363e; border: 1px solid var(--line); border-radius: 6px; min-height: 44px; padding: 0 12px; }
+button { cursor: pointer; touch-action: manipulation; }
+button:hover { background: #3f434d; }
+button[aria-pressed="true"] { background: var(--trim); border-color: var(--trim); color: #1d1d1d; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#view:focus-visible { outline-offset: -3px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+header { position: fixed; z-index: 2; top: var(--t); left: var(--l); right: var(--r); display: flex; align-items: center; gap: 8px 16px; padding: 8px 8px 8px 14px; border-top: 3px solid var(--trim); }
+h1 { font-size: 19px; line-height: 1.15; }
+header a { color: var(--trim); padding: 10px 0; white-space: nowrap; }
+#search { position: relative; margin-left: auto; width: min(20rem, 40vw); }
+#find { width: 100%; font-weight: 500; }
+#found { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 2; max-height: 50vh; overflow: auto; background: var(--body); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+#found button { width: 100%; text-align: left; background: none; border-color: transparent; padding: 5px 10px; }
+#found button:hover, #found button:focus { background: #3f434d; }
+#found small { display: block; color: var(--soft); font-weight: 500; }
+#found p { padding: 8px 10px; color: var(--soft); }
+.pair { display: flex; gap: 4px; }
+
+aside { position: fixed; left: var(--l); bottom: var(--b); display: grid; gap: 8px; justify-items: start; pointer-events: none; }
+aside > * { pointer-events: auto; }
+summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+#zones { padding: 0 6px 6px; }
+#zones button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; text-align: left; background: none; border-color: transparent; font-weight: 500; }
+#zones button:hover { background: #3f434d; }
+#zones i { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--zone); }
+#readout { padding: 6px 12px; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+#controls { position: fixed; right: var(--r); bottom: var(--b); display: grid; grid-template-columns: repeat(3, 52px); gap: 4px; padding: 8px; }
+#controls button { padding: 0; font-size: 20px; }
+#controls [data-do="home"] { font-size: 13px; }
+
+#labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#labels span { position: absolute; left: 0; top: 0; padding: 3px 9px; border-radius: 5px; background: #23252bd9; border-left: 4px solid var(--zone); font-size: 13px; font-weight: 700; white-space: nowrap; }
+#tip { position: fixed; left: 0; top: 0; padding: 5px 11px; border-radius: 6px; background: var(--trim); color: #1d1d1d; font-weight: 700; white-space: nowrap; pointer-events: none; }
+#notice { position: fixed; left: 50%; top: 50%; translate: -50% -50%; padding: 16px 22px; max-width: 80vw; font-weight: 700; }
+
+@media (max-width: 640px) {
+  header { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 4px 8px 8px 12px; }
+  h1 { font-size: 17px; }
+  header a { font-size: 14px; justify-self: end; }
+  #search { width: auto; margin: 0; }
+  #controls { grid-template-columns: repeat(3, 46px); padding: 6px; }
+  #labels span { font-size: 11px; padding: 2px 6px; }
+  #legend { max-width: calc(100vw - 192px); }
+  #zones button { padding: 4px 6px; line-height: 1.2; }
+  #readout { font-size: 11px; padding: 5px 9px; max-width: 10.5rem; }
+}

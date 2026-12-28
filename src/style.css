@@ -3,6 +3,7 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
 header { background: var(--accent); color: #fff; }
+header a { display: inline-block; padding: .5rem 0; color: #fff; }
 header, main { padding: 1rem max(1rem, calc((100vw - 86rem) / 2)); }
 h1, h2, h3, p, dl, dd, ul { margin: 0; }
 h1 { font-size: 1.6rem; line-height: 1.2; }

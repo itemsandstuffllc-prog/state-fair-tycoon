@@ -39,8 +39,13 @@ describe('what the app imports', () => {
   it('takes nothing from the runners, directly or through another file', () => {
     expect([...reach().reached].filter((f) => f.startsWith('/sim/src/runners'))).toEqual([]);
   });
-  it('uses no Node module and no package', () => {
-    expect(reach().outside).toEqual([]);
+  it('uses no Node module, and no package but three.js in the grounds view', () => {
+    expect(reach().outside.filter((line) => !/^\/src\/grounds\/\S+ imports three(\/examples\/(jsm|fonts)\/\S+)?$/.test(line))).toEqual([]);
+  });
+  it('keeps the simulation out of the grounds view, and the grounds view out of the first page', () => {
+    const grounds = Object.entries(files).filter(([f]) => f.startsWith('/src/grounds/')), rest = Object.entries(files).filter(([f]) => /^\/src\/[^/]+$/.test(f));
+    expect(grounds.filter(([, source]) => importsOf(source).some((i) => i.startsWith('@sim/')))).toEqual([]);
+    expect(rest.filter(([, source]) => importsOf(source).some((i) => i.includes('grounds/')))).toEqual([]);
   });
   it('has no outside address and no browser storage', () => {
     const app = Object.entries(files).filter(([f]) => f.startsWith('/src/'));

@@ -1,0 +1,162 @@
+import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, Mesh, Object3D, OrthographicCamera, PCFShadowMap, Points, Scene, WebGLRenderer } from 'three';
+import type { Material } from 'three';
+import { drawBuildings, newParts, roofTop } from './buildings.ts';
+import { headingOf } from './camera.ts';
+import type { CameraSettings, Screen, View } from './camera.ts';
+import { COPIES, drawGates, drawLift, drawPlots, drawRides, drawSpots } from './features.ts';
+import { groundLayers, lightField, nightLights } from './ground.ts';
+import { boothsOf, fencesOf, lampsOf, ridesOf, standsOf, takenGround, treesOf } from './layout.ts';
+import type { Copy } from './layout.ts';
+import type { GroundsMap } from './map.ts';
+import { geometryOf, haloMaterial, material, shared } from './materials.ts';
+import type { Model } from './model.ts';
+import { markersOf } from './places.ts';
+import { STYLE } from './style.ts';
+
+/** What the last drawing took. */
+export interface Cost { calls: number; triangles: number }
+
+const LIGHT_CELL = 2;
+const mix = new Color();
+
+/** The drawn fairgrounds. It only draws when asked to. */
+export class World {
+  /** Names that pop up when pointed at, with the height of their markers. */
+  readonly markers: ReturnType<typeof markersOf>;
+  private readonly renderer: WebGLRenderer;
+  private readonly scene = new Scene();
+  private readonly camera = new OrthographicCamera();
+  private readonly sun = new DirectionalLight('#ffe9c2', 3);
+  private readonly sky = new HemisphereLight('#c6dcf6', '#8d7f5a', 1.6);
+  private readonly halos: Points;
+  private shadow = { x: Infinity, z: 0, reach: 0 };
+  private readonly map: GroundsMap;
+
+  /** Builds everything from a map in scene units. Throws when the browser has no WebGL. */
+  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean) {
+    this.map = map;
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.75 : 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.setScalar(touch ? 2048 : Math.min(4096, this.renderer.capabilities.maxTextureSize));
+    this.scene.add(this.sun, this.sun.target, this.sky);
+
+    const taken = takenGround(map), rides = ridesOf(map, taken), lamps = lampsOf(map, taken);
+    for (const l of lamps) taken.spot(l, 3);
+    const parts = newParts();
+    drawBuildings(parts, map);
+    drawGates(parts, map);
+    drawSpots(parts, map);
+    drawRides(parts, rides);
+    drawPlots(parts, map);
+    const lift = map.landmarks.find((l) => l.line), chairs = lift ? drawLift(parts, lift) : [];
+
+    const layers = groundLayers(map), ground = this.add([...layers.map((l) => l.model)], material('ground'), false, layers);
+    ground.renderOrder = -1;
+    const solid = material('solid'), glow = material('glow');
+    this.add([parts.solid], solid);
+    this.add([parts.glass], material('glass'), false);
+    this.add([parts.glow], glow, false);
+
+    const stands = map.foodLots.flatMap((r) => standsOf(r, map)), trees = treesOf(map, taken), fences = fencesOf(map), plain = (list: readonly Copy[]): Copy[] => list.map(({ color: _, ...c }) => c), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
+    this.copy(COPIES.standBody(), solid, plain(stands));
+    this.copy(COPIES.standTrim(), solid, stands);
+    this.copy(COPIES.booth(), solid, map.merchandise.flatMap((r) => boothsOf(r, map)));
+    const leaf = material('leaf');
+    this.copy(COPIES.oak(), leaf, trees.filter((_, i) => i % 5 !== 0));
+    this.copy(COPIES.pine(), leaf, trees.filter((_, i) => i % 5 === 0));
+    this.copy(COPIES.lamp(), solid, posts);
+    this.copy(COPIES.lampLight(), glow, posts, false);
+    this.copy(COPIES.chair(), solid, chairs);
+    this.copy(COPIES.fence(), solid, fences.fair);
+    this.copy(COPIES.rail(), solid, fences.plots);
+    this.markers = markersOf(map, roofTop, STYLE.markerHeights, STYLE.markerHeights.low);
+    this.copy(COPIES.marker(), glow, this.markers.map((m): Copy => ({ x: m.at[0], y: m.y, z: m.at[1], turn: 0 })), false);
+
+    const spots = new BufferGeometry();
+    spots.setAttribute('position', new BufferAttribute(new Float32Array(lamps.flatMap(([x, z]) => [x, STYLE.lamps.high + 0.3, z])), 3));
+    this.halos = new Points(spots, haloMaterial());
+    this.halos.frustumCulled = false;
+    this.scene.add(this.halos);
+
+    const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
+    const texture = new DataTexture(lightField(nightLights(map, lamps, stands, rides), { width, height }, columns, rows), columns, rows);
+    texture.magFilter = texture.minFilter = LinearFilter;
+    texture.needsUpdate = true;
+    shared.lamps.value = texture;
+    shared.size.value.set(width, height);
+    this.setNight(0);
+  }
+
+  private add(models: readonly Model[], m: Material, casts = true, layers?: Parameters<typeof geometryOf>[1]): Mesh {
+    const mesh = new Mesh(geometryOf(models, layers), m);
+    mesh.castShadow = casts;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    this.scene.add(mesh);
+    return mesh;
+  }
+
+  private copy(model: Model, m: Material, list: readonly Copy[], casts = true): void {
+    const mesh = new InstancedMesh(geometryOf([model]), m, list.length), o = new Object3D(), c = new Color();
+    list.forEach((t, i) => {
+      o.position.set(t.x, t.y ?? 0, t.z);
+      o.rotation.set(0, t.turn, 0);
+      o.scale.setScalar(t.scale ?? 1);
+      if (t.tall) o.scale.y *= t.tall;
+      o.updateMatrix();
+      mesh.setMatrixAt(i, o.matrix);
+      if (t.color) mesh.setColorAt(i, c.set(t.color));
+    });
+    mesh.castShadow = casts;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    this.scene.add(mesh);
+  }
+
+  /** Sets how far into the night it is, from 0 for day to 1. */
+  setNight(n: number): void {
+    const blend = (c: Color, day: string, night: string): void => { c.set(day).lerp(mix.set(night), n); };
+    shared.night.value = n;
+    blend(this.sun.color, '#ffe9c2', '#8fb0d8');
+    this.sun.intensity = 3.1 * (1 - n) + 0.55 * n;
+    blend(this.sky.color, '#c6dcf6', '#48678f');
+    blend(this.sky.groundColor, '#8d7f5a', '#1c2433');
+    this.sky.intensity = 1.6 * (1 - n) + 0.95 * n;
+    this.halos.visible = n > 0.01;
+  }
+
+  /** Fits the picture to the screen. */
+  resize({ width, height }: Screen): void { this.renderer.setSize(width, height, false); }
+
+  /** Draws one picture and tells what it took. */
+  draw(view: View, screen: Screen, s: CameraSettings): Cost {
+    const a = headingOf(view, s), pitch = (s.pitch * Math.PI) / 180, far = view.height * 1.5 + 200, h = view.height / 2, w = (h * screen.width) / screen.height, cam = this.camera;
+    cam.position.set(view.x + Math.sin(a) * Math.cos(pitch) * far, Math.sin(pitch) * far, view.z + Math.cos(a) * Math.cos(pitch) * far);
+    cam.lookAt(view.x, 0, view.z);
+    Object.assign(cam, { left: -w, right: w, top: h, bottom: -h, near: 1, far: far * 2.5 });
+    cam.updateProjectionMatrix();
+    shared.pixels.value = (screen.height * this.renderer.getPixelRatio()) / view.height;
+    this.fitShadow(view, Math.hypot(w, h / Math.sin(pitch)));
+    this.renderer.render(this.scene, cam);
+    return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
+  }
+
+  /** Lays the shadow picture over what is in view. It is drawn again only after the view has moved well away from the last one. */
+  private fitShadow(view: View, seen: number): void {
+    const { width, height } = this.map.bounds.frame, most = Math.hypot(width, height) / 2 + 60, reach = Math.min(most, seen * 1.25), old = this.shadow, moved = Math.hypot(view.x - old.x, view.z - old.z);
+    if (seen <= old.reach * 1.02 && seen + moved <= old.reach * 1.05 && reach > old.reach * 0.55 || (reach === most && old.reach === most)) return;
+    const x = reach === most ? 0 : view.x, z = reach === most ? 0 : view.z, { sun } = this, c = sun.shadow.camera;
+    this.shadow = { x, z, reach };
+    sun.target.position.set(x, 0, z);
+    sun.position.set(x - 0.572 * 2500, 0.724 * 2500, z + 0.386 * 2500);
+    Object.assign(c, { left: -reach, right: reach, top: reach, bottom: -reach, near: 2500 - reach * 1.2 - 80, far: 2500 + reach * 1.2 + 80 });
+    c.updateProjectionMatrix();
+    sun.shadow.normalBias = Math.max(0.06, (reach * 2.2) / sun.shadow.mapSize.x);
+    sun.shadow.bias = -0.0006;
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+}

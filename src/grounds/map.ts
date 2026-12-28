@@ -1,0 +1,76 @@
+/** A place in map metres, east then north, or in scene units, x then z. One unit is one metre in both. */
+export type Point = readonly [number, number];
+
+/** What every feature has: an id and the invented name to show. */
+export interface Feature { id: string; name: string; zone?: string | null; look?: string }
+
+export interface Zone extends Feature { polygons: Point[][] }
+export interface Building extends Feature { kind: string; polygon: Point[]; style?: string; public?: boolean }
+export interface Gate extends Feature { at: Point; type: string; main?: boolean; style?: string }
+export interface Path extends Feature { line: Point[] }
+export interface Area extends Feature { polygon: Point[] }
+export interface Spot extends Feature { at: Point; building?: string; faces?: string }
+export interface Landmark extends Feature { at?: Point; building?: string; faces?: string; line?: Point[]; stations?: Spot[] }
+/** A row of stands or booths. Indoor rows have a building and no line. */
+export interface Row extends Feature { count: number; kind: string; line?: Point[]; building?: string }
+export interface Parcel extends Feature { number: number; polygon: Point[] | null }
+export interface Parking extends Feature { polygons: Point[][] }
+
+/** The game's map, as the build step writes it. */
+export interface GroundsMap {
+  fair: string;
+  bounds: { frame: { width: number; height: number }; site: Area; gatedGrounds: Area[]; streets: Path[]; railroad: Path };
+  gates: Gate[]; zones: Zone[]; buildings: Building[]; landmarks: Landmark[]; rideAreas: Area[]; stages: Spot[]; attractions: Spot[];
+  water: Area[]; foodSpine: Path & Area; walkways: Path[]; parking: Parking[]; guestServices: Spot[]; foodLots: Row[]; merchandise: Row[]; parcels: Parcel[];
+}
+
+const LISTS = ['gates', 'zones', 'buildings', 'landmarks', 'rideAreas', 'stages', 'attractions', 'water', 'walkways', 'parking', 'guestServices', 'foodLots', 'merchandise', 'parcels'] as const;
+
+const isPoint = (v: unknown): v is Point => Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Number.isFinite(n));
+
+/** Checks the map and gives it back typed. Throws an error that names the first thing that is wrong. */
+export function readMap(data: unknown): GroundsMap {
+  const map = data as GroundsMap;
+  const need = (ok: unknown, what: string): void => { if (!ok) throw new Error(`the map is broken: ${what}`); };
+  need(typeof map?.fair === 'string' && map.fair !== '', 'no fair name');
+  const { width, height } = map.bounds?.frame ?? {};
+  need(width > 0 && height > 0, 'no frame size');
+  for (const list of LISTS) need(Array.isArray(map[list]), `no ${list}`);
+  const checkPoints = (points: unknown, least: number, id: string): void => {
+    need(Array.isArray(points) && points.length >= least && points.every(isPoint), `${id} has bad points`);
+    // A few outlines touch the edge, so a metre of slack is allowed.
+    need((points as Point[]).every(([x, y]) => x >= -1 && y >= -1 && x <= width + 1 && y <= height + 1), `${id} lies outside the frame`);
+  };
+  const checkFeature = (f: Partial<Landmark & Zone & Building>): void => {
+    need(typeof f.id === 'string' && typeof f.name === 'string' && f.name !== '', `a feature has no id or name: ${f.id}`);
+    if (f.at) checkPoints([f.at], 1, f.id!);
+    if (f.line) checkPoints(f.line, 2, f.id!);
+    if (f.polygon) checkPoints(f.polygon, 3, f.id!);
+    for (const p of f.polygons ?? []) checkPoints(p, 3, f.id!);
+    for (const s of f.stations ?? []) checkFeature(s);
+  };
+  for (const list of LISTS) for (const f of map[list]) checkFeature(f as Partial<Landmark & Zone & Building>);
+  for (const f of [map.bounds.site, ...map.bounds.gatedGrounds, ...map.bounds.streets, map.bounds.railroad, map.foodSpine]) checkFeature(f);
+  for (const b of map.buildings) need(b.polygon && b.kind, `${b.id} has no outline or kind`);
+  need(map.gates.filter((g) => g.main).length === 1, 'there must be one main gate');
+  const ids = new Set(map.buildings.map((b) => b.id));
+  for (const list of ['landmarks', 'stages', 'attractions'] as const) for (const f of map[list]) need(!f.building || ids.has(f.building), `${f.id} is in an unknown building`);
+  return map;
+}
+
+/** Turns one map point into scene units: the middle of the map is the origin, x runs east and z runs south. */
+export function toScene([east, north]: Point, frame: { width: number; height: number }): Point {
+  return [east - frame.width / 2, frame.height / 2 - north];
+}
+
+/** The same map with every point in scene units. */
+export function sceneMap(map: GroundsMap): GroundsMap {
+  const { frame } = map.bounds;
+  const move = (value: unknown): unknown => {
+    if (isPoint(value)) return toScene(value, frame);
+    if (Array.isArray(value)) return value.map(move);
+    if (value === null || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, move(v)]));
+  };
+  return move(map) as GroundsMap;
+}
