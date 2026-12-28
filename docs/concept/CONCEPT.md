@@ -1855,7 +1855,9 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 38. **Bird house and butterfly house:** where do they sit in the nature park?
     **Answered December 27:** near the entrance to the park. The red bird statue is
     in the park too. Exact spots are ours.
-39. **Fine arts building:** has it changed? Its current look is not confirmed.
+39. **Fine arts building:** has it changed? **Answered December 28:** no photo
+    could be found, and it is thought to be a plain brick building. The game draws
+    the Willow Art Gallery as a small plain brick building.
 40. **Giant slide direction:** **Answered December 27:** the top is at the south
     end and riders face north going down. There are no outside stairs. Riders
     enter at ground level.
@@ -1872,6 +1874,23 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 42. **Milestone 2:** go ahead with "a day", and with which of four small choices?
     See `production/milestones/milestone-2-a-day-plan.md`. Default: wait for your
     word.
+43. **The butterfly house:** **Decided December 28.** The one at the real fair is
+    not much to look at, so the game's is a glasshouse with a giant butterfly over
+    the doors, modeled on a different butterfly house the designer chose. At the
+    run-down fair it starts as the plain timber and mesh frame, and the glasshouse
+    is something the player buys. Its price and what it does for the fair are not
+    set yet and are not in the simulation. They will come as Addendum 8 for your
+    approval.
+44. **The Hometown Showcase and its food hall:** **Decided December 28.** The new
+    hall in the middle of the grounds takes the look of the real one in the
+    designer's photos. Its food hall is six indoor restaurant spots that the player
+    fills, and it counts as a place to cool off on hot days. Rents, sales and how
+    much cooling it gives are not set yet and are not in the simulation. They will
+    come as Addendum 8 for your approval.
+45. **Ready-made models:** the designer supplied a free farm animal pack and a
+    golf cart on December 28. They will be tried in the game beside the animals
+    built in code, with a switch on the page, so you can pick. Default: the
+    code-built animals stay until you choose.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
