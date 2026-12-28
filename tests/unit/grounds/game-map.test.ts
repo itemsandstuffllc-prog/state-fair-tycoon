@@ -3,14 +3,18 @@ import source from '../../../assets/data/ohio/map.json';
 import names from '../../../assets/data/ohio/names.json';
 import looks from '../../../tools/map/looks.json';
 import { displayNames, facingOf, makeGameMap, replacedIds } from '../../../tools/map/game-map.ts';
-import { closedNames, findNames, isOpen, nameKeys } from '../../../tools/map/real-names.ts';
+import { closedNames, findNames, isOpen, nameKeys, plainWords } from '../../../tools/map/real-names.ts';
 
 // What is in the repo and in dist/, as text. The bundler reads the files, so the test needs no file access of its own.
 const saved = import.meta.glob<string>('/src/grounds/map.json', { query: '?raw', import: 'default', eager: true })['/src/grounds/map.json'];
-const built = import.meta.glob<string>(['/dist/**/*.{html,js,css,json}', '!/dist/**/sim-*.js'], { query: '?raw', import: 'default', eager: true });
+const built = import.meta.glob<string>('/dist/**/*.{html,js,css,json}', { query: '?raw', import: 'default', eager: true });
 
 const places = names.places as { real: string; name: string; generic?: boolean }[];
-const closed = closedNames(places, nameKeys(source));
+// Rides taken from the real roster carry their real name too. The run-down set is invented outright and has none.
+const rides = (names.rides as { real?: string; name: string; generic?: boolean }[]).filter((ride): ride is { real: string; name: string; generic?: boolean } => typeof ride.real === 'string');
+// Plain words the simulation uses for its zones are let through. The map still shows invented names for those places.
+const plain = new Set((names.plain_words.words as string[]).map(plainWords));
+const closed = closedNames([...places, ...rides], nameKeys(source)).filter((name) => !plain.has(name));
 
 const smallNames = {
   fair_names: [{ name: 'Other Fair', recommended: false }, { name: 'Test Fair', recommended: true }],
@@ -67,7 +71,12 @@ describe('real names', () => {
     expect(findNames(saved ?? '', closed)).toEqual([]);
   });
   // The build itself runs the same check, so a fresh copy of the repo without dist/ is covered there.
-  it.skipIf(Object.keys(built).length === 0)('are not in the built site, leaving out the simulation', () => {
+  it('cover every ride taken from the real roster, each with an invented name that differs', () => {
+    expect(rides).toHaveLength(55);
+    for (const ride of rides) expect(ride.name.toLowerCase(), ride.real).not.toBe(ride.real.toLowerCase());
+  });
+
+  it.skipIf(Object.keys(built).length === 0)('are not in the built site, the simulation included', () => {
     for (const [file, text] of Object.entries(built)) expect(findNames(text, closed), file).toEqual([]);
   });
 });

@@ -437,13 +437,13 @@ export const TUNABLES = {
   parcels: [
     { id: 'armory', name: 'Armory Lot', price: 180_000, upkeep: 6_000, build: 0, novelty: 0,
       effect: 'More on-site parking', spaces: 850 }, // spaces: ANCHOR (Ohio turned an armory into 850 spaces in 2024)
-    { id: 'campground', name: 'Korbel Campground', price: 1_350_000, upkeep: 45_000, build: 1, novelty: 0.004,
+    { id: 'campground', name: 'Bluebell Campground', price: 1_350_000, upkeep: 45_000, build: 1, novelty: 0.004,
       effect: 'Camping income', camping: 340_000 },
     { id: 'shuttle', name: 'North Shuttle Lot', price: 260_000, upkeep: 12_000, build: 0, novelty: 0,
       effect: 'Park-and-ride buses cost less and carry more', busDiscount: 0.35, busCapacity: 2_500 },
     { id: 'southmidway', name: 'South Midway', price: 1_600_000, upkeep: 90_000, build: 1, novelty: 0.022,
       effect: 'More rides and Midway room, busier nights', rideBoost: 0.14, midwayComfort: 3_000, teenPull: 0.06 },
-    { id: 'frontage', name: 'Velma Food Frontage', price: 900_000, upkeep: 40_000, build: 1, novelty: 0.012,
+    { id: 'frontage', name: 'Firefly Food Frontage', price: 900_000, upkeep: 40_000, build: 1, novelty: 0.012,
       effect: 'Sixteen more prime food lots', foodLots: 16 },
     { id: 'grandstand', name: 'Grandstand Field', price: 2_400_000, upkeep: 120_000, build: 1, novelty: 0.015,
       effect: 'Bigger concert crowds', grandstand: true },

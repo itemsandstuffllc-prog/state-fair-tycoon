@@ -565,21 +565,21 @@ G is grade. * marks the 3D style test stands.
 | Cloudline Cruiser | Thrill | 48 in minimum |
 | Eight Leg Jig | Thrill | 42 in with adult; 48 in alone |
 | Top Spinner Frenzy | not listed | 52 in minimum |
-| Dizzy Gravy Boats | not listed | 42 in with adult; 48 in alone |
-| Thunderhead Run | Kiddie | 36 in minimum |
+| Thunderhead Run | not listed | 42 in with adult; 48 in alone |
+| Dizzy Gravy Boats | Kiddie | 36 in minimum |
 | Barrel Roll Twirl | Thrill | 42 in with adult; 52 in alone |
 | Prairie Twirl | Thrill | 42 in with adult; 48 in alone |
 | Cyclone Cellar | Family | 44 in with adult; 48 in alone |
-| Goofy Hound Coaster | Thrill | 42 in minimum |
-| Topsy Turvy Shack | Family | 36 in with adult; 42 in alone |
-| Prairie Swings | Thrill | 36 in with adult; 42 in alone |
-| Puddle Duck Boats | Thrill | 48 in minimum |
-| Weathervane Whirl | Kiddie | 36 in minimum; 48 in maximum |
-| Bubbles the Whale | not listed | 36 in minimum |
-| Weightless Wonder Drum | not listed | 32 in minimum |
-| The Big Stitch | Thrill | 42 in minimum; 77 in maximum |
-| Zig Zag Zoom | Thrill | 48 in minimum |
 | Tumbleweed | Thrill | 42 in minimum |
+| Goofy Hound Coaster | Family | 36 in with adult; 42 in alone |
+| Topsy Turvy Shack | Thrill | 36 in with adult; 42 in alone |
+| Prairie Swings | Thrill | 48 in minimum |
+| Puddle Duck Boats | Kiddie | 36 in minimum; 48 in maximum |
+| Weathervane Whirl | not listed | 36 in minimum |
+| Bubbles the Whale | not listed | 32 in minimum |
+| Weightless Wonder Drum | Thrill | 42 in minimum; 77 in maximum |
+| The Big Stitch | Thrill | 48 in minimum |
+| Zig Zag Zoom | Thrill | 42 in minimum |
 
 ## D. Run-down carnival (26)
 

@@ -31,7 +31,7 @@ const BEFORE: Record<string, string> = {
   '10_weather': '28aac522cd5e',
   '11a_loans': '95e815070993',
   '11b_cash': 'aea272403585',
-  '12_parcels': '4d46aff7581c',
+  '12_parcels': '0f59b7c2ce70' /* two plots renamed on December 28, 2026, to their invented names. No number in the table changed. */,
   '13_sales_by_weather': '8fde88937530',
   '14a_hourly_sales': 'be469bf24cbd',
   '14b_queues': 'a610ffefbb43',

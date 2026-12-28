@@ -2,13 +2,15 @@
 // Writes src/grounds/map.json from the source map and the names file. With --check it reads dist/ instead and fails if a real name is in it.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { makeGameMap } from './game-map.ts';
-import { closedNames, findNames, nameKeys } from './real-names.ts';
+import { closedNames, findNames, nameKeys, plainWords } from './real-names.ts';
 
 const root = new URL('../../', import.meta.url);
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
 const source = read('assets/data/ohio/map.json');
 const names = read('assets/data/ohio/names.json');
-const closed = closedNames(names.places, nameKeys(source));
+// Places and rides both carry a real name beside the invented one. Rides from the run-down set are invented outright and have none.
+const plain = new Set<string>((names.plain_words?.words ?? []).map(plainWords));
+const closed = closedNames([...names.places, ...names.rides.filter((ride: { real?: string }) => typeof ride.real === 'string')], nameKeys(source)).filter((name) => !plain.has(name));
 
 /** Stops with an error if a text holds a real name. */
 function check(file: string, text: string): void {
@@ -19,10 +21,9 @@ function check(file: string, text: string): void {
 }
 
 if (process.argv.includes('--check')) {
-  // The simulation's own data is a chunk of its own and is cleaned up in sim/.
-  const files = readdirSync(new URL('dist/', root), { recursive: true, encoding: 'utf8' }).filter((f) => /\.(html|js|css|json)$/.test(f) && !/(^|\/)sim-[^/]*\.js$/.test(f));
+  const files = readdirSync(new URL('dist/', root), { recursive: true, encoding: 'utf8' }).filter((f) => /\.(html|js|css|json)$/.test(f));
   for (const file of files) check(`dist/${file}`, readFileSync(new URL(`dist/${file}`, root), 'utf8'));
-  console.log(`No real place name in ${files.length} built files.`);
+  console.log(`No real place or ride name in ${files.length} built files.`);
 } else {
   const text = `${JSON.stringify(makeGameMap(source, names, read('tools/map/looks.json')))}\n`;
   check('the game map', text);

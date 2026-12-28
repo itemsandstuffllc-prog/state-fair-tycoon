@@ -308,10 +308,10 @@ Zero means the shortfall was rolled into the loan. Blank means fewer than 2% of 
 | parcel | effect | price $ | upkeep $ | build years | added yearly profit $ | payback years |
 |---|---|---|---|---|---|---|
 | Armory Lot | More on-site parking | 180,000 | 6,000 | 0 | 9,038 | 19.9 |
-| Korbel Campground | Camping income | 1,350,000 | 45,000 | 1 | 343,940 | 4.9 |
+| Bluebell Campground | Camping income | 1,350,000 | 45,000 | 1 | 343,940 | 4.9 |
 | North Shuttle Lot | Park-and-ride buses cost less and carry more | 260,000 | 12,000 | 0 | 29,116 | 8.9 |
 | South Midway | More rides and Midway room, busier nights | 1,600,000 | 90,000 | 1 | 524,984 | 4 |
-| Velma Food Frontage | Sixteen more prime food lots | 900,000 | 40,000 | 1 | 273,662 | 4.3 |
+| Firefly Food Frontage | Sixteen more prime food lots | 900,000 | 40,000 | 1 | 273,662 | 4.3 |
 | Grandstand Field | Bigger concert crowds | 2,400,000 | 120,000 | 1 | 486,214 | 5.9 |
 | Discovery Farm | Family draw and happier guests | 1,100,000 | 60,000 | 1 | 330,561 | 4.3 |
 | Vendor Village | Forty more RV hookups, better applicants, vendor lot moves off guest parking | 350,000 | 14,000 | 0 | 36,900 | 9.5 |
