@@ -1251,6 +1251,36 @@
    "real": "Armory Lot",
    "name": "Armory Lot",
    "invented": "Armory Lot"
+  },
+  {
+   "id": "place-nature-park-gate",
+   "type": "place",
+   "real": "Nature park entrance",
+   "name": "Nature Park Gate",
+   "invented": "Nature Park Gate",
+   "generic": true
+  },
+  {
+   "id": "place-songbird-walk",
+   "type": "place",
+   "real": "Bird house",
+   "name": "Songbird Walk",
+   "invented": "Songbird Walk"
+  },
+  {
+   "id": "place-butterfly-house",
+   "type": "place",
+   "real": "Butterfly house",
+   "name": "Butterfly House",
+   "invented": "Butterfly House",
+   "generic": true
+  },
+  {
+   "id": "place-the-big-redbird",
+   "type": "place",
+   "real": "Giant red bird statue",
+   "name": "The Big Redbird",
+   "invented": "The Big Redbird"
   }
  ],
  "food_stands": [

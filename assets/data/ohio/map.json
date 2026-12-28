@@ -134,7 +134,9 @@
       "confidence": "medium",
       "type": "walking",
       "at": [488, 1620],
-      "note": "North Entrance. The arch is drawn across the plaza block; the gate line is placed at the block's north edge."
+      "note": "North Entrance. The arch is drawn across the plaza block; the gate line is placed at the block's north edge. Designer, December 27: this is the main gate, and it is the grand one, with tall steel towers, a long canopy carrying the fair's name in big letters that guests walk under, and ticket booths between the towers. The real lettered gate may stand elsewhere. The map does not have to be exact.",
+      "main": true,
+      "style": "grand-gate"
     },
     {
       "id": "gate-2",
@@ -1040,9 +1042,19 @@
       "label": "Giant Slide",
       "zone": "kiddieland-and-park",
       "at": [403, 425],
-      "note": "North edge of Kiddieland beside the SkyGlider south station, on the Kiddieland side. From the 2022 map and confirmed by Alex (December 27). Its length runs parallel with the chairlift (Alex). Which end is the top is not recorded. Not on the 2026 map. In the game by the designer's decision.",
+      "note": "North edge of Kiddieland beside the SkyGlider south station, on the Kiddieland side. From the 2022 map and confirmed by Alex (December 27). Its length runs parallel with the chairlift (Alex). Not on the 2026 map. In the game by the designer's decision.",
       "orientation": "parallel to the chairlift line",
-      "direction": "top at the south end; riders slide north toward the food row; stairs on the west side; just west of the chairlift's south station (photo taken from the chairlift, supplied by Alex, December 27)"
+      "direction": "top at the south end; riders face north going down, toward the food row; no outside stairs, riders enter at ground level; just west of the chairlift's south station (Alex, December 27, correcting an earlier reading of his photo)"
+    },
+    {
+      "id": "big-red-bird",
+      "nameKey": "Giant red bird statue",
+      "source": "designer",
+      "confidence": "low",
+      "label": "Big red bird",
+      "zone": "kiddieland-and-park",
+      "at": [786, 224],
+      "note": "Alex, December 27: a giant red bird statue stands in the nature park, in the same area as the bear figure. The exact spot is ours. The game's statue is our own design."
     }
   ],
   "rideAreas": [
@@ -1340,6 +1352,36 @@
       "zone": "midway",
       "at": [930, 862],
       "note": "Alex (December 27): helicopter rides take off from the land along Clara Street, east of the midway. The 2022 map also lists helicopter rides. The exact pad position is approximate."
+    },
+    {
+      "id": "nature-park-entrance",
+      "nameKey": "Nature park entrance",
+      "source": "designer",
+      "confidence": "low",
+      "label": "Nature park gate",
+      "zone": "kiddieland-and-park",
+      "at": [740, 292],
+      "note": "A stone and timber arch on the path into the nature park. The exact spot is ours."
+    },
+    {
+      "id": "bird-house",
+      "nameKey": "Bird house",
+      "source": "designer",
+      "confidence": "low",
+      "label": "Bird house",
+      "zone": "kiddieland-and-park",
+      "at": [768, 300],
+      "note": "Alex, December 27: near the entrance to the nature park. The exact spot is ours. No map with positions was found. A walk-through frame of timber and mesh. New on the real grounds in 2026."
+    },
+    {
+      "id": "butterfly-house",
+      "nameKey": "Butterfly house",
+      "source": "designer",
+      "confidence": "low",
+      "label": "Butterfly house",
+      "zone": "kiddieland-and-park",
+      "at": [796, 286],
+      "note": "Alex, December 27: near the entrance to the nature park. The exact spot is ours. No map with positions was found. New on the real grounds in 2026."
     }
   ],
   "water": [

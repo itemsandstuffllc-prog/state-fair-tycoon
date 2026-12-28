@@ -54,9 +54,9 @@ Source: Alex's stock photo, the 2022 fair map, and a photo he took from the chai
 
 - A wide yellow slide with about ten lanes and three humps. Green side walls with a pink edge stripe. Pink pennant flags on short poles down both edges.
 - A platform at the top with a pink frame carrying the ride's name on a long sign.
-- Stairs run up the west side, beside the lanes. Riders climb in a line carrying mats.
+- No outside stairs. Riders enter at ground level (Alex, correcting my reading of the photo).
 - A flat, matted run-out at the bottom with bleachers, and a crowd waiting and watching.
-- It stands just west of the chairlift's south station and runs parallel with the chairlift. The top is at the south end. Riders slide north, toward the food row.
+- It stands just west of the chairlift's south station and runs parallel with the chairlift. The top is at the south end. Going down, riders face north, toward the food row.
 - Riding the chairlift south, you look straight up the lanes.
 - Around its foot: a white tent, small food trailers and picnic umbrellas.
 
@@ -363,9 +363,9 @@ Map check: `map.json` has this as the nature amphitheater in the southeast corne
 - A bear mascot figure for forest fire safety (Alex). It is a protected real character and is not used in the game.
 - Behind the statue in the photo: a white peaked tent with a banner where guests rent wheelchairs and scooters.
 
-In the game: the fair gets its own big red bird statue, of our own design, as a meeting point and photo spot. It fits the fair's game name. The bear's place in the park is taken by the game's own landmark, The Giant Ear of Corn, which `names.json` already has. Scooter rental is a guest service, already in `map.json`.
+In the game: the fair gets its own big red bird statue, of our own design, as a meeting point and photo spot. In the game it is called The Big Redbird. The bear's place in the park is taken by the game's own landmark, The Giant Ear of Corn, which `names.json` already has. Scooter rental is a guest service, already in `map.json`.
 
-Neither is in `map.json` yet. The printed map's legend does not list them, and where they sit in the park is not known.
+Alex: both are near the entrance to the park, and the red bird statue and the bear figure are in the same area. No map with positions was found, so `map.json` has them near the park entrance at spots of our choosing, marked low confidence. Both houses were newly built for the 2026 fair.
 
 In the game: the calm corner of the grounds, the opposite of the midway. Timber shows on the water are one of the fixed daily events. Proposed: the park's shade counts against heat, so guests drift here to rest on hot days.
 

@@ -1753,13 +1753,18 @@ Defaults 26 to 36 are my recommendations.
 35. **Warning ladders:** one for each grade? Recommended: no, one is easier to read.
 36. **Repeat acts:** draw less the next year? Recommended: yes, a little.
 
-Questions 37 to 40 have no default yet.
+Questions 37, 38 and 40 were answered on December 27. Question 39 has no default yet.
 
-37. **The gate photo:** which real gate does it show?
+37. **The gate photo:** which real gate does it show? **Answered December 27:**
+    the grand lettered gate is the game's main gate, on the north side. The map
+    does not have to be exact.
 38. **Bird house and butterfly house:** where do they sit in the nature park?
+    **Answered December 27:** near the entrance to the park. The red bird statue is
+    in the park too. Exact spots are ours.
 39. **Fine arts building:** has it changed? Its current look is not confirmed.
-40. **Giant slide direction:** is it right as recorded, with the top at the south
-    end, riders sliding north and the stairs on the west side?
+40. **Giant slide direction:** **Answered December 27:** the top is at the south
+    end and riders face north going down. There are no outside stairs. Riders
+    enter at ground level.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
