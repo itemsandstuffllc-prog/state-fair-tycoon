@@ -13,15 +13,20 @@ export interface Spot extends Feature { at: Point; building?: string; faces?: st
 export interface Landmark extends Feature { at?: Point; building?: string; faces?: string; line?: Point[]; stations?: Spot[] }
 /** A row of stands or booths. Indoor rows have a building and no line. */
 export interface Row extends Feature { count: number; kind: string; line?: Point[]; building?: string }
-export interface Parcel extends Feature { number: number; polygon: Point[] | null }
+export interface Parcel extends Feature { number: number; nearZone?: string; polygon: Point[] | null }
 export interface Parking extends Feature { polygons: Point[][] }
+
+/** A way that a shuttle or the tractor drives, with its stops. */
+export interface Line extends Path { loop?: boolean; stops: Spot[] }
+export interface Service extends Spot { kind: string }
 
 /** The game's map, as the build step writes it. */
 export interface GroundsMap {
   fair: string;
   bounds: { frame: { width: number; height: number }; site: Area; gatedGrounds: Area[]; streets: Path[]; railroad: Path };
   gates: Gate[]; zones: Zone[]; buildings: Building[]; landmarks: Landmark[]; rideAreas: Area[]; stages: Spot[]; attractions: Spot[];
-  water: Area[]; foodSpine: Path & Area; walkways: Path[]; parking: Parking[]; guestServices: Spot[]; foodLots: Row[]; merchandise: Row[]; parcels: Parcel[];
+  water: Area[]; foodSpine: Path & Area; walkways: Path[]; parking: Parking[]; guestServices: Service[]; foodLots: Row[]; merchandise: Row[]; parcels: Parcel[];
+  transport?: { shuttles?: Line[]; trolley?: Line };
 }
 
 const LISTS = ['gates', 'zones', 'buildings', 'landmarks', 'rideAreas', 'stages', 'attractions', 'water', 'walkways', 'parking', 'guestServices', 'foodLots', 'merchandise', 'parcels'] as const;
@@ -52,6 +57,7 @@ export function readMap(data: unknown): GroundsMap {
   for (const list of LISTS) for (const f of map[list]) checkFeature(f as Partial<Landmark & Zone & Building>);
   for (const f of [map.bounds.site, ...map.bounds.gatedGrounds, ...map.bounds.streets, map.bounds.railroad, map.foodSpine]) checkFeature(f);
   for (const b of map.buildings) need(b.polygon && b.kind, `${b.id} has no outline or kind`);
+  for (const line of [...(map.transport?.shuttles ?? []), ...(map.transport?.trolley ? [map.transport.trolley] : [])]) { checkFeature(line); need(Array.isArray(line.stops), `${line.id} has no stops`); line.stops.forEach(checkFeature); }
   need(map.gates.filter((g) => g.main).length === 1, 'there must be one main gate');
   const ids = new Set(map.buildings.map((b) => b.id));
   for (const list of ['landmarks', 'stages', 'attractions'] as const) for (const f of map[list]) need(!f.building || ids.has(f.building), `${f.id} is in an unknown building`);

@@ -74,6 +74,17 @@ export function pointAlong(line: readonly Point[], distance: number): { at: Poin
   return { at: line[0]!, along: [1, 0] };
 }
 
+/** How far along a line the nearest point to p is. */
+export function distanceTo(p: Point, line: readonly Point[]): number {
+  let gone = 0, best = { distance: Infinity, along: 0 };
+  for (let i = 0; i + 1 < line.length; i++) {
+    const a = line[i]!, b = line[i + 1]!, near = nearestOn(p, [a, b]);
+    if (near.distance < best.distance) best = { distance: near.distance, along: gone + Math.hypot(near.at[0] - a[0], near.at[1] - a[1]) };
+    gone += Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+  return best.along;
+}
+
 /** This many points spread evenly along a line, each in the middle of its own share. */
 export function spread(line: readonly Point[], count: number): { at: Point; along: Point }[] {
   const share = lengthOf(line) / count;
@@ -146,9 +157,9 @@ export class Taken {
     }
   }
   /** Takes an outline and the ground within a margin of it. */
-  area(ring: readonly Point[], margin = 0): void { const edge = closed(ring); this.mark(ring, margin, (p) => inside(p, ring) || nearestOn(p, edge).distance < margin); }
+  area(ring: readonly Point[], margin = 0): void { const edge = closed(ring); this.mark(ring, margin, (p) => inside(p, ring) || (margin > 0 && nearestOn(p, edge).distance < margin)); }
   /** Takes the ground within a distance of a line. */
-  line(line: readonly Point[], margin: number): void { this.mark(line, margin, (p) => nearestOn(p, line).distance < margin); }
+  line(line: readonly Point[], margin: number): void { for (let i = 0; i + 1 < line.length; i++) { const part = [line[i]!, line[i + 1]!]; this.mark(part, margin, (p) => nearestOn(p, part).distance < margin); } }
   /** Takes a round spot. */
   spot(at: Point, radius: number): void { this.mark([at], radius, (p) => Math.hypot(p[0] - at[0], p[1] - at[1]) < radius); }
   /** True when a point is on the map and nothing has taken it. */

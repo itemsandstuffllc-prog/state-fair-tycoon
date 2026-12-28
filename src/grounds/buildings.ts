@@ -13,8 +13,8 @@ export interface Parts { solid: Model; glass: Model; glow: Model }
 export const newParts = (): Parts => ({ solid: new Model(), glass: new Model(), glow: new Model() });
 
 /** Draws into all the parts from one spot. */
-export function place(p: Parts, x: number, y: number, z: number, turn: number, draw: () => void): void {
-  p.solid.at(x, y, z, turn, () => p.glass.at(x, y, z, turn, () => p.glow.at(x, y, z, turn, draw)));
+export function place(p: Parts, x: number, y: number, z: number, turn: number, draw: () => void, scale = 1): void {
+  p.solid.at(x, y, z, turn, () => p.glass.at(x, y, z, turn, () => p.glow.at(x, y, z, turn, draw, scale), scale), scale);
 }
 
 /** The cross section of a roof over a building this wide, from one eave to the other. */
@@ -81,7 +81,7 @@ function cupola(p: Parts, x: number, y: number, z: number, size: number, wall: s
 }
 
 /** Runs some drawing at the middle of a box's side: its front looks out along +z. Sides count from the long one facing +z. */
-function onSide(p: Parts, box: Box, side: 0 | 1 | 2 | 3, draw: (length: number) => void): void {
+export function onSide(p: Parts, box: Box, side: 0 | 1 | 2 | 3, draw: (length: number) => void): void {
   const long = side % 2 === 0, out = (long ? box.width : box.length) / 2, turn = [0, Math.PI / 2, Math.PI, -Math.PI / 2][side]!;
   place(p, Math.sin(turn) * out, 0, Math.cos(turn) * out, turn, () => draw(long ? box.length : box.width));
 }

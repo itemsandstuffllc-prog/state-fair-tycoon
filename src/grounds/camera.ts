@@ -73,14 +73,16 @@ export function easeView(now: View, goal: View, share: number): View {
   return off < 0.0005 ? goal : next;
 }
 
-/** A view, and whether it is night, as read from the page's address. Map metres are used there. */
-export function readAddress(query: string): { at?: Point; height?: number; turn?: number; night: boolean } {
+/** A view, whether it is night, whether things move, and the second to show them at, as read from the page's address. Map metres are used there. */
+export function readAddress(query: string): { at?: Point; height?: number; turn?: number; night: boolean; motion?: boolean; time?: number } {
   const q = new URLSearchParams(query), number = (text: string | null | undefined): number | undefined => (text && Number.isFinite(Number(text)) ? Number(text) : undefined);
-  const [east, north] = (q.get('at') ?? '').split(',').map(number), height = number(q.get('height')), turn = number(q.get('turn'));
+  const [east, north] = (q.get('at') ?? '').split(',').map(number), height = number(q.get('height')), turn = number(q.get('turn')), time = number(q.get('time')), motion = q.get('motion');
   return {
     night: q.get('night') === '1',
     ...(east !== undefined && north !== undefined ? { at: [east, north] as Point } : {}),
     ...(height !== undefined && height > 0 ? { height } : {}),
+    ...(motion === '1' || motion === '0' ? { motion: motion === '1' } : {}),
+    ...(time !== undefined && time >= 0 ? { time } : {}),
     ...(turn !== undefined && Number.isInteger(turn) ? { turn } : {}),
   };
 }

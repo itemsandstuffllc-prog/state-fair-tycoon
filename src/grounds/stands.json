@@ -1,0 +1,22 @@
+{
+  "scale": 1.4,
+  "grade": 2,
+  "room": { "wide": 9.8, "deep": 7.4, "street": 24 },
+  "types": {
+    "trailer": { "roof": 3.1, "sign": 0.5, "hang": 2.5 },
+    "truck": { "roof": 3.3, "sign": 0.3, "hang": 2.3 },
+    "tent": { "roof": 2.6, "sign": 1.25, "hang": 2.4 },
+    "booth": { "roof": 2.75, "sign": 0.7, "hang": 1.9 }
+  },
+  "signs": ["board", "banner", "hanging"],
+  "pairs": [["#c8402f", "#f6efdd"], ["#e0a92e", "#c8402f"], ["#2f7f86", "#f6efdd"], ["#d8683a", "#fbe3a8"], ["#7b5aa0", "#f2c1d3"], ["#3f8a55", "#f4d35e"], ["#d65f8a", "#f6efdd"], ["#3a72a8", "#f4d35e"]],
+  "bodies": ["#f3eee0", "#e9d9b0", "#cfdedb", "#f0c9a0", "#4a4d55"],
+  "wood": "#b98a58",
+  "faded": "#b4aea0",
+  "grades": [
+    { "fade": 0.62, "tall": 0.75, "stripes": false, "bulbs": false },
+    { "fade": 0.18, "tall": 1, "stripes": true, "bulbs": true },
+    { "fade": 0.08, "tall": 1.25, "stripes": true, "bulbs": true },
+    { "fade": 0, "tall": 1.6, "stripes": true, "bulbs": true }
+  ]
+}

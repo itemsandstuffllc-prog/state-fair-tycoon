@@ -1,6 +1,6 @@
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
-import { wayOut } from './layout.ts';
+import { wayOut, withPlots } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
 import { placesOf, searchPlaces } from './places.ts';
@@ -13,7 +13,7 @@ import data from './map.json';
 
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const canvas = get<HTMLCanvasElement>('view'), labels = get('labels'), tip = get('tip'), found = get('found'), find = get<HTMLInputElement>('find');
-const settings = STYLE.camera, map = sceneMap(readMap(data)), { frame } = map.bounds, places = placesOf(map);
+const settings = STYLE.camera, map = withPlots(sceneMap(readMap(data))), { frame } = map.bounds, places = placesOf(map);
 const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const screen: Screen = { width: innerWidth, height: innerHeight };
 const limits = (): Limits => ({ width: frame.width, height: frame.height, aspect: screen.width / screen.height });
@@ -30,6 +30,8 @@ const address = readAddress(location.search), start = homeView();
 const [sx, sz] = address.at ? toScene(address.at, frame) : [start.x, start.z];
 let goal = keep({ x: sx, z: sz, height: address.height ?? start.height, turn: address.turn ?? start.turn }), view = goal;
 let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World | null = null, cost: Cost = { calls: 0, triangles: 0 };
+// Motion is on unless the visitor's system asks for less of it, or the address says otherwise. The clock runs only while things move.
+let moving = address.motion ?? !calm, seconds = address.time ?? 0, labelled: View | null = null;
 
 /** Sets where the camera is heading. A fast move, such as a drag, lands at once. */
 function go(next: View, now = false): void {
@@ -58,6 +60,13 @@ function setNight(on: boolean): void {
   if (calm) night = nightGoal;
   get('day').setAttribute('aria-pressed', String(!on));
   get('night').setAttribute('aria-pressed', String(on));
+  stale = true;
+}
+
+/** Starts or stops everything that moves. Stopped, the page draws only when something changes. */
+function setMotion(on: boolean): void {
+  moving = on;
+  get('motion').setAttribute('aria-pressed', String(on));
   stale = true;
 }
 
@@ -109,10 +118,11 @@ addEventListener('keydown', (e) => {
 get('controls').addEventListener('click', (e) => { const name = (e.target as HTMLElement).closest('button')?.dataset.do; if (name) ACTIONS[name]!(); });
 get('day').addEventListener('click', () => setNight(false));
 get('night').addEventListener('click', () => setNight(true));
+get('motion').addEventListener('click', () => setMotion(!moving));
 
 /** Fills the list under the search box. */
 function showFound(): Place[] {
-  const list = searchPlaces(places, find.value, 8), typed = find.value.trim() !== '';
+  const list = searchPlaces(places, find.value, 30), typed = find.value.trim() !== '';
   found.replaceChildren(...list.map((p) => {
     const item = document.createElement('li'), button = document.createElement('button'), kind = document.createElement('small');
     button.type = 'button';
@@ -168,7 +178,7 @@ function placeLabels(): void {
   }
 }
 
-let last = 0, drawn = 0, frames: number[] = [], rate = 0;
+let last = 0, drawn = 0, told = 0, running = 0, frames: number[] = [], rate = 0;
 /** Shows what the picture costs. The rate is measured only while pictures follow each other, since nothing is drawn at rest. */
 function showCost(resting: boolean): void {
   if (frames.length > 4) rate = Math.round((1000 * frames.length) / frames.reduce((a, b) => a + b, 0));
@@ -178,20 +188,24 @@ function showCost(resting: boolean): void {
 
 /** Moves the camera and the light a little, and draws if anything changed. */
 function tick(now: number): void {
-  requestAnimationFrame(tick);
+  running = requestAnimationFrame(tick);
   const passed = Math.min(100, now - last), share = 1 - Math.exp(-passed * 0.009);
   last = now;
   if (frames.length === 0) drawn = now - passed;
   if (view !== goal) { view = easeView(view, goal, share); stale = true; }
   if (night !== nightGoal) { night += (nightGoal - night) * share; if (Math.abs(night - nightGoal) < 0.004) night = nightGoal; stale = true; }
+  if (moving) { seconds += passed / 1000; stale = true; }
   if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
   world.setNight(night * night * (3 - 2 * night));
+  world.pose(seconds);
   cost = world.draw(view, screen, settings);
-  placeLabels();
+  if (labelled !== view) placeLabels();
+  labelled = view;
   frames = [...frames, now - drawn].slice(-40);
   drawn = now;
-  showCost(false);
+  // Often enough to read, without writing on every picture.
+  if (!moving || now - told > 400) { told = now; showCost(false); }
 }
 
 function fail(text: string): void { get('notice').textContent = text; get('notice').hidden = false; }
@@ -207,11 +221,21 @@ function open(): void {
   world.resize(screen);
   get('notice').hidden = true;
   setNight(nightGoal === 1);
-  requestAnimationFrame(tick);
+  setMotion(moving);
+  run();
 }
 
+/** Runs the loop, but only while the page can be seen. The clock carries on from where it stood. */
+function run(): void {
+  cancelAnimationFrame(running);
+  frames = [];
+  last = performance.now();
+  if (world && !document.hidden) running = requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange', run);
+
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('The browser stopped the 3D view. Reload the page to try again.'); });
-addEventListener('resize', () => { Object.assign(screen, { width: innerWidth, height: innerHeight }); world?.resize(screen); go(goal, true); });
+addEventListener('resize', () => { Object.assign(screen, { width: innerWidth, height: innerHeight }); world?.resize(screen); labelled = null; go(goal, true); });
 get('fair-name').textContent = map.fair;
 document.title = `The grounds of the ${map.fair}: State Fair Tycoon`;
 get<HTMLDetailsElement>('legend').open = innerWidth > 900 && innerHeight > 620;

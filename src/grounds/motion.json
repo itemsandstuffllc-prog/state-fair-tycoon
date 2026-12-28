@@ -1,0 +1,7 @@
+{
+  "turning": { "wheel": 48, "carousel": 20, "swing": 11, "spinner": 9, "loop": 7 },
+  "drop": { "low": 1.4, "high": 29, "rise": 16, "hold": 3, "fall": 1.7, "rest": 5 },
+  "chairs": { "speed": 1.4 },
+  "trolley": { "speed": 3.2, "gain": 0.5, "wait": 20, "corner": 9, "hitch": 5.4, "gateClear": 12, "lane": 5.5 },
+  "shadow": { "sun": [0.79, -0.53], "power": 0.42 }
+}

@@ -3,14 +3,18 @@ import type { Material } from 'three';
 import { drawBuildings, newParts, roofTop } from './buildings.ts';
 import { headingOf } from './camera.ts';
 import type { CameraSettings, Screen, View } from './camera.ts';
-import { COPIES, drawGates, drawLift, drawPlots, drawRides, drawSpots } from './features.ts';
+import { COPIES, drawGates, drawLift, drawPlots, drawSpots } from './features.ts';
 import { groundLayers, lightField, nightLights } from './ground.ts';
-import { boothsOf, fencesOf, lampsOf, ridesOf, standsOf, takenGround, treesOf } from './layout.ts';
+import { boothsOf, fencesOf, lampsOf, ridesOf, servicesOf, standsOf, takenGround, treesOf } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap } from './map.ts';
-import { geometryOf, haloMaterial, material, shared } from './materials.ts';
+import { geometryOf, haloMaterial, kitGeometry, material, shared } from './materials.ts';
 import type { Model } from './model.ts';
+import { Movers } from './movers.ts';
 import { markersOf } from './places.ts';
+import { drawRides } from './rides.ts';
+import { drawServices, drawStops, serviceMarks } from './services.ts';
+import { drawStands } from './stands.ts';
 import { STYLE } from './style.ts';
 
 /** What the last drawing took. */
@@ -29,6 +33,7 @@ export class World {
   private readonly sun = new DirectionalLight('#ffe9c2', 3);
   private readonly sky = new HemisphereLight('#c6dcf6', '#8d7f5a', 1.6);
   private readonly halos: Points;
+  private readonly movers: Movers;
   private shadow = { x: Infinity, z: 0, reach: 0 };
   private readonly map: GroundsMap;
 
@@ -52,7 +57,10 @@ export class World {
     drawSpots(parts, map);
     drawRides(parts, rides);
     drawPlots(parts, map);
-    const lift = map.landmarks.find((l) => l.line), chairs = lift ? drawLift(parts, lift) : [];
+    const lift = map.landmarks.find((l) => l.line), services = servicesOf(map);
+    if (lift) drawLift(parts, lift);
+    drawServices(parts, map, services);
+    drawStops(parts, map);
 
     const layers = groundLayers(map), ground = this.add([...layers.map((l) => l.model)], material('ground'), false, layers);
     ground.renderOrder = -1;
@@ -61,20 +69,28 @@ export class World {
     this.add([parts.glass], material('glass'), false);
     this.add([parts.glow], glow, false);
 
-    const stands = map.foodLots.flatMap((r) => standsOf(r, map)), trees = treesOf(map, taken), fences = fencesOf(map), plain = (list: readonly Copy[]): Copy[] => list.map(({ color: _, ...c }) => c), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
-    this.copy(COPIES.standBody(), solid, plain(stands));
-    this.copy(COPIES.standTrim(), solid, stands);
+    const stands = map.foodLots.flatMap((r) => standsOf(r, map)), trees = treesOf(map, taken), fences = fencesOf(map), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
+    // The stands are a mesh of their own, so a change of grade will only build them again.
+    const kit = newParts();
+    drawStands(kit, stands);
+    const row = new Mesh(kitGeometry(kit), material('mixed'));
+    row.castShadow = row.receiveShadow = true;
+    row.frustumCulled = false;
+    this.scene.add(row);
     this.copy(COPIES.booth(), solid, map.merchandise.flatMap((r) => boothsOf(r, map)));
     const leaf = material('leaf');
     this.copy(COPIES.oak(), leaf, trees.filter((_, i) => i % 5 !== 0));
     this.copy(COPIES.pine(), leaf, trees.filter((_, i) => i % 5 === 0));
     this.copy(COPIES.lamp(), solid, posts);
     this.copy(COPIES.lampLight(), glow, posts, false);
-    this.copy(COPIES.chair(), solid, chairs);
     this.copy(COPIES.fence(), solid, fences.fair);
     this.copy(COPIES.rail(), solid, fences.plots);
-    this.markers = markersOf(map, roofTop, STYLE.markerHeights, STYLE.markerHeights.low);
-    this.copy(COPIES.marker(), glow, this.markers.map((m): Copy => ({ x: m.at[0], y: m.y, z: m.at[1], turn: 0 })), false);
+    const named = markersOf(map, roofTop, STYLE.markerHeights, STYLE.markerHeights.low), served = serviceMarks(map, services, roofTop), { mark, markSize } = STYLE.services;
+    this.markers = [...named, ...served];
+    this.copy(COPIES.marker(), glow, this.markers.map((m, i): Copy => ({ x: m.at[0], y: m.y, z: m.at[1], turn: 0, ...(i < named.length ? { color: STYLE.markerColor } : { color: mark, scale: markSize }) })), false);
+    this.movers = new Movers(map, rides);
+    this.scene.add(...this.movers.meshes);
+    this.pose(0);
 
     const spots = new BufferGeometry();
     spots.setAttribute('position', new BufferAttribute(new Float32Array(lamps.flatMap(([x, z]) => [x, STYLE.lamps.high + 0.3, z])), 3));
@@ -83,7 +99,7 @@ export class World {
     this.scene.add(this.halos);
 
     const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
-    const texture = new DataTexture(lightField(nightLights(map, lamps, stands, rides), { width, height }, columns, rows), columns, rows);
+    const texture = new DataTexture(lightField(nightLights(map, lamps, [...stands, ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides), { width, height }, columns, rows), columns, rows);
     texture.magFilter = texture.minFilter = LinearFilter;
     texture.needsUpdate = true;
     shared.lamps.value = texture;
@@ -116,6 +132,9 @@ export class World {
     mesh.frustumCulled = false;
     this.scene.add(mesh);
   }
+
+  /** Puts everything that moves where it is at a second. The still parts of the fair are not touched. */
+  pose(seconds: number): void { this.movers.pose(seconds); }
 
   /** Sets how far into the night it is, from 0 for day to 1. */
   setNight(n: number): void {

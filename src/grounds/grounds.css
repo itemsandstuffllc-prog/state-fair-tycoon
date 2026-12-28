@@ -36,7 +36,8 @@ summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
 #zones button:hover { background: #3f434d; }
 #zones i { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--zone); }
 #readout { padding: 6px 12px; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
-#controls { position: fixed; right: var(--r); bottom: var(--b); display: grid; grid-template-columns: repeat(3, 52px); gap: 4px; padding: 8px; }
+/* The page host puts a round button over the bottom right corner, so the pad stands above it. 88 pixels are kept clear, and a little more. */
+#controls { position: fixed; right: var(--r); bottom: calc(88px + var(--b)); display: grid; grid-template-columns: repeat(3, 52px); gap: 4px; padding: 8px; }
 #controls button { padding: 0; font-size: 20px; }
 #controls [data-do="home"] { font-size: 13px; }
 
@@ -45,10 +46,14 @@ summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
 #tip { position: fixed; left: 0; top: 0; padding: 5px 11px; border-radius: 6px; background: var(--trim); color: #1d1d1d; font-weight: 700; white-space: nowrap; pointer-events: none; }
 #notice { position: fixed; left: 50%; top: 50%; translate: -50% -50%; padding: 16px 22px; max-width: 80vw; font-weight: 700; }
 
+/* On a low screen the pad would reach the header, so it stands beside the corner instead. */
+@media (max-height: 460px) { #controls { right: calc(88px + var(--r)); bottom: var(--b); } }
+
 @media (max-width: 640px) {
-  header { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 4px 8px 8px 12px; }
+  header { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 8px; padding: 4px 8px 8px 12px; }
   h1 { font-size: 17px; }
-  header a { font-size: 14px; justify-self: end; }
+  header a { font-size: 14px; justify-self: end; grid-column: span 2; }
+  .pair button, #motion { padding: 0 9px; }
   #search { width: auto; margin: 0; }
   #controls { grid-template-columns: repeat(3, 46px); padding: 6px; }
   #labels span { font-size: 11px; padding: 2px 6px; }

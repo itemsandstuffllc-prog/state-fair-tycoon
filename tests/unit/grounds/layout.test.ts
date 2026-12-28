@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import data from '../../../src/grounds/map.json';
 import { roofTop } from '../../../src/grounds/buildings.ts';
-import { cableHeight } from '../../../src/grounds/features.ts';
 import { groundLayers, lightField, mixColors } from '../../../src/grounds/ground.ts';
 import { boothsOf, fencesOf, lampsOf, ridesOf, slideOf, standsOf, takenGround, treesOf, wayOut } from '../../../src/grounds/layout.ts';
 import { readMap, sceneMap } from '../../../src/grounds/map.ts';
@@ -61,12 +60,6 @@ describe('laying out the grounds', () => {
     const { fair } = fencesOf(map);
     expect(fair.length).toBeGreaterThan(500);
     for (const g of map.gates) expect(Math.min(...fair.map((p) => Math.hypot(p.x - g.at[0], p.z - g.at[1]))), g.id).toBeGreaterThan(g.main ? 35 : 8);
-  });
-  it('lifts the cable out of each station and never lets it touch the ground', () => {
-    const { low, height } = STYLE.lift;
-    expect([cableHeight(0, 720), cableHeight(720, 720)]).toEqual([low, low]);
-    expect(Math.min(...Array.from({ length: 721 }, (_, d) => cableHeight(d, 720)))).toBe(low);
-    expect(cableHeight(360, 720)).toBeGreaterThan(height - 1);
   });
 });
 

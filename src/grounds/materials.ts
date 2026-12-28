@@ -1,6 +1,8 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping, ShaderMaterial, Vector2 } from 'three';
+import type { Parts } from './buildings.ts';
 import type { Layer } from './ground.ts';
 import type { Model } from './model.ts';
+import { MAIN, SECOND } from './rides.ts';
 import { random } from './shapes.ts';
 
 /** Values every material shares. Night runs from 0 to 1. */
@@ -32,6 +34,8 @@ const SURFACES = {
   leaf: 'float lf = texture2D(uNoise, vWorld.xz * .09 + vWorld.y * vec2(.13, .09)).b; diffuseColor.rgb *= .55 + .85 * lf;',
   glass: 'vec3 pane = diffuseColor.rgb; float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky));',
   glow: '',
+  // Everything in one: plain (0), light (1) and window (2) surfaces, told apart corner by corner. A stand or a ride then takes one draw call.
+  mixed: 'diffuseColor.rgb *= vInk; vec3 pane = diffuseColor.rgb; int part = int(vPart + .5); float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; if (part == 0) diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vOwn.x + vOwn.z * .7, vOwn.y * .8 + vOwn.z * .2) * .08).r); else if (part == 2) diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky));',
   ground: `vec2 q = vWorld.xz; vec3 n1 = texture2D(uNoise, q / 23.).rgb, n2 = texture2D(uNoise, vec2(q.y, -q.x) / 190. + .37).rgb, n3 = texture2D(uNoise, q.yx / 5.).rgb; int kind = int(vSurface + .5); vec3 tint = diffuseColor.rgb; float px = max(fwidth(q.x), fwidth(q.y)); n3 = mix(n3, vec3(.5), clamp(px * .9 - .3, 0., 1.));
 if (kind == 0) {
   vec3 grass = mix(vec3(.062, .122, .023), vec3(.159, .262, .045), clamp(n1.r * .8 + n2.g * .6 - .2, 0., 1.));
@@ -59,17 +63,18 @@ const LAMPLIGHT = 'outgoingLight += diffuseColor.rgb * texture2D(uLamps, vWorld.
 const LIGHT: Record<SurfaceName, string> = {
   solid: LAMPLIGHT, leaf: LAMPLIGHT, ground: LAMPLIGHT,
   glass: 'outgoingLight = mix(outgoingLight + pane * .05, pane * (.65 + .8 * sky), uNight);',
-  glow: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb * 1.3, uNight);',
+  glow: 'outgoingLight = mix(max(outgoingLight, diffuseColor.rgb * .7), diffuseColor.rgb * 1.3, uNight);',
+  mixed: `if (part == 1) outgoingLight = mix(max(outgoingLight, diffuseColor.rgb * .7), diffuseColor.rgb * 1.3, uNight); else if (part == 2) outgoingLight = mix(outgoingLight + pane * .05, pane * (.65 + .8 * sky), uNight); else ${LAMPLIGHT}`,
 };
 
-/** Makes one of the fair's five materials: soft matte light, vertex colours, and the shared noise and lamps. */
+/** Makes one of the fair's materials: soft matte light, vertex colours, and the shared noise and lamps. */
 export function material(kind: SurfaceName): MeshLambertMaterial {
-  const flat = kind === 'ground', m = new MeshLambertMaterial({ vertexColors: true, shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}) });
+  const flat = kind === 'ground', mixed = kind === 'mixed', m = new MeshLambertMaterial({ vertexColors: true, shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}) });
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size });
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}`)
-      .replace('#include <fog_vertex>', `#include <fog_vertex>\nvec4 atWorld = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\natWorld = instanceMatrix * atWorld;\n#endif\nvWorld = (modelMatrix * atWorld).xyz;${flat ? 'vSurface = surface;' : ''}`);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize;`)
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}`)
+      .replace('#include <fog_vertex>', `#include <fog_vertex>\nvec4 atWorld = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\natWorld = instanceMatrix * atWorld;\n#endif\nvWorld = (modelMatrix * atWorld).xyz;${flat ? 'vSurface = surface;' : ''}${mixed ? 'vOwn = position; vPart = mod(part, 4.); vInk = part > 7.5 ? tintB : part > 3.5 ? tintA : vec3(1.);' : ''}`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize;`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${LIGHT[kind]}\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `grounds-${kind}`;
@@ -85,10 +90,19 @@ export function haloMaterial(): ShaderMaterial {
   });
 }
 
+/** Soft patches of shade under things that move, since the picture of the shadows does not follow them. They fade at night. */
+export function shadeMaterial(power: number): ShaderMaterial {
+  return new ShaderMaterial({
+    uniforms: { uNight: shared.night, uPower: { value: power } }, transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 vSpot; void main() { vSpot = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform float uNight, uPower; varying vec2 vSpot; void main() { gl_FragColor = vec4(.03, .05, .06, uPower * (1. - .75 * uNight) * smoothstep(1., .55, length(vSpot))); }',
+  });
+}
+
 const paint = new Color();
 
 /** Turns models into one piece of geometry with flat normals. Ground layers also carry their surface. */
-export function geometryOf(models: readonly Model[], layers?: readonly Layer[]): BufferGeometry {
+export function geometryOf(models: readonly Pick<Model, 'points' | 'colors'>[], layers?: readonly Layer[]): BufferGeometry {
   const count = models.reduce((n, m) => n + m.colors.length, 0), points = new Float32Array(count * 3), colors = new Uint8Array(count * 3), surface = new Float32Array(layers ? count : 0);
   const known = new Map<string, readonly [number, number, number]>();
   let i = 0;
@@ -107,5 +121,13 @@ export function geometryOf(models: readonly Model[], layers?: readonly Layer[]):
   g.setAttribute('color', new BufferAttribute(colors, 3, true));
   if (layers) g.setAttribute('surface', new BufferAttribute(surface, 1));
   g.computeVertexNormals();
+  return g;
+}
+
+/** Turns a set of parts into one piece of geometry for the mixed material. The words for a copy's own colours are kept as a mark on the corner. */
+export function kitGeometry(p: Parts): BufferGeometry {
+  const models = [p.solid, p.glow, p.glass], own = models.map((m) => m.colors.map((c) => (c === MAIN ? 4 : c === SECOND ? 8 : 0)));
+  const g = geometryOf(models.map((m, k) => ({ points: m.points, colors: m.colors.map((c, i) => (own[k]![i] ? '#ffffff' : c)) })));
+  g.setAttribute('part', new BufferAttribute(new Float32Array(own.flatMap((list, k) => list.map((mark) => mark + k))), 1));
   return g;
 }

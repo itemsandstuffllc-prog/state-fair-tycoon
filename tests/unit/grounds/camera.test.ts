@@ -49,5 +49,7 @@ describe('the camera', () => {
   it('reads a view from the address and passes over what makes no sense', () => {
     expect(readAddress('?at=488,1620&height=90&turn=2&night=1')).toEqual({ at: [488, 1620], height: 90, turn: 2, night: true });
     expect(readAddress('?at=488&height=-4&turn=1.5&night=yes')).toEqual({ night: false });
+    expect(readAddress('?motion=0&time=12.5')).toEqual({ night: false, motion: false, time: 12.5 });
+    expect(readAddress('?motion=yes&time=-1')).toEqual({ night: false });
   });
 });

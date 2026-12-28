@@ -64,6 +64,18 @@ export class Model {
     }
   }
 
+  /** A wheel standing on its rim, with its axle along x and a hub in another colour. */
+  wheel(r: number, wide: number, x: number, y: number, z: number, color: string, hub: string, sides = 12): void {
+    const at = (radius: number, i: number, side: number): Vec => [x + (side * wide) / 2, y + radius * Math.cos((i / sides) * 2 * Math.PI), z + radius * Math.sin((i / sides) * 2 * Math.PI)];
+    for (let i = 0; i < sides; i++) {
+      this.quad(at(r, i, -1), at(r, i, 1), at(r, i + 1, 1), at(r, i + 1, -1), color);
+      for (const [radius, side, c] of [[r, 1, color], [r, -1, color], [r * 0.55, 1.15, hub], [r * 0.55, -1.15, hub]] as const) {
+        const middle: Vec = [x + (side * wide) / 2, y, z], a = at(radius, i, side), b = at(radius, i + 1, side);
+        if (side > 0) this.tri(middle, a, b, c); else this.tri(middle, b, a, c);
+      }
+    }
+  }
+
   /** A lumpy ball with 20 faces, or 80 when fine. */
   ball(r: number, x: number, y: number, z: number, color: string, { tall = 1, fine = false, rough = 0 } = {}): void {
     const g = (1 + Math.sqrt(5)) / 2;

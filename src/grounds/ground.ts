@@ -1,8 +1,8 @@
 import type { GroundsMap, Point } from './map.ts';
-import { wayOut } from './layout.ts';
+import { dropOffOf, servicesOf, trolleyRoute, wayOut } from './layout.ts';
 import { Model } from './model.ts';
 import { grow } from './shapes.ts';
-import { STYLE } from './style.ts';
+import { MOTION, STYLE } from './style.ts';
 
 /** What the ground is made of. The number picks its pattern in the shader. */
 export const SURFACE = { grass: 0, paved: 1, asphalt: 2, brick: 3, water: 4, parking: 5, gravel: 6 } as const;
@@ -41,11 +41,14 @@ export function groundLayers(map: GroundsMap): Layer[] {
     for (const s of map.bounds.streets) strip(m, s.line, w.street, c.street);
     for (const s of map.bounds.streets) strip(m, s.line, 0.3, c.streetLine);
     for (const r of map.rideAreas) m.sheet(r.polygon, 0, c.asphalt);
+    const route = trolleyRoute(map);
+    if (route) strip(m, route.line, MOTION.trolley.lane, c.lane);
   });
   layer(SURFACE.gravel, (m) => { strip(m, map.bounds.railroad.line, w.rail, c.ballast); for (const s of [-0.75, 0.75]) strip(m, map.bounds.railroad.line, 0.3, c.rail, s); });
   layer(SURFACE.paved, (m) => {
     for (const b of map.buildings) if (b.public !== false && b.zone) m.sheet(grow(b.polygon, w.apron), 0, c.apron);
     for (const row of [...map.foodLots, ...map.merchandise]) if (row.line) strip(m, row.line, 11, c.apron);
+    for (const s of [...servicesOf(map).filter((q) => !q.indoors), dropOffOf(map)]) if (s) m.sheet(Array.from({ length: 14 }, (_, i): Point => [s.at[0] + Math.sin((i / 7) * Math.PI) * 5.4, s.at[1] + Math.cos((i / 7) * Math.PI) * 5.4]), 0, c.apron);
     for (const p of map.walkways) strip(m, p.line, w.path, c.path);
     m.sheet(map.foodSpine.polygon, 0, c.path);
   });

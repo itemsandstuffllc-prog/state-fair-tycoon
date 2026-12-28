@@ -1,4 +1,5 @@
 import { boxOf, centroid, pointAlong, lengthOf } from './shapes.ts';
+import { dropOffOf, servicesOf, trolleyStop } from './layout.ts';
 import type { Building, GroundsMap, Point } from './map.ts';
 
 /** A named place that can be searched for. Size is how many metres of view show it well. */
@@ -7,11 +8,11 @@ export interface Place { id: string; name: string; kind: string; at: Point; size
 const reach = (rings: readonly (readonly Point[])[]): number => { const b = boxOf(rings.flat()); return Math.max(b.length, b.width); };
 const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-/** Every place on the map that has a spot, zones first. A name that turns up twice in one zone is listed once. */
+/** Every place on the map that has a spot, zones first. A name that turns up twice in one zone is listed once. Guest services in a building are told apart by its name. */
 export function placesOf(map: GroundsMap): Place[] {
-  const zoneName = new Map(map.zones.map((z) => [z.id, z.name]));
+  const buildingName = new Map(map.buildings.map((b) => [b.id, b.name])), zoneName = new Map(map.zones.map((z) => [z.id, z.name]));
   const all: (Place & { zone: string })[] = [];
-  const add = (f: { id: string; name: string; zone?: string | null }, kind: string, at: Point, size: number): void => { all.push({ id: f.id, name: f.name, kind, at, size, zone: zoneName.get(f.zone ?? '') ?? '' }); };
+  const add = (f: { id: string; name: string; zone?: string | null }, kind: string, at: Point, size: number, inside?: string): void => { all.push({ id: f.id, name: f.name, kind, at, size, zone: inside ?? zoneName.get(f.zone ?? '') ?? '' }); };
   const middle = (line: readonly Point[]): Point => pointAlong(line, lengthOf(line) / 2).at;
   for (const f of map.zones) add(f, 'Zone', centroid(f.polygons[0]!), reach(f.polygons.slice(0, 1)) * 1.1);
   for (const f of map.gates) add(f, f.main ? 'Main gate' : 'Gate', f.at, 90);
@@ -25,7 +26,12 @@ export function placesOf(map: GroundsMap): Place[] {
   for (const f of map.attractions) add(f, 'Attraction', f.at, 70);
   add(map.foodSpine, 'Food', middle(map.foodSpine.line), 160);
   for (const f of map.water) add(f, 'Pond', centroid(f.polygon), 140);
-  for (const f of map.guestServices) add(f, 'Guest service', f.at, 60);
+  const services = servicesOf(map), beside = (at: Point): string => map.buildings.map((b) => ({ name: b.name, far: Math.hypot(centroid(b.polygon)[0] - at[0], centroid(b.polygon)[1] - at[1]) })).reduce((a, b) => (b.far < a.far ? b : a)).name;
+  // Huts that share a name and a zone are told apart by the building they are near.
+  for (const f of services) add(f, 'Guest service', f.at, 60, buildingName.get(f.building ?? '') ?? (services.filter((s) => !s.indoors && s.name === f.name && s.zone === f.zone).length > 1 ? `near ${beside(f.at)}` : undefined));
+  const stop = dropOffOf(map), trolley = map.transport?.trolley;
+  if (stop) add(stop, 'Shuttle stop', stop.at, 60);
+  if (trolley) add(trolley, 'Tractor ride', trolleyStop(map)!, 90);
   for (const f of map.parcels) if (f.polygon) add(f, 'Land for sale', centroid(f.polygon), reach([f.polygon]) * 1.3);
   for (const f of map.parking) add(f, 'Parking', centroid(f.polygons[0]!), 300);
   for (const f of [...map.bounds.streets, ...map.walkways]) add(f, 'Way', middle(f.line), 200);

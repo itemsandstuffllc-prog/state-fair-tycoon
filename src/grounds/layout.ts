@@ -1,6 +1,8 @@
-import type { Gate, GroundsMap, Path, Point, Row } from './map.ts';
-import { Taken, centroid, closed, inside, lengthOf, nearestOn, pointAlong, random, spread, turnTo } from './shapes.ts';
-import { STYLE } from './style.ts';
+import type { Gate, GroundsMap, Path, Point, Row, Service, Spot } from './map.ts';
+import { onLoop, roundCorners } from './motion.ts';
+import type { Route } from './motion.ts';
+import { Taken, centroid, closed, distanceTo, inside, lengthOf, nearestOn, pointAlong, random, spread, turnTo } from './shapes.ts';
+import { MOTION, STANDS, STYLE } from './style.ts';
 
 /** One copy of a repeated thing: where it stands, which way it looks, its size and its colour. */
 export interface Copy { x: number; z: number; turn: number; scale?: number; tall?: number; y?: number; color?: string }
@@ -16,24 +18,139 @@ export function nearestWay(at: Point, ways: readonly Path[]): { at: Point; dista
   return ways.map((w) => nearestOn(at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a));
 }
 
-/** Food stands along one outdoor row, as many as its count, with their counters toward the guests. */
-export function standsOf(row: Row, map: GroundsMap): Copy[] {
-  if (!row.line) return [];
-  const { colors, scale } = STYLE.stands, ways = row.zone === map.foodSpine.zone ? [map.foodSpine] : waysOf(map);
-  return spread(row.line, row.count).map(({ at, along }, i) => {
-    const way = nearestWay(at, ways), area = map.rideAreas.find((r) => inside(at, r.polygon));
-    // Stands inside a ride area look into it, unless a walkway runs right by.
-    const to = area && way.distance > 25 ? centroid(area.polygon) : way.at, side = along[0] * (to[1] - at[1]) - along[1] * (to[0] - at[0]) > 0 ? 1 : -1;
-    // A stand that the map puts on a walkway steps back to its edge.
-    const room = STYLE.widths.path / 2 + 3, back = ways[0] !== map.foodSpine && way.distance < room ? room - way.distance : 0;
-    return { x: at[0] + along[1] * side * back, z: at[1] - along[0] * side * back, turn: turnTo([-along[1] * side, along[0] * side]), scale, color: colors[(i * 3 + row.count) % colors.length]! };
+/** The ground a thing covers, as points on its edge. Its front looks along its turn. */
+function footprint([x, z]: Point, turn: number, wide: number, deep: number): Point[] {
+  const c = Math.cos(turn), s = Math.sin(turn), points: Point[] = [];
+  for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) for (const v of [-0.5, 0, 0.5]) points.push([x + u * wide * c + v * deep * s, z - u * wide * s + v * deep * c]);
+  return points;
+}
+
+/** Keeps the answer for each map, since the same layout is asked for many times. */
+function once<T>(make: (map: GroundsMap) => T): (map: GroundsMap) => T {
+  const known = new WeakMap<GroundsMap, T>();
+  return (map) => { if (!known.has(map)) known.set(map, make(map)); return known.get(map)!; };
+}
+
+/** Where every outdoor food stand goes, by the id of its row. */
+const allStands = once((map: GroundsMap): Map<string, Copy[]> => {
+  const { wide, deep, street } = STANDS.room, solid = [...map.buildings, ...map.water], path = STYLE.widths.path / 2 + 0.3, placed: Copy[] = [], booths = map.merchandise.flatMap((r) => boothsOf(r, map)), spots = [...map.landmarks, ...map.stages, ...map.attractions].flatMap((f) => (f.at && !f.building ? [f.at] : [])), slide = slideOf(map);
+  return new Map(map.foodLots.map((row) => {
+    if (!row.line) return [row.id, []];
+    const line = row.line, share = lengthOf(line) / row.count, onStreet = row.zone === map.foodSpine.zone;
+    // Small steps along the row and back from it, the nearest first.
+    const steps = Array.from({ length: 41 }, (_, i) => ((i - 20) / 8) * share).flatMap((shift) => Array.from({ length: 44 }, (_, k) => ({ shift, back: k / 2, cost: k / 2 + Math.abs(shift) * 0.8 }))).sort((a, b) => a.cost - b.cost);
+    const bases = spread(line, row.count).map(({ at, along }) => {
+      const way = nearestWay(at, onStreet ? [map.foodSpine] : map.walkways), area = map.rideAreas.find((r) => inside(at, r.polygon));
+      // Stands inside a ride area look into it, unless a walkway runs right by.
+      const to = area && way.distance > 25 ? centroid(area.polygon) : way.at, side = along[0] * (to[1] - at[1]) - along[1] * (to[0] - at[0]) > 0 ? 1 : -1;
+      return { at, along, side, turn: turnTo([-along[1] * side, along[0] * side]) };
+    });
+    /** Lays the row with its stands at one size, or gives null when they do not all fit. */
+    const lay = (scale: number): Copy[] | null => {
+      const w = wide * scale, d = deep * scale, laid: Copy[] = [];
+      for (const { at, along, side, turn } of bases) {
+        const spot = ({ shift, back }: { shift: number; back: number }): Point => [at[0] + along[0] * shift + along[1] * side * back, at[1] + along[1] * shift - along[0] * side * back];
+        const good = steps.find((step) => {
+          const p = spot(step), far = (q: Point): number => Math.hypot(q[0] - p[0], q[1] - p[1]);
+          if ([...placed, ...laid].some((s) => far([s.x, s.z]) < Math.max(w, wide * (s.scale ?? 1)) + 0.2) || booths.some((b) => far([b.x, b.z]) < w / 2 + 1.8) || spots.some((q) => far(q) < 11)) return false;
+          if (slide && far([slide.x, slide.z]) < STYLE.slide.length / 2 + 6) return false;
+          // A walkway close by must run in front of the counter, not behind it.
+          const next = nearestWay(p, map.walkways);
+          if (next.distance < 25 && (next.at[0] - p[0]) * Math.sin(turn) + (next.at[1] - p[1]) * Math.cos(turn) < next.distance * (onStreet ? 0.4 : -0.1)) return false;
+          if (next.distance < path + d / 2 || (onStreet && nearestOn(p, map.foodSpine.line).distance < street)) return false;
+          const edge = footprint(p, turn, w, d), close = next.distance < path + Math.hypot(w, d) / 2;
+          return !edge.some((q) => (close && map.walkways.some((l) => nearestOn(q, l.line).distance < path)) || solid.some((b) => inside(q, b.polygon)));
+        });
+        if (!good) return null;
+        const [x, z] = spot(good);
+        laid.push({ x, z, turn, scale });
+      }
+      return laid;
+    };
+    // A row that is too short for its count gets smaller stands.
+    for (let scale = Math.min(1, share / (wide + 0.3)); scale > 0.6; scale *= 0.95) {
+      const laid = lay(scale);
+      if (laid) { placed.push(...laid); return [row.id, laid]; }
+    }
+    throw new Error(`no room for the stands of ${row.id}`);
+  }));
+});
+
+/** Food stands along one outdoor row, as many as its count, with their counters toward the guests. Each steps back from its row, or along it, until it is off every walkway and building. */
+export const standsOf = (row: Row, map: GroundsMap): Copy[] => allStands(map).get(row.id) ?? [];
+
+/** A guest service with the place it is drawn at. The ones indoors stay where the map has them. */
+export interface PlacedService extends Service { turn: number; indoors: boolean }
+
+/** Every guest service. One without a building gets a hut near its spot, clear of the walkways, the buildings, the stands and the booths. */
+export const servicesOf = once((map: GroundsMap): PlacedService[] => {
+  const r = STYLE.services.room / 2, huts: Point[] = [], stands = map.foodLots.flatMap((f) => standsOf(f, map)), booths = map.merchandise.flatMap((f) => boothsOf(f, map)), spots = [...map.landmarks, ...map.stages, ...map.attractions].flatMap((f) => (f.at && !f.building ? [f.at] : []));
+  const clear = (p: Point): boolean => {
+    const far = (q: Point): number => Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return map.walkways.every((w) => nearestOn(p, w.line).distance >= STYLE.widths.path / 2 + r + 0.3) && ![...map.buildings, ...map.water].some((b) => inside(p, b.polygon) || nearestOn(p, closed(b.polygon)).distance < r + 0.5)
+      && !stands.some((s) => far([s.x, s.z]) < r + 5.5) && !booths.some((b) => far([b.x, b.z]) < r + 2) && !huts.some((q) => far(q) < r * 2) && !spots.some((q) => far(q) < r + 7);
+  };
+  return map.guestServices.map((s) => {
+    if (s.building) return { ...s, turn: 0, indoors: true };
+    let at = s.at;
+    // Wider and wider rings round the spot on the map.
+    for (let i = 0; !clear(at); i++) { if (i > 3000) throw new Error(`no room for ${s.id}`); const a = i * 2.4, far = Math.sqrt(i) * 0.6; at = [s.at[0] + Math.cos(a) * far, s.at[1] + Math.sin(a) * far]; }
+    huts.push(at);
+    const way = nearestWay(at, map.walkways).at;
+    return { ...s, at, turn: turnTo([way[0] - at[0], way[1] - at[1]]), indoors: false };
   });
+});
+
+/** The tractor's way round, from the map, with its corners rounded. In front of the main gate it keeps out from under the canopy. */
+export const trolleyRoute = once((map: GroundsMap): Route | null => {
+  const trolley = map.transport?.trolley;
+  if (!trolley) return null;
+  const { corner, gateClear, hitch } = MOTION.trolley, gate = map.gates.find((g) => g.main)!, out = wayOut(gate, map);
+  const loop = trolley.line.map((p): Point => { const x = p[0] - gate.at[0], z = p[1] - gate.at[1], off = x * out[0] + z * out[1], more = off >= 0 && Math.abs(x * out[1] - z * out[0]) < STYLE.gate.span ? Math.max(0, gateClear - off) : 0; return [p[0] + out[0] * more, p[1] + out[1] * more]; });
+  const line = roundCorners(loop, corner);
+  // The wagon, not the tractor, stops right at the gate.
+  return { line, stop: distanceTo(gate.at, line) + hitch };
+});
+
+/** The spot in front of the main gate where the hay wagon stops. */
+export function trolleyStop(map: GroundsMap): Point | null {
+  const route = trolleyRoute(map);
+  return route && onLoop(route.line, route.stop - MOTION.trolley.hitch).at;
+}
+
+/** Where the bus from outside sets guests down: the stop inside the fence on the shuttle that also stops at a lot outside it. */
+export function dropOffOf(map: GroundsMap): Spot | null {
+  const within = (s: Spot): boolean => map.bounds.gatedGrounds.some((g) => inside(s.at, g.polygon));
+  return map.transport?.shuttles?.find((l) => l.stops.some(within) && !l.stops.every(within))?.stops.find(within) ?? null;
+}
+
+/** The map with an outline for every plot. A plot that the map cannot place gets the nearest clear ground outside the fence. */
+export function withPlots(map: GroundsMap): GroundsMap {
+  if (map.parcels.every((p) => p.polygon)) return map;
+  const { wide, deep, apart } = STYLE.plot, taken = new Taken(map.bounds.frame), route = trolleyRoute(map);
+  for (const f of [...map.buildings, ...map.water, ...map.rideAreas]) taken.area(f.polygon, apart);
+  const fenced = map.bounds.gatedGrounds.map((g) => g.polygon);
+  for (const ring of [...map.parking.flatMap((p) => p.polygons), ...map.parcels.flatMap((p) => (p.polygon ? [p.polygon] : []))]) taken.area(ring, apart / 2);
+  for (const f of [...map.bounds.streets, map.bounds.railroad, ...map.walkways]) taken.line(f.line, STYLE.widths.street / 2 + apart / 2);
+  if (route) taken.line(route.line, apart);
+  const parcels = map.parcels.map((plot) => {
+    if (plot.polygon) return plot;
+    const zone = map.zones.find((z) => z.id === plot.nearZone), aim = centroid(zone?.polygons[0] ?? map.bounds.site.polygon), site = map.bounds.site.polygon, { width, height } = map.bounds.frame;
+    const middles: Point[] = [];
+    for (let x = -width / 2; x < width / 2; x += 8) for (let z = -height / 2; z < height / 2; z += 8) middles.push([x, z]);
+    const far = ([x, z]: Point): number => Math.hypot(x - aim[0], z - aim[1]), clear = (p: Point): boolean => taken.free(p) && inside(p, site) && !fenced.some((f) => inside(p, f));
+    const at = middles.sort((a, b) => far(a) - far(b)).find(([x, z]) => Array.from({ length: 80 }, (_, i): Point => [x + ((i % 8) / 7 - 0.5) * wide, z + (Math.floor(i / 8) / 9 - 0.5) * deep]).every(clear));
+    const best = at ? ([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]] as const).map(([u, v]): Point => [at[0] + u * wide, at[1] + v * deep]) : null;
+    if (best) taken.area(best, apart / 2);
+    return { ...plot, polygon: best };
+  });
+  return { ...map, parcels };
 }
 
 /** Market booths along one outdoor row. Rows too short for their count are doubled up, and none stand on a walkway. */
 export function boothsOf(row: Row, map: GroundsMap): Copy[] {
   if (!row.line) return [];
-  const wide = 3.25, { colors } = STYLE.stands, rows = Math.max(2, Math.ceil((row.count * wide) / lengthOf(row.line))), each = Math.ceil(row.count / rows);
+  const wide = 3.25, { colors } = STYLE.booths, rows = Math.max(2, Math.ceil((row.count * wide) / lengthOf(row.line))), each = Math.ceil(row.count / rows);
   const onPath = nearestWay(pointAlong(row.line, lengthOf(row.line) / 2).at, map.walkways).distance < STYLE.widths.path / 2;
   const first = onPath ? STYLE.widths.path / 2 + 2 : 1.8;
   return Array.from({ length: row.count }, (_, i) => {
@@ -67,10 +184,14 @@ export function takenGround(map: GroundsMap): Taken {
   for (const s of [...map.bounds.streets, map.bounds.railroad]) taken.line(s.line, widths.street / 2 + 3);
   for (const p of map.parking) for (const ring of p.polygons) taken.area(ring, 1);
   for (const f of [...map.water]) taken.area(f.polygon, 3);
-  for (const l of map.landmarks) { if (l.line) taken.line(l.line, 6); if (l.at) taken.spot(l.at, 9); for (const s of l.stations ?? []) taken.spot(s.at, 13); }
+  for (const l of map.landmarks) { if (l.line) taken.line(l.line, 6); if (l.at) taken.spot(l.at, 9); for (const s of l.stations ?? []) taken.spot(s.at, 18); }
   for (const s of [...map.stages, ...map.attractions]) taken.spot(s.at, 'look' in s ? 11 : 7);
   for (const row of map.foodLots) for (const s of standsOf(row, map)) taken.spot([s.x, s.z], 7.5);
   for (const row of map.merchandise) for (const s of boothsOf(row, map)) taken.spot([s.x, s.z], 3);
+  for (const s of servicesOf(map)) if (!s.indoors) taken.spot(s.at, STYLE.services.room / 2 + 6);
+  const route = trolleyRoute(map), stop = dropOffOf(map);
+  if (route) taken.line(route.line, MOTION.trolley.lane / 2 + 2.5);
+  if (stop) taken.spot(stop.at, 8);
   for (const g of map.gates) taken.spot(g.at, g.main ? 16 : 9);
   const slide = slideOf(map), main = map.gates.find((g) => g.main)!;
   if (slide) { const s = Math.sin(slide.turn) * 26, c = Math.cos(slide.turn) * 26; taken.line([[slide.x - s, slide.z - c], [slide.x + s, slide.z + c]], 10); }
@@ -127,7 +248,9 @@ export function treesOf(map: GroundsMap, taken: Taken): Copy[] {
     trees.push(tree);
     cells.set(key, [...(cells.get(key) ?? []), tree]);
   };
-  const clear = (p: Point): boolean => taken.free(p) && nearestWay(p, map.walkways).distance > widths.path / 2 + 2.5 && !map.rideAreas.some((r) => inside(p, r.polygon)) && !inside(p, map.foodSpine.polygon);
+  const lifts = map.landmarks.flatMap((l) => (l.line ? [l.line] : []));
+  // Crowns keep clear of the chairs, which come down low by the stations.
+  const clear = (p: Point): boolean => taken.free(p) && !lifts.some((l) => nearestOn(p, l).distance < t.liftSide) && nearestWay(p, map.walkways).distance > widths.path / 2 + 2.5 && !map.rideAreas.some((r) => inside(p, r.polygon)) && !inside(p, map.foodSpine.polygon);
   for (const grove of [t.woods, t.park, t.square]) {
     const ring = map.zones.find((z) => z.id === grove.zone)?.polygons[grove.polygon];
     if (!ring) throw new Error(`style.json plants trees in a zone the map does not have: ${grove.zone}`);
