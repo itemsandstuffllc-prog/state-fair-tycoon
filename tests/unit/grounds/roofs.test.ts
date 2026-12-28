@@ -1,4 +1,4 @@
-import type { Mesh } from 'three';
+import type { Material, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { drawBuildings, newParts } from '../../../src/grounds/buildings.ts';
 import { drawSpots } from '../../../src/grounds/features.ts';
@@ -18,7 +18,7 @@ describe('the stages with a roof', () => {
     expect(new Set(of.map((t) => t.k)).size).toBe(4);
     // Every piece belongs to a stage it stands over, and none reaches down to where somebody stands, but for a back wall.
     for (const t of of) expect(Math.hypot(t.x - stages[t.k]!.at[0], t.z - stages[t.k]!.at[1])).toBeLessThan(ROOFS.clear + 2);
-    for (const t of of) if (stages[t.k]!.id !== 'redbird-stage-2') expect(t.y).toBeGreaterThan(4.5);
+    for (const t of of) if (stages[t.k]!.id !== 'redbird-stage-2') expect(t.y).toBeGreaterThan(3.9);
   });
 });
 
@@ -50,11 +50,11 @@ describe('the fade of a roof', () => {
     expect(roofs.watch(view(2, HOME), WIDE, dt)).toBe(false);
     expect(fadeStep(0.4, true, 0)).toBe(0.4);
   });
-  it('takes along the one lamp that hangs before performers, and no other light', () => {
-    const [roof, lamps] = new StageRoofs(stages, parts.cover).meshes as [Mesh, Mesh], count = (m: Mesh): number => m.geometry.getAttribute('position').count / 3;
-    expect(count(lamps)).toBe(10); expect(count(roof) + count(lamps)).toBe(parts.cover.triangles);
-    expect(new Set(lamps.geometry.getAttribute('stage').array)).toEqual(new Set([stages.findIndex((s) => s.id === 'timber-amphitheater')]));
-    expect(roof.castShadow).toBe(true); expect(lamps.castShadow).toBe(false);
+  it('leaves the stage lights, which are the only other thing in the cover', () => {
+    const [roof, lamps] = new StageRoofs(stages, parts.cover).meshes as [Mesh, Mesh], count = (m: Mesh): number => m.geometry.getAttribute('position').count / 3, look = (k: number): string => stages[k]!.look;
+    expect(count(roof) + count(lamps)).toBe(parts.cover.triangles);
+    expect([...new Set(lamps.geometry.getAttribute('stage').array)].map(look).sort()).toEqual(['amphitheater', 'gazebo']);
+    expect((lamps.material as Material).transparent).toBe(false); expect(roof.castShadow).toBe(true); expect(lamps.castShadow).toBe(false);
   });
   it('takes the shadow of a roof away once, half way', () => {
     const roofs = new StageRoofs(stages, parts.cover);

@@ -1,9 +1,11 @@
 import { BufferAttribute, Mesh, MeshDepthMaterial, RGBADepthPacking } from 'three';
 import type { BufferGeometry, MeshLambertMaterial } from 'three';
 import type { View } from './camera.ts';
+import { spotTurn } from './features.ts';
 import type { GroundsMap, Point } from './map.ts';
 import { geometryOf, material } from './materials.ts';
 import type { Model } from './model.ts';
+import { LIGHTS } from './lights.ts';
 import data from './roofs.json';
 
 // The roofs of the outdoor stages. They hide the performers from many sides, so the roof of the stage that a close view is on goes mostly see-through, and
@@ -12,18 +14,18 @@ import data from './roofs.json';
 /**
  * When and how a stage roof fades. A roof opens when the narrow side of the screen shows no more than `open` metres and closes again past `shut`. The view is on a
  * stage when its middle is within `near` metres of it plus a `part` of what the narrow side shows, and stays on it for a little longer, by `hold`. The fade takes
- * `seconds`, and `least` of the roof stays to be seen. Markers within `clear` metres of the stage shrink away with it.
+ * `seconds`, and `least` of the roof stays to be seen. Markers within `clear` metres of the stage shrink away with it. What `trees` holds is for stage-trees.ts.
  */
 export const ROOFS = data;
 
-/** Put behind a colour of a cover, this makes it a light, as those of the glow material are. It is for a lamp that hangs before the performers. The other lights of a stage stay. */
+/** Put behind a colour of a cover, this makes it a stage light: it stays when the roof fades, and at night it glows while the lights of its stage are up. */
 export const LIT = 'fe';
 
-/** A stage with a roof of its own: its name on the map and where it is. */
-export interface RoofedStage { id: string; at: Point }
+/** A stage with a roof of its own: its name on the map, where it is, its kind, and which way it looks if it is not a building. */
+export interface RoofedStage { id: string; at: Point; look: string; turn: number }
 
 /** The stages that stand outdoors under a roof of their own. */
-export const roofedStages = (map: GroundsMap): RoofedStage[] => map.stages.filter((s) => ['gazebo', 'amphitheater', 'timber-stage'].includes(s.look ?? '') || map.buildings.some((b) => b.id === s.building && b.kind === 'stage')).map(({ id, at }) => ({ id, at }));
+export const roofedStages = (map: GroundsMap): RoofedStage[] => map.stages.filter((s) => ['gazebo', 'amphitheater', 'timber-stage'].includes(s.look ?? '') || map.buildings.some((b) => b.id === s.building && b.kind === 'stage')).map((s) => ({ id: s.id, at: s.at, look: s.look ?? 'stage', turn: s.building ? 0 : spotTurn(map, s) }));
 
 /** The stage nearest to a spot, by its place in the list. */
 export function stageOf(stages: readonly RoofedStage[], x: number, z: number): number { let best = 0; stages.forEach((s, k) => { if (Math.hypot(s.at[0] - x, s.at[1] - z) < Math.hypot(stages[best]!.at[0] - x, stages[best]!.at[1] - z)) best = k; }); return best; }
@@ -38,13 +40,27 @@ export function stageOn(stages: readonly RoofedStage[], { x, z, height }: View, 
 /** How far a roof has faded after some seconds more, from 0 for solid to 1. */
 export function fadeStep(faded: number, on: boolean, seconds: number): number { const by = seconds / data.seconds; return on ? Math.min(1, faded + by) : Math.max(0, faded - by); }
 
-/** How much of a roof shows when it has faded this far. */
-export const showOf = (faded: number): number => 1 - (1 - data.least) * faded * faded * (3 - 2 * faded);
+/** How much of a roof, or of a tree with a least of its own, shows when it has faded this far. */
+export const showOf = (faded: number, least = data.least): number => 1 - (1 - least) * faded * faded * (3 - 2 * faded);
 
 /** The size of a marker at a spot, from 1 to 0, when the roofs have faded this far. */
 export function markerSize(stages: readonly RoofedStage[], faded: readonly number[], [x, z]: Point): number { return stages.reduce((size, { at }, k) => (Math.hypot(at[0] - x, at[1] - z) <= data.clear ? Math.min(size, 1 - faded[k]! * faded[k]! * (3 - 2 * faded[k]!)) : size), 1); }
 
-/** The roofs of all stages in one draw call, and the lamps that fade with them in another. */
+/** A material of the grounds of which only a part shows, told corner by corner: each belongs to one of so many things, by its `stage`, and show says how much of that one is seen. */
+export function faint(kind: 'solid' | 'leaf', many: number, show: { value: number[] }): MeshLambertMaterial {
+  const m = material(kind), plain = m.onBeforeCompile;
+  m.transparent = true;
+  m.onBeforeCompile = (shader, renderer) => {
+    plain.call(m, shader, renderer);
+    shader.uniforms.uShow = show;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nattribute float stage; uniform float uShow[${many}]; varying float vShow;`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvShow = uShow[int(stage + .5)];');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vShow;').replace('#include <opaque_fragment>', 'diffuseColor.a = vShow;\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => `faint-${kind}-${many}`;
+  return m;
+}
+
+/** The roofs of all stages in one draw call, and the stage lights that go up and down in another. */
 export class StageRoofs {
   readonly meshes: readonly Mesh[];
   /** How far each roof has faded, from 0 for solid to 1. */
@@ -54,14 +70,17 @@ export class StageRoofs {
   private readonly stages: readonly RoofedStage[];
   private readonly show: { value: number[] };
   private readonly casts: { value: number[] };
-  private on = -1;
+  /** How far the lights of each stage are up. */
+  private readonly up: { value: number[] };
+  /** The stage that the view is on, or -1. */
+  on = -1;
 
   /** Takes the roofs as they were drawn with everything else, in scene units. */
   constructor(stages: readonly RoofedStage[], roofs: Model) {
     const n = Math.max(1, stages.length);
     this.stages = stages; this.faded = stages.map(() => 0); this.shadows = '';
-    this.show = { value: Array<number>(n).fill(1) }; this.casts = { value: Array<number>(n).fill(1) };
-    const roof = new Mesh(this.shape(roofs, false), this.skin(n, 'solid')), lamps = new Mesh(this.shape(roofs, true), this.skin(n, 'glow'));
+    this.show = { value: Array<number>(n).fill(1) }; this.casts = { value: Array<number>(n).fill(1) }; this.up = { value: Array<number>(n).fill(0) };
+    const roof = new Mesh(this.shape(roofs, false), faint('solid', n, this.show)), lamps = new Mesh(this.shape(roofs, true), this.lamp(n));
     roof.castShadow = true;
     roof.customDepthMaterial = this.shade(n);
     this.meshes = [roof, lamps];
@@ -82,17 +101,16 @@ export class StageRoofs {
     return g;
   }
 
-  /** A material of the grounds, of which only a part shows. */
-  private skin(n: number, kind: 'solid' | 'glow'): MeshLambertMaterial {
-    const m = material(kind), plain = m.onBeforeCompile;
-    m.transparent = true;
+  /** The glowing material for stage lights. At night they are dark but for a glimmer until the lights of their stage come up. */
+  private lamp(n: number): MeshLambertMaterial {
+    const m = material('glow'), plain = m.onBeforeCompile;
     m.onBeforeCompile = (shader, renderer) => {
       plain.call(m, shader, renderer);
-      shader.uniforms.uShow = this.show;
-      shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nattribute float stage; uniform float uShow[${n}]; varying float vShow;`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvShow = uShow[int(stage + .5)];');
-      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vShow;').replace('#include <opaque_fragment>', 'diffuseColor.a = vShow;\n#include <opaque_fragment>');
+      shader.uniforms.uUp = this.up;
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nattribute float stage; uniform float uUp[${n}]; varying float vUp;`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = uUp[int(stage + .5)];');
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace('#include <opaque_fragment>', `outgoingLight *= mix(1., mix(${LIGHTS.stage.dark.toFixed(3)}, 1., vUp), uNight);\n#include <opaque_fragment>`);
     };
-    m.customProgramCacheKey = () => `stage-roofs-${kind}-${n}`;
+    m.customProgramCacheKey = () => `stage-lamps-${n}`;
     return m;
   }
 
@@ -121,8 +139,11 @@ export class StageRoofs {
     this.faded.forEach((f, k) => { this.show.value[k] = showOf(f); this.casts.value[k] = f > 0.5 ? 0 : 1; });
     this.shadows = this.casts.value.join();
     // Solid roofs come before every other thing that is see-through, as solid things do. A fading one comes after the shades of people, which lie under it.
-    for (const m of this.meshes) m.renderOrder = this.faded.some((f) => f > 0) ? 1 : -1;
+    this.meshes[0]!.renderOrder = this.faded.some((f) => f > 0) ? 1 : -1;
   }
+
+  /** Sets how far the lights of a stage are up. */
+  setLights(stage: number, up: number): void { this.up.value[stage] = up; }
 
   /** The size of a marker at a spot now. */
   markerAt(at: Point): number { return markerSize(this.stages, this.faded, at); }

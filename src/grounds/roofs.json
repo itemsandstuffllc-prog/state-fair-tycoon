@@ -3,5 +3,10 @@
   "near": 14, "part": 0.3, "hold": 1.15,
   "seconds": 0.5,
   "least": 0.14,
-  "clear": 20
+  "clear": 20,
+  "trees": {
+    "least": 0.2,
+    "around": { "gazebo": 10, "amphitheater": 16, "timber-stage": 11, "stage": 19 }, "ahead": { "timber-stage": 3 },
+    "crowns": { "oak": { "mid": 4.1, "wide": 3.1 }, "pine": { "mid": 4.4, "wide": 2.6 } }
+  }
 }

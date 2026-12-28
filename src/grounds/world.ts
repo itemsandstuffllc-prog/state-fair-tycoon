@@ -17,7 +17,7 @@ import { boothsOf, furnitureOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf 
 import type { Copy } from './layout.ts';
 import type { GroundsMap } from './map.ts';
 import type { Guests } from './people.ts';
-import { driftLights, standingLights, stripGeometry, stripMaterial } from './lights.ts';
+import { StageLights, driftLights, stageLight, standingLights, stripGeometry, stripMaterial } from './lights.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
 import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
 import type { Model } from './model.ts';
@@ -27,6 +27,8 @@ import type { AnimalSetting } from './pens.ts';
 import { markersOf } from './places.ts';
 import { drawRides } from './rides.ts';
 import { StageRoofs, roofedStages } from './roofs.ts';
+import { StageTrees } from './stage-trees.ts';
+import type { StageTree } from './stage-trees.ts';
 import { drawServices, drawStops, serviceMarks } from './services.ts';
 import { signSheet } from './signs.ts';
 import { drawLotCards, lotsOf } from './lots.ts';
@@ -55,6 +57,11 @@ export class World {
   private readonly strips: Mesh;
   /** The roofs of the stages, and the markers, which step aside with them. */
   private readonly roofs: StageRoofs;
+  private readonly stageTrees: StageTrees;
+  private readonly groves: Record<StageTree['kind'], InstancedMesh>;
+  /** The stages by name, and their light at night. */
+  private readonly stages: readonly string[];
+  private readonly stageLights: StageLights;
   private readonly marks: InstancedMesh;
   /** How many of the markers are the big ones, which come first. */
   private readonly named: number;
@@ -153,8 +160,9 @@ export class World {
     this.copy(COPIES.booth(), solid, map.merchandise.flatMap((r) => boothsOf(r, map)));
     this.setAnimals(setting);
     const leaf = material('leaf');
-    this.copy(COPIES.oak(), leaf, trees.oaks);
-    this.copy(COPIES.pine(), leaf, trees.pines);
+    this.groves = { oak: this.copy(COPIES.oak(), leaf, trees.oaks), pine: this.copy(COPIES.pine(), leaf, trees.pines) };
+    this.stageTrees = new StageTrees(roofedStages(map), { oak: trees.oaks, pine: trees.pines }, STYLE.camera);
+    this.scene.add(this.stageTrees.mesh);
     this.copy(COPIES.lamp(), solid, posts);
     this.copy(COPIES.lampLight(), glow, posts, false);
     this.copy(COPIES.fence(), solid, fences.fair);
@@ -183,6 +191,9 @@ export class World {
     texture.needsUpdate = true;
     shared.lamps.value = texture;
     shared.size.value.set(width, height);
+    const lit = roofedStages(map);
+    this.stages = lit.map((s) => s.id);
+    this.stageLights = new StageLights(lit, texture, { width, height });
     this.setLight(stillLight(0));
   }
 
@@ -267,10 +278,25 @@ export class World {
     this.shadow = { x: Infinity, z: 0, reach: 0 };
   }
 
-  /** Lets the roof of a stage that the view is close to fade, or come back, over some seconds. True while one is on its way. */
+  /** Takes a tree out of the page's own copies while its ghost is drawn, and puts it back. */
+  private readonly swapTree = ({ kind, index, tree }: StageTree, ghost: boolean): void => {
+    const o = this.spot, mesh = this.groves[kind], size = ghost ? 0 : tree.scale ?? 1;
+    o.position.set(tree.x, tree.y ?? 0, tree.z); o.rotation.set(0, tree.turn, 0); o.scale.set(size, size * (tree.tall ?? 1), size); o.updateMatrix(); o.rotation.set(0, 0, 0);
+    mesh.setMatrixAt(index, o.matrix);
+    mesh.instanceMatrix.addUpdateRange(index * 16, 16);
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+
+  /** Lets the lights of the stages follow the acts, by the people's own clock. With nobody on the grounds there is no act. */
+  private lightStages(): void {
+    const crowd = this.people?.crowd;
+    this.stages.forEach((id, k) => { const place = crowd?.walks.places.findIndex((p) => p.id === id) ?? -1, up = place < 0 ? 0 : stageLight(place, crowd!.hourNow); if (this.stageLights.set(k, up)) this.roofs.setLights(k, up); });
+  }
+
+  /** Lets the roof of a stage that the view is close to fade, or come back, over some seconds, and with it the trees in the way. True while one is on its way. */
   watchStages(view: View, screen: Screen, seconds: number): boolean {
-    const { roofs, marks } = this, before = roofs.shadows;
-    if (!roofs.watch(view, screen.width / screen.height, seconds)) return false;
+    const { roofs, marks } = this, before = roofs.shadows, moved = roofs.watch(view, screen.width / screen.height, seconds), turning = this.stageTrees.watch(roofs.on, view.turn, seconds, this.swapTree);
+    if (!moved) return turning;
     // Without its roof the sun reaches a stage. The picture of the shadows is drawn again once for that, half way through.
     if (roofs.shadows !== before) this.shadow = { x: Infinity, z: 0, reach: 0 };
     this.markers.forEach((m, i) => { const size = roofs.markerAt(m.at) * (i < this.named ? 1 : STYLE.services.markSize), o = this.spot; o.position.set(m.at[0], m.y, m.at[1]); o.scale.setScalar(size); o.updateMatrix(); marks.setMatrixAt(i, o.matrix); });
@@ -295,6 +321,7 @@ export class World {
     else this.flock?.hide();
     this.play.pose(this.seconds, this.still, seenBy(view, screen, s));
     this.signs.geometry.setDrawRange(0, this.lotCards && view.height < STANDS.card.near ? Infinity : this.signs.plain);
+    this.lightStages();
     const start = performance.now();
     this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds, this.seconds);
     this.peopleTime = performance.now() - start;
