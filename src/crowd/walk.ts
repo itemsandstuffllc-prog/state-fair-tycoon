@@ -2,7 +2,7 @@ import { DAY } from '../day/settings.ts';
 import { doorSide, sideFacing } from '../grounds/buildings.ts';
 import { dairyDoor } from '../grounds/dairy-plan.ts';
 import { stallGround } from '../grounds/games.ts';
-import { dropOffOf, furnitureOf, servicesOf, slideOf, stallsOf, trolleyStop, wayOut } from '../grounds/layout.ts';
+import { dropOffOf, furnitureOf, servicesOf, slideOf, smallPaths, stallsOf, trolleyStop, wayOut, yardsOf } from '../grounds/layout.ts';
 import { mainWays } from '../grounds/map.ts';
 import type { GroundsMap, Point } from '../grounds/map.ts';
 import { doorsOf, isOpenBarn } from '../grounds/pens.ts';
@@ -22,8 +22,8 @@ const G = CROWD.ground, P = CROWD.places;
 
 /** What a place is. Halls and restrooms have an inside where nobody is seen. */
 export type PlaceKind = 'stand' | 'ride' | 'game' | 'lift' | 'hall' | 'restroom' | 'service' | 'stage' | 'shade' | 'look';
-/** A spot to stand on and which way to look. */
-export interface Slot { x: number; z: number; turn: number }
+/** A spot to stand on and which way to look, or to sit on when it has a seat, which is how high it is in metres. */
+export interface Slot { x: number; z: number; turn: number; seat?: number }
 /** Somewhere to go: its zone in the simulation's order, the knot of the network it hangs on, the first spot, and a spot for everybody else. A line's spots run from its head. */
 export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number }
 /** A knot: a spot with its zone, or -1 outside the gates. */
@@ -295,6 +295,17 @@ export class Walks {
     return slotsOf(list, at);
   }
 
+  /** The spots before the big outdoor stage: seats on its lowest benches, and room to stand behind the ones after them. The numbers are those that features.ts draws the benches with. */
+  private seating(deck: Point, turn: number, count: number): Slot[] {
+    const { first, every, across, turn: step, wide, deep, high, rise, seats, each, edge, behind } = P.benches, out: Slot[] = [];
+    for (let row = 0; row < seats * 2; row++) for (let k = 0; k < across; k++) {
+      // The upper benches are steps too high for the feet, so there people stand in the gap in front of the next.
+      const sits = row < seats, r = first + (sits ? row : row - 1) * every, a = turn + (k - (across - 1) / 2) * step, long = r + (sits ? edge - deep / 2 : behind), n = Math.floor((r * wide) / each);
+      for (let i = 0; i < n && out.length < count; i++) { const side = (i - (n - 1) / 2) * each, x = deck[0] + Math.sin(a) * long + Math.cos(a) * side, z = deck[1] + Math.cos(a) * long - Math.sin(a) * side; if (sits || this.ground.roomAt(x, z) > G.body + 0.1) out.push({ x, z, turn: turnTo([deck[0] - x, deck[1] - z]), ...(sits ? { seat: high + rise * row } : {}) }); }
+    }
+    return out;
+  }
+
   private layPlaces(): void {
     const { map, zoneOf } = this, taken: Point[] = [], ahead = (x: number, z: number, turn: number, d: number): Slot => ({ x: x + Math.sin(turn) * d, z: z + Math.cos(turn) * d, turn: turn + Math.PI });
     const nearest = (p: Point): Point => { const k = this.knots[this.about(p[0], p[1], 90)[0] ?? 0]!; return [k.x, k.z]; }, stand = G.body + 0.3;
@@ -336,12 +347,20 @@ export class Walks {
     if (birds) { const way = mainWays(map).map((w) => nearestOn(birds.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, spot = ahead(birds.at[0], birds.at[1], turnTo([way[0] - birds.at[0], way[1] - birds.at[1]]), 5.4 + stand + 0.4); this.add('hall', birds.id, zoneOf(birds.zone), spot, [spot], { inside: true }); }
     for (const s of map.stages) {
       const size = P.stages, to = nearest(s.at), turn = turnTo([to[0] - s.at[0], to[1] - s.at[1]]);
-      if (s.look === 'amphitheater') { const way = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, look = turnTo([way[0] - s.at[0], way[1] - s.at[1]]), deck: Point = [s.at[0] - Math.sin(look) * 10, s.at[1] - Math.cos(look) * 10], back = ahead(deck[0], deck[1], look, 23); this.add('stage', s.id, zoneOf(s.zone), back, this.audience(deck, look, 8, size.amphitheater, 1.4)); }
+      if (s.look === 'amphitheater') { const way = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, look = turnTo([way[0] - s.at[0], way[1] - s.at[1]]), deck: Point = [s.at[0] - Math.sin(look) * 10, s.at[1] - Math.cos(look) * 10], back = ahead(deck[0], deck[1], look, 23); this.add('stage', s.id, zoneOf(s.zone), back, this.seating(deck, look, size.amphitheater)); }
       else if (s.look === 'timber-stage' || s.look === 'gazebo') { const r = s.look === 'gazebo' ? 6.5 : 10, spots = this.audience(s.at, turn, r, size[s.look], s.look === 'gazebo' ? 2.6 : 5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots); }
       else if (s.building && map.buildings.find((b) => b.id === s.building)?.kind === 'stage') { const b = map.buildings.find((q) => q.id === s.building)!, box = boxOf(b.polygon), side = sideFacing(box, doorSide(b, map)), face = box.turn + [0, Math.PI / 2, Math.PI, -Math.PI / 2][side]!, spots = this.audience(centroid(b.polygon), face, (side % 2 ? box.length : box.width) / 2 + 3, size.stage, 1.5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots); }
     }
     for (const run of lines) run();
     this.shade(taken);
+    // The fence of every yard that a small path runs along, to stand at and look at the animals.
+    const { off, gap, side, near } = P.fence;
+    yardsOf(map).forEach((y, i) => {
+      const s = Math.sin(y.turn), c = Math.cos(y.turn), out = y.deep / 2 + off, middle: Point = [y.x + s * out, y.z + c * out], n = Math.floor((y.wide - side * 2) / gap) + 1;
+      if (!smallPaths(map).some((w) => nearestOn(middle, w.line).distance < near)) return;
+      const spots = Array.from({ length: n }, (_, k): Slot => { const u = (k - (n - 1) / 2) * gap; return { x: middle[0] + c * u, z: middle[1] - s * u, turn: y.turn + Math.PI }; });
+      this.add('look', `${y.barn}-yard-${i + 1}`, zoneOf(map.buildings.find((b) => b.id === y.barn)?.zone), spots[Math.floor(n / 2)]!, spots);
+    });
     // Statues and landmarks that people stop to look at.
     for (const f of map.landmarks) if (f.look === 'giant-corn' || f.look === 'red-bird') { const spots = this.audience(f.at!, turnTo([nearest(f.at!)[0] - f.at![0], nearest(f.at!)[1] - f.at![1]]), 5.6, 9, 2.2), first = spots[0]; if (first) this.add('look', f.id, zoneOf(f.zone), first, spots); }
   }

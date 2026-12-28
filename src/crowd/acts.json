@@ -1,0 +1,15 @@
+{
+  "for": [6, 16],
+  "acts": {
+    "pause": { "alone": { "idle_neutral_01": 1 } },
+    "line": { "alone": { "idle_neutral_01": 0.36, "idle_breathe_01": 0.24, "idle_look_around_01": 0.2, "cell_phone_textmessage": 0.2 }, "together": { "idle_neutral_01": 0.36, "idle_breathe_01": 0.26, "idle_look_around_01": 0.22, "cell_phone_textmessage": 0.16 } },
+    "board": { "alone": { "idle_neutral_01": 0.4, "idle_look_around_01": 0.35, "cell_phone_textmessage": 0.15, "wave_01": 0.1 } },
+    "eat": { "alone": { "drink_drinking": 0.72, "idle_look_around_01": 0.16, "cell_phone_textmessage": 0.12 }, "together": { "drink_drinking": 0.58, "gestic_talk_relaxed_01": 0.16, "gestic_talk_neutral_01": 0.16, "idle_neutral_01": 0.1 } },
+    "talk": { "alone": { "idle_neutral_01": 0.32, "idle_look_around_01": 0.28, "idle_breathe_01": 0.12, "cell_phone_textmessage": 0.24, "wave_01": 0.04 }, "together": { "gestic_talk_relaxed_01": 0.32, "gestic_talk_neutral_01": 0.32, "idle_neutral_01": 0.22, "idle_breathe_01": 0.14 } },
+    "stage": { "alone": { "cheer_01": 0.4, "claphands_01": 0.42, "idle_neutral_01": 0.14, "wave_01": 0.04 } },
+    "look": { "alone": { "idle_neutral_01": 0.45, "idle_breathe_01": 0.3, "idle_look_around_01": 0.25 } },
+    "rest": { "alone": { "idle_breathe_01": 0.34, "idle_neutral_01": 0.3, "idle_look_around_01": 0.12, "cell_phone_textmessage": 0.24 } },
+    "play": { "alone": { "idle_neutral_01": 0.4, "idle_look_around_01": 0.16, "claphands_01": 0.2, "cheer_01": 0.18, "wave_01": 0.06 } }
+  },
+  "seated": "sit_table_idle_neutral_01"
+}

@@ -25,8 +25,19 @@ export function detailAt(height: number, level: Level): { full: number; middle: 
 /** How much larger than life people are drawn from far off, so that somebody never gets smaller than a few pixels. */
 export const sizeAt = (pixelsPerMetre: number): number => Math.min(D.most, Math.max(1, D.least / (1.7 * pixelsPerMetre)));
 
-/** The people as the page draws them: three shapes for near, middle and far, one for what they carry and one for their shade. Whoever is out of the picture is not sent to the graphics card. */
-export class People {
+/** A way to draw the people of a crowd: the realistic ones, or those built in code. */
+export interface Guests {
+  readonly crowd: Crowd;
+  /** The meshes to put in the scene. */
+  readonly meshes: Mesh[];
+  /** Puts everybody who can be seen where they are. */
+  update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number): void;
+  /** Gives back what the graphics card holds. */
+  dispose(): void;
+}
+
+/** The people built in code, as the page draws them: three shapes for near, middle and far, one for what they carry and one for their shade. Whoever is out of the picture is not sent to the graphics card. */
+export class People implements Guests {
   readonly crowd: Crowd;
   /** The meshes to put in the scene. */
   readonly meshes: Mesh[];

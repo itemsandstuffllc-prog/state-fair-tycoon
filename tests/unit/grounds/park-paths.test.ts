@@ -11,9 +11,11 @@ const spot = (id: string): Point => [...map.attractions, ...map.landmarks, ...ma
 const steps = (line: readonly Point[]): Point[] => { const n = Math.ceil(lengthOf(line) * 2); return Array.from({ length: n + 1 }, (_, i) => pointAlong(line, (lengthOf(line) * i) / n).at); };
 const reach = (p: Point): number => Math.min(...paths.map((w) => nearestOn(p, w.line).distance));
 
-describe('the paths of the nature park', () => {
+describe('the small paths of the nature park and the cattle yards', () => {
   it('are small, with a width of their own', () => {
-    expect(paths).toHaveLength(4);
+    // Four in the park, and the one by the cattle yards.
+    expect(paths).toHaveLength(5);
+    expect(paths.at(-1)!.id).toBe('cattle-yard-path');
     for (const w of paths) { expect(w.width).toBeGreaterThanOrEqual(3); expect(w.width).toBeLessThanOrEqual(6); }
   });
   it('run under the park gate and come close to every place in the park', () => {

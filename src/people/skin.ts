@@ -30,21 +30,22 @@ vec3 objectNormal = spin(turnA, normal), follow = placeA + spin(turnA, position 
 if (limb.z < .995) { boneAt(uWho, boneB, placeB, turnB); objectNormal = mix(spin(turnB, normal), objectNormal, limb.z); follow = mix(placeB + spin(turnB, position - uRest[boneB]), follow, limb.z); }`;
 const PLACE = `vec3 transformed = follow; vPic = uv; int dye = int(play.w + .5); vTop = dye > 0 ? uDyes[dye / 64] : vec3(-1.); vBottom = dye > 0 ? uDyes[${CROWD.clothes.tops.length} + dye % 64 - 1] : vec3(-1.);`;
 // The cloth keeps its own folds and wear: only its colour goes, and how much lighter or darker each spot is than the cloth on the whole stays.
-const CLOTH = `vec3 seen = texture2D(uPicture, vPic).rgb, mark = texture2D(uMarks, vPic).rgb; if (mark.b < .4) discard;
+const CLOTH = `if (uTurn.y - uTurn.x < 1.) { float turn = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (turn < uTurn.x || turn >= uTurn.y) discard; }
+vec3 seen = texture2D(uPicture, vPic).rgb, mark = texture2D(uMarks, vPic).rgb; if (mark.b < .4) discard;
 float lightness = dot(seen, vec3(.2126, .7152, .0722));
 if (vTop.r >= 0.) { vec2 fold = pow(lightness * uEven + .02, vec2(uFold)); seen = mix(seen, vTop * min(fold.x, 1.9), mark.r * step(.0001, uEven.x)); seen = mix(seen, vBottom * min(fold.y, 1.9), mark.g * step(.0001, uEven.y)); }
 diffuseColor.rgb = seen * mix(.8, 1., smoothstep(0., .8, vWorld.y));`;
 
-/** The material of one person: the grounds' own, with that person's body and pictures. */
-export function skinOf(who: number, bones: DataTexture, picture: Texture, marks: Texture): MeshLambertMaterial {
+/** The material of one person: the grounds' own, with that person's body and pictures. Turn is the part of the pixels that this copy takes, from 0 to 1, while two levels of detail take turns. */
+export function skinOf(who: number, bones: DataTexture, picture: Texture, marks: Texture, turn: { value: Vector2 } = { value: new Vector2(-1, 2) }): MeshLambertMaterial {
   const m = material('solid'), grounds = m.onBeforeCompile, { places } = frameOf(who), rest = Array.from({ length: BONES }, (_, b) => new Vector3(places[b * 3], places[b * 3 + 1], places[b * 3 + 2])), dyes = DYES.map((d) => new Color(d)), even = brightnessOf(who).map((v) => (v > 0 ? 1 / v : 0));
   m.vertexColors = false;
   m.side = DoubleSide;
   m.onBeforeCompile = (shader, renderer) => {
     grounds.call(m, shader, renderer);
-    Object.assign(shader.uniforms, { uBones: { value: bones }, uWho: { value: who }, uRest: { value: rest }, uDyes: { value: dyes }, uPicture: { value: picture }, uMarks: { value: marks }, uEven: { value: new Vector2(even[0], even[1]) }, uFold: { value: CROWD.clothes.fold } });
+    Object.assign(shader.uniforms, { uBones: { value: bones }, uWho: { value: who }, uRest: { value: rest }, uDyes: { value: dyes }, uPicture: { value: picture }, uMarks: { value: marks }, uEven: { value: new Vector2(even[0], even[1]) }, uFold: { value: CROWD.clothes.fold }, uTurn: turn });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${BODY}`).replace('#include <beginnormal_vertex>', SLOPE).replace('#include <begin_vertex>', PLACE);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uPicture, uMarks; uniform vec2 uEven; uniform float uFold; varying vec2 vPic; varying vec3 vTop, vBottom;').replace('#include <alphamap_fragment>', CLOTH);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uPicture, uMarks; uniform vec2 uEven, uTurn; uniform float uFold; varying vec2 vPic; varying vec3 vTop, vBottom;').replace('#include <alphamap_fragment>', CLOTH);
   };
   m.customProgramCacheKey = () => 'people';
   return m;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { smallPaths } from '../../../src/grounds/layout.ts';
-import { inside, nearestOn } from '../../../src/grounds/shapes.ts';
+import { smallPaths, yardsOf } from '../../../src/grounds/layout.ts';
+import { cornersOf } from '../../../src/grounds/pens.ts';
+import { closed, inside, nearestOn } from '../../../src/grounds/shapes.ts';
 import { solidsOf, standsIn } from '../../../src/crowd/ground.ts';
 import { Walks, zoneIndex } from '../../../src/crowd/walk.ts';
 import { map, nearestThing, walks } from './grounds.ts';
@@ -71,6 +72,23 @@ describe('the walking network', () => {
       while (k !== p.knot) { const { x, z } = walks.knots[k]!; if (paths.some((w) => nearestOn([x, z], w.line).distance < 1)) on++; k = next[k]!; }
       expect(on, id).toBeGreaterThan(5);
     }
+  });
+  it('takes in the path by the cattle yards, with a row of spots at each fence, looking in', () => {
+    const path = smallPaths(map).find((w) => w.id === 'cattle-yard-path')!, on = walks.knots.flatMap((k, i) => (nearestOn([k.x, k.z], path.line).distance < 0.1 ? [i] : [])), far = walks.farTo(walks.doors[0]!.knots[0]!);
+    expect(on.length).toBeGreaterThan(30);
+    for (const k of on) expect(Number.isFinite(far[k]!)).toBe(true);
+    const yards = yardsOf(map).filter((y) => y.kinds.includes('cow')), fences = walks.places.filter((p) => p.kind === 'look' && p.id.includes('-yard-'));
+    expect(yards.length).toBe(3); expect(fences).toHaveLength(3);
+    for (const p of fences) {
+      expect(p.slots.length).toBeGreaterThan(8); expect(p.zone).toBe(4);
+      const y = yards.reduce((a, b) => (Math.hypot(b.x - p.at.x, b.z - p.at.z) < Math.hypot(a.x - p.at.x, a.z - p.at.z) ? b : a)), ring = closed(cornersOf(y));
+      for (const s of p.slots) { const d = nearestOn([s.x, s.z], ring).distance; expect(d).toBeGreaterThan(0.6); expect(d).toBeLessThan(1.2); expect(inside([s.x + Math.sin(s.turn) * 2, s.z + Math.cos(s.turn) * 2], cornersOf(y))).toBe(true); }
+    }
+  });
+  it('has seats only on the low benches of the big outdoor stage', () => {
+    const seated = walks.places.flatMap((p) => p.slots.filter((s) => s.seat).map((s) => ({ p, s })));
+    expect(seated.length).toBeGreaterThan(20);
+    for (const { p, s } of seated) { expect(p.id).toMatch(/amphitheater$/); expect(map.stages.find((q) => q.id === p.id)!.look).toBe('amphitheater'); expect(s.seat).toBeLessThan(0.9); }
   });
   it('comes out the same every time', () => {
     const again = new Walks(map);

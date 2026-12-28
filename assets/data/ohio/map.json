@@ -1523,6 +1523,15 @@
       "width": 5,
       "line": [[760, 285.3], [770, 262], [777.5, 240], [777.5, 226], [790, 200], [801, 187], [802, 168], [806, 152], [812, 149]],
       "note": "December 28, 2026: the route is ours. The printed map shows no paths in the park. It passes the statue and the giant ear of corn, and ends beside the pond stage. Width is in metres."
+    },
+    {
+      "id": "cattle-yard-path",
+      "nameKey": "Voinovich Livestock Center",
+      "source": "proposal",
+      "confidence": "low",
+      "width": 5,
+      "line": [[126, 534], [126, 393.5], [130, 389.5], [230, 389.5], [234, 393.5], [234, 534]],
+      "note": "December 28, 2026: the route is ours. The printed map shows no path here. It leaves the walkway north of the livestock center, runs along the fence of the cattle yards on its south side, and comes back on the other side. Width is in metres."
     }
   ],
   "transport": {

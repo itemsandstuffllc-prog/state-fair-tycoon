@@ -16,7 +16,7 @@ import { groundLayers, lightField, nightLights } from './ground.ts';
 import { boothsOf, furnitureOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap } from './map.ts';
-import type { People } from './people.ts';
+import type { Guests } from './people.ts';
 import { driftLights, standingLights, stripGeometry, stripMaterial } from './lights.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
 import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
@@ -70,7 +70,7 @@ export class World {
   private herds: Mesh[] = [];
   /** The living animals. From far off all animals are too small to see and are left out. */
   private flock: Flock | null = null;
-  private people: People | null = null;
+  private people: Guests | null = null;
   private readonly seed: number | undefined;
   private seconds = 0;
   /** The second of the day's clock, for the small moves of people who stand. */
@@ -220,8 +220,12 @@ export class World {
     this.shadow = { x: Infinity, z: 0, reach: 0 };
   }
 
-  /** Puts the people on the grounds. They follow the clock of the day, not the one that turns the rides. */
-  setPeople(people: People): void { this.people = people; this.scene.add(...people.meshes); }
+  /** Puts the people on the grounds, in place of those who were there. They follow the clock of the day, not the one that turns the rides. */
+  setPeople(people: Guests): void {
+    if (this.people) { this.scene.remove(...this.people.meshes); this.people.dispose(); }
+    this.people = people;
+    this.scene.add(...people.meshes);
+  }
 
   /** Puts everything that moves where it is at a second. The still parts of the fair are not touched. Held still, the animals stand or eat instead of stopping in mid step. */
   pose(seconds: number, still = false): void {

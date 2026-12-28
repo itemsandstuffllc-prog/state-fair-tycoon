@@ -4,9 +4,15 @@ import { DayController } from '../day/controller.ts';
 import { mixLight, stillLight } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
 import { DayView } from '../day/view.ts';
-import { levelFor, peopleSetting } from '../crowd/address.ts';
+import { guestSetting, levelFor, peopleSetting } from '../crowd/address.ts';
+import type { GuestSetting } from '../crowd/address.ts';
 import { Crowd } from '../crowd/crowd.ts';
+import { folkMaker } from '../crowd/folk.ts';
+import { openWardrobe } from '../people/crowd.ts';
+import type { Wardrobe } from '../people/crowd.ts';
 import { People } from './people.ts';
+import type { Guests } from './people.ts';
+import { RealPeople } from './realistic.ts';
 import { CROWD } from '../crowd/settings.ts';
 import { Walks } from '../crowd/walk.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
@@ -47,7 +53,8 @@ let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World
 let moving = address.motion ?? !calm, seconds = address.time ?? 0, labelled: View | null = null;
 const ANIMAL_SETTINGS: readonly AnimalSetting[] = ['realistic', 'modeled', 'code'];
 let animals: AnimalSetting = address.animals ?? 'realistic';
-let people: People | null = null, spent = 0;
+let people: Guests | null = null, spent = 0;
+let guests: GuestSetting = guestSetting(location.search), walks: Walks | null = null, wardrobe: Wardrobe | null = null;
 // How far the light has gone over from the Day and Night buttons to the clock of a running day.
 let onClock = 0, clockGoal = 0, lit = -1;
 
@@ -94,6 +101,24 @@ function setAnimals(setting: AnimalSetting): void {
   animals = setting;
   for (const name of ANIMAL_SETTINGS) get(`animals-${name}`).setAttribute('aria-pressed', String(setting === name));
   hideTip();
+  stale = true;
+}
+
+/** Draws the guests another way: realistic people, or figures built in code. The day goes on, and the grounds fill at once with as many as there were. */
+async function setGuests(setting: GuestSetting): Promise<void> {
+  guests = setting;
+  for (const name of ['realistic', 'code'] as const) get(`guests-${name}`).setAttribute('aria-pressed', String(setting === name));
+  const size = peopleSetting(location.search);
+  if (!world || size === 'none') return;
+  if (setting === 'realistic' && !wardrobe) {
+    try { wardrobe = await openWardrobe(); } catch (error) { console.error(error); if (guests === setting) await setGuests('code'); return; }
+    // Somebody may have pressed the other button while the pictures came.
+    if (guests !== setting) return;
+  }
+  const level = size ?? levelFor(touch), most = CROWD.levels[level], { seed } = asked.settings;
+  walks ??= new Walks(map, gradeSetting(location.search));
+  people = setting === 'realistic' ? new RealPeople(new Crowd(walks, most, seed, () => folkMaker(seed)), level, wardrobe!, seed) : new People(new Crowd(walks, most, seed), level);
+  world.setPeople(people);
   stale = true;
 }
 
@@ -148,6 +173,7 @@ get('day').addEventListener('click', () => setNight(false));
 get('night').addEventListener('click', () => setNight(true));
 get('motion').addEventListener('click', () => setMotion(!moving));
 for (const name of ANIMAL_SETTINGS) get(`animals-${name}`).addEventListener('click', () => setAnimals(name));
+for (const name of ['realistic', 'code'] as const) get(`guests-${name}`).addEventListener('click', () => { if (guests !== name) void setGuests(name); });
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
 const asked = readDay(location.search), day = new DayController(asked.settings);
@@ -287,11 +313,7 @@ function open(): void {
   world.resize(screen);
   const most = peopleSetting(location.search);
   world.lotCards = (most === 'none' || !most ? levelFor(touch) : most) !== 'low';
-  if (most !== 'none') {
-    const level = most ?? levelFor(touch);
-    people = new People(new Crowd(new Walks(map, gradeSetting(location.search)), CROWD.levels[level], asked.settings.seed), level);
-    world.setPeople(people);
-  }
+  void setGuests(guests);
   get('notice').hidden = true;
   setNight(nightGoal === 1);
   setMotion(moving);
