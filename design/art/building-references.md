@@ -318,7 +318,7 @@ In the game: a flat roof, so the roof needs equipment on it, and the tall canopy
 
 ## Game stalls and ticket booths
 
-Source: seen in the chairlift photos, from above and at a distance. An eye-level photo from the front would still help.
+Source: seen in the chairlift photos, from above and at a distance, and two eye-level photos of balloon games from Alex on December 28, described at the end of this section.
 
 - A long game trailer with a counter down one side, a row of stools at the counter, a stars and stripes awning, and prizes hung in a row along the top. Players sit side by side and race.
 - A small square stall under a blue peaked top with a star pattern, with prizes hung around all four sides.
@@ -326,6 +326,25 @@ Source: seen in the chairlift photos, from above and at a distance. An eye-level
 - A game trailer whose whole side is one loud painted picture.
 - Ticket booths: tall, narrow blue boxes with a yellow sign on top, standing alone in the open.
 - Kiddie rides sit under small round tops in bright stripes. The carousel has a round top with a red, blue and yellow starburst and an ornate gold rim.
+
+### Balloon game, from the front
+
+Source: two photos from Alex on December 28 of balloon popping games at fairs. The names on the signs, the cartoon figures, the pictures on the skirts and back walls, and the prizes themselves are not copied. The people in the photos are not described.
+
+**What each one shows**
+
+1. **A square stall at dusk, open on two sides.** A peaked tent top in pink and teal stripes with white bands rises behind a tall sign band. The sign band has big block letters on a shaped panel and a row of bulbs along its top edge. An awning flips up on each open side, and its whole underside is covered in rows of warm bulbs. Soft toys hang in thick bunches from the awning edge and down the corner posts, so the top half of the stall is a wall of prizes. Below them, a board of balloons in mixed colors, packed in tight rows. Small diamond cards along the foot of the board mark the prize sizes. A waist-high counter runs round the open sides with a bright printed skirt to the ground. One worker stands behind the counter. Players stand at it. Flags fly from poles that lean out from the roof corners.
+2. **A long game trailer by day.** One whole side lifts up as an awning. Its underside is painted and carries strips of small lights. A sign stands on a metal frame on the roof: each letter is cut out on its own, each a different color, each studded with bulbs, and two letters are swapped for balloon shapes. Cut-out bunches of balloons sit on a rail above the letters. The back wall is painted blue with pictures of balloons. Soft toys hang on a wire grid in blocks of one color each: a red block, a purple block, a white block. Two balloon boards side by side. A counter skirt in red and white triangles with spots, and a teal band with white stars along the top. A low metal rail stands a step in front of the counter to keep players back. Two workers sit out front under a beach umbrella. A small ticket machine stands at one end.
+
+**What goes into the game**
+
+- **A new game: the balloon game.** A board of balloons in tight rows, a counter, players who throw, and balloons that pop and are blown up again. It gets an invented name.
+- **Two bodies.** A square stall under a striped peaked top, open on two sides. A long trailer with one side lifted as an awning.
+- **The prize wall.** Soft toys hung in bunches from the awning edge and down the posts, and in blocks of one color on a wire grid. Ours are plain round animals in the stall's colors, never a known character.
+- **Parts for every game stall.** A flip-up awning with lights on its underside, a printed counter skirt in simple shapes (triangles, spots, stars), prize size cards, a low rail in front of the counter, a worker's umbrella, a ticket machine at the end, a sign of cut-out letters on a roof frame.
+- **Bulbs.** These photos show them, so a game stall may carry bulb rows under its awning and on its standing letters. The balloon game does, and at most one other game stall. Big bulb signs on buildings stay on the drop tower and the giant slide.
+- **Flags** stay plain stripes or pennants in the stall's own colors, as on the food stands.
+- **Grades.** A worn stall has gaps in the balloon board, few prizes, dead bulbs and a faded skirt. A top one is the full wall of prizes with every light working.
 
 ## Long modern hall north of 17th Avenue
 
@@ -437,6 +456,5 @@ Two photos of each is plenty. A view that shows the roof helps most, since the g
 
 1. One livestock barn up close.
 2. Fine arts building, as it looks now. Its current state is not confirmed.
-3. A game stall from the front, at eye level.
-4. The butterfly house in the nature park, and where it and the bird house sit.
-5. The state-run food court, the kiddie ride area up close, and one of the other gates.
+3. The butterfly house in the nature park, and where it and the bird house sit.
+4. The state-run food court, the kiddie ride area up close, and one of the other gates.
