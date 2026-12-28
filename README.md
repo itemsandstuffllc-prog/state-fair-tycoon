@@ -17,6 +17,18 @@
 
 ---
 
+## Run it
+
+State Fair Tycoon runs in a browser. It needs Node 22.18 or newer.
+
+```
+npm install      # once
+npm run dev      # opens the game on your own machine, at the address it prints
+npm run build    # writes the finished site to dist/
+```
+
+`npm test` checks that the game gives the same numbers as the simulation in `sim/`. Add `?start=today` to the address to load today's fair.
+
 ## Make me a game
 
 Open Claude Code in a copy of this repository and say what you want:

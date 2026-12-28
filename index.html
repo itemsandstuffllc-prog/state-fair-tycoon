@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State Fair Tycoon</title>
+<!-- An empty icon, so the browser does not ask the server for one. -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<header>
+  <h1 id="fair-name"></h1>
+  <p id="settings-line"></p>
+</header>
+<main>
+  <form id="controls" novalidate>
+    <label>Seed <input id="seed" type="text" inputmode="numeric" autocomplete="off" aria-describedby="seed-help"></label>
+    <label>Start <select id="start"></select></label>
+    <label>Manager <select id="manager"></select></label>
+    <button id="run" type="submit">Run season</button>
+    <p id="seed-help">The same seed and choices always give the same season.</p>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="results" hidden>
+    <h2 id="results-title"></h2>
+    <div id="summary"></div>
+    <h2>Day by day</h2>
+    <p class="note">Net here is the day's income less the costs of running that day. Wages, insurance and other season costs come out at the end. Select a day's satisfaction score to see what made it.</p>
+    <div id="days"></div>
+  </section>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>
