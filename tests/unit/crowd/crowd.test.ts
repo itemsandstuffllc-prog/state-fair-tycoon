@@ -210,7 +210,7 @@ describe('what people do', () => {
   it('go to a stage only when an act is on', () => {
     const crowd = new Crowd(walks, 3000, 1);
     let seen = 0;
-    run(crowd, saturday, 2, 9, null, () => { for (const p of crowd.parties) if (p.place?.kind === 'stage' && p.doing === 'stay' && p.t0 > (crowd as unknown as { now: number }).now - 0.3) { seen++; expect(crowd.playing(walks.places.indexOf(p.place))).toBe(true); } }, 0.5);
+    run(crowd, saturday, 2, 9, null, () => { for (const p of crowd.parties) if (p.place?.kind === 'stage' && !p.place.slots[0]!.ways && p.doing === 'stay' && p.t0 > (crowd as unknown as { now: number }).now - 0.3) { seen++; expect(crowd.playing(walks.places.indexOf(p.place))).toBe(true); } }, 0.5);
     expect(seen).toBeGreaterThan(20);
   }, 30_000);
 });

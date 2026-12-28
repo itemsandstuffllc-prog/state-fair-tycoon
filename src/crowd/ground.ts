@@ -13,6 +13,7 @@ import { plainGrade, standGround, standLook } from '../grounds/stands.ts';
 import type { Grade } from '../grounds/stands.ts';
 import { STANDS, STYLE } from '../grounds/style.ts';
 import { CROWD } from './settings.ts';
+import { blocksOf, edgeOf } from './theater.ts';
 
 // Where a guest may stand and walk, as a picture of the ground in square cells. It knows everything that stands on the grounds and nothing about drawing.
 
@@ -36,11 +37,11 @@ const patch = (x: number, z: number, turn: number, wide: number, back: number, f
 /** Everything solid on the grounds: outlines, round things and thin lines, with how much room each needs. */
 export interface Solids { rings: { ring: readonly Point[]; what: string; gap: number }[]; rounds: { at: Point; r: number; what: string }[]; lines: { line: readonly Point[]; r: number; what: string }[] }
 
-/** The benches before the big outdoor stage, by row from the front and place in the row, with the turn that each lies in. The numbers are those that features.ts draws them with. */
-export function benchesOf(deck: Point, turn: number): { row: number; ring: Point[] }[] {
-  const { first, every, across, turn: step, wide, deep, rows } = CROWD.places.benches;
-  return Array.from({ length: rows * across }, (_, i) => { const row = Math.floor(i / across), a = turn + ((i % across) - (across - 1) / 2) * step, r = first + row * every; return { row, ring: patch(deck[0], deck[1], a, r * wide, r - deep / 2, r + deep / 2) }; });
-}
+/** A spot of the bowl before the big outdoor stage, on the ground of the fair. The deck is its middle and turn the way to the audience. */
+const inBowl = (deck: Point, turn: number, [x, z]: Point): Point => { const c = Math.cos(turn), s = Math.sin(turn); return [deck[0] + x * c + z * s, deck[1] - x * s + z * c]; };
+
+/** The outlines of the benches before the big outdoor stage as they are drawn, by row from the front, with how high the ground and the bench on it are. */
+export const benchesOf = (deck: Point, turn: number): { row: number; ring: Point[]; ground: number; high: number }[] => blocksOf().filter((b) => b.kind === 'bench').map((b) => ({ row: b.row, ground: b.y, high: b.high, ring: patch(b.x, b.z, b.turn, b.wide, -b.deep / 2, b.deep / 2).map((p) => inBowl(deck, turn, p)) }));
 
 /** Lists everything that a guest may not walk through. */
 export function solidsOf(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade): Solids {
@@ -60,7 +61,7 @@ export function solidsOf(map: GroundsMap, gradeOf: (index: number) => Grade = pl
     if (!f.at || ('building' in f && f.building)) continue;
     const look = f.look ?? '', at = f.at, turn = faces(at);
     if (spots[look]) round(at, look === 'carousel' ? (spots[look] * LANDMARK_CAROUSEL) / 9 : spots[look], look);
-    if (look === 'amphitheater') { ring(patch(at[0], at[1], turn, 17, -15, -5), 'stage'); for (const b of benchesOf([at[0] - Math.sin(turn) * 10, at[1] - Math.cos(turn) * 10], turn)) ring(b.ring, 'bench'); }
+    if (look === 'amphitheater') { ring(patch(at[0], at[1], turn, 17, -15, -5), 'stage'); ring(edgeOf().map((p) => inBowl([at[0] - Math.sin(turn) * 10, at[1] - Math.cos(turn) * 10], turn, p)), 'bowl'); }
     if (look === 'timber-stage') round(at, 8.6, 'stage');
     if (look === 'mesh-house') ring(patch(at[0], at[1], turn, 16.6, -5.4, 5.4), 'building');
     if (look === 'timber-arch') for (const x of [-5, 5]) round([at[0] + Math.cos(turn) * x, at[1] - Math.sin(turn) * x], 1.9, 'gate');

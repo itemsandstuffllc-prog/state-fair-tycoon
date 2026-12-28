@@ -22,6 +22,14 @@ export function actOn(stage: number, clock: number): { number: number; since: nu
   return { number: Math.floor(at / A.every), since: Math.min(since, clock - A.from) * DAY.secondsPerHour, left: Math.min(A.long - since, A.to - clock) * DAY.secondsPerHour };
 }
 
+/** How many seconds it is from an hour of the fair's clock to the end of the act that is on at a stage, or of the next one if that begins within so many hours. 0 when there is none. */
+export function untilEnd(stage: number, clock: number, within: number): number {
+  const on = actOn(stage, clock);
+  if (on) return on.left;
+  const at = clock + stage * 0.37, wait = Math.max(A.from - clock, A.every - (at % A.every)), next = actOn(stage, clock + wait + 1e-6);
+  return wait <= within && next ? wait * DAY.secondsPerHour + next.left : 0;
+}
+
 /** Draws a performer from the seed and their number: an adult, and the colours of their clothes. */
 export function performerOf(seed: number, number: number): Guest {
   const next = random(Math.imul(seed + 11, 0x9e3779b1) ^ Math.imul(number + 1, 0xc2b2ae35));

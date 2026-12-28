@@ -74,7 +74,7 @@ export class RealPeople implements Guests {
 
   /** Puts everybody who can be seen where they are and lets them do what they do. Held still, nobody goes on with their clip. Seconds are those of the day's clock, by which everybody moves. Real are the page's own, by which they make their gestures; left out, both are the same. */
   update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number, real = seconds): void {
-    const { crowd, drawn } = this, { pose, move, speed, pace, act, many, seat, count } = crowd.show(seen, still), gone = this.at < 0 ? 0 : Math.min(1.5, Math.max(0, seconds - this.at)), big = Math.max(sizeAt(pixels), afar(seen.height).tall), carried = shareAt(seen.height / D.small[this.level], D.things), tp = this.pose.array as Float32Array, tm = this.move.array as Float32Array;
+    const { crowd, drawn } = this, { pose, move, speed, pace, act, many, seat, floor, count } = crowd.show(seen, still), gone = this.at < 0 ? 0 : Math.min(1.5, Math.max(0, seconds - this.at)), big = Math.max(sizeAt(pixels), afar(seen.height).tall), carried = shareAt(seen.height / D.small[this.level], D.things), tp = this.pose.array as Float32Array, tm = this.move.array as Float32Array;
     // How much natural time went by, and how much faster than that the day runs. When the day stands still, so does everybody.
     const own = this.real < 0 || gone === 0 ? 0 : Math.min(1.5, Math.max(0, real - this.real)), natural = gone > 0 && own === 0 ? gone : own, fast = natural > 0 ? gone / natural : 0;
     this.real = real; this.lived += natural;
@@ -96,9 +96,10 @@ export class RealPeople implements Guests {
       s.act = act[i]!;
       // Held still, nobody is caught between two clips.
       if (still && was !== s.clip) drawn.hide(figure);
-      const y = seat[i]! > 0 ? seat[i]! + PEOPLE.seat - hipsOf(who.guest.who, SEATED) * who.guest.size : 0;
+      const y = floor[i]! + (seat[i]! > 0 ? seat[i]! + PEOPLE.seat - hipsOf(who.guest.who, SEATED) * who.guest.size : 0);
       drawn.put(figure, pose[k]!, pose[k + 1]!, turn, s.clip, speed[i]! * fast, y);
-      if (!who.thing || carried <= 0 || n >= this.pose.count) continue;
+      // What people have with them is drawn on the level ground, so a stroller is left out of sight while its people sit.
+      if (!who.thing || carried <= 0 || n >= this.pose.count || ((floor[i]! > 0.1 || seat[i]! > 0) && who.thing === 'stroller')) continue;
       // A stroller is pushed ahead, and stands beside whoever has stopped.
       const pram = who.thing === 'stroller', side = s.act === WALK ? 0 : D.beside;
       s.beside = fresh || still ? side : s.beside + (side - s.beside) * Math.min(1, natural * 4);

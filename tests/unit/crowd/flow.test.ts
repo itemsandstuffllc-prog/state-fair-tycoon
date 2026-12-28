@@ -7,7 +7,10 @@ import { benchesOf } from '../../../src/crowd/ground.ts';
 import type { HourCrowd } from '../../../src/crowd/numbers.ts';
 import { MOST, actOn, castAt, performerOf } from '../../../src/crowd/performers.ts';
 import { CROWD } from '../../../src/crowd/settings.ts';
+import { runsInto, wayRound } from '../../../src/crowd/round.ts';
+import { blocksOf, floorAt, groundOf } from '../../../src/crowd/theater.ts';
 import { gateFiles } from '../../../src/crowd/walk.ts';
+import type { Point } from '../../../src/grounds/map.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import { DAY } from '../../../src/day/settings.ts';
 import type { Seen } from '../../../src/grounds/camera.ts';
@@ -38,7 +41,7 @@ describe('a line', () => {
         folk.slice(1).forEach((f, k) => {
           const a = folk[k]!, p = at.get(a)!, r = at.get(f)!;
           pairs++;
-          expect(inner.spot[f]! - inner.spot[a]!, walks.places[i]!.id).toBeGreaterThan(1 - 1e-3);
+          expect(inner.spot[f]! - inner.spot[a]!, `${walks.places[i]!.id} ${q.line.map((p) => `${p.id}:${p.row.map((o) => `${o}/${inner.goes[o]}/${inner.spot[o]}/${inner.lined[o]}`)}`)} ${f} ${a}`).toBeGreaterThan(1 - 1e-3);
           // Round a bend the straight way is a little shorter than the way along the line.
           expect(Math.hypot(p.x - r.x, p.z - r.z), walks.places[i]!.id).toBeGreaterThan(GAP * 0.6);
         });
@@ -65,6 +68,48 @@ describe('a line', () => {
     expect(checked).toBeGreaterThan(1); expect(done).toBeLessThan(most);
   }, 60_000);
   it('has a party stand together', () => { const crowd = start(); run(crowd, 9.9, 10, seen, () => { const inner = crowd as unknown as Inner; for (const q of inner.queues.values()) for (const p of q.line) p.row.slice(1).forEach((f, k) => expect(inner.goes[f]! - inner.goes[p.row[k]!]!).toBeLessThanOrEqual(1)); }); }, 30_000);
+});
+
+describe('walking round a line', () => {
+  const free = (): boolean => true, row = (from: number, n: number): Point[] => Array.from({ length: n }, (_, i): Point => [0, from + i * GAP]), size = { half: 0.8, long: 1.5 }, long = (a: Point, way: { at: Point }[]): number => way.reduce((s, t, i) => { const b = i ? way[i - 1]!.at : a; return s + Math.hypot(t.at[0] - b[0], t.at[1] - b[1]); }, 0);
+  it('goes straight where nobody stands, and round the end or through a gap where people do', () => {
+    expect(wayRound([-5, 0], [5, 0], [[row(3, 6)]], size, free)).toEqual([{ at: [5, 0], file: false }]);
+    for (const lines of [[row(0, 8)], [row(0, 8), row(7.55, 8), row(15.1, 8)]]) for (let z = -0.5; z < 18; z += 0.7) for (const to of [-3, 4, 12] as const) {
+      const a: Point = [-4, z], b: Point = [4, to], way = wayRound(a, b, [lines], size, free);
+      let at = a;
+      for (const t of way) { if (runsInto(at, t.at, lines, 0)) expect.fail(`through the people from ${at} to ${t.at}`); if (t.file) expect(Math.min(...lines.flat().map(([x, y]) => { const u = Math.min(1, Math.max(0, ((x - at[0]) * (t.at[0] - at[0]) + (y - at[1]) * (t.at[1] - at[1])) / Math.hypot(t.at[0] - at[0], t.at[1] - at[1]) ** 2)); return Math.hypot(at[0] + (t.at[0] - at[0]) * u - x, at[1] + (t.at[1] - at[1]) * u - y); }))).toBeGreaterThan(0.9); at = t.at; }
+      expect(at).toEqual(b);
+      expect(long(a, way)).toBeLessThan(Math.hypot(8, z - to) + 20);
+    }
+  });
+  it('finds a gap when the line shuts the way from wall to wall', () => {
+    const wall = (a: Point, b: Point): boolean => [a, b].every(([, z]) => z > -0.6 && z < 20), way = wayRound([-4, 3], [4, 3], [[row(0, 8), row(7.55, 8), row(15.1, 7)]], size, wall);
+    expect(way.some((t) => t.file)).toBe(true); expect(way.at(-1)!.at).toEqual([4, 3]);
+  });
+  /** How often anybody who walks crosses between two people who stand in a line next to each other, and for how many minutes people walked. */
+  const crossings = (seed: number, from: number, to: number, seen: Seen): { n: number; minutes: number } => {
+    const crowd = start(seed), inner = crowd as unknown as Inner & { ahead: Int32Array }, side = (a: Point, b: Point, p: Point): number => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    let old = new Map<number, Point>(), n = 0, steps = 0;
+    run(crowd, from, to, seen, () => {
+      const at = spots(crowd), now = new Map<number, Point>(), pairs: [Point, Point][] = [];
+      for (const [f, s] of at) now.set(f, [s.x, s.z]);
+      for (const q of inner.queues.values()) for (const p of q.line) for (const f of p.folk) { const a = inner.ahead[f]!, b = now.get(f), c = a >= 0 ? now.get(a) : undefined; if (b && c && inner.lined[f] === 2 && inner.lined[a] === 2 && Math.hypot(b[0] - c[0], b[1] - c[1]) < 1.2) pairs.push([b, c]); }
+      for (const [f, b] of now) { const a = old.get(f); if (!a || inner.lined[f] === 2) continue; steps++; for (const [c, d] of pairs) if (Math.abs(c[0] - b[0]) < 1.5 && Math.abs(c[1] - b[1]) < 1.5 && side(c, d, a) * side(c, d, b) < 0 && side(a, b, c) * side(a, b, d) < 0) n++; }
+      old = now;
+    });
+    return { n, minutes: steps / 600 };
+  };
+  it('is what people do: next to nobody walks between two who wait', () => {
+    for (const seen of [seenAt(300, 190, 95), seenAt(-28, 50, 95), seenAt(-25, -715, 112)]) { const { n, minutes } = crossings(1, seen.z < -500 ? 0.3 : 9.9, seen.z < -500 ? 0.8 : 10.3, seen); expect(minutes).toBeGreaterThan(20); expect(n / minutes).toBeLessThan(0.15); }
+  }, 60_000);
+  it('leaves nobody stuck: every way ends, and in a bounded time', () => {
+    const crowd = start(), since = new Map<Party, { goal: number; at: number }>();
+    let worst = 0, ways = 0;
+    run(crowd, 9.9, 11.5, seenAt(300, 190, 160), (hour) => { const now = hour * HOUR; for (const p of crowd.parties) { const s = since.get(p); if (p.doing !== 'walk') { if (s) ways++; since.delete(p); } else if (!s || s.goal !== p.goal) since.set(p, { goal: p.goal, at: now }); else worst = Math.max(worst, (now - s.at) - 60 - walks.farTo(p.goal)[p.knot]! / 0.7); } }, 0.2);
+    expect(ways).toBeGreaterThan(300);
+    // The longest walk across the fair takes a few minutes. Nobody is much later than that.
+    expect(worst).toBeLessThan(200);
+  }, 60_000);
 });
 
 describe('the main gate', () => {
@@ -114,7 +159,33 @@ describe('the stages', () => {
       line.slice(1).forEach(([x, z], k) => { const [a, b] = line[k]!, n = Math.ceil(Math.hypot(x - a, z - b) / 0.1) + 1; for (let j = 0; j <= n; j++) expect(inBench(a + ((x - a) * j) / n, b + ((z - b) * j) / n)).toBe(-1); });
     }
   });
-  it('have nobody walk through a bench, and nobody sit but on a front one', () => {
+  it('have every seat on a bench as it is drawn, at sitting height over the ground there, looking at the stage', () => {
+    const deck = place.deck!, drawn = blocksOf(), c = Math.cos(deck.turn), k = Math.sin(deck.turn);
+    expect(drawn.filter((b) => b.kind === 'bench')).toHaveLength(45);
+    for (const s of place.slots) {
+      const dx = s.x - deck.x, dz = s.z - deck.z, x = dx * c - dz * k, z = dx * k + dz * c, bench = drawn.find((b) => b.kind === 'bench' && Math.abs((x - b.x) * Math.cos(b.turn) - (z - b.z) * Math.sin(b.turn)) < b.wide / 2 && Math.abs((x - b.x) * Math.sin(b.turn) + (z - b.z) * Math.cos(b.turn)) < b.deep / 2)!;
+      expect(bench).toBeDefined(); expect(s.seat).toBe(bench.high); expect(bench.high).toBeGreaterThan(0.4); expect(bench.high).toBeLessThan(0.5);
+      // The feet are on the ground that the bench stands on.
+      expect(floorAt(x, z)).toBeCloseTo(bench.y, 9); expect(floorAt(x - Math.sin(bench.turn) * 0.7, z - Math.cos(bench.turn) * 0.7)).toBeCloseTo(bench.y, 9);
+      expect(Math.sin(s.turn) * -dx + Math.cos(s.turn) * -dz).toBeCloseTo(Math.hypot(dx, dz), 6);
+    }
+    place.slots.forEach((a, i) => { for (const b of place.slots.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(0.45); });
+    // The rows go up toward the back, a step that anybody can take at a time.
+    const steps = [0, 1, 2, 3, 4].map(groundOf); steps.slice(1).forEach((y, i) => { expect(y - steps[i]!).toBeGreaterThan(0.2); expect(y - steps[i]!).toBeLessThan(0.4); });
+  });
+  it('fill from the front, nearly to the last seat, and empty again between acts', () => {
+    const crowd = start(1, CROWD.levels.medium), rows = [0, 0, 0, 0, 0], room = [0, 0, 0, 0, 0];
+    let most = 0, after = 0;
+    for (const s of place.slots) room[benches[inBench(s.x, s.z)]!.row]!++;
+    run(crowd, 3.2, 6.6, seen, (hour) => { let n = 0; for (const s of spots(crowd).values()) if (s.seat > 0.3) { const b = inBench(s.x, s.z); if (b >= 0) { n++; if (hour > 4.7 && hour < 5.9) rows[benches[b]!.row]!++; } } most = Math.max(most, n); after = n; }, 0.2);
+    expect(most).toBeGreaterThan(50); expect(after).toBeLessThan(most * 0.5);
+    const full = rows.map((n, i) => n / room[i]!);
+    expect((full[0]! + full[1]!) / 2).toBeGreaterThan(((full[3]! + full[4]!) / 2) * 1.2);
+    const busy = start(1, CROWD.levels.high); let top = 0;
+    run(busy, 4.2, 5.9, seen, () => { top = Math.max(top, [...spots(busy).values()].filter((s) => s.seat > 0.3).length); }, 0.2);
+    expect(top / place.slots.length).toBeGreaterThan(0.75);
+  }, 60_000);
+  it('have nobody walk through a bench, and nobody sit but on one', () => {
     const crowd = start();
     let seated = 0, crossed = 0, all = 0;
     run(crowd, 3.4, 6.5, seen, () => {
@@ -124,7 +195,7 @@ describe('the stages', () => {
         if (!s) return;
         const bench = inBench(s.x, s.z);
         all++;
-        if (s.seat > 0.3) { seated++; expect(benches[bench]!.row).toBe(0); } else if (bench >= 0) { const own = place.slots[p.spots[k]!]; if (!own?.seat || Math.hypot(own.x - s.x, own.z - s.z) > 1) crossed++; }
+        if (s.seat > 0.3) { seated++; expect(bench).toBeGreaterThanOrEqual(0); } else if (bench >= 0) { const own = place.slots[p.spots[k]!]; if (!own?.seat || Math.hypot(own.x - s.x, own.z - s.z) > 1) crossed++; }
       });
     });
     expect(all).toBeGreaterThan(5000); expect(seated).toBeGreaterThan(200); expect(crossed).toBe(0);

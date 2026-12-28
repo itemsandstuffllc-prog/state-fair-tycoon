@@ -3,6 +3,7 @@ import { smallPaths, yardsOf } from '../../../src/grounds/layout.ts';
 import { cornersOf } from '../../../src/grounds/pens.ts';
 import { closed, inside, nearestOn } from '../../../src/grounds/shapes.ts';
 import { solidsOf, standsIn } from '../../../src/crowd/ground.ts';
+import { CROWD } from '../../../src/crowd/settings.ts';
 import { Walks, zoneIndex } from '../../../src/crowd/walk.ts';
 import { map, nearestThing, walks } from './grounds.ts';
 
@@ -55,13 +56,13 @@ describe('the walking network', () => {
   it('has nobody stand in or on anything', () => {
     for (const p of walks.places) for (const s of [p.at, ...p.slots]) {
       // The seats before the big outdoor stage are there to sit on.
-      const t = nearestThing(s.x, s.z, 'seat' in s ? ['bench'] : []);
+      const t = nearestThing(s.x, s.z, 'seat' in s ? ['bowl'] : []);
       if (t.far < 0.2) expect.fail(`${p.id} has a spot in ${t.what}: ${t.far.toFixed(2)}`);
     }
   });
   it('keeps the spots of a line in a row, apart from each other and from every other line', () => {
     const lines = walks.places.filter((p) => p.line), all = lines.flatMap((p) => p.slots.map((s) => ({ s, p })));
-    for (const p of lines) { expect(p.slots.length, p.id).toBeGreaterThan(p.kind === 'service' ? 1 : 5); p.slots.slice(1).forEach((s, i) => { const d = Math.hypot(s.x - p.slots[i]!.x, s.z - p.slots[i]!.z); expect(d).toBeGreaterThan(0.7); expect(d).toBeLessThan(0.8); }); }
+    for (const p of lines) { expect(p.slots.length, p.id).toBeGreaterThan(p.kind === 'service' ? 1 : 5); p.slots.slice(1).forEach((s, i) => { const d = Math.hypot(s.x - p.slots[i]!.x, s.z - p.slots[i]!.z); if ((i + 1) % CROWD.places.row.every === 0 && d > 1) expect(d).toBeCloseTo(CROWD.places.row.gap, 6); else { expect(d).toBeGreaterThan(0.7); expect(d).toBeLessThan(0.8); } }); }
     all.forEach((a, i) => { for (let j = i + 1; j < all.length; j++) { const b = all[j]!; if (Math.abs(a.s.x - b.s.x) < 0.6 && Math.abs(a.s.z - b.s.z) < 0.6) expect(Math.hypot(a.s.x - b.s.x, a.s.z - b.s.z), `${a.p.id} and ${b.p.id}`).toBeGreaterThan(0.6); } });
   });
   it('uses the paths of the nature park to get to what is in it', () => {
@@ -85,10 +86,10 @@ describe('the walking network', () => {
       for (const s of p.slots) { const d = nearestOn([s.x, s.z], ring).distance; expect(d).toBeGreaterThan(0.6); expect(d).toBeLessThan(1.2); expect(inside([s.x + Math.sin(s.turn) * 2, s.z + Math.cos(s.turn) * 2], cornersOf(y))).toBe(true); }
     }
   });
-  it('has seats only on the low benches of the big outdoor stage', () => {
+  it('has a seat at sitting height on every row of the big outdoor stage', () => {
     const seated = walks.places.flatMap((p) => p.slots.filter((s) => s.seat).map((s) => ({ p, s })));
-    expect(seated.length).toBeGreaterThan(15);
-    for (const { p, s } of seated) { expect(p.id).toMatch(/amphitheater$/); expect(map.stages.find((q) => q.id === p.id)!.look).toBe('amphitheater'); expect(s.seat).toBeLessThan(0.55); }
+    expect(seated.length).toBeGreaterThan(120);
+    for (const { p, s } of seated) { expect(p.id).toMatch(/amphitheater$/); expect(map.stages.find((q) => q.id === p.id)!.look).toBe('amphitheater'); expect(s.seat).toBeGreaterThan(0.4); expect(s.seat).toBeLessThan(0.5); }
   });
   it('comes out the same every time', () => {
     const again = new Walks(map);

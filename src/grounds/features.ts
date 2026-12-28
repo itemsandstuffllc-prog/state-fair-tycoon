@@ -1,3 +1,4 @@
+import { blocksOf } from '../crowd/theater.ts';
 import { place } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import { drawMainGate, letters } from './gate.ts';
@@ -120,7 +121,7 @@ const SPOTS: Record<string, (p: Parts, i: number, s: Spot) => void> = {
   gazebo: (p) => { p.solid.round(5, 5, 0.9, 0, 0, 0, '#d9d0bd', 8); for (let k = 0; k < 8; k++) { const a = (k / 8) * 2 * Math.PI; p.solid.box(0.35, 4, 0.35, Math.sin(a) * 4.4, 0.9, Math.cos(a) * 4.4, '#f4f1e8'); if (k) p.solid.bar([Math.sin(a) * 4.4, 1.8, Math.cos(a) * 4.4], [Math.sin(a + 0.785) * 4.4, 1.8, Math.cos(a + 0.785) * 4.4], 0.16, '#f4f1e8'); } p.cover.round(5.6, 1, 2.2, 0, 4.9, 0, '#8c2f2a', 8); p.cover.round(1, 0, 1.4, 0, 7.1, 0, '#8c2f2a', 8); p.glow.ball(0.4, 0, 4.4, 0, '#ffe2a0'); },
   amphitheater: (p) => {
     p.solid.box(14, 1.1, 8, 0, 0, -10, '#5a4a3c', '#a5825c'); for (const x of [-7, 7]) for (const z of [-13.4, -6.6]) p.solid.box(0.6, 7, 0.6, x, 0, z, '#4a5058'); p.cover.quad([-8, 8.2, -5.6], [8, 8.2, -5.6], [8, 6.8, -14.4], [-8, 6.8, -14.4], '#2f7f86'); p.cover.box(16, 0.8, 0.4, 0, 7.5, -5.7, '#e9b84a');
-    for (let r = 0; r < 5; r++) for (let k = -4; k <= 4; k++) { const a = k * 0.17, q = 9 + r * 2.4; p.solid.at(Math.sin(a) * q, 0, Math.cos(a) * q - 10, a, () => p.solid.box(q * 0.15, 0.5 + r * 0.35, 0.8, 0, 0, 0, '#b9a888')); }
+    for (const b of blocksOf()) p.solid.at(b.x, b.y, b.z - 10, b.turn, () => p.solid.box(b.wide, b.high, b.deep, 0, 0, 0, b.kind === 'bench' ? '#a5825c' : '#b9a888'));
     for (let k = 0; k < 5; k++) p.glow.box(0.6, 0.5, 0.5, -5 + k * 2.5, 6.9, -6, k % 2 ? '#8fd0ff' : '#ffe08a');
   },
   'timber-stage': (p) => {

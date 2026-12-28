@@ -14,6 +14,7 @@ import type { Grade } from '../grounds/stands.ts';
 import { STYLE } from '../grounds/style.ts';
 import { Ground, solidsOf, standsIn } from './ground.ts';
 import { CROWD } from './settings.ts';
+import { seatsOf } from './theater.ts';
 
 // The walking network: knots joined by straight ways that are clear on both sides, and a place to stand at everything a guest can visit.
 // It is worked out once from the map. Nothing here draws, and nothing here moves.
@@ -240,9 +241,9 @@ export class Walks {
 
   private reachable(from: number): Uint8Array { const seen = new Uint8Array(this.knots.length), stack = [from]; seen[from] = 1; while (stack.length) for (const l of this.links[stack.pop()!]!) if (!seen[l.to]) { seen[l.to] = 1; stack.push(l.to); } return seen; }
 
-  /** The shortest clear path over the ground from a spot to a knot that will do, in as few straight pieces as it takes. Null when there is none. */
-  private trace(from: Point, good: (knot: number) => boolean): Point[] | null {
-    const { ground } = this, need = G.body + G.margin + 0.15, start = ground.cellOf(from[0], from[1]), { mark, spent, came, near } = this, me = ++this.searches, w = ground.wide;
+  /** The shortest clear path over the ground from a spot to a knot that will do, in as few straight pieces as it takes. Null when there is none. Need is how much room there must be to either side. */
+  private trace(from: Point, good: (knot: number) => boolean, need = G.body + G.margin + 0.15): Point[] | null {
+    const { ground } = this, start = ground.cellOf(from[0], from[1]), { mark, spent, came, near } = this, me = ++this.searches, w = ground.wide;
     mark[start] = me; spent[start] = 0; came[start] = -1;
     const steps = [[1, 1], [-1, 1], [w, 1], [-w, 1], [w + 1, 1.41], [w - 1, 1.41], [1 - w, 1.41], [-w - 1, 1.41]] as const, queue: number[][] = [[start]];
     for (let d = 0; d < queue.length; d++) for (const cell of queue[d] ?? []) {
@@ -295,7 +296,7 @@ export class Walks {
     return true;
   }
 
-  /** The spots of a line from its head: straight out for a little, then round to the side that has room. It keeps off the middle of the walkways and out of other lines. */
+  /** The spots of a line from its head: straight out for a little, then round to the side that has room, with gaps to walk through. It keeps off the middle of the walkways and out of other lines. */
   private lineFrom(head: Slot, count: number, taken: Point[]): Slot[] {
     const { gap, off } = P, out: Point = [-Math.sin(head.turn), -Math.cos(head.turn)], spots: Point[] = [[head.x, head.z]], ways = [...this.map.walkways];
     const good = (p: Point): boolean => this.ground.roomAt(p[0], p[1]) >= G.body + 0.1 && !taken.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < gap * 0.95) && !spots.slice(0, -1).some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < gap * 0.95) && !ways.some((w) => nearestOn(p, w.line).distance < ((w.width ?? STYLE.widths.path) / 2) * off);
@@ -305,6 +306,9 @@ export class Walks {
       let found: Point | null = null;
       for (const turn of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.75, -1.75]) { const a = base + turn, p: Point = [last[0] + Math.sin(a) * gap, last[1] + Math.cos(a) * gap]; if (good(p)) { found = p; along = [Math.sin(a), Math.cos(a)]; break; } }
       if (!found) break;
+      // A long line leaves a gap here and there, so that it never shuts a way.
+      const { every, least, gap: wide } = P.row, over: Point = [last[0] + along[0] * wide, last[1] + along[1] * wide];
+      if (spots.length % every === 0 && count - spots.length >= least && [0.25, 0.5, 0.75, 1].every((t) => good([last[0] + along[0] * wide * t, last[1] + along[1] * wide * t]))) found = over;
       spots.push(found);
     }
     taken.push(...spots);
@@ -319,21 +323,30 @@ export class Walks {
     return slotsOf(list, at);
   }
 
-  /** The spots before the big outdoor stage: seats on its lowest benches, and room to stand behind the ones after them. The numbers are those that features.ts draws the benches with. */
-  private seating(deck: Point, turn: number, count: number): Slot[] {
-    const { first, every, across, turn: step, wide, deep, high, rise, seats, rows, each, edge, behind, aisle } = P.benches, out: Slot[] = [], on = (a: number, r: number): Point => [deck[0] + Math.sin(turn + a) * r, deck[1] + Math.cos(turn + a) * r];
-    // The last gap has nothing in front to lean on, and the first row of standers is behind the last row of seats.
-    for (let row = 0; row < seats + rows - 1 && out.length < count; row++) for (let k = 0; k < across; k++) {
-      const sits = row < seats, r = first + (sits ? row : row - seats) * every, a = (k - (across - 1) / 2) * step, long = r + (sits ? edge - deep / 2 : behind), walk = sits ? r - aisle.seats : r + aisle.gap, n = Math.floor((r * wide) / each);
-      for (let i = 0; i < n && out.length < count; i++) {
-        const side = (i - (n - 1) / 2) * each, [mx, mz] = on(a, long), x = mx + Math.cos(turn + a) * side, z = mz - Math.sin(turn + a) * side, own = a + side / long;
-        // Down the outside of the benches, along the gap before the row, and to the spot.
-        const way = (s: number): Point[] => { const n = Math.ceil((aisle.side - s * own) / aisle.turn); return [on(s * aisle.side, aisle.out), ...Array.from({ length: n + 1 }, (_, i) => on(s * aisle.side + ((own - s * aisle.side) * i) / n, walk))]; };
-        // The gaps are measured from the benches themselves, since the cells of the ground are too coarse for them. This only keeps off trees.
-        if (sits || this.ground.roomAt(x, z) > aisle.least) out.push({ x, z, turn: turnTo([deck[0] - x, deck[1] - z]), ways: [way(-1), way(1)], ...(sits ? { seat: high + rise * row } : {}) });
-      }
+  /** Joins a place to a second part of the network when a walkway is close by but far round on foot, as behind a row of stands. */
+  private shorten(at: Point): void {
+    const knot = this.about(at[0], at[1], 0.8)[0], { near, times } = P.shorten;
+    if (knot === undefined) return;
+    this.search(knot);
+    const far = this.far.get(knot)!, path = this.trace(at, (k) => { const p = this.knots[k]!, d = Math.hypot(p.x - at[0], p.z - at[1]); return p.zone >= 0 && d < near && this.links[k]!.length > 0 && far[k]! > d * times; }, P.shorten.need);
+    this.far.clear();
+    if (path) this.lay(path, knot);
+  }
+
+  /** From which side people come to the bowl before the big outdoor stage, as an angle from its middle: where the network is nearest with nothing in between. */
+  private wayIn(deck: Point, turn: number): number {
+    let best = 0, least = Infinity;
+    for (const side of P.benches.aisle.in) {
+      const x = deck[0] + Math.sin(turn + side) * (P.benches.aisle.out + 0.6), z = deck[1] + Math.cos(turn + side) * (P.benches.aisle.out + 0.6);
+      for (const k of this.about(x, z, G.direct)) { const p = this.knots[k]!, d = Math.hypot(p.x - x, p.z - z); if (d < least && this.links[k]!.length && this.ground.roomAlong([p.x, p.z], [x, z]) >= G.body + G.margin) { least = d; best = side; } }
     }
-    return out;
+    return best;
+  }
+
+  /** The seats before the big outdoor stage, front row first, each with a way to it round either end of its row. */
+  private seating(deck: Point, turn: number, count: number, from: number): Slot[] {
+    const c = Math.cos(turn), s = Math.sin(turn), on = ([x, z]: Point): Point => [deck[0] + x * c + z * s, deck[1] - x * s + z * c];
+    return seatsOf(from).slice(0, count).map((q): Slot => { const [x, z] = on([q.x, q.z]); return { x, z, turn: turnTo([deck[0] - x, deck[1] - z]), seat: q.high, ways: [q.ways[0].map(on), q.ways[1].map(on)] }; });
   }
 
   private layPlaces(): void {
@@ -377,7 +390,7 @@ export class Walks {
     if (birds) { const way = mainWays(map).map((w) => nearestOn(birds.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, spot = ahead(birds.at[0], birds.at[1], turnTo([way[0] - birds.at[0], way[1] - birds.at[1]]), 5.4 + stand + 0.4); this.add('hall', birds.id, zoneOf(birds.zone), spot, [spot], { inside: true }); }
     for (const s of map.stages) {
       const size = P.stages, to = nearest(s.at), turn = turnTo([to[0] - s.at[0], to[1] - s.at[1]]);
-      if (s.look === 'amphitheater') { const way = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, look = turnTo([way[0] - s.at[0], way[1] - s.at[1]]), deck: Point = [s.at[0] - Math.sin(look) * 10, s.at[1] - Math.cos(look) * 10], back = ahead(deck[0], deck[1], look, 23); this.add('stage', s.id, zoneOf(s.zone), back, this.seating(deck, look, size.amphitheater), { deck: { x: deck[0], z: deck[1], turn: look, high: 1.1, wide: 14, deep: 8 } }); }
+      if (s.look === 'amphitheater') { const way = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, look = turnTo([way[0] - s.at[0], way[1] - s.at[1]]), deck: Point = [s.at[0] - Math.sin(look) * 10, s.at[1] - Math.cos(look) * 10], side = this.wayIn(deck, look), back = ahead(deck[0], deck[1], look + side, P.benches.aisle.out + 0.6); this.add('stage', s.id, zoneOf(s.zone), back, this.seating(deck, look, size.amphitheater, side), { deck: { x: deck[0], z: deck[1], turn: look, high: 1.1, wide: 14, deep: 8 } }); this.shorten([back.x, back.z]); }
       else if (s.look === 'timber-stage' || s.look === 'gazebo') { const r = s.look === 'gazebo' ? 6.5 : 10, spots = this.audience(s.at, turn, r, size[s.look], s.look === 'gazebo' ? 2.6 : 5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots, { deck: s.look === 'gazebo' ? { x: s.at[0], z: s.at[1], turn, high: 0.9, wide: 7, deep: 6 } : { x: s.at[0], z: s.at[1], turn, high: 0.8, wide: 6, deep: 6 } }); }
       else if (s.building && map.buildings.find((b) => b.id === s.building)?.kind === 'stage') { const b = map.buildings.find((q) => q.id === s.building)!, box = boxOf(b.polygon), side = sideFacing(box, doorSide(b, map)), [long, deep] = side % 2 ? [box.width, box.length] : [box.length, box.width], face = box.turn + [0, Math.PI / 2, Math.PI, -Math.PI / 2][side]!, spots = this.audience(centroid(b.polygon), face, (side % 2 ? box.length : box.width) / 2 + 3, size.stage, 1.5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots, { deck: { x: box.x, z: box.z, turn: face, high: 1.3, wide: long * 0.8, deep: deep * 0.8 } }); }
     }
