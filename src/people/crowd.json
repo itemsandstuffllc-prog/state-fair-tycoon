@@ -15,6 +15,7 @@
   },
   "detail": { "far": 32, "tiny": 150 },
   "shade": { "wide": 0.56, "lean": 1, "most": 1.4, "power": 0.42, "seated": 0.7, "pale": { "from": 60, "to": 240, "least": 0.45 } },
+  "afar": { "from": 36, "to": 90, "tall": 1.1, "wide": 1.16, "shade": 1.5, "cloth": { "day": 0.14, "night": 0.3 }, "day": [0.3, 0.3, 0.3], "night": [4.6, 5.3, 6.4] },
   "square": {
     "least": 60, "room": 4.6, "lamps": { "every": 15 }, "edge": { "every": 7.5 },
     "tables": { "share": 0.035, "least": 6, "most": 60, "apart": 4.4, "wide": 1.8, "deep": 0.75, "high": 0.76, "seat": 0.42, "bench": 0.46 },

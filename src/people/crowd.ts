@@ -5,10 +5,12 @@ import type { Seen } from '../grounds/camera.ts';
 import type { Guest } from './guests.ts';
 import { LEVELS, PEOPLE, buildOf, framePicture, isWalk, paceOf, rowOf, secondsOf, shapeOf, tallOf } from './library.ts';
 import type { Level } from './library.ts';
+import { shared } from '../grounds/materials.ts';
 import { heldThings } from './held.ts';
 import type { Held } from './held.ts';
+import { afar } from './afar.ts';
 import { CROWD } from './settings.ts';
-import { bonesTexture, geometryOf, pictureAt, shadeMaterial, skinOf } from './skin.ts';
+import { bonesTexture, commonOf, geometryOf, light, pictureAt, shadeMaterial, skinOf } from './skin.ts';
 
 // HOW TO USE THE CROWD
 //
@@ -22,7 +24,7 @@ import { bonesTexture, geometryOf, pictureAt, shadeMaterial, skinOf } from './sk
 //
 //   crowd.advance(seconds);                             every picture: lets time run in everybody's clip
 //   crowd.draw(seen, sun);                              every picture: sends whoever is in view to the graphics card
-//   crowd.draw(seen, sun, { big, shares });             the same, drawn larger than life from far off, and with two levels of detail taking turns pixel by pixel
+//   crowd.draw(seen, sun, { big, shares });             the same, with a say in how much larger than life they are, and with two levels of detail taking turns pixel by pixel
 //   crowd.shadeOf(x, z, tall);                          before a draw: a shade for a thing that somebody has with them
 //
 // Places are in metres. Turn is in radians about the up axis: 0 faces south, toward +z, and a quarter turn faces east, toward +x.
@@ -71,6 +73,8 @@ export class Crowd {
   private readonly shade: InstancedMesh;
   /** The part of the pixels that each level takes, for everybody. */
   private readonly turns = LEVELS.map(() => ({ value: new Vector2(-1, 2) }));
+  /** The colours of the cloth and the floor under the light, for everybody. */
+  private readonly common = commonOf();
   /** Things that throw a shade in the next picture: where they are and how high. */
   private readonly things: number[] = [];
   /** What some clips put in the hand, by the clip's number. */
@@ -79,7 +83,7 @@ export class Crowd {
   /** Sets up an empty crowd. */
   constructor({ pictures, marks, bones }: Wardrobe) {
     this.kinds = PEOPLE.map((_, who): Kind => {
-      const kind: Kind = { levels: LEVELS.map((level, l) => new InstancedMesh(geometryOf(shapeOf(who, level)), skinOf(who, bones, pictures[who]!, marks[who]!, this.turns[l]), 0)), matrix: list(1, 16), play: list(1, 4), many: 0 };
+      const kind: Kind = { levels: LEVELS.map((level, l) => new InstancedMesh(geometryOf(shapeOf(who, level)), skinOf(who, bones, pictures[who]!, marks[who]!, this.turns[l], this.common), 0)), matrix: list(1, 16), play: list(1, 4), many: 0 };
       // The picture of the shadows does not follow what moves. A shade of their own goes with them instead.
       for (const mesh of kind.levels) { mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.visible = false; }
       this.widen(kind, 64);
@@ -138,12 +142,14 @@ export class Crowd {
     }
   }
 
-  /** Sends everybody who can be seen to the graphics card, at the level of detail that fits the height of the view, or at the shares given. Sun is where the sun stands, one long. Big is how much larger than life they are drawn. */
-  draw(seen: Seen, sun: Vector3, { big = 1, shares = LEVELS.map((l) => (l === levelAt(seen.height) ? 1 : 0)) as unknown as Shares }: { big?: number; shares?: Shares } = {}): void {
+  /** Sends everybody who can be seen to the graphics card, at the level of detail that fits the height of the view, or at the shares given. Sun is where the sun stands, one long. Big is how much larger than life they are drawn; left out, it is what the height asks for. How wide they are drawn, their shade, clothes and light follow the height too, the same for everybody: see afar.ts. */
+  draw(seen: Seen, sun: Vector3, { big = afar(seen.height).tall, shares = LEVELS.map((l) => (l === levelAt(seen.height) ? 1 : 0)) as unknown as Shares }: { big?: number; shares?: Shares } = {}): void {
     const { wide, lean, most, seated } = CROWD.shade, close = shares[0] + shares[1] > 0, flat = Math.hypot(sun.x, sun.z) || 1, slant = Math.min(most, (lean * flat) / Math.max(0.2, sun.y)), sa = -sun.x / flat, ca = -sun.z / flat;
+    const far = afar(seen.height, shared.night.value);
+    light(this.common, far);
     // From high up a crowd is mostly shade, so there it is paler.
     const { pale, power } = CROWD.shade, up = Math.min(1, Math.max(0, (seen.height - pale.from) / (pale.to - pale.from)));
-    (this.shade.material as ShaderMaterial).uniforms.uPower!.value = power * (1 - up * (1 - pale.least));
+    (this.shade.material as ShaderMaterial).uniforms.uPower!.value = Math.min(1, power * far.shade * (1 - up * (1 - pale.least)));
     let n = 0, from = 0;
     shares.forEach((share, l) => { this.turns[l]!.value.set(from <= 0 ? -1 : from, from + share >= 0.999 ? 2 : from + share); from += share; });
     for (const k of this.kinds) k.many = 0;
@@ -154,9 +160,9 @@ export class Crowd {
     const lay = (x: number, z: number, far: number, w: number): void => { const l = far / 0.84, h = n++ * 16, mid = far / 2; shades[h] = ca * w; shades[h + 2] = -sa * w; shades[h + 5] = 1; shades[h + 8] = sa * l; shades[h + 10] = ca * l; shades[h + 12] = x + sa * mid; shades[h + 13] = 0.02; shades[h + 14] = z + ca * mid; shades[h + 15] = 1; };
     for (const p of this.people) {
       if (!p || p.clip < 0 || !inView(seen, p, 2.4 * big)) continue;
-      const { who, top, bottom } = p.guest, size = p.guest.size * big, k = this.kinds[who]!, m = k.many++;
+      const { who, top, bottom } = p.guest, size = p.guest.size * big, broad = size * far.wide, k = this.kinds[who]!, m = k.many++;
       if (m >= k.play.count) this.widen(k, m * 2);
-      const s = Math.sin(p.turn) * size, c = Math.cos(p.turn) * size, o = m * 16, a = k.matrix.array as Float32Array, q = k.play.array as Float32Array, t = p.mix, row = rowOf(who, p.clip, p.second);
+      const s = Math.sin(p.turn) * broad, c = Math.cos(p.turn) * broad, o = m * 16, a = k.matrix.array as Float32Array, q = k.play.array as Float32Array, t = p.mix, row = rowOf(who, p.clip, p.second);
       a[o] = c; a[o + 2] = -s; a[o + 5] = size; a[o + 8] = s; a[o + 10] = c; a[o + 12] = p.x; a[o + 13] = p.high; a[o + 14] = p.z; a[o + 15] = 1;
       q[m * 4] = t < 1 ? rowOf(who, p.was, p.before) : row; q[m * 4 + 1] = row; q[m * 4 + 2] = t * t * (3 - 2 * t); q[m * 4 + 3] = this.dyed ? top * 64 + bottom + 1 : 0;
       const thing = close ? this.held.get(p.clip) : undefined;
@@ -167,7 +173,7 @@ export class Crowd {
         own.set(q.subarray(m * 4, m * 4 + 3), h * 4); own[h * 4 + 3] = who + buildOf(who) * 500;
       }
       // The shade runs from the feet away from the sun, as long as the person is tall and the sun is low. The patch is a little longer at both ends.
-      lay(p.x, p.z, tallOf(who) * size * slant * (p.high ? seated : 1), wide * size);
+      lay(p.x, p.z, tallOf(who) * size * slant * (p.high ? seated : 1), wide * broad);
     }
     this.shown = n;
     for (let i = 0; i < this.things.length; i += 3) lay(this.things[i]!, this.things[i + 1]!, this.things[i + 2]! * slant, wide * big);

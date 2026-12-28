@@ -4,12 +4,15 @@ import { material, shared } from '../grounds/materials.ts';
 import { BONES, EACH, brightnessOf, frameOf } from './library.ts';
 import type { Shape } from './library.ts';
 import { CROWD } from './settings.ts';
+import { afar, liftCloth } from './afar.ts';
+import type { Afar, Three } from './afar.ts';
 
 // How a person is drawn. The light is the game's own: this takes the grounds' plain material, sun, lamps, haze and all, and gives it a body that
 // follows its bones, a colour picture, and cloth in a colour of its own.
 
 /** The colours of cloth on the graphics card: the tops first, then the bottoms. */
 const DYES = [...CROWD.clothes.tops, ...CROWD.clothes.bottoms];
+const PLAIN = DYES.map((d) => new Color(d).toArray() as Three);
 
 /** Reads where a bone is and how it has turned: a mix of two rows of the picture, and while a clip goes over into the next, of two such mixes. */
 const MOVES = `attribute vec4 play; uniform highp sampler2D uBones;
@@ -36,16 +39,28 @@ float lightness = dot(seen, vec3(.2126, .7152, .0722));
 if (vTop.r >= 0.) { vec2 fold = pow(lightness * uEven + .02, vec2(uFold)); seen = mix(seen, vTop * min(fold.x, 1.9), mark.r * step(.0001, uEven.x)); seen = mix(seen, vBottom * min(fold.y, 1.9), mark.g * step(.0001, uEven.y)); }
 diffuseColor.rgb = seen * mix(.8, 1., smoothstep(0., .8, vWorld.y));`;
 
+// Nobody's light falls below a floor, which is a share of the light the sky gives, so it falls with a storm and at dusk. It works on the light and not on the
+// colour: whatever a body shows is lit by at least this much, the same for every body. A little less comes from below, which keeps the shape.
+const FLOOR = `vec3 floorLight = mix(uFloorDay, uFloorNight, uNight) * dot(hemisphereLights[0].skyColor, vec3(.2126, .7152, .0722)) * (.8 + .2 * wn.y);
+outgoingLight = sqrt(outgoingLight * outgoingLight + pow2(diffuseColor.rgb * floorLight));\n`, HAZED = 'outgoingLight = mix(outgoingLight, uHaze';
+
+/** What all bodies of a crowd share: the colours of their cloth, and the floor under their light by day and at night. */
+export interface Common { uDyes: { value: Color[] }; uFloorDay: { value: Vector3 }; uFloorNight: { value: Vector3 } }
+/** Sets up what the bodies of a crowd share, as it is near by. */
+export function commonOf(): Common { const c: Common = { uDyes: { value: PLAIN.map(() => new Color()) }, uFloorDay: { value: new Vector3() }, uFloorNight: { value: new Vector3() } }; light(c, afar(0)); return c; }
+/** Sets the cloth and the floor under the light for a height of the view. */
+export function light(c: Common, { cloth, day, night }: Afar): void { c.uFloorDay.value.set(...day); c.uFloorNight.value.set(...night); PLAIN.forEach((p, i) => c.uDyes.value[i]!.setRGB(...liftCloth(p, cloth))); }
+
 /** The material of one person: the grounds' own, with that person's body and pictures. Turn is the part of the pixels that this copy takes, from 0 to 1, while two levels of detail take turns. */
-export function skinOf(who: number, bones: DataTexture, picture: Texture, marks: Texture, turn: { value: Vector2 } = { value: new Vector2(-1, 2) }): MeshLambertMaterial {
-  const m = material('solid'), grounds = m.onBeforeCompile, { places } = frameOf(who), rest = Array.from({ length: BONES }, (_, b) => new Vector3(places[b * 3], places[b * 3 + 1], places[b * 3 + 2])), dyes = DYES.map((d) => new Color(d)), even = brightnessOf(who).map((v) => (v > 0 ? 1 / v : 0));
+export function skinOf(who: number, bones: DataTexture, picture: Texture, marks: Texture, turn: { value: Vector2 } = { value: new Vector2(-1, 2) }, common: Common = commonOf()): MeshLambertMaterial {
+  const m = material('solid'), grounds = m.onBeforeCompile, { places } = frameOf(who), rest = Array.from({ length: BONES }, (_, b) => new Vector3(places[b * 3], places[b * 3 + 1], places[b * 3 + 2])), even = brightnessOf(who).map((v) => (v > 0 ? 1 / v : 0));
   m.vertexColors = false;
   m.side = DoubleSide;
   m.onBeforeCompile = (shader, renderer) => {
     grounds.call(m, shader, renderer);
-    Object.assign(shader.uniforms, { uBones: { value: bones }, uWho: { value: who }, uRest: { value: rest }, uDyes: { value: dyes }, uPicture: { value: picture }, uMarks: { value: marks }, uEven: { value: new Vector2(even[0], even[1]) }, uFold: { value: CROWD.clothes.fold }, uTurn: turn });
+    Object.assign(shader.uniforms, { uBones: { value: bones }, uWho: { value: who }, uRest: { value: rest }, uPicture: { value: picture }, uMarks: { value: marks }, uEven: { value: new Vector2(even[0], even[1]) }, uFold: { value: CROWD.clothes.fold }, uTurn: turn, ...common });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${BODY}`).replace('#include <beginnormal_vertex>', SLOPE).replace('#include <begin_vertex>', PLACE);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uPicture, uMarks; uniform vec2 uEven, uTurn; uniform float uFold; varying vec2 vPic; varying vec3 vTop, vBottom;').replace('#include <alphamap_fragment>', CLOTH);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uPicture, uMarks; uniform vec3 uFloorDay, uFloorNight; uniform vec2 uEven, uTurn; uniform float uFold; varying vec2 vPic; varying vec3 vTop, vBottom;').replace('#include <alphamap_fragment>', CLOTH).replace(HAZED, FLOOR + HAZED);
   };
   m.customProgramCacheKey = () => 'people';
   return m;

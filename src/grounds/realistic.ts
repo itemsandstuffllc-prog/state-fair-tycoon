@@ -6,6 +6,7 @@ import type { Folk } from '../crowd/folk.ts';
 import { THINGS } from '../crowd/looks.ts';
 import { CROWD } from '../crowd/settings.ts';
 import type { Level } from '../crowd/settings.ts';
+import { afar } from '../people/afar.ts';
 import { Crowd as Drawn } from '../people/crowd.ts';
 import type { Shares, Wardrobe } from '../people/crowd.ts';
 import { hipsOf } from '../people/library.ts';
@@ -66,7 +67,7 @@ export class RealPeople implements Guests {
 
   /** Puts everybody who can be seen where they are and lets them do what they do. Held still, nobody goes on with their clip. Seconds are those of the day's clock, by which everybody lives. */
   update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number): void {
-    const { crowd, drawn } = this, { pose, move, speed, pace, act, many, seat, count } = crowd.show(seen, still), gone = this.at < 0 ? 0 : Math.min(1.5, Math.max(0, seconds - this.at)), big = sizeAt(pixels), carried = shareAt(seen.height / D.small[this.level], D.things), tp = this.pose.array as Float32Array, tm = this.move.array as Float32Array;
+    const { crowd, drawn } = this, { pose, move, speed, pace, act, many, seat, count } = crowd.show(seen, still), gone = this.at < 0 ? 0 : Math.min(1.5, Math.max(0, seconds - this.at)), big = Math.max(sizeAt(pixels), afar(seen.height).tall), carried = shareAt(seen.height / D.small[this.level], D.things), tp = this.pose.array as Float32Array, tm = this.move.array as Float32Array;
     this.at = seconds; this.picture++; this.now.length = 0;
     let n = 0;
     for (let i = 0; i < count; i++) {

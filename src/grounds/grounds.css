@@ -32,13 +32,21 @@ aside { position: fixed; left: var(--l); bottom: var(--b); display: grid; gap: 8
 aside > * { pointer-events: auto; }
 summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
 /* On a low screen the list scrolls, so it never reaches the header. */
-#zones { padding: 0 6px 6px; max-height: calc(100vh - 340px); overflow: auto; }
+#zones { padding: 0 6px 6px; max-height: max(80px, calc(100vh - 550px)); overflow: auto; }
+aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
 #zones button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; text-align: left; background: none; border-color: transparent; font-weight: 500; }
 #zones button:hover { background: #3f434d; }
 #zones i { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--zone); }
 #readout { padding: 6px 12px; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
-#animals, #guests { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; }
-#animals-title, #guests-title { padding: 0 6px 0 8px; font-weight: 700; }
+#graphics-open { display: block; width: 100%; padding: 0 14px; text-align: left; background: none; border-color: transparent; border-radius: 8px; }
+#graphics-open:hover { background: #3f434d; }
+#graphics-open::before { content: "\25B6"; display: inline-block; width: 1.6em; font-size: 11px; vertical-align: 1px; }
+#graphics-open[aria-expanded="true"]::before { content: "\25BC"; }
+#graphics-choices { padding: 0 8px 8px; }
+#graphics-choices > div { display: flex; flex-wrap: wrap; gap: 4px; }
+#graphics-choices > div + div { margin-top: 8px; }
+#graphics-choices span { flex-basis: 100%; padding-left: 6px; font-size: 13px; line-height: 1.2; color: var(--soft); }
+#graphics-choices button { padding: 0 10px; font-size: 14px; }
 #foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #credits-open { background: var(--body); color: var(--trim); text-decoration: underline; }
 #credits { width: min(34rem, 100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; overflow-wrap: anywhere; color: var(--ink); border: 0; border-top: 3px solid var(--trim); padding: 18px; }
@@ -71,18 +79,24 @@ summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
   #labels span { font-size: 11px; padding: 2px 6px; }
   #legend { max-width: calc(100vw - 192px); }
   #zones button { padding: 4px 6px; line-height: 1.2; }
-  #animals, #guests { max-width: calc(100vw - 190px); padding: 5px; }
-  #animals-title, #guests-title { flex-basis: 100%; font-size: 13px; }
-  #animals button, #guests button { padding: 0 7px; font-size: 13.5px; }
-  #zones { max-height: calc(100vh - 470px); }
+  #graphics { max-width: calc(100vw - 190px); }
+  #graphics-choices button { padding: 0 7px; font-size: 13.5px; }
+  #zones, aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 430px); }
   /* The Credits link drops under the numbers before it reaches the clear corner. */
   #foot { max-width: calc(100vw - 112px); }
   #credits-open { font-size: 14px; }
   #readout { font-size: 11px; padding: 5px 9px; max-width: 10.5rem; }
 }
 
+/* On a small screen the open panel has the left side to itself, keeps beside the camera buttons and below the clock, and scrolls when it must. */
+@media (max-width: 900px), (max-height: 620px) {
+  aside:has(#graphics-choices:not([hidden])) :is(#legend, #foot) { display: none; }
+  #graphics-choices { max-height: calc(100vh - var(--head, 63px) - 262px); overflow: auto; }
+}
+@media (max-height: 460px) { #graphics-choices { max-height: calc(100vh - var(--head, 63px) - 152px); } }
+
 /* The smallest phones: the switch and the numbers stack, so the list above them gets less room. */
 @media (max-width: 350px) {
-  #zones { max-height: max(80px, calc(100vh - 555px)); }
+  #zones, aside:has(#graphics-choices[hidden]) #zones { max-height: max(80px, calc(100vh - 515px)); }
   #readout { max-width: calc(100vw - 190px); }
 }

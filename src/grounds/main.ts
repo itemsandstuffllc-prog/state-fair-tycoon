@@ -4,8 +4,8 @@ import { DayController } from '../day/controller.ts';
 import { mixLight, stillLight } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
 import { DayView } from '../day/view.ts';
-import { guestSetting, levelFor, peopleSetting } from '../crowd/address.ts';
-import type { GuestSetting } from '../crowd/address.ts';
+import { CHOICES, graphicsAsked, levelFor, panelOpen } from '../crowd/address.ts';
+import type { Graphics, GuestSetting } from '../crowd/address.ts';
 import { Crowd } from '../crowd/crowd.ts';
 import { folkMaker } from '../crowd/folk.ts';
 import { openWardrobe } from '../people/crowd.ts';
@@ -51,10 +51,9 @@ let goal = keep({ x: sx, z: sz, height: address.height ?? start.height, turn: ad
 let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World | null = null, cost: Cost = { calls: 0, triangles: 0 };
 // Motion is on unless the visitor's system asks for less of it, or the address says otherwise. The clock runs only while things move.
 let moving = address.motion ?? !calm, seconds = address.time ?? 0, labelled: View | null = null;
-const ANIMAL_SETTINGS: readonly AnimalSetting[] = ['realistic', 'modeled', 'code'];
-let animals: AnimalSetting = address.animals ?? 'realistic';
+let { animals, guests, crowd } = graphicsAsked(location.search, touch);
 let people: Guests | null = null, spent = 0;
-let guests: GuestSetting = guestSetting(location.search), walks: Walks | null = null, wardrobe: Wardrobe | null = null;
+let walks: Walks | null = null, wardrobe: Wardrobe | null = null;
 // How far the light has gone over from the Day and Night buttons to the clock of a running day.
 let onClock = 0, clockGoal = 0, lit = -1;
 
@@ -95,11 +94,21 @@ function setMotion(on: boolean): void {
   stale = true;
 }
 
+/** Shows on the buttons of the Graphics panel which choice of a group is taken. */
+function mark(group: keyof Graphics, taken: string): void { for (const name of CHOICES[group]) get(`${group}-${name}`).setAttribute('aria-pressed', String(name === taken)); }
+
+/** Opens or closes the Graphics panel. On a wide screen it shares the left side with the changes panel, so opening one puts the other away. */
+function openGraphics(on: boolean): void {
+  get('graphics-choices').hidden = !on;
+  get('graphics-open').setAttribute('aria-expanded', String(on));
+  if (on) panels.closeSheet('day-changes');
+}
+
 /** Draws the animals another way: realistic or modeled, both alive, or built in code. */
 function setAnimals(setting: AnimalSetting): void {
   if (world && setting !== animals) world.setAnimals(setting);
   animals = setting;
-  for (const name of ANIMAL_SETTINGS) get(`animals-${name}`).setAttribute('aria-pressed', String(setting === name));
+  mark('animals', setting);
   hideTip();
   stale = true;
 }
@@ -107,19 +116,26 @@ function setAnimals(setting: AnimalSetting): void {
 /** Draws the guests another way: realistic people, or figures built in code. The day goes on, and the grounds fill at once with as many as there were. */
 async function setGuests(setting: GuestSetting): Promise<void> {
   guests = setting;
-  for (const name of ['realistic', 'code'] as const) get(`guests-${name}`).setAttribute('aria-pressed', String(setting === name));
-  const size = peopleSetting(location.search);
-  if (!world || size === 'none') return;
+  mark('guests', setting);
+  if (!world || crowd === 'none') return;
   if (setting === 'realistic' && !wardrobe) {
     try { wardrobe = await openWardrobe(); } catch (error) { console.error(error); if (guests === setting) await setGuests('code'); return; }
     // Somebody may have pressed the other button while the pictures came.
     if (guests !== setting) return;
   }
-  const level = size ?? levelFor(touch), most = CROWD.levels[level], { seed } = asked.settings;
+  const level = crowd, most = CROWD.levels[level], { seed } = asked.settings;
   walks ??= new Walks(map, gradeSetting(location.search));
   people = setting === 'realistic' ? new RealPeople(new Crowd(walks, most, seed, () => folkMaker(seed)), level, wardrobe!, seed) : new People(new Crowd(walks, most, seed), level);
   world.setPeople(people);
   stale = true;
+}
+
+/** Changes how many guests there may be. The grounds fill at once, as they do for another way to draw them. */
+function setCrowd(level: Graphics['crowd']): void {
+  crowd = level;
+  mark('crowd', level);
+  if (world) world.lotCards = (level === 'none' ? levelFor(touch) : level) !== 'low';
+  void setGuests(guests);
 }
 
 function hideTip(): void { tip.hidden = true; }
@@ -172,8 +188,10 @@ get('controls').addEventListener('click', (e) => { const name = (e.target as HTM
 get('day').addEventListener('click', () => setNight(false));
 get('night').addEventListener('click', () => setNight(true));
 get('motion').addEventListener('click', () => setMotion(!moving));
-for (const name of ANIMAL_SETTINGS) get(`animals-${name}`).addEventListener('click', () => setAnimals(name));
-for (const name of ['realistic', 'code'] as const) get(`guests-${name}`).addEventListener('click', () => { if (guests !== name) void setGuests(name); });
+for (const name of CHOICES.animals) get(`animals-${name}`).addEventListener('click', () => setAnimals(name));
+for (const name of CHOICES.guests) get(`guests-${name}`).addEventListener('click', () => { if (guests !== name) void setGuests(name); });
+for (const name of CHOICES.crowd) get(`crowd-${name}`).addEventListener('click', () => { if (crowd !== name) setCrowd(name); });
+get('graphics-open').addEventListener('click', () => openGraphics(get('graphics-open').ariaExpanded !== 'true'));
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
 const asked = readDay(location.search), day = new DayController(asked.settings);
@@ -195,7 +213,8 @@ const header = document.querySelector('header')!;
 new ResizeObserver(() => document.documentElement.style.setProperty('--head', `${header.offsetHeight}px`)).observe(header);
 // On a wide screen the zone list and the changes panel share the left side, so opening one puts the other away.
 const legend = get<HTMLDetailsElement>('legend');
-get('fair-day').addEventListener('sheet', (e) => { const { id, open } = (e as CustomEvent<{ id: string; open: boolean }>).detail; if (open && id === 'day-changes') legend.open = false; });
+get('fair-day').addEventListener('sheet', (e) => { const { id, open } = (e as CustomEvent<{ id: string; open: boolean }>).detail; if (open && id === 'day-changes') { legend.open = false; openGraphics(false); } });
+if (panelOpen(innerWidth, innerHeight, touch)) openGraphics(true);
 legend.addEventListener('toggle', () => { if (legend.open) panels.closeSheet('day-changes'); });
 
 /** Fills the list under the search box. */
@@ -311,9 +330,7 @@ function open(): void {
   }
   world.onChange = () => { stale = true; };
   world.resize(screen);
-  const most = peopleSetting(location.search);
-  world.lotCards = (most === 'none' || !most ? levelFor(touch) : most) !== 'low';
-  void setGuests(guests);
+  setCrowd(crowd);
   get('notice').hidden = true;
   setNight(nightGoal === 1);
   setMotion(moving);

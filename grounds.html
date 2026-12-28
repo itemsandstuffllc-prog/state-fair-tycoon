@@ -28,16 +28,28 @@
 </header>
 <aside>
   <details id="legend" class="card"><summary>Zones</summary><ul id="zones"></ul></details>
-  <div id="animals" class="card" role="group" aria-labelledby="animals-title">
-    <span id="animals-title">Animals</span>
-    <button id="animals-realistic" type="button" aria-pressed="true">Realistic</button>
-    <button id="animals-modeled" type="button" aria-pressed="false">Modeled</button>
-    <button id="animals-code" type="button" aria-pressed="false">Built in code</button>
-  </div>
-  <div id="guests" class="card" role="group" aria-labelledby="guests-title">
-    <span id="guests-title">Guests</span>
-    <button id="guests-realistic" type="button" aria-pressed="true">Realistic</button>
-    <button id="guests-code" type="button" aria-pressed="false">Built in code</button>
+  <div id="graphics" class="card">
+    <button id="graphics-open" type="button" aria-expanded="false" aria-controls="graphics-choices">Graphics</button>
+    <div id="graphics-choices" hidden>
+      <div role="group" aria-labelledby="animals-title">
+        <span id="animals-title">Animals</span>
+        <button id="animals-realistic" type="button" aria-pressed="true">Realistic</button>
+        <button id="animals-modeled" type="button" aria-pressed="false">Modeled</button>
+        <button id="animals-code" type="button" aria-pressed="false">Built in code</button>
+      </div>
+      <div role="group" aria-labelledby="guests-title">
+        <span id="guests-title">Guests</span>
+        <button id="guests-realistic" type="button" aria-pressed="true">Realistic</button>
+        <button id="guests-code" type="button" aria-pressed="false">Built in code</button>
+      </div>
+      <div role="group" aria-labelledby="crowd-title">
+        <span id="crowd-title">Crowd size</span>
+        <button id="crowd-low" type="button" aria-pressed="false">Low</button>
+        <button id="crowd-medium" type="button" aria-pressed="false">Medium</button>
+        <button id="crowd-high" type="button" aria-pressed="true">High</button>
+        <button id="crowd-top" type="button" aria-pressed="false">Top</button>
+      </div>
+    </div>
   </div>
   <div id="foot">
     <p id="readout" class="card"></p>
