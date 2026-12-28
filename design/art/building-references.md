@@ -318,7 +318,7 @@ In the game: a flat roof, so the roof needs equipment on it, and the tall canopy
 
 ## Game stalls and ticket booths
 
-Source: seen in the chairlift photos, from above and at a distance, and three eye-level photos from Alex on December 28, two of balloon games and one of a bottle game, described at the end of this section.
+Source: seen in the chairlift photos, from above and at a distance, and five eye-level photos from Alex on December 28: two balloon games, a bottle game, a trailer of several games and a water gun race. They are described at the end of this section.
 
 - A long game trailer with a counter down one side, a row of stools at the counter, a stars and stripes awning, and prizes hung in a row along the top. Players sit side by side and race.
 - A small square stall under a blue peaked top with a star pattern, with prizes hung around all four sides.
@@ -366,6 +366,52 @@ Source: one photo from Alex on December 28 of a bottle knock-down game at a fair
 - **Parts for any game stall.** A shiny ribbed back wall, a shelf with a lettered band, prizes hung from the edge of the top as well as on the grid, a worker inside the counter, and a lot number card on the corner.
 - **The lot number card** is worth having on every stall and food stand. It is the number of the lot on the fair's map, so the player can match what they see to the lot list.
 - **Prizes** are our own plain round animals in the stall's colors, hung in blocks of one color.
+
+### A trailer of several games, from the front
+
+Source: one photo from Alex on December 28. The name on the sign, the cartoon figure and the prize pictures are not copied.
+
+**What it shows**
+
+- **One long trailer with several games side by side under one roof.** From the left: a balloon board, then a bay with a row of small targets, then more beyond.
+- **A sign wall the full length of the roof.** Huge orange letters with red and black edges, every letter studded with bulbs, on a pale blue band printed with pictures of prizes. A round badge sits between the words.
+- **Feather flags** stand in a row along the top of the sign.
+- **One end of the trailer is a solid panel** with a single large printed picture and two words in big letters.
+- **The front lifts as an awning.** Prizes hang in a row from its edge, all along the trailer.
+- **A skirt in upright stripes** of orange, yellow and pale blue, with a scalloped top edge. A small card on the skirt says every child wins a prize.
+- **Striped peaked tents stand on both sides,** in the same three colors as the trailer. The whole row belongs to one operator and matches.
+- **The ground is a parking lot,** with yellow bay lines still showing under the stalls.
+
+**What goes into the game**
+
+- **A big game lot: the game gallery.** One long trailer holding three games in bays. It takes a large lot and draws more players than a single stall.
+- **A matched row.** Game stalls that stand together share one set of colors, as if one operator brought them all. Food stands stay mixed.
+- **Parts.** A sign wall the length of the roof with a round badge, a solid picture panel at one end with our own drawing, feather flags along the top, prizes hung along the awning edge, an upright striped skirt.
+- **A game where every child wins.** The page already has one in the duck pond. A small card on the skirt can say so.
+- **Bay lines on the ground** where the midway stands on a parking lot.
+
+### Water gun race, from the front
+
+Source: one photo from Alex on December 28. The name on the sign and the prize designs are not copied. The people in the photo are not described.
+
+**What it shows**
+
+- **A wide trailer front with ten places in a row.** A band across the top is numbered one to ten, and each place at the counter carries the same number.
+- **A long padded counter in blue.** At each place a water gun sits on a swivel post fixed to the counter.
+- **A round stool on a steel post at each place,** with a blue cushion. Players sit with their backs to the walkway and lean in over the counter.
+- **A round target for each place** on the panel behind the counter, drawn as a splash.
+- **Above each target, a marker on an upright pole.** Water on the target drives the marker up the pole. The first to the top wins.
+- **The back wall is covered in soft round prizes** on a grid, in upright blocks of one color each. More hang in columns on the two end posts.
+- **A sign across the full width above the awning,** with letters studded with bulbs on a striped green and blue ground. Angled side panels at each end carry two short words each.
+- **One worker stands behind the counter** and starts each race.
+- **Bright rubber mats** cover the ground under the stools.
+
+**What goes into the game**
+
+- **A new game: the water gun race.** Ten seats, one race at a time, one winner a race. It can share its body with the pony race the page already has, since both seat players in a row at a counter.
+- **What the player of our game sees from above.** A row of stools, players leaning in, thin jets of water, markers climbing their poles at different speeds, and one marker reaching the top. Then the winner gets up with a prize.
+- **Parts.** A numbered band, numbered places, swivel guns, target discs, marker poles, stools on posts, ground mats, angled side panels.
+- **A race needs players.** With two or three seats filled the worker waits, and it starts sooner when the midway is busy. That is a small, readable sign of how busy the fair is.
 
 ## Long modern hall north of 17th Avenue
 
