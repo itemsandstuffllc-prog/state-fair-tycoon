@@ -178,4 +178,50 @@ Reading:
 - **Low:** 3.2 ms at 1,000 guests at night, down from 4.2 ms.
 - **One bad reading.** High at 1,000 guests at night shows 646.4 ms of GPU time while holding 57.6 fps, which is impossible. One wild sample from the GPU timer got into the average. The benchmark should drop readings like that.
 
-Still needed: the GPU timer fix, a phone rerun to see whether the dip at 3,000 guests is gone, a laptop with integrated graphics at Low, an older or mid-range phone, and a ten-minute run on a phone to check for throttling.
+## After the third pass, second desktop PC, full screen in Chrome, December 27, 2026
+
+Run remotely by Claude, same window. The third pass fixed the carousel's frozen shadow, added crowd avoidance and idle motion, rebuilt the dairy building and filtered the GPU timer. Settings: High, Restored, no theme, flat camera. Canvas 1920 x 900, Radeon RX 5500.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 57.4 | 54.6 | 1.1 | 5.9 | 47 | 588,423 |
+| High | 1,000 | Day | 15.1 (not valid) | 1.0 | 1.4 | 5.7 | 47 | 867,247 |
+| High | 3,000 | Day | 57.5 | 54.4 | 1.8 | 6.4 | 47 | 1,000,145 |
+| High | 6,000 | Day | 57.4 | 54.7 | 2.3 | 7.9 | 47 | 1,499,949 |
+| High | 250 | Night | 57.5 | 54.2 | 1.0 | 4.9 | 49 | 588,807 |
+| High | 1,000 | Night | 57.3 | 54.2 | 1.4 | 5.4 | 49 | 867,631 |
+| High | 3,000 | Night | 57.5 | 54.1 | 1.7 | 6.1 | 49 | 1,000,529 |
+| High | 6,000 | Night | 57.6 | 54.1 | 2.4 | 7.9 | 49 | 1,500,333 |
+| Medium | 1,000 | Night | 57.5 | 54.2 | 1.3 | 4.6 | 38 | 500,581 |
+| Medium | 6,000 | Night | 57.3 | 54.4 | 2.3 | 7.7 | 38 | 1,270,581 |
+| Low | 1,000 | Night | 57.5 | 54.3 | 1.2 | 2.0 | 34 | 416,550 |
+| Low | 6,000 | Night | 57.6 | 54.2 | 2.2 | 5.2 | 34 | 1,186,550 |
+
+Reading:
+
+- **The crowd now costs script time.** CPU time at 6,000 guests rose from about 1.5 ms to 2.3 to 2.4 ms, and at 1,000 guests from 1.0 ms to 1.4 ms. That is the avoidance and idle motion.
+- **High** is at 6.8 ms a frame at 1,000 guests at night, 7.8 ms at 3,000 and 10.3 ms in its heaviest case (6,000 at night), 62% of the budget.
+- **Medium** 5.9 ms and **Low** 3.2 ms at 1,000 guests at night.
+- **The GPU timer filter works.** No wild reading this time.
+- **One row is not valid.** High at 1,000 guests by day shows 15.1 fps. That step ran across a gap between two of Claude's remote commands, and this PC's Chrome slows a tab to about 1 fps whenever the remote control is idle (the window is probably covered or the display asleep). Its CPU and GPU times are in line with the rows around it. Remote runs need one unbroken command for the whole benchmark.
+
+Still needed: a phone rerun to see whether the dip at 3,000 guests is gone, a laptop with integrated graphics at Low, an older or mid-range phone, and a ten-minute run on a phone to check for throttling.
+
+## After the fourth pass: path finding and the ground-level chairlift, December 27, 2026
+
+Not yet run on real hardware. These numbers come from the software-rendering check in the cloud workspace. It is slow, so they are only good for comparing before with after. High, restored fair, 60 simulated seconds.
+
+| Guests | Within 32 cm of another guest, before | After | Walkers stopped, after | Speed as a share of wished, after | Crowd script a frame, before | After |
+|---|---|---|---|---|---|---|
+| 1,000 | 0% | 0% | 3.2% | 89% | 0.35 ms | 0.35 ms |
+| 3,000 | 0.002% | 0% | 7.7% | 78% | 0.65 ms | 1.00 ms |
+| 6,000 | 0.34% | 0% | 13.9% | 66% | 1.22 ms | 1.66 ms |
+
+Reading:
+
+- **Nobody overlaps now.** Guests wait or walk around each other. The price is a slower crowd, because waiting replaces shoving.
+- **Script cost** is level at 1,000 guests and up by about half at 3,000.
+- **Draw calls did not change** (49 at High, 38 at Medium, 34 at Low at night) and triangle counts fell slightly.
+- At 6,000 guests knots still form at the busiest corners. About 1 walker in 17,000 at any moment has waited over 20 seconds.
+
+Still needed: this pass on the RX 5500 PC and on the phone.
