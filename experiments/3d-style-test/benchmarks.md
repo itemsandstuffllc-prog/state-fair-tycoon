@@ -281,3 +281,33 @@ Reading:
 - **Medium and Low** now draw strollers and scooters with a shadow each, which they did not before. Low with 6,000 guests went from 5.6 to 6.2 ms of GPU time.
 
 If later rounds need the room, the first thing to cut is the detail of the shadow bodies above 3,000 guests.
+
+
+## After pass 5b: grand gate, historic pavilion, sign variety, December 28, 2026
+
+Second desktop PC, full screen in Chrome, run remotely by Claude. Settings: High, Restored, No theme, flat camera, canvas 1920 x 900. Graphics: AMD Radeon RX 5500. Two clean runs agreed to within 0.1 ms; the table is the second one.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 57.5 | 54.7 | 1.3 | 7.0 | 54 | 650,812 |
+| High | 1,000 | Day | 57.6 | 53.9 | 1.7 | 8.3 | 54 | 1,021,074 |
+| High | 3,000 | Day | 57.6 | 54.2 | 2.8 | 9.4 | 54 | 1,319,282 |
+| High | 6,000 | Day | 57.2 | 54.2 | 3.8 | 11.9 | 54 | 2,103,166 |
+| High | 250 | Night | 57.6 | 54.4 | 1.5 | 4.8 | 52 | 613,724 |
+| High | 1,000 | Night | 57.6 | 54.5 | 1.8 | 5.8 | 52 | 910,728 |
+| High | 3,000 | Night | 57.6 | 54.2 | 2.6 | 6.6 | 52 | 1,018,012 |
+| High | 6,000 | Night | 57.6 | 54.7 | 3.8 | 8.6 | 52 | 1,517,618 |
+| Medium | 1,000 | Night | 57.4 | 54.6 | 1.8 | 5.5 | 43 | 537,224 |
+| Medium | 6,000 | Night | 57.7 | 54.6 | 3.6 | 8.3 | 43 | 1,336,476 |
+| Low | 1,000 | Night | 57.5 | 54.7 | 1.8 | 2.2 | 39 | 424,981 |
+| Low | 6,000 | Night | 57.6 | 54.6 | 3.6 | 6.3 | 39 | 1,219,487 |
+
+Reading:
+
+- **The frame rate still holds at 57 fps in every row.**
+- **Daytime at High got 2.0 ms slower on the graphics card at every crowd size.** 250 guests went from 5.0 to 7.0 ms, 1,000 from 6.2 to 8.3, 3,000 from 7.3 to 9.4, 6,000 from 9.9 to 11.9. Night gained 0.2 ms. Only about 20,000 triangles were added, so triangle count does not explain it.
+- **The heaviest case, High with 6,000 guests by day, is now 15.7 ms a frame, 94% of the budget.** It was 13.5 ms. There is almost no room left at that crowd size.
+- **The cause is not found yet.** The shadow code, the moving shadow pass and the map sizes are the same as in pass 5a. It is being tracked down with variant pages on this card before more is added.
+- **Medium and Low did not change.**
+
+A note on running this remotely late at night: with the PC's screen asleep, Chrome slows a new window to 1 frame a second, and a benchmark started then never finishes. Taking a full screenshot first wakes the page. The run only counts if the panel shows 57 fps before the benchmark button is pressed.
