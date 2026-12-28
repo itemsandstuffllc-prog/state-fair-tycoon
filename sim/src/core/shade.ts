@@ -8,12 +8,14 @@ const S = T.shade;
 
 export interface ShadePlan { /** Depth of the shade, 0 to 1, and places to rest in it, by outdoor zone. */ value: number[]; places: number[] }
 
-export function shadePlan(state: Pick<FairState, 'projects' | 'trees' | 'year'>): ShadePlan {
+/** The season's shade. A park and tree fund makes trees grow `sooner` and gives the park more `parkPlaces`. */
+export function shadePlan(state: Pick<FairState, 'projects' | 'trees' | 'year'>, sooner = 0, parkPlaces = 1): ShadePlan {
   const value: number[] = [...S.value], places: number[] = [...S.places];
   if (landmarkCondition(state, 'park') < 1) places[3]! *= S.neglectedPlaces;
+  places[3]! *= parkPlaces;
   for (const t of state.trees) {
     // Nothing in the first season, then a little more each year until they are grown.
-    const grown = Math.min(S.trees.seasons, Math.max(0, state.year - t.planted));
+    const grown = Math.min(S.trees.seasons, Math.max(0, state.year - t.planted + (state.year >= t.planted ? sooner : 0)));
     value[t.zone] = Math.min(1, value[t.zone]! + grown * S.trees.value);
     places[t.zone]! += grown * S.trees.places;
   }

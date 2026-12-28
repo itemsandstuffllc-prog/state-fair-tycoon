@@ -2447,3 +2447,383 @@ Run-down start with the loan, ten seasons, every switch off, 40 paired seeds. Re
 - **Doubling the officers is still a trap.** H6 shows where they stop helping, but does not make them cheaper.
 - **The best hall mix is still one mix**, because one crowd comes to Ohio whatever the player does.
 - **One cooling station a zone is still the best number** with H9 on. It is just worth less.
+
+# Part 8. Addendum 8: things to buy, giving back, and the next fair
+
+Everything in this part is something a manager chooses to buy or pledge. A fair that buys nothing plays exactly as before, and experiments 1 to 65 did not change by a byte. The rules are in `design/balance/addendum-8-things-to-buy.md`. Its starting numbers were used as they stand, and none was moved to make a target pass.
+
+"The five fixes" are the first five balance switches of Part 7. The four new managers all start from the balanced manager at the run-down fair:
+
+- **Saver:** buys nothing from the addendum. Pays for the next fair when it can.
+- **Builder:** buys the five projects in order, best payback first, then land.
+- **Giver:** the builder, plus all six pledges once the loan is cleared.
+- **Showman:** the builder, plus a 2 p.m. parade every day with six floats.
+
+### Targets 79 to 88
+
+6 of 12 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 79 | Addendum 8: nothing bought and nothing pledged | no season changes | 0 of 200 fairs changed | hit |
+| 80 | Builder, fixes 1 to 5 on: first season it can pay for the next fair | a median of 9 to 11 | never, 0.0% of runs within 15 seasons. Money and loan alone: 8.0 | missed |
+| 81 | Quickest payback of any single purchase, with or without the fixes | four seasons or more | 6.3 seasons | hit |
+| 82 | Name after 15 seasons, fixes 1 to 5 on: giver against builder | higher | 1.002 against 1.001 | hit |
+| 83 | A 2 p.m. parade against 11 a.m. and dusk, fixes 1 to 5 on: net a season | better than both | $47,166 over 11 a.m., -$10,913 over dusk (+-$4,698) | missed |
+| 84a | Supervised evening program: incidents a night in its zone, half the officers | fewer, on the Midway and in Food Row | 26.1% to 14.8%, 4.5% to 1.5% | hit |
+| 84b | Supervised evening program: incidents in every other zone | no zone has more | worst zone 3 more over 2,000 nights | missed |
+| 85a | Owned rides, fixes 1 to 5 on: payback | 8 to 12 seasons | 9.9, 9.5, 9.5, 9.0 | hit |
+| 85b | Bus fleet with the lots the balanced manager runs: payback | 20 seasons at most | never, -$35,056 a season | missed |
+| 86 | The five projects, fixes 1 to 5 on: payback of each | slow, but every one within 30 seasons | 115.0, 14.4, 35.0, never, never | missed |
+| 87 | Fixes 1 to 5 on: money for the next fair and half the list after ten seasons | at least half of runs, buying no land | 83.5%, middle run $14.93M. With land bought as well: 19.0% | hit |
+| 88 | No fixes on: the player has to choose after ten seasons | half of runs can pay for the next fair, at most a tenth for that and half the list | 39.5% and 0.0%, buying no land | missed |
+
+- 80 is missed: the money is there on time, but no manager gets its name to 1.10. With the bar at 0.95 the builder is on time.
+- 83 is missed: dusk keeps families longer and gives the same full point, so it comes out a little ahead. At half a point 2 p.m. wins.
+- 84b is missed: a fight that is prevented sends nobody home, so other zones are a little fuller and have an incident or two more in a thousand nights.
+- 85b is missed: six lot days a season save less than the fleet costs to keep.
+- 86 is missed: the deck is never needed, the food hall takes half its sales from other stands, and a free glasshouse earns nothing back.
+- 88 is missed: without the fixes most players can pay for neither.
+
+### What matters most
+
+1. **Nobody reaches a name of 1.10, so nobody unlocks the next fair.** Not one run in 200 for any of the four managers, with the fixes or without. With the five fixes on the builder has the loan paid and $5.0 million in the bank by season 8 in the middle run, but its name stands near 1.00. A name of 1.10 needs an average score of about 80.5. These managers score about 73.
+2. **With the bar at 0.95 the pace is what the addendum asked for.** The builder then pays for the next fair in season 11, inside the 9 to 11 asked for. The saver does it in season 8.
+3. **Late money has a use, with the five fixes on.** After fifteen seasons the saver holds $20.05M, the builder $8.42M and the giver $1.97M.
+4. **With no fixes on, the list is a trap.** The builder is fired in 37% of runs and the giver in 72%, against 24% for the saver. Money in the bank never lasts long enough.
+5. **Most of the big projects do not pay.** With the five fixes on, Town Square pays back in 14.4 seasons and the stage pays back in 35.0 seasons. The parking deck never pays back and the Showcase never pays back. The free glasshouse pays back in 115.0 seasons, and with its $2 entry it pays back in 7.3 seasons.
+6. **The free community day costs far more than the addendum thought.** One weekday's gate is about $621,000. That is more than the other five pledges together, for a crowd 1% larger the next year.
+
+### The two sentences in section 10
+
+- *A player who earns what the balanced manager earns with the five fixes can pay for the next fair and about half the list.* **True for the money, not for the name.** After ten seasons 84% of runs could pay for both if they bought no land, and 19% if they also bought land as the balanced manager does.
+- *A player with no fixes on has to choose between the next fair and the projects.* **It is harder than that.** After ten seasons 0% of runs could pay for both, but only 40% could pay for the next fair at all, even with no land bought.
+
+### The next fair
+
+#### When each manager can first pay for the next fair
+
+| game | manager | fired % | median season | by season 10 % | by season 15 % | money and loan alone: median season | by season 10 % | by season 15 % | best name in a run, median | best name in any run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | saver | 5.5 | never | 0 | 0 | 6 | 94 | 94.5 | 0.994 | 1.008 |
+| fixes 1 to 5 on | builder | 6 | never | 0 | 0 | 8 | 79 | 93.5 | 1.003 | 1.017 |
+| fixes 1 to 5 on | giver | 9 | never | 0 | 0 | 10 | 56.5 | 62 | 1.004 | 1.025 |
+| fixes 1 to 5 on | showman | 5.5 | never | 0 | 0 | 8 | 83.5 | 94.5 | 1.013 | 1.029 |
+| fixes 1 to 5 on | guest-first | 21 | never | 0 | 0 | 7 | 78.5 | 79 | 1.081 | 1.092 |
+| no fixes on | saver | 24 | never | 0 | 0 | never | 0 | 30.5 | 0.991 | 1.004 |
+| no fixes on | builder | 37 | never | 0 | 0 | never | 1.5 | 5 | 0.988 | 1.004 |
+| no fixes on | giver | 72 | never | 0 | 0 | never | 0 | 0.5 | 0.991 | 1.014 |
+| no fixes on | showman | 31 | never | 0 | 0 | never | 4.5 | 7.5 | 0.994 | 1.007 |
+| no fixes on | guest-first | 47 | never | 0 | 0 | never | 4.5 | 32.5 | 1.061 | 1.088 |
+
+Run-down start with the loan, 15 seasons, 200 seeds, the same ones in every row. All three conditions have to hold on one closing day. A fired run counts as never unless it got there first. Guest-first is not a manager of the game. It is a plan found by trial for a high name, and stands for a very good player. "Money and loan alone" leaves out the name.
+
+#### The same with another bar for the name
+
+The bar sets the pace. At 0.95 a sound player gets there on time. At 1.00 it takes a manager who also looks after guests. At 1.05 only the guest-first plan does it.
+
+| game | manager | 0.90 | 0.94 | 0.95 | 0.96 | 0.97 | 0.98 | 1.00 | 1.05 | 1.10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | saver | 7 (95%) | 8 (95%) | 8 (95%) | 9 (95%) | 10 (95%) | 10 (95%) | never (7%) | never (0%) | never (0%) |
+| fixes 1 to 5 on | builder | 8 (94%) | 10 (93%) | 11 (92%) | 11 (91%) | 11 (91%) | 12 (91%) | never (43%) | never (0%) | never (0%) |
+| fixes 1 to 5 on | giver | 10 (62%) | 10 (62%) | 10 (62%) | 10 (61%) | 10 (56%) | never (49%) | never (7%) | never (0%) | never (0%) |
+| fixes 1 to 5 on | showman | 8 (95%) | 8 (95%) | 9 (95%) | 10 (94%) | 10 (93%) | 11 (93%) | 14 (78%) | never (0%) | never (0%) |
+| fixes 1 to 5 on | guest-first | 7 (79%) | 7 (79%) | 7 (79%) | 7 (79%) | 7 (79%) | 7 (79%) | 7 (79%) | 9 (79%) | never (0%) |
+| no fixes on | saver | never (31%) | never (31%) | never (31%) | never (31%) | never (31%) | never (30%) | never (2%) | never (0%) | never (0%) |
+| no fixes on | builder | never (5%) | never (5%) | never (5%) | never (5%) | never (5%) | never (5%) | never (0%) | never (0%) | never (0%) |
+| no fixes on | giver | never (1%) | never (1%) | never (1%) | never (1%) | never (1%) | never (1%) | never (0%) | never (0%) | never (0%) |
+| no fixes on | showman | never (8%) | never (8%) | never (8%) | never (8%) | never (8%) | never (8%) | never (0%) | never (0%) | never (0%) |
+| no fixes on | guest-first | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (0%) |
+
+Same runs. Median season in which the loan is cleared, $5.0 million is in the bank and the name is at the bar, and in brackets the share of runs that get there within 15 seasons.
+
+#### Played again with the bar at 0.95
+
+| game | manager | median season | by season 10 % | by season 15 % | fired % | fired % when nobody unlocks | Addendum 8: bought | left in the bank |
+|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | saver | 8 | 92.5 | 94.5 | 5.5 | 5.5 | 0 | 15.06 |
+| fixes 1 to 5 on | builder | 11 | 48.5 | 91.5 | 6 | 6 | 8.08 | 4.18 |
+| fixes 1 to 5 on | giver | 10 | 56 | 61.5 | 9.5 | 9 | 7.09 | 1.57 |
+| fixes 1 to 5 on | showman | 9 | 69.5 | 94.5 | 6.5 | 5.5 | 8.1 | 4.68 |
+| no fixes on | saver | never | 0 | 30.5 | 24 | 24 | 0 | 1.65 |
+| no fixes on | builder | never | 1.5 | 5 | 37 | 37 | 2.75 | 0.85 |
+| no fixes on | giver | never | 0 | 0.5 | 72 | 72 | 1.11 | 0.06 |
+| no fixes on | showman | never | 4.5 | 7.5 | 32 | 31 | 3.18 | 1.13 |
+
+The same runs, and this time the manager pays the $5.0 million when it can. Bought and left are after 15 seasons, in millions, means over every run.
+
+#### How high the name can go
+
+A plan that spends everything on guests can pass 1.10, but it loses money every year and so never has the $5.0 million. The guest-first plan is the best mix found of a high name and money in the bank.
+
+| plan | name after 15 seasons | best name in a run, median | best name in any run | satisfaction, season 15 | net over 15 seasons, $M |
+|---|---|---|---|---|---|
+| Balanced manager | 0.988 | 0.994 | 1.01 | 72.8 | 37.91 |
+| Builder | 1.002 | 1.008 | 1.015 | 73.1 | 36.93 |
+| Giver | 1.014 | 1.02 | 1.03 | 74.1 | 25.71 |
+| Giver with a daily parade | 1.026 | 1.031 | 1.039 | 74.8 | 26.86 |
+| Guest-first plan | 1.08 | 1.083 | 1.09 | 79.3 | 38.63 |
+
+Fixes 1 to 5 on, run-down start, 15 seasons, no loan and no limit on money, 40 seeds. An average score of 80.5 holds a name of 1.10.
+
+### Projects
+
+#### What each project adds, bought on its own
+
+A visitor who comes for a better fair is worth $5 to $6 a season with the five fixes on. Few of these buildings bring visitors, so there is not much to pay them back.
+
+| game | project | price $M | while building $ | change in a season's net $ | +- | payback, seasons | visitors | satisfaction |
+|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | Butterfly house glasshouse | 0.45 | -34,000 | 4,000 | 6,000 | 115 | 1,883 | 0.19 |
+| fixes 1 to 5 on | Town Square | 0.9 | -186,000 | 81,000 | 8,000 | 14.4 | -868 | -0.1 |
+| fixes 1 to 5 on | Town Square stage | 1.2 | -294,000 | 44,000 | 10,000 | 35 | 3,639 | 0.29 |
+| fixes 1 to 5 on | Parking deck | 2.5 | -392,000 | -67,000 | 8,000 | never | -5,120 | 0.11 |
+| fixes 1 to 5 on | Hometown Showcase with food hall | 3.5 | -441,000 | -48,000 | 13,000 | never | -2,708 | -0.2 |
+| fixes 1 to 5 on | Glasshouse with the $2 entry | 0.45 | 48,000 | 64,000 | 5,000 | 7.3 | 664 | 0.11 |
+| fixes 1 to 5 on | Showcase at a 15% food hall rate | 3.5 | -480,000 | -105,000 | 12,000 | never | -4,307 | -0.2 |
+| fixes 1 to 5 on | Showcase at a 25% food hall rate | 3.5 | -417,000 | -14,000 | 12,000 | never | -1,220 | -0.19 |
+| fixes 1 to 5 on | Showcase, against a fair that already runs the events office | 3.5 | -191,000 | 202,000 | 13,000 | 20.3 | -2,708 | -0.2 |
+| fixes 1 to 5 on | Parking deck, at the same fair with no land bought | 2.5 | -359,000 | -36,000 | 7,000 | never | -5,098 | 0.13 |
+| no fixes on | Butterfly house glasshouse | 0.45 | -32,000 | 15,000 | 7,000 | 33.8 | 954 | 0.16 |
+| no fixes on | Town Square | 0.9 | -184,000 | 57,000 | 8,000 | 19.9 | -164 | -0.08 |
+| no fixes on | Town Square stage | 1.2 | -293,000 | 30,000 | 10,000 | 50.6 | 1,844 | 0.25 |
+| no fixes on | Parking deck | 2.5 | -390,000 | -124,000 | 10,000 | never | -5,573 | 0.1 |
+| no fixes on | Hometown Showcase with food hall | 3.5 | -490,000 | -134,000 | 15,000 | never | -6,306 | -0.23 |
+| no fixes on | Glasshouse with the $2 entry | 0.45 | 49,000 | 76,000 | 6,000 | 6.3 | 558 | 0.09 |
+| no fixes on | Showcase at a 15% food hall rate | 3.5 | -528,000 | -189,000 | 15,000 | never | -7,357 | -0.23 |
+| no fixes on | Showcase at a 25% food hall rate | 3.5 | -466,000 | -83,000 | 15,000 | never | -5,134 | -0.23 |
+| no fixes on | Showcase, against a fair that already runs the events office | 3.5 | -240,000 | 116,000 | 15,000 | 34.3 | -6,306 | -0.23 |
+| no fixes on | Parking deck, at the same fair with no land bought | 2.5 | -363,000 | -116,000 | 15,000 | never | -7,787 | 0.15 |
+
+The balanced manager's own fair after ten seasons, all repairs done, 100 paired seeds. The project is bought in the first winter. "While building" is the change in net over the seasons that lose crowd to the works, with upkeep if it is already open. After that comes the change in each season's net, upkeep paid. Payback counts from the purchase. The fair's free cooling replaces stations the manager had to pay for.
+
+#### The same, split up
+
+| game | project | its own income $ | upkeep and running cost $ | everything else $ |
+|---|---|---|---|---|
+| fixes 1 to 5 on | Butterfly house glasshouse | 0 | 40,000 | 44,000 |
+| fixes 1 to 5 on | Town Square | 84,000 | 41,000 | 38,000 |
+| fixes 1 to 5 on | Town Square stage | 0 | 50,000 | 94,000 |
+| fixes 1 to 5 on | Parking deck | 0 | 110,000 | 43,000 |
+| fixes 1 to 5 on | Hometown Showcase with food hall | 188,000 | 216,000 | -20,000 |
+| fixes 1 to 5 on | Glasshouse with the $2 entry | 85,000 | 40,000 | 19,000 |
+| no fixes on | Butterfly house glasshouse | 0 | 40,000 | 55,000 |
+| no fixes on | Town Square | 84,000 | 41,000 | 14,000 |
+| no fixes on | Town Square stage | 0 | 50,000 | 80,000 |
+| no fixes on | Parking deck | 0 | 110,000 | -14,000 |
+| no fixes on | Hometown Showcase with food hall | 187,000 | 216,000 | -105,000 |
+| no fixes on | Glasshouse with the $2 entry | 85,000 | 40,000 | 31,000 |
+
+Per season once open. "Everything else" is the change in every other line of the books: a larger or happier crowd, longer stays, saved stations, and sales lost by other stands and rides.
+
+- **The parking deck solves a problem this fair does not have.** By season eleven its lots are 85% full on the busiest Saturday, on average. The model of the real 2026 fair fills on good Saturdays. The balanced manager's fair does not.
+- **The food hall takes from the stands outside.** Half its sales are sales they would have made. That half is a guess made here. With no sales taken at all the Showcase would still need about 30 seasons (side test, 40 seeds).
+- **The Showcase only makes sense with the events office,** where its $250,000 rent is what pays.
+
+### Giving back
+
+#### What each pledge costs and brings
+
+With the five fixes on the staff bonus about breaks even and every other pledge costs more than it brings, which is what a pledge should do. With no fixes on, prize money and the staff bonus pay for themselves.
+
+| game | pledge | cost a year $ | what it is meant to lift | measured | visitors | satisfaction | name after nine seasons | worth a season $ | net after its cost $ | +- |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | Prize money, $50,000 | 50,000 | barn days +1% | +0.57% visitors | 6,260 | 0.17 | 0.002 | 35,000 | -15,000 | 10,000 |
+| fixes 1 to 5 on | Prize money, $150,000 | 150,000 | barn days +2.5% | +1.45% visitors | 15,936 | 0.3 | 0.004 | 87,000 | -63,000 | 9,000 |
+| fixes 1 to 5 on | Prize money, $300,000 | 300,000 | barn days +4% | +2.35% visitors | 25,948 | 0.47 | 0.007 | 132,000 | -168,000 | 11,000 |
+| fixes 1 to 5 on | Youth scholarships | 100,000 | name climbs faster, top 1.25 | +0.0012 on the name | 1,208 | -0.05 | 0.001 | 15,000 | -85,000 | 8,000 |
+| fixes 1 to 5 on | Free community day | 621,000 | next season +1% | +2.05% visitors | 22,572 | -0.11 | -0.002 | 51,000 | -570,000 | 10,000 |
+| fixes 1 to 5 on | Staff bonus pool | 80,000 | service +5%, +0.5 points | +0.47 points | 6,049 | 0.47 | 0.007 | 82,000 | 2,000 | 10,000 |
+| fixes 1 to 5 on | Supervised evening program | 60,000 | tension 12% slower on the Midway | see table 74 | 53 | -0.02 | 0 | 9,000 | -51,000 | 4,000 |
+| fixes 1 to 5 on | Park and tree fund | 40,000 | a tenth more shade in the park | -0.00 points | 162 | 0 | 0 | -1,000 | -41,000 | 2,000 |
+| fixes 1 to 5 on | Park and tree fund, trees just planted in three zones | 40,000 | trees a season sooner | +0.00 points | -1 | 0 | 0 | -4,000 | -44,000 | 2,000 |
+| fixes 1 to 5 on | All six, middle prize | 1,071,000 | all of them | +0.62 points | 49,351 | 0.62 | 0.01 | 250,000 | -821,000 | 13,000 |
+| no fixes on | Prize money, $50,000 | 50,000 | barn days +1% | +0.55% visitors | 6,078 | 0.13 | 0.002 | 96,000 | 46,000 | 10,000 |
+| no fixes on | Prize money, $150,000 | 150,000 | barn days +2.5% | +1.31% visitors | 14,458 | 0.25 | 0.003 | 218,000 | 68,000 | 14,000 |
+| no fixes on | Prize money, $300,000 | 300,000 | barn days +4% | +2.14% visitors | 23,638 | 0.38 | 0.005 | 336,000 | 36,000 | 14,000 |
+| no fixes on | Youth scholarships | 100,000 | name climbs faster, top 1.25 | +0.0013 on the name | 1,160 | -0.05 | 0.001 | 29,000 | -71,000 | 6,000 |
+| no fixes on | Free community day | 622,000 | next season +1% | +2.28% visitors | 25,164 | -0.1 | -0.002 | 249,000 | -373,000 | 15,000 |
+| no fixes on | Staff bonus pool | 80,000 | service +5%, +0.5 points | +0.50 points | 3,879 | 0.5 | 0.007 | 124,000 | 44,000 | 13,000 |
+| no fixes on | Supervised evening program | 60,000 | tension 12% slower on the Midway | see table 74 | 375 | -0.02 | 0 | 15,000 | -45,000 | 6,000 |
+| no fixes on | Park and tree fund | 40,000 | a tenth more shade in the park | -0.00 points | 233 | 0 | 0 | 3,000 | -37,000 | 3,000 |
+| no fixes on | Park and tree fund, trees just planted in three zones | 40,000 | trees a season sooner | +0.00 points | 157 | 0 | 0 | 2,000 | -38,000 | 4,000 |
+| no fixes on | All six, middle prize | 1,071,000 | all of them | +0.56 points | 47,595 | 0.56 | 0.01 | 677,000 | -394,000 | 16,000 |
+
+Same fairs, 100 paired seeds. Paid every season. Seasons 4 to 9 of paying, except the row with trees, which starts at once. The community day costs the gate it gives up. "Worth" is the change in net before the pledge is paid.
+
+- **The park and tree fund and the scholarships do next to nothing.** Shade is already plentiful, and by the late game the name has settled, so climbing faster has no room to work. A top of 1.25 is out of reach when nobody passes 1.03.
+- **All six lift the name by about 0.01.** In the middle run the giver ends at 1.002 and the builder at 1.001, which is too close to call. The giver buys its projects later and goes broke more often.
+
+#### The supervised evening program on fine Friday and Saturday nights
+
+The program works. It slows everything that builds in its zone and does not look at who is there.
+
+| officers | program in | incidents there, without | with | incidents elsewhere, without | with | peak tension there, without | with | unsupervised teens in the evening, without | with |
+|---|---|---|---|---|---|---|---|---|---|
+| the balanced manager's officers | Midway | 1.2 | 0.35 | 0.25 | 0.25 | 51 | 38 | 4,211 | 4,212 |
+| the balanced manager's officers | Food Row | 0.2 | 0.05 | 1.25 | 1.25 | 26 | 17 | 4,211 | 4,211 |
+| half the officers | Midway | 26.1 | 14.8 | 4.85 | 5 | 76 | 65 | 4,183 | 4,192 |
+| half the officers | Food Row | 4.5 | 1.5 | 26.45 | 26.45 | 46 | 37 | 4,183 | 4,185 |
+
+The late fair with fixes 1 to 5 on, 2,000 paired nights a row. Incidents are per 100 nights. The unsupervised crowd is shown to prove that the program does not change who comes.
+
+- **Elsewhere it changes almost nothing.** A few nights in a thousand go worse in another zone. A fight that does not happen closes nothing and sends nobody home, so there are more people on the grounds later that night.
+
+### The parade
+
+#### A parade every day, by hour
+
+A daily parade pays with floats and roughly breaks even in the long run without them. Dusk comes out $11,000 a season ahead of 2 p.m.
+
+| game | hour | floats | visitors, first season | visitors later | satisfaction, first season | route sales % | other sales % | first season net $ | later net $ | +- |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | 11 a.m. | 0 | 275 | 3,883 | 0.48 | 0.58 | -0.19 | -102,000 | -41,000 | 7,000 |
+| fixes 1 to 5 on | 11 a.m. | 6 | 275 | 3,883 | 0.48 | 0.58 | -0.19 | -12,000 | 49,000 | 7,000 |
+| fixes 1 to 5 on | 2 p.m. | 0 | 0 | 9,754 | 0.91 | 1.5 | -0.33 | -102,000 | 7,000 | 10,000 |
+| fixes 1 to 5 on | 2 p.m. | 6 | 0 | 9,754 | 0.91 | 1.5 | -0.33 | -12,000 | 97,000 | 10,000 |
+| fixes 1 to 5 on | Dusk | 0 | 0 | 8,977 | 0.77 | 1.51 | 0.35 | -80,000 | 22,000 | 11,000 |
+| fixes 1 to 5 on | Dusk | 6 | 0 | 8,977 | 0.77 | 1.51 | 0.35 | 10,000 | 112,000 | 11,000 |
+| no fixes on | 11 a.m. | 0 | 276 | 2,882 | 0.47 | 0.58 | -0.19 | -102,000 | -21,000 | 14,000 |
+| no fixes on | 11 a.m. | 6 | 276 | 2,882 | 0.47 | 0.58 | -0.19 | -12,000 | 69,000 | 14,000 |
+| no fixes on | 2 p.m. | 0 | 0 | 5,530 | 0.91 | 1.5 | -0.33 | -102,000 | 44,000 | 12,000 |
+| no fixes on | 2 p.m. | 6 | 0 | 5,530 | 0.91 | 1.5 | -0.33 | -12,000 | 134,000 | 12,000 |
+| no fixes on | Dusk | 0 | 0 | 5,391 | 0.77 | 1.51 | 0.35 | -80,000 | 48,000 | 14,000 |
+| no fixes on | Dusk | 6 | 0 | 5,391 | 0.77 | 1.51 | 0.35 | 10,000 | 138,000 | 14,000 |
+
+Same fairs, 100 paired seeds, against no parade. Sales are food sales on the route and at every other stand, in the first season, before the fair's name has moved. "Later" is seasons 4 to 9.
+
+### Where the money goes
+
+#### Where the money goes, in millions of dollars
+
+| game | manager | after season | earned | Addendum 8: bought | Addendum 8: yearly costs | of earned, from Addendum 8 | next fair | land | loan, repairs and the rest | left in the bank |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | saver | 10 | 16.69 | 0 | 0 | 0 | 0 | 5.07 | 3.33 | 8.89 |
+| fixes 1 to 5 on | saver | 15 | 30.47 | 0 | 0 | 0 | 0 | 7.69 | 3.33 | 20.05 |
+| fixes 1 to 5 on | builder | 10 | 16.55 | 8.02 | 1.08 | 0.97 | 0 | 1.79 | 3.32 | 2.94 |
+| fixes 1 to 5 on | builder | 15 | 28.83 | 8.08 | 3.23 | 2.53 | 0 | 6.39 | 3.32 | 8.42 |
+| fixes 1 to 5 on | giver | 10 | 14.97 | 7.1 | 3.15 | 0.85 | 0 | 0.36 | 3.31 | 1.65 |
+| fixes 1 to 5 on | giver | 15 | 22.98 | 8.02 | 7.1 | 2.39 | 0 | 3.25 | 3.24 | 1.97 |
+| fixes 1 to 5 on | showman | 10 | 18.23 | 8.07 | 2.19 | 1.88 | 0 | 2 | 3.33 | 3.23 |
+| fixes 1 to 5 on | showman | 15 | 31.76 | 8.12 | 4.86 | 3.89 | 0 | 6.63 | 3.34 | 9.41 |
+| fixes 1 to 5 on | guest-first | 10 | 14.45 | 0 | 1.6 | 0.77 | 0 | 4.01 | 2.98 | 6.46 |
+| fixes 1 to 5 on | guest-first | 15 | 26.75 | 0 | 2.34 | 1.12 | 0 | 6.43 | 2.98 | 15.59 |
+| no fixes on | saver | 10 | 6.63 | 0 | 0 | 0 | 0 | 2.91 | 3.06 | 1.26 |
+| no fixes on | saver | 15 | 10.26 | 0 | 0 | 0 | 0 | 5.09 | 2.9 | 2.88 |
+| no fixes on | builder | 10 | 6.74 | 2.35 | 0.36 | 0.52 | 0 | 0 | 3.03 | 1.6 |
+| no fixes on | builder | 15 | 7.11 | 2.96 | 0.94 | 1.19 | 0 | 0.04 | 2.92 | 0.84 |
+| no fixes on | giver | 10 | 5.63 | 0.96 | 1.9 | 0.35 | 0 | 0 | 2.88 | 0.49 |
+| no fixes on | giver | 15 | 5.99 | 1.13 | 2.84 | 0.7 | 0 | 0 | 2.56 | 0.06 |
+| no fixes on | showman | 10 | 8.17 | 2.5 | 1.37 | 1.37 | 0 | 0 | 3.09 | 1.81 |
+| no fixes on | showman | 15 | 9.43 | 3.49 | 2.44 | 2.45 | 0 | 0.05 | 2.98 | 1.07 |
+| no fixes on | guest-first | 10 | 5.83 | 0 | 1.35 | 0.65 | 0 | 1.66 | 2.4 | 1.02 |
+| no fixes on | guest-first | 15 | 10.89 | 0 | 1.86 | 0.89 | 0 | 3.64 | 2.36 | 3.64 |
+
+Same runs as the first table, means over every run. A fired run keeps the totals it had. "Earned" is net before Addendum 8's yearly costs, and it includes what Addendum 8 brings in, which is also shown on its own.
+
+#### Is there money for the next fair and half the list?
+
+| game | after season | median cash | pays for the next fair % | pays for half the list % | pays for both % | median cash with no land bought | pays for the next fair % | pays for half the list % | pays for both % |
+|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | 10 | 9.56 | 91.5 | 84.5 | 19 | 14.93 | 94.5 | 94.5 | 83.5 |
+| fixes 1 to 5 on | 15 | 21.26 | 94.5 | 94.5 | 94 | 29.4 | 94.5 | 94.5 | 94.5 |
+| no fixes on | 10 | 1.29 | 0 | 0 | 0 | 4.55 | 39.5 | 17 | 0 |
+| no fixes on | 15 | 1.95 | 21 | 13 | 3 | 7.86 | 66.5 | 60 | 30 |
+
+The saver's money, name bar set aside. Half the list is $6.3 million, and with the next fair $11.3 million. The last four columns add back what it spent on land. Yearly costs of the things bought are not taken off. A fired run counts as no.
+
+### Rides, buses, rentals and insurance
+
+#### Owning rides and buses
+
+The rides do what the addendum says. The buses do not. The balanced manager runs six lot days a season, and once it owns the North Shuttle Lot its hired buses already cost less.
+
+| game | purchase | price $M | ticket sales at today's crowd $ | change in a season's net $ | +- | payback, seasons |
+|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | Children's carousel | 0.35 | 78,000 | 35,000 | 0 | 9.9 |
+| fixes 1 to 5 on | Swing tower | 0.5 | 111,000 | 53,000 | 0 | 9.5 |
+| fixes 1 to 5 on | Family coaster | 0.85 | 189,000 | 90,000 | 1,000 | 9.5 |
+| fixes 1 to 5 on | Big wheel | 1.2 | 267,000 | 134,000 | 5,000 | 9 |
+| fixes 1 to 5 on | Bus fleet, weekend lots as the balanced manager runs them | 0.6 |  | -35,000 | 0 | never |
+| fixes 1 to 5 on | Bus fleet, one lot every day | 0.6 |  | -8,000 | 0 | never |
+| fixes 1 to 5 on | Bus fleet, two lots every day | 0.6 |  | 44,000 | 0 | 13.7 |
+| no fixes on | Children's carousel | 0.35 | 78,000 | 35,000 | 0 | 9.9 |
+| no fixes on | Swing tower | 0.5 | 111,000 | 53,000 | 0 | 9.5 |
+| no fixes on | Family coaster | 0.85 | 189,000 | 90,000 | 1,000 | 9.5 |
+| no fixes on | Big wheel | 1.2 | 267,000 | 156,000 | 5,000 | 7.7 |
+| no fixes on | Bus fleet, weekend lots as the balanced manager runs them | 0.6 |  | -35,000 | 0 | never |
+| no fixes on | Bus fleet, one lot every day | 0.6 |  | -8,000 | 0 | never |
+| no fixes on | Bus fleet, two lots every day | 0.6 |  | 44,000 | 0 | 13.7 |
+
+Same fairs, 100 paired seeds. The change in net is after upkeep and crew.
+
+#### Off-season rentals
+
+Rent is free money once three halls are repaired. It costs $120,000 and brings $330,000 from the first year, with nothing to weigh up.
+
+| game | plan | rent $ | office $ | change in a season's net $ |
+|---|---|---|---|---|
+| fixes 1 to 5 on | Events office, three halls | 330,000 | 120,000 | 210,000 |
+| no fixes on | Events office, three halls | 330,000 | 120,000 | 210,000 |
+
+Same fairs. The Showcase adds $250,000 more, see table 67a. This is on top of the off-season rentals already in the model, $2.2 million a year with every hall open.
+
+#### Rain insurance
+
+With the storm clause price it is close to a fair bet. At $90,000 it costs about $30,000 a year on average, which is a normal price for peace of mind.
+
+| what counts | paid in an average season $ | seasons with a payment % | net at $90,000 | net at $60,000 | paid in a kind summer | typical | rough |
+|---|---|---|---|---|---|---|---|
+| A storm closes the grounds for any part of the day | 61,313 | 18.7 | -28,687 | 1,313 | 20,020 | 48,992 | 128,658 |
+| Washouts only | 13,313 | 5.1 | -76,687 | -46,687 | 4,150 | 10,957 | 27,497 |
+
+4,000 summers. The game uses the first row.
+
+### Numbers set here, because the addendum gives only words
+
+| what | number | why |
+|---|---|---|
+| Families who visit the park | 50% | the six extra minutes apply to them |
+| Glasshouse visits | at most 7,200 a day | 150 inside at once, fifteen minutes each |
+| Town Square: families stay longer | 8 minutes | a little more than the glasshouse |
+| Town Square carousel | $78,000 a season in tickets, crew of 3 | the real one: about 26,000 rides at $3 |
+| Stage: more acts | +0.4 points | a small lift |
+| Stage: crowd spreads out, night tension | 10% more room, 10% slower in its zone | a little under the staffed evening program |
+| Showcase: history show | +0.005 on the name each winter | about one hundredth in the long run |
+| Food hall: opening commission | 20% | other Ohio halls charge 12.5% to 22% |
+| Food hall: kitchens | all six grade 4 up to 15%, about one fewer for each 3 points. Spots stand empty above 25% | a higher rate draws fewer of the best |
+| Food hall: sales taken from other stands | 50% | guests have one appetite |
+| Swing tower and family coaster | $500,000 and $850,000 | to fill the space between the carousel and the wheel |
+| Owned ride sales | $78,000 for each $350,000 of price | the real carousel's sales, scaled |
+| Owned ride sales taken from the carnival | 50% | guests have one ride budget |
+| Big wheel | +0.3% visitors | a small landmark |
+| Rent by hall | $150,000, $90,000, $90,000 | by booths, inside the range given |
+| Barn days | the six Monday to Thursday days | when judging can happen without the weekend crowd |
+| Prize money: points in the barns | 1, 2, 3 | for a guest who spends the whole day there |
+| Scholarships: faster climb | 60% of the gap each winter, was 50% | only on the way up |
+| Community day: ticket holders who would not have come | 50% | 10,000 more guests that day |
+| Staff bonus: fewer no-shows | 2% more staff on the ground | the model has no no-shows of its own |
+| A pledge that stops | 50% of its lift for one more season | then nothing |
+| Parade: slow walkway | 10% less room on the route for the hour | twenty minutes of the sixty |
+| Parade: 11 a.m. | 4% more families and seniors before noon | about 3% over everyone, moved and not added |
+| Parade: dusk | 20:00. Families leave at 85% of the usual rate from 17:00. Tension on the route drops by 4 | measured at about twenty minutes |
+| Floats for part of a season | pay in proportion to the days | or one parade a year would earn $90,000 |
+
+### How the addendum was read
+
+- **"1 winter" is taken at its word.** A project bought after a season is built that winter, opens the next season, and that season has 2% fewer visitors. The Showcase takes two winters and two such seasons. Several projects at once cost 2%, not 2% each, as with land.
+- **The conditions are checked on closing day,** after the loan payment and before the winter's shopping. The name is the one the fair traded under that season.
+- **Town Square and its stage are in Kiddieland and Park, and the Showcase is in Barns and Exhibits,** because the simulation still has six zones.
+- **Hired buses are already cheaper with the North Shuttle Lot.** The two savings do not add up. The fleet's price per lot day replaces the hired one.
+- **Insurance counts any storm on a Saturday or Sunday,** because every storm closes the grounds for some hours.
+- **Rentals come on top of the rent the model already had,** $2.2 million a year with every hall open. The two may be the same money. That needs a decision.
+
+### Numbers that should move
+
+1. **The name for the next fair: 1.10 to 0.95.** Use 1.00 if the unlock should be a prize for looking after guests. Then the builder gets there in under half of runs.
+2. **The dusk parade: a full point to half a point.** Then 2 p.m. beats dusk by about $52,000 a season with the five fixes on (side test, 40 seeds). A shorter stay at dusk alone does not do it.
+3. **The free community day: the gate of one weekday to the 20,000 tickets themselves,** about $150,000 at the usual price per visit.
+4. **The parking deck: give it something to do or drop it.** One idea: covered spaces at a higher price. 2,400 spaces used as today's are, at $10 more, would bring about $390,000 a season. That is arithmetic and was not run.
+5. **The Showcase: upkeep $180,000 to $90,000, and a food hall that takes a quarter of its sales from others.** With both and the events office it pays back in about 12 seasons, and in about 36 without the office (side test, 40 seeds).
+6. **The bus fleet: drop it, or make it much cheaper.** Even with upkeep cut to $20,000 it needs more than 100 seasons at six lot days.
+7. **Do not turn this list on without the five fixes.** Without them there is no late money to spend.

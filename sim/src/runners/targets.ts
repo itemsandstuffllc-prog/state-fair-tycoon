@@ -253,6 +253,28 @@ export function checkBalanceTargets(m: Record<string, number>, earlier: Target[]
   return out;
 }
 
+/** Targets 79 to 88, Addendum 8. Its own goals are the addendum's sentences where it gives one. */
+export function checkLaterTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[k]!, one = (x: number) => (x > 200 ? 'never' : x.toFixed(1));
+  rule('79', 'Addendum 8: nothing bought and nothing pledged', 'no season changes', `${num(v('buy_changed'))} of ${num(2 * v('late_seeds'))} fairs changed`, v('buy_changed') === 0);
+  const when = v('next_five_builder_median');
+  rule('80', 'Builder, fixes 1 to 5 on: first season it can pay for the next fair', 'a median of 9 to 11', `${when > 15 ? 'never' : one(when)}, ${pct(v('next_five_builder_15'))} of runs within 15 seasons. Money and loan alone: ${one(v('next_five_builder_cash'))}`, when >= 9 && when <= 11);
+  rule('81', 'Quickest payback of any single purchase, with or without the fixes', 'four seasons or more', `${one(v('buy_quickest'))} seasons`, v('buy_quickest') >= 4);
+  rule('82', 'Name after 15 seasons, fixes 1 to 5 on: giver against builder', 'higher', `${v('next_five_giver_name').toFixed(3)} against ${v('next_five_builder_name').toFixed(3)}`, v('next_five_giver_name') > v('next_five_builder_name'));
+  rule('83', 'A 2 p.m. parade against 11 a.m. and dusk, fixes 1 to 5 on: net a season', 'better than both', `${usd(v('parade_five_over_morning'), 0)} over 11 a.m., ${usd(v('parade_five_over_dusk'), 0)} over dusk (+-${usd(v('parade_five_over_dusk_se'), 0)})`, v('parade_five_over_morning') > 0 && v('parade_five_over_dusk') > 0);
+  const inZone = [2, 1].map((z) => `${pct(v(`evening_0.5_${z}_off`))} to ${pct(v(`evening_0.5_${z}_on`))}`);
+  rule('84a', 'Supervised evening program: incidents a night in its zone, half the officers', 'fewer, on the Midway and in Food Row', inZone.join(', '), [2, 1].every((z) => v(`evening_0.5_${z}_on`) < v(`evening_0.5_${z}_off`)));
+  rule('84b', 'Supervised evening program: incidents in every other zone', 'no zone has more', `worst zone ${num(v('evening_worst'))} more over ${num(v('evening_nights'))} nights`, v('evening_worst') <= 0);
+  const rides = ['carousel', 'swings', 'coaster', 'wheel'].map((k) => v(`buy_five_ride_${k}_payback`));
+  rule('85a', 'Owned rides, fixes 1 to 5 on: payback', '8 to 12 seasons', rides.map(one).join(', '), rides.every((x) => x >= 8 && x <= 12));
+  rule('85b', 'Bus fleet with the lots the balanced manager runs: payback', '20 seasons at most', `${one(v('buy_five_bus_payback'))}, ${usd(v('buy_five_bus'), 0)} a season`, v('buy_five_bus_payback') <= 20);
+  const five = ['glasshouse', 'square', 'stage', 'deck', 'showcase'].map((k) => v(`buy_five_${k}_payback`));
+  rule('86', 'The five projects, fixes 1 to 5 on: payback of each', 'slow, but every one within 30 seasons', five.map(one).join(', '), five.every((x) => x <= 30));
+  rule('87', 'Fixes 1 to 5 on: money for the next fair and half the list after ten seasons', 'at least half of runs, buying no land', `${pct(v('half_five_10_both'))}, middle run ${mil(v('half_five_10'))}. With land bought as well: ${pct(v('half_five_10_land'))}`, v('half_five_10_both') >= 0.5);
+  rule('88', 'No fixes on: the player has to choose after ten seasons', 'half of runs can pay for the next fair, at most a tenth for that and half the list', `${pct(v('half_none_10_unlock'))} and ${pct(v('half_none_10_both'))}, buying no land`, v('half_none_10_unlock') >= 0.5 && v('half_none_10_both') <= 0.1);
+  return out;
+}
+
 /** Every target, in order. */
 export function allTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
@@ -262,7 +284,7 @@ export function allTargets(m: Record<string, number>): Target[] {
   const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
   const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
   // Left out when only the earlier experiments were run.
-  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth)];
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m))];
 }
 
 /** Targets that gave way, by id, with the reason. An empty list means every target is met. */
@@ -271,4 +293,11 @@ export const KNOWN_MISSES: Record<string, string> = {
   '74b': 'the gap is a little over 10%. 17.5% is the rate that falls short',
   '74c': 'the gap is a little over 10%. With low rates no longer buying ever more signature stands, 10% simply collects less than 15%',
   '75a': 'the clause cuts firings by more than a third, not to 8%. The review measured 6% on the code before Addendum 6. The game is harder since then: this manager was fired in about 13% of runs with no clause, and is now fired in about 18%. With all five fixes on it is under 8%',
+  // Addendum 8. The addendum's starting numbers are kept as they are, so that these show which of them do not hold.
+  '80': 'the money is there on time, but no manager gets its name to 1.10. With the bar at 0.95 the builder is on time',
+  '83': 'dusk keeps families longer and gives the same full point, so it comes out a little ahead. At half a point 2 p.m. wins',
+  '84b': 'a fight that is prevented sends nobody home, so other zones are a little fuller and have an incident or two more in a thousand nights',
+  '85b': 'six lot days a season save less than the fleet costs to keep',
+  '86': 'the deck is never needed, the food hall takes half its sales from other stands, and a free glasshouse earns nothing back',
+  '88': 'without the fixes most players can pay for neither',
 };

@@ -1,4 +1,6 @@
 import { collectLoan, newFair, winter } from './offseason.ts';
+import { unlockCheck } from './later.ts';
+import type { UnlockCheck } from './later.ts';
 import { seasonMood } from './mood.ts';
 import { simulateSeason } from './season.ts';
 import type { FairState, ParcelId, Policy, SeasonResult, WinterReport, Works } from './types.ts';
@@ -26,6 +28,8 @@ export interface YearLog {
   winter: WinterReport | null;
   /** The fair as it will open next season. */
   next: FairState;
+  /** Whether the conditions for the next fair held on closing day, after the loan payment. */
+  unlock: UnlockCheck;
 }
 
 export interface RunResult { years: YearLog[]; final: FairState }
@@ -42,6 +46,7 @@ export function runFair(seed: number, bot: Bot, seasons: number, start?: FairSta
     const c = collectLoan(state, season, policy);
     let report: WinterReport | null = null;
     state = c.state;
+    const unlock = unlockCheck(state);
     if (!state.fired) {
       const w = winter(state, season, bot.policy(state, season), bot.buy(state, season), bot.works?.(state, season));
       state = w.state;
@@ -49,7 +54,7 @@ export function runFair(seed: number, bot: Bot, seasons: number, start?: FairSta
     }
     years.push({
       year: season.year, season, missed: c.missed, paid: c.paid, sold: c.sold, cash: state.cash,
-      loanBalance: state.loan.balance, reputation: state.reputation, winter: report, next: state,
+      loanBalance: state.loan.balance, reputation: state.reputation, winter: report, next: state, unlock,
     });
     last = season;
   }

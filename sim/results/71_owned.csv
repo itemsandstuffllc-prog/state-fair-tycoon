@@ -1,0 +1,15 @@
+game,purchase,price $M,ticket sales at today's crowd $,change in a season's net $,+-,"payback, seasons"
+fixes 1 to 5 on,Children's carousel,0.35,78000,35000,0,9.9
+fixes 1 to 5 on,Swing tower,0.5,111000,53000,0,9.5
+fixes 1 to 5 on,Family coaster,0.85,189000,90000,1000,9.5
+fixes 1 to 5 on,Big wheel,1.2,267000,134000,5000,9
+fixes 1 to 5 on,"Bus fleet, weekend lots as the balanced manager runs them",0.6,,-35000,0,never
+fixes 1 to 5 on,"Bus fleet, one lot every day",0.6,,-8000,0,never
+fixes 1 to 5 on,"Bus fleet, two lots every day",0.6,,44000,0,13.7
+no fixes on,Children's carousel,0.35,78000,35000,0,9.9
+no fixes on,Swing tower,0.5,111000,53000,0,9.5
+no fixes on,Family coaster,0.85,189000,90000,1000,9.5
+no fixes on,Big wheel,1.2,267000,156000,5000,7.7
+no fixes on,"Bus fleet, weekend lots as the balanced manager runs them",0.6,,-35000,0,never
+no fixes on,"Bus fleet, one lot every day",0.6,,-8000,0,never
+no fixes on,"Bus fleet, two lots every day",0.6,,44000,0,13.7

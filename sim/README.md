@@ -15,7 +15,7 @@ npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
 
-`npm test` takes about 20 to 25 minutes. `TARGET_SEEDS=1000 npm test` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
+`npm test` takes about 30 minutes. `TARGET_SEEDS=1000 npm test` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
 
 ## Two starts
 
@@ -47,6 +47,16 @@ Addendum 7 holds nine fixes from the balance review, each with its own switch in
 
 The numbers behind each are in `../design/balance/fix-pick-list.md` and Part 7 of the report.
 
+## Things to buy
+
+Addendum 8 gives late money a use. None of it acts until a manager buys or pledges it, and a fair with nothing bought plays exactly as before. The rules are in `src/core/later.ts`, the numbers in `later` in `src/tunables.ts`, and the results in Part 8 of the report.
+
+- **Bought once, in winter,** in the last argument of `winter`: `big` for the five building projects, `ownRides`, `buses`, and `unlock` to pay for the next fair. They are kept in `FairState.bought`.
+- **Paid season by season,** in `Policy.extras`: `pledges`, `parade`, `glassFee`, `hallRate`, `office` and `insurance`.
+- **`unlockCheck(state)`** says which of the three conditions for the next fair hold. Call it after `collectLoan`.
+- **A day's part** is in `extras` on the day, and a season's books are in `extras` on the season. All of these are left out when nothing is in use.
+- **`LATER_BOTS`** holds the four managers that use it: saver, builder, giver and showman.
+
 ## How it is organized
 
 | Path | What it does |
@@ -73,6 +83,7 @@ The numbers behind each are in `../design/balance/fix-pick-list.md` and Part 7 o
 | `src/core/dairy.ts` | The counter beside the butter display |
 | `src/core/shade.ts` | Shaded places, who rests in them on a hot day, and trees |
 | `src/core/balance.ts` | Addendum 7: the list of switches, and the commission floor |
+| `src/core/later.ts` | Addendum 8: the next fair, projects, pledges, the parade, owned rides and buses, rentals, insurance |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |
@@ -81,7 +92,7 @@ The numbers behind each are in `../design/balance/fix-pick-list.md` and Part 7 o
 | `src/core/season.ts` | Twelve days and the profit and loss |
 | `src/core/offseason.ts` | Loan, reputation, parcels, ride wear |
 | `src/core/run.ts` | Plays several seasons with a manager |
-| `src/bots.ts` | The five scripted managers. `EVENT_BOTS` adds deal days and shows, `THEME_BOTS` adds theme cards. `moodBot` answers vendor warnings |
+| `src/bots.ts` | The five scripted managers. `EVENT_BOTS` adds deal days and shows, `THEME_BOTS` adds theme cards. `moodBot` answers vendor warnings. `LATER_BOTS` buys what Addendum 8 offers |
 | `src/runners/` | Experiments, targets and the report. The only code that reads or writes files |
 
 ## Using the core in the game

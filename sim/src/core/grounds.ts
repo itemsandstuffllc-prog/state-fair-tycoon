@@ -8,6 +8,7 @@ import { dairyPlan, freshDairy } from './dairy.ts';
 import type { DairyNow, DairyPlan } from './dairy.ts';
 import { freshRestrooms, restroomPlan } from './restrooms.ts';
 import type { RestroomNow, RestroomPlan } from './restrooms.ts';
+import type { LaterEffects } from './later.ts';
 import { shadePlan } from './shade.ts';
 import type { ShadePlan } from './shade.ts';
 import type { FairState, GroundsPart, GroundsParts, Policy } from './types.ts';
@@ -22,8 +23,8 @@ export interface GroundsPlan {
   restrooms: RestroomPlan | null; chairlift: LiftPlan | null; butter: ButterPlan | null; dairy: DairyPlan | null; shade: ShadePlan | null;
 }
 
-/** Null while every part is off. */
-export function groundsPlan(state: FairState, p: Policy): GroundsPlan | null {
+/** Null while every part is off. `x` is what the park and tree fund of Addendum 8 adds, if it is paid. */
+export function groundsPlan(state: FairState, p: Policy, x?: Pick<LaterEffects, 'treesSooner' | 'parkPlaces'>): GroundsPlan | null {
   const on = state.parts;
   if (!PARTS.some((k) => on[k])) return null;
   return {
@@ -31,7 +32,7 @@ export function groundsPlan(state: FairState, p: Policy): GroundsPlan | null {
     chairlift: on.chairlift ? liftPlan(state, p) : null,
     butter: on.butter ? butterPlan(state) : null,
     dairy: on.dairy ? dairyPlan(state, p) : null,
-    shade: on.shade ? shadePlan(state) : null,
+    shade: on.shade ? shadePlan(state, x?.treesSooner, x?.parkPlaces) : null,
   };
 }
 

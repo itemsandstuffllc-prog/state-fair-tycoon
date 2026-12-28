@@ -3,9 +3,10 @@ import { defaultPolicy } from './core/policy.ts';
 import type { Bot } from './core/run.ts';
 import { fairGatePrice } from './core/day.ts';
 import { highestRentMix } from './core/halls.ts';
+import { isOpen, unlockCheck } from './core/later.ts';
 import { closedLots, lotRepairCost, projectPrice } from './core/site.ts';
 import { foodMarkets, needsHookup } from './core/vendors.ts';
-import type { FairState, ParcelId, Policy, ProjectId, SeasonResult, Works } from './core/types.ts';
+import type { BigProjectId, ExtrasPlan, FairState, ParcelId, Policy, ProjectId, SeasonResult, Works } from './core/types.ts';
 
 /** Scripted managers. All of their settings are design choices. */
 
@@ -209,3 +210,70 @@ export function moodBot(name: string, reacts: boolean, commission: number, dealD
 function withEvents(bot: Bot, change: (p: Policy, state: FairState, last: SeasonResult | null) => void): Bot {
   return { ...bot, policy: (state, last) => { const p = bot.policy(state, last); change(p, state, last); return p; } };
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Addendum 8: managers with something to buy. All start from the balanced manager with events and cards, at the run-down fair.
+
+/** The order the builder buys in, best payback first as measured in results/66_projects.csv with the first five balance fixes on. */
+export const BUILD_ORDER: readonly BigProjectId[] = ['glasshouse', 'square', 'stage', 'showcase', 'deck'];
+/** What the balanced manager keeps back once the loan no longer needs it: the same reserve it keeps when buying land. */
+const LATE_RESERVE = 800_000;
+/** The free weekday that the giver picks: the second Wednesday, which has no card. */
+export const COMMUNITY_DAY = 7;
+/** Every pledge at once. Prize money is the middle size. The evening program goes to the Midway, the busiest zone at night. */
+export const ALL_PLEDGES: NonNullable<ExtrasPlan['pledges']> = { prizes: 2, scholarships: true, community: COMMUNITY_DAY, bonus: true, evening: 2, trees: true };
+
+/** The state as a manager sees it once the next fair is paid for, and whether it pays this winter. */
+function afterUnlock(state: FairState): { unlock: boolean; state: FairState } {
+  const unlock = unlockCheck(state).ready;
+  return { unlock, state: unlock ? { ...state, cash: state.cash - T.later.unlock.price } : state };
+}
+
+/** Projects to buy this winter, in order, as far as the money goes above the reserve and the next loan payment. Repairs come first, land last. */
+function projectsNow(state: FairState): BigProjectId[] {
+  if (!rebuilt(state)) return [];
+  const out: BigProjectId[] = [];
+  let left = state.cash - LATE_RESERVE - state.loan.payment;
+  for (const id of BUILD_ORDER) {
+    if (state.bought?.projects.some((x) => x.id === id)) continue;
+    const price = T.later.projects[id].price;
+    // It saves up for the next one on the list and does not skip ahead.
+    if (left < price) break;
+    left -= price;
+    out.push(id);
+  }
+  return out;
+}
+
+const calm = THEME_BOTS.balanced;
+/** Buys nothing from Addendum 8 and pays for the next fair as soon as it can. */
+const saver: Bot = {
+  ...calm, name: 'saver',
+  works: (s, last) => { const a = afterUnlock(s); return { ...calm.works!(a.state, last), unlock: a.unlock }; },
+  buy: (s, last) => calm.buy(afterUnlock(s).state, last),
+};
+/** Buys the projects in order, then land, and pays for the next fair when it can. A project's free cooling takes the place of a station it would have paid for. */
+const builder: Bot = {
+  ...saver, name: 'builder',
+  policy: (s, last) => {
+    const p = calm.policy(s, last);
+    for (const id of ['square', 'showcase'] as const) if (isOpen(s, id)) { const { zone, stations } = T.later[id]; p.cooling[zone] = Math.max(0, p.cooling[zone]! - stations); }
+    // The $2 entry is what makes the glasshouse pay.
+    if (isOpen(s, 'glasshouse')) p.extras = { ...p.extras, glassFee: true };
+    return p;
+  },
+  works: (s, last) => { const a = afterUnlock(s); return { ...calm.works!(a.state, last), unlock: a.unlock, big: projectsNow(a.state) }; },
+  buy: (s, last) => {
+    const a = afterUnlock(s), big = projectsNow(a.state);
+    // Land waits until every project has been bought.
+    if ((s.bought?.projects.length ?? 0) + big.length < BUILD_ORDER.length) return [];
+    return calm.buy({ ...a.state, cash: a.state.cash - big.reduce((n, id) => n + T.later.projects[id].price, 0) }, last);
+  },
+};
+
+/** The four managers of Addendum 8. The older managers buy none of it. */
+export const LATER_BOTS: Record<'saver' | 'builder' | 'giver' | 'showman', Bot> = {
+  saver, builder,
+  giver: { ...withEvents(builder, (p, s) => { if (s.loan.balance <= 0) p.extras = { ...p.extras, pledges: { ...ALL_PLEDGES } }; }), name: 'giver' },
+  showman: { ...withEvents(builder, (p) => { p.extras = { ...p.extras, parade: { time: 'afternoon', days: [...EVERY_DAY], floats: T.later.parade.floats } }; }), name: 'showman' },
+};

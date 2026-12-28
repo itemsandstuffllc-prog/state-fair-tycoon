@@ -12,6 +12,7 @@ import { isDealDay } from './events.ts';
 import { hallRent } from './halls.ts';
 import { butterCost } from './butter.ts';
 import { portableRent } from './restrooms.ts';
+import { laterBooks } from './later.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
 import type { ParcelEffects } from './policy.ts';
@@ -94,6 +95,7 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
   const deposits = depositsPaid(state, p);
   const usedHookups = hookupsRented(state, p);
 
+  const extras = laterBooks(state, p, days);
   const revenue: RevenueLines = {
     gate: total((d) => d.gate),
     parking: total((d) => d.parking),
@@ -111,6 +113,7 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     ownStands: total((d) => d.ownSales),
     chairlift: total((d) => d.grounds?.chairlift?.sales ?? 0),
     dairy: total((d) => d.grounds?.dairy?.sales ?? 0),
+    ...(extras ? { extras: sum(Object.values(extras.income)) } : {}),
   };
   const seasonHours = T.staff.wage * T.staff.hoursPerDay * T.calendar.seasonDays;
   const P = T.policies;
@@ -138,6 +141,7 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     butter: state.parts.butter ? butterCost(state.butterAge) : 0,
     dairy: site.grounds?.dairy ? total((d) => d.grounds?.dairy?.cost ?? 0) + T.ownStands.setup : 0,
     carnival: state.live && state.balance.carnivalGuarantee ? T.balance.carnival.guarantee[state.carnival as 0] : 0,
+    ...(extras ? { extras: sum(Object.values(extras.costs)) } : {}),
   };
   const totalRevenue = sum(Object.values(revenue));
   const totalCost = sum(Object.values(costs));
@@ -153,5 +157,6 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     settlements, incidents: days.flatMap((d) => d.incidents), accident,
     reputationHit: total((d) => d.incidentReputation) + (accident ? T.midway.accidentReputation : 0),
     prepaid: deposits.credit,
+    ...(extras ? { extras } : {}),
   };
 }

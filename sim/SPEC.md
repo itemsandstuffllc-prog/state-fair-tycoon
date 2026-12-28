@@ -595,3 +595,28 @@ Write `design/balance/fix-pick-list.md` for the designer. One section for each s
 78. With `balance.readouts` on, no result file changes.
 
 Targets 73 to 77 are measured with the named switch on. They do not have to hold with it off. If a switch makes an earlier target fail, do not retune to hide it. Record it in the pick list.
+
+## Addendum 8: things to buy, giving back, and the next fair (December 28)
+
+The rules and starting numbers are in `../design/balance/addendum-8-things-to-buy.md`. This section says how the simulation reads them. Everything is a choice of the manager. **With nothing bought or pledged every earlier file must come out byte for byte the same.**
+
+### I1. The next fair
+On closing day, after the loan payment, the run notes whether the loan is cleared, the name is at 1.10 or better and $5.0 million is in the bank. A manager who asks for it then pays the $5.0 million, once. Nothing carries over. The run notes the season and goes on at Ohio.
+
+### I2. Projects
+Bought after repairs and before land. A project opens after its winters of building. Each season that follows such a winter has 2% fewer visitors, however many projects are being built. The glasshouse has no such loss. Upkeep starts on opening.
+
+### I3. Pledges
+Paid in the season's costs. The lift is full while paid, half in the first season after, then gone. The community day works a year late, and so does its fade. The supervised evening program scales how fast tension builds in its zone and nothing else. It must not read or change who the guests are.
+
+### I4. The parade
+One hour, on the days listed. A storm at that hour calls it off, and the crew is still paid. Watchers stand on the route and buy nothing extra.
+
+### I5 to I7. Rides, buses, rentals and insurance
+As in the addendum. Rentals need three repaired halls. Insurance counts any storm on a Saturday or Sunday, three at most.
+
+### Extra experiments
+66 the next fair, 67 projects, 68 pledges, 69 the parade, 70 where the money goes, 71 rides and buses, 72 rentals, 73 insurance, 74 the evening program. Projects, pledges and parades are measured one at a time at the balanced manager's own fair after ten seasons, on paired seeds.
+
+### Extra targets
+79 nothing bought changes nothing. 80 the builder with fixes 1 to 5 can pay for the next fair in a median of 9 to 11 seasons. 81 no single purchase pays back in under four seasons. 82 the giver ends with a higher name than the builder. 83 a 2 p.m. parade nets more than the other two hours. 84 the evening program lowers incidents in its zone and raises them nowhere. 85 rides pay back in 8 to 12 seasons, and buses pay back at all. 86 every project pays back within 30 seasons. 87 and 88 the two sentences of section 10. A miss is reported and not tuned away.

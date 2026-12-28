@@ -976,4 +976,101 @@ export const TUNABLES = {
     // H6. The loan warning tries the plan on this many poor summers, drawn from their own seeds. A readout, so no outcome depends on it.
     warning: { summer: 'rough', seasons: 8, firstSeed: 900_001 }, // design choice
   },
+
+  // Addendum 8: things to buy, giving back, and the next fair. Nothing here acts until a manager buys it or pledges it.
+  // "Addendum 8" means the number is in design/balance/addendum-8-things-to-buy.md. "Set here" means the addendum gives the effect only
+  // in words, and a modest number was chosen for it.
+  later: {
+    unlock: { price: 5_000_000, cash: 5_000_000, name: 1.10 }, // design choice, Addendum 8: price of the next fair, money in the bank and name it asks for
+    projects: {
+      glasshouse: { name: 'Butterfly house glasshouse', price: 450_000, winters: 1, crowdLoss: false, upkeep: 40_000 }, // design choice, Addendum 8
+      square: { name: 'Town Square', price: 900_000, winters: 1, crowdLoss: true, upkeep: 35_000 }, // design choice, Addendum 8
+      stage: { name: 'Town Square stage', price: 1_200_000, winters: 1, crowdLoss: true, upkeep: 50_000 }, // design choice, Addendum 8
+      deck: { name: 'Parking deck', price: 2_500_000, winters: 1, crowdLoss: true, upkeep: 110_000 }, // design choice, Addendum 8
+      showcase: { name: 'Hometown Showcase with food hall', price: 3_500_000, winters: 2, crowdLoss: true, upkeep: 180_000 }, // design choice, Addendum 8
+    },
+    glasshouse: {
+      minutes: 6, // design choice, Addendum 8: longer stay of a family that visits the park
+      parkShare: 0.5, // design choice, set here: share of families who visit the park in a day
+      satisfaction: 0.3, // design choice, Addendum 8
+      shelter: 150, // design choice, Addendum 8: guests out of the rain
+      fee: 2, // design choice, Addendum 8: optional entry price
+      feeVisits: 0.5, // design choice, Addendum 8: share of visits left when it charges. Its other effects follow the visits
+      visitMinutes: 15, openHours: 12, // design choice, set here: with 150 inside at once this is at most 7,200 visits a day
+      wants: [0.5, 0.1, 0.2, 0.1], // design choice, set here: share of each guest group that would go in for free
+    },
+    square: {
+      zone: 3, // design choice, set here: Kiddieland and Park, until Town Square has a zone of its own
+      stations: 1, // design choice, Addendum 8: cooling stations' worth of misting, at no running cost
+      minutes: 8, // design choice, set here: longer stay, averaged over all families
+      carousel: 78_000, // DERIVED: Ohio's 2026 carousel, about 26,000 rides at $3 (CONCEPT.md, fixed landmarks). Ticket sales a season at today's crowd
+      carouselCrew: 3, // design choice, set here
+    },
+    stage: {
+      zone: 3, // design choice, set here: beside Town Square
+      satisfaction: 0.4, // design choice, set here: more acts by day
+      comfort: 0.1, // design choice, set here: the crowd spreads out, as extra room in its zone
+      calm: 0.1, // design choice, set here: how much more slowly tension builds in its zone at night. A little under the staffed program
+    },
+    deck: { spaces: 2_400 }, // design choice, Addendum 8
+    showcase: {
+      zone: 4, // design choice, set here: with the other halls
+      stations: 2, // design choice, Addendum 8: cooling on a hot day
+      shelter: 260, // the real hall's capacity, Addendum 8
+      air: 3_000, // design choice, Addendum 8: air conditioning for each day the fair is open
+      name: 0.005, // design choice, set here: added to the fair's name each winter by the history show
+      spots: 6, // design choice, Addendum 8
+      rate: 0.2, // design choice, set here: opening commission. Other Ohio halls charge 12.5% to 22%
+      best: { from: 0.15, slope: 6 }, // design choice, set here: share of the spots a grade 4 kitchen takes, 1 up to 15% and 0.06 less for each point above
+      empty: { from: 0.25, slope: 5 }, // design choice, set here: share of spots left empty, 0.05 for each point above 25%
+      fineDay: 1.06, // DERIVED: sales per visitor on a fine day against the season's average (13_sales_by_weather.csv)
+      outdoorLoss: { fine: 0, normal: 0.04, hot: 0.165, rain: 0.36, storm: 0.765 }, // DERIVED: what an outdoor stand loses against a fine day, same table
+      keeps: 0.25, // design choice, Addendum 8: in rain or heat the hall loses this share of what an outdoor stand loses. On other days it loses the same
+      taken: 0.5, // design choice, set here: share of the hall's sales that other stands would have made
+    },
+    rides: {
+      most: 4, // design choice, Addendum 8
+      upkeep: 0.08, // design choice, Addendum 8: share of the price each year, with inspections and repairs
+      // Prices: Addendum 8 for the carousel and the wheel, the two between are set here. Sales a season at today's crowd are the real carousel's
+      // $78,000 on a $350,000 ride, scaled by price. Crew and draw are set here. All design choices but the carousel's sales.
+      list: {
+        carousel: { name: "Children's carousel", price: 350_000, sales: 78_000, crew: 3, draw: 0 },
+        swings: { name: 'Swing tower', price: 500_000, sales: 111_000, crew: 3, draw: 0 },
+        coaster: { name: 'Family coaster', price: 850_000, sales: 189_000, crew: 5, draw: 0 },
+        wheel: { name: 'Big wheel', price: 1_200_000, sales: 267_000, crew: 6, draw: 0.003 },
+      },
+      taken: 0.5, // design choice, set here: share of its sales that the carnival's rides would have made
+      crewHours: 14, // design choice, set here: paid hours a day for each place on the crew
+    },
+    buses: { price: 600_000, upkeep: 60_000, lotCost: 9_000 }, // design choice, Addendum 8
+    office: { cost: 120_000, halls: [150_000, 90_000, 90_000], showcase: 250_000 }, // design choice, Addendum 8: the office, and rent by hall. The range $40,000 to $150,000 is the addendum's, the split by booths is set here
+    pledges: {
+      fade: 0.5, // design choice, set here: share of a lift left in the first season it is not paid. After that it is gone
+      prizes: {
+        cost: [50_000, 150_000, 300_000], draw: [0.01, 0.025, 0.04], // design choice, Addendum 8: by size
+        days: [0, 1, 5, 6, 7, 8], // design choice, set here: barn days, the six quiet weekdays on which most judging happens
+        satisfaction: [1, 2, 3], // design choice, set here: points for a guest who spends the whole day in the barns and halls
+      },
+      scholarships: { cost: 100_000, climb: 0.1, years: 3, top: 0.05 }, // cost, years and top: Addendum 8. Climb is set here: extra share of the gap to a better name closed each winter
+      community: { tickets: 20_000, fresh: 0.5, draw: 0.01 }, // tickets and draw: Addendum 8. Fresh is set here: share of ticket holders who would not have come that day
+      bonus: { cost: 80_000, service: 0.05, shows: 0.02, satisfaction: 0.5 }, // Addendum 8, but for `shows`, set here: extra staff on the ground because fewer fail to show
+      evening: { cost: 60_000, calm: 0.12 }, // design choice, Addendum 8: supervision only. Tension builds this much more slowly in its zone, whoever is there
+      trees: { cost: 40_000, sooner: 1, places: 0.1 }, // design choice, Addendum 8
+    },
+    parade: {
+      cost: 9_000, // design choice, Addendum 8: a day
+      zone: 1, // Food Row, the main food street, Addendum 8
+      watchers: 0.1, // design choice, Addendum 8: share of guests who go to the route
+      slow: 0.1, // design choice, set here: room lost on the route in its hour, for a walkway that is slow for twenty minutes
+      elsewhere: 0.05, // design choice, Addendum 8: sales lost by other stands while it passes
+      floats: 6, floatPay: 15_000, // design choice, Addendum 8: at most six, and pay for a full season. A shorter run of parades pays in proportion, set here
+      // hour: 0 is 9:00. route: extra sales on the route in the hour before and the hour after. All Addendum 8 but the last three of dusk and `early`.
+      times: {
+        morning: { hour: 2, route: 0.04, satisfaction: 0.5, early: 0.04, linger: 1, lingerFrom: 0, ease: 0 }, // early, set here: 4% more family and senior arrivals before noon, which makes about 3% over everyone. They come earlier, not extra
+        afternoon: { hour: 5, route: 0.1, satisfaction: 1, early: 0, linger: 1, lingerFrom: 0, ease: 0 },
+        dusk: { hour: 11, route: 0.05, satisfaction: 1, early: 0, linger: 0.85, lingerFrom: 8, ease: 4 }, // set here: 20:00. From 17:00 families leave at 0.85 of the usual rate, which is about twenty minutes longer for a family there at 17:00. Ease is tension taken off the route in that hour
+      },
+    },
+    insurance: { premium: 90_000, withClause: 60_000, pays: 250_000, days: 3 }, // design choice, Addendum 8
+  },
 } as const;

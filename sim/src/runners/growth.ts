@@ -59,9 +59,9 @@ export function runGrowthLab(n = 1000): Lab {
       rows.push([label, Math.round(mean(xs)), Math.round(quantile(xs, 0.1)), Math.round(quantile(xs, 0.9)), Math.round(t), t ? pc(mean(xs) / t) : '']);
     };
     row('Visitors', (r) => r.visitors);
-    for (const k of Object.keys(opening[0]!.revenue) as (keyof SeasonResult['revenue'])[]) if (avg(opening, (r) => r.revenue[k]) > 0 || avg(today, (r) => r.revenue[k]) > 0) row(`Income: ${k}`, (r) => r.revenue[k]);
+    for (const k of Object.keys(opening[0]!.revenue) as (keyof SeasonResult['revenue'])[]) if (avg(opening, (r) => (r.revenue[k] ?? 0)) > 0 || avg(today, (r) => (r.revenue[k] ?? 0)) > 0) row(`Income: ${k}`, (r) => (r.revenue[k] ?? 0));
     row('Total revenue', (r) => r.totalRevenue);
-    for (const k of Object.keys(opening[0]!.costs) as (keyof SeasonResult['costs'])[]) if (avg(opening, (r) => r.costs[k]) > 0 || avg(today, (r) => r.costs[k]) > 0) row(`Cost: ${k}`, (r) => r.costs[k]);
+    for (const k of Object.keys(opening[0]!.costs) as (keyof SeasonResult['costs'])[]) if (avg(opening, (r) => (r.costs[k] ?? 0)) > 0 || avg(today, (r) => (r.costs[k] ?? 0)) > 0) row(`Cost: ${k}`, (r) => (r.costs[k] ?? 0));
     row('Total cost', (r) => r.totalCost);
     row('Net before loan', (r) => r.net);
     row('Guest food spend', (r) => r.foodSpend);

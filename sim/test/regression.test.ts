@@ -3,12 +3,14 @@
  * before Addendum 5. The full-size files in results/ were compared byte by byte as well, see Part 5 of the report.
  * Addendum 6 must not move those either, nor the 13 tables of Addendum 5. Their fingerprints were taken just before Addendum 6.
  * The same goes for the 13 tables of Addendum 6, taken just before Addendum 7. The balance switches are off in all of them.
+ * The same again for the 14 tables of Addendum 7, taken just before Addendum 8. Nothing from Addendum 8 is bought in any of them.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { toCsv } from '../src/runners/csv.ts';
 import { runActsLab } from '../src/runners/acts.ts';
+import { runBalanceLab } from '../src/runners/balance.ts';
 import { runGroundsLab } from '../src/runners/grounds.ts';
 import { runHoursLab } from '../src/runners/hours.ts';
 import { runEarlierLab } from '../src/runners/lab.ts';
@@ -102,8 +104,25 @@ const BEFORE_SEVEN: Record<string, string> = {
   '54_trees': 'b52989296bbd',
   '54b_all_parts': 'ab97f875897b',
 };
+const BEFORE_EIGHT: Record<string, string> = {
+  '55a_switches': '34d8f7be1794',
+  '55b_balanced': '543e1ad88a66',
+  '56a_visitor_value': '59cd9d0812b6',
+  '56b_repairs': 'd4733e58c56a',
+  '57_commission': 'cd18d2fd9993',
+  '58_storm_clause': '0638316919d9',
+  '59_chaperone': '60527a0b436c',
+  '60_booth_rent': 'a007b51a8c59',
+  '61a_coverage': '8e833fb3dd30',
+  '61b_loan_warning': 'e725445104b6',
+  '62_hall_mix': 'c34807598cb8',
+  '63_carnival': '5410c5a7ab22',
+  '64_cooling': '1b942e3018e6',
+  '65_free_settings': 'f228f0d57fd6',
+};
 const prints = (labs: Lab[]) => Object.fromEntries(labs.flatMap((l) => l.tables).map((t) => [t.id, createHash('sha256').update(toCsv(t)).digest('hex').slice(0, 12)]));
 
 test('every result table from the spec and Addenda 1 to 4 is unchanged', () => assert.deepEqual(prints([runEarlierLab(12)]), BEFORE));
 test('every result table from Addendum 5 is unchanged', () => assert.deepEqual(prints([runLinesLab(12), runMoodLab(12), runActsLab(12), runHoursLab(12)]), BEFORE_SIX));
 test('every result table from Addendum 6 is unchanged', () => assert.deepEqual(prints([runGroundsLab(12)]), BEFORE_SEVEN));
+test('every result table from Addendum 7 is unchanged', () => assert.deepEqual(prints([runBalanceLab(12)]), BEFORE_EIGHT));

@@ -10,6 +10,7 @@ import { NO_WORKS, applyWorks } from './site.ts';
 import { openingDeals, winterDeals } from './sponsors.ts';
 import { openingVendors, rundownVendors, winterVendors } from './vendors.ts';
 import { someParts } from './grounds.ts';
+import { nameEffects, payUnlock, winterPurchases } from './later.ts';
 import { RESTROOMS_CLOSED, RESTROOM_BUILDINGS } from '../data/ohio_restrooms.ts';
 import type { BalanceSwitch, FairState, GroundsPart, Loan, ParcelId, Policy, SeasonResult, StartKind, WinterReport, Works } from './types.ts';
 
@@ -109,15 +110,20 @@ export function collectLoan(state: FairState, season: SeasonResult, p: Policy): 
 export const priceOf = (id: ParcelId): number => T.parcels.find((x) => x.id === id)!.price;
 
 /** Winter: reputation settles, repairs and land are paid for, vendors decide on next year's terms, rides, booths and sponsors are signed. */
-export function winter(state: FairState, season: SeasonResult, next: Policy, buy: ParcelId[], works: Works = NO_WORKS): { state: FairState; report: WinterReport } {
+export function winter(played: FairState, season: SeasonResult, next: Policy, buy: ParcelId[], works: Works = NO_WORKS): { state: FairState; report: WinterReport } {
+  // The next fair is settled on closing day, before the winter's bills.
+  const state = payUnlock(played, works);
   const R = T.reputation, N = T.novelty, M = T.midway;
   const target = 1 + R.perPoint * (season.satisfaction - T.satisfaction.reference);
-  const reputation = clamp(state.reputation + R.adjust * (target - state.reputation) - season.reputationHit, R.min, R.max);
+  const name = nameEffects(state, season), adjust = R.adjust + (target > state.reputation ? name.climb : 0);
+  const reputation = clamp(state.reputation + adjust * (target - state.reputation) - season.reputationHit + name.add, R.min, R.max + name.top);
 
   // Acts are signed before anything is built.
   const signed = bookActs(next, state.cash);
   const { cash: left, ...built } = applyWorks({ ...state, cash: signed.cash }, works);
-  let cash = left;
+  // Projects, rides and buses come after repairs and before land.
+  const later = winterPurchases({ ...state, cash: left }, season, works);
+  let cash = later.cash;
   const parcels = [...state.parcels];
   let building = false;
   for (const id of buy) {
@@ -149,6 +155,7 @@ export function winter(state: FairState, season: SeasonResult, next: Policy, buy
       novelty: clamp(novelty, N.min, N.max),
       wear: clamp(state.wear + M.wearPerSeason - M.inspectionRestore * next.staff.maintenance, 0, 1),
       vendors: v.vendors, nextVendorId: v.nextId,
+      ...(later.bought ? { bought: later.bought } : {}),
       butterAge: !state.parts.butter ? state.butterAge : next.newButterTheme ? 0 : state.butterAge + 1,
     },
   };

@@ -144,3 +144,15 @@ id,target,goal,measured,result,gap
 76b,"chaperoneNeedsOfficers on: no officers plus the rule, fired",at least twice as often as the normal plan,40.0% against 18.0% (off: 7.3%),hit,
 77,"rentVacancy on: any rent from 0.8 to 1.6 against market, six seasons",at most $0.05M better,"0.8: -$0.30M, 0.9: -$0.15M, 1.1: -$0.02M, 1.2: -$0.08M, 1.35: -$0.16M, 1.6: -$1.33M",hit,
 78,readouts on,no result changes,0 of 200 three-season runs changed,hit,
+79,Addendum 8: nothing bought and nothing pledged,no season changes,0 of 200 fairs changed,hit,
+80,"Builder, fixes 1 to 5 on: first season it can pay for the next fair",a median of 9 to 11,"never, 0.0% of runs within 15 seasons. Money and loan alone: 8.0",missed,see measured value
+81,"Quickest payback of any single purchase, with or without the fixes",four seasons or more,6.3 seasons,hit,
+82,"Name after 15 seasons, fixes 1 to 5 on: giver against builder",higher,1.002 against 1.001,hit,
+83,"A 2 p.m. parade against 11 a.m. and dusk, fixes 1 to 5 on: net a season",better than both,"$47,166 over 11 a.m., -$10,913 over dusk (+-$4,698)",missed,see measured value
+84a,"Supervised evening program: incidents a night in its zone, half the officers","fewer, on the Midway and in Food Row","26.1% to 14.8%, 4.5% to 1.5%",hit,
+84b,Supervised evening program: incidents in every other zone,no zone has more,"worst zone 3 more over 2,000 nights",missed,see measured value
+85a,"Owned rides, fixes 1 to 5 on: payback",8 to 12 seasons,"9.9, 9.5, 9.5, 9.0",hit,
+85b,Bus fleet with the lots the balanced manager runs: payback,20 seasons at most,"never, -$35,056 a season",missed,see measured value
+86,"The five projects, fixes 1 to 5 on: payback of each","slow, but every one within 30 seasons","115.0, 14.4, 35.0, never, never",missed,see measured value
+87,Fixes 1 to 5 on: money for the next fair and half the list after ten seasons,"at least half of runs, buying no land","83.5%, middle run $14.93M. With land bought as well: 19.0%",hit,
+88,No fixes on: the player has to choose after ten seasons,"half of runs can pay for the next fair, at most a tenth for that and half the list","39.5% and 0.0%, buying no land",missed,see measured value

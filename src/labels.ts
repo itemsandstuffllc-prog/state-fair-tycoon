@@ -30,7 +30,7 @@ export const SATISFACTION_LABELS: Record<SatisfactionLine | RestroomLine, string
 export const REVENUE_LABELS: Record<keyof RevenueLines, string> = {
   gate: 'Gate', parking: 'Parking', foodCommission: 'Food commission', boothRent: 'Booth rent', rainGear: 'Rain gear', midwayShare: 'Share of rides',
   concerts: 'Concert tickets', sponsorship: 'Sponsors', rentals: 'Rentals', camping: 'Camping', rvFees: 'Vendor RV fees', ownStands: "The fair's own stands",
-  chairlift: 'Chairlift', dairy: 'Dairy counter',
+  chairlift: 'Chairlift', dairy: 'Dairy counter', extras: 'Projects, rides and rentals',
 };
 
 /** Names for the season's cost lines. */
@@ -39,7 +39,7 @@ export const COST_LABELS: Record<keyof CostLines, string> = {
   marketing: 'Marketing', insurance: 'Insurance', overhead: 'Overhead', premiums: 'Livestock prizes', cooling: 'Cooling stations', policies: 'Safety rules',
   incidents: 'Trouble and heat illness', parcelUpkeep: 'Land upkeep', ownStands: "The fair's own stands", show: 'Closing shows', themes: 'Theme days',
   restrooms: 'Restrooms', chairlift: 'Chairlift crew', butter: 'Butter display', dairy: 'Dairy counter',
-  carnival: 'Carnival guarantee',
+  carnival: 'Carnival guarantee', extras: 'Projects, pledges and parade',
 };
 
 /** Names for the food lines, outdoors and then in the halls: drinks, meals and snacks. */

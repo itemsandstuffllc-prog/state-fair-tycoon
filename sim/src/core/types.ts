@@ -95,6 +95,76 @@ export interface Policy {
   // Addendum 7. Filled in by the house rules (core/balance.ts), never by the player.
   /** Lowest rate any vendor pays. Left out, it is `vendors.minRate`. */
   rateFloor?: number;
+  // Addendum 8. Left out until the manager uses any of it.
+  extras?: ExtrasPlan;
+}
+
+/** The five building projects of Addendum 8. */
+export type BigProjectId = 'glasshouse' | 'square' | 'stage' | 'deck' | 'showcase';
+export type OwnRideId = 'carousel' | 'swings' | 'coaster' | 'wheel';
+export type PledgeId = 'prizes' | 'scholarships' | 'community' | 'bonus' | 'evening' | 'trees';
+export type ParadeTime = 'morning' | 'afternoon' | 'dusk';
+
+/** What a manager pays for season by season under Addendum 8. Anything left out is not done. */
+export interface ExtrasPlan {
+  pledges?: {
+    /** Prize money: size 1, 2 or 3. */
+    prizes?: 1 | 2 | 3;
+    scholarships?: boolean;
+    /** The weekday that is free, 0 to 11. A Saturday or Sunday does not count. */
+    community?: number;
+    bonus?: boolean;
+    /** The zone with the supervised evening program. */
+    evening?: number;
+    trees?: boolean;
+  };
+  /** A parade on the listed days. The afternoon one is the default. */
+  parade?: { time: ParadeTime; days: number[]; floats: number };
+  /** Charge to go into the glasshouse. */
+  glassFee?: boolean;
+  /** Commission in the food hall. */
+  hallRate?: number;
+  /** The events office, which rents out repaired halls outside fair season. */
+  office?: boolean;
+  insurance?: boolean;
+}
+
+/** What a fair owns or has pledged under Addendum 8. Left out of the state until there is something in it. */
+export interface Purchases {
+  projects: { id: BigProjectId; /** First season it is open. */ opensYear: number }[];
+  rides: OwnRideId[];
+  buses: boolean;
+  /** For each pledge: the last season it was paid, seasons in a row up to then, and its size or zone. */
+  pledges: Partial<Record<PledgeId, { last: number; run: number; size: number }>>;
+  /** The season after which the next fair was unlocked. */
+  unlocked: number | null;
+  /** One-time money spent so far, the unlock left out. */
+  spent: number;
+}
+
+/** What Addendum 8 adds to a day. */
+export interface ExtrasDay {
+  /** True when a parade ran. A storm at its hour calls it off, and the crew is still paid. */
+  parade: boolean; paradeCost: number;
+  /** Food sold on the parade route, and by every other stand. */
+  routeFood: number; otherFood: number;
+  glassVisits: number; glassSales: number;
+  hallSales: number; hallCommission: number; /** Sales that other stands lost to the hall. */ hallTaken: number;
+  air: number;
+  /** Ticket sales of rides the fair owns. */
+  rideSales: number;
+  /** Gate income given up on the community day. */
+  forgone: number;
+}
+
+/** A season's books for Addendum 8. Its two totals are the `extras` lines in revenue and costs. */
+export interface ExtrasBooks {
+  income: { hall: number; glasshouse: number; rides: number; floats: number; rentals: number; insurance: number };
+  costs: { projects: number; air: number; rides: number; buses: number; pledges: number; parade: number; office: number; insurance: number };
+  /** Gate income given up on the community day. Not a cost line: the gate line is lower by this much. */
+  forgone: number;
+  /** Pledges paid this season, with their size or zone. */
+  pledged: Partial<Record<PledgeId, number>>;
 }
 
 /** Ticket prices, and the crew at the Kiddieland and Cardinal Gate stations on each of the 12 days. */
@@ -155,6 +225,10 @@ export interface Works {
   reopenRestrooms?: number[]; buildRestrooms?: number[];
   /** An outdoor zone to plant with shade trees. */
   plantTrees?: number;
+  // Addendum 8.
+  /** Pay for the next fair, if its three conditions hold. Settled before anything else is bought. */
+  unlock?: boolean;
+  big?: BigProjectId[]; ownRides?: OwnRideId[]; buses?: boolean;
 }
 
 export interface Ride { cls: number; model: number; name: string; /** Riders an hour while it runs. */ perHour: number; /** Heights admitted, inches. */ min: number; max: number; age: number; /** Seasons since it joined this lineup, 99 for an old hand. */ since: number }
@@ -242,6 +316,8 @@ export interface FairState {
   trees: { zone: number; planted: number }[];
   /** Which balance fixes of Addendum 7 act. */
   balance: BalanceSwitches;
+  /** Addendum 8. Left out while nothing from it has been bought or pledged. */
+  bought?: Purchases;
 }
 
 export interface DayContext {
@@ -375,6 +451,8 @@ export interface DayResult {
   grounds?: GroundsDay;
   /** How well the grounds were patrolled. Only there with the `readouts` switch on. */
   coverage?: Coverage;
+  /** Only there when something from Addendum 8 is at work. */
+  extras?: ExtrasDay;
 }
 
 /** Officers on duty against the most that can do any good. Nothing in the simulation reads it. */
@@ -390,6 +468,8 @@ export interface RevenueLines {
   concerts: number; sponsorship: number; rentals: number; camping: number; rvFees: number;
   ownStands: number;
   chairlift: number; dairy: number;
+  /** Everything Addendum 8 earns. Left out when none of it is in use. */
+  extras?: number;
 }
 export interface CostLines {
   wages: number; security: number; sanitation: number; entertainment: number; buses: number; utilities: number;
@@ -401,6 +481,8 @@ export interface CostLines {
   restrooms: number; chairlift: number; butter: number; dairy: number;
   /** The yearly guarantee to the carnival. Zero unless `carnivalGuarantee` is on. */
   carnival: number;
+  /** Everything Addendum 8 costs in a season. One-time prices are not in it, like land. */
+  extras?: number;
 }
 
 export interface VendorSettlement { id: number; gross: number; commission: number; take: number; /** Extra cost of deal portions, not part of the split. */ dealCost: number }
@@ -433,6 +515,7 @@ export interface SeasonResult {
   prepaid: number;
   /** Only filled in for managers that read it. Nothing in the simulation uses it. */
   mood?: SeasonMood;
+  extras?: ExtrasBooks;
 }
 
 /** Why a vendor is unhappy. */

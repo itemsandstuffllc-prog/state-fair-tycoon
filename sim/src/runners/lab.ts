@@ -18,6 +18,7 @@ import { runLinesLab } from './lines.ts';
 import { runActsLab } from './acts.ts';
 import { runGroundsLab } from './grounds.ts';
 import { runBalanceLab } from './balance.ts';
+import { runLaterLab } from './later.ts';
 import { runMoodLab } from './mood.ts';
 import { runThemesLab } from './themes.ts';
 import { mean, quantile, seeds, share } from './stats.ts';
@@ -56,9 +57,9 @@ export function reputationValue(base: SeasonResult[]): number {
 
 export interface Lab { tables: Table[]; metrics: Record<string, number> }
 
-/** Every experiment. Addenda 5 to 7 run on their own fairs, so the earlier tables come out the same with or without them. `balance` off leaves out Addendum 7. */
+/** Every experiment. Addenda 5 to 8 run on their own fairs, so the earlier tables come out the same with or without them. `balance` off leaves out Addenda 7 and 8. */
 export function runLab(n = 1000, balance = true): Lab {
-  const labs = [runEarlierLab(n), runHoursLab(n), runLinesLab(n), runMoodLab(n), runActsLab(n), runGroundsLab(n), ...(balance ? [runBalanceLab(n)] : [])];
+  const labs = [runEarlierLab(n), runHoursLab(n), runLinesLab(n), runMoodLab(n), runActsLab(n), runGroundsLab(n), ...(balance ? [runBalanceLab(n), runLaterLab(n)] : [])];
   return { tables: labs.flatMap((l) => l.tables), metrics: Object.assign({}, ...labs.map((l) => l.metrics)) };
 }
 
@@ -94,8 +95,8 @@ export function runEarlierLab(n = 1000): Lab {
       id: '01_baseline_pnl', title: 'Baseline season profit and loss', columns: ['line', 'mean', 'p10', 'p90', 'per visitor', 'real anchor'],
       rows: [
         row('Visitors', (r) => r.visitors, '1,025,190 (Ohio 2026)'),
-        ...rev.map(([k, l, a]) => row(l, (r) => r.revenue[k], a)), row('Total revenue', (r) => r.totalRevenue, 'Ohio agency $17.3M in FY2024, all sources'),
-        ...cost.map(([k, l, a]) => row(l, (r) => r.costs[k], a)), row('Total cost', (r) => r.totalCost, 'Ohio agency $19.4M operating in FY2024'),
+        ...rev.map(([k, l, a]) => row(l, (r) => r.revenue[k] ?? 0, a)), row('Total revenue', (r) => r.totalRevenue, 'Ohio agency $17.3M in FY2024, all sources'),
+        ...cost.map(([k, l, a]) => row(l, (r) => r.costs[k] ?? 0, a)), row('Total cost', (r) => r.totalCost, 'Ohio agency $19.4M operating in FY2024'),
         row('Net before loan', (r) => r.net, 'Small loss (Ohio FY2024)'),
         row('Guest food spend', (r) => r.foodSpend, '$9.2M, about $9 a head (Ohio 2026)'), row('Guest ride spend', (r) => r.rideSpend, '$3.3M, about $3.20 a head (Ohio 2026)'),
       ],

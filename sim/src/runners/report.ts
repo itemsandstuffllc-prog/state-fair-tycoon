@@ -6,6 +6,7 @@ import { addendumSections } from './report_addenda.ts';
 import { partFive } from './report_part5.ts';
 import { partSix } from './report_part6.ts';
 import { partSeven } from './report_part7.ts';
+import { partEight } from './report_part8.ts';
 
 export const show = (c: Cell): string => (typeof c !== 'number' ? c : c < 0 ? `-${Math.abs(c).toLocaleString('en-US')}` : c.toLocaleString('en-US'));
 export const md = (columns: string[], rows: Cell[][]): string => [`| ${columns.join(' | ')} |`, `|${columns.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(show).join(' | ')} |`)].join('\n');
@@ -152,5 +153,6 @@ Addendum 1 arrived before the simulation code was running, so its features were 
 ${addendumSections(lab, all)}
 ${partFive(lab, all)}
 ${partSix(lab, all)}
-${partSeven(lab, all)}`;
+${partSeven(lab, all)}
+${partEight(lab, all)}`;
 }
