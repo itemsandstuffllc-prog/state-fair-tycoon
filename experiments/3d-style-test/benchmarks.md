@@ -66,4 +66,116 @@ Two cautions. The canvas has under half the pixels of the first PC's run (0.98 m
 
 What it shows about the scene: draw calls stay at 25 to 27 from 250 to 6,000 guests, and by day GPU time rises from 2.6 ms to 4.5 ms while triangles grow more than fourfold. The fixed scene (shadows, lighting, fill) costs more than the crowd does, so the setting to lower on weak hardware is shadow quality, not guest count.
 
-Still needed: a laptop with integrated graphics, an older or mid-range phone, a ten-minute run on a phone to check for throttling, and a full-screen run on the second PC.
+## Second desktop PC, full screen in Chrome, December 27, 2026
+
+Run remotely by Claude through the Chrome extension, with Alex's go-ahead. This is the baseline for the detail pass: the same bare scene as above, at full screen, in the browser the next runs will use.
+
+- Browser: Chrome on Windows (window 1936 x 1048)
+- Graphics: AMD Radeon RX 5500, Direct3D 11 through ANGLE
+- Canvas: 1920 x 900
+- Camera: Flat.
+
+| Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|
+| 250 | Day | 57.2 | 53.7 | 0.8 | 3.9 | 26 | 286,832 |
+| 1,000 | Day | 57.5 | 54.2 | 0.8 | 4.0 | 26 | 414,332 |
+| 3,000 | Day | 57.5 | 53.5 | 0.9 | 4.4 | 26 | 754,332 |
+| 6,000 | Day | 57.4 | 54.5 | 1.0 | 5.7 | 26 | 1,264,332 |
+| 250 | Night | 57.3 | 54.0 | 0.8 | 3.9 | 28 | 286,946 |
+| 1,000 | Night | 57.5 | 54.2 | 0.9 | 3.9 | 28 | 414,446 |
+| 3,000 | Night | 57.4 | 54.8 | 1.0 | 4.7 | 28 | 754,446 |
+| 6,000 | Night | 57.4 | 54.1 | 1.2 | 5.9 | 28 | 1,264,446 |
+
+Reading: at 1.73 million pixels, against 0.98 million in the small-window run, GPU time rises by about 1 to 2 ms. The heaviest case is 6,000 guests at night at 7.1 ms a frame, 43% of the 16.7 ms budget. At 1,000 guests at night a frame takes 4.8 ms. That leaves roughly 9 to 12 ms on this card for the extra detail at the High setting.
+
+Two cautions. The averages sit near 57 fps, not 60. The tab was being driven and screenshotted remotely during the run, which is the likely cause, so compare the CPU and GPU milliseconds, not the fps. And the triangle and draw call counts are slightly higher than in the earlier runs because the page had a small update in between.
+
+## Detailed scene on the second desktop PC, full screen in Chrome, December 27, 2026
+
+The first run of the detail pass: textured ground, softer light, props, the giant slide, clothed guests and three graphics levels. Run remotely by Claude through the Chrome extension, in the same window as the baseline above. Settings: Restored, no theme, flat camera.
+
+- Browser: Chrome on Windows (window 1936 x 1048)
+- Graphics: AMD Radeon RX 5500, Direct3D 11 through ANGLE
+- Canvas: 1920 x 900
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 57.4 | 54.5 | 0.8 | 6.3 | 43 | 571,338 |
+| High | 1,000 | Day | 57.4 | 54.0 | 0.9 | 7.1 | 43 | 848,598 |
+| High | 3,000 | Day | 57.5 | 54.9 | 1.0 | 7.2 | 43 | 979,470 |
+| High | 6,000 | Day | 57.5 | 54.5 | 1.3 | 8.1 | 43 | 1,477,594 |
+| High | 250 | Night | 57.3 | 54.2 | 0.9 | 5.6 | 45 | 571,720 |
+| High | 1,000 | Night | 57.6 | 54.9 | 0.9 | 6.1 | 45 | 848,980 |
+| High | 3,000 | Night | 57.6 | 54.7 | 1.1 | 6.1 | 45 | 979,852 |
+| High | 6,000 | Night | 57.4 | 54.1 | 1.3 | 7.6 | 45 | 1,477,976 |
+| Medium | 1,000 | Night | 57.5 | 54.5 | 0.9 | 6.3 | 34 | 688,766 |
+| Medium | 6,000 | Night | 57.4 | 54.4 | 1.2 | 8.3 | 34 | 1,255,766 |
+| Low | 1,000 | Night | 57.4 | 54.9 | 0.8 | 3.4 | 30 | 407,202 |
+| Low | 6,000 | Night | 57.4 | 54.4 | 1.1 | 6.3 | 30 | 1,177,202 |
+
+Reading: High holds the same frame rate as the bare scene. Its heaviest case is 6,000 guests by day at 9.4 ms a frame, 56% of the 16.7 ms budget. At 3,000 guests at night, the proposed bar for High, a frame takes 7.2 ms. Against the baseline in the same window, the detail costs about 2 ms a frame (1,000 guests at night: 4.8 ms before, 7.0 ms now). Low at 1,000 guests at night takes 4.2 ms.
+
+Problems seen:
+
+- **Medium is not cheaper than High.** At 1,000 guests at night it took 7.2 ms against High's 7.0 ms, and at 6,000 it took 9.5 ms against 8.9 ms, with fewer triangles and draw calls. Either the level is not saving what it should, or the first seconds after switching levels are being measured. To be looked at.
+- **Slow start.** The page showed a blank gray screen for roughly 10 to 15 seconds before the scene appeared.
+- The averages again sit near 57 fps, as in the baseline, so that is this setup's cap. Compare the milliseconds.
+
+## Detailed scene on the iPhone 17 Pro, December 27, 2026
+
+Pasted by Alex. Settings: High, Restored, no theme, flat camera.
+
+- Browser: the Claude app's web view on iPhone (user agent reports iPhone OS 18_7)
+- Graphics: Apple GPU
+- Canvas: 804 x 1516 (page 402 x 758, device pixel ratio 3, drawn at the capped ratio of 2)
+- Shadow map: 2048. GPU time is not reported on iPhone.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 60.0 | 53.6 | 1.5 | n/a | 41 | 567,882 |
+| High | 1,000 | Day | 60.0 | 53.6 | 0.9 | n/a | 41 | 845,172 |
+| High | 3,000 | Day | 59.6 | 34.9 | 0.6 | n/a | 41 | 974,526 |
+| High | 6,000 | Day | 60.0 | 52.6 | 0.2 | n/a | 41 | 1,475,244 |
+| High | 250 | Night | 60.0 | 53.6 | 1.4 | n/a | 43 | 568,264 |
+| High | 1,000 | Night | 60.0 | 55.6 | 0.8 | n/a | 43 | 845,554 |
+| High | 3,000 | Night | 60.0 | 49.2 | 0.4 | n/a | 43 | 974,908 |
+| High | 6,000 | Night | 60.0 | 52.6 | 0.2 | n/a | 43 | 1,475,626 |
+| Medium | 1,000 | Night | 60.0 | 56.6 | 1.3 | n/a | 32 | 685,310 |
+| Medium | 6,000 | Night | 60.0 | 55.6 | 0.2 | n/a | 32 | 1,252,310 |
+| Low | 1,000 | Night | 60.0 | 58.8 | 1.1 | n/a | 28 | 403,746 |
+| Low | 6,000 | Night | 60.0 | 50.8 | 1.8 | n/a | 28 | 1,173,746 |
+
+Reading: this top-end phone holds its 60 fps cap at High at every guest count. The slowest frames are in the same range as the bare scene, with one exception: both 3,000-guest steps dip (34.9 and 49.2 fps). That is the guest count where the crowd switches to the simpler body, so the switch itself probably causes a hitch.
+
+Cautions. The CPU figures are not reliable here: they fall as the crowd grows (1.5 ms at 250 guests, 0.2 ms at 6,000), which cannot be right, and the phone's timer is coarse. With no GPU time there is no way to see how much room is left. Each step ran about five seconds, so heat and battery are untested. The page starts at Medium on a phone. Alex switched it to High by hand for this run.
+
+## After the fix pass, second desktop PC, full screen in Chrome, December 27, 2026
+
+Run remotely by Claude through the Chrome extension, same window as the two runs above. Settings: High, Restored, no theme, flat camera. The fix pass turned the giant slide, made Medium cheaper for each pixel, loaded both guest bodies up front, showed a loading message at once and kept walkers out of lines.
+
+- Graphics: AMD Radeon RX 5500. Canvas: 1920 x 900.
+
+| Graphics | Guests | Time | Avg fps | Slowest 1% fps | CPU ms | GPU ms | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|
+| High | 250 | Day | 57.4 | 54.1 | 0.9 | 5.2 | 43 | 564,054 |
+| High | 1,000 | Day | 57.6 | 54.4 | 0.9 | 5.6 | 43 | 842,098 |
+| High | 3,000 | Day | 57.5 | 53.9 | 1.2 | 5.9 | 43 | 971,744 |
+| High | 6,000 | Day | 57.3 | 53.5 | 1.6 | 7.5 | 43 | 1,467,960 |
+| High | 250 | Night | 57.4 | 54.2 | 0.9 | 5.6 | 45 | 564,436 |
+| High | 1,000 | Night | 57.6 | 54.2 | 1.0 | 646.4 (bad reading) | 45 | 842,480 |
+| High | 3,000 | Night | 57.5 | 54.2 | 1.2 | 6.0 | 45 | 972,126 |
+| High | 6,000 | Night | 57.5 | 54.1 | 1.5 | 7.6 | 45 | 1,468,342 |
+| Medium | 1,000 | Night | 57.6 | 54.6 | 0.9 | 4.8 | 34 | 479,728 |
+| Medium | 6,000 | Night | 57.5 | 54.4 | 1.3 | 7.4 | 34 | 1,249,728 |
+| Low | 1,000 | Night | 57.5 | 54.2 | 0.9 | 2.3 | 30 | 407,202 |
+| Low | 6,000 | Night | 57.7 | 54.6 | 1.5 | 6.1 | 30 | 1,177,202 |
+
+Reading:
+
+- **Loading.** The loading message showed at once and the scene was up about three seconds later, against 10 to 15 seconds of blank gray before.
+- **High** got a little cheaper. Its heaviest case is 6,000 guests by day at 9.1 ms a frame, 54% of the budget. At 3,000 guests at night it takes 7.2 ms.
+- **Medium is now cheaper than High at normal crowds:** 5.7 ms a frame at 1,000 guests at night, against about 7 ms for High (taking High's neighbors, since its own reading is bad). At 6,000 guests the two are close (8.7 ms against 9.1 ms), because the crowd is most of the cost by then.
+- **Low:** 3.2 ms at 1,000 guests at night, down from 4.2 ms.
+- **One bad reading.** High at 1,000 guests at night shows 646.4 ms of GPU time while holding 57.6 fps, which is impossible. One wild sample from the GPU timer got into the average. The benchmark should drop readings like that.
+
+Still needed: the GPU timer fix, a phone rerun to see whether the dip at 3,000 guests is gone, a laptop with integrated graphics at Low, an older or mid-range phone, and a ten-minute run on a phone to check for throttling.
