@@ -1,0 +1,685 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 4076" width="1080" height="4076" font-family="Arial, Helvetica, sans-serif">
+<title>Ohio fairgrounds layout sketch</title>
+<defs>
+<pattern id="rides" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#e9ddf7" fill-opacity=".7"/><line x1="0" y1="0" x2="0" y2="12" stroke="#b79ad9" stroke-width="3"/></pattern>
+<pattern id="parcel" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="16" height="16" fill="#fff" fill-opacity=".55"/><line x1="0" y1="0" x2="0" y2="16" stroke="#e58ac3" stroke-width="4"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="26" y="44" font-size="36" fill="#222" text-anchor="start" font-weight="700">Ohio fairgrounds: layout sketch</text>
+<text x="26" y="78" font-size="25" fill="#222" text-anchor="start">North is up. Not to survey. Dashed or hatched = our guess, please check.</text>
+<text x="26" y="106" font-size="20" fill="#555" text-anchor="start">Map data dated 2026-12-27</text>
+<rect x="26" y="118" width="1027" height="1800" fill="#f1f1ef"/>
+<clipPath id="frame"><rect x="26" y="118" width="1027" height="1800"/></clipPath><g clip-path="url(#frame)">
+<polygon points="699,118 699,334 588,287 588,118" fill="#dcdcdc" stroke="#aaa" stroke-width="1.5"/>
+<polygon points="699,348 699,435 588,435 588,302" fill="#dcdcdc" stroke="#aaa" stroke-width="1.5"/>
+<polygon points="177,118 177,284 452,284 452,118" fill="#dcdcdc" stroke="#aaa" stroke-width="1.5"/>
+<polygon points="177,302 177,359 452,359 452,302" fill="#dcdcdc" stroke="#aaa" stroke-width="1.5"/>
+<polygon points="177,374 177,435 452,435 452,374" fill="#dcdcdc" stroke="#aaa" stroke-width="1.5"/>
+<polygon points="32,118 32,233 161,233 161,118" fill="#dcdcdc" stroke="#aaa" stroke-width="1.5"/>
+<polygon points="462,118 462,284 578,284 578,118" fill="#dcdcdc" stroke="#aaa" stroke-width="1.5"/>
+<polygon points="1048,118 1048,568 989,546 960,460 945,334 973,118" fill="#dcdcdc" stroke="#aaa" stroke-width="1.5"/>
+<polygon points="580,298 580,442 700,442 700,838 225,838 225,645 357,645 357,442 460,442 460,298" fill="#f3c4b4" stroke="#8c2f14" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polygon points="550,1738 550,1864 405,1864 405,1765 469,1765 469,1738" fill="#f3c4b4" stroke="#8c2f14" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polygon points="550,865 550,1342 480,1364 455,1313 455,1234 467,1198 467,975 483,975 483,865" fill="#ffcf8f" stroke="#8a4a00" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polygon points="1036,865 1036,1238 799,1238 768,1401 670,1401 670,1342 550,1342 550,1207 665,1207 665,1014 550,1014 550,865" fill="#d9c8ee" stroke="#4d2b80" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polygon points="455,1313 480,1364 462,1432 444,1468 460,1522 485,1562 537,1565 550,1608 550,1738 469,1738 469,1765 405,1765 405,1864 260,1864 260,1725 379,1725 360,1551 287,1551 287,1468 316,1468 316,1313" fill="#c4e3bd" stroke="#255c1f" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polygon points="783,1522 931,1693 972,1864 550,1864 550,1799 754,1799 754,1608 761,1608 761,1522" fill="#c4e3bd" stroke="#255c1f" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polygon points="768,1401 752,1508 761,1522 761,1608 550,1608 537,1565 485,1562 460,1522 444,1468 462,1432 480,1364 550,1342 670,1342 670,1401" fill="#f4e39a" stroke="#6b5600" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polygon points="483,865 483,975 467,975 467,1198 455,1234 455,1313 316,1313 316,1468 287,1468 287,1551 360,1551 379,1725 260,1725 260,1864 136,1864 103,1551 70,1234 39,865" fill="#bfd6f2" stroke="#1c4680" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polygon points="1036,1238 1036,1518 781,1518 761,1522 752,1508 768,1401 799,1238" fill="#bfd6f2" stroke="#1c4680" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polygon points="754,1608 754,1799 550,1799 550,1608" fill="#bfd6f2" stroke="#1c4680" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polygon points="665,1014 665,1207 550,1207 550,1014" fill="#f5bcd6" stroke="#8a1550" stroke-width="2.5" stroke-dasharray="10 6"/>
+<polyline points="26,851 1053,851" fill="none" stroke="#8d8d8d" stroke-width="26"/>
+<polyline points="26,1893 1053,1893" fill="none" stroke="#8d8d8d" stroke-width="26"/>
+<polyline points="1045,865 1045,1878" fill="none" stroke="#8d8d8d" stroke-width="12"/>
+<polyline points="912,838 912,469 879,433 707,347 588,293" fill="none" stroke="#8d8d8d" stroke-width="12"/>
+<polyline points="707,118 707,838" fill="none" stroke="#8d8d8d" stroke-width="12"/>
+<polyline points="168,118 168,838" fill="none" stroke="#8d8d8d" stroke-width="12"/>
+<polyline points="355,442 355,640" fill="none" stroke="#8d8d8d" stroke-width="12"/>
+<polyline points="401,1810 353,1846 148,1846" fill="none" stroke="#8d8d8d" stroke-width="12"/>
+<polyline points="120,1554 148,1846" fill="none" stroke="#8d8d8d" stroke-width="12"/>
+<polyline points="26,867 49,1234 81,1551 120,1918" fill="none" stroke="#444" stroke-width="14"/>
+<polyline points="26,867 49,1234 81,1551 120,1918" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="5 7"/>
+<polygon points="912,1787 927,1810 918,1828 886,1842 828,1832 809,1801 811,1774 841,1792 879,1783" fill="#8cc7ea" stroke="#3a7ca5" stroke-width="1.5"/>
+<polygon points="888,1680 899,1691 899,1713 870,1713 868,1688" fill="#8cc7ea" stroke="#3a7ca5" stroke-width="1.5" stroke-dasharray="7 5"/>
+<polygon points="867,950 867,1230 790,1230 759,1392 683,1392 716,883 799,883" fill="url(#rides)" stroke="#6a3fa0" stroke-width="2"/>
+<polygon points="562,869 562,969 687,969 687,869" fill="url(#rides)" stroke="#6a3fa0" stroke-width="2"/>
+<polygon points="439,1473 452,1526 483,1569 501,1612 497,1648 378,1648 366,1547 290,1547 290,1473" fill="url(#rides)" stroke="#6a3fa0" stroke-width="2"/>
+<polygon points="544,865 544,1338 485,1351 460,1310 462,1234 473,1198 473,982 488,975 488,865" fill="#ffab40" fill-opacity=".75" stroke="#b35c00" stroke-width="2"/>
+<polyline points="514,298 514,442 548,523 532,595 548,676 533,766 534,838" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+<polyline points="514,298 514,442 485,496 501,586 488,676 478,748 494,838" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+<polyline points="514,838 514,865" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+<polyline points="532,865 521,964 537,1072 542,1198 537,1306 521,1351 514,1414 532,1459 537,1565 539,1630 543,1693 514,1756 482,1864" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+<polyline points="497,865 478,982 488,1126 475,1216 460,1306 480,1364 465,1432 447,1472 460,1522 491,1576 509,1623 496,1670 473,1720 473,1774 482,1864" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+<polyline points="704,865 674,1396" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+<polyline points="247,865 275,1252 278,1313" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+<polyline points="475,976 257,976" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+<polyline points="316,1384 90,1384" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+<polyline points="754,1513 725,1549 687,1554 661,1522 655,1459" fill="none" stroke="#fff" stroke-width="8" stroke-opacity=".9"/>
+<polygon points="888,883 888,1229 1023,1229 1023,883" fill="url(#parcel)" stroke="#b0006d" stroke-width="3.5" stroke-dasharray="12 7"/>
+<polygon points="688,1018 672,1335 642,1335 642,1211 668,1211 668,1018" fill="url(#parcel)" stroke="#b0006d" stroke-width="3.5" stroke-dasharray="12 7"/>
+<polygon points="252,1706 252,1835 152,1835 139,1706" fill="url(#parcel)" stroke="#b0006d" stroke-width="3.5" stroke-dasharray="12 7"/>
+<polygon points="41,532 41,829 157,829 157,532" fill="url(#parcel)" stroke="#b0006d" stroke-width="3.5" stroke-dasharray="12 7"/>
+<polygon points="1027,1533 1027,1846 976,1846 942,1688 809,1533" fill="url(#parcel)" stroke="#b0006d" stroke-width="3.5" stroke-dasharray="12 7"/>
+<polygon points="1048,118 1048,568 989,546 960,460 945,334 973,118" fill="url(#parcel)" stroke="#b0006d" stroke-width="3.5" stroke-dasharray="12 7"/>
+<polygon points="270,449 270,636 347,636 347,449" fill="url(#parcel)" stroke="#b0006d" stroke-width="3.5" stroke-dasharray="12 7"/>
+<polygon points="575,631 575,815 695,815 695,631" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="360,447 360,638 456,638 456,447" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="589,525 589,581 654,581 654,525" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="555,458 555,485 584,485 584,458" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="542,779 542,834 574,834 574,779" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="443,712 443,782 319,782 319,770 253,770 253,746 315,746 315,728 253,728 253,692 315,692 315,658 339,658 339,712" fill="#e4e4e4" stroke="#888" stroke-width="2.5"/>
+<polygon points="369,663 369,696 415,696 415,663" fill="#e4e4e4" stroke="#888" stroke-width="2.5"/>
+<polygon points="553,1034 553,1189 659,1189 659,1034" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="561,1230 561,1324 634,1324 634,1230" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="1017,1306 1017,1495 899,1495 899,1508 809,1508 809,1423 853,1423 853,1288 918,1288 918,1306" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="260,867 260,969 479,969 479,867" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="274,982 274,1148 465,1148 465,982" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="294,1151 294,1193 459,1193 459,1151" fill="#e4e4e4" stroke="#888" stroke-width="2.5"/>
+<polygon points="290,1200 290,1310 438,1310 438,1200" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="227,908 261,1261 251,1288 106,1297 90,1144 80,932 116,914" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="243,1317 243,1378 312,1378 312,1317" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="112,1317 112,1373 234,1373 234,1317" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="131,1391 131,1538 284,1538 284,1391" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="153,1565 153,1691 278,1691 278,1565" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="290,1558 290,1686 357,1686 357,1558" fill="#e4e4e4" stroke="#888" stroke-width="2.5"/>
+<polygon points="532,1353 532,1448 663,1448 663,1353" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="557,1616 557,1671 747,1671 747,1616" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="557,1679 557,1724 747,1724 747,1679" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="557,1729 557,1788 747,1788 747,1729" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="402,1662 402,1749 459,1749 459,1662" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="362,1320 362,1374 389,1374 389,1320" fill="#e4e4e4" stroke="#888" stroke-width="2.5"/>
+<polygon points="287,1738 287,1812 360,1812 360,1738" fill="#e4e4e4" stroke="#888" stroke-width="2.5"/>
+<polygon points="949,1558 949,1684 1005,1684 1005,1558" fill="#e4e4e4" stroke="#888" stroke-width="2.5"/>
+<polygon points="827,273 827,352 908,352 908,273" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="873,140 892,230 796,230 716,183 732,122" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<polygon points="736,505 736,759 891,759 891,505" fill="#e4e4e4" stroke="#888" stroke-width="2.5"/>
+<polygon points="707,872 802,872 878,946 878,1239 1031,1239 1031,1520 783,1520 764,1535 764,1797 501,1797 405,1810 374,1684 362,1553 116,1553 52,892 222,892 222,645 437,645 539,654 574,620 578,593 707,593" fill="none" stroke="#e07000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="566,773 566,622 583,602 707,602 707,347 879,433 905,469 905,694 989,613 996,586 950,514 933,442 927,356" fill="none" stroke="#16833a" stroke-width="6" stroke-linejoin="round"/>
+<polygon points="514,293 584,293 584,136 172,136 172,366 456,366 456,293" fill="none" stroke="#7a4a12" stroke-width="7" stroke-dasharray="14 8"/>
+<polyline points="514,766 501,1486" fill="none" stroke="#c0261c" stroke-width="4" stroke-dasharray="16 8"/>
+<text x="930" y="858" font-size="22" fill="#333" text-anchor="middle" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">17th Avenue</text>
+<text x="716" y="1900" font-size="22" fill="#333" text-anchor="middle" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">11th Avenue</text>
+<text x="1034" y="1578" font-size="20" fill="#333" text-anchor="middle" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke" transform="rotate(90 1034 1578)">Clara Street</text>
+<text x="693" y="1038" font-size="20" fill="#333" text-anchor="middle" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke" transform="rotate(93 693 1038)">Velma Ave</text>
+<text x="162" y="588" font-size="20" fill="#333" text-anchor="middle" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke" transform="rotate(90 162 588)">Korbel Ave</text>
+<text x="81" y="1438" font-size="20" fill="#333" text-anchor="middle" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke" transform="rotate(90 81 1438)">Railroad</text>
+<text x="514" y="370" font-size="25" fill="#8c2f14" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">GATE</text>
+<text x="514" y="397" font-size="25" fill="#8c2f14" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">PLAZA</text>
+<text x="513" y="950" font-size="25" fill="#8a4a00" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">FOOD</text>
+<text x="513" y="977" font-size="25" fill="#8a4a00" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">ROW</text>
+<text x="801" y="1033" font-size="25" fill="#4d2b80" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">MIDWAY</text>
+<text x="425" y="1530" font-size="25" fill="#255c1f" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">KIDDIELAND</text>
+<text x="425" y="1557" font-size="25" fill="#255c1f" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">AND PARK</text>
+<text x="660" y="1844" font-size="25" fill="#255c1f" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">NATURE PARK</text>
+<text x="666" y="1596" font-size="22" fill="#6b5600" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">TOWN SQUARE</text>
+<text x="172" y="1180" font-size="25" fill="#1c4680" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">BARNS AND</text>
+<text x="172" y="1207" font-size="25" fill="#1c4680" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">EXHIBITS</text>
+<text x="606" y="1153" font-size="21" fill="#8a1550" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">CONCERT</text>
+<text x="606" y="1176" font-size="21" fill="#8a1550" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">HALL</text>
+<polyline points="539,883 539,1315" fill="none" stroke="#d01f1f" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="514" y="1086" width="50" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="539" y="1106" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F20</text>
+<polyline points="493,883 491,971 475,991 475,1198 467,1306" fill="none" stroke="#d01f1f" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="450" y="1081.5" width="50" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="475" y="1101.5" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F20</text>
+<polyline points="719,910 693,1369" fill="none" stroke="#d01f1f" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="681" y="1126.5" width="50" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="706" y="1146.5" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F24</text>
+<polyline points="858,973 858,1207" fill="none" stroke="#d01f1f" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="833" y="1077" width="50" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="858" y="1097" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F12</text>
+<polyline points="668,982 571,982" fill="none" stroke="#d01f1f" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="600.5" y="969" width="38" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="619.5" y="989" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F6</text>
+<polyline points="398,1482 302,1482 302,1536" fill="none" stroke="#d01f1f" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="325" y="1469" width="50" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="350" y="1489" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F14</text>
+<polyline points="668,1468 546,1468" fill="none" stroke="#d01f1f" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="582" y="1455" width="50" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="607" y="1475" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F14</text>
+<polyline points="257,1009 272,1234" fill="none" stroke="#d01f1f" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="245.5" y="1108.5" width="38" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="264.5" y="1128.5" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F6</text>
+<polyline points="532,1612 532,1670" fill="none" stroke="#d01f1f" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="509" y="1600" width="38" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="528" y="1620" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F4</text>
+<rect x="315" y="1005" width="38" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="334" y="1025" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F6</text>
+<rect x="972" y="1381" width="38" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="991" y="1401" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F5</text>
+<rect x="611" y="1419" width="38" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="630" y="1439" font-size="20" fill="#d01f1f" text-anchor="middle" font-weight="700">F3</text>
+<polyline points="514,532 514,730" fill="none" stroke="#0a5bb5" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="489" y="578" width="50" height="26" rx="6" fill="#fff" stroke="#0a5bb5" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="514" y="598" font-size="20" fill="#0a5bb5" text-anchor="middle" font-weight="700">B60</text>
+<polyline points="539,1837 501,1837" fill="none" stroke="#0a5bb5" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="495" y="1824" width="50" height="26" rx="6" fill="#fff" stroke="#0a5bb5" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="520" y="1844" font-size="20" fill="#0a5bb5" text-anchor="middle" font-weight="700">B20</text>
+<polyline points="518,1639 518,1680" fill="none" stroke="#0a5bb5" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="493" y="1646.5" width="50" height="26" rx="6" fill="#fff" stroke="#0a5bb5" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="518" y="1666.5" font-size="20" fill="#0a5bb5" text-anchor="middle" font-weight="700">B50</text>
+<polyline points="450,976 283,976" fill="none" stroke="#0a5bb5" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="341.5" y="963" width="50" height="26" rx="6" fill="#fff" stroke="#0a5bb5" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="366.5" y="983" font-size="20" fill="#0a5bb5" text-anchor="middle" font-weight="700">B30</text>
+<polyline points="738,1414 732,1504" fill="none" stroke="#0a5bb5" stroke-width="7" stroke-dasharray="7 6"/>
+<rect x="710" y="1446" width="50" height="26" rx="6" fill="#fff" stroke="#0a5bb5" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="735" y="1466" font-size="20" fill="#0a5bb5" text-anchor="middle" font-weight="700">B20</text>
+<rect x="339" y="1119" width="62" height="26" rx="6" fill="#fff" stroke="#0a5bb5" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="370" y="1139" font-size="20" fill="#0a5bb5" text-anchor="middle" font-weight="700">B160</text>
+<rect x="681" y="1688" width="50" height="26" rx="6" fill="#fff" stroke="#0a5bb5" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="706" y="1708" font-size="20" fill="#0a5bb5" text-anchor="middle" font-weight="700">B60</text>
+<rect x="620" y="709" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="635" y="730" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+<text x="635" y="757" font-size="21" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Kasich Hall</text>
+<rect x="393" y="528.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="408" y="549.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<text x="408" y="576.5" font-size="21" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Lausche</text>
+<rect x="590.5" y="539" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="605.5" y="560" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+<rect x="554.5" y="457.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="569.5" y="478.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">4</text>
+<rect x="543" y="801.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="558" y="822.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">5</text>
+<rect x="333" y="706" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="348" y="727" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">6</text>
+<rect x="377" y="665.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="392" y="686.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">7</text>
+<rect x="591" y="1053.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="606" y="1074.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">8</text>
+<rect x="582.5" y="1263" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="597.5" y="1284" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">9</text>
+<rect x="898" y="1384" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="913" y="1405" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">10</text>
+<text x="933" y="1434" font-size="21" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Agriculture</text>
+<text x="933" y="1456" font-size="21" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Center</text>
+<rect x="354.5" y="904" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="369.5" y="925" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">11</text>
+<text x="369.5" y="950" font-size="21" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Brown Sheep</text>
+<rect x="354.5" y="1051" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="369.5" y="1072" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">12</text>
+<text x="369.5" y="1097" font-size="21" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Bricker</text>
+<rect x="361.5" y="1158" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="376.5" y="1179" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">13</text>
+<rect x="349" y="1241" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="364" y="1262" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">14</text>
+<text x="364" y="1287" font-size="21" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Taft</text>
+<rect x="155.5" y="1088.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="170.5" y="1109.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">15</text>
+<text x="170.5" y="1134.5" font-size="21" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Gilligan</text>
+<rect x="243.5" y="1333.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="258.5" y="1354.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">16</text>
+<rect x="158" y="1331" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="173" y="1352" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">17</text>
+<rect x="192.5" y="1450.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="207.5" y="1471.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">18</text>
+<text x="207.5" y="1496.5" font-size="21" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Voinovich</text>
+<rect x="200.5" y="1614" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="215.5" y="1635" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">19</text>
+<text x="215.5" y="1660" font-size="21" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">O'Neill</text>
+<rect x="308.5" y="1608" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="323.5" y="1629" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">20</text>
+<rect x="582.5" y="1386.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="597.5" y="1407.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">21</text>
+<rect x="637" y="1629.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="652" y="1650.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">22</text>
+<rect x="637" y="1687.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="652" y="1708.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">23</text>
+<rect x="637" y="1744.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="652" y="1765.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">24</text>
+<rect x="415.5" y="1691.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="430.5" y="1712.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">25</text>
+<rect x="360.5" y="1333" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="375.5" y="1354" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">26</text>
+<rect x="308.5" y="1761" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="323.5" y="1782" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">27</text>
+<rect x="962" y="1607" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="977" y="1628" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">28</text>
+<rect x="852.5" y="298.5" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="867.5" y="319.5" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">29</text>
+<rect x="789" y="162" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="804" y="183" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">30</text>
+<rect x="798.5" y="618" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="813.5" y="639" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">31</text>
+<path d="M293 1326L314 1347L293 1368L272 1347Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="293" y="1354" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">32</text>
+<path d="M514 745L535 766L514 787L493 766Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="514" y="773" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">33</text>
+<path d="M501 1465L522 1486L501 1507L480 1486Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="501" y="1493" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">34</text>
+<path d="M835 1717L856 1738L835 1759L814 1738Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="835" y="1745" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">35</text>
+<path d="M514 1681L535 1702L514 1723L493 1702Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="514" y="1709" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">36</text>
+<path d="M606 1091L627 1112L606 1133L585 1112Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="606" y="1119" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">37</text>
+<path d="M429 1472L450 1493L429 1514L408 1493Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="429" y="1500" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">38</text>
+<path d="M501 1258L522 1293L480 1293Z" fill="#7a1fa2" stroke="#fff" stroke-width="2"/>
+<text x="501" y="1290" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">39</text>
+<path d="M629 1519L650 1554L608 1554Z" fill="#7a1fa2" stroke="#fff" stroke-width="2"/>
+<text x="629" y="1551" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">40</text>
+<path d="M847 1755L868 1790L826 1790Z" fill="#7a1fa2" stroke="#fff" stroke-width="2"/>
+<text x="847" y="1787" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">41</text>
+<path d="M442 1326L463 1361L421 1361Z" fill="#7a1fa2" stroke="#fff" stroke-width="2"/>
+<text x="442" y="1358" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">42</text>
+<circle cx="607" cy="793" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="607" y="800" font-size="20" fill="#222" text-anchor="middle" font-weight="700">43</text>
+<circle cx="983" cy="1349" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="983" y="1356" font-size="20" fill="#222" text-anchor="middle" font-weight="700">44</text>
+<circle cx="890" cy="1464" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="890" y="1471" font-size="20" fill="#222" text-anchor="middle" font-weight="700">45</text>
+<circle cx="842" cy="1464" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="842" y="1471" font-size="20" fill="#222" text-anchor="middle" font-weight="700">46</text>
+<circle cx="233" cy="1266" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="233" y="1273" font-size="20" fill="#222" text-anchor="middle" font-weight="700">47</text>
+<circle cx="568" cy="1437" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="568" y="1444" font-size="20" fill="#222" text-anchor="middle" font-weight="700">48</text>
+<circle cx="488" cy="1346" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="488" y="1353" font-size="20" fill="#222" text-anchor="middle" font-weight="700">49</text>
+<circle cx="719" cy="1558" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="719" y="1565" font-size="20" fill="#222" text-anchor="middle" font-weight="700">50</text>
+<circle cx="559" cy="1580" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="559" y="1587" font-size="20" fill="#222" text-anchor="middle" font-weight="700">51</text>
+<circle cx="465" cy="1614" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="465" y="1621" font-size="20" fill="#222" text-anchor="middle" font-weight="700">52</text>
+<circle cx="472" cy="1677" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="472" y="1684" font-size="20" fill="#222" text-anchor="middle" font-weight="700">53</text>
+<circle cx="534" cy="1751" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="534" y="1758" font-size="20" fill="#222" text-anchor="middle" font-weight="700">54</text>
+<circle cx="788" cy="1661" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="788" y="1668" font-size="20" fill="#222" text-anchor="middle" font-weight="700">55</text>
+<circle cx="874" cy="1670" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="874" y="1677" font-size="20" fill="#222" text-anchor="middle" font-weight="700">56</text>
+<circle cx="887" cy="1749" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="887" y="1756" font-size="20" fill="#222" text-anchor="middle" font-weight="700">57</text>
+<circle cx="933" cy="1772" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="933" y="1779" font-size="20" fill="#222" text-anchor="middle" font-weight="700">58</text>
+<circle cx="822" cy="1839" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="822" y="1846" font-size="20" fill="#222" text-anchor="middle" font-weight="700">59</text>
+<circle cx="908" cy="1850" r="15" fill="#fff" stroke="#333" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="908" y="1857" font-size="20" fill="#222" text-anchor="middle" font-weight="700">60</text>
+<circle cx="956" cy="1056" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="956" y="1063" font-size="20" fill="#222" text-anchor="middle" font-weight="700">61</text>
+<rect x="623" y="538" width="24" height="24" rx="5" fill="#0b6e4f" stroke="#fff" stroke-width="2"/>
+<text x="635" y="557" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">+</text>
+<rect x="470" y="459" width="24" height="24" rx="5" fill="#0b6e4f" stroke="#fff" stroke-width="2"/>
+<text x="482" y="478" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">K</text>
+<rect x="470" y="1757" width="24" height="24" rx="5" fill="#0b6e4f" stroke="#fff" stroke-width="2"/>
+<text x="482" y="1776" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">K</text>
+<rect x="468" y="509" width="24" height="24" rx="5" fill="#0b6e4f" stroke="#fff" stroke-width="2"/>
+<text x="480" y="528" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">S</text>
+<rect x="524" y="1773" width="24" height="24" rx="5" fill="#0b6e4f" stroke="#fff" stroke-width="2"/>
+<text x="536" y="1792" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">S</text>
+<rect x="475" y="545" width="24" height="24" rx="5" fill="#0b6e4f" stroke="#fff" stroke-width="2"/>
+<text x="487" y="564" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="699" y="1418" width="24" height="24" rx="5" fill="#0b6e4f" stroke="#fff" stroke-width="2"/>
+<text x="711" y="1437" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="512" y="443" width="24" height="24" rx="5" fill="#0b6e4f" stroke="#fff" stroke-width="2"/>
+<text x="524" y="462" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">i</text>
+<rect x="424" y="1378" width="24" height="24" rx="5" fill="#0b6e4f" stroke="#fff" stroke-width="2"/>
+<text x="436" y="1397" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">i</text>
+<rect x="497" y="1763" width="24" height="24" rx="5" fill="#0b6e4f" stroke="#fff" stroke-width="2"/>
+<text x="509" y="1782" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">i</text>
+<circle cx="574" cy="620" r="13" fill="#fff" stroke="#b85a00" stroke-width="4"/>
+<text x="574" y="627" font-size="19" fill="#b85a00" text-anchor="middle" font-weight="700">1</text>
+<circle cx="437" cy="645" r="13" fill="#fff" stroke="#b85a00" stroke-width="4"/>
+<text x="437" y="652" font-size="19" fill="#b85a00" text-anchor="middle" font-weight="700">2</text>
+<circle cx="222" cy="892" r="13" fill="#fff" stroke="#b85a00" stroke-width="4"/>
+<text x="222" y="899" font-size="19" fill="#b85a00" text-anchor="middle" font-weight="700">3</text>
+<circle cx="337" cy="1553" r="13" fill="#fff" stroke="#b85a00" stroke-width="4"/>
+<text x="337" y="1560" font-size="19" fill="#b85a00" text-anchor="middle" font-weight="700">4</text>
+<circle cx="571" cy="1797" r="13" fill="#fff" stroke="#b85a00" stroke-width="4"/>
+<text x="571" y="1804" font-size="19" fill="#b85a00" text-anchor="middle" font-weight="700">5</text>
+<circle cx="764" cy="1601" r="13" fill="#fff" stroke="#b85a00" stroke-width="4"/>
+<text x="764" y="1608" font-size="19" fill="#b85a00" text-anchor="middle" font-weight="700">6</text>
+<circle cx="890" cy="1239" r="13" fill="#fff" stroke="#b85a00" stroke-width="4"/>
+<text x="890" y="1246" font-size="19" fill="#b85a00" text-anchor="middle" font-weight="700">7</text>
+<circle cx="707" cy="872" r="13" fill="#fff" stroke="#b85a00" stroke-width="4"/>
+<text x="707" y="879" font-size="19" fill="#b85a00" text-anchor="middle" font-weight="700">8</text>
+<circle cx="566" cy="773" r="13" fill="#fff" stroke="#16833a" stroke-width="4"/>
+<text x="566" y="780" font-size="19" fill="#16833a" text-anchor="middle" font-weight="700">1</text>
+<circle cx="927" cy="356" r="13" fill="#fff" stroke="#16833a" stroke-width="4"/>
+<text x="927" y="363" font-size="19" fill="#16833a" text-anchor="middle" font-weight="700">2</text>
+<circle cx="514" cy="293" r="13" fill="#fff" stroke="#7a4a12" stroke-width="4" stroke-dasharray="4 3"/>
+<text x="514" y="300" font-size="19" fill="#7a4a12" text-anchor="middle" font-weight="700">T</text>
+<circle cx="456" cy="136" r="13" fill="#fff" stroke="#7a4a12" stroke-width="4" stroke-dasharray="4 3"/>
+<text x="456" y="143" font-size="19" fill="#7a4a12" text-anchor="middle" font-weight="700">T</text>
+<circle cx="172" cy="253" r="13" fill="#fff" stroke="#7a4a12" stroke-width="4" stroke-dasharray="4 3"/>
+<text x="172" y="260" font-size="19" fill="#7a4a12" text-anchor="middle" font-weight="700">T</text>
+<circle cx="334" cy="366" r="13" fill="#fff" stroke="#7a4a12" stroke-width="4" stroke-dasharray="4 3"/>
+<text x="334" y="373" font-size="19" fill="#7a4a12" text-anchor="middle" font-weight="700">T</text>
+<rect x="932.5" y="1039" width="46" height="34" rx="4" fill="#b0006d" stroke="#fff" stroke-width="2"/>
+<text x="955.5" y="1065" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">P1</text>
+<rect x="637" y="1257.5" width="46" height="34" rx="4" fill="#b0006d" stroke="#fff" stroke-width="2"/>
+<text x="660" y="1283.5" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">P2</text>
+<rect x="172.5" y="1753.5" width="46" height="34" rx="4" fill="#b0006d" stroke="#fff" stroke-width="2"/>
+<text x="195.5" y="1779.5" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">P3</text>
+<rect x="76" y="663.5" width="46" height="34" rx="4" fill="#b0006d" stroke="#fff" stroke-width="2"/>
+<text x="99" y="689.5" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">P4</text>
+<rect x="962" y="1510.5" width="46" height="34" rx="4" fill="#b0006d" stroke="#fff" stroke-width="2"/>
+<text x="985" y="1536.5" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">P5</text>
+<rect x="973.5" y="326" width="46" height="34" rx="4" fill="#b0006d" stroke="#fff" stroke-width="2"/>
+<text x="996.5" y="352" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">P6</text>
+<rect x="285.5" y="525.5" width="46" height="34" rx="4" fill="#b0006d" stroke="#fff" stroke-width="2"/>
+<text x="308.5" y="551.5" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">P7</text>
+<text x="516" y="203" font-size="23" fill="#444" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Accessible</text>
+<text x="326" y="268" font-size="23" fill="#444" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">North Parking</text>
+<text x="1011" y="218" font-size="23" fill="#444" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">P lot</text>
+</g>
+<line x1="514" y1="298" x2="514" y2="272" stroke="#222" stroke-width="2.5"/>
+<circle cx="514" cy="298" r="7" fill="#ffd400" stroke="#222" stroke-width="2.5"/>
+<rect x="411.5" y="257" width="205" height="30" rx="4" fill="#ffd400" stroke="#222" stroke-width="2"/>
+<text x="514" y="280" font-size="22" fill="#222" text-anchor="middle" font-weight="700">Gate 1 Cardinal</text>
+<line x1="700" y1="595" x2="760" y2="595" stroke="#222" stroke-width="2.5"/>
+<circle cx="700" cy="595" r="7" fill="#ffd400" stroke="#222" stroke-width="2.5"/>
+<rect x="714.2" y="580" width="91.6" height="30" rx="4" fill="#ffd400" stroke="#222" stroke-width="2"/>
+<text x="760" y="603" font-size="22" fill="#222" text-anchor="middle" font-weight="700">Gate 2</text>
+<line x1="754" y1="865" x2="754" y2="831" stroke="#222" stroke-width="2.5"/>
+<circle cx="754" cy="865" r="7" fill="#ffd400" stroke="#222" stroke-width="2.5"/>
+<rect x="664.1" y="816" width="179.79999999999998" height="30" rx="4" fill="#ffd400" stroke="#222" stroke-width="2"/>
+<text x="754" y="839" font-size="22" fill="#222" text-anchor="middle" font-weight="700">17th Ave Gate</text>
+<line x1="972" y1="1864" x2="972" y2="1894" stroke="#222" stroke-width="2.5"/>
+<circle cx="972" cy="1864" r="7" fill="#ffd400" stroke="#222" stroke-width="2.5"/>
+<rect x="926.2" y="1879" width="91.6" height="30" rx="4" fill="#ffd400" stroke="#222" stroke-width="2"/>
+<text x="972" y="1902" font-size="22" fill="#222" text-anchor="middle" font-weight="700">Gate 7</text>
+<line x1="482" y1="1864" x2="482" y2="1894" stroke="#222" stroke-width="2.5"/>
+<circle cx="482" cy="1864" r="7" fill="#ffd400" stroke="#222" stroke-width="2.5"/>
+<rect x="404.7" y="1879" width="154.6" height="30" rx="4" fill="#ffd400" stroke="#222" stroke-width="2"/>
+<text x="482" y="1902" font-size="22" fill="#222" text-anchor="middle" font-weight="700">Gate 8 OHIO</text>
+<line x1="257" y1="1864" x2="257" y2="1894" stroke="#222" stroke-width="2.5"/>
+<circle cx="257" cy="1864" r="7" fill="#ffd400" stroke="#222" stroke-width="2.5"/>
+<rect x="211.2" y="1879" width="91.6" height="30" rx="4" fill="#ffd400" stroke="#222" stroke-width="2"/>
+<text x="257" y="1902" font-size="22" fill="#222" text-anchor="middle" font-weight="700">Gate 9</text>
+<line x1="170" y1="865" x2="140" y2="831" stroke="#222" stroke-width="2.5"/>
+<circle cx="170" cy="865" r="7" fill="#ffd400" stroke="#222" stroke-width="2.5"/>
+<rect x="87.9" y="816" width="104.2" height="30" rx="4" fill="#ffd400" stroke="#222" stroke-width="2"/>
+<text x="140" y="839" font-size="22" fill="#222" text-anchor="middle" font-weight="700">Gate 10</text>
+<line x1="247" y1="865" x2="277" y2="831" stroke="#222" stroke-width="2.5"/>
+<circle cx="247" cy="865" r="7" fill="#ffd400" stroke="#222" stroke-width="2.5"/>
+<rect x="224.9" y="816" width="104.2" height="30" rx="4" fill="#ffd400" stroke="#222" stroke-width="2"/>
+<text x="277" y="839" font-size="22" fill="#222" text-anchor="middle" font-weight="700">Gate 11</text>
+<rect x="26" y="118" width="1027" height="1800" fill="none" stroke="#777" stroke-width="2"/>
+<path d="M1006 704L1026 766L1006 753L986 766Z" fill="#222"/>
+<text x="1006" y="794" font-size="30" fill="#222" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">N</text>
+<rect x="770" y="1948" width="100" height="10" fill="#222"/><rect x="870" y="1948" width="100" height="10" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="770" y="1940" font-size="20" fill="#222" text-anchor="middle" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">0</text>
+<text x="970" y="1940" font-size="20" fill="#222" text-anchor="middle" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">200 m</text>
+<text x="870" y="1980" font-size="20" fill="#222" text-anchor="middle" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">about 650 ft, approximate</text>
+<text x="26" y="1984" font-size="28" fill="#222" text-anchor="start" font-weight="700">How to read it</text>
+<rect x="29" y="2004" width="34" height="24" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<text x="74" y="2024" font-size="24" fill="#222" text-anchor="start">Solid outline: read from the map</text>
+<rect x="29" y="2044" width="34" height="24" fill="#fff" stroke="#222" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="74" y="2064" font-size="24" fill="#222" text-anchor="start">Dashed line: our proposal or a guess</text>
+<rect x="29" y="2084" width="34" height="24" fill="#e4e4e4" stroke="#888" stroke-width="2.5"/>
+<text x="74" y="2104" font-size="24" fill="#222" text-anchor="start">Gray building: staff or not public</text>
+<rect x="29" y="2124" width="34" height="24" fill="url(#rides)" stroke="#6a3fa0" stroke-width="2"/>
+<text x="74" y="2144" font-size="24" fill="#222" text-anchor="start">Hatched purple: ride area</text>
+<rect x="29" y="2164" width="34" height="24" fill="url(#parcel)" stroke="#b0006d" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="74" y="2184" font-size="24" fill="#222" text-anchor="start">Hatched pink: land to buy (P1 to P7)</text>
+<rect x="29" y="2204" width="34" height="24" fill="#ffab40" stroke="#b35c00" stroke-width="2"/>
+<text x="74" y="2224" font-size="24" fill="#222" text-anchor="start">Orange strip: Food Highway</text>
+<rect x="29" y="2244" width="34" height="24" fill="#dcdcdc" stroke="#aaa" stroke-width="1.5"/>
+<text x="74" y="2264" font-size="24" fill="#222" text-anchor="start">Gray block: parking</text>
+<circle cx="46" cy="2296" r="9" fill="#ffd400" stroke="#222" stroke-width="2.5"/>
+<text x="74" y="2304" font-size="24" fill="#222" text-anchor="start">Gate</text>
+<rect x="27" y="2326" width="38" height="20" fill="#c4e3bd"/><line x1="27" y1="2336" x2="65" y2="2336" stroke="#fff" stroke-width="8"/>
+<text x="74" y="2344" font-size="24" fill="#222" text-anchor="start">White path: main walkway</text>
+<line x1="27" y1="2376" x2="65" y2="2376" stroke="#e07000" stroke-width="6"/>
+<text x="74" y="2384" font-size="24" fill="#222" text-anchor="start">Fair shuttle, 8 numbered stops</text>
+<line x1="547" y1="2016" x2="585" y2="2016" stroke="#16833a" stroke-width="6"/>
+<text x="594" y="2024" font-size="24" fill="#222" text-anchor="start">History Center shuttle, 2 stops</text>
+<line x1="547" y1="2056" x2="585" y2="2056" stroke="#7a4a12" stroke-width="7" stroke-dasharray="12 6"/>
+<text x="594" y="2064" font-size="24" fill="#222" text-anchor="start">Hay wagon trolley (T), a guess</text>
+<line x1="547" y1="2096" x2="585" y2="2096" stroke="#c0261c" stroke-width="4" stroke-dasharray="12 6"/>
+<text x="594" y="2104" font-size="24" fill="#222" text-anchor="start">Chairlift line, path approximate</text>
+<rect x="547" y="2123" width="38" height="26" rx="6" fill="#fff" stroke="#d01f1f" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="566" y="2143" font-size="19" fill="#d01f1f" text-anchor="middle" font-weight="700">F20</text>
+<text x="594" y="2144" font-size="24" fill="#222" text-anchor="start">Food lots and how many, a proposal</text>
+<rect x="547" y="2163" width="38" height="26" rx="6" fill="#fff" stroke="#0a5bb5" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="566" y="2183" font-size="19" fill="#0a5bb5" text-anchor="middle" font-weight="700">B60</text>
+<text x="594" y="2184" font-size="24" fill="#222" text-anchor="start">Sales booths and how many, a proposal</text>
+<rect x="554" y="2204" width="24" height="24" rx="5" fill="#0b6e4f"/>
+<text x="566" y="2223" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">+</text>
+<text x="594" y="2224" font-size="24" fill="#222" text-anchor="start">First aid</text>
+<rect x="554" y="2244" width="24" height="24" rx="5" fill="#0b6e4f"/>
+<text x="566" y="2263" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">K</text>
+<text x="594" y="2264" font-size="24" fill="#222" text-anchor="start">Lost kids and Highway Patrol post</text>
+<rect x="554" y="2284" width="24" height="24" rx="5" fill="#0b6e4f"/>
+<text x="566" y="2303" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">S</text>
+<text x="594" y="2304" font-size="24" fill="#222" text-anchor="start">Stroller and scooter rental</text>
+<rect x="554" y="2324" width="24" height="24" rx="5" fill="#0b6e4f"/>
+<text x="566" y="2343" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<text x="594" y="2344" font-size="24" fill="#222" text-anchor="start">Official fair merch</text>
+<rect x="554" y="2364" width="24" height="24" rx="5" fill="#0b6e4f"/>
+<text x="566" y="2383" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">i</text>
+<text x="594" y="2384" font-size="24" fill="#222" text-anchor="start">Information</text>
+<text x="26" y="2450" font-size="28" fill="#222" text-anchor="start" font-weight="700">Zones (7, proposed)</text>
+<rect x="29" y="2470" width="34" height="24" fill="#f3c4b4" stroke="#8c2f14" stroke-width="2.5" stroke-dasharray="7 4"/>
+<text x="74" y="2490" font-size="24" fill="#222" text-anchor="start">Gate Plaza</text>
+<rect x="29" y="2510" width="34" height="24" fill="#ffcf8f" stroke="#8a4a00" stroke-width="2.5" stroke-dasharray="7 4"/>
+<text x="74" y="2530" font-size="24" fill="#222" text-anchor="start">Food Row</text>
+<rect x="29" y="2550" width="34" height="24" fill="#d9c8ee" stroke="#4d2b80" stroke-width="2.5" stroke-dasharray="7 4"/>
+<text x="74" y="2570" font-size="24" fill="#222" text-anchor="start">Midway</text>
+<rect x="381" y="2470" width="34" height="24" fill="#c4e3bd" stroke="#255c1f" stroke-width="2.5" stroke-dasharray="7 4"/>
+<text x="426" y="2490" font-size="24" fill="#222" text-anchor="start">Kiddieland and Park</text>
+<rect x="381" y="2510" width="34" height="24" fill="#f4e39a" stroke="#6b5600" stroke-width="2.5" stroke-dasharray="7 4"/>
+<text x="426" y="2530" font-size="24" fill="#222" text-anchor="start">Town Square</text>
+<rect x="381" y="2550" width="34" height="24" fill="#bfd6f2" stroke="#1c4680" stroke-width="2.5" stroke-dasharray="7 4"/>
+<text x="426" y="2570" font-size="24" fill="#222" text-anchor="start">Barns and Exhibits</text>
+<rect x="733" y="2470" width="34" height="24" fill="#f5bcd6" stroke="#8a1550" stroke-width="2.5" stroke-dasharray="7 4"/>
+<text x="778" y="2490" font-size="24" fill="#222" text-anchor="start">Concert Hall</text>
+<text x="26" y="2636" font-size="28" fill="#222" text-anchor="start" font-weight="700">Landmarks</text>
+<path d="M46 2647L67 2668L46 2689L25 2668Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="46" y="2675" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">32</text>
+<text x="74" y="2676" font-size="24" fill="#222" text-anchor="start">Butter cow</text>
+<path d="M46 2687L67 2708L46 2729L25 2708Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="46" y="2715" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">33</text>
+<text x="74" y="2716" font-size="24" fill="#222" text-anchor="start">SkyGlider north</text>
+<path d="M46 2727L67 2748L46 2769L25 2748Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="46" y="2755" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">34</text>
+<text x="74" y="2756" font-size="24" fill="#222" text-anchor="start">SkyGlider south</text>
+<path d="M398 2647L419 2668L398 2689L377 2668Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="398" y="2675" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">35</text>
+<text x="426" y="2676" font-size="24" fill="#222" text-anchor="start">Smokey Bear</text>
+<path d="M398 2687L419 2708L398 2729L377 2708Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="398" y="2715" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">36</text>
+<text x="426" y="2716" font-size="24" fill="#222" text-anchor="start">Carousel</text>
+<path d="M398 2727L419 2748L398 2769L377 2748Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="398" y="2755" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">37</text>
+<text x="426" y="2756" font-size="24" fill="#222" text-anchor="start">Celeste Center</text>
+<path d="M750 2647L771 2668L750 2689L729 2668Z" fill="#c0261c" stroke="#fff" stroke-width="2"/>
+<text x="750" y="2675" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">38</text>
+<text x="778" y="2676" font-size="24" fill="#222" text-anchor="start">Giant Slide (2022 map)</text>
+<text x="26" y="2822" font-size="28" fill="#222" text-anchor="start" font-weight="700">Stages</text>
+<path d="M46 2833L67 2868L25 2868Z" fill="#7a1fa2" stroke="#fff" stroke-width="2"/>
+<text x="46" y="2865" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">39</text>
+<text x="74" y="2862" font-size="24" fill="#222" text-anchor="start">Gazebo Stage</text>
+<path d="M46 2873L67 2908L25 2908Z" fill="#7a1fa2" stroke="#fff" stroke-width="2"/>
+<text x="46" y="2905" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">40</text>
+<text x="74" y="2902" font-size="24" fill="#222" text-anchor="start">Town Square Amph.</text>
+<path d="M398 2833L419 2868L377 2868Z" fill="#7a1fa2" stroke="#fff" stroke-width="2"/>
+<text x="398" y="2865" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">41</text>
+<text x="426" y="2862" font-size="24" fill="#222" text-anchor="start">Nature Amphitheater</text>
+<path d="M398 2873L419 2908L377 2908Z" fill="#7a1fa2" stroke="#fff" stroke-width="2"/>
+<text x="398" y="2905" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">42</text>
+<text x="426" y="2902" font-size="24" fill="#222" text-anchor="start">Central Park Lawn</text>
+<text x="26" y="2968" font-size="28" fill="#222" text-anchor="start" font-weight="700">Buildings</text>
+<rect x="31" y="2986" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3007" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+<text x="74" y="3008" font-size="24" fill="#222" text-anchor="start">Kasich Hall</text>
+<rect x="31" y="3026" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3047" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<text x="74" y="3048" font-size="24" fill="#222" text-anchor="start">Lausche</text>
+<rect x="31" y="3066" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3087" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+<text x="74" y="3088" font-size="24" fill="#222" text-anchor="start">First Aid</text>
+<rect x="31" y="3106" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3127" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">4</text>
+<text x="74" y="3128" font-size="24" fill="#222" text-anchor="start">Restrooms</text>
+<rect x="31" y="3146" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3167" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">5</text>
+<text x="74" y="3168" font-size="24" fill="#222" text-anchor="start">Cardinal Stage</text>
+<rect x="31" y="3186" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3207" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">6</text>
+<text x="74" y="3208" font-size="24" fill="#222" text-anchor="start">Rhodes Center</text>
+<rect x="31" y="3226" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3247" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">7</text>
+<text x="74" y="3248" font-size="24" fill="#222" text-anchor="start">FFA</text>
+<rect x="31" y="3266" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3287" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">8</text>
+<text x="74" y="3288" font-size="24" fill="#222" text-anchor="start">Celeste Center</text>
+<rect x="31" y="3306" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3327" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">9</text>
+<text x="74" y="3328" font-size="24" fill="#222" text-anchor="start">The Barnyard</text>
+<rect x="31" y="3346" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3367" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">10</text>
+<text x="74" y="3368" font-size="24" fill="#222" text-anchor="start">Agriculture Center</text>
+<rect x="31" y="3386" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="46" y="3407" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">11</text>
+<text x="74" y="3408" font-size="24" fill="#222" text-anchor="start">Brown Sheep</text>
+<rect x="383" y="2986" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3007" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">12</text>
+<text x="426" y="3008" font-size="24" fill="#222" text-anchor="start">Bricker</text>
+<rect x="383" y="3026" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3047" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">13</text>
+<text x="426" y="3048" font-size="24" fill="#222" text-anchor="start">Practice Ring</text>
+<rect x="383" y="3066" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3087" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">14</text>
+<text x="426" y="3088" font-size="24" fill="#222" text-anchor="start">Taft Coliseum</text>
+<rect x="383" y="3106" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3127" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">15</text>
+<text x="426" y="3128" font-size="24" fill="#222" text-anchor="start">Gilligan Complex</text>
+<rect x="383" y="3146" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3167" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">16</text>
+<text x="426" y="3168" font-size="24" fill="#222" text-anchor="start">Dairy Building</text>
+<rect x="383" y="3186" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3207" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">17</text>
+<text x="426" y="3208" font-size="24" fill="#222" text-anchor="start">Cooper Arena</text>
+<rect x="383" y="3226" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3247" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">18</text>
+<text x="426" y="3248" font-size="24" fill="#222" text-anchor="start">Voinovich</text>
+<rect x="383" y="3266" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3287" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">19</text>
+<text x="426" y="3288" font-size="24" fill="#222" text-anchor="start">O'Neill Swine</text>
+<rect x="383" y="3306" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3327" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">20</text>
+<text x="426" y="3328" font-size="24" fill="#222" text-anchor="start">Denny Hales Arena</text>
+<rect x="383" y="3346" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3367" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">21</text>
+<text x="426" y="3368" font-size="24" fill="#222" text-anchor="start">Ohio Showcase</text>
+<rect x="383" y="3386" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="398" y="3407" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">22</text>
+<text x="426" y="3408" font-size="24" fill="#222" text-anchor="start">Machinery Social</text>
+<rect x="735" y="2986" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="750" y="3007" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">23</text>
+<text x="778" y="3008" font-size="24" fill="#222" text-anchor="start">Flea Market</text>
+<rect x="735" y="3026" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="750" y="3047" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">24</text>
+<text x="778" y="3048" font-size="24" fill="#222" text-anchor="start">Rabbit &amp; Poultry</text>
+<rect x="735" y="3066" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="750" y="3087" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">25</text>
+<text x="778" y="3088" font-size="24" fill="#222" text-anchor="start">Cox Fine Arts</text>
+<rect x="735" y="3106" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="750" y="3127" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">26</text>
+<text x="778" y="3128" font-size="24" fill="#222" text-anchor="start">Admin</text>
+<rect x="735" y="3146" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="750" y="3167" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">27</text>
+<text x="778" y="3168" font-size="24" fill="#222" text-anchor="start">Maint. Office</text>
+<rect x="735" y="3186" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="750" y="3207" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">28</text>
+<text x="778" y="3208" font-size="24" fill="#222" text-anchor="start">Maintenance</text>
+<rect x="735" y="3226" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="750" y="3247" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">29</text>
+<text x="778" y="3248" font-size="24" fill="#222" text-anchor="start">History Center</text>
+<rect x="735" y="3266" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="750" y="3287" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">30</text>
+<text x="778" y="3288" font-size="24" fill="#222" text-anchor="start">Ohio Village</text>
+<rect x="735" y="3306" width="30" height="28" rx="3" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="750" y="3327" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">31</text>
+<text x="778" y="3328" font-size="24" fill="#222" text-anchor="start">Highway Patrol Academy</text>
+<text x="26" y="3474" font-size="28" fill="#222" text-anchor="start" font-weight="700">Attractions and food halls</text>
+<circle cx="46" cy="3506" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="46" y="3513" font-size="20" fill="#222" text-anchor="middle" font-weight="700">43</text>
+<text x="74" y="3514" font-size="24" fill="#222" text-anchor="start">Fair History</text>
+<circle cx="46" cy="3546" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="46" y="3553" font-size="20" fill="#222" text-anchor="middle" font-weight="700">44</text>
+<text x="74" y="3554" font-size="24" fill="#222" text-anchor="start">Milk-A-Cow</text>
+<circle cx="46" cy="3586" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="46" y="3593" font-size="20" fill="#222" text-anchor="middle" font-weight="700">45</text>
+<text x="74" y="3594" font-size="24" fill="#222" text-anchor="start">Vets and baby animals</text>
+<circle cx="46" cy="3626" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="46" y="3633" font-size="20" fill="#222" text-anchor="middle" font-weight="700">46</text>
+<text x="74" y="3634" font-size="24" fill="#222" text-anchor="start">Taste of Ohio Café</text>
+<circle cx="46" cy="3666" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="46" y="3673" font-size="20" fill="#222" text-anchor="middle" font-weight="700">47</text>
+<text x="74" y="3674" font-size="24" fill="#222" text-anchor="start">1886 Restaurant</text>
+<circle cx="46" cy="3706" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="46" y="3713" font-size="20" fill="#222" text-anchor="middle" font-weight="700">48</text>
+<text x="74" y="3714" font-size="24" fill="#222" text-anchor="start">Ohio Food Court</text>
+<circle cx="46" cy="3746" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="46" y="3753" font-size="20" fill="#222" text-anchor="middle" font-weight="700">49</text>
+<text x="74" y="3754" font-size="24" fill="#222" text-anchor="start">Selfie Trail</text>
+<circle cx="398" cy="3506" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="398" y="3513" font-size="20" fill="#222" text-anchor="middle" font-weight="700">50</text>
+<text x="426" y="3514" font-size="24" fill="#222" text-anchor="start">Misting Park</text>
+<circle cx="398" cy="3546" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="398" y="3553" font-size="20" fill="#222" text-anchor="middle" font-weight="700">51</text>
+<text x="426" y="3554" font-size="24" fill="#222" text-anchor="start">Play Zone</text>
+<circle cx="398" cy="3586" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="398" y="3593" font-size="20" fill="#222" text-anchor="middle" font-weight="700">52</text>
+<text x="426" y="3594" font-size="24" fill="#222" text-anchor="start">Camel Rides</text>
+<circle cx="398" cy="3626" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="398" y="3633" font-size="20" fill="#222" text-anchor="middle" font-weight="700">53</text>
+<text x="426" y="3634" font-size="24" fill="#222" text-anchor="start">Glassblowing</text>
+<circle cx="398" cy="3666" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="398" y="3673" font-size="20" fill="#222" text-anchor="middle" font-weight="700">54</text>
+<text x="426" y="3674" font-size="24" fill="#222" text-anchor="start">Brutus figure</text>
+<circle cx="398" cy="3706" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="398" y="3713" font-size="20" fill="#222" text-anchor="middle" font-weight="700">55</text>
+<text x="426" y="3714" font-size="24" fill="#222" text-anchor="start">Nature gift shop</text>
+<circle cx="398" cy="3746" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="398" y="3753" font-size="20" fill="#222" text-anchor="middle" font-weight="700">56</text>
+<text x="426" y="3754" font-size="24" fill="#222" text-anchor="start">Kayak pond</text>
+<circle cx="750" cy="3506" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="750" y="3513" font-size="20" fill="#222" text-anchor="middle" font-weight="700">57</text>
+<text x="778" y="3514" font-size="24" fill="#222" text-anchor="start">Discovery Pavilion</text>
+<circle cx="750" cy="3546" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="750" y="3553" font-size="20" fill="#222" text-anchor="middle" font-weight="700">58</text>
+<text x="778" y="3554" font-size="24" fill="#222" text-anchor="start">Nature playground</text>
+<circle cx="750" cy="3586" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="750" y="3593" font-size="20" fill="#222" text-anchor="middle" font-weight="700">59</text>
+<text x="778" y="3594" font-size="24" fill="#222" text-anchor="start">Youth Fishing</text>
+<circle cx="750" cy="3626" r="15" fill="#fff" stroke="#333" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="750" y="3633" font-size="20" fill="#222" text-anchor="middle" font-weight="700">60</text>
+<text x="778" y="3634" font-size="24" fill="#222" text-anchor="start">Target range</text>
+<circle cx="750" cy="3666" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="750" y="3673" font-size="20" fill="#222" text-anchor="middle" font-weight="700">61</text>
+<text x="778" y="3674" font-size="24" fill="#222" text-anchor="start">Helicopter rides</text>
+<text x="26" y="3820" font-size="28" fill="#222" text-anchor="start" font-weight="700">Land to buy (8 parcels, proposed)</text>
+<rect x="26" y="3837" width="40" height="30" rx="4" fill="#b0006d" stroke="#b0006d" stroke-width="2"/>
+<text x="46" y="3860" font-size="21" fill="#fff" text-anchor="middle" font-weight="700">P1</text>
+<text x="74" y="3860" font-size="24" fill="#222" text-anchor="start">South Midway</text>
+<rect x="26" y="3877" width="40" height="30" rx="4" fill="#b0006d" stroke="#b0006d" stroke-width="2"/>
+<text x="46" y="3900" font-size="21" fill="#fff" text-anchor="middle" font-weight="700">P2</text>
+<text x="74" y="3900" font-size="24" fill="#222" text-anchor="start">Velma Food Frontage</text>
+<rect x="26" y="3917" width="40" height="30" rx="4" fill="#b0006d" stroke="#b0006d" stroke-width="2"/>
+<text x="46" y="3940" font-size="21" fill="#fff" text-anchor="middle" font-weight="700">P3</text>
+<text x="74" y="3940" font-size="24" fill="#222" text-anchor="start">Discovery Farm</text>
+<rect x="26" y="3957" width="40" height="30" rx="4" fill="#b0006d" stroke="#b0006d" stroke-width="2"/>
+<text x="46" y="3980" font-size="21" fill="#fff" text-anchor="middle" font-weight="700">P4</text>
+<text x="74" y="3980" font-size="24" fill="#222" text-anchor="start">Korbel Campground</text>
+<rect x="546" y="3837" width="40" height="30" rx="4" fill="#b0006d" stroke="#b0006d" stroke-width="2"/>
+<text x="566" y="3860" font-size="21" fill="#fff" text-anchor="middle" font-weight="700">P5</text>
+<text x="594" y="3860" font-size="24" fill="#222" text-anchor="start">Grandstand Field</text>
+<rect x="546" y="3877" width="40" height="30" rx="4" fill="#b0006d" stroke="#b0006d" stroke-width="2"/>
+<text x="566" y="3900" font-size="21" fill="#fff" text-anchor="middle" font-weight="700">P6</text>
+<text x="594" y="3900" font-size="24" fill="#222" text-anchor="start">North Shuttle Lot</text>
+<rect x="546" y="3917" width="40" height="30" rx="4" fill="#b0006d" stroke="#b0006d" stroke-width="2"/>
+<text x="566" y="3940" font-size="21" fill="#fff" text-anchor="middle" font-weight="700">P7</text>
+<text x="594" y="3940" font-size="24" fill="#222" text-anchor="start">Vendor Village</text>
+<rect x="546" y="3957" width="40" height="30" rx="4" fill="#fff" stroke="#b0006d" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="566" y="3980" font-size="21" fill="#b0006d" text-anchor="middle" font-weight="700">P8</text>
+<text x="594" y="3980" font-size="24" fill="#222" text-anchor="start">Armory Lot: not placed, spot unknown</text>
+<text x="26" y="4046" font-size="22" fill="#444" text-anchor="start">Not drawn: restrooms, nursing rooms, beer stands and similar. They are in the data.</text>
+</svg>

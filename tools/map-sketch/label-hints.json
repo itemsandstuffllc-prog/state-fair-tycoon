@@ -1,0 +1,134 @@
+{
+  "about": "Where render-map.mjs puts labels. Offsets are [east, north] in meters. Nothing here is game data.",
+  "buildingNames": {
+    "kasich-hall": {
+      "lines": ["Kasich Hall"],
+      "dy": -34
+    },
+    "lausche-youth-space": {
+      "lines": ["Lausche"],
+      "dy": -34
+    },
+    "agriculture-center": {
+      "lines": ["Agriculture", "Center"],
+      "dx": 20,
+      "dy": -36
+    },
+    "brown-sheep-building": {
+      "lines": ["Brown Sheep"],
+      "dy": -32
+    },
+    "bricker-marketplace": {
+      "lines": ["Bricker"],
+      "dy": -32
+    },
+    "taft-coliseum": {
+      "lines": ["Taft"],
+      "dy": -32
+    },
+    "gilligan-complex": {
+      "lines": ["Gilligan"],
+      "dy": -32
+    },
+    "voinovich-livestock-center": {
+      "lines": ["Voinovich"],
+      "dy": -32
+    },
+    "oneill-swine-building": {
+      "lines": ["O'Neill"],
+      "dy": -32
+    }
+  },
+  "markers": {
+    "first-aid-building": [-16, 0],
+    "first-aid": [14, 0],
+    "information-1": [-26, 0],
+    "dairy-building": [-19, 0],
+    "butter-cow": [15, 0],
+    "celeste-center": [0, 44],
+    "cardinal-stage": [0, -9],
+    "south-midway": [0, 0],
+    "velma-food-frontage": [-5, -98],
+    "grandstand-field": [67, 162],
+    "glassblowing": [5, 2]
+  },
+  "badges": {
+    "kiddieland-food": [48, 27],
+    "bricker-booths": [36, -38],
+    "ohio-showcase-food-court": [52, -36],
+    "agriculture-center-food-court": [54, 2],
+    "carousel-plaza-food": [-4, 28],
+    "cardinal-paths-booths": [0, 40]
+  },
+  "streets": [
+    [904, 1060, "17th Avenue", 0, 22],
+    [690, 18, "11th Avenue", 0, 22],
+    [1008, 340, "Clara Street", 90, 20],
+    [667, 880, "Velma Ave", 93, 20],
+    [136, 1330, "Korbel Ave", 90, 20],
+    [55, 480, "Railroad", 90, 20]
+  ],
+  "parking": [
+    ["Accessible", 490, 1715],
+    ["North Parking", 300, 1650],
+    ["P lot", 985, 1700]
+  ],
+  "gates": {
+    "gate-1": {
+      "text": "Gate 1 Cardinal",
+      "dx": 0,
+      "dy": 26
+    },
+    "gate-2": {
+      "text": "Gate 2",
+      "dx": 60,
+      "dy": 0
+    },
+    "gate-17th-avenue": {
+      "text": "17th Ave Gate",
+      "dx": 0,
+      "dy": 34
+    },
+    "gate-7": {
+      "text": "Gate 7",
+      "dx": 0,
+      "dy": -30
+    },
+    "gate-8": {
+      "text": "Gate 8 OHIO",
+      "dx": 0,
+      "dy": -30
+    },
+    "gate-9": {
+      "text": "Gate 9",
+      "dx": 0,
+      "dy": -30
+    },
+    "gate-10": {
+      "text": "Gate 10",
+      "dx": -30,
+      "dy": 34
+    },
+    "gate-11": {
+      "text": "Gate 11",
+      "dx": 30,
+      "dy": 34
+    }
+  },
+  "northArrow": [980, 1168],
+  "zoneLabels": [
+    ["gate-plaza", "GATE", 488, 1548],
+    ["gate-plaza", "PLAZA", 488, 1521],
+    ["food-row", "FOOD", 487, 968],
+    ["food-row", "ROW", 487, 941],
+    ["midway", "MIDWAY", 775, 885],
+    ["kiddieland-and-park", "KIDDIELAND", 399, 388],
+    ["kiddieland-and-park", "AND PARK", 399, 361],
+    ["kiddieland-and-park", "NATURE PARK", 634, 74],
+    ["town-square", "TOWN SQUARE", 640, 322, 22],
+    ["barns-and-exhibits", "BARNS AND", 146, 738],
+    ["barns-and-exhibits", "EXHIBITS", 146, 711],
+    ["concert-hall", "CONCERT", 580, 765, 21],
+    ["concert-hall", "HALL", 580, 742, 21]
+  ]
+}
