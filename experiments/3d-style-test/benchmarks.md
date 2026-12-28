@@ -312,7 +312,7 @@ Reading, corrected after the tests below:
 A note on running this remotely late at night: with the PC's screen asleep, Chrome slows a window to 1 frame a second for a couple of minutes after it is resized, and a benchmark started then never finishes. The run only counts if the panel shows 57 fps just before the benchmark button is pressed.
 
 
-## Where the 2 ms by day came from: fourteen test pages, December 28, 2026
+## Where the 2 ms by day came from: twelve test runs, December 28, 2026
 
 Same PC and settings. Each page is pass 5b with one thing changed. GPU ms by day at High:
 
