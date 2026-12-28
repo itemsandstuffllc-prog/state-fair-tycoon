@@ -43,7 +43,7 @@ The risk is that the fair looks empty in the morning or the same all day. The pl
 | 3 | Which day opens first | Day 4, a sunny Saturday | "The ohio state fair opens on a Wednesday, I think they do this to finish setting up and workout issues before the weekend rush." | Day 1, the opening Wednesday, at the run-down fair, with a picker for the other eleven days |
 | 4 | Night trouble | Words in the panel only | No change asked | Words in the panel only for now. Showing it on the grounds waits for milestone 4 |
 
-**An idea from answer 3, proposed and not built:** opening Wednesday as a shakedown day. The crowd is small, and a few things go wrong that a real fair finds on its first day: a ride that is not signed off yet, a stand that arrives late, staff who do not show. What the player fixes on Wednesday and Thursday is fixed before the weekend rush. It belongs with the choices in milestone 3 and needs the designer's yes.
+**An idea from answer 3, accepted by the designer on December 28, 2026 ("3. yes"), not built yet:** opening Wednesday as a shakedown day. The crowd is small, and a few things go wrong that a real fair finds on its first day: a ride that is not signed off yet, a stand that arrives late, staff who do not show. What the player fixes on Wednesday and Thursday is fixed before the weekend rush. It goes into the simulation first, after Addendum 8, and then into the choices in milestone 3.
 
 ## How it would be built
 
