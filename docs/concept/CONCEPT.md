@@ -2026,7 +2026,11 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     the extra 10% that opening day draws now also comes back later in the
     season.
 81. **Small faults:** decided December 28: a no-show, dead card readers and a
-    dry restroom cost more than they did.
+    dry restroom cost more than they did. As measured that night: left alone
+    through opening Wednesday they cost a run-down fair about $3,500, $1,600
+    and $1,600, and with items 79 and 80 the opening Wednesday costs a first
+    season about $30,200 before the loan (it was $64,200). See Addendum 9 and
+    Part 9 of the simulation report.
 82. **Polish pass:** decided December 28: yes, on the rough spots reported that
     day.
 83. **Milestone 3:** decided December 28: mockups first for the screens for
@@ -2035,6 +2039,12 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     once the night's work is joined. The designer merges.
 85. **Jobs at a time:** decided December 28: three, and one of them can wait
     for the usage reset.
+86. **Open: the price of ignoring the whole list.** With item 81 in, a
+    manager who fixes nothing in a first season loses about $102,800. The
+    goal written before item 81 was $40,000 to $90,000 (it was $64,100
+    without the three new costs). Nobody has to ignore the list, so it reads
+    as a warning. If it is too hard, card readers and portable units could
+    cost the same on the weekend as in the week, not double. Not measured.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
