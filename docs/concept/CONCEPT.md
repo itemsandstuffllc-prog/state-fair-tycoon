@@ -1548,6 +1548,13 @@ natural.
   hair and build come together, so they can no longer be mixed one by one. The
   box figures, kept as a second choice, still mix skin tone, hair and outfit
   independently.
+- **Children, the one exception:** decided December 28, 2026: how many of the
+  guests are children follows the hour and the kind of place, more through the
+  day and in the kid areas, fewer late in the evening. That is the only thing
+  about a guest that may follow time or place. Which child and which adult it
+  is stays an even draw from all the children and from all the adults, by the
+  seed and the guest's number only. A child still walks with an adult, and a
+  person never changes while on screen.
 - **Placement:** slightly off the grid, so nothing looks stamped.
 - **Wear:** the run-down fair shows faded paint, weeds and cracked asphalt, and
   repairs visibly freshen it.
@@ -1962,6 +1969,35 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     built. Ducks and geese are in the two old rabbit pens, goats stand with
     the donkeys, and the kids' barn has sheep with goats and chickens with
     ducks.
+62. **The pony board:** decided December 28: yes, change the stall so all
+    seven lanes show under the awning.
+63. **The duck lift:** decided December 28: yes, make it plainer, with a net
+    that scoops the duck up.
+64. **Ride safety inspection:** decided December 28: it goes in. Its strength
+    was not chosen. It stays at 25% fewer breakdowns through the first Sunday
+    for now, and the simulation measures 10% beside it.
+65. **People who skip opening Wednesday:** decided December 28: they come on a
+    later day of the season.
+66. **Opening week faults:** decided December 28: repairs take about two and a
+    half times as long as first proposed, and each new ride, stand or building
+    has a 5% chance of a fault, not 20%.
+67. **Children among the guests:** decided December 28: 14% all day everywhere
+    is not right. "Children population probably would change through out the
+    day and be more in kid areas." See "Children, the one exception" under the
+    rule for looks.
+68. **Stage lights:** decided December 28: the timber stage gets them too.
+69. **The theater at the start of a show:** decided December 28: fuller.
+70. **The box figures:** decided December 28: they no longer matter. They stay
+    as a choice in the Graphics panel and keep working, but new work is not
+    held up to keep them in step.
+71. **The five balance fixes:** decided December 28: on in the game. They are
+    the running cost curve, the limit on signature stands, the storm clause on
+    the loan, the chaperone rule needing officers, and rent over market leaving
+    booths empty. The shakedown day itself is still off: it has no screen yet,
+    and switching it on was not asked.
+72. **Crowd movement:** decided December 28: fix what is left, walkers cutting
+    through a line where it bends and passers-by bunching.
+73. **Hometown Showcase:** decided December 28: build the hall.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
