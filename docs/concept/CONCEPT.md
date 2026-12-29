@@ -2032,7 +2032,16 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     at lunch in the rain.
 78. **The opening Wednesday screen:** decided December 28: build the fault
     list with crews, overtime, the Tuesday walk-through and the ride
-    inspection, then switch the shakedown day on.
+    inspection, then switch the shakedown day on. Built that night and
+    switched on: a To fix list on the grounds page from Wednesday to Friday,
+    with what is not ready and where, what is happening to it, when it will
+    be done and what it has cost; orders (send a crew now, fix this next, the
+    call-in bonus, overtime), each shown with its price and effect before it
+    is given; the ride inspection before the gates open on day one, and the
+    walk-through shown as coming from season two; orders and the inspection
+    carried in the address and from day to day; nothing that has not turned
+    up is shown, counted or hinted at. A day played by hand equals the
+    headless season with the same orders, hour for hour.
 79. **Ride inspection strength:** decided December 28: 25% fewer breakdowns
     through the first Sunday, at $150 a ride.
 80. **Today's bigger opening crowd:** decided December 28: under the shakedown
@@ -2054,6 +2063,13 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     act (it replaces the lift above the roof of item 74), and stage roofs that no longer
     glow. Left: the second Pony Dash stall (the map turns it edge on) and
     the kiddie tents.
+    A crowd follow-up the same night: early arrivals at the outdoor theater
+    sit down and about a third of an audience keeps its seats for the next
+    act; a day opened at a clock time has its stages full; rides have lines
+    of about seven where they had about one; the children's places hold
+    about 8% of guests by day; shade is shared over more trees; in rain,
+    walkers no longer all take one lane across the food street, so the
+    clumps there are gone.
 83. **Milestone 3:** decided December 28: mockups first for the screens for
     gate and parking price, commission, staff and security. No game code yet.
 84. **Pull request 4:** decided December 28: open it from the working branch
@@ -2084,6 +2100,21 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     welcome, or should it be smaller? Are the taller umbrella and the
     open-topped terrace right? Should the second Pony Dash stall be turned
     on the map so its board shows from more sides?
+93. **Open: what carries from day to day.** Orders from the To fix list hold
+    on later days. Staff moved on Wednesday are forgotten when Thursday is
+    opened. Should staff moves and other changes carry over too?
+94. **Open: the season report and the player's orders.** The season page
+    plays its own manager, with the inspection if booked. Should it use the
+    orders given on the grounds?
+95. **Open: going back.** Opening an earlier day, or starting a day again,
+    drops the orders of that day and later ones without a word. Warn first?
+96. **Open: streams of walkers on dry days.** Dry days have the streams that
+    made the clumps in the rain, up to about 70 people within 5 m on the
+    path by the children's area. The rain fix would thin them, and streets
+    would look emptier. Apply it every day?
+97. **Open: the plaza seats in the rain.** The umbrella is smaller now and
+    its seats stand outside it, so people leave them when it rains. A wider
+    umbrella, tables closer in, or as it is?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
