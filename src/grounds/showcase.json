@@ -15,7 +15,7 @@
   "cafe": { "along": [14, 18.3, 22.6, 26.9, 31.2], "out": [3, 6.7], "table": 0.5, "shade": 1, "drop": 0.42, "high": 3.2 },
   "plaza": { "left": 18.5, "out": 31, "food": 20.5, "past": 1, "every": 7.75, "path": 7, "band": 0.6, "brick": "#965f50", "pale": "#cbbfa6" },
   "bed": { "x": 18, "z": 16, "r": 5.4, "ring": 2.5, "shrubs": 30, "lights": 14 },
-  "umbrella": { "x": -10.8, "z": 15.5, "r": 4.8, "tables": 4, "off": 2.5, "shade": { "r": 2.3, "high": 6.1, "rise": 1.05, "valance": 0.26, "sides": 16 } },
+  "umbrella": { "x": -10.8, "z": 15.5, "r": 4.8, "tables": 4, "off": 2.5, "shade": { "r": 3.8, "over": 0.4, "high": 7.5, "rise": 1.25, "valance": 0.26, "sides": 16, "pole": 0.16, "cap": { "r": 1.15, "lift": 0.2, "rise": 0.5 } } },
   "post": { "x": -6.8, "z": 27.2, "wide": 1.3, "board": { "wide": 6.2, "high": 2.6, "y": 2.7, "deep": 0.36, "top": 0.4 } },
   "planters": [[-10.6, 1.9], [10.6, 1.9], [-7.4, 1.4], [7.4, 1.4]], "planter": 0.85,
   "lamps": [[-16.8, 4], [-16.8, 28.8], [6.6, 29], [29.5, 28.8], [33.6, 6], [33.8, -14], [33.8, -29], [33.8, -42]], "lamp": { "high": 5.4, "disc": 0.85, "reach": 14, "power": 1.25 },
