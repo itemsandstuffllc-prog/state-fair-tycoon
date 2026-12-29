@@ -1,4 +1,5 @@
 import { BOTS } from '@sim/bots.ts';
+import { GAME_RULES } from '@sim/core/balance.ts';
 import { advanceHour, dayOver } from '@sim/core/day.ts';
 import { collectLoan, newFair, winter } from '@sim/core/offseason.ts';
 import { beginSeason, closeDay, finishSeason, openDay } from '@sim/core/season.ts';
@@ -36,6 +37,11 @@ export interface RunHooks {
   pause?(): Promise<void>;
 }
 
+/** The fair a season opens with, under the game's own rules. The simulation's defaults for everything else. */
+export function openFair(settings: Settings): FairState {
+  return newFair(settings.seed, settings.start, undefined, undefined, undefined, GAME_RULES);
+}
+
 /** Books a day whose hours have all been played, and gives the season a day later with the day's report. */
 export function bookDay(progress: SeasonState, day: DayState): { progress: SeasonState; played: PlayedDay } {
   const next = closeDay(progress, day), result = next.days.at(-1)!, since = next.accident ? result.day - next.accidentDay : -1;
@@ -45,7 +51,7 @@ export function bookDay(progress: SeasonState, day: DayState): { progress: Seaso
 /** Plays season one a day at a time with the simulation's own steps, then settles the loan. */
 export async function playSeason(settings: Settings, hooks: RunHooks = {}): Promise<SeasonRun> {
   const bot = BOTS[settings.manager];
-  const opening = newFair(settings.seed, settings.start);
+  const opening = openFair(settings);
   const policy = bot.policy(opening, null);
 
   let progress = beginSeason(opening, policy);

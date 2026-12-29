@@ -1,5 +1,5 @@
 import type { Department } from '@sim/core/day.ts';
-import type { CostLines, FaultLine, IncidentKind, RestroomLine, RevenueLines, SatisfactionLine, Weather } from '@sim/core/types.ts';
+import type { BalanceSwitch, BalanceSwitches, CostLines, FaultLine, IncidentKind, RestroomLine, RevenueLines, SatisfactionLine, Weather } from '@sim/core/types.ts';
 
 // Plain words for the simulation's keys. The types make the build fail if the simulation adds a key that has no words here.
 
@@ -41,6 +41,20 @@ export const COST_LABELS: Record<keyof CostLines, string> = {
   restrooms: 'Restrooms', chairlift: 'Chairlift crew', butter: 'Butter display', dairy: 'Dairy counter',
   carnival: 'Carnival guarantee', extras: 'Projects, pledges and parade', shakedown: 'Opening week repairs and checks',
 };
+
+/** The balance switches as house rules, as they read in the middle of a sentence. */
+export const RULE_LABELS: Record<BalanceSwitch, string> = {
+  costCurve: 'running costs follow the crowd', signatureLimit: 'a limit on signature stands', stormClause: 'a storm clause on the loan',
+  chaperoneNeedsOfficers: 'chaperones need officers', rentVacancy: 'high booth rent leaves booths empty', readouts: 'security coverage is recorded',
+  hallsByCrowd: 'the best booths depend on the crowd', carnivalGuarantee: 'the bigger carnivals want a guarantee', coolingCapacity: 'cooling stations have a limit',
+  shakedown: 'opening Wednesday is a shakedown day',
+};
+
+/** One line that names the house rules a fair is played by. */
+export function ruleLine(rules: BalanceSwitches): string {
+  const on = (Object.keys(RULE_LABELS) as BalanceSwitch[]).filter((k) => rules[k]);
+  return `House rules: ${on.length > 0 ? on.map((k) => RULE_LABELS[k]).join(', ') : 'none'}.`;
+}
 
 /** Names for the food lines, outdoors and then in the halls: drinks, meals and snacks. */
 export const FOOD_LINE_LABELS: readonly (readonly string[])[] = [['Drinks, outside', 'Meals, outside', 'Snacks, outside'], ['Drinks, in the halls', 'Meals, in the halls', 'Snacks, in the halls']];

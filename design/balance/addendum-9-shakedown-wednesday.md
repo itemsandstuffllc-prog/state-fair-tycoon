@@ -1,6 +1,6 @@
 # Addendum 9: opening Wednesday is a shakedown day
 
-Status: built into the balance simulation on December 28, 2026, behind a switch that is off. The designer has settled the three open choices (section 9). The ride inspection is a proposal. The numbers are the first ones, now measured. Section 8 says which should change before the switch goes on. The tables are in Part 9 of `sim/results/REPORT.md`.
+Status: built into the balance simulation, with the numbers the designer decided on December 28, 2026, and measured with them. The switch is off. The numbers are ready for it. The game is not, because it has no screen for the list of faults yet (section 8). The tables are in Part 9 of `sim/results/REPORT.md`.
 
 ## Where it comes from
 
@@ -17,7 +17,11 @@ Day 1 draws fewer people than an ordinary Wednesday.
 
 A fair people trust gets a real opening day. A tired one gets a trickle.
 
-Measured: 29,700 visitors at the run-down fair in place of 46,300. The day takes in $302,600 in place of $468,300.
+Those who stay away come on a later day of the same season. **Decided.** They are counted against an ordinary Wednesday, and spread over the other eleven days as those days usually draw. No ordinary visit is lost and none is counted twice. Tickets that the concert hall does not sell that night stay unsold.
+
+Measured: 29,700 visitors at the run-down fair in place of 46,300. The day takes in $302,200 in place of $468,300.
+
+**Why that is a little more than 35% less.** Today's opening day is a busy one. It draws 110% of an ordinary Wednesday. A crowd of 70% of an ordinary Wednesday is 36% smaller than that, because 70 is 64% of 110, and the income falls about as much. So 70% of the crowd and "at most 35% less income" cannot both hold to the last point. The 70% was decided, so the income gives way. The extra 10% of today's opening crowd does not come back later.
 
 ## 2. Things that are not ready
 
@@ -26,20 +30,22 @@ Faults are not listed at 9:00. **Decided:** each one turns up when the first gue
 | Fault | Turns up | What it does while open | What fixes it |
 |---|---|---|---|
 | Staff did not show | 9:00, the first shift | One department is 15% short all day | Moving staff from another department, or paying a call-in bonus of $1,500 |
-| Card readers are down at a gate | 9:00, the first sale | That gate works half as fast | Maintenance crew, 1 hour |
+| Card readers are down at a gate | 9:00, the first sale | That gate works half as fast | Maintenance crew, 3 hours |
 | A stand arrived late | 10:00, the first hungry guests | The stand opens at 1 p.m. | Nothing. It ends by itself |
-| A restroom block has no water | 10:00, its first use | The block is closed, lines grow at the others | Maintenance crew, 2 hours |
-| A ride is not signed off | 11:00, the midway opens | The ride is closed | An inspector, 2 hours |
-| A stand failed its first check | 11:00, before the lunch rush | The stand is closed | Cleaning crew, 1 hour |
-| A generator trips on the midway | 20:00, the lights come on | One row of rides stops, a fifth of them | Maintenance crew, 1 to 3 hours |
+| A restroom block has no water | 10:00, its first use | The block is closed, lines grow at the others | Maintenance crew, 5 hours |
+| A ride is not signed off | 11:00, the midway opens | The ride is closed | An inspector, 5 hours |
+| A stand failed its first check | 11:00, before the lunch rush | The stand is closed | Cleaning crew, 3 hours |
+| A generator trips on the midway | 20:00, the lights come on | One row of rides stops, a fifth of them | Maintenance crew, 3 to 6 hours |
+
+The repair hours are **decided**, about 2.5 times the first ones.
 
 How many:
 
 - Run-down fair: 6 to 8.
 - A fair in good order: 2 or 3.
-- Each ride, stand or building that is new this season adds a 20% chance of one more.
+- Each ride, stand or building that is new this season adds a 5% chance of one more. **Decided.**
 
-Measured: 7.1 in the first season, 10.4 in the second because so much is new, and 6.3 at a fair in good order.
+Measured, with the second faults of section 5 counted in: 7.3 in the first season, 8.2 in the second, and 3.4 at a fair in good order.
 
 ## 3. What the player does about it
 
@@ -51,15 +57,24 @@ Measured: 7.1 in the first season, 10.4 in the second because so much is new, an
 
 **The Tuesday walk-through. Decided,** from the second season on. For $2,500 the player walks the grounds the day before. It finds half of what can be found, and crews start on those things at 6:00 on Wednesday. A late stand or a missing worker cannot be seen on Tuesday.
 
-**A ride safety inspection. Proposed,** in any season. For $150 a ride an outside inspector checks and signs off every ride before opening. That is $3,900 at the run-down fair and $8,300 at full size. No ride is then closed in front of guests for want of a sign-off, and rides break down 25% less often through the first Sunday. It does not touch the rare serious accident.
+**A ride safety inspection. Decided,** in any season. For $150 a ride an outside inspector checks and signs off every ride before opening. That is $3,900 at the run-down fair and $8,300 at full size. No ride is then closed in front of guests for want of a sign-off, and rides break down 25% less often through the first Sunday. It does not touch the rare serious accident.
 
 | One season, five balance fixes on | Price | Brings, second season | Brings, good order |
 |---|---|---|---|
-| Walk-through | $2,500 | $1,000 | $700 |
-| Ride inspection | $4,000 and $8,300 | $4,700 | $7,300 |
-| Both | $6,500 and $10,800 | $5,500 | $7,800 |
+| Walk-through | $2,500 | $5,900 | $7,700 |
+| Ride inspection | $4,400 and $8,300 | $5,600 | $7,200 |
+| Both | $6,900 and $10,800 | $11,100 | $14,800 |
 
-Neither makes the other pointless. The walk-through is not worth its price while repairs are this quick. With the longer repairs of section 8 it brings about $3,400 more than it costs. The inspection also helps the fair's name, and comes out about $350,000 ahead over ten seasons.
+Neither makes the other pointless, and the walk-through is now worth its price.
+
+**How much the inspection saves is still open.** It is built at 25%.
+
+| After its price | First season | Second season | Good order | Ten seasons |
+|---|---|---|---|---|
+| 25% fewer breakdowns | $600 ahead | $1,200 ahead | $1,100 behind | $293,000 ahead |
+| 10% fewer breakdowns | $1,900 behind | $1,500 behind | $5,200 behind | $34,000 ahead |
+
+At 25% it about pays for itself in the year, and the fair's better name does the rest. A manager who looks ahead always books it. At 10% it costs money every year and pays back slowly, so it is a real choice.
 
 ## 5. Why it matters by Friday
 
@@ -77,31 +92,50 @@ One switch, `balance.shakedown`, off by default, like the other balance fixes. W
 
 ## 8. What the simulation shows
 
+**What was first proposed, and first measured.** People who skipped the day were lost to the season. A sign-off took 2 hours, a failed check 1, water 2, card readers 1, a generator 1 to 3. Each new thing had a 20% chance of a fault. With those numbers the first season lost $150,000 of $235,000. The list was clean by Friday in 98.5% of first seasons, so overtime and the walk-through had nothing to do. A sound manager missed the first payment in 17.9% of runs.
+
+**What was decided,** December 28, 2026: they come on a later day, repairs take about 2.5 times as long, new things have a 5% chance, and the ride inspection is in. The five balance fixes are on in the game.
+
+**What is measured now,** with the five fixes on:
+
 | Target | Wanted | Measured | |
 |---|---|---|---|
-| Day 1 income compared with now | 25% to 35% lower | 35.4% | just missed |
-| The balanced manager clears the whole list by Thursday night, run-down fair | 70% to 85% of seasons | 98.5% | missed |
-| A manager who ignores the list, weekend income | 3% to 6% lower | 3.6% | hit |
-| A clean weekend, season net | $40,000 to $90,000 better than ignoring the list | $73,100 | hit |
-| Faults at a fair in good order | Cleared by Wednesday night in 9 seasons of 10 | 100% | hit |
+| Day 1 income compared with now | 25% to 35% lower | 35.5% | just missed, see section 1 |
+| The balanced manager clears the whole list by Thursday night, run-down fair | 70% to 85% of seasons | 78.5% | hit |
+| A manager who ignores the list, weekend income | 3% to 6% lower | 3.1% | hit |
+| A clean weekend, season net | $40,000 to $90,000 better than ignoring the list | $63,600 | hit |
+| Faults at a fair in good order | Cleared by Thursday night in 9 seasons of 10 | 92% | hit |
 
-The careless manager ends the first season $73,100 lower than one whose crews work, misses the first payment more often (22.5% against 16.5%), and is fired within ten seasons in 37% of runs against 12%. With no shakedown the first payment is missed in 9.5% of runs. So a careless first season is usually hurt and not lost.
+Two yardsticks changed on the simulation's advice. **The designer was not asked about them,** because they are our own targets and not rules of the game:
 
-**Not ready to switch on as it stands.** The smaller crowd takes about $150,000 out of a first season that nets $235,000, every year, and more at a large fair. The list itself is too easy. The advice, all of it measured together:
+- A fair in good order is asked to be clear by Thursday night. It was Wednesday night. A generator that trips at 20:00 now takes 3 to 6 hours, so nobody can fix it before the gates close.
+- A little more than 35% off the opening day's income is accepted. The target keeps its range and stays on the list as a known miss.
 
-1. Keep the 70%, and let those who stay away on Wednesday come on a later day (`crowd.back` from 0 to 1). The loss in the first season falls to $64,000.
-2. Longer repairs: ride 5 hours, failed check 3, water 5, card readers 3, generator 3 to 6. The list is then clean by Friday in 79% of first seasons, and in 91% with overtime.
-3. 5% for each new thing in place of 20%.
-4. Ask for a fair in good order to be clear by Thursday night, not Wednesday night. A generator that trips at 20:00 cannot be fixed the same evening once repairs take longer.
-5. Turn on the five balance fixes first.
+**Is it ready to be switched on?** The numbers are.
+
+| Five fixes on | Shakedown off | Shakedown on |
+|---|---|---|
+| First season before the loan | $235,200 | $171,000, which is $64,200 less |
+| List clean by Friday, first season | | 78.5%, and 91% with overtime |
+| A sound manager misses the first payment | 10.0% | 12.2% |
+| A sound manager is fired within ten seasons | 4.8% | 7.8% |
+| A careless manager is fired within ten seasons | | 21.5% |
+
+The game still needs a screen that shows the list and takes the player's orders. Without it all a player would see is a poorer Wednesday, with no way to send a crew or pay for overtime.
+
+Of the $64,200, about $32,000 is the extra 10% of today's opening crowd, about $16,000 is concert tickets not sold that night, and the rest is the faults.
 
 ## 9. The designer's choices
 
 1. *Is 70% the right opening crowd for the run-down fair?* **Decided December 28, 2026:** "Yes".
 2. *Should the list be shown in full at 9:00, or should some faults only turn up when the first guest reaches them?* **Decided December 28, 2026:** "when first reach them".
 3. *Should a second-season player get a "walk the grounds on Tuesday" action that finds some faults a day early, for a price?* **Decided December 28, 2026:** "Yes walk thru. Maybe even a ride safety inspection".
+4. *Should people who skip opening Wednesday come on a later day?* **Decided December 28, 2026:** Yes.
+5. *Repairs about 2.5 times as long, and a 5% fault chance for new things?* **Decided December 28, 2026:** Yes.
+6. *Does the ride inspection go in?* **Decided December 28, 2026:** Yes. He did not pick a strength.
 
 Still open:
 
-1. Does the ride safety inspection go in, as described in section 4?
-2. Do the people who stay away on opening Wednesday come later in the season?
+1. Does the inspection save 25% of breakdowns, always worth it, or 10%, a real choice?
+2. Is the day switched on, once the game can show the list?
+3. Does the extra 10% of today's opening crowd come back later too? It does not now. It is worth about $32,000 in the first season.

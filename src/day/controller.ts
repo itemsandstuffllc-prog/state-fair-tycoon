@@ -1,13 +1,12 @@
 import { BOTS } from '@sim/bots.ts';
 import { advanceHour, dayOver, playThrough } from '@sim/core/day.ts';
 import type { DayState } from '@sim/core/day.ts';
-import { newFair } from '@sim/core/offseason.ts';
 import { beginSeason, openDay } from '@sim/core/season.ts';
 import type { SeasonState } from '@sim/core/season.ts';
 import type { DayContext, FairState, Policy } from '@sim/core/types.ts';
 import { crowdIn } from '../crowd/numbers.ts';
 import type { HourCrowd } from '../crowd/numbers.ts';
-import { bookDay } from '../season-run.ts';
+import { bookDay, openFair } from '../season-run.ts';
 import type { PlayedDay } from '../season-run.ts';
 import type { Settings } from '../settings.ts';
 import { FAIR_HOURS, hoursDue, inHour, newClock, tickClock } from './clock.ts';
@@ -50,7 +49,7 @@ export class DayController {
   /** Sets up the season the settings give. `step` plays an hour, and is there so a test can watch it. */
   constructor(settings: Settings, step: typeof advanceHour = advanceHour) {
     this.step = step;
-    this.opening = newFair(settings.seed, settings.start);
+    this.opening = openFair(settings);
     this.policy = BOTS[settings.manager].policy(this.opening, null);
     this.before = [beginSeason(this.opening, this.policy)];
     this.contexts = this.before[0]!.contexts;

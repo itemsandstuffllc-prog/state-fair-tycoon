@@ -1077,22 +1077,22 @@ export const TUNABLES = {
   // Addendum 9: opening Wednesday as a shakedown day. Acts only with `balance.shakedown` on. Everything here is a design choice: "Addendum 9"
   // marks a number from the proposal, "decided" one the designer has settled, and "set here" one that the addendum gives only in words.
   shakedown: {
-    crowd: { name: [0.8, 1.2], share: [0.7, 0.9], back: 0 }, // name and share: decided December 28, 2026: opening crowd against an ordinary Wednesday, by the fair's name. back, set here: share of those who stay away that comes on a later day instead. 0 until the designer decides, because the addendum does not say
+    crowd: { name: [0.8, 1.2], share: [0.7, 0.9], back: 1 }, // name and share: decided December 28, 2026: opening crowd against an ordinary Wednesday, by the fair's name. back: share of those who stay away that comes on a later day of the season instead, decided by the designer on December 28, 2026. It was 0 at first
     rundownOpen: 0.41, // DERIVED: openShare of the run-down start. The count of faults runs from here to a fair with everything open
     count: { rundown: [6, 8], good: [2, 3] }, // Addendum 9: fewest and most faults before anything new
-    newChance: 0.2, // Addendum 9: chance of one more for each ride, stand or building that is new this season
+    newChance: 0.05, // chance of one more for each ride, stand or building that is new this season, decided by the designer on December 28, 2026. It was 0.2 at first
     /**
      * shows: the hour at which guests first meet it, 0 is 9:00. That faults turn up this way was decided December 28, 2026. The hours are set here.
-     * hours: a crew's work on it, fewest and most, Addendum 9. trade: who can fix it, null when it ends by itself. early: a walk on Tuesday can find it, set here.
+     * hours: a crew's work on it, fewest and most, decided by the designer on December 28, 2026, about 2.5 times the first numbers, which stand beside each. trade: who can fix it, null when it ends by itself. early: a walk on Tuesday can find it, set here.
      */
     faults: {
-      ride: { shows: 2, hours: [2, 2], trade: 'inspector', early: true }, // 11:00, the midway opens and one ride has no sign-off
+      ride: { shows: 2, hours: [5, 5], trade: 'inspector', early: true }, // decided, was 2. 11:00, the midway opens and one ride has no sign-off
       late: { shows: 1, hours: [0, 0], trade: null, early: false }, // 10:00, the first hungry guests find an empty pitch
-      check: { shows: 2, hours: [1, 1], trade: 'cleaning', early: true }, // 11:00, the health check before the lunch rush
+      check: { shows: 2, hours: [3, 3], trade: 'cleaning', early: true }, // decided, was 1. 11:00, the health check before the lunch rush
       noshow: { shows: 0, hours: [0, 0], trade: null, early: false }, // 9:00, the first shift is short
-      water: { shows: 1, hours: [2, 2], trade: 'maintenance', early: true }, // 10:00, the restroom is used for the first time
-      readers: { shows: 0, hours: [1, 1], trade: 'maintenance', early: true }, // 9:00, the first sale at the gate
-      generator: { shows: 11, hours: [1, 3], trade: 'maintenance', early: true }, // 20:00, the lights come on at dusk
+      water: { shows: 1, hours: [5, 5], trade: 'maintenance', early: true }, // decided, was 2. 10:00, the restroom is used for the first time
+      readers: { shows: 0, hours: [3, 3], trade: 'maintenance', early: true }, // decided, was 1. 9:00, the first sale at the gate
+      generator: { shows: 11, hours: [3, 6], trade: 'maintenance', early: true }, // decided, was 1 to 3. 20:00, the lights come on at dusk
     },
     lateOpens: 4, // Addendum 9: a late stand opens at 13:00
     short: 0.15, // Addendum 9: share of one department missing after a no-show
@@ -1109,7 +1109,8 @@ export const TUNABLES = {
     clean: { points: 1, name: 0.005 }, // Addendum 9: an empty list on Friday, points on Saturday and Sunday and on the name when the season ends
     // Asked for by the designer on December 28, 2026. Price, share and hours are set here.
     walk: { from: 2, price: 2_500, share: 0.5, hours: 3 }, // first season it is on offer, what it costs, share of what can be found that it finds, and each crew's hours from 6:00 on opening day
-    // A proposal for the designer to judge, all set here. An outside inspector, paid by the ride.
+    // In the game's rules for opening week: decided by the designer on December 28, 2026. An outside inspector, paid by the ride. The two numbers are set here,
+    // and how much it saves is still the designer's to choose: 25% is always worth its price, 10% would be a real choice. Both are in table 80b.
     inspection: { perRide: 150, fewer: 0.25 }, // price for each ride, and how many fewer breakdowns through the first Sunday
   },
 } as const;

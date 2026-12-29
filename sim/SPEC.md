@@ -626,7 +626,7 @@ As in the addendum. Rentals need three repaired halls. Insurance counts any stor
 The rules are in `../design/balance/addendum-9-shakedown-wednesday.md`. This section says how the simulation reads them. One switch, `balance.shakedown`. **With it off every earlier file must come out byte for byte the same,** but for the tables that depend on `later.unlock.name`.
 
 ### J1. The day
-Demand on day 0 is multiplied by the opening crowd in place of the old 1.10, and so is the concert hall. A straight line between names of 0.80 and 1.20, flat beyond them.
+Demand on day 0 is multiplied by the opening crowd in place of the old 1.10, and so is the concert hall. A straight line between names of 0.80 and 1.20, flat beyond them. What is missing against an ordinary Wednesday, times `crowd.back`, is spread over days 1 to 11 in proportion to their usual draw, and then meets the weather and the parking of those days. Tickets missing from the hall are not moved.
 
 ### J2. The faults
 Drawn from the seed and the year alone, so no plan changes them. The count follows the share of the fair that is open. What is new rolls once each and adds a fault of its own kind. Each fault shows itself at its hour and costs nothing before. If the grounds have closed by then it shows the next day.
@@ -644,4 +644,4 @@ The walk-through needs season two. The ride inspection is open to all and signs 
 75 opening Wednesday, 76 the list and the weekend, 77 what the extras are worth, 78 each kind of fault, 79 ten seasons with the loan, 80 other numbers.
 
 ### Extra targets
-89 the switch off changes nothing. 90 to 94 are the addendum's table. 95 the first payment is missed at most 10 points more often. 96 the walk-through is worth its price. 97 the walk-through and the inspection do not make each other pointless.
+89 the switch off changes nothing. 90 to 94 are the addendum's table. 94 asks for Thursday night since December 28, on the simulation's advice. 95 the first payment is missed at most 10 points more often. 96 the walk-through is worth its price. 97 the walk-through and the inspection do not make each other pointless.

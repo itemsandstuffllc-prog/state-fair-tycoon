@@ -123,23 +123,30 @@ function kindsLab(n: number): Part {
 
 /** 79. Ten seasons with the loan. */
 function managersLab(n: number): Part {
-  const M: Record<string, number> = {}, rows: Cell[][] = [], few = Math.max(12, Math.round(n / 5));
+  const M: Record<string, number> = {}, rows: Cell[][] = [], some = Math.max(12, Math.round(n / 5));
   const names: Record<string, string> = { off: 'shakedown off', nothing: 'nothing extra', ignorer: 'ignores the list', overtime: 'overtime and call-ins', walker: 'walk-through from season two', inspector: 'ride inspection', all: 'all of it' };
   for (const [g, game, on] of GAMES) {
-    const run = (bot: Bot, sw: On) => seeds(few).map((s) => { const r = runFair(s, bot, 10, rundownWith(s, sw)); return { net: r.years.reduce((a, y) => a + y.season.net, 0), first: r.years[0]!.season.net, missed1: r.years[0]!.missed, missed2: r.years.slice(0, 2).some((y) => y.missed), fired: r.final.fired, name: r.final.reputation }; });
+    // The game is played with the five fixes on, so that half gets every seed.
+    const few = g === 'five' ? Math.max(12, n) : some;
+    const run = (bot: Bot, sw: On) => seeds(few).map((s) => { const r = runFair(s, bot, 10, rundownWith(s, sw)); return { net: r.years.reduce((a, y) => a + y.season.net, 0), first: r.years[0]!.season.net, missed1: r.years[0]!.missed, delayed1: r.years[0]!.next.loan.deferred === true, missed2: r.years.slice(0, 2).some((y) => y.missed), fired: r.final.fired, name: r.final.reputation, inspected: r.years.reduce((a, y) => a + (y.season.shakedown?.spent.inspection ?? 0), 0) }; });
     const all = { off: run(THEME_BOTS.balanced, on), ...Object.fromEntries(Object.entries(SHAKEDOWN_BOTS).map(([k, b]) => [k, run(b, withShake(on))])) } as Record<string, ReturnType<typeof run>>;
     const note = (who: string, label: string, rs: ReturnType<typeof run>) => {
       const d = rs.map((r, i) => r.net - all.nothing![i]!.net), k = `ten_${g}_${who}`;
-      M[`${k}_net`] = avg(rs, (r) => r.net); M[`${k}_gain`] = mean(d); M[`${k}_se`] = se(d); M[`${k}_first`] = avg(rs, (r) => r.first); M[`${k}_missed1`] = share(rs.map((r) => r.missed1)); M[`${k}_missed2`] = share(rs.map((r) => r.missed2)); M[`${k}_fired`] = share(rs.map((r) => r.fired)); M[`${k}_name`] = avg(rs, (r) => r.name);
+      M[`${k}_net`] = avg(rs, (r) => r.net); M[`${k}_gain`] = mean(d); M[`${k}_se`] = se(d); M[`${k}_first`] = avg(rs, (r) => r.first); M[`${k}_missed1`] = share(rs.map((r) => r.missed1)); M[`${k}_delayed1`] = share(rs.map((r) => r.delayed1)); M[`${k}_missed2`] = share(rs.map((r) => r.missed2)); M[`${k}_fired`] = share(rs.map((r) => r.fired)); M[`${k}_name`] = avg(rs, (r) => r.name);
       rows.push([game, label, Math.round(M[`${k}_first`]! / 1000) * 1000 + 0, pc(M[`${k}_missed1`]!), pc(M[`${k}_missed2`]!), pc(M[`${k}_fired`]!), mil(M[`${k}_net`]!), mil(M[`${k}_gain`]!), mil(M[`${k}_se`]!), fix(M[`${k}_name`]!, 3)]);
     };
     for (const [who, rs] of Object.entries(all)) note(who, names[who]!, rs);
-    withNumbers(advised, () => {
-      for (const [who, label] of [['nothing', 'advised numbers, nothing extra'], ['ignorer', 'advised numbers, ignores the list'], ['all', 'advised numbers, all of it']] as const) note(`adv_${who}`, label, run(SHAKEDOWN_BOTS[who], withShake(on)));
+    withNumbers(proposed, () => {
+      for (const [who, label] of [['nothing', 'first numbers, nothing extra'], ['ignorer', 'first numbers, ignores the list'], ['all', 'first numbers, all of it']] as const) note(`old_${who}`, label, run(SHAKEDOWN_BOTS[who], withShake(on)));
     });
+    // The inspection at each strength the designer can choose, for table 80b.
+    if (g === 'five') for (const fewer of STRENGTHS) {
+      const rs = withNumbers((s) => { s.inspection.fewer = fewer; }, () => run(SHAKEDOWN_BOTS.inspector, withShake(on))), d = rs.map((r, i) => r.net - all.nothing![i]!.net), k = `insp_ten_${fewer}`;
+      M[k] = mean(d); M[`${k}_se`] = se(d); M[`${k}_spent`] = avg(rs, (r) => r.inspected); M[`${k}_name`] = avg(rs, (r) => r.name) - avg(all.nothing!, (r) => r.name); M[`${k}_fired`] = share(rs.map((r) => r.fired));
+    }
   }
-  M.ten_seeds = few;
-  return { metrics: M, tables: [{ id: '79_managers', title: 'Ten seasons with the loan', note: `Run-down start, ${few} seeds, the same in every row. Net is before the loan, in millions, and a fired run keeps the seasons it had. The change is against the manager who pays for nothing extra.`,
+  M.ten_seeds = Math.max(12, n); M.ten_seeds_none = some;
+  return { metrics: M, tables: [{ id: '79_managers', title: 'Ten seasons with the loan', note: `Run-down start. ${Math.max(12, n)} seeds with the fixes on and ${some} without, the same in every row of a game. "First numbers" are the ones proposed before December 28. Net is before the loan, in millions, and a fired run keeps the seasons it had. The change is against the manager who pays for nothing extra.`,
     columns: ['game', 'manager', 'first season net $', 'missed the first payment %', 'missed one of the first two %', 'fired %', 'ten-season net $M', 'change $M', '+-', 'name at the end'], rows }] };
 }
 
@@ -150,19 +157,21 @@ export function withNumbers<X>(change: (s: Numbers) => void, run: () => X): X {
   change(live);
   try { return run(); } finally { Object.assign(live, was); }
 }
-/** The repair hours that Part 9 advises, about two and a half times those of the addendum. */
-export const ADVISED: Record<Exclude<FaultKind, 'late' | 'noshow'>, [number, number]> = { ride: [5, 5], check: [3, 3], water: [5, 5], readers: [3, 3], generator: [3, 6] };
-const longer = (s: Numbers) => { for (const [k, h] of Object.entries(ADVISED)) s.faults[k as FaultKind].hours = [...h]; };
-/** Everything Part 9 advises: those hours, a twentieth instead of a fifth for each new thing, and those who stay away on Wednesday come later. */
-export const advised = (s: Numbers): void => { longer(s); s.newChance = 0.05; s.crowd.back = 1; };
-const slower = (x: number) => (s: Numbers) => { for (const f of Object.values(s.faults)) if (f.trade) f.hours = f.hours.map((h) => h * x); };
+/** What the inspection saves in breakdowns: only the sign-offs, the milder strength, and the one that is built. */
+const STRENGTHS = [0, 0.1, 0.25] as const;
+/** The repair hours that were proposed first, before the designer decided on longer ones. */
+export const FIRST_HOURS: Record<Exclude<FaultKind, 'late' | 'noshow'>, [number, number]> = { ride: [2, 2], check: [1, 1], water: [2, 2], readers: [1, 1], generator: [1, 3] };
+const shorter = (s: Numbers) => { for (const [k, h] of Object.entries(FIRST_HOURS)) s.faults[k as FaultKind].hours = [...h]; };
+/** The first numbers of Addendum 9, kept so that the report can show what was decided against: those hours, a fifth for each new thing, and nobody comes back. */
+export const proposed = (s: Numbers): void => { shorter(s); s.newChance = 0.2; s.crowd.back = 0; };
 const CASES: [string, string, (s: Numbers) => void][] = [
-  ['now', 'as in the addendum', () => {}],
-  ['x2', 'repairs take twice as long', slower(2)], ['x3', 'repairs take three times as long', slower(3)], ['x4', 'repairs take four times as long', slower(4)],
-  ['new10', '10% for each new thing', (s) => { s.newChance = 0.1; }], ['new5', '5% for each new thing', (s) => { s.newChance = 0.05; }],
-  ['back', 'those who stay away come later', (s) => { s.crowd.back = 1; }],
-  ['advised', 'advised: 2.5 times as long, 5%, and those who stay away come later', advised],
-  ['advisedhalf', 'advised, but half of them come later', (s) => { advised(s); s.crowd.back = 0.5; }],
+  ['now', 'as decided', () => {}],
+  ['first', 'the first numbers', proposed],
+  ['short', 'decided, but the first repair hours', shorter],
+  ['longest', 'decided, but repairs 4 times the first hours', (s) => { shorter(s); for (const f of Object.values(s.faults)) if (f.trade) f.hours = f.hours.map((h) => h * 4); }],
+  ['new20', 'decided, but 20% for each new thing', (s) => { s.newChance = 0.2; }],
+  ['noback', 'decided, but nobody comes later', (s) => { s.crowd.back = 0; }],
+  ['half', 'decided, but half of them come later', (s) => { s.crowd.back = 0.5; }],
 ];
 
 /** 80. The same tables with other numbers, to see which ones the targets ask for. */
@@ -180,16 +189,16 @@ function numbersLab(n: number): Part {
   });
   for (const [stage, label] of STAGES) {
     const fairs = fairsAt(stage, stage === 'good' ? Math.max(8, Math.round(n / 10)) : few, TOP_FIVE), base = play(fairs, {});
-    for (const fewer of [0, 0.1, 0.25]) withNumbers((s) => { s.inspection.fewer = fewer; }, () => {
-      const rs = play(fairs, { inspection: true }), gain = rs.map((r, i) => r.net + r.costs.shakedown! - base[i]!.net), rides = avg(fairs, (s) => s.rides.length), k = `insp_${stage}_${fewer}`;
-      M[k] = mean(gain); M[`${k}_name`] = nameGain(rs, base);
-      checks.push([label, pc(fewer), Math.round(rides), Math.round(mean(gain)), Math.round(se(gain)), Math.round(mean(gain) / rides), fix(avg(rs, (r) => r.satisfaction) - avg(base, (r) => r.satisfaction), 3), fix(M[`${k}_name`]!, 4)]);
+    for (const fewer of STRENGTHS) withNumbers((s) => { s.inspection.fewer = fewer; }, () => {
+      const rs = play(fairs, { inspection: true }), gain = rs.map((r, i) => r.net + r.costs.shakedown! - base[i]!.net), rides = avg(fairs, (s) => s.rides.length), price = avg(rs, (r) => r.costs.shakedown!), k = `insp_${stage}_${fewer}`;
+      M[k] = mean(gain); M[`${k}_price`] = price; M[`${k}_se`] = se(gain); M[`${k}_name`] = nameGain(rs, base);
+      checks.push([label, pc(fewer), Math.round(rides), hundreds(price), Math.round(mean(gain)), Math.round(mean(gain) - price), Math.round(se(gain)), Math.round(mean(gain) / rides), fix(avg(rs, (r) => r.satisfaction) - avg(base, (r) => r.satisfaction), 3), fix(M[`${k}_name`]!, 4)]);
     });
   }
   return { metrics: M, tables: [
     { id: '80a_numbers', title: 'The addendum\'s targets with other numbers', note: `Fixes 1 to 5 on. The first season on ${few} seeds, the second on the same, a fair in good order on ${some}. The goals are 25% to 35% lower, 70% to 85%, 3% to 6% lower, $40,000 to $90,000 and 90%. Overtime is bought in the first season and the walk-through in the second, each after its price.`,
       columns: ['numbers', 'Wednesday income %', 'first season net against shakedown off $', 'clean on Friday %', 'ignored: weekend income %', 'clean against ignored, season net $', 'good order: done by Wednesday night %', 'good order: clean on Friday %', 'second season: faults', 'second season: clean %', 'with overtime: clean %', 'overtime pays $', 'with a walk-through: clean %', 'walk-through pays $'], rows },
-    { id: '80b_inspection', title: 'What a ride inspection is worth before its price', note: 'Fixes 1 to 5 on, one season from the same fairs. "Fewer" is how many breakdowns it saves through the first Sunday. At 0% it only finds rides without a sign-off.', columns: ['fair', 'fewer breakdowns %', 'rides', 'worth in the season $', '+-', 'for each ride $', 'season score', 'on the name'], rows: checks },
+    { id: '80b_inspection', title: 'What a ride inspection is worth at 10% and at 25% fewer breakdowns', note: 'Fixes 1 to 5 on. The first rows play one season from the same fairs. The last three play ten seasons with the loan and an inspection every year, against the manager who pays for nothing extra. "Fewer" is how many breakdowns it saves through the first Sunday. At 0% it only finds rides without a sign-off.', columns: ['fair', 'fewer breakdowns %', 'rides', 'price paid $', 'worth $', 'after its price $', '+-', 'for each ride $', 'season score', 'on the name'], rows: checks },
   ] };
 }
 
@@ -204,5 +213,11 @@ function offLab(n: number): Part {
 /** Every experiment of Addendum 9. */
 export function runShakedownLab(n = 1000): Lab {
   const parts = [offLab(n), stagesLab(n), kindsLab(n), managersLab(n), numbersLab(n)];
+  // The ten-season rows of 80b come from the runs of 79.
+  const m = parts[3]!.metrics, inspection = parts[4]!.tables.find((t) => t.id === '80b_inspection')!;
+  for (const fewer of STRENGTHS) {
+    const k = `insp_ten_${fewer}`, thousands = (x: number) => Math.round(x / 1000) * 1000 + 0;
+    inspection.rows.push(['ten seasons from the run-down start', pc(fewer), '', thousands(m[`${k}_spent`]!), thousands(m[k]! + m[`${k}_spent`]!), thousands(m[k]!), thousands(m[`${k}_se`]!), '', '', fix(m[`${k}_name`]!, 4)]);
+  }
   return { tables: parts.flatMap((x) => x.tables), metrics: Object.assign({}, ...parts.map((x) => x.metrics)) };
 }

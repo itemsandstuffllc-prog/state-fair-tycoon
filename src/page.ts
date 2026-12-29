@@ -1,7 +1,7 @@
 import { dayAddress } from './day/address.ts';
 import { dayCosts, dayIncome, nightNotes, satisfactionItems, total, weatherText } from './day-report.ts';
 import { formatCount, formatDay, formatMoney, formatPercent, formatPoints } from './format.ts';
-import { COST_LABELS, REVENUE_LABELS } from './labels.ts';
+import { COST_LABELS, REVENUE_LABELS, ruleLine } from './labels.ts';
 import type { MoneyLine } from './day-report.ts';
 import type { PlayedDay, SeasonRun } from './season-run.ts';
 import type { Settings } from './settings.ts';
@@ -90,5 +90,6 @@ export function seasonSummary(run: SeasonRun): HTMLElement {
   const costs = Object.entries(season.costs).map(([k, amount]) => ({ label: COST_LABELS[k as keyof typeof COST_LABELS], amount }));
   return el('div', {},
     el('dl', { class: 'figures' }, ...figures.map((f) => el('div', {}, el('dt', {}, f.label), el('dd', {}, f.text), ...(f.note ? [el('dd', { class: 'note' }, f.note)] : [])))),
+    el('p', { class: 'note' }, ruleLine(opening.balance)),
     el('details', {}, el('summary', {}, 'All income and costs for the season'), el('div', { class: 'lists' }, moneyList('Income', revenue), moneyList('Costs', costs))));
 }

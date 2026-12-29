@@ -157,11 +157,11 @@ id,target,goal,measured,result,gap
 87,Fixes 1 to 5 on: money for the next fair and half the list after ten seasons,"at least half of runs, buying no land","83.5%, middle run $14.93M. With land bought as well: 19.0%",hit,
 88,No fixes on: the player has to choose after ten seasons,"half of runs can pay for the next fair, at most a tenth for that and half the list","39.5% and 0.0%, buying no land",missed,see measured value
 89,Shakedown off: a plan for opening week,no season changes,0 of 200 two-season runs changed,hit,
-90,"Shakedown on: Day 1 income compared with now, run-down fair",25% to 35% lower,35.4%,missed,see measured value
-91,"Shakedown on: the balanced manager clears the whole list by Thursday night, run-down fair",70% to 85% of seasons,98.5%,missed,see measured value
-92,"Shakedown on: a manager who ignores the list, weekend income",3% to 6% lower,3.6%,hit,
-93,"Shakedown on: a clean weekend against ignoring the list, season net","$40,000 to $90,000 better","$73,105",hit,
-94,Shakedown on: faults at a fair in good order,cleared by Wednesday night in 9 seasons of 10,100.0%,hit,
-95,"Shakedown on: the first payment missed, balanced and careless against the shakedown off",at most 10 points more often,16.5% and 22.5% against 9.5%,missed,see measured value
-96,"The walk-through in a second season, before its price",worth at least its price,"$954 for $2,500",missed,see measured value
-97,"Walk-through and ride inspection together in a second season, before their price",at least 90% of what they are worth apart,"$5,499 against $954 and $4,667",hit,
+90,"Shakedown on: Day 1 income compared with now, run-down fair",25% to 35% lower,35.5%,missed,see measured value
+91,"Shakedown on: the balanced manager clears the whole list by Thursday night, run-down fair",70% to 85% of seasons,78.5%,hit,
+92,"Shakedown on: a manager who ignores the list, weekend income",3% to 6% lower,3.1%,hit,
+93,"Shakedown on: a clean weekend against ignoring the list, season net","$40,000 to $90,000 better","$63,583",hit,
+94,Shakedown on: faults at a fair in good order,cleared by Thursday night in 9 seasons of 10,"92.0%, by Wednesday night 76.0%",hit,
+95,"Shakedown on: the first payment missed, balanced and careless against the shakedown off",at most 10 points more often,12.2% and 16.7% against 10.0%,hit,
+96,"The walk-through in a second season, before its price",worth at least its price,"$5,936 for $2,500",hit,
+97,"Walk-through and ride inspection together in a second season, before their price",at least 90% of what they are worth apart,"$11,142 against $5,936 and $5,562",hit,

@@ -55,7 +55,8 @@ export function beginSeason(state: FairState, p: Policy, forced?: DayContext[]):
   const usual = T.demand.baseDraw * state.reputation * state.novelty * site.draw;
   const moved = p.calendar.some((c) => c !== null)
     ? shiftedVisits(p, weights, smallChildChoice(state.rides), (d) => spareRoom(usual * weights[d]!, p, e, T.themes.crowdedOut)) : weights.map(() => 0);
-  // Addendum 9: some of those who stay away from the smaller opening day may come later. Nobody does unless the number says so.
+  // Addendum 9: those who stay away from the smaller opening day come later, spread over the other days as those days usually draw. Counted against
+  // an ordinary Wednesday, not against the 10% more that opening day draws with the switch off.
   if (state.balance.shakedown && T.shakedown.crowd.back > 0) {
     const missing = T.shakedown.crowd.back * (1 - openingDraw(state)) * T.demand.dayOfWeek[contexts[0]!.dow]!, others = sum(weights.slice(1));
     for (let d = 1; d < moved.length; d++) moved[d]! -= missing / others;

@@ -33,6 +33,8 @@ Food deal days, closing shows, theme cards and the bill of concert acts are off 
 
 Addendum 7 holds nine fixes from the balance review, each with its own switch in `FairState.balance`. All of them are off. `newFair(seed, 'rundown', true, true, true, ['costCurve', 'stormClause'])` turns on the two that it names. To make one part of the game, add its name to `balance.on` in `src/tunables.ts`. Every new fair then starts with it, and the fingerprints in `test/regression.test.ts` have to be taken again.
 
+**The game plays with the first five on.** They are `GAME_RULES` in `src/core/balance.ts`, which the game hands to `newFair`. Change that list to change the game's rules. The simulation's own default stays empty, so the tables that compare switches keep their meaning.
+
 | Switch | What it does |
 |---|---|
 | `costCurve` | Running costs follow the crowd in a straight line with no cap, and lots and landmarks cost less to keep open |
