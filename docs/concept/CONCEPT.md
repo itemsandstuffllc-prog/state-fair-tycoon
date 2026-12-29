@@ -2049,7 +2049,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     under the ponies and ducks, nine kinds of service hut brought up to the
     stands' detail, the season page saying why when the storm clause moves
     part of a loan payment, the theater's marker over the benches during an
-    act (it replaces the lift of item 71), and stage roofs that no longer
+    act (it replaces the lift above the roof of item 74), and stage roofs that no longer
     glow. Left: the second Pony Dash stall (the map turns it edge on) and
     the kiddie tents.
 83. **Milestone 3:** decided December 28: mockups first for the screens for
