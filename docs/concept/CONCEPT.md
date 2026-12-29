@@ -2196,6 +2196,14 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     more. Today's fair: $13.50 ends at 99% and about $3.9M; $17.00 has the
     lender end all twelve runs. Still open: should the run-down fair
     punish a dear gate more?
+    Decided December 29: "it should hurt more". Asked when, the designer
+    chose "Both": a smaller first-season gain, and a loss over six seasons.
+    ("Dear gate" in these notes means an admission price set over what
+    guests think the fair is worth. From here on: "overcharging".) A rule
+    for it is being built in the simulation behind a new switch, with
+    these targets at a quarter over: the first-season gain cut to a third
+    or less, and six seasons at least $0.5M below the manager's price;
+    one step over costs little; an honest manager is untouched.
 105. **Open: the Prices tab's rough spots.** Should the "If you change it"
     lines show satisfaction too? Should the page say how many guests a low
     score costs next season? Should the headers of the grounds page and the
