@@ -1554,7 +1554,13 @@ natural.
   about a guest that may follow time or place. Which child and which adult it
   is stays an even draw from all the children and from all the adults, by the
   seed and the guest's number only. A child still walks with an adult, and a
-  person never changes while on screen.
+  person never changes while on screen. As built: a party made for the kid
+  areas has more children in it and keeps to those places, and in the evening
+  parties with children go home first, which is how the share falls with the
+  hour. The shares are data: about 0.28 in the morning falling to 0.07 at
+  22:00, 1.8 times that in the kid areas, never over half, and 1.3 times on
+  Kids Day. When a party rests or sits, its adults take the places that keep
+  every child nearest.
 - **Placement:** slightly off the grid, so nothing looks stamped.
 - **Wear:** the run-down fair shows faded paint, weeds and cracked asphalt, and
   repairs visibly freshen it.
@@ -2009,6 +2015,26 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     a little while up, so the lift is easy to spot.
 76. **The pony stall's height:** decided December 28: fine that it now stands
     a little taller than the water race stall beside it.
+77. **Weather you can see, and tap a zone:** decided December 28: build it. It
+    is the last step of Milestone 2.
+78. **The opening Wednesday screen:** decided December 28: build the fault
+    list with crews, overtime, the Tuesday walk-through and the ride
+    inspection, then switch the shakedown day on.
+79. **Ride inspection strength:** decided December 28: 25% fewer breakdowns
+    through the first Sunday, at $150 a ride.
+80. **Today's bigger opening crowd:** decided December 28: under the shakedown
+    the extra 10% that opening day draws now also comes back later in the
+    season.
+81. **Small faults:** decided December 28: a no-show, dead card readers and a
+    dry restroom cost more than they did.
+82. **Polish pass:** decided December 28: yes, on the rough spots reported that
+    day.
+83. **Milestone 3:** decided December 28: mockups first for the screens for
+    gate and parking price, commission, staff and security. No game code yet.
+84. **Pull request 4:** decided December 28: open it from the working branch
+    once the night's work is joined. The designer merges.
+85. **Jobs at a time:** decided December 28: three, and one of them can wait
+    for the usage reset.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
