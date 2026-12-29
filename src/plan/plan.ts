@@ -27,11 +27,14 @@ export type NightRule = 'lights' | 'cameras' | 'lateActivity' | 'beerCutoff' | '
 /** Every rule for the night that the simulation has, in the order the page shows them. */
 export const RULES: readonly NightRule[] = ['lights', 'cameras', 'lateActivity', 'beerCutoff', 'bagChecks', 'chaperone', 'closeHour'];
 
-/** How the night officers are spread over the four kinds of night: the manager's own way, the same on every night, or more on the busy ones. */
-export type Weighting = 'own' | 'even' | 'busy';
+/** How the night officers are spread over the four kinds of night: the manager's own way, the same on every night, the balanced manager's way with more on the busy ones, or the game's own that leans on Saturday harder still. */
+export type Weighting = 'own' | 'even' | 'busy' | 'heavy';
 
-/** The ways to spread the night officers, in the order the page shows them. */
-export const WEIGHTINGS: readonly Weighting[] = ['own', 'even', 'busy'];
+/** Every way to spread the night officers. */
+export const WEIGHTINGS: readonly Weighting[] = ['own', 'even', 'busy', 'heavy'];
+
+/** The ways the page offers under a manager, his own first unless it is the even one. */
+export const waysFor = (managers: Weighting): Weighting[] => [...new Set<Weighting>([managers, 'even', 'heavy'])];
 
 /** What the player has set of security. A part that is left out is the manager's, and so is a zone that is null. */
 export interface Security {
@@ -72,7 +75,7 @@ const PRICE_PARTS = Object.keys(PLAN.steps) as PricePart[];
 const DAYS = T.calendar.seasonDays;
 const LETTERS: Record<PricePart | 'parkAndRide' | 'commission' | 'staff', string> = { gatePrice: 'g', parkingPrice: 'p', wristband: 'w', parkAndRide: 'b', commission: 'c', staff: 's' };
 /** The parts of security in an address: the day patrol, the night officers by zone, the weighting and the rules, one sign for each. */
-const GUARD_LETTERS = { day: 'd', night: 'n', weight: 'k', rules: 'r' } as const, WEIGHT_LETTERS = { even: 'e', busy: 'b' } as const, LEFT = 'x';
+const GUARD_LETTERS = { day: 'd', night: 'n', weight: 'k', rules: 'r' } as const, WEIGHT_LETTERS = { even: 'e', busy: 'b', heavy: 'h' } as const, LEFT = 'x';
 const SIZE_LETTERS: Record<Size, string> = { lean: 'l', normal: 'n', full: 'f' };
 
 /** Holds a price to the range and the step it can be set in. */
@@ -134,6 +137,9 @@ let busy: readonly number[] | undefined;
 /** How the simulation's balanced manager weights the four kinds of night. He is the one who moves officers from quiet nights to busy ones. */
 export const busyWeights = (): readonly number[] => (busy ??= BOTS.balanced.policy(newFair(1, 'today'), null).security.byDay);
 
+/** The game's own weights of the four kinds of night. More of the officers are out on Saturday than any manager has. */
+export const heavyWeights = (): readonly number[] => PLAN.security.heavy.weights;
+
 const sameNumbers = (a: readonly number[], b: readonly number[]): boolean => a.length === b.length && a.every((n, i) => n === b[i]);
 const EVEN: Policy['security']['byDay'] = [1, 1, 1, 1];
 /** A rule that is an hour is on when that hour is earlier than the simulation's usual one. */
@@ -157,7 +163,7 @@ function guarded(policy: Policy, { day, night, weight, rules }: Security): Parti
     ...Object.fromEntries(set.map((rule) => [rule, isHour(rule) ? (rules![rule] ? PLAN.security.early[rule] : USUAL[rule]) : rules![rule]])),
     security: {
       dayOfficers: day ?? security.dayOfficers, night: security.night.map((n, zone) => night?.[zone] ?? n),
-      byDay: weight === 'even' ? [...EVEN] : weight === 'busy' ? [...busyWeights()] as typeof EVEN : security.byDay,
+      byDay: weight === undefined || weight === 'own' ? security.byDay : [...{ even: EVEN, busy: busyWeights(), heavy: heavyWeights() }[weight]] as typeof EVEN,
     },
   };
 }
@@ -218,7 +224,7 @@ export function ownParts(prices: Prices, managers: Prices): Plan | undefined {
 /** Whether two plans come to the same prices under a manager. */
 export const samePlan = (a: Plan | undefined, b: Plan | undefined, managers: Prices): boolean => ownParts(filled(a, managers), filled(b, managers)) === undefined;
 
-/** Writes a plan for a page's address: a letter and a number for each part, such as g11-p12-w38-b000200000020-c12.5, and s with a letter for the size of each crew, such as slnf. Security follows in up to four parts: d14 for the day patrol, n3.x.20.x.x.0 for the night officers by zone, ke or kb for the weighting and rxx1xxx0 for the rules, 1 for on and 0 for off, with an x wherever the manager decides. Empty when there is none. */
+/** Writes a plan for a page's address: a letter and a number for each part, such as g11-p12-w38-b000200000020-c12.5, and s with a letter for the size of each crew, such as slnf. Security follows in up to four parts: d14 for the day patrol, n3.x.20.x.x.0 for the night officers by zone, ke, kb or kh for an even weighting, the balanced manager's or the heavier one and rxx1xxx0 for the rules, 1 for on and 0 for off, with an x wherever the manager decides. Empty when there is none. */
 export function writePlan(plan: Plan | undefined): string {
   if (!plan) return '';
   const parts = PRICE_PARTS.flatMap((part) => (plan[part] === undefined ? [] : [`${LETTERS[part]}${plan[part]}`]));
@@ -241,7 +247,7 @@ function readSecurity(security: Security, letter: string | undefined, rest: stri
     const zones = rest.split('.');
     if (zones.length === T.zones.names.length && zones.every((n) => n === LEFT || /^\d{1,3}$/.test(n)) && zones.some((n) => n !== LEFT)) security.night = zones.map((n) => (n === LEFT ? null : held(PLAN.security.night, Number(n))));
   } else if (letter === GUARD_LETTERS.weight && !security.weight) {
-    const weight = (['even', 'busy'] as const).find((w) => WEIGHT_LETTERS[w] === rest);
+    const weight = (['even', 'busy', 'heavy'] as const).find((w) => WEIGHT_LETTERS[w] === rest);
     if (weight) security.weight = weight;
   } else if (letter === GUARD_LETTERS.rules && !security.rules && rest.length === RULES.length && /^[01x]+$/.test(rest) && /[01]/.test(rest)) {
     security.rules = Object.fromEntries(RULES.flatMap((rule, i) => (rest[i] === LEFT ? [] : [[rule, rest[i] === '1']])));

@@ -26,6 +26,7 @@
     "day": { "by": 2, "least": 0, "most": 80 },
     "night": { "by": 1, "least": 0, "most": 40 },
     "early": { "beerCutoff": 11, "closeHour": 13 },
+    "heavy": { "note": "The game's own weights for Monday to Thursday, Friday, Saturday and Sunday, not a manager's. Measured on the forecast seeds at both fairs.", "weights": [0.55, 1, 1.65, 1.1] },
     "thinner": 2
   },
   "ideas": { "rate": 25, "gateUp": 0.25, "parking": 12, "saturdays": [3, 10] }

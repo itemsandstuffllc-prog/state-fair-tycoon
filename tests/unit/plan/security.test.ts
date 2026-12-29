@@ -8,15 +8,16 @@ import { siteEffects } from '@sim/core/site.ts';
 import type { Policy, StartKind } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { dayAddress, planAddress, readDay, seasonAddress } from '../../../src/day/address.ts';
+import { dayCosts } from '../../../src/day-report.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import { standing } from '../../../src/day/orders.ts';
 import { DAY } from '../../../src/day/settings.ts';
-import { PLAN_LABELS, SECURITY_LABELS, ZONE_LABELS, coverText, dayPatrolNote, nightRuleText, planLine, securityIdeaText, securityLines, securityNote, securityBill, warningSteps, weightNote, whoseNight, whosePatrol, yearsLines } from '../../../src/labels.ts';
+import { PLAN_LABELS, SECURITY_LABELS, ZONE_LABELS, coverText, dayPatrolNote, nightRuleText, planLine, securityIdeaText, securityLines, securityNote, securityBill, warningSteps, weightName, weightNote, whoseNight, whosePatrol, yearsLines } from '../../../src/labels.ts';
 import { averageOf, forecastSeeds, inSlices, playForecast } from '../../../src/plan/forecast.ts';
 import type { Forecast } from '../../../src/plan/forecast.ts';
 import { KINDS, STRONGEST, coverMark, nightPlan, nightSeason, securityIdeas } from '../../../src/plan/nights.ts';
 import type { NightSeason } from '../../../src/plan/nights.ts';
-import { PLAN, RULES, WEIGHTINGS, busyWeights, filled, ownParts, ownSecurity, pricesOf, readPlan, ruleCost, samePlan, securityOf, stepDay, stepNight, withPlan, writePlan } from '../../../src/plan/plan.ts';
+import { PLAN, RULES, WEIGHTINGS, busyWeights, heavyWeights, waysFor, filled, ownParts, ownSecurity, pricesOf, readPlan, ruleCost, samePlan, securityOf, stepDay, stepNight, withPlan, writePlan } from '../../../src/plan/plan.ts';
 import type { FullSecurity, NightRule, Plan, Prices, Security } from '../../../src/plan/plan.ts';
 import { tabIn, withTab } from '../../../src/plan/tabs.ts';
 import { forecastYears } from '../../../src/plan/years.ts';
@@ -33,6 +34,8 @@ const STARTS = ['rundown', 'today'] as const;
 const MANAGER_IDS = Object.keys(MANAGERS) as ManagerId[];
 const OTHERS: Plan = { gatePrice: 11.5, parkingPrice: 7, wristband: 41, parkAndRide: [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0], commission: 0.225 };
 const MIXED: Security = { day: 14, night: [3, null, 20, null, null, 0], weight: 'even', rules: { lateActivity: true, closeHour: true } };
+/** Words that the tab never uses of a night: ages, which only the two rules about age may name, and everything else that would say who people are, or make officers more than the fair's own staff. */
+const AGES = ['teen', 'youth', 'young', 'kid', 'child', 'minor', 'juvenile', 'adolescen', 'adult'], OTHERS_FORBIDDEN = ['boy', 'girl', 'men', 'women', 'male', 'student', 'school', 'college', 'race', 'racial', 'ethnic', 'black', 'white', 'immigrant', 'gang', 'thug', 'neighbo', 'inner city', 'urban', 'cloth', 'hood', 'wearing', 'dress', 'look like', 'police', 'sheriff', 'deput', 'trooper', 'marshal', 'military', 'army', 'soldier', 'badge', 'chief', 'captain', 'sergeant', 'patrolman', 'weapon', 'gun', 'knife', 'armed', 'taser', 'baton', 'force', 'arrest', 'detain', 'search', 'frisk', 'eject', 'metal detector', 'cuff', 'blood', 'injur', 'hurt', 'attack', 'assault', 'stab', 'shoot', 'dead', 'kill'];
 const NONE = [0, 0, 0, 0, 0, 0], SATURDAY = 2, MIDWAY = 2;
 const total = (xs: readonly number[]): number => xs.reduce((sum, x) => sum + x, 0), mean = (xs: readonly number[]): number => total(xs) / xs.length;
 
@@ -86,6 +89,62 @@ describe('security in the manager\'s policy', () => {
   });
   it('knows every rule a manager can set for the night, and each is off with every manager', () => {
     for (const manager of MANAGER_IDS) for (const start of STARTS) { const s = settings({ manager, start }); expect(Object.values(securityOf(policyFor(s, openFair(s))).rules), manager).toEqual(RULES.map(() => false)); }
+  });
+});
+
+describe('the weighting that is heavier on busy nights than any manager\'s', () => {
+  const nights = KINDS.map((k) => k.nights), over = (weights: readonly number[]): number => total(weights.map((w, kind) => w * nights[kind]!)), share = (weights: readonly number[], kind: number): number => (weights[kind]! * nights[kind]!) / over(weights);
+  const own = (manager: ManagerId, start: StartKind = 'rundown') => { const s = settings({ manager, start }), opening = openFair(s); return { s, opening, policy: policyFor(s, opening) }; };
+  it('is the game\'s own, in plan.json, and reaches the policy alone and with the rest', () => {
+    expect(heavyWeights()).toEqual(PLAN.security.heavy.weights);
+    expect(PLAN.security.heavy.note).toContain("game's own");
+    for (const manager of MANAGER_IDS) for (const start of STARTS) for (const more of [{}, OTHERS] as Plan[]) { const { s, opening, policy } = own(manager, start); expect(policyFor({ ...s, plan: { ...more, security: { weight: 'heavy' } } }, opening)).toStrictEqual({ ...policy, ...more, security: { ...policy.security, byDay: [...heavyWeights()] } }); }
+  });
+  it('puts more of its officers on Saturday than any manager does, and no fewer on a quiet night than the balanced one', () => {
+    for (const manager of MANAGER_IDS) expect(share(heavyWeights(), SATURDAY), manager).toBeGreaterThan(share(own(manager).policy.security.byDay, SATURDAY));
+    expect(heavyWeights()[SATURDAY]!).toBeGreaterThan(busyWeights()[SATURDAY]!); expect(heavyWeights()[0]).toBe(busyWeights()[0]);
+  });
+  it('moves officers and hardly adds any: within 1% of the balanced manager\'s officer-nights and cost over the twelve days', async () => {
+    for (const start of STARTS) for (const night of [undefined, [9, 0, 31, 4, 12, 7]]) {
+      const of = (weight: 'busy' | 'heavy') => { const { s, opening } = own('balanced', start), { kinds } = nightPlan(policyFor({ ...s, plan: { security: { weight, ...(night ? { night } : {}) } } }, opening)); return { officers: total(kinds.map((k, i) => k.all * nights[i]!)), cost: total(kinds.map((k, i) => k.cost * nights[i]!)) }; };
+      for (const part of ['officers', 'cost'] as const) expect(Math.abs(of('heavy')[part] / of('busy')[part] - 1), part).toBeLessThan(0.01);
+    }
+    for (const start of STARTS) expect((await told(start, { weight: 'heavy' })).nights.bill.night / (await told(start, {})).nights.bill.night).toBeCloseTo(over(heavyWeights()) / over(busyWeights()), 6);
+  });
+  it('changes the plan under each of the five managers, and one button is always the one in use', () => {
+    for (const manager of MANAGER_IDS) for (const start of STARTS) {
+      const { s, opening, policy } = own(manager, start), managers = pricesOf(policy), ways = waysFor(managers.security.weight), pressed = filled({ security: { weight: 'heavy' } }, managers);
+      expect(ways).toContain('heavy'); expect(ways).toContain('even'); expect(ways).toContain(managers.security.weight); expect(managers.security.weight).not.toBe('heavy');
+      expect(ownParts(pressed, managers), manager).toEqual({ security: { weight: 'heavy' } });
+      expect(policyFor({ ...s, plan: { security: { weight: 'heavy' } } }, opening).security.byDay).not.toEqual(policy.security.byDay);
+      expect(new Set(ways.map((w) => weightName(w, managers.security.weight))).size).toBe(ways.length);
+    }
+    expect(waysFor('busy')).toEqual(['busy', 'even', 'heavy']); expect(waysFor('own')).toEqual(['own', 'even', 'heavy']); expect(waysFor('even')).toEqual(['even', 'heavy']);
+  });
+  it('has a letter of its own, and an older address keeps the balanced manager\'s weighting it asked for', () => {
+    expect(writePlan({ security: { weight: 'heavy' } })).toBe('kh'); expect(readPlan('kh')).toEqual({ security: { weight: 'heavy' } });
+    expect(readPlan('g11-d14-kh-r1xxxxxx')).toEqual({ gatePrice: 11, security: { day: 14, weight: 'heavy', rules: { lights: true } } });
+    const { s, opening } = own('cautious');
+    expect(policyFor({ ...s, plan: readPlan('kb')! }, opening).security.byDay).toEqual([...busyWeights()]);
+    for (const address of [planAddress, seasonAddress]) { const heavy = settings({ plan: { security: { weight: 'heavy' } } }); expect(readDay(`?${address(heavy).split('?')[1]!}`).settings).toEqual(heavy); }
+  });
+  it('says what each way does in one short line', () => {
+    expect([weightName('busy', 'busy'), weightName('own', 'own'), weightName('busy', 'own'), weightName('even', 'even'), weightName('heavy', 'busy')]).toEqual(["The manager's own", "The manager's own", "The balanced manager's", 'Even on every night', 'Weight to busy nights']);
+    expect(weightNote('heavy')).toBe('The largest share on Saturday.');
+    expect(planLine({ security: { weight: 'heavy' } }, 'balanced')).toContain('security (weighted to busy nights)');
+    expect(planLine({ security: { weight: 'busy' } }, 'cautious')).toContain("security (weighted like the balanced manager's)");
+  });
+  // Measured on the forecast seeds, not a rule. It is a small gain: Saturday takes officers from Sunday, and Sunday pays a little for it.
+  for (const start of STARTS) it(`lowers the highest tension and Saturday's in the Midway, with no quiet night more restless and no zone closed more often: ${start}`, async () => {
+    const theirs = await told(start, {}), heavy = await told(start, { weight: 'heavy' }), reach = (t: Told, kind: number, level: number): number => total(t.runs.map((r) => r.season.days.filter((d) => dayGroup(d.dow) === kind && d.peakTension.some((x) => x >= level)).length));
+    expect(heavy.nights.top).toBeLessThan(theirs.nights.top - 1);
+    expect(heavy.nights.kinds[SATURDAY]![MIDWAY]!).toBeLessThan(theirs.nights.kinds[SATURDAY]![MIDWAY]!);
+    expect(reach(heavy, 0, T.tension.amber)).toBe(reach(theirs, 0, T.tension.amber));
+    expect(heavy.nights.tense).toBeCloseTo(theirs.nights.tense, 9); expect(heavy.nights.restless).toBeLessThanOrEqual(theirs.nights.restless);
+    expect(heavy.nights.zoneClosed).toBe(theirs.nights.zoneClosed); expect(heavy.nights.groundsClosed).toBe(theirs.nights.groundsClosed);
+    if (start === 'today') { expect(reach(heavy, SATURDAY, T.tension.red)).toBe(reach(theirs, SATURDAY, T.tension.red) - 1); expect(reach(heavy, 3, T.tension.red)).toBe(reach(theirs, 3, T.tension.red) + 1); }
+    // It costs a little more, and the season leaves that much less.
+    expect(heavy.season.money).toBeLessThan(theirs.season.money); expect(theirs.season.money - heavy.season.money).toBeLessThan(10_000);
   });
 });
 
@@ -291,21 +350,22 @@ describe('the words of the Security tab', () => {
   async function said(security: Security, seed = 1, start: StartKind = 'rundown'): Promise<string> {
     const s = settings({ seed, start }), opening = openFair(s), managers = pricesFor(s).security, now = filled({ security }, pricesFor(s)).security, theirs = await told(start, {}), mine = await told(start, security), years = [await mine.years(), await theirs.years()] as const;
     const deep = (x: unknown): string[] => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(deep) : []);
-    return [...deep(SECURITY_LABELS), ...RULES.flatMap((r) => deep(nightRuleText(r))), whosePatrol(now.day, managers.day, 'balanced'), whoseNight(now, managers, 'balanced'), dayPatrolNote(mine.nights), ...WEIGHTINGS.map((w) => weightNote(w)), ...warningSteps(),
+    return [...deep(SECURITY_LABELS), ...RULES.flatMap((r) => deep(nightRuleText(r))), whosePatrol(now.day, managers.day, 'balanced'), whoseNight(now, managers, 'balanced'), dayPatrolNote(mine.nights), ...WEIGHTINGS.flatMap((w) => [weightNote(w), weightName(w, 'busy'), weightName(w, 'own')]), ...warningSteps(),
       ...mine.nights.packed.map((p, z) => coverText(p, nightPlan(policyFor({ ...s, plan: { security } }, opening)).kinds[SATURDAY]!.officers[z]!)),
       ...[...securityLines(mine, theirs, true), ...securityBill(mine.nights.bill, theirs.nights.bill, now, true)].flatMap(deep), securityNote(mine.season, 'balanced', true), ...yearsLines(...years, true, PLAN_LABELS.theirSecurity, SECURITY_LABELS.these),
       ...(await Promise.all(securityIdeas(now, mine.nights.busiest).map(async (i) => deep(securityIdeaText(i, await told(start, ownSecurity(i.security, managers) ?? {}), mine))))).flat()].join('\n');
   }
   it('keep to the rule on how night trouble is told', async () => {
     const all = `${await said({})}\n${await said(MIXED)}\n${await said({ night: NONE, rules: { chaperone: true, bagChecks: true } }, 12, 'today')}\n${planLine({ security: MIXED }, 'balanced')}`;
-    // Two things have leave: the name of the zone, and the one phrase for what the chaperone rule asks.
-    const text = ZONE_LABELS.reduce((t, name) => t.replaceAll(name, ''), all).toLowerCase(), asked = 'asks that young guests come with an adult';
-    expect(text).toContain(asked);
-    const rest = text.replaceAll(asked, '');
-    for (const word of ['teen', 'youth', 'young', 'kid', 'child', 'minor', 'juvenile', 'adolescen', 'adult', 'boy', 'girl', 'men', 'women', 'male', 'student', 'school', 'college', 'race', 'racial', 'ethnic', 'black', 'white', 'immigrant', 'gang', 'thug', 'neighbo', 'inner city', 'urban', 'cloth', 'hood', 'wearing', 'dress', 'look like',
-      'police', 'sheriff', 'deput', 'trooper', 'marshal', 'military', 'army', 'soldier', 'badge', 'chief', 'captain', 'sergeant', 'patrolman', 'weapon', 'gun', 'knife', 'armed', 'taser', 'baton', 'force', 'arrest', 'detain', 'search', 'frisk', 'eject', 'metal detector', 'cuff', 'blood', 'injur', 'hurt', 'attack', 'assault', 'stab', 'shoot', 'dead', 'kill']) expect(rest, word).not.toMatch(new RegExp(`\\b${word}`));
+    // The name of a zone has leave. So do the name and the line of the two rules that are about age, and nothing else: not in what a night does, nor in any other rule.
+    const names = (['lateActivity', 'chaperone'] as const).flatMap((rule) => { const { name, text } = nightRuleText(rule); return [text, name]; }), left = [...ZONE_LABELS, ...names].reduce((t, name) => t.replaceAll(name, ''), all);
+    const rest = left.toLowerCase().replaceAll('teen evening event', '').replaceAll('chaperone rule', ''), text = ZONE_LABELS.reduce((t, name) => t.replaceAll(name, ''), all).toLowerCase();
+    expect(all).toContain('Teen evening event'); expect(all).toContain('teens need an adult with them');
+    // Inside those two, an age is all that is named.
+    for (const word of OTHERS_FORBIDDEN) expect(text, word).not.toMatch(new RegExp(`\\b${word}`));
+    for (const word of [...AGES, ...OTHERS_FORBIDDEN]) expect(rest, word).not.toMatch(new RegExp(`\\b${word}`));
     expect(text).toContain('unsupervised groups');
-    expect(text).not.toMatch(/unsupervised (?!groups|program)/);
+    expect(text).not.toMatch(/unsupervised (?!groups)/);
     expect(all).not.toContain('\u2014');
   });
   it('are the same rule in the page itself', () => { expect(page.slice(page.indexOf('id="security"')).toLowerCase()).not.toMatch(/teen|youth|police|arrest|weapon/); });
@@ -321,7 +381,8 @@ describe('the words of the Security tab', () => {
     expect(nightRuleText('bagChecks').text).toContain('15% slower'); expect(nightRuleText('bagChecks').text).toContain('about 3 complaints');
     expect(nightRuleText('chaperone').text).toContain('35 officers on duty for every 100,000 guests'); expect(nightRuleText('chaperone').text).toContain('60%'); expect(nightRuleText('chaperone').text).toContain('about 9 complaints');
     expect(nightRuleText('closeHour').text).toContain('about 5 complaints');
-    expect(nightRuleText('lateActivity').text).toContain('22%');
+    expect(nightRuleText('lateActivity')).toMatchObject({ name: 'Teen evening event', text: 'The fair runs a staffed evening event for teens. It draws about 22% of the unsupervised groups out of the crowd, and turns nobody away.' });
+    expect(nightRuleText('chaperone')).toMatchObject({ name: 'Chaperone rule after 6 PM', text: expect.stringMatching(/^After 6 PM, teens need an adult with them\. That takes up to 60% of the unsupervised groups out of the crowd\./) });
     expect(nightRuleText('cameras').text).toContain('2.5');
   });
   it('mark a packed Saturday with a word, how often it gets tense, and the officers of full cover when there are fewer', () => {
@@ -361,9 +422,13 @@ describe('the words of the Security tab', () => {
   });
   it('are on the season page when the player has set any of it', () => {
     expect(planLine({ security: { day: 14 } }, 'balanced')).toBe('Your choices: security (14 on day patrol). The balanced manager decides the rest.');
-    expect(planLine({ gatePrice: 11, security: MIXED }, 'greedy')).toBe('Your choices: gate $11.00, security (14 on day patrol, night officers in 3 zones, even on every night, supervised evening program, close at 10 PM). The greedy manager decides the rest.');
+    expect(planLine({ gatePrice: 11, security: MIXED }, 'greedy')).toBe('Your choices: gate $11.00, security (14 on day patrol, night officers in 3 zones, even on every night, teen evening event, close at 10 PM). The greedy manager decides the rest.');
     expect(planLine({ security: { rules: { chaperone: false } } }, 'balanced')).toBe('Your choices: security (no chaperone rule). The balanced manager decides the rest.');
     expect(planLine({ security: {} }, 'balanced')).toBeNull();
+  });
+  it('call the event the same in the day report', async () => {
+    const { runs } = await told('rundown', { rules: { lateActivity: true } }), line = dayCosts(runs[0]!.season.days[3]!).find((l) => l.label === nightRuleText('lateActivity').name);
+    expect(line).toEqual({ label: 'Teen evening event', amount: T.policies.activityCostPerNight });
   });
   it('leave no tab for later', () => {
     const main = Object.values(import.meta.glob<string>('/src/plan/main.ts', { query: '?raw', import: 'default', eager: true }))[0]!;

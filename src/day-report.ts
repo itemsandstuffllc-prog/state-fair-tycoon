@@ -35,7 +35,7 @@ export function dayCosts(day: DayResult): MoneyLine[] {
     { label: 'Cleaning and utilities', amount: day.variableCost },
     { label: 'Park and ride buses', amount: day.busCost },
     { label: 'Cooling stations', amount: day.coolingCost },
-    { label: 'Late activity', amount: day.activityCost },
+    { label: 'Teen evening event', amount: day.activityCost },
     { label: 'Heat illness', amount: day.heatCost },
     { label: 'Trouble', amount: day.incidentCost },
     { label: "The fair's own stands", amount: day.ownCost },

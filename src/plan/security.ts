@@ -1,11 +1,11 @@
-import { NIGHT_LABELS, PLAN_LABELS as W, SECURITY_LABELS as S, ZONE_LABELS, coverText, dayPatrolNote, forecastSpoken, nightRuleText, securityBill, securityIdeaText, securityLines, securityNote, warningSteps, weightNote, whoseNight, whosePatrol, yearsLines } from '../labels.ts';
+import { NIGHT_LABELS, PLAN_LABELS as W, SECURITY_LABELS as S, ZONE_LABELS, coverText, dayPatrolNote, forecastSpoken, nightRuleText, securityBill, securityIdeaText, securityLines, securityNote, warningSteps, weightName, weightNote, whoseNight, whosePatrol, yearsLines } from '../labels.ts';
 import type { SecurityOutlook } from '../labels.ts';
 import { formatCount, formatMoney, formatPercent } from '../format.ts';
 import { el } from '../page.ts';
 import type { Policy } from '@sim/core/types.ts';
 import type { ManagerId } from '../settings.ts';
 import { KINDS, coverMark, nightPlan, securityIdeas } from './nights.ts';
-import { PLAN, RULES, WEIGHTINGS, ownSecurity, stepDay, stepNight, withPlan } from './plan.ts';
+import { PLAN, RULES, ownSecurity, stepDay, stepNight, waysFor, withPlan } from './plan.ts';
 import type { FullSecurity } from './plan.ts';
 import { lineRows } from './vendors.ts';
 import type { Years } from './years.ts';
@@ -59,10 +59,11 @@ export function securityTab({ policy, manager, managers, set, orders, look, year
   const dayText = el('small', {}), dayWhose = el('small', { class: 'whose' });
   get('day-patrol').append(el('div', {}, el('h2', { id: 'patrol-title' }, S.day), dayText), patrol.hand, dayWhose);
 
-  // The manager's own weighting has a button of its own only where it is neither of the other two.
-  const ways = WEIGHTINGS.filter((w) => w !== 'own' || managers.weight === 'own').map((weight) => {
-    const b = el('button', { type: 'button' }, S.weights[weight], el('small', {}, `${weightNote(weight)}${weight === managers.weight && weight !== 'own' ? ` ${S.theirs}` : ''}`));
+  // An older address can ask for the balanced manager's weighting under another one. That has a button too, which shows once it is in use.
+  const ways = [...new Set([...waysFor(managers.weight), 'busy' as const])].map((weight) => {
+    const b = el('button', { type: 'button' }, weightName(weight, managers.weight), el('small', {}, `${weightNote(weight)}${weight === managers.weight && weight === 'even' ? ` ${S.theirs}` : ''}`));
     b.addEventListener('click', () => { if (now.weight !== weight) set({ ...now, weight }); });
+    b.hidden = !waysFor(managers.weight).includes(weight);
     return { weight, b };
   });
   get('night-weights').setAttribute('aria-label', S.weighting);
@@ -106,7 +107,7 @@ export function securityTab({ policy, manager, managers, set, orders, look, year
       dayWhose.classList.toggle('own', now.day !== managers.day);
       whose.textContent = whoseNight(now, managers, manager);
       whose.classList.toggle('own', now.weight !== managers.weight || now.night.some((n, zone) => n !== managers.night[zone]));
-      for (const { weight, b } of ways) b.setAttribute('aria-pressed', String(weight === now.weight));
+      for (const { weight, b } of ways) { b.setAttribute('aria-pressed', String(weight === now.weight)); if (weight === now.weight) b.hidden = false; }
       shares.forEach((share, kind) => { share.textContent = formatPercent(byDay[kind as 0]); });
       zones.forEach(({ hand, theirs, cells }, zone) => {
         const n = now.night[zone]!, changed = n !== managers.night[zone];

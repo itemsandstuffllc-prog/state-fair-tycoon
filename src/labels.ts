@@ -587,12 +587,12 @@ export const NIGHT_LABELS: readonly { short: string; long: string }[] = [{ short
 const { nightStart: NIGHT, firstHour: FIRST, seasonDays: NIGHTS } = TUNABLES.calendar, LEVELS = TUNABLES.tension;
 const EVENING = formatHour(FIRST + NIGHT);
 
-/** The words on the Security tab. Trouble at night is told as groups with nobody to supervise them that gather in a crowd, and by place and time. It is never told as anything about who people are, and officers are the fair's own staff who stand, walk and are seen. */
+/** The words on the Security tab. Trouble at night is told as groups with nobody to supervise them that gather in a crowd, and by place and time. It is never told as anything about who people are. Only the two rules that are about age, the teen event and the chaperone rule, name one, in their own name and line. Officers are the fair's own staff who stand, walk and are seen. */
 export const SECURITY_LABELS = {
   day: 'Day patrol', dayNote: `Officers on the grounds from ${formatHour(FIRST)} to ${EVENING}, every day.`, daySpoken: 'Officers on the day patrol', dayLess: 'Fewer officers on the day patrol', dayMore: 'More officers on the day patrol',
   dayFew: 'Too few: guests take points off for it, and the nights start tenser.',
   night: `Night plan, from ${EVENING}`, zone: 'Zone', set: 'Your number', packed: 'A packed Saturday', all: 'Officers a night', cost: 'Cost a night', less: 'One officer fewer', more: 'One officer more', managers: 'manager',
-  weights: { own: "The manager's own", even: 'Even on every night', busy: 'Weight to busy nights' } satisfies Record<Weighting, string>, weighting: 'How the nights are weighted', theirs: "The manager's way.",
+  weights: { own: "The manager's own", even: 'Even on every night', busy: "The balanced manager's", heavy: 'Weight to busy nights' } satisfies Record<Weighting, string>, weighting: 'How the nights are weighted', theirs: "The manager's way.",
   marks: { calm: MOOD_LABELS.calm, restless: MOOD_LABELS.restless, tense: MOOD_LABELS.tense },
   tableNote: [
     'Your number for a zone is 100%. The weighting puts more or fewer of them on each kind of night. The simulation counts parts of a shift, so a column can be an officer off its sum.',
@@ -617,8 +617,11 @@ export const whosePatrol = (officers: number, managers: number, manager: Manager
 export const whoseNight = ({ night, weight }: Pick<FullSecurity, 'night' | 'weight'>, managers: Pick<FullSecurity, 'night' | 'weight'>, manager: ManagerId): string =>
   (weight === managers.weight && night.every((n, zone) => n === managers.night[zone]) ? `${managerOf(manager)} night plan.` : 'Your night plan.');
 
+/** What a way of weighting the nights is called under a manager, who has one of his own. */
+export const weightName = (weight: Weighting, managers: Weighting): string => SECURITY_LABELS.weights[weight === managers && weight !== 'even' ? 'own' : weight];
+
 /** What each way of weighting the nights does. */
-export const weightNote = (weight: Weighting): string => ({ own: "The manager's own weighting.", even: 'The same officers on every night.', busy: 'Fewer on quiet nights, more on busy ones.' })[weight];
+export const weightNote = (weight: Weighting): string => ({ own: 'Fewer on quiet nights, more on busy ones.', even: 'The same officers on every night.', busy: 'Fewer on quiet nights, more on busy ones.', heavy: 'The largest share on Saturday.' })[weight];
 
 /** How big the day patrol has to be on the fullest day, by the simulation's own measure. */
 export const dayPatrolNote = ({ dayNeed }: Pick<NightSeason, 'dayNeed'>): string => `On the fullest day of a season about ${formatCount(dayNeed)} are enough. More officers than that do nothing more.`;
@@ -633,10 +636,10 @@ export function nightRuleText(rule: NightRule): { name: string; price: string; t
     // The simulation has it dark from its hour 12 on.
     lights: ['Better lighting', `The zones are brighter, so tension rises less from ${at(12)} on.`],
     cameras: ['Cameras', `They take ${LEVELS.cameras} points off the tension in every zone, every hour of the night.`],
-    lateActivity: ['Supervised evening program', `The fair runs a supervised program in the evening. It draws about ${hundred(LEVELS.activityTeens)}% of the unsupervised groups out of the crowd, and turns nobody away.`],
+    lateActivity: ['Teen evening event', `The fair runs a staffed evening event for teens. It draws about ${hundred(LEVELS.activityTeens)}% of the unsupervised groups out of the crowd, and turns nobody away.`],
     beerCutoff: [`Beer sales stop at ${at(early.beerCutoff)}`, `Beer usually stops at ${at(USUAL.beerCutoff)}. The late hours are a little calmer, and the stands sell fewer drinks.`],
     bagChecks: ['Bag checks at the gates', `The gates let guests in ${hundred(TUNABLES.staff.bagCheckSlowdown)}% slower, and there are ${complaintsText(P.complaints.bagChecks)}. The checks do not lower the tension. A zone or the grounds have to close ${hundred(1 - TUNABLES.incidents.bagCheckSerious)}% less often when something does go wrong.`],
-    chaperone: [`Chaperone rule after ${EVENING}`, `The fair asks that young guests come with an adult. That takes up to ${hundred(P.chaperoneCut)}% of the unsupervised groups out of the crowd. It works in full with ${TUNABLES.balance.chaperoneOfficers} officers on duty for every 100,000 guests of the day, and less with fewer. Some guests stay away, and there are ${complaintsText(P.complaints.chaperone)}, the most of any rule.`],
+    chaperone: [`Chaperone rule after ${EVENING}`, `After ${EVENING}, teens need an adult with them. That takes up to ${hundred(P.chaperoneCut)}% of the unsupervised groups out of the crowd. It works in full with ${TUNABLES.balance.chaperoneOfficers} officers on duty for every 100,000 guests of the day, and less with fewer. Some guests stay away, and there are ${complaintsText(P.complaints.chaperone)}, the most of any rule.`],
     closeHour: [`Close at ${at(early.closeHour)}`, `An hour earlier than ${at(USUAL.closeHour)}. Officers are paid for an hour less, sales stop an hour sooner, and there are ${complaintsText(P.complaints.earlyClose)}.`],
   } satisfies Record<NightRule, [string, string]>)[rule];
   return { name, price, text };
@@ -650,7 +653,7 @@ function securityChoices({ day, night, weight, rules }: Security = {}): string[]
   const zones = night?.filter((n) => n !== null).length ?? 0;
   const said = [
     ...(day === undefined ? [] : [`${formatCount(day)} on day patrol`]), ...(zones === 0 ? [] : [`night officers in ${zones} ${zones === 1 ? 'zone' : 'zones'}`]),
-    ...(weight === undefined || weight === 'own' ? [] : [{ even: 'even on every night', busy: 'weighted to busy nights' }[weight]]),
+    ...(weight === undefined || weight === 'own' ? [] : [{ even: 'even on every night', busy: "weighted like the balanced manager's", heavy: 'weighted to busy nights' }[weight]]),
     ...RULES.flatMap((rule) => { const on = rules?.[rule], name = inside(rule === 'chaperone' ? 'Chaperone rule' : nightRuleText(rule).name); return on === undefined ? [] : [on ? name : `no ${name}`]; }),
   ];
   return said.length === 0 ? [] : [`security (${said.join(', ')})`];
