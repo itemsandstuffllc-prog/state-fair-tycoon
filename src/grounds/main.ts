@@ -1,9 +1,9 @@
 import { setUpCredits } from '../credits.ts';
-import { readDay } from '../day/address.ts';
+import { followDay, keepAddress, readDay, seasonAddress } from '../day/address.ts';
 import { DayController } from '../day/controller.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
-import { DayView } from '../day/view.ts';
+import { DayView, LEFT } from '../day/view.ts';
 import { cloudGlow, fallingAt, weatherAsked } from '../day/weather.ts';
 import { CHOICES, graphicsAsked, levelFor, panelOpen } from '../crowd/address.ts';
 import type { Graphics, GuestSetting } from '../crowd/address.ts';
@@ -102,7 +102,7 @@ function mark(group: keyof Graphics, taken: string): void { for (const name of C
 function openGraphics(on: boolean): void {
   get('graphics-choices').hidden = !on;
   get('graphics-open').setAttribute('aria-expanded', String(on));
-  if (on) panels.closeSheet('day-changes');
+  if (on) panels.closeLeft();
 }
 
 /** Draws the animals another way: realistic or modeled, both alive, or built in code. */
@@ -199,12 +199,13 @@ for (const name of CHOICES.crowd) get(`crowd-${name}`).addEventListener('click',
 get('graphics-open').addEventListener('click', () => openGraphics(get('graphics-open').ariaExpanded !== 'true'));
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
-const look = weatherAsked(location.search), asked = readDay(location.search), day = new DayController(asked.settings);
-day.open(asked.day);
+const look = weatherAsked(location.search), asked = readDay(location.search), day = new DayController(asked.settings, undefined, { orders: asked.orders });
+day.open(asked.day, true);
 if (asked.hour) day.goTo(asked.hour);
 const panels = new DayView(get('fair-day'), day, {
   weather: look,
   places: DAY.zones.map((id) => map.zones.find((z) => z.id === id)?.name ?? ''),
+  onAddress: () => { keepAddress(followDay(location.search, day.settings, day.day, day.orders)); linkSeason(); },
   onPhase: (phase) => {
     clockGoal = phase === 'running' ? 1 : 0;
     // The buttons come back with the light the day left behind.
@@ -214,14 +215,17 @@ const panels = new DayView(get('fair-day'), day, {
   },
 });
 if (asked.hour) onClock = clockGoal;
+/** The season report is of the same season, with the same choices. */
+function linkSeason(): void { document.querySelector<HTMLAnchorElement>('header a')!.href = seasonAddress(day.settings); }
+linkSeason();
 // The clock hangs under the header, which grows when its title wraps.
 const header = document.querySelector('header')!;
 new ResizeObserver(() => document.documentElement.style.setProperty('--head', `${header.offsetHeight}px`)).observe(header);
-// On a wide screen the zone list and the changes panel share the left side, so opening one puts the other away.
+// On a wide screen the zone list shares the left side, so opening one puts the other away.
 const legend = get<HTMLDetailsElement>('legend');
-get('fair-day').addEventListener('sheet', (e) => { const { id, open } = (e as CustomEvent<{ id: string; open: boolean }>).detail; if (open && id === 'day-changes') { legend.open = false; openGraphics(false); } });
+get('fair-day').addEventListener('sheet', (e) => { const { id, open } = (e as CustomEvent<{ id: string; open: boolean }>).detail; if (open && LEFT.includes(id)) { legend.open = false; openGraphics(false); } });
 if (panelOpen(innerWidth, innerHeight, touch)) openGraphics(true);
-legend.addEventListener('toggle', () => { if (legend.open) panels.closeSheet('day-changes'); });
+legend.addEventListener('toggle', () => { if (legend.open) panels.closeLeft(); });
 
 /** Fills the list under the search box. */
 function showFound(): Place[] {

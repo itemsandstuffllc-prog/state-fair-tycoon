@@ -1,7 +1,7 @@
 import type { Department } from '@sim/core/day.ts';
 import type { BalanceSwitch, BalanceSwitches, CostLines, FaultLine, IncidentKind, RestroomLine, RevenueLines, SatisfactionLine, Weather } from '@sim/core/types.ts';
 import { TUNABLES } from '@sim/tunables.ts';
-import { formatCount, formatMoney, formatPercent } from './format.ts';
+import { formatCount, formatHour, formatMoney, formatPercent } from './format.ts';
 import type { LoanDelay } from './season-run.ts';
 
 // Plain words for the simulation's keys. The types make the build fail if the simulation adds a key that has no words here.
@@ -50,7 +50,7 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
   costCurve: 'running costs follow the crowd', signatureLimit: 'a limit on signature stands', stormClause: 'a storm clause on the loan',
   chaperoneNeedsOfficers: 'chaperones need officers', rentVacancy: 'high booth rent leaves booths empty', readouts: 'security coverage is recorded',
   hallsByCrowd: 'the best booths depend on the crowd', carnivalGuarantee: 'the bigger carnivals want a guarantee', coolingCapacity: 'cooling stations have a limit',
-  shakedown: 'opening Wednesday is a shakedown day',
+  shakedown: 'opening Wednesday is a small day with things to fix',
 };
 
 /** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */
@@ -62,6 +62,21 @@ export function stormClauseLines(delay: LoanDelay | null): string[] {
     `What moved is paid off over the payments from then on, at the usual ${formatPercent(TUNABLES.loan.rate)} interest, and the last one comes a year later.`,
     ...(lent > 0 ? [`The fair ended the season ${formatMoney(lent)} short of cash. That was added to the loan too.`] : []),
   ];
+}
+
+/** The ride inspection in words: its price for a fair's rides, and what it buys. */
+export function inspectionText(price: number): { title: string; price: string; buys: string } {
+  const { perRide, fewer } = TUNABLES.shakedown.inspection;
+  return {
+    title: 'Ride inspection', price: `${formatMoney(price)} for this fair's ${formatCount(price / perRide)} rides, ${formatMoney(perRide)} each.`,
+    buys: `An outside inspector signs off every ride before the fair opens. No ride is shut for want of a sign-off, and rides break down ${formatPercent(fewer)} less often through the first Sunday.`,
+  };
+}
+
+/** The Tuesday walk-through in words: when it can be had and for how much, and what it buys. */
+export function walkText(): { title: string; from: string; buys: string } {
+  const { from, price, hours } = TUNABLES.shakedown.walk;
+  return { title: 'Tuesday walk-through', from: `From season ${from} on, for ${formatMoney(price)}.`, buys: `You walk the grounds the day before. Crews start on what you find at ${formatHour(TUNABLES.calendar.firstHour - hours)}, before the gates open.` };
 }
 
 /** One line that names the house rules a fair is played by. */

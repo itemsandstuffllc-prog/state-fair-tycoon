@@ -71,8 +71,8 @@ body[data-phase="running"] header .pair { display: none; }
 #day-report .pairs div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
 #day-report .pairs div:last-child { font-weight: 700; border: 0; }
 
-/* The changes panel. */
-#day-changes { left: var(--l); top: calc(var(--t) + 72px); width: 336px; max-height: calc(100vh - 318px); min-height: 200px; translate: -20px 0; }
+/* The changes panel, and the list of what to fix in its place. */
+#day-changes, #day-fix { left: var(--l); top: calc(var(--t) + 72px); width: 336px; max-height: calc(100vh - 318px); min-height: 200px; translate: -20px 0; }
 #day-changes .first { margin-top: 0; }
 .given li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; line-height: 1.3; }
 .given li + li { border-top: 1px solid var(--line); }
@@ -108,6 +108,28 @@ body[data-phase="running"] header .pair { display: none; }
 #day-zone [data-comfort="closed"] { color: var(--soft); }
 .hurts li { font-size: 14px; padding: 2px 0; }
 
+/* What is to be fixed. */
+#day-fix p { font-size: 14px; line-height: 1.35; }
+#day-fix .scroll > p, #day-fix .scroll > section { margin-top: 10px; }
+#day-fix .scroll > :first-child { margin-top: 0; }
+#day-fix .fine { font-size: 12px; }
+#day-fix .offer { display: grid; gap: 3px; justify-items: start; padding: 6px 0 10px; }
+#day-fix .offer + .offer { border-top: 1px solid var(--line); padding-top: 10px; }
+#day-fix .offer button { margin-top: 5px; }
+.faults > li { display: grid; gap: 2px; padding: 9px 0; font-size: 14px; line-height: 1.3; }
+.faults > li + li { border-top: 1px solid var(--line); }
+.faults .state { color: var(--trim); font-weight: 700; }
+.faults.done > li { padding: 6px 0; }
+.faults.done strong, .faults.done .state { color: var(--soft); font-weight: 500; }
+#day-fix .ask { margin-top: 5px; }
+#day-fix .ask button { font-size: 14px; padding: 0 10px; }
+#day-fix [aria-expanded="true"], #day-fix .preview .main { background: var(--trim); border-color: var(--trim); color: #1d1d1d; }
+.preview { display: grid; gap: 5px; margin-top: 6px; padding: 9px 10px; border-left: 3px solid var(--trim); border-radius: 0 6px 6px 0; background: #2c2f37; font-size: 14px; line-height: 1.35; }
+.preview li { padding: 1px 0; }
+#day-fix .rows dd { white-space: normal; text-align: right; }
+#day-fix-open .count { font-variant-numeric: tabular-nums; }
+#day-fix-open.choice:not([aria-pressed="true"]) { border-color: var(--trim); }
+
 @media (max-width: 1280px) and (min-width: 901px) { #fair-day { right: calc(190px + var(--r)); } #day-bar { gap: 8px; } }
 
 /* Small screens: the clock stands under the header, the bar keeps left of the clear corner, and the panels slide up over the page's other controls. */
@@ -117,7 +139,7 @@ body[data-phase="running"] header .pair { display: none; }
   #day-list { position: fixed; top: calc(var(--t) + var(--head, 63px) + 68px); bottom: auto; left: var(--l); translate: none; max-height: calc(100vh - 88px - var(--head, 63px) - var(--b)); }
   #day-bar { position: fixed; z-index: 1; left: var(--l); bottom: var(--b); flex-wrap: wrap; gap: 4px 8px; max-width: calc(100vw - 100px - var(--l) - var(--r)); }
   body aside { bottom: calc(var(--b) + 66px); }
-  .sheet, #day-hour, #day-changes, #day-zone { left: 0; right: 0; top: auto; bottom: calc(var(--b) + 88px); width: auto; max-width: 560px; margin: 0 auto; max-height: 48vh; min-height: 0; translate: 0 40px; }
+  .sheet, #day-hour, #day-changes, #day-fix, #day-zone { left: 0; right: 0; top: auto; bottom: calc(var(--b) + 88px); width: auto; max-width: 560px; margin: 0 auto; max-height: 48vh; min-height: 0; translate: 0 40px; }
   body.sheet-up aside, body.sheet-up #controls { visibility: hidden; }
 }
 @media (max-width: 640px) {
@@ -128,21 +150,21 @@ body[data-phase="running"] header .pair { display: none; }
   body #foot { max-width: calc(100vw - 190px); }
   body[data-phase="running"] header { grid-template-columns: 1fr auto; }
   body[data-phase="running"] header a { grid-column: auto; }
-  .sheet, #day-hour, #day-changes, #day-zone { bottom: calc(var(--b) + 112px); margin: 0 8px; }
+  .sheet, #day-hour, #day-changes, #day-fix, #day-zone { bottom: calc(var(--b) + 112px); margin: 0 8px; }
   #day-report .day { gap: 0 14px; font-size: 14px; }
 }
 /* The smallest phones: the drawing numbers step aside so the rest fits. */
 @media (max-width: 350px) {
   #readout { display: none; }
   #day-play { min-width: 54px; }
-  #day-bar button { padding: 0 7px; font-size: 14px; }
+  #day-bar button { padding: 0 5px; font-size: 13px; }
 }
 /* A phone on its side: the clock and the camera keep to the right, the panels to the left. */
 @media (max-height: 460px) {
   #day-pick { left: auto; right: var(--r); }
   #day-list { left: auto; right: var(--r); }
   #day-bar { max-width: calc(100vw - 300px); }
-  .sheet, #day-hour, #day-changes, #day-zone { left: var(--l); right: auto; bottom: calc(var(--b) + 66px); margin: 0; width: min(560px, 100vw - 270px); max-height: calc(100vh - 170px); }
+  .sheet, #day-hour, #day-changes, #day-fix, #day-zone { left: var(--l); right: auto; bottom: calc(var(--b) + 66px); margin: 0; width: min(560px, 100vw - 270px); max-height: calc(100vh - 170px); }
 }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
 #day-hour .tiles + .soft { margin: 8px 0 0; }

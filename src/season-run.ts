@@ -3,10 +3,11 @@ import { GAME_RULES } from '@sim/core/balance.ts';
 import { advanceHour, dayOver } from '@sim/core/day.ts';
 import { collectLoan, newFair, winter } from '@sim/core/offseason.ts';
 import { beginSeason, closeDay, finishSeason, openDay } from '@sim/core/season.ts';
+import { openingOffers } from '@sim/core/shakedown.ts';
 import { TUNABLES } from '@sim/tunables.ts';
 import type { DayState } from '@sim/core/day.ts';
 import type { SeasonState } from '@sim/core/season.ts';
-import type { DayContext, DayResult, FairState, SeasonResult } from '@sim/core/types.ts';
+import type { BalanceSwitch, DayContext, DayResult, FairState, Policy, SeasonResult } from '@sim/core/types.ts';
 import type { Settings } from './settings.ts';
 
 /** One finished day, with the weather it was dealt. */
@@ -52,9 +53,21 @@ export interface RunHooks {
   pause?(): Promise<void>;
 }
 
-/** The fair a season opens with, under the game's own rules. The simulation's defaults for everything else. */
-export function openFair(settings: Settings): FairState {
-  return newFair(settings.seed, settings.start, undefined, undefined, undefined, GAME_RULES);
+/** The fair a season opens with, under the game's own rules unless others are given. The simulation's defaults for everything else. */
+export function openFair(settings: Settings, rules: readonly BalanceSwitch[] = GAME_RULES): FairState {
+  return newFair(settings.seed, settings.start, undefined, undefined, undefined, rules);
+}
+
+/** What the ride inspection costs the fair of these settings, or null when the rules have none. */
+export function inspectionPriceFor(settings: Settings, rules: readonly BalanceSwitch[] = GAME_RULES): number | null {
+  const { inspection } = openingOffers(openFair(settings, rules));
+  return inspection.can ? inspection.price : null;
+}
+
+/** What the manager does with a fair, with the ride inspection booked if the settings ask for it and the rules have one. */
+export function policyFor(settings: Settings, opening: FairState): Policy {
+  const policy = BOTS[settings.manager].policy(opening, null);
+  return settings.inspection && opening.balance.shakedown ? { ...policy, shakedown: { ...policy.shakedown, inspection: true } } : policy;
 }
 
 /** Books a day whose hours have all been played, and gives the season a day later with the day's report. */
@@ -70,11 +83,11 @@ function delayOf(opening: FairState, settled: FairState, paid: number, season: S
   return { moved: due - paid, due, lent: lent < 0.5 ? 0 : lent, stormDays: season.days.filter((d) => d.weather === 'storm').length };
 }
 
-/** Plays season one a day at a time with the simulation's own steps, then settles the loan. */
-export async function playSeason(settings: Settings, hooks: RunHooks = {}): Promise<SeasonRun> {
+/** Plays season one a day at a time with the simulation's own steps, then settles the loan. By the game's own rules unless others are given. */
+export async function playSeason(settings: Settings, hooks: RunHooks = {}, rules: readonly BalanceSwitch[] = GAME_RULES): Promise<SeasonRun> {
   const bot = BOTS[settings.manager];
-  const opening = openFair(settings);
-  const policy = bot.policy(opening, null);
+  const opening = openFair(settings, rules);
+  const policy = policyFor(settings, opening);
 
   let progress = beginSeason(opening, policy);
   for (let left = progress.contexts.length; left > 0; left--) {

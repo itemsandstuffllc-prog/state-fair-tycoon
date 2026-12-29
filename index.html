@@ -12,15 +12,17 @@
 <header>
   <h1 id="fair-name"></h1>
   <p id="settings-line"></p>
-  <p><a href="./grounds.html">See the grounds</a> <a href="./people.html"><small>People test</small></a> <button id="credits-open" type="button">Credits</button></p>
+  <p><a id="grounds-link" href="./grounds.html">See the grounds</a> <a href="./people.html"><small>People test</small></a> <button id="credits-open" type="button">Credits</button></p>
 </header>
 <main>
   <form id="controls" novalidate>
     <label>Seed <input id="seed" type="text" inputmode="numeric" autocomplete="off" aria-describedby="seed-help"></label>
     <label>Start <select id="start"></select></label>
     <label>Manager <select id="manager"></select></label>
+    <label id="inspection-choice" hidden>Ride inspection <select id="inspection" aria-describedby="inspection-help"><option value="">None</option><option value="1"></option></select></label>
     <button id="run" type="submit">Run season</button>
     <p id="seed-help">The same seed and choices always give the same season.</p>
+    <p id="inspection-help" hidden></p>
   </form>
   <p id="status" role="status"></p>
   <section id="results" hidden>

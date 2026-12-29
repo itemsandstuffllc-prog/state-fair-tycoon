@@ -9,6 +9,8 @@ export interface Settings {
   seed: number;
   start: StartKind;
   manager: ManagerId;
+  /** Set when every ride is inspected before the season opens. Left out otherwise. */
+  inspection?: boolean;
 }
 
 /** The managers on offer, with the name shown on the page. */
@@ -36,6 +38,12 @@ export const MAX_SEED = 2 ** 31 - 1;
 export function startFromUrl(query: string): StartKind {
   return new URLSearchParams(query).get('start') === 'today' ? 'today' : DEFAULT_SETTINGS.start;
 }
+
+/** Whether the page's address asks for the ride inspection. Only ?inspection=1 does. */
+export const inspectionFromUrl = (query: string): boolean => new URLSearchParams(query).get('inspection') === '1';
+
+/** The part of an address that carries a season's settings: the seed, the start and the inspection if it is booked. The manager is left out. */
+export const settingsQuery = ({ seed, start, inspection }: Settings): Record<string, string> => ({ seed: String(seed), start, ...(inspection ? { inspection: '1' } : {}) });
 
 /** Reads a typed seed. Gives null for anything but a whole number from 0 to MAX_SEED. */
 export function parseSeed(text: string): number | null {

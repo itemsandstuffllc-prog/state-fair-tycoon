@@ -1,8 +1,12 @@
 import type { DayState, Department, HourChange } from '@sim/core/day.ts';
+import { faultBoard } from '@sim/core/shakedown.ts';
+import type { FaultBoard } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { formatCount, formatHour } from '../format.ts';
 import { DEPARTMENT_LABELS, ZONE_LABELS } from '../labels.ts';
 import { FAIR_HOURS, FIRST_HOUR } from './clock.ts';
+import { canOrder, coreOrders, faultCost, faultKey, faultWords, isFaultOrder } from './faults.ts';
+import type { FaultOrder } from './faults.ts';
 
 /** One thing the player asks for. There is a kind for each thing the simulation lets a manager change during a day, and no more. */
 export type Order =
@@ -13,7 +17,9 @@ export type Order =
   | { kind: 'closeZone'; zone: number }
   /** The hour the grounds close, counted from opening. */
   | { kind: 'closeGrounds'; hour: number }
-  | { kind: 'crew'; station: number; to: number };
+  | { kind: 'crew'; station: number; to: number }
+  /** Something about the list of what is not ready in opening week. */
+  | FaultOrder;
 
 /** An order that has been given: what it says, what it costs and the hour it takes hold. */
 export interface Given {
@@ -39,6 +45,8 @@ export interface Standing {
   crew: number[] | null;
   /** The zone each chairlift station stands in. */
   stations: readonly number[];
+  /** The list of opening week, or null when the rules have none. */
+  board: FaultBoard | null;
 }
 
 const NIGHT = T.calendar.nightStart, LIFT = T.chairlift;
@@ -51,6 +59,7 @@ export function standing({ inputs, now }: DayState): Standing {
     next: now.hour, officers: [...now.officers], staff: { gate: people('gate'), sanitation: people('sanitation'), maintenance: people('maintenance') }, lots: now.access.lots,
     cooling: now.coolRooms.map((n, z) => n + (on ? p.cooling[z]! : 0)), closed: [...now.closed], closeHour: now.closeHour,
     crew: now.grounds?.chairlift ? [...now.grounds.chairlift.crew] : null, stations: LIFT.stations,
+    board: faultBoard({ inputs, now }),
   };
 }
 
@@ -60,6 +69,7 @@ export function keyOf(o: Order): string {
     case 'officers': case 'cool': case 'closeZone': return `${o.kind}-${o.zone}`;
     case 'staff': return `staff-${o.from}-${o.to}`;
     case 'crew': return `crew-${o.station}`;
+    case 'fix': case 'overtime': return faultKey(o);
     default: return o.kind;
   }
 }
@@ -75,6 +85,7 @@ export function canGive(o: Order, s: Standing): boolean {
     case 'cool': case 'closeZone': return !s.closed[o.zone];
     case 'closeGrounds': return o.hour >= s.next && o.hour < s.closeHour;
     case 'crew': return s.crew !== null && s.next < LIFT.lastHour;
+    case 'fix': case 'overtime': return canOrder(o, s.board);
     default: return true;
   }
 }
@@ -90,12 +101,13 @@ export function costOf(o: Order, state: DayState): number {
     case 'lots': return (o.to - now.access.lots) * T.access.parkAndRide.lotCost * (1 - inputs.parcels.busDiscount) * left;
     case 'cool': return (T.cooling.dailyCost + (inputs.balance.coolingCapacity ? T.balance.cooling.staff * T.staff.wage * T.staff.hoursPerDay : 0)) * left;
     case 'crew': return T.staff.wage * (o.to - (now.grounds?.chairlift?.crew[o.station] ?? 0)) * Math.max(0, Math.min(now.closeHour, LIFT.lastHour) - h);
+    case 'fix': case 'overtime': return faultCost(o);
     default: return 0;
   }
 }
 
-/** An order in a few plain words. `was` is the number before it, for the orders that change one. */
-export function orderWords(o: Order, was: number | null): string {
+/** An order in a few plain words. `was` is the number before it, for the orders that change one, and `board` the list, for those about it. */
+export function orderWords(o: Order, was: number | null, board: FaultBoard | null = null): string {
   const before = was === null ? '' : `, was ${formatCount(was)}`;
   switch (o.kind) {
     case 'officers': return `${ZONE_LABELS[o.zone]}: ${formatCount(o.to)} ${o.to === 1 ? 'officer' : 'officers'}${before}`;
@@ -105,18 +117,20 @@ export function orderWords(o: Order, was: number | null): string {
     case 'closeZone': return `${ZONE_LABELS[o.zone]} closed for the day`;
     case 'closeGrounds': return `Grounds close at ${formatHour(FIRST_HOUR + o.hour)}`;
     case 'crew': return `Chairlift crew at ${ZONE_LABELS[LIFT.stations[o.station]!]}: ${formatCount(o.to)}${before}`;
+    case 'fix': case 'overtime': return faultWords(o, board);
   }
 }
 
 /** Turns an order into one that has been given, with its words, its cost and its hour. */
 export function give(order: Order, state: DayState): Given {
   const s = standing(state);
-  return { key: keyOf(order), order, words: orderWords(order, valueNow(order, s)), cost: costOf(order, state), hour: holdsFrom(order, s) };
+  return { key: keyOf(order), order, words: orderWords(order, valueNow(order, s), s.board), cost: costOf(order, state), hour: holdsFrom(order, s) };
 }
 
 /** All the orders for one hour, in the form the simulation takes them. */
 export function toChange(orders: readonly Order[], state: DayState): HourChange {
-  const change: HourChange = {}, { now } = state;
+  const change: HourChange = {}, { now } = state, faults = coreOrders(orders.filter(isFaultOrder), state);
+  if (faults) change.faults = faults;
   for (const o of orders) switch (o.kind) {
     case 'officers': change.officers ??= [...now.officers]; change.officers[o.zone] = o.to; break;
     case 'staff': (change.moveStaff ??= []).push({ from: o.from, to: o.to, people: o.people }); break;

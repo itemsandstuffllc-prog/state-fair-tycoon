@@ -68,11 +68,11 @@ test('every hour stepped by hand gives what the whole season gives, and the stat
   assert.deepEqual(finishSeason(s, p, season), simulateSeason(s, p));
 });
 
-test('the game plays by the five balance fixes and nothing else, and its rules are no default of the simulation', () => {
-  assert.deepEqual([...GAME_RULES], ['costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy']);
-  assert.deepEqual([...GAME_RULES], [...TOP_FIVE]);
+test('the game plays by the five balance fixes and the shakedown day and nothing else, and its rules are no default of the simulation', () => {
+  assert.deepEqual([...GAME_RULES], ['costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'shakedown']);
+  assert.deepEqual([...GAME_RULES], [...TOP_FIVE, 'shakedown']);
   const on = newFair(1, 'rundown', true, true, true, GAME_RULES).balance;
-  assert.ok(!('shakedown' in on)); assert.deepEqual(Object.keys(on).filter((k) => on[k as BalanceSwitch]), [...GAME_RULES]);
+  assert.equal(on.shakedown, true); assert.deepEqual(Object.keys(on).filter((k) => on[k as BalanceSwitch]), [...GAME_RULES]);
   assert.ok(Object.values(newFair(1).balance).every((x) => x === false), 'a fair that names no switch still has none');
 });
 test('the numbers the designer decided on December 28, 2026', () => {

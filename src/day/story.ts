@@ -22,6 +22,8 @@ export interface HourFacts {
   changes?: readonly Given[];
   /** Trouble in this hour. */
   incidents: readonly Incident[];
+  /** What guests met and what was fixed on the list of opening week, and what the list cost. */
+  news?: { said: string | null; cost: string | null } | null;
   /** What the weather did to this hour, if anything. */
   effects?: Effects | null;
 }
@@ -78,6 +80,7 @@ export function storyOf(f: HourFacts): string[] {
   const said: (string | null | false | undefined)[] = [
     ...f.incidents.map((i) => `${TROUBLE_LABELS[i.kind]} ${ZONE_LABELS[i.zone]}.`),
     changeLine(f),
+    f.news?.said,
     worst && (worst.m === 'tense' ? `${ZONE_LABELS[worst.zone]} is tense. More officers there would help.` : `${ZONE_LABELS[worst.zone]} is getting restless.`),
     hour === 0 && `The gates opened, and ${formatCount(reading.arrivals)} guests come in this hour.`,
     f.weather.weather === 'storm' && weather,
@@ -91,6 +94,16 @@ export function storyOf(f: HourFacts): string[] {
     hour > 0 && crowdLine(reading, before),
   ];
   const lines = said.filter((s): s is string => typeof s === 'string');
-  // When the weather moved the numbers, one of the two says so, whatever else went on.
-  return told && !lines.slice(0, 2).includes(told) ? [lines[0]!, told] : lines.slice(0, 2);
+  let two = lines.slice(0, 2);
+  // When the weather moved the numbers, one of the two says so, whatever else went on. News of the list comes before even that.
+  for (const must of [told, f.news?.said]) if (must && !two.includes(must)) two = [two[0]!, must];
+  // The gates open first, and then guests find out what is not ready.
+  if (hour === 0 && two[0] === f.news?.said) two.reverse();
+  return withCost(two, f.news?.cost ?? null);
+}
+
+/** Adds what the list cost to the last of two lines that has room for it. */
+function withCost(lines: string[], cost: string | null): string[] {
+  const at = cost ? lines.findLastIndex((l) => l.length + cost.length + 1 < DAY.longestLine) : -1;
+  return at < 0 ? lines : lines.map((l, i) => (i === at ? `${l} ${cost}` : l));
 }

@@ -1,5 +1,5 @@
 import { TUNABLES } from '@sim/tunables.ts';
-import type { DayContext, DayResult, SatisfactionLine } from '@sim/core/types.ts';
+import type { DayContext, DayResult, SatisfactionLine, SeasonResult } from '@sim/core/types.ts';
 import { formatCount, formatHour, formatMoney } from './format.ts';
 import { INCIDENT_LABELS, SATISFACTION_LABELS, WEATHER_LABELS, ZONE_LABELS } from './labels.ts';
 import type { PlayedDay } from './season-run.ts';
@@ -44,7 +44,16 @@ export function dayCosts(day: DayResult): MoneyLine[] {
     { label: 'Restroom attendants', amount: day.grounds?.restrooms?.attendantCost ?? 0 },
     { label: 'Chairlift crew', amount: day.grounds?.chairlift?.crewCost ?? 0 },
     { label: 'Dairy counter', amount: day.grounds?.dairy?.cost ?? 0 },
+    { label: 'Opening week repairs', amount: day.shakedown?.cost ?? 0 },
   ];
+}
+
+/** How opening week went, for the season page: what turned up, what was dealt with before the weekend, whether the list was clear on Friday and what was paid. */
+export function openingLine({ faults, clean, spent }: NonNullable<SeasonResult['shakedown']>): string {
+  // What nobody ever met is left out here too.
+  const met = faults.filter((f) => f.shown || f.known), all = met.length, done = met.filter((f) => f.fixed && f.fixed.day < TUNABLES.shakedown.friday).length;
+  const dealt = all === 1 ? `it was ${done ? '' : 'not '}dealt with` : done === 0 ? 'none of them was dealt with' : `${done === all ? 'all' : formatCount(done)} of them were dealt with`;
+  return `Opening week: ${all === 0 ? 'nothing turned up' : `${formatCount(all)} ${all === 1 ? 'thing' : 'things'} turned up, and ${dealt.replace(/^1 of them were/, '1 of them was')} before Friday`}. The list was ${clean ? '' : 'not '}clear on Friday. Repairs, stand-ins and checks cost ${formatMoney(Object.values(spent).reduce((a, b) => a + b, 0))}.`;
 }
 
 /** The parts of the day's satisfaction score, largest first. Parts that round to zero are left out. */

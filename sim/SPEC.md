@@ -623,7 +623,7 @@ As in the addendum. Rentals need three repaired halls. Insurance counts any stor
 
 ## Addendum 9: opening Wednesday as a shakedown day (December 28)
 
-The rules are in `../design/balance/addendum-9-shakedown-wednesday.md`. This section says how the simulation reads them. One switch, `balance.shakedown`. **With it off every earlier file must come out byte for byte the same,** but for the tables that depend on `later.unlock.name`.
+The rules are in `../design/balance/addendum-9-shakedown-wednesday.md`. This section says how the simulation reads them. One switch, `balance.shakedown`, off by default and on in the game through `GAME_RULES` since the opening Wednesday screen was built. **With it off every earlier file must come out byte for byte the same,** but for the tables that depend on `later.unlock.name`.
 
 ### J1. The day
 Demand on day 0 is multiplied by the opening crowd in place of the old 1.10, and so is the concert hall. A straight line between names of 0.80 and 1.20, flat beyond them. Every visit that the old opening day would have had and this one does not have, times `crowd.back`, is spread over days 1 to 11 in proportion to their usual draw. It is counted in ordinary weather, and then meets the weather and the parking of the day it lands on. People who would have come only for the concert are counted and come as ordinary guests. The tickets missing from the hall stay unsold.

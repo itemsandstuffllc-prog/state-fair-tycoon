@@ -11,18 +11,18 @@ import type { ManagerId } from '../../src/settings.ts';
 const SEEDS = [1, 2, 3, 20260727];
 const STARTS = ['rundown', 'today'] as const;
 /** The game's rules by name, so that a change to them shows up here. */
-const FIVE = ['costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy'] as const;
-/** The fair the game should open: the simulation's own, with the five fixes named. */
-const fairWithFive = (seed: number, start: (typeof STARTS)[number]) => newFair(seed, start, start === 'rundown', start === 'rundown', start === 'rundown', FIVE);
+const SIX = ['costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'shakedown'] as const;
+/** The fair the game should open: the simulation's own, with the five fixes and the shakedown day named. */
+const fairWithSix = (seed: number, start: (typeof STARTS)[number]) => newFair(seed, start, start === 'rundown', start === 'rundown', start === 'rundown', SIX);
 
 describe('the match test', () => {
   for (const start of STARTS) for (const seed of SEEDS) for (const manager of Object.keys(MANAGERS) as ManagerId[]) {
     it(`plays the same season as the simulation: ${start}, seed ${seed}, ${manager}`, async () => {
-      const state = fairWithFive(seed, start);
+      const state = fairWithSix(seed, start);
       const policy = BOTS[manager].policy(state, null);
       const direct = simulateSeason(state, policy);
       const settled = collectLoan(state, direct, policy);
-      const year = runFair(seed, BOTS[manager], 1, fairWithFive(seed, start)).years[0]!;
+      const year = runFair(seed, BOTS[manager], 1, fairWithSix(seed, start)).years[0]!;
 
       const run = await playSeason({ seed, start, manager });
 
@@ -41,16 +41,16 @@ describe('the match test', () => {
 });
 
 describe('the house rules', () => {
-  for (const start of STARTS) it(`are the five balance fixes and nothing else: ${start}`, async () => {
+  for (const start of STARTS) it(`are the five balance fixes, the shakedown day and nothing else: ${start}`, async () => {
     const { opening, season } = await playSeason({ seed: 1, start, manager: 'balanced' });
-    expect(Object.entries(opening.balance).filter(([, on]) => on).map(([k]) => k)).toEqual(FIVE);
-    expect(opening).not.toHaveProperty('balance.shakedown');
-    expect(season).not.toHaveProperty('shakedown');
+    expect(Object.entries(opening.balance).filter(([, on]) => on).map(([k]) => k)).toEqual(SIX);
+    expect(opening).toHaveProperty('balance.shakedown', true);
+    expect(season).toHaveProperty('shakedown');
   });
 
   it('are named on the season page in one line, only those that are on', () => {
-    const rules = newFair(1, 'rundown', true, true, true, FIVE).balance;
-    expect(ruleLine(rules)).toBe('House rules: running costs follow the crowd, a limit on signature stands, a storm clause on the loan, chaperones need officers, high booth rent leaves booths empty.');
+    const rules = newFair(1, 'rundown', true, true, true, SIX).balance;
+    expect(ruleLine(rules)).toBe('House rules: running costs follow the crowd, a limit on signature stands, a storm clause on the loan, chaperones need officers, high booth rent leaves booths empty, opening Wednesday is a small day with things to fix.');
     expect(ruleLine(newFair(1).balance)).toBe('House rules: none.');
     expect(ruleLine(newFair(1, 'rundown', true, true, true, ['stormClause']).balance)).toBe('House rules: a storm clause on the loan.');
   });
