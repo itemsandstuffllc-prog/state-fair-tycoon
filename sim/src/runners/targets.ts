@@ -295,6 +295,29 @@ export function checkShakedownTargets(m: Record<string, number>): Target[] {
   return out;
 }
 
+/**
+ * Targets 98 to 103, Addendum 10: the rule for a dear ticket on, against the same runs with it off. The goals were set before the rule was built.
+ * "Held" is the first season's price kept for all six seasons, which is what the game's forecast plays.
+ */
+export function checkOverchargeTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[k]!, rd = (k: string) => v(`oc_rd_${k}`), td = (k: string) => v(`oc_td_${k}`);
+  const honest = ['balanced', 'cautious', 'baseline'], moved = (place: string) => honest.map((w) => v(`om_${place}_${w}_moved`)), names = ['balanced', 'cautious', 'default settings'];
+  const cost = (place: string) => honest.map((w, i) => `${names[i]} ${usd(v(`om_${place}_${w}_off_net`) - v(`om_${place}_${w}_on_net`), 0)}`).join(', ');
+  rule('98a', 'Dear tickets on: the honest managers at the run-down fair, ten seasons', 'no season changes', `${moved('rd').map((x) => num(x)).join(', ')} of ${num(v('oc_managers'))} runs each changed`, moved('rd').every((x) => x === 0));
+  rule('98b', "Dear tickets on: the honest managers at today's fair, ten seasons", 'no season changes', `${moved('td').map((x) => num(x)).join(', ')} of ${num(v('oc_managers'))} runs each changed; lost over ten seasons: ${cost('td')}`, moved('td').every((x) => x === 0));
+  rule('99', 'Run-down fair, a quarter over, held: first-season gain before the loan', 'at most a third of the gain with the rule off', `${usd(rd('25_on_gain1'), 0)} against ${usd(rd('25_off_gain1'), 0)}`, rd('25_on_gain1') <= rd('25_off_gain1') / 3);
+  rule('100', "The same over six seasons, against the manager's own price", 'at least $0.5M less', `${mil(rd('25_on_gain6'))}, with the rule off ${mil(rd('25_off_gain6'))}`, rd('25_on_gain6') <= -500_000);
+  rule('101a', "Run-down fair, 50 cents above the manager's price: first season", 'within $60,000 of his own', `${usd(rd('step_on_gain1'), 0)}, with the rule off ${usd(rd('step_off_gain1'), 0)}`, Math.abs(rd('step_on_gain1')) <= 60_000);
+  rule('101b', "The same, 50 cents above the manager's price every season: six seasons", 'at most $0.3M worse', `${mil(rd('eachstep_on_gain6'))}, with the rule off ${mil(rd('eachstep_off_gain6'))}`, rd('eachstep_on_gain6') >= -300_000);
+  rule('101c', "The same, the first season's price plus 50 cents held for six seasons", 'at most $0.3M worse', `${mil(rd('step_on_gain6'))}, with the rule off ${mil(rd('step_off_gain6'))}`, rd('step_on_gain6') >= -300_000);
+  const sizes = ['step', '10', '25', '50'], takes = sizes.map((k) => rd(`${k}_off_net1`) - rd(`${k}_on_net1`));
+  rule('101d', 'What the rule takes in the first season at 50 cents, 10%, a quarter and half over', 'grows with the overcharge', takes.map((x) => usd(x, 0)).join(', '), takes.every((x, i) => x > (takes[i - 1] ?? 0)));
+  rule('102', 'A quarter under the worth, both fairs', 'unchanged to the dollar', `${num(rd('under_moved'))} and ${num(td('under_moved'))} of ${num(v('oc_seeds'))} six-season runs changed`, rd('under_moved') + td('under_moved') === 0);
+  rule('103a', "Today's fair, a quarter over, held", 'no gentler than with the rule off', `first season ${usd(td('25_on_gain1'), 0)} against ${usd(td('25_off_gain1'), 0)}, six seasons ${mil(td('25_on_gain6'))} against ${mil(td('25_off_gain6'))}, ended by the lender ${pct(td('25_on_fired'))} against ${pct(td('25_off_fired'))}`, td('25_on_gain1') <= td('25_off_gain1') && td('25_on_gain6') <= td('25_off_gain6'));
+  rule('103b', "Today's fair, 50 cents above the manager's price", 'costs little: at most $60,000 in the first season and $0.3M over six', `${usd(td('step_on_gain1'), 0)} and ${mil(td('step_on_gain6'))}, with the rule off ${usd(td('step_off_gain1'), 0)} and ${mil(td('step_off_gain6'))}`, td('step_on_gain1') >= -60_000 && td('step_on_gain6') >= -300_000);
+  return out;
+}
+
 /** Every target, in order. */
 export function allTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
@@ -304,7 +327,7 @@ export function allTargets(m: Record<string, number>): Target[] {
   const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
   const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
   // Left out when only the earlier experiments were run.
-  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m))];
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m))];
 }
 
 /** Targets that gave way, by id, with the reason. An empty list means every target is met. */
@@ -322,4 +345,7 @@ export const KNOWN_MISSES: Record<string, string> = {
   // Addendum 9, with the numbers decided on December 28, 2026. It needs a switch that is off by default.
   '90': 'today\'s opening day is 110% of an ordinary Wednesday, so the 70% the designer chose is a crowd 36% smaller, and the income falls about as much',
   '93': 'a no-show, dead card readers and a dry restroom were given a cost of their own after this goal was written. Without that it is $64,000, see table 80a. Nobody has to ignore the list, so it is a warning and not a trap',
+  // Addendum 10. It needs a switch that is off by default.
+  '98b': 'the balanced manager holds $13.50 at today\'s fair and the default settings hold $13, whatever the fair is worth, so both overcharge by their own rule there. The rule only meets them in the few runs where the name has slipped under 0.95, and costs them about nothing. At the run-down fair, where he asks what the fair is worth, no run changes',
+  '101c': '$10.50 held for six seasons falls behind at a fair that is getting better, because the manager raises his own price from $10 to about $12. It misses with the rule off too, at $1.0M, so no rule that only takes away can meet it. 50 cents above his own price in every season is target 101b',
 };

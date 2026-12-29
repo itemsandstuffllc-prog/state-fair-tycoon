@@ -2,7 +2,7 @@ import { TUNABLES as T } from '../tunables.ts';
 import { depositsPaid } from './acts.ts';
 import { stream, sum } from './rng.ts';
 import { seasonContexts } from './context.ts';
-import { beginDay, dayOver, finishDay, playThrough, spareRoom } from './day.ts';
+import { beginDay, dayOver, fairGatePrice, finishDay, playThrough, spareRoom } from './day.ts';
 import type { DayInputs, DayState } from './day.ts';
 import { smallChildChoice } from './rides.ts';
 import { shiftedVisits } from './themes.ts';
@@ -14,6 +14,7 @@ import { butterCost } from './butter.ts';
 import { portableRent } from './restrooms.ts';
 import { laterBooks } from './later.ts';
 import { atNight, atOpening, maintenancePeople, openShakedown, openingDraw } from './shakedown.ts';
+import { overCharge } from './overcharge.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
 import type { ParcelEffects } from './policy.ts';
@@ -123,6 +124,7 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
   const deposits = depositsPaid(state, p);
   const usedHookups = hookupsRented(state, p);
 
+  const worth = fairGatePrice(state, p, market.offer), over = state.balance.overcharge ? overCharge(p.gatePrice, worth) : 0;
   const extras = laterBooks(state, p, days);
   const revenue: RevenueLines = {
     gate: total((d) => d.gate),
@@ -188,5 +190,6 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     prepaid: deposits.credit,
     ...(extras ? { extras } : {}),
     ...(shake ? { shakedown: { faults: shake.faults, openFriday: shake.openFriday, clean: shake.clean === true, spent: shake.spent } } : {}),
+    ...(over > 0 ? { overcharge: { price: p.gatePrice, worth, over } } : {}),
   };
 }

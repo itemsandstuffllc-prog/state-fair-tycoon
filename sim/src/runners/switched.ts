@@ -4,18 +4,19 @@
  * Writes results/switches/<name>.csv. The ordinary results are left alone.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { ALL_SWITCHES, SWITCHES, TOP_FIVE } from '../core/balance.ts';
+import { ALL_SWITCHES, SWITCHES, TOP_FIVE, TRIAL_SWITCHES } from '../core/balance.ts';
 import { TUNABLES as T } from '../tunables.ts';
-import type { BalanceSwitch } from '../core/types.ts';
+import type { AnySwitch } from '../core/types.ts';
 import { toCsv } from './csv.ts';
 import { runLab } from './lab.ts';
 import { allTargets } from './targets.ts';
 
 const name = process.argv[2] ?? 'off', n = Number(process.argv[3] ?? 300);
-const on = name === 'off' ? [] : name === 'five' ? TOP_FIVE : name === 'all' ? SWITCHES : (name.split(',') as BalanceSwitch[]);
-for (const k of on) if (!ALL_SWITCHES.includes(k)) throw new Error(`no switch called ${k}. There are: ${ALL_SWITCHES.join(', ')}`);
+const on = name === 'off' ? [] : name === 'five' ? TOP_FIVE : name === 'all' ? SWITCHES : (name.split(',') as AnySwitch[]);
+const known: readonly AnySwitch[] = [...ALL_SWITCHES, ...TRIAL_SWITCHES];
+for (const k of on) if (!known.includes(k)) throw new Error(`no switch called ${k}. There are: ${known.join(', ')}`);
 // Every new fair in this process starts with these.
-(T.balance as { on: readonly BalanceSwitch[] }).on = on;
+(T.balance as { on: readonly AnySwitch[] }).on = on;
 
 const targets = allTargets(runLab(n, false).metrics);
 const out = new URL('../../results/switches/', import.meta.url);

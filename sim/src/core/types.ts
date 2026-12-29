@@ -302,8 +302,14 @@ export type GroundsParts = Record<GroundsPart, boolean>;
 /** The balance switches of Addendum 7. All off by default. */
 export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
   | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown';
-/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, is left out while it is off. */
-export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown'>, boolean> & { shakedown?: true };
+/**
+ * A switch that is on trial: built and measured, and not yet offered to the game, which has a label for every `BalanceSwitch`. To hand it to the
+ * game, move its name into `BalanceSwitch`, add it to `GAME_RULES` and give it a label there.
+ */
+export type TrialSwitch = 'overcharge';
+export type AnySwitch = BalanceSwitch | TrialSwitch;
+/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, and `overcharge`, from Addendum 10, are left out while they are off. */
+export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown'>, boolean> & { shakedown?: true; overcharge?: true };
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }
@@ -446,6 +452,8 @@ export interface FairState {
   bought?: Purchases;
   /** Addendum 9: what is new this season. Only there with `balance.shakedown` on, from the second season. */
   fresh?: FreshThings;
+  /** Addendum 10: share of the public that stays away because of dear tickets in seasons past. Left out while there is none. Only with `balance.overcharge` on. */
+  grudge?: number;
 }
 
 export interface DayContext {
@@ -652,6 +660,8 @@ export interface SeasonResult {
   extras?: ExtrasBooks;
   /** Addendum 9: how the list went. Only there with `balance.shakedown` on. */
   shakedown?: { faults: Fault[]; openFriday: number; clean: boolean; spent: Shakedown['spent'] };
+  /** Addendum 10: the adult ticket's price, what guests thought it was worth, and how far over that it was past the grace, as a share of the worth. Only with `balance.overcharge` on and a price past the grace. */
+  overcharge?: { price: number; worth: number; over: number };
 }
 
 /** Why a vendor is unhappy. */

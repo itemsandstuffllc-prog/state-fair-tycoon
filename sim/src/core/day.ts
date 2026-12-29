@@ -18,6 +18,7 @@ import { afterMeals, attendantCost, restroomHour, restroomScore } from './restro
 import { seekShade, shadeRelief } from './shade.ts';
 import { breakdowns, dryZone, openNow, openingDraw, orderFaults, planOrders, playFaults, maintenancePeople, shareLoss, staffAgainstPlan, weekendPoints } from './shakedown.ts';
 import { glassVisits, hallDaySales, paradeSales, paradeToday } from './later.ts';
+import { staysHome } from './overcharge.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
 import type { ShowState } from './events.ts';
@@ -217,7 +218,7 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
     * (X ? X.draw * X.dayDraw[ctx.day]! : 1);
   const want: number[] = [];
   for (let s = 0; s < S; s++) {
-    want.push(draw * seg.share[s]! * gatePriceFactor(p.gatePrice, fair, seg.priceSensitivity[s]!) * (s === 3 ? 1 + e.teenPull : 1));
+    want.push(draw * seg.share[s]! * gatePriceFactor(p.gatePrice, fair, seg.priceSensitivity[s]!) * (state.balance.overcharge ? 1 - staysHome(p.gatePrice, fair, state.reputation, seg.priceSensitivity[s]!) : 1) * (s === 3 ? 1 + e.teenPull : 1));
   }
   const deal = dealEffect(p, ctx.day, market.items);
   if (deal) {

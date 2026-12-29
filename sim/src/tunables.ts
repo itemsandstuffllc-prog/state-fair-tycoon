@@ -1117,4 +1117,14 @@ export const TUNABLES = {
     // An outside inspector, paid by the ride. That it is in, its price and the 25% were decided by the designer on December 28, 2026. 10% was the other choice, see table 80b.
     inspection: { perRide: 150, fewer: 0.25 }, // price for each ride, and how many fewer breakdowns through the first Sunday
   },
+
+  // Addendum 10: a ticket dearer than the fair is worth. Acts only with `balance.overcharge` on. The designer decided on December 29, 2026 that it "should
+  // hurt more", in the first season and over six. Every number here is a design choice of that addendum.
+  overcharge: {
+    grace: 0.25, // design choice, Addendum 10: dollars over the worth that nobody minds. A price rounded to 50 cents can be this far off, so an honest manager never meets the rule
+    steeper: 0.32, // design choice, Addendum 10: extra slope of the price curve past the grace, on top of `demand.gateLinear`. 0.30 is the least at which 50 cents too much earns under $60,000 more at the run-down fair, and this leaves a little room
+    trusted: 0.95, // design choice, Addendum 10: name at which guests forgive a dear ticket for the season, the same as the next fair asks for. The extra slope is whole at `reputation.min` and none here. A healthy fair already pays with its name
+    grudge: 0.3, // design choice, Addendum 10: share of the public that stays away for each unit of the name that its floor swallowed because of the price. A quarter over is about 2 guests in 100 for one season
+    kept: 0.7, // design choice, Addendum 10: how much of that is left a year later, so a third of it is still there after three winters. `shunned` halves each year
+  },
 } as const;

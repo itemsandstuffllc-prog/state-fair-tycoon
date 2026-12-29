@@ -165,3 +165,14 @@ id,target,goal,measured,result,gap
 95,"Shakedown on: the first payment missed, balanced and careless against the shakedown off",at most 10 points more often,11.0% and 17.0% against 10.0%,hit,
 96,"The walk-through in a second season, before its price",worth at least its price,"$6,659 for $2,500",hit,
 97,"Walk-through and ride inspection together in a second season, before their price",at least 90% of what they are worth apart,"$12,032 against $6,659 and $5,736",hit,
+98a,"Dear tickets on: the honest managers at the run-down fair, ten seasons",no season changes,"0, 0, 0 of 200 runs each changed",hit,
+98b,"Dear tickets on: the honest managers at today's fair, ten seasons",no season changes,"13, 0, 8 of 200 runs each changed; lost over ten seasons: balanced $1,002, cautious $0, default settings $38",missed,see measured value
+99,"Run-down fair, a quarter over, held: first-season gain before the loan",at most a third of the gain with the rule off,"-$21,942 against $334,121",hit,
+100,"The same over six seasons, against the manager's own price",at least $0.5M less,"-$3.08M, with the rule off $0.90M",hit,
+101a,"Run-down fair, 50 cents above the manager's price: first season","within $60,000 of his own","$57,118, with the rule off $98,045",hit,
+101b,"The same, 50 cents above the manager's price every season: six seasons",at most $0.3M worse,"$0.22M, with the rule off $0.68M",hit,
+101c,"The same, the first season's price plus 50 cents held for six seasons",at most $0.3M worse,"-$1.17M, with the rule off -$1.00M",missed,see measured value
+101d,"What the rule takes in the first season at 50 cents, 10%, a quarter and half over",grows with the overcharge,"$40,927, $119,307, $356,062, $711,678",hit,
+102,"A quarter under the worth, both fairs",unchanged to the dollar,"0 and 0 of 1,000 six-season runs changed",hit,
+103a,"Today's fair, a quarter over, held",no gentler than with the rule off,"first season $484,016 against $484,016, six seasons -$4.06M against -$3.29M, ended by the lender 72.1% against 62.2%",hit,
+103b,"Today's fair, 50 cents above the manager's price","costs little: at most $60,000 in the first season and $0.3M over six","$144,308 and -$0.27M, with the rule off $144,308 and -$0.27M",hit,

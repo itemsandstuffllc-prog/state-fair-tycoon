@@ -696,3 +696,54 @@ With no order crews take the faults in the order they showed and nothing extra i
 
 ### Extra targets
 89 the switch off changes nothing. 90 to 94 are the addendum's table. 94 asks for Thursday night since December 28, on the simulation's advice. 95 the first payment is missed at most 10 points more often. 96 the walk-through is worth its price. 97 the walk-through and the inspection do not make each other pointless.
+
+## Addendum 10: a ticket dearer than the fair is worth (December 29)
+
+The designer's decision and the reasons are in `../design/balance/addendum-10-overcharging.md`. This section says how the simulation does it. One switch, `balance.overcharge`, off by default. It is on trial: not in `SWITCHES`, `ALL_SWITCHES` or `GAME_RULES`, but in `TRIAL_SWITCHES`, and it has to be named. **With it off every earlier file must come out byte for byte the same.** The rule is in `src/core/overcharge.ts`, the numbers in `overcharge` in `src/tunables.ts`.
+
+### K1. How far over
+`worth` is `fairGatePrice`: what guests think an adult ticket is worth, from the food, the shows and how fresh the fair is.
+
+    over = max(0, price - worth - grace) / worth
+
+`grace` is $0.25. A price rounded to 50 cents can be that far off, so a manager who asks what the fair is worth never meets the rule. Only what lies past the grace counts, so there is no cliff.
+
+### K2. Right away
+Each group of guests is multiplied by one more factor each day, after the ordinary price factor:
+
+    doubt = clamp((trusted - name) / (trusted - reputation.min), 0, 1)
+    factor = exp(-sensitivity x steeper x doubt x over)
+
+`sensitivity` is `segments.priceSensitivity`, as in the ordinary curve. `steeper` is 0.32, on top of `demand.gateLinear` (0.26) and `demand.gateQuad` (0.46, squared). `trusted` is 0.95. At a name of 0.80 the factor is whole, at 0.95 and over there is none. The day's own worth is used, so on a food deal day it is that day's.
+
+### K3. Later
+In winter, where `unheld` is the name as it would be without its floor:
+
+    taken = reputation.adjust x reputation.perPoint x min(price slope x over, price cap)
+    swallowed = min(taken, max(0, reputation.min - unheld))
+    grudge = grudge x kept + overcharge.grudge x swallowed
+
+The slope and cap are those of the price line in the score (`satisfaction.price`, 38 and 14). `over` is the season's, with the ordinary market. So only the price can start a grudge, only at a fair whose name is on its floor, and only for the part that the name could not show. `kept` is 0.7. The next season's draw is multiplied by `1 - grudge`, beside `1 - shunned`, on both starts.
+
+`shunned` is as it was. It answers to every poor season and halves each winter.
+
+### K4. What can be read
+`SeasonResult.overcharge` has `price`, `worth` and `over`, and is left out when the price is within the grace. `FairState.grudge` is left out while there is none.
+
+### Tunables
+
+| Name | Value | What it is |
+|---|---|---|
+| `overcharge.grace` | 0.25 | dollars over the worth that nobody minds |
+| `overcharge.steeper` | 0.32 | extra slope of the price curve past the grace |
+| `overcharge.trusted` | 0.95 | name at which guests forgive a dear ticket for the season |
+| `overcharge.grudge` | 0.3 | crowd lost for each unit of the name that the floor swallowed |
+| `overcharge.kept` | 0.7 | how much of a grudge is left a year later |
+
+All five are design choices of the addendum.
+
+### Extra experiments
+81 one price held for six seasons, at both fairs, 82 other ways to charge too much and the seasons one by one, 83 the honest managers, 84 the greedy manager. `node src/runners/addendum10.ts` runs only these and puts them into `results/`.
+
+### Extra targets
+"Held" is the first season's price kept for six seasons, with the manager moving everything else, as in the game's forecast. 98 the honest managers come out the same, at each fair. 99 a quarter over at the run-down fair gains at most a third of what it does with the rule off. 100 over six seasons it ends at least $0.5M below the manager's own price. 101 50 cents over costs little and the cost grows with the overcharge. 102 a quarter under is unchanged to the dollar. 103 at today's fair a quarter over is no gentler than before, and 50 cents over costs little.

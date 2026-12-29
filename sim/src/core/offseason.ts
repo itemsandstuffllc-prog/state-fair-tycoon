@@ -8,12 +8,13 @@ import { defaultPolicy } from './policy.ts';
 import { makeLineup, nextContract, todayLineup, winterRides } from './rides.ts';
 import { freshThings } from './shakedown.ts';
 import { NO_WORKS, applyWorks } from './site.ts';
+import { grudgeAfter } from './overcharge.ts';
 import { openingDeals, winterDeals } from './sponsors.ts';
 import { openingVendors, rundownVendors, winterVendors } from './vendors.ts';
 import { someParts } from './grounds.ts';
 import { nameEffects, payUnlock, winterPurchases } from './later.ts';
 import { RESTROOMS_CLOSED, RESTROOM_BUILDINGS } from '../data/ohio_restrooms.ts';
-import type { BalanceSwitch, FairState, GroundsPart, Loan, ParcelId, Policy, SeasonResult, StartKind, WinterReport, Works } from './types.ts';
+import type { AnySwitch, FairState, GroundsPart, Loan, ParcelId, Policy, SeasonResult, StartKind, WinterReport, Works } from './types.ts';
 
 export function annuity(balance: number, rate: number, years: number): number {
   return years <= 0 ? balance : (balance * rate) / (1 - (1 + rate) ** -years);
@@ -25,7 +26,7 @@ export function annuity(balance: number, rate: number, years: number): number {
  * follow `live` unless set apart. `grounds` takes true, false or a list of parts. `balance` does the same for the fixes of Addendum 7,
  * which are off unless named.
  */
-export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown', rideLines = live, grounds: boolean | readonly GroundsPart[] = live, balance: boolean | readonly BalanceSwitch[] = T.balance.on): FairState {
+export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown', rideLines = live, grounds: boolean | readonly GroundsPart[] = live, balance: boolean | readonly AnySwitch[] = T.balance.on): FairState {
   const opening = openingVendors(seed);
   const L = T.loan, R = T.starts.rundown;
   const base: FairState = {
@@ -117,7 +118,10 @@ export function winter(played: FairState, season: SeasonResult, next: Policy, bu
   const R = T.reputation, N = T.novelty, M = T.midway;
   const target = 1 + R.perPoint * (season.satisfaction - T.satisfaction.reference);
   const name = nameEffects(state, season), adjust = R.adjust + (target > state.reputation ? name.climb : 0);
-  const reputation = clamp(state.reputation + adjust * (target - state.reputation) - season.reputationHit + name.add + (season.shakedown?.clean ? T.shakedown.clean.name : 0), R.min, R.max + name.top);
+  // Where the name would stand if it had no floor.
+  const unheld = state.reputation + adjust * (target - state.reputation) - season.reputationHit + name.add + (season.shakedown?.clean ? T.shakedown.clean.name : 0);
+  const reputation = clamp(unheld, R.min, R.max + name.top);
+  const grudge = state.balance.overcharge ? grudgeAfter(state.grudge ?? 0, season.overcharge?.over ?? 0, unheld) : 0;
 
   // Acts are signed before anything is built.
   const signed = bookActs(next, state.cash);
@@ -157,5 +161,6 @@ export function winter(played: FairState, season: SeasonResult, next: Policy, bu
     ...(later.bought ? { bought: later.bought } : {}),
     butterAge: !state.parts.butter ? state.butterAge : next.newButterTheme ? 0 : state.butterAge + 1,
   };
+  if (grudge > 0) opened.grudge = grudge; else delete opened.grudge;
   return { report: { ...v.report, actsDropped: signed.dropped }, state: state.balance.shakedown ? { ...opened, fresh: freshThings(state, opened) } : opened };
 }

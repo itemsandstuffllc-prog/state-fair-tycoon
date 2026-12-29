@@ -11,6 +11,7 @@ npm install
 npm test                 # type check, unit tests, then one test per balance target
 npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
+node src/runners/addendum10.ts               # only Addendum 10, put into the results that are there (about 15 minutes)
 npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
@@ -50,6 +51,8 @@ Addendum 7 holds nine fixes from the balance review, each with its own switch in
 The numbers behind each are in `../design/balance/fix-pick-list.md` and Part 7 of the report.
 
 A tenth switch, `shakedown`, comes from Addendum 9. It is off by default as well, and on in the game since the opening Wednesday screen was built. It has to be named: `true` means the nine above.
+
+An eleventh, `overcharge`, comes from Addendum 10: a ticket dearer than the fair is worth keeps more guests at home the same season, and at a fair whose name cannot fall any further it leaves a grudge for some seasons after. It is off, **the game does not play with it**, and it has a type of its own, `TrialSwitch`, because the game has a label for every `BalanceSwitch`. The rule is in `src/core/overcharge.ts` and section K of `SPEC.md`, the results in Part 10 of the report.
 
 ## Opening week
 
@@ -99,6 +102,7 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/core/balance.ts` | Addendum 7: the list of switches, and the commission floor |
 | `src/core/later.ts` | Addendum 8: the next fair, projects, pledges, the parade, owned rides and buses, rentals, insurance |
 | `src/core/shakedown.ts` | Addendum 9: the opening crowd, the faults, the crews, the walk-through and the ride inspection |
+| `src/core/overcharge.ts` | Addendum 10: who stays home from a dear ticket, and the grudge it leaves |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |
