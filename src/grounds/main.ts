@@ -216,7 +216,7 @@ const panels = new DayView(get('fair-day'), day, {
 });
 if (asked.hour) onClock = clockGoal;
 /** The season report is of the same season, with the same choices. */
-function linkSeason(): void { document.querySelector<HTMLAnchorElement>('header a')!.href = seasonAddress(day.settings); }
+function linkSeason(): void { document.querySelector<HTMLAnchorElement>('header a')!.href = seasonAddress(day.settings, day.orders); }
 linkSeason();
 // The clock hangs under the header, which grows when its title wraps.
 const header = document.querySelector('header')!;

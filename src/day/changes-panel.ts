@@ -28,6 +28,8 @@ export class ChangesPanel {
   private readonly changed: () => void;
   private readonly places: readonly string[];
   private readonly list = el('ul', { class: 'given', 'aria-live': 'polite' });
+  /** What still holds of the day before. */
+  private readonly carried = el('div', { id: 'change-carried', hidden: '' });
   private readonly controls = el('div');
   private readonly shut = el('p', { class: 'soft', hidden: '' }, WORDS.shut);
   private readonly sums: Record<string, HTMLElement> = {};
@@ -69,7 +71,7 @@ export class ChangesPanel {
       this.part('grounds', WORDS.grounds, WORDS.groundsNote, el('div', { class: 'ask' }, this.closeHour, this.closeGo)),
       this.part('crew', WORDS.crew, this.crewNote, ...this.crews.map((s) => s.row)),
     );
-    this.body.append(el('section', { class: 'first' }, el('h3', {}, WORDS.today), this.list), this.shut, this.controls, this.dialog);
+    this.body.append(el('section', { class: 'first' }, this.carried, el('h3', {}, WORDS.today), this.list), this.shut, this.controls, this.dialog);
 
     this.staffGo.addEventListener('click', () => this.give(this.staffOrder()));
     this.coolGo.addEventListener('click', () => this.give({ kind: 'cool', zone: Number(this.coolZone.value) }));
@@ -89,6 +91,9 @@ export class ChangesPanel {
     const { day } = this;
     if (day.version === this.seen) return;
     this.seen = day.version;
+    const { carried } = day;
+    this.carried.hidden = carried.length === 0;
+    this.carried.replaceChildren(el('h3', {}, WORDS.before), ...carried.map((text) => el('p', { class: 'soft' }, text)));
     const now = standing(day.state), planned = (o: Order): Order => day.queue.find((q) => q.key === keyOf(o))?.order ?? o, open = now.next < FAIR_HOURS && now.next < now.closeHour;
     this.shut.hidden = open;
     this.controls.hidden = !open;

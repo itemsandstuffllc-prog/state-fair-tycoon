@@ -1,11 +1,10 @@
 import type { DayState, Department, HourChange } from '@sim/core/day.ts';
-import { faultBoard } from '@sim/core/shakedown.ts';
 import type { FaultBoard } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { formatCount, formatHour } from '../format.ts';
 import { DEPARTMENT_LABELS, ZONE_LABELS } from '../labels.ts';
 import { FAIR_HOURS, FIRST_HOUR } from './clock.ts';
-import { canOrder, coreOrders, faultCost, faultKey, faultWords, isFaultOrder } from './faults.ts';
+import { boardOf, canOrder, coreOrders, faultCost, faultKey, faultWords, isFaultOrder } from './faults.ts';
 import type { FaultOrder } from './faults.ts';
 
 /** One thing the player asks for. There is a kind for each thing the simulation lets a manager change during a day, and no more. */
@@ -59,7 +58,7 @@ export function standing({ inputs, now }: DayState): Standing {
     next: now.hour, officers: [...now.officers], staff: { gate: people('gate'), sanitation: people('sanitation'), maintenance: people('maintenance') }, lots: now.access.lots,
     cooling: now.coolRooms.map((n, z) => n + (on ? p.cooling[z]! : 0)), closed: [...now.closed], closeHour: now.closeHour,
     crew: now.grounds?.chairlift ? [...now.grounds.chairlift.crew] : null, stations: LIFT.stations,
-    board: faultBoard({ inputs, now }),
+    board: boardOf({ inputs, now }),
   };
 }
 
@@ -125,6 +124,37 @@ export function orderWords(o: Order, was: number | null, board: FaultBoard | nul
 export function give(order: Order, state: DayState): Given {
   const s = standing(state);
   return { key: keyOf(order), order, words: orderWords(order, valueNow(order, s), s.board), cost: costOf(order, state), hour: holdsFrom(order, s) };
+}
+
+/** The orders about the list among those that wait, but for the one with a key. */
+export const faultsIn = (queue: readonly Given[], but = ''): FaultOrder[] => queue.flatMap((q) => (q.key !== but && isFaultOrder(q.order) ? [q.order] : []));
+
+/**
+ * Puts an order among those that wait for the next hour and gives the new list, or null if it could do nothing. One for the same thing takes the old
+ * one's place, and staff moved the same way add up. A day played by hand and one played again from its orders both come through here, so they cannot differ.
+ */
+export function queued(queue: readonly Given[], order: Order, state: DayState): Given[] | null {
+  const old = queue.find((q) => q.key === keyOf(order)), now = standing(state), without = queue.filter((q) => q !== old);
+  if (isFaultOrder(order)) {
+    // Taking back what is waiting is all it needs to leave overtime as it stands.
+    if (order.kind === 'overtime' && old && now.board?.overtime.booked === order.on) return without;
+    now.board = boardOf(state, coreOrders(faultsIn(queue, old?.key), state));
+  }
+  if (!canGive(order, now)) return null;
+  let next = order;
+  if (order.kind === 'staff') {
+    // Staff already promised elsewhere cannot be sent twice.
+    const promised = without.reduce((n, { order: o }) => n + (o.kind === 'staff' && o.from === order.from ? o.people : 0), 0);
+    const people = Math.min(order.people + (old?.order.kind === 'staff' ? old.order.people : 0), Math.floor(now.staff[order.from] - promised));
+    if (people <= 0) return null;
+    next = { ...order, people };
+  }
+  const given = give(next, state), was = valueNow(order, now);
+  // Officers are planned in shares of a shift, so a number counts as unchanged when it reads the same.
+  if (was !== null && 'to' in next && typeof next.to === 'number' && next.to === Math.round(was)) return without;
+  // The orders about the list work on each other, so the newest comes last.
+  if (isFaultOrder(next)) return [...without, given];
+  return old ? queue.map((q) => (q === old ? given : q)) : [...queue, given];
 }
 
 /** All the orders for one hour, in the form the simulation takes them. */

@@ -7,6 +7,7 @@ import { CHANGE_LABELS, DEPARTMENT_LABELS, ZONE_LABELS, inspectionText, walkText
 import { FAIR_HOURS, FIRST_HOUR } from './clock.ts';
 import { placeOf } from './fault-places.ts';
 import words from './faults.json';
+import type { Order } from './orders.ts';
 
 // The list of what is not ready, in words, and the orders it takes. It reads the simulation's fault board and nothing else, so it cannot know of a fault
 // that has not turned up. Things are told apart by their place on the list. The simulation's own numbers for them have gaps, which would tell of more to come.
@@ -18,8 +19,18 @@ const STEP = 10;
 /** An order about the list. `place` counts from 0 in the order things turned up. */
 export type FaultOrder = { kind: 'fix'; how: 'now' | 'next' | 'callIn'; place: number } | { kind: 'overtime'; on: boolean };
 
-/** An order about the list with the hour it takes hold: what is carried from day to day, and in the page's address. */
-export interface KeptOrder { day: number; hour: number; order: FaultOrder }
+/** An order of any kind with the day it was given and the hour it was carried out: what is kept from day to day, and in the page's address. */
+export interface KeptOrder { day: number; hour: number; order: Order }
+
+/**
+ * The list as the simulation gives it, with one thing set right: the simulation takes it that everybody is back where the plan has them tomorrow, and
+ * here people stay where the player left them. So what it says of the coming days counts with the repair staff there are now.
+ */
+export function boardOf(state: DayState, orders?: FaultOrders): FaultBoard | null {
+  const { inputs, now } = state, { policy } = inputs, { maintenance } = now.staff;
+  if (maintenance === policy.staff.maintenance) return faultBoard(state, orders);
+  return faultBoard({ inputs: { ...inputs, policy: { ...policy, staff: { ...policy.staff, maintenance } } }, now }, orders);
+}
 
 /** Whether an order is about the list. */
 export const isFaultOrder = (o: { kind: string }): o is FaultOrder => o.kind === 'fix' || o.kind === 'overtime';
@@ -71,7 +82,7 @@ export function canOrder(o: FaultOrder, b: FaultBoard | null): boolean {
 export function coreOrders(orders: readonly FaultOrder[], state: DayState): FaultOrders | undefined {
   let out: FaultOrders | undefined;
   for (const o of orders) {
-    const b = faultBoard(state, out);
+    const b = boardOf(state, out);
     if (!canOrder(o, b)) continue;
     if (o.kind === 'overtime') { out = { ...out, overtime: o.on }; continue; }
     const f = b!.faults[o.place]!;
@@ -193,7 +204,7 @@ export interface Preview { title: string; price: string; lines: string[] }
 
 /** Looks ahead with the simulation's own rules at what an order would change, on top of the orders already waiting. The day is left alone. */
 export function previewOf(state: DayState, waiting: readonly FaultOrder[], o: FaultOrder): Preview {
-  const others = waiting.filter((w) => faultKey(w) !== faultKey(o)), b = faultBoard(state, coreOrders(others, state))!, then = faultBoard(state, coreOrders([...others, o], state))!, time = (t: FaultTime): string => timeText(t, b.day);
+  const others = waiting.filter((w) => faultKey(w) !== faultKey(o)), b = boardOf(state, coreOrders(others, state))!, then = boardOf(state, coreOrders([...others, o], state))!, time = (t: FaultTime): string => timeText(t, b.day);
   const cost = faultCost(o), at = 'place' in o ? o.place : -1, f = b.faults[at], next = then.faults[at];
   const lines = [fill(SAY.holds, { time: hourText(b.hour) })], differs = (i: number): boolean => { const x = b.faults[i]!.done, y = then.faults[i]!.done; return x.day !== y.day || x.hour !== y.hour; };
   if (o.kind === 'overtime') {

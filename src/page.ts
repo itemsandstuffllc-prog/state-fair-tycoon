@@ -2,6 +2,7 @@ import { dayAddress } from './day/address.ts';
 import { dayCosts, dayIncome, nightNotes, openingLine, satisfactionItems, total, weatherText } from './day-report.ts';
 import { formatCount, formatDay, formatMoney, formatPercent, formatPoints } from './format.ts';
 import { COST_LABELS, REVENUE_LABELS, ruleLine, stormClauseLines } from './labels.ts';
+import type { KeptOrder } from './day/faults.ts';
 import type { MoneyLine } from './day-report.ts';
 import type { PlayedDay, SeasonRun } from './season-run.ts';
 import type { Settings } from './settings.ts';
@@ -38,9 +39,10 @@ export class DayTable {
   readonly element = el('table', { role: 'table' });
   private readonly body = el('tbody', { role: 'rowgroup' });
   private readonly settings: Settings | null;
+  private readonly orders: readonly KeptOrder[];
 
-  /** Given a season's `settings`, each day's name opens that day of the same season on the grounds page. Without them the name is plain text, as on the grounds page itself. */
-  constructor(settings: Settings | null = null) { this.settings = settings; }
+  /** Given a season's `settings`, each day's name opens that day of the same season on the grounds page, with the `orders` given there. Without them the name is plain text, as on the grounds page itself. */
+  constructor(settings: Settings | null = null, orders: readonly KeptOrder[] = []) { this.settings = settings; this.orders = orders; }
 
   /** Adds one day: its row, and a closed row under it with the details. */
   add(day: PlayedDay): void {
@@ -54,7 +56,7 @@ export class DayTable {
     const detailId = `day-${result.day}-detail`;
     const score = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': detailId, 'aria-label': `Satisfaction ${result.satisfaction.toFixed(1)}, show details` }, result.satisfaction.toFixed(1));
     const cells: (Node | string)[] = [
-      this.settings ? el('a', { href: dayAddress(this.settings, result.day), title: 'Watch this day on the grounds' }, name) : name, weatherText(day.context), formatCount(result.visitors),
+      this.settings ? el('a', { href: dayAddress(this.settings, result.day, this.orders), title: 'Watch this day on the grounds' }, name) : name, weatherText(day.context), formatCount(result.visitors),
       ...income.slice(0, MAIN_LINES).map((l) => formatMoney(l.amount)), formatMoney(total(income.slice(MAIN_LINES))),
       formatMoney(total(costs)), formatMoney(result.contribution), score,
       el('ul', {}, ...nightNotes(day).map((note) => el('li', {}, note))),

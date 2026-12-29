@@ -1,9 +1,12 @@
+import { TUNABLES as T } from '@sim/tunables.ts';
 import { DEFAULT_SETTINGS, inspectionFromUrl, parseSeed, settingsQuery, startFromUrl } from '../settings.ts';
 import type { Settings } from '../settings.ts';
 import { FAIR_HOURS, FIRST_HOUR } from './clock.ts';
-import type { FaultOrder, KeptOrder } from './faults.ts';
+import type { KeptOrder } from './faults.ts';
+import type { Order } from './orders.ts';
+import { DAY } from './settings.ts';
 
-/** What the page's address asks of a day: `seed` and `start` as the season page has them, `day` from 1 to 12, `clock` on the 24 hour clock, where the day is held, `inspection` for the ride inspection and `fix` for the orders about the list of opening week. */
+/** What the page's address asks of a day: `seed` and `start` as the season page has them, `day` from 1 to 12, `clock` on the 24 hour clock, where the day is held, `inspection` for the ride inspection and `fix` for every order given on the grounds, which began with those about the list of opening week. */
 export interface DayAddress { settings: Settings; day: number; hour: number | null; orders?: KeptOrder[] }
 
 /** Reads the day from the page's address. Anything that makes no sense is left as the page opens. */
@@ -17,13 +20,13 @@ export function readDay(query: string): DayAddress {
   };
 }
 
-/** The address that opens one day of a season on the grounds page. `day` counts from 0 as the simulation does; the address counts from 1 as people do. The manager is left out: the grounds page plays the day by hand. `orders` are those given about the list so far. */
+/** The address that opens one day of a season on the grounds page. `day` counts from 0 as the simulation does; the address counts from 1 as people do. The manager is left out: the grounds page plays the day by hand. `orders` are those given so far. */
 export function dayAddress(settings: Settings, day: number, orders: readonly KeptOrder[] = []): string {
   const { seed, start, ...more } = settingsQuery(settings);
   return `./grounds.html?${new URLSearchParams({ seed: seed!, start: start!, day: String(day + 1), ...more, ...(orders.length > 0 ? { fix: writeOrders(orders) } : {}) })}`;
 }
 
-/** A page's address brought up to date with the day: the day, the inspection and the orders about the list. Whatever else it asks for stays, but for the time of another day. */
+/** A page's address brought up to date with the day: the day, the inspection and the orders. Whatever else it asks for stays, but for the time of another day. */
 export function followDay(query: string, settings: Settings, day: number, orders: readonly KeptOrder[]): string {
   const q = new URLSearchParams(query), set = (key: string, value: string | null): void => { if (value) q.set(key, value); else q.delete(key); };
   if (readDay(query).day !== day) q.delete('clock');
@@ -36,25 +39,65 @@ export function followDay(query: string, settings: Settings, day: number, orders
 /** Writes a query into the page's own address, with no step in the history. A frame that forbids it only loses the way to open the same page again. */
 export function keepAddress(query: string): void { try { history.replaceState(null, '', query); } catch (error) { console.warn(error); } }
 
-/** The address of the season page with the settings of a day's season. */
-export const seasonAddress = (settings: Settings): string => `./index.html?${new URLSearchParams(settingsQuery(settings))}`;
+/** The address of the season page with the settings of a day's season and the orders given in it. */
+export const seasonAddress = (settings: Settings, orders: readonly KeptOrder[] = []): string => `./index.html?${new URLSearchParams({ ...settingsQuery(settings), ...(orders.length > 0 ? { fix: writeOrders(orders) } : {}) })}`;
 
-// An order is written as its day from 1, its hour on the 24 hour clock, a letter for what it does and the place on the list from 1: 111s2 sends a crew to
-// the second thing at 11:00 on day one. The place is counted among the things that have turned up, so the address tells no more than the list does.
+// An order is written as its day from 1, the hour it was carried out on the 24 hour clock, a letter for what it does, and the little that letter needs.
+//   s, n, c and a place   send a crew now, put next in line, pay the call-in bonus: 111s2 is the second thing on the list at 11:00 on day one. The place is
+//                         counted among the things that have turned up, so the address tells no more than the list does. o and x book overtime or not.
+//   p zone number         officers: 112p314 is 14 in the third zone        l station number   chairlift crew: 113l23 is 3 at the second station
+//   m from to number      staff between the departments g, r and c         b number           bus lots running
+//   k zone, z zone        a cool room opened, a zone closed                e hour             the grounds close at that hour of the 24 hour clock
 const LETTERS = { s: 'now', n: 'next', c: 'callIn' } as const;
+const DEPARTMENTS = { g: 'gate', r: 'maintenance', c: 'sanitation' } as const;
+const keyFor = <K extends string>(table: Record<K, string>, value: string): K => (Object.keys(table) as K[]).find((k) => table[k] === value)!;
+/** The most lots and officers in a zone that an address can ask for, as many as the panel lets a player set. */
+const MOST = DAY.steps;
 
-/** Writes the orders about the list for the page's address, a few letters each. */
-export function writeOrders(orders: readonly KeptOrder[]): string {
-  const letter = (how: string): string => Object.entries(LETTERS).find(([, h]) => h === how)![0];
-  return orders.map(({ day, hour, order: o }) => `${day + 1}${String(FIRST_HOUR + hour).padStart(2, '0')}${o.kind === 'overtime' ? (o.on ? 'o' : 'x') : `${letter(o.how)}${o.place + 1}`}`).join('.');
+function writeOrder(o: Order): string {
+  switch (o.kind) {
+    case 'overtime': return o.on ? 'o' : 'x';
+    case 'fix': return `${keyFor(LETTERS, o.how)}${o.place + 1}`;
+    case 'officers': return `p${o.zone + 1}${o.to}`;
+    case 'staff': return `m${keyFor(DEPARTMENTS, o.from)}${keyFor(DEPARTMENTS, o.to)}${o.people}`;
+    case 'lots': return `b${o.to}`;
+    case 'cool': return `k${o.zone + 1}`;
+    case 'closeZone': return `z${o.zone + 1}`;
+    case 'closeGrounds': return `e${FIRST_HOUR + o.hour}`;
+    case 'crew': return `l${o.station + 1}${o.to}`;
+  }
 }
+
+/** Reads what stands behind the day and the hour. Null for anything the panels could not have ordered. */
+function readOrder(text: string, day: number, hour: number): Order | null {
+  const letter = text[0]!, rest = text.slice(1), number = (from: number): number => (/^(0|[1-9]\d{0,2})$/.test(rest.slice(from)) ? Number(rest.slice(from)) : NaN), n = number(0);
+  // The list of opening week is done with after the first weekend.
+  if ('ox'.includes(letter)) return rest === '' && day < T.shakedown.monday ? { kind: 'overtime', on: letter === 'o' } : null;
+  if (letter in LETTERS) return n >= 1 && n <= 99 && day < T.shakedown.monday ? { kind: 'fix', how: LETTERS[letter as keyof typeof LETTERS], place: n - 1 } : null;
+  const first = Number(rest[0]) - 1, second = number(1), zone = first >= 0 && first < T.zones.names.length;
+  switch (letter) {
+    case 'p': return zone && second <= MOST.officers ? { kind: 'officers', zone: first, to: second } : null;
+    case 'm': {
+      const from = DEPARTMENTS[rest[0] as 'g'], to = DEPARTMENTS[rest[1] as 'g'], people = number(2);
+      return from && to && from !== to && people > 0 ? { kind: 'staff', from, to, people } : null;
+    }
+    case 'b': return n <= MOST.lots ? { kind: 'lots', to: n } : null;
+    case 'k': case 'z': return zone && rest.length === 1 ? { kind: letter === 'k' ? 'cool' : 'closeZone', zone: first } : null;
+    case 'e': return n - FIRST_HOUR >= hour && n - FIRST_HOUR < FAIR_HOURS ? { kind: 'closeGrounds', hour: n - FIRST_HOUR } : null;
+    case 'l': return first >= 0 && first < T.chairlift.stations.length && second <= T.chairlift.fullCrew ? { kind: 'crew', station: first, to: second } : null;
+    default: return null;
+  }
+}
+
+/** Writes the orders for the page's address, a few letters each. */
+export const writeOrders = (orders: readonly KeptOrder[]): string => orders.map(({ day, hour, order }) => `${day + 1}${String(FIRST_HOUR + hour).padStart(2, '0')}${writeOrder(order)}`).join('.');
 
 /** Reads the orders back from the address. One that makes no sense is left out. */
 export function readOrders(text: string): KeptOrder[] {
   return text.split('.').flatMap((part): KeptOrder[] => {
-    const [, day, clock, how, place] = /^([1-5])(\d\d)(?:([snc])([1-9]\d?)|[ox])$/.exec(part) ?? [], hour = Number(clock) - FIRST_HOUR;
-    if (!(hour >= 0 && hour < FAIR_HOURS)) return [];
-    const order: FaultOrder = how ? { kind: 'fix', how: LETTERS[how as keyof typeof LETTERS], place: Number(place) - 1 } : { kind: 'overtime', on: part.endsWith('o') };
-    return [{ day: Number(day) - 1, hour, order }];
+    const [, d, clock, said] = /^([1-9]|1[0-2])(\d\d)([a-z]\w*)$/.exec(part) ?? [], day = Number(d) - 1, hour = Number(clock) - FIRST_HOUR;
+    if (!said || !(hour >= 0 && hour < FAIR_HOURS)) return [];
+    const order = readOrder(said, day, hour);
+    return order ? [{ day, hour, order }] : [];
   });
 }

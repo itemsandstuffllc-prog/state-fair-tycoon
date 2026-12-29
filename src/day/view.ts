@@ -23,7 +23,7 @@ export interface DayHooks {
   places: readonly string[];
   /** The weather that the address asks to look at. It changes the light and nothing that is written. */
   weather?: Weather | null;
-  /** The day, the ride inspection or the orders about the list are others now, so the page's address has to follow. */
+  /** The day, the ride inspection or the orders are others now, so the page's address has to follow. */
   onAddress?(): void;
   /** The day has left 9:00, ended or gone back to 9:00. */
   onPhase(phase: Phase): void;
@@ -49,6 +49,8 @@ export class DayView {
   private readonly sky = el('i', { id: 'day-sky', 'aria-hidden': 'true' }, el('b'));
   private readonly pick = el('button', { type: 'button', id: 'day-pick', 'aria-expanded': 'false', 'aria-controls': 'day-list', title: WORDS.pick }, this.sky, this.time, this.name, this.weather);
   private readonly list = el('div', { id: 'day-list', class: 'card', role: 'group', 'aria-label': WORDS.days, hidden: '' });
+  /** What picking a day does to the changes made so far. It is there only when there are some. */
+  private readonly fresh = el('p', { class: 'soft', hidden: '' }, WORDS.fresh);
   private readonly go = el('button', { type: 'button', id: 'day-play' }, WORDS.play);
   private readonly speeds = DAY.speeds.map((s) => el('button', { type: 'button', 'aria-label': `${WORDS.speed} ${s}x`, 'data-speed': String(s) }, `${s}x`));
   private readonly toggles = el('div', { class: 'toggles' });
@@ -74,7 +76,7 @@ export class DayView {
   constructor(host: HTMLElement, day: DayController, hooks: DayHooks) {
     this.day = day; this.hooks = hooks; this.host = host;
     const again = el('button', { type: 'button', id: 'day-again' }, WORDS.again, el('small', {}, WORDS.againNote));
-    this.list.append(again, ...day.contexts.map((c, i) => el('button', { type: 'button', 'data-day': String(i) }, formatDay(c.day, c.dow), el('small', {}, weatherText(c)))));
+    this.list.append(this.fresh, again, ...day.contexts.map((c, i) => el('button', { type: 'button', 'data-day': String(i) }, formatDay(c.day, c.dow), el('small', {}, weatherText(c)))));
     host.append(
       this.pick, this.list,
       el('div', { id: 'day-bar', class: 'card', role: 'group', 'aria-label': WORDS.controls }, this.go, el('div', { class: 'speeds', role: 'group', 'aria-label': WORDS.speed }, ...this.speeds), this.toggles),
@@ -202,6 +204,7 @@ export class DayView {
     button!.classList.toggle('choice', this.day.canInspect);
     if (count === null && panel.classList.contains('open')) this.openSheet(this.fixSheet, false);
     const { day, settings, orders } = this.day, tell = [day, settings.inspection, writeOrders(orders)].join(' ');
+    this.fresh.hidden = orders.length === 0;
     if (this.told !== null && tell !== this.told) this.hooks.onAddress?.();
     this.told = tell;
   }

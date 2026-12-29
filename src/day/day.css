@@ -18,9 +18,12 @@ body[data-phase="running"] header .pair { display: none; }
 /* The clouds of a storm brighten slowly now and then. */
 #day-sky::after { content: ""; position: absolute; inset: 0; background: #cbd8ea; opacity: calc(var(--glow, 0) * .45); }
 #day-sky.moon b { background: #dfe8f6; }
-#day-list { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: min(26rem, 100vw - 24px); max-height: min(60vh, 27rem); overflow: auto; padding: 8px; }
+#day-list { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: min(26rem, 100vw - 24px); max-height: min(60vh, 30.5rem); overflow: auto; padding: 8px; }
 #day-list button { text-align: left; padding: 6px 12px; }
 #day-list small { display: block; }
+#day-list p { grid-column: 1 / -1; margin: 0; padding: 4px 12px; font-size: .85rem; }
+#change-carried { margin-bottom: 10px; }
+#change-carried p { margin: 2px 0; }
 #day-list [aria-pressed="true"] small { color: #1d1d1dcc; }
 #day-again { grid-column: 1 / -1; }
 

@@ -1,10 +1,10 @@
 import { setUpCredits } from './credits.ts';
-import { dayAddress, keepAddress } from './day/address.ts';
+import { dayAddress, keepAddress, readDay, seasonAddress } from './day/address.ts';
 import { fairName } from './fair-name.ts';
 import { DayTable, el, seasonSummary } from './page.ts';
-import { inspectionText, walkText } from './labels.ts';
+import { HAND_LABELS, handLine, inspectionText, walkText } from './labels.ts';
 import { inspectionPriceFor, playSeason } from './season-run.ts';
-import { DEFAULT_SETTINGS, MANAGERS, MAX_SEED, STARTS, inspectionFromUrl, parseSeed, settingsQuery, startFromUrl } from './settings.ts';
+import { DEFAULT_SETTINGS, MANAGERS, MAX_SEED, STARTS, inspectionFromUrl, parseSeed, startFromUrl } from './settings.ts';
 import { formatCount, formatMoney } from './format.ts';
 import type { ManagerId, Settings } from './settings.ts';
 
@@ -16,6 +16,11 @@ const run = get<HTMLButtonElement>('run'), status = get('status'), results = get
 const nextTask = (): Promise<void> => new Promise((done) => { setTimeout(done, 0); });
 
 const describe = (s: Settings): string => `${STARTS[s.start]}, season one, seed ${s.seed}${s.inspection ? ', rides inspected' : ''}`;
+
+// The orders of the grounds page come in the address. They were given in one season, and about what went on in it, so they are for no other.
+const played = readDay(location.search), given = played.orders ?? [];
+const same = (s: Settings): boolean => s.seed === played.settings.seed && s.start === played.settings.start && !s.inspection === !played.settings.inspection;
+const ordersFor = (s: Settings): typeof given => (same(s) ? given : []);
 
 /** Reads the controls. Gives null when the seed is not one the simulation can use. */
 function readSettings(): Settings | null {
@@ -32,21 +37,30 @@ function showSettings(): void {
   const price = inspectionPriceFor(settings ?? { ...DEFAULT_SETTINGS, start: start.value as Settings['start'] }), help = get('inspection-help');
   help.hidden = get('inspection-choice').hidden = price === null;
   if (price !== null) { const text = inspectionText(price), walk = walkText(); inspection.options[1]!.textContent = `Before opening, ${formatMoney(price)}`; help.textContent = `${text.title}: ${text.price} ${text.buys} ${walk.title}: ${walk.from.charAt(0).toLowerCase()}${walk.from.slice(1)}`; }
-  if (settings) get<HTMLAnchorElement>('grounds-link').href = dayAddress(settings, 0);
+  if (settings) {
+    const orders = ordersFor(settings);
+    // It leads back to the last day that was played by hand.
+    get<HTMLAnchorElement>('grounds-link').href = dayAddress(settings, orders.at(-1)?.day ?? 0, orders);
+  }
+  const note = get('hand-note');
+  note.hidden = given.length === 0;
+  if (given.length > 0) note.textContent = settings && !same(settings) ? HAND_LABELS.left : HAND_LABELS.kept;
 }
 
 /** Runs one season and fills in the page as each day ends. */
 async function runSeason(settings: Settings): Promise<void> {
-  const table = new DayTable(settings);
+  const orders = ordersFor(settings), table = new DayTable(settings, orders), hand = handLine(orders, settings.manager);
   get('results-title').textContent = `${describe(settings)}, ${MANAGERS[settings.manager].toLowerCase()} manager`;
   get('summary').replaceChildren();
   get('days').replaceChildren(table.element);
+  get('hand').textContent = hand ?? '';
+  get('hand').hidden = hand === null;
   results.hidden = false;
   const began = performance.now();
   const season = await playSeason(settings, {
     onDay: (day) => { table.add(day); status.textContent = `Day ${day.result.day + 1} is done.`; },
     pause: nextTask,
-  });
+  }, undefined, orders);
   get('summary').replaceChildren(seasonSummary(season));
   status.textContent = `Season done in ${((performance.now() - began) / 1000).toFixed(1)} seconds.`;
 }
@@ -66,7 +80,7 @@ get('controls').addEventListener('input', () => {
   showSettings();
   // The address keeps the choices, so opening it again brings them back.
   const settings = readSettings();
-  if (settings) keepAddress(`?${new URLSearchParams(settingsQuery(settings))}`);
+  if (settings) keepAddress(`?${seasonAddress(settings, ordersFor(settings)).split('?')[1]!}`);
 });
 get('controls').addEventListener('submit', async (event) => {
   event.preventDefault();

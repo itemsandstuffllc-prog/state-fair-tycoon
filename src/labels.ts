@@ -1,8 +1,11 @@
 import type { Department } from '@sim/core/day.ts';
 import type { BalanceSwitch, BalanceSwitches, CostLines, FaultLine, IncidentKind, RestroomLine, RevenueLines, SatisfactionLine, Weather } from '@sim/core/types.ts';
 import { TUNABLES } from '@sim/tunables.ts';
-import { formatCount, formatHour, formatMoney, formatPercent } from './format.ts';
+import type { KeptOrder } from './day/faults.ts';
+import { formatCount, formatDay, formatHour, formatMoney, formatPercent } from './format.ts';
 import type { LoanDelay } from './season-run.ts';
+import { DEFAULT_SETTINGS, MANAGERS } from './settings.ts';
+import type { ManagerId } from './settings.ts';
 
 // Plain words for the simulation's keys. The types make the build fail if the simulation adds a key that has no words here.
 
@@ -79,6 +82,36 @@ export function walkText(): { title: string; from: string; buys: string } {
   return { title: 'Tuesday walk-through', from: `From season ${from} on, for ${formatMoney(price)}.`, buys: `You walk the grounds the day before. Crews start on what you find at ${formatHour(TUNABLES.calendar.firstHour - hours)}, before the gates open.` };
 }
 
+/** Names in a row as they read in a sentence: one, one and two, or one, two and three. */
+export const listed = (names: readonly string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)!}`);
+
+/** The words for what one day hands to the next. Only the orders that are for one day have words under `ended`. */
+export const CARRY_LABELS = {
+  staff: 'Staff', crew: 'Chairlift crew', more: 'more', fewer: 'fewer', officer: 'officer than planned', officers: 'officers than planned', tonight: 'tonight', costs: 'Costs', saves: 'Saves',
+  yesterday: "Yesterday's", over: 'ended with the day.', ended: { lots: 'bus lots', cool: 'cool rooms', closeZone: 'closed zone', closeGrounds: 'early closing' },
+};
+
+/** What the season page says of the orders in its address before the season runs: that they are in it, or that they belong to another season. */
+export const HAND_LABELS = {
+  kept: 'The orders you gave on the grounds are part of this season. The manager runs the days after your last one.',
+  left: 'The orders you gave on the grounds belong to another seed, start or inspection, so this season leaves them out. Change it back and they return.',
+};
+
+/** Which days of a season were played by hand, and who runs the rest, or null when nobody gave an order. `manager` is the one the season page has chosen. */
+export function handLine(orders: readonly KeptOrder[], manager: ManagerId): string | null {
+  const days = [...new Set(orders.map((o) => o.day))].sort((a, b) => a - b), last = days.at(-1);
+  if (last === undefined) return null;
+  // The fair opens on a Wednesday, whatever the season.
+  const names = (list: readonly number[]): string => listed(list.map((d) => formatDay(d, (d + 2) % 7).replace(/, (.*)/, ' ($1)'))), between = Array.from({ length: last }, (_, d) => d).filter((d) => !days.includes(d));
+  const people = ([['staff', 'staff'], ['officers', 'officers'], ['crew', 'chairlift crews']] as const).filter(([kind]) => orders.some((o) => o.order.kind === kind)).map(([, name]) => name);
+  return [
+    `${names(days)} ${days.length > 1 ? 'were' : 'was'} played with the orders you gave on the grounds.`,
+    ...(between.length > 0 ? [`You gave none on ${names(between)}.`] : []),
+    ...(last < TUNABLES.calendar.seasonDays - 1 ? [`From day ${last + 2} on the ${MANAGERS[manager].toLowerCase()} manager runs the fair${people.length > 0 ? `, with your changes to ${listed(people)} still in place` : ''}.`] : []),
+    ...(manager !== DEFAULT_SETTINGS.manager && last < TUNABLES.calendar.seasonDays - 1 ? ['What was settled before opening, such as staff numbers, concerts and stand rents, stays as it was.'] : []),
+  ].join(' ');
+}
+
 /** One line that names the house rules a fair is played by. */
 export function ruleLine(rules: BalanceSwitches): string {
   const on = (Object.keys(RULE_LABELS) as BalanceSwitch[]).filter((k) => rules[k]);
@@ -102,7 +135,7 @@ export const MOOD_LABELS = { calm: 'Calm', restless: 'Restless', tense: 'Tense',
 
 /** The words on the panels of a running day. */
 export const DAY_LABELS = {
-  controls: 'The day', pick: 'Pick a day', days: 'Days of the fair', again: 'Start this day again', againNote: 'Goes back to 9:00 and waits.', play: 'Play', pause: 'Pause', speed: 'Speed',
+  controls: 'The day', pick: 'Pick a day', days: 'Days of the fair', again: 'Start this day again', againNote: 'Goes back to 9:00 and waits.', fresh: 'Picking a day drops the changes made on it and on later days. Those of the days before it hold.', play: 'Play', pause: 'Pause', speed: 'Speed',
   hour: 'This hour', guests: 'Guests now', arrivals: 'Came this hour', satisfaction: 'Satisfaction', income: 'Money in', costs: 'Money out', net: 'Net so far',
   why: 'What moved the numbers', lines: 'Longest lines', noLines: 'No long lines.', moods: 'Mood tonight', close: 'Close', report: 'Day report',
   people: 'The people you see stand for a larger crowd. These numbers count everybody.',
@@ -111,7 +144,7 @@ export const DAY_LABELS = {
 
 /** The words on the panel of things a manager can change during a day. */
 export const CHANGE_LABELS = {
-  title: 'Changes', today: "Today's changes", none: 'None yet. A change takes hold at the next hour.', takeBack: 'Take back', less: 'Fewer', more: 'More', was: 'was',
+  title: 'Changes', before: 'From the day before', today: "Today's changes", none: 'None yet. A change takes hold at the next hour.', takeBack: 'Take back', less: 'Fewer', more: 'More', was: 'was',
   free: 'no charge', costs: 'costs', saves: 'saves', from: `from`, shut: 'The grounds are closed. Nothing more can change today.',
   officers: 'Officers', officersNote: 'They count and are paid from 6 PM. More officers calm a tense zone.', onDuty: 'tonight', onShift: 'on shift', running: 'running', working: 'working',
   staff: 'Staff', staffNote: 'Gates keep the entry line short. Cleaning keeps litter down. Ride repairs get broken rides running.', move: 'Move', of: 'From department', to: 'To department', people: 'How many',
