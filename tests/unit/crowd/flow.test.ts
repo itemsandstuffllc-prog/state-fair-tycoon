@@ -200,7 +200,8 @@ describe('the stages', () => {
       expect(before.size).toBeGreaterThan(20);
       most.push(top); stayed.push(still / before.size);
     }
-    expect(most.reduce((a, b) => a + b, 0) / most.length).toBeGreaterThan(42);
+    // Measured 68 with the game's rules as they are. Before early arrivals sat down it was about 50, so the floor sits between the two.
+    expect(most.reduce((a, b) => a + b, 0) / most.length).toBeGreaterThan(55);
     // About a third keep their seats for the next act, and the rest make room.
     expect(stayed.reduce((a, b) => a + b, 0) / stayed.length).toBeLessThan(0.6);
     const full = rows.map((n, i) => n / room[i]!);
