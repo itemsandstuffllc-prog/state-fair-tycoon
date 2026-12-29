@@ -2187,11 +2187,44 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Saturday bus lot. A run-down fair's name is on its floor of 80%, so the
     cost there is fewer guests the next season, which one season's forecast
     cannot show. Is a first-season gain this large wanted?
+    Measured the same day over six seasons (twelve forecast fairs, the
+    player's price held, the manager moving the rest). Run-down fair: the
+    manager's $10.00 ends at a name of 92%, about 850,000 visitors in
+    season six and about $6.9M in all before loan payments; a gate held at
+    $12.50 ends at 86%, about 720,000 and about $7.8M. So at the run-down
+    fair a dear gate costs name and guests and still earns about $0.9M
+    more. Today's fair: $13.50 ends at 99% and about $3.9M; $17.00 has the
+    lender end all twelve runs. Still open: should the run-down fair
+    punish a dear gate more?
 105. **Open: the Prices tab's rough spots.** Should the "If you change it"
     lines show satisfaction too? Should the page say how many guests a low
     score costs next season? Should the headers of the grounds page and the
     planning page name the manager (under Greedy the Changes panel shows no
     officers tonight, which can look like a mistake)?
+106. **The Vendors tab, built December 29.** The fair's share of food
+    sales in steps of 2.5 points from the floor of 10% to 30%, the stands
+    by grade, and forecasts for this season, the first winter and six
+    seasons. Stand names and a mood column are left out: the names file
+    does not cover every stand, and the simulation has no mood before the
+    first day. Measured, balanced manager, twelve forecast fairs, in
+    order: share, commission this season, stands back after the first
+    winter, pop-ups and signature stands at season six, name, money over
+    six seasons, runs the lender ended.
+    Run-down fair: 10%: $272k, 99.0%, 1, 15, 96%, $7.36M, 2 of 12.
+    15% (the manager's): $398k, 98.8%, 12, 7, 92%, $6.86M, 2.
+    17.5%: $460k, 98.4%, 37, 3, 89%, $5.88M, 2.
+    25%: $637k, 96.3%, 65, 0, 81%, $3.65M, 2.
+    Today's fair: 10%: $0.97M, 98.8%, 0, 18, 102%, $2.50M, 3 of 12.
+    17% (the manager's): $1.59M, 97.1%, 0, 13, 99%, $3.90M, 3.
+    25%: $2.24M, 81.0%, 0, 1, 86%, -$1.04M, 7.
+    The slow trap holds at both fairs. At the run-down fair the harm is
+    stands not moving up a grade; few leave.
+107. **Open, from the Vendors tab.** The 10% floor is the best long-run
+    share at the run-down fair, better than the manager's 15%: should the
+    manager start lower, or is that the lesson? The lender ends 2 or 3 of
+    the 12 forecast runs even on the manager's own choices: is that the
+    difficulty to show? Should the names file grow so every stand has a
+    name?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
