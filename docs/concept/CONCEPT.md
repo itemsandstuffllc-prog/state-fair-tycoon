@@ -2177,7 +2177,8 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     confirm: the manager is part of a season's settings on every page, and
     orders belong to the manager they were given under. The mixed season
     of item 94 (days played by hand, then another manager) is retired.
-104. **Open: a dear gate pays well at once.** Forecast, balanced manager,
+104. **Overcharging on admission paid well at once (settled in items 112
+    and 115).** Forecast, balanced manager,
     average of twelve other seasons. Run-down fair: gate $10.00 gives about
     580,000 visitors, about $100,000 before the loan, satisfaction 57 and a
     name of 80%; gate $12.50 gives about 530,000, about $430,000, 49 and
@@ -2192,18 +2193,18 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     manager's $10.00 ends at a name of 92%, about 850,000 visitors in
     season six and about $6.9M in all before loan payments; a gate held at
     $12.50 ends at 86%, about 720,000 and about $7.8M. So at the run-down
-    fair a dear gate costs name and guests and still earns about $0.9M
+    fair overcharging cost name and guests and still earned about $0.9M
     more. Today's fair: $13.50 ends at 99% and about $3.9M; $17.00 has the
-    lender end all twelve runs. Still open: should the run-down fair
-    punish a dear gate more?
+    lender end all twelve runs. The question was: should the run-down fair
+    punish overcharging more?
     Decided December 29: "it should hurt more". Asked when, the designer
     chose "Both": a smaller first-season gain, and a loss over six seasons.
-    ("Dear gate" in these notes means an admission price set over what
-    guests think the fair is worth. From here on: "overcharging".) A rule
-    for it is being built in the simulation behind a new switch, with
-    these targets at a quarter over: the first-season gain cut to a third
-    or less, and six seasons at least $0.5M below the manager's price;
-    one step over costs little; an honest manager is untouched.
+    ("Overcharging" here means an admission price set over what guests
+    think the fair is worth.) A rule for it was built in the simulation
+    behind a new switch, with these targets at a quarter over: the
+    first-season gain cut to a third or less, and six seasons at least
+    $0.5M below the manager's price; one step over costs little; an
+    honest manager is untouched.
 105. **Open: the Prices tab's rough spots.** Should the "If you change it"
     lines show satisfaction too? Should the page say how many guests a low
     score costs next season? Should the headers of the grounds page and the
@@ -2294,7 +2295,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     seasons $7.84M and $5.90M (own: $6.94M); the lender ends 3.0% and
     13.6% of runs (own: 8.6%). One overcharged season and then fair
     prices costs $0.48M over six. A price at or under the worth is
-    unchanged. To be switched on in the game.
+    unchanged. Switched on in the game the same day (item 115).
 113. **Answers on the Security tab,** December 29. Should thin security
     hurt more at the run-down fair: "Yes". Should a night rule pay for
     itself: "Could there be random theft or vandalism over night? Calm
@@ -2326,6 +2327,34 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     lighting and cameras each earn back their price at a fair with thin
     cover; a manager with proper cover loses at most about $40,000 a
     season; the curfew pays only at a fair in real trouble at night.
+115. **Overcharging switched on in the game,** December 29. The rule of
+    item 112 joins the game's rules after the five balance fixes and the
+    shakedown day, and the house rules line ends "overcharging keeps
+    guests away". The rules as Addendum 10 measured them are frozen
+    (`RULES_BEFORE_OVERCHARGE`), so every older table is byte for byte
+    the same (122 files at 40 seeds). Of the pinned seasons only the
+    greedy manager's moved (seed 1: $552,901, $1,651,746 and $1,750,833
+    became $524,261, $1,365,574 and $1,464,661). The forecast at the
+    run-down fair now reads: $10.00 as before; $11.00 about 550,000
+    visitors and about $210,000 (was $280,000); $12.50 about 500,000 and
+    about $210,000 (was $435,000), and over six seasons a name of 85%,
+    about 670,000 visitors in season six and about $6.4M against the
+    manager's $6.9M (was $7.8M). The Prices screen says "You may take in
+    more this year, but fewer guests come, and it can cost the fair in
+    the seasons after." only where its scale reads "More than it is
+    worth", which is more than 5% over. Closer than that the rule takes
+    little, and 50 cents over still earns more over six seasons.
+    Open: at today's fair the manager's own $13.50 is 51 cents over the
+    worth of $12.99, so should he ask $13.00? At today's fair
+    overcharging still pays in the first season ($17.00 brings about
+    $520,000 more that year, and then the lender ends all twelve forecast
+    runs), because guests at a fair with a name of 95% or better forgive
+    the price for the season: should it hurt there too? At 10% over, the
+    twelve-run forecast still shows a gain over six seasons ($7.1M
+    against $6.9M) where 1,000 seeds show a loss of $0.24M; twelve runs
+    are too few to show a loss that small. Part 10 of the simulation
+    report was written before the switch and still says that nothing is
+    switched on; it was left so that its tables stay as measured.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
