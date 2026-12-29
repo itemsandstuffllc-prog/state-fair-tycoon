@@ -1883,7 +1883,10 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     first five on, a sound manager is fired in 5.5% of runs instead of 17.5% and
     earns $16.69M over ten seasons instead of $6.63M, which is more money than
     the late game has a use for yet. The full list, with what each one breaks, is in
-    `design/balance/fix-pick-list.md`. Default: none on until you pick.
+    `design/balance/fix-pick-list.md`. **Answered December 28:** the first five
+    are on in the game (item 71). The season page names them in one line. The
+    other four, and the shakedown day of Addendum 9, are off. The simulation's
+    tables still compare every switch on and off.
 42. **Milestone 2:** go ahead with "a day", and with which of four small choices?
     **Answered December 28:** a day takes about 20 minutes at normal speed, with
     pause and faster speeds, so there is time to manage while the fair runs. More
