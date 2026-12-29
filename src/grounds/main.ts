@@ -1,5 +1,5 @@
 import { setUpCredits } from '../credits.ts';
-import { followDay, keepAddress, readDay, seasonAddress } from '../day/address.ts';
+import { followDay, keepAddress, planAddress, readDay, seasonAddress } from '../day/address.ts';
 import { DayController } from '../day/controller.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
@@ -215,8 +215,11 @@ const panels = new DayView(get('fair-day'), day, {
   },
 });
 if (asked.hour) onClock = clockGoal;
-/** The season report is of the same season, with the same choices. */
-function linkSeason(): void { document.querySelector<HTMLAnchorElement>('header a')!.href = seasonAddress(day.settings, day.orders); }
+/** The season report and the planning page are of the same season, with the same choices. */
+function linkSeason(): void {
+  document.querySelector<HTMLAnchorElement>('header a')!.href = seasonAddress(day.settings, day.orders);
+  get<HTMLAnchorElement>('plan-link').href = planAddress(day.settings, day.orders);
+}
 linkSeason();
 // The clock hangs under the header, which grows when its title wraps.
 const header = document.querySelector('header')!;

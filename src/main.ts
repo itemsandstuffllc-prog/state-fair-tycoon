@@ -1,10 +1,10 @@
 import { setUpCredits } from './credits.ts';
-import { dayAddress, keepAddress, readDay, seasonAddress } from './day/address.ts';
+import { dayAddress, keepAddress, planAddress, readDay, seasonAddress, withManager } from './day/address.ts';
 import { fairName } from './fair-name.ts';
 import { DayTable, el, seasonSummary } from './page.ts';
-import { HAND_LABELS, handLine, inspectionText, walkText } from './labels.ts';
+import { HAND_LABELS, handLine, inspectionText, planLine, walkText } from './labels.ts';
 import { inspectionPriceFor, playSeason } from './season-run.ts';
-import { DEFAULT_SETTINGS, MANAGERS, MAX_SEED, STARTS, inspectionFromUrl, parseSeed, startFromUrl } from './settings.ts';
+import { DEFAULT_SETTINGS, MANAGERS, MAX_SEED, STARTS, inspectionFromUrl, managerFromUrl, parseSeed, startFromUrl } from './settings.ts';
 import { formatCount, formatMoney } from './format.ts';
 import type { ManagerId, Settings } from './settings.ts';
 
@@ -22,10 +22,13 @@ const played = readDay(location.search), given = played.orders ?? [];
 const same = (s: Settings): boolean => s.seed === played.settings.seed && s.start === played.settings.start && !s.inspection === !played.settings.inspection;
 const ordersFor = (s: Settings): typeof given => (same(s) ? given : []);
 
+// What the player set before opening comes in the address too. The form does not change it.
+const { plan } = played.settings;
+
 /** Reads the controls. Gives null when the seed is not one the simulation can use. */
 function readSettings(): Settings | null {
   const value = parseSeed(seed.value);
-  return value === null ? null : { seed: value, start: start.value as Settings['start'], manager: manager.value as ManagerId, ...(inspection.value ? { inspection: true } : {}) };
+  return value === null ? null : { seed: value, start: start.value as Settings['start'], manager: manager.value as ManagerId, ...(inspection.value ? { inspection: true } : {}), ...(plan ? { plan } : {}) };
 }
 
 /** Keeps the header in step with the controls. */
@@ -41,7 +44,11 @@ function showSettings(): void {
     const orders = ordersFor(settings);
     // It leads back to the last day that was played by hand.
     get<HTMLAnchorElement>('grounds-link').href = dayAddress(settings, orders.at(-1)?.day ?? 0, orders);
+    get<HTMLAnchorElement>('plan-link').href = planAddress(settings, orders);
   }
+  const own = planLine(plan, manager.value as ManagerId);
+  get('plan-note').textContent = own ?? '';
+  get('plan-note').hidden = own === null;
   const note = get('hand-note');
   note.hidden = given.length === 0;
   if (given.length > 0) note.textContent = settings && !same(settings) ? HAND_LABELS.left : HAND_LABELS.kept;
@@ -72,7 +79,7 @@ for (const [id, name] of Object.entries(MANAGERS)) manager.append(el('option', {
 seed.value = String(parseSeed(new URLSearchParams(location.search).get('seed') ?? '') ?? DEFAULT_SETTINGS.seed);
 inspection.value = inspectionFromUrl(location.search) ? '1' : '';
 start.value = startFromUrl(location.search);
-manager.value = DEFAULT_SETTINGS.manager;
+manager.value = managerFromUrl(location.search);
 showSettings();
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
@@ -80,7 +87,7 @@ get('controls').addEventListener('input', () => {
   showSettings();
   // The address keeps the choices, so opening it again brings them back.
   const settings = readSettings();
-  if (settings) keepAddress(`?${seasonAddress(settings, ordersFor(settings)).split('?')[1]!}`);
+  if (settings) keepAddress(`?${withManager(seasonAddress(settings, ordersFor(settings)), settings).split('?')[1]!}`);
 });
 get('controls').addEventListener('submit', async (event) => {
   event.preventDefault();

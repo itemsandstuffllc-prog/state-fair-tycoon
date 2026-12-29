@@ -1,0 +1,17 @@
+{
+  "steps": {
+    "gatePrice": { "by": 0.5, "least": 1, "most": 30 },
+    "parkingPrice": { "by": 1, "least": 0, "most": 40 },
+    "wristband": { "by": 1, "least": 10, "most": 80 }
+  },
+  "lots": 2,
+  "scale": { "about": 0.05, "reach": 0.5 },
+  "forecast": {
+    "seeds": [204, 311, 427, 538, 641, 752, 863, 974, 1085, 1196, 1207, 1318, 1429],
+    "played": 12,
+    "pause": 350,
+    "slice": 8,
+    "round": { "visitors": 10000, "visitorsChange": 1000, "money": 10000, "moneyChange": 10000, "satisfaction": 1, "name": 0.01 }
+  },
+  "ideas": { "gateUp": 0.25, "parking": 12, "saturdays": [3, 10] }
+}

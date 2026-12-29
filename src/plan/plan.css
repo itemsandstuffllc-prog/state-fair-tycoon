@@ -1,0 +1,104 @@
+/* The planning page, in the look of the grounds page's panels, whose colors and buttons it shares. This page scrolls, and its header stays in its place. */
+html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
+.plan { height: auto; min-height: 100vh; max-width: 1280px; margin: 0 auto; overflow: visible; background: none; padding: var(--t) var(--r) var(--b) var(--l); display: flex; flex-direction: column; gap: 12px; }
+.plan .soft { color: var(--soft); }
+.plan h2 { margin: 0; font-size: 17px; }
+.plan dl, .plan dd { margin: 0; }
+.plan strong, .plan dd { font-variant-numeric: tabular-nums; }
+.plan header { position: static; flex-wrap: wrap; justify-content: space-between; padding: 12px 16px; }
+.plan .card { box-shadow: 0 0 0 1px #0006; }
+
+#standing { display: flex; flex-wrap: wrap; gap: 4px 32px; }
+#standing dt, #forecast dt { color: var(--soft); }
+#standing dt { font-size: 13px; }
+#standing dd { font-size: 19px; font-weight: 700; }
+
+#tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+#tabs button { padding: 0 18px; }
+#tabs [aria-selected="true"] { background: var(--trim); border-color: var(--trim); color: #1d1d1d; }
+#tabs [aria-disabled="true"] { background: none; border-style: dashed; color: var(--soft); cursor: default; }
+#tabs small { margin-left: 6px; font-weight: 500; }
+
+#prices { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto 1fr auto; gap: 12px; align-items: start; }
+#prices[hidden] { display: none; }
+/* The forecast reaches past the prices beside it, and the middle row takes up the difference, so no gap opens on either side. */
+#set { grid-area: 1 / 1 / 2 / 2; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+#gate { grid-column: 1 / -1; }
+#expect { grid-area: 1 / 2 / 3 / 3; align-self: stretch; }
+#buses { grid-area: 2 / 1 / 4 / 2; }
+#after { grid-area: 3 / 2 / 4 / 3; display: grid; gap: 12px; }
+#prices section { padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+
+.price { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; }
+.price small { display: block; font-size: 13px; color: var(--soft); font-weight: 500; }
+.price .hand { display: flex; align-items: center; gap: 8px; }
+.price output { min-width: 78px; text-align: center; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#gate output { min-width: 112px; font-size: 32px; }
+.price button { width: 44px; padding: 0; font-size: 20px; }
+#prices .whose { grid-column: 1 / -1; color: var(--soft); font-size: 13px; }
+#prices .whose.own { color: var(--trim); }
+.plan button[aria-disabled="true"] { opacity: .45; cursor: default; }
+#tabs button[aria-disabled="true"] { opacity: 1; }
+
+#scale .bands { display: flex; height: 14px; border-radius: 7px; overflow: hidden; }
+#scale i { flex: 0 0 auto; }
+#scale [data-deal="good"] { background: #4f8fb8; }
+#scale [data-deal="about"] { background: #a5a8b0; }
+#scale [data-deal="over"] { background: #d9772f; flex: 1 1 0; }
+#scale b { position: relative; display: block; height: 16px; }
+#scale b::after { content: ""; position: absolute; top: 2px; left: calc(8px + var(--at) * (100% - 16px)); translate: -50% 0; border: 8px solid transparent; border-top: 0; border-bottom: 12px solid var(--ink); }
+#scale p { display: flex; justify-content: space-between; gap: 8px; color: var(--soft); font-size: 13px; line-height: 1.25; }
+#scale span { flex: 1; }
+#scale span:nth-child(2) { text-align: center; }
+#scale span:nth-child(3) { text-align: right; }
+#scale .here { color: var(--ink); font-weight: 700; }
+
+#days { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+#days button { min-height: 54px; padding: 0 4px; line-height: 1.3; }
+#days span { display: block; color: var(--soft); font-weight: 500; font-size: 14px; }
+#days button:not([data-lots="0"]) { border-color: var(--trim); box-shadow: inset 0 0 0 1px var(--trim); }
+#days button:not([data-lots="0"]) span { color: var(--trim); font-weight: 700; }
+
+#forecast { display: grid; gap: 8px; }
+#forecast, #idea-list { transition: opacity .2s; }
+:is(#forecast, #idea-list)[aria-busy="true"] { opacity: .65; }
+#forecast > div { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; }
+#forecast dd { font-weight: 700; }
+#forecast .soft { grid-column: 1 / -1; font-weight: 500; font-size: 13px; }
+#forecast-note, #idea-list { font-size: 14px; line-height: 1.35; }
+#forecast-note { font-size: 13px; }
+#idea-list { display: grid; gap: 8px; }
+#idea-list dt { font-weight: 700; }
+
+#orders:not(:empty) { padding: 10px 14px; border-left: 3px solid var(--trim); border-radius: 0 6px 6px 0; background: var(--body); }
+.plan nav { display: grid; gap: 8px; }
+.plan nav a { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1px solid var(--line); border-radius: 6px; background: var(--body); color: var(--trim); font-weight: 700; text-decoration: none; }
+.plan nav .main { background: var(--trim); border-color: var(--trim); color: #1d1d1d; font-size: 17px; }
+
+@media (max-width: 900px) {
+  #prices { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  #set, #expect, #buses, #after { grid-area: auto; }
+}
+@media (max-width: 640px) {
+  .plan { gap: 8px; }
+  #prices, #set { gap: 8px; }
+  .plan header { display: block; padding: 8px 12px; }
+  .plan header p { font-size: 14px; }
+  #standing { margin-top: 6px; justify-content: space-between; }
+  #standing { gap: 2px 12px; }
+  #standing dt { font-size: 12px; }
+  #standing dd { font-size: 16px; }
+  #tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #tabs button { padding: 0 2px; font-size: 14px; line-height: 1.15; }
+  #tabs small { display: block; margin: 0; font-size: 12px; }
+  #prices section { padding: 12px; gap: 8px; }
+  #gate output { min-width: 92px; font-size: 26px; }
+  #set > :not(#gate) .price { grid-template-columns: 1fr; }
+  #set > :not(#gate) .hand { justify-content: space-between; gap: 4px; }
+  #set > :not(#gate) output { min-width: 0; font-size: 22px; }
+  #worth { font-size: 14px; }
+  #days { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { #forecast, #idea-list { transition: none; } }
+/* The smallest phones: one price under the other. */
+@media (max-width: 370px) { #set { grid-template-columns: 1fr; } }

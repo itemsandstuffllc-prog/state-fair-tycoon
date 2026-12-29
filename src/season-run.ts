@@ -8,6 +8,7 @@ import { TUNABLES } from '@sim/tunables.ts';
 import type { DayState } from '@sim/core/day.ts';
 import type { SeasonState } from '@sim/core/season.ts';
 import type { KeptOrder } from './day/faults.ts';
+import { withPlan } from './plan/plan.ts';
 import { DEFAULT_SETTINGS } from './settings.ts';
 import type { BalanceSwitch, DayContext, DayResult, FairState, Policy, SeasonResult } from '@sim/core/types.ts';
 import type { Settings } from './settings.ts';
@@ -66,9 +67,9 @@ export function inspectionPriceFor(settings: Settings, rules: readonly BalanceSw
   return inspection.can ? inspection.price : null;
 }
 
-/** What the manager does with a fair, with the ride inspection booked if the settings ask for it and the rules have one. */
+/** What the manager does with a fair, with the player's own plan over it and the ride inspection booked if the settings ask for it and the rules have one. */
 export function policyFor(settings: Settings, opening: FairState): Policy {
-  const policy = BOTS[settings.manager].policy(opening, null);
+  const policy = withPlan(BOTS[settings.manager].policy(opening, null), settings.plan);
   return settings.inspection && opening.balance.shakedown ? { ...policy, shakedown: { ...policy.shakedown, inspection: true } } : policy;
 }
 

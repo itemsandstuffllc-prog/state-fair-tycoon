@@ -1,5 +1,7 @@
 import type { BOTS } from '@sim/bots.ts';
 import type { StartKind } from '@sim/core/types.ts';
+import { readPlan, writePlan } from './plan/plan.ts';
+import type { Plan } from './plan/plan.ts';
 
 /** One of the simulation's scripted managers. */
 export type ManagerId = keyof typeof BOTS;
@@ -11,6 +13,8 @@ export interface Settings {
   manager: ManagerId;
   /** Set when every ride is inspected before the season opens. Left out otherwise. */
   inspection?: boolean;
+  /** What the player has set himself before opening. Whatever it leaves out is up to the manager. Left out when the manager decides it all. */
+  plan?: Plan;
 }
 
 /** The managers on offer, with the name shown on the page. */
@@ -42,8 +46,17 @@ export function startFromUrl(query: string): StartKind {
 /** Whether the page's address asks for the ride inspection. Only ?inspection=1 does. */
 export const inspectionFromUrl = (query: string): boolean => new URLSearchParams(query).get('inspection') === '1';
 
-/** The part of an address that carries a season's settings: the seed, the start and the inspection if it is booked. The manager is left out. */
-export const settingsQuery = ({ seed, start, inspection }: Settings): Record<string, string> => ({ seed: String(seed), start, ...(inspection ? { inspection: '1' } : {}) });
+/** The player's plan in a page's address, or nothing when there is none that makes sense. */
+export const planFromUrl = (query: string): Plan | undefined => readPlan(new URLSearchParams(query).get('plan') ?? '');
+
+/** The manager named in a page's address. Any but the usual one is named there, so that the season page and the planning page speak of the same. */
+export function managerFromUrl(query: string): ManagerId {
+  const asked = new URLSearchParams(query).get('manager') ?? '';
+  return Object.hasOwn(MANAGERS, asked) ? asked as ManagerId : DEFAULT_SETTINGS.manager;
+}
+
+/** The part of an address that carries a season's settings: the seed, the start, the inspection if it is booked and the player's plan if there is one. The manager is left out. */
+export const settingsQuery = ({ seed, start, inspection, plan }: Settings): Record<string, string> => ({ seed: String(seed), start, ...(inspection ? { inspection: '1' } : {}), ...(writePlan(plan) ? { plan: writePlan(plan) } : {}) });
 
 /** Reads a typed seed. Gives null for anything but a whole number from 0 to MAX_SEED. */
 export function parseSeed(text: string): number | null {

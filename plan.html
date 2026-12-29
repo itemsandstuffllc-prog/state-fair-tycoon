@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Before opening: State Fair Tycoon</title>
+<link rel="icon" href="data:,">
+<!-- The game's dark panels, colors and buttons come from the grounds page. plan.css only lays this page out. -->
+<link rel="stylesheet" href="./src/grounds/grounds.css">
+<link rel="stylesheet" href="./src/plan/plan.css">
+</head>
+<body class="plan">
+<header class="card">
+  <div>
+    <h1>Before opening</h1>
+    <p><strong id="fair-name"></strong> <span id="season-line" class="soft"></span></p>
+  </div>
+  <dl id="standing"></dl>
+</header>
+<div id="tabs" role="tablist" aria-label="Before opening"></div>
+<div id="orders" role="status"></div>
+<main>
+<div id="prices">
+  <div id="set">
+    <section id="gate" class="card" aria-labelledby="gatePrice-title">
+      <div id="gatePrice"></div>
+      <div id="scale" aria-hidden="true"><div class="bands"><i data-deal="good"></i><i data-deal="about"></i><i data-deal="over"></i></div><b></b><p><span></span><span></span><span></span></p></div>
+      <p id="worth"></p>
+      <p id="tickets" class="soft"></p>
+    </section>
+    <section class="card" aria-labelledby="parkingPrice-title">
+      <div id="parkingPrice"></div>
+      <p id="spaces" class="soft"></p>
+    </section>
+    <section class="card" aria-labelledby="wristband-title">
+      <div id="wristband"></div>
+      <p id="wristband-note" class="soft"></p>
+    </section>
+  </div>
+  <section id="expect" class="card" aria-labelledby="expect-title">
+    <h2 id="expect-title"></h2>
+    <dl id="forecast"></dl>
+    <p id="forecast-note" class="soft"></p>
+  </section>
+  <section id="buses" class="card" aria-labelledby="buses-title">
+    <h2 id="buses-title"></h2>
+    <p id="buses-note" class="soft"></p>
+    <p id="buses-whose" class="whose"></p>
+    <div id="days" role="group" aria-labelledby="buses-title"></div>
+    <p id="bill" role="status"></p>
+  </section>
+  <div id="after">
+    <section id="ideas" class="card" aria-labelledby="ideas-title" hidden>
+      <h2 id="ideas-title"></h2>
+      <dl id="idea-list"></dl>
+    </section>
+    <nav aria-label="Go on">
+      <a id="run-link" class="main" href="./index.html"></a>
+      <a id="grounds-link" href="./grounds.html"></a>
+      <button id="reset" type="button"></button>
+      <p id="grounds-note" class="soft" hidden></p>
+    </nav>
+  </div>
+</div>
+</main>
+<p id="spoken" class="unseen" role="status"></p>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script type="module" src="./src/plan/main.ts"></script>
+</body>
+</html>
