@@ -2008,9 +2008,11 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     through a line where it bends and passers-by bunching.
 73. **Hometown Showcase:** decided December 28: build the hall.
 74. **The pin over the theater:** decided December 28: "it should be there
-    during the event". The gold pin stays visible while an act is on. It
-    lifts above the stage roof so it does not cover the performers, and
-    drops back afterward.
+    during the event". The gold pin stays visible while an act is on. At
+    first it lifted above the stage roof, which made it float over the grass
+    from the side turns. Since the polish pass (item 82) it steps a little
+    toward the audience and comes down, so it sits over the benches from
+    every turn, clear of the performers, and goes back afterward.
 75. **The lifted duck and its net:** decided December 28: fine that they grow
     a little while up, so the lift is easy to spot.
 76. **The pony stall's height:** decided December 28: fine that it now stands
