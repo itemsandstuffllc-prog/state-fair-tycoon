@@ -2164,6 +2164,34 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     day, kept in the address, with a forecast averaged over other seeds.
     Whatever the player does not set stays with the manager chosen in the
     season page's form. Prices can be set only before opening for now.
+    As built on December 29: "What to expect" shows visitors, money before
+    the loan payment, guest satisfaction, the fair's name after the season
+    and the days the lots fill, each against the manager's prices, plus
+    four "If you change it" lines. Orders given on the grounds belong to
+    the prices they were given under.
+103. **Three answers on the Prices tab,** December 29: "1. 3 , 2. In
+    dollars, 3. Yes". Bus lots go to three a day, like the Changes panel on
+    the grounds. The gate scale also says what the fair is worth in dollars.
+    The grounds page follows the manager picked on the season page. Built
+    the same day. Following from the third answer, and for the designer to
+    confirm: the manager is part of a season's settings on every page, and
+    orders belong to the manager they were given under. The mixed season
+    of item 94 (days played by hand, then another manager) is retired.
+104. **Open: a dear gate pays well at once.** Forecast, balanced manager,
+    average of twelve other seasons. Run-down fair: gate $10.00 gives about
+    580,000 visitors, about $100,000 before the loan, satisfaction 57 and a
+    name of 80%; gate $12.50 gives about 530,000, about $430,000, 49 and
+    80%. Today's fair: gate $13.50 gives about 1,010,000, about $1,000,000,
+    71 and 99%; gate $17.00 gives about 900,000, about $1,520,000, 62 and
+    92%. Seed 1 itself went from $560,358 to $906,856 at $12.50 with one
+    Saturday bus lot. A run-down fair's name is on its floor of 80%, so the
+    cost there is fewer guests the next season, which one season's forecast
+    cannot show. Is a first-season gain this large wanted?
+105. **Open: the Prices tab's rough spots.** Should the "If you change it"
+    lines show satisfaction too? Should the page say how many guests a low
+    score costs next season? Should the headers of the grounds page and the
+    planning page name the manager (under Greedy the Changes panel shows no
+    officers tonight, which can look like a mistake)?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
