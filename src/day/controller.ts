@@ -3,7 +3,7 @@ import { advanceHour, dayOver, playThrough } from '@sim/core/day.ts';
 import type { DayState } from '@sim/core/day.ts';
 import { beginSeason, openDay } from '@sim/core/season.ts';
 import type { SeasonState } from '@sim/core/season.ts';
-import type { DayContext, FairState, Policy } from '@sim/core/types.ts';
+import type { DayContext, DayResult, FairState, Policy } from '@sim/core/types.ts';
 import { crowdIn } from '../crowd/numbers.ts';
 import type { HourCrowd } from '../crowd/numbers.ts';
 import { bookDay, openFair } from '../season-run.ts';
@@ -13,9 +13,12 @@ import { FAIR_HOURS, hoursDue, inHour, newClock, tickClock } from './clock.ts';
 import type { DayClock } from './clock.ts';
 import { canGive, give, keyOf, standing, toChange, valueNow } from './orders.ts';
 import type { Given, Order } from './orders.ts';
-import { easeReading, readHour } from './readings.ts';
+import { booksSoFar, easeReading, readHour } from './readings.ts';
 import type { Reading } from './readings.ts';
 import { storyOf } from './story.ts';
+import { effectsOf } from './weather-effects.ts';
+import { easeZone, zonesIn } from './zone-hour.ts';
+import type { ZoneHour } from './zone-hour.ts';
 
 /** Runs one day of the fair on a clock, an hour at a time, with the simulation's own steps. It draws nothing. */
 export class DayController {
@@ -28,6 +31,8 @@ export class DayController {
   readings: Reading[] = [];
   /** Who was where in each hour played so far, for the figures on the grounds. */
   crowds: HourCrowd[] = [];
+  /** The numbers of each zone for each hour played so far, in the simulation's order. */
+  zones: ZoneHour[][] = [];
   /** One or two sentences for each hour played so far. */
   stories: string[][] = [];
   /** Orders waiting for the next hour. They can still be taken back. */
@@ -44,6 +49,8 @@ export class DayController {
   private readonly before: SeasonState[];
   /** The day at 9:00 and after each hour played. */
   private states: DayState[] = [];
+  /** The day's books at the end of the last hour played. */
+  private books: DayResult | null = null;
   private readonly step: typeof advanceHour;
 
   /** Sets up the season the settings give. `step` plays an hour, and is there so a test can watch it. */
@@ -74,6 +81,9 @@ export class DayController {
   /** The numbers to show at this moment, on their way from the last hour to this one. Null at 9:00. */
   get shown(): Reading | null { const now = this.reading; return now && easeReading(this.readings.at(-2), now, inHour(this.clock.hour)); }
 
+  /** The numbers of a zone to show at this moment, in step with those of the whole fair. Null at 9:00. */
+  zoneShown(zone: number): ZoneHour | null { const now = this.zones.at(-1)?.[zone]; return now ? easeZone(this.zones.at(-2)?.[zone], now, inHour(this.clock.hour)) : null; }
+
   /** Goes to 9:00 of a day and waits there. The days before it are played through untouched first. */
   open(day: number): void {
     while (this.before.length <= day) {
@@ -85,6 +95,8 @@ export class DayController {
     this.states = [openDay(this.opening, this.policy, this.before[day]!)];
     this.readings = [];
     this.crowds = [];
+    this.zones = [];
+    this.books = null;
     this.stories = [];
     this.queue = [];
     this.done = [];
@@ -147,17 +159,19 @@ export class DayController {
   private catchUp(): boolean {
     const due = hoursDue(this.clock.hour), from = this.readings.length;
     while (this.readings.length < due) {
-      const orders = this.queue;
-      this.states.push(orders.length > 0 ? this.step(this.state, toChange(orders.map((q) => q.order), this.state)) : this.step(this.state));
+      const orders = this.queue, change = orders.length > 0 ? toChange(orders.map((q) => q.order), this.state) : undefined;
+      this.states.push(change ? this.step(this.state, change) : this.step(this.state));
       this.queue = [];
       this.done = [...this.done, ...orders];
       this.version++;
-      const reading = readHour(this.states, this.before[this.day]!), { inputs, now } = this.state;
+      const was = this.states.at(-2)!, books = booksSoFar(this.states, this.before[this.day]!), reading = readHour(this.states, this.before[this.day]!, books), { inputs, now } = this.state, crowd = crowdIn(was, this.state);
       this.readings.push(reading);
-      this.crowds.push(crowdIn(this.states.at(-2)!, this.state));
+      this.crowds.push(crowd);
+      this.zones.push(zonesIn(was, this.state, crowd, reading, { before: this.books, after: books }));
+      this.books = books;
       this.stories.push(storyOf({
         reading, before: this.readings.at(-2) ?? null, weather: this.context, concert: inputs.hallGuests, show: now.show, closeHour: now.closeHour,
-        changes: orders, incidents: now.incidents.filter((i) => i.hour === reading.hour),
+        changes: orders, incidents: now.incidents.filter((i) => i.hour === reading.hour), effects: effectsOf(was, this.state, crowd, change),
       }));
     }
     if (dayOver(this.state) && !this.report) this.report = bookDay(this.before[this.day]!, this.state).played;

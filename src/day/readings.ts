@@ -111,9 +111,9 @@ export function linesIn(before: DayState, after: DayState): WaitLine[] {
 /** The mood that goes with a tension score, by the simulation's own two marks. */
 export const moodOf = (tension: number): Mood => (tension >= T.tension.red ? 'tense' : tension >= T.tension.amber ? 'restless' : 'calm');
 
-/** Reads the last hour played. The states run from 9:00, one for each hour, and the season holds the days before this one. */
-export function readHour(states: readonly DayState[], season: SeasonState): Reading {
-  const after = states.at(-1)!, before = states.at(-2)!, { now } = after, hour = now.hour - 1, books = booksSoFar(states, season);
+/** Reads the last hour played. The states run from 9:00, one for each hour, and the season holds the days before this one. Whoever has the books of the hour already can hand them in. */
+export function readHour(states: readonly DayState[], season: SeasonState, books: DayResult = booksSoFar(states, season)): Reading {
+  const after = states.at(-1)!, before = states.at(-2)!, { now } = after, hour = now.hour - 1;
   const income = total(dayIncome(books)), costs = total(dayCosts(books));
   return {
     hour, guests: now.hourlyCrowd[hour]!, arrivals: cameIn(after) - cameIn(before), income, costs, net: income - costs, satisfaction: books.satisfaction,

@@ -15,6 +15,7 @@ import { SHOWCASE, inFront, plainBricksOf, showcasesOf } from '../grounds/showca
 import type { Standing } from '../grounds/showcase-plan.ts';
 import { STYLE } from '../grounds/style.ts';
 import { Ground, solidsOf, standsIn } from './ground.ts';
+import { coversOf } from './cover.ts';
 import { kidGround, onKidGround } from './kids.ts';
 import type { KidGround } from './kids.ts';
 import { CROWD } from './settings.ts';
@@ -25,14 +26,14 @@ import { seatsOf } from './theater.ts';
 
 const G = CROWD.ground, P = CROWD.places;
 
-/** What a place is. Halls and restrooms have an inside where nobody is seen. A ticket window, an entry and an exit are the lines at the main gate: nobody picks them, they are on the way. */
-export type PlaceKind = 'ticket' | 'entry' | 'exit' | 'stand' | 'ride' | 'game' | 'lift' | 'hall' | 'restroom' | 'service' | 'stage' | 'shade' | 'look';
+/** What a place is. Halls and restrooms have an inside where nobody is seen. A ticket window, an entry and an exit are the lines at the main gate: nobody picks them, they are on the way. A cover is a place to wait out of the weather: only rain, a storm or the heat of the day sends anybody there. */
+export type PlaceKind = 'ticket' | 'entry' | 'exit' | 'stand' | 'ride' | 'game' | 'lift' | 'hall' | 'restroom' | 'service' | 'stage' | 'shade' | 'look' | 'cover';
 /** A spot to stand on and which way to look, or to sit on when it has a seat, which is how high it is in metres. */
 export interface Slot { x: number; z: number; turn: number; seat?: number; /** Where a straight way would cross a bench: the way to it from outside, round the left end of the row and round the right. */ ways?: readonly [readonly Point[], readonly Point[]] }
 /** The deck of a stage: its middle, the way to its audience, how high it is and how far it reaches. */
 export interface Deck { x: number; z: number; turn: number; high: number; wide: number; deep: number }
 /** Somewhere to go: its zone in the simulation's order, the knot of the network it hangs on, the first spot, and a spot for everybody else. A line's spots run from its head. */
-export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number; /** Of a stage: where its performers stand. */ deck?: Deck; /** Of a stage: the part of its spots that its fullest audience takes. */ fill?: number; /** Made for children, by the map. */ kids?: boolean }
+export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number; /** Of a stage: where its performers stand. */ deck?: Deck; /** Of a stage: the part of its spots that its fullest audience takes. */ fill?: number; /** Made for children, by the map. */ kids?: boolean; /** Keeps the rain off: a roof, an awning or the big umbrella. A tree only gives shade. */ dry?: boolean }
 /** A knot: a spot with its zone, or -1 outside the gates. */
 export interface Knot { x: number; z: number; zone: number }
 /** A way from one knot to another, with how far to either side it is clear. */
@@ -58,6 +59,8 @@ export class Walks {
   /** The ground that the map gives to children, and the knots on it. */
   readonly young: KidGround;
   readonly kidKnots = new Set<number>();
+  /** How many knots there are without those that only lead to a cover, which come last. Nobody strolls to these. */
+  readonly own: number;
   private readonly map: GroundsMap;
   private readonly gradeOf: (index: number) => Grade;
   private readonly zoneOf: (id: string | null | undefined) => number;
@@ -85,8 +88,10 @@ export class Walks {
     this.join();
     this.layGateLines();
     this.layPlaces();
+    this.own = this.knots.length;
+    this.layCovers();
     this.young = kidGround(map);
-    this.knots.forEach((k, i) => { if (k.zone >= 0 && onKidGround(this.young, [k.x, k.z])) this.kidKnots.add(i); });
+    this.knots.forEach((k, i) => { if (i < this.own && k.zone >= 0 && onKidGround(this.young, [k.x, k.z])) this.kidKnots.add(i); });
     for (const p of this.places) if (onKidGround(this.young, [p.at.x, p.at.z])) p.kids = true;
   }
 
@@ -461,6 +466,23 @@ export class Walks {
     });
   }
 
+  /** Places to wait out of the weather. Each hangs on the network by a straight way of its own, so that no way that people take on a dry day changes. */
+  private layCovers(): void {
+    const taken = this.places.flatMap((p) => p.slots), doors = this.places.filter((p) => p.inside), { door } = CROWD.cover.eave, room = new Map<string, Slot[]>();
+    for (const t of taken) { const key = `${Math.floor(t.x / 4)},${Math.floor(t.z / 4)}`; room.set(key, [...(room.get(key) ?? []), t]); }
+    const near = (s: Slot): boolean => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const t of room.get(`${Math.floor(s.x / 4) + a},${Math.floor(s.z / 4) + b}`) ?? []) if (Math.hypot(t.x - s.x, t.z - s.z) < P.gap * 0.95) return true; return false; };
+    for (const c of coversOf(this.map, this.gradeOf)) {
+      if (c.kind === 'umbrella') { for (const p of this.places) if (p.kind === 'shade' && c.dry && p.slots.every((s) => inside([s.x, s.z], c.dry!))) p.dry = true; continue; }
+      const slots = c.spots.filter((s) => (c.by || this.ground.roomAt(s.x, s.z) >= G.body) && !near(s) && !doors.some((d) => Math.hypot(d.at.x - s.x, d.at.z - s.z) < door)), middle = c.by ?? slots[Math.floor(slots.length / 2)];
+      if (slots.length < 2 || !middle || this.ground.roomAt(middle.x, middle.z) < G.body) continue;
+      const zone = this.zoneAt(middle.x, middle.z), at = this.about(middle.x, middle.z, G.direct).find((k) => k < this.own && this.links[k]!.length > 0 && this.knots[k]!.zone === zone && this.ground.roomAlong([this.knots[k]!.x, this.knots[k]!.z], [middle.x, middle.z]) >= G.body + G.margin + G.slim);
+      if (at === undefined) continue;
+      const knot = this.knot([middle.x, middle.z], zone);
+      if (!this.link(at, knot, 1.2, G.slim)) continue;
+      this.places.push({ kind: 'cover', id: c.id, zone, knot, at: middle, slots, line: false, inside: false, sort: 0, dry: c.kind !== 'tree' });
+    }
+  }
+
   /** The next knot on the way to a goal, from every knot. The first time it is asked for it is worked out from the goal outward. */
   wayTo(goal: number): Int16Array {
     let way = this.ways.get(goal);
@@ -472,11 +494,13 @@ export class Walks {
   farTo(goal: number): Float32Array { if (!this.far.has(goal)) this.wayTo(goal); return this.far.get(goal)!; }
 
   private search(goal: number): Int16Array {
-    const n = this.knots.length, next = new Int16Array(n).fill(-1), far = new Float64Array(n).fill(Infinity), heap: number[] = [], costs: number[] = [];
+    const n = this.knots.length, own = this.own ?? n, next = new Int16Array(n).fill(-1), far = new Float64Array(n).fill(Infinity), heap: number[] = [], costs: number[] = [];
     const push = (k: number, c: number): void => { let i = heap.push(k) - 1; costs.push(c); while (i > 0) { const up = (i - 1) >> 1; if (costs[up]! <= c) break; heap[i] = heap[up]!; costs[i] = costs[up]!; i = up; } heap[i] = k; costs[i] = c; };
     const pop = (): [number, number] => { const k = heap[0]!, c = costs[0]!, last = heap.pop()!, end = costs.pop()!, m = heap.length; if (m) { let i = 0; for (;;) { let j = 2 * i + 1; if (j >= m) break; if (j + 1 < m && costs[j + 1]! < costs[j]!) j++; if (costs[j]! >= end) break; heap[i] = heap[j]!; costs[i] = costs[j]!; i = j; } heap[i] = last; costs[i] = end; } return [k, c]; };
     far[goal] = 0; push(goal, 0);
-    while (heap.length) { const [k, c] = pop(); if (c > far[k]!) continue; for (const l of this.links[k]!) { const d = c + l.cost; if (d < far[l.to]!) { far[l.to] = d; next[l.to] = k; push(l.to, d); } } }
+    while (heap.length) { const [k, c] = pop(); if (c > far[k]!) continue; for (const l of this.links[k]!) { const d = c + l.cost; if (l.to < own && d < far[l.to]!) { far[l.to] = d; next[l.to] = k; push(l.to, d); } } }
+    // Each cover hangs on one knot and leads nowhere, so it is added at the end, and what is found before is the same as without it.
+    for (let i = own; i < n; i++) if (i !== goal) { const l = this.links[i]![0]!; far[i] = far[l.to]! + l.cost; next[i] = l.to; }
     this.far.set(goal, Float32Array.from(far));
     return next;
   }

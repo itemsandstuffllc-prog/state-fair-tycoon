@@ -199,7 +199,7 @@ describe('what people do', () => {
     expect(longest(10, 'ride', 0)).toBeGreaterThan(8);
   }, 30_000);
   it('rest in the shade on a hot day', () => {
-    const shade = (c: Crowd): number => people(c, (p) => p.place?.kind === 'shade' && [0, 1, 2, 3].includes(p.zone)), hot = crowdsOf(10, 'rundown', 0);
+    const shade = (c: Crowd): number => people(c, (p) => (p.place?.kind === 'shade' || p.place?.kind === 'cover') && [0, 1, 2, 3].includes(p.zone)), hot = crowdsOf(10, 'rundown', 0);
     expect(at(hot, 4, shade, [3])).toBeGreaterThan(1.5 * at(saturday, 4, shade, [3]));
   }, 30_000);
   it('go indoors in a storm, and to no barn once those have closed', () => {

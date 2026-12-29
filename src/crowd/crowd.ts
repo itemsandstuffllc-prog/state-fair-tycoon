@@ -1,3 +1,4 @@
+import { TUNABLES } from '@sim/tunables.ts';
 import { inHour } from '../day/clock.ts';
 import { DAY } from '../day/settings.ts';
 import { CROWD as SET } from '../people/settings.ts';
@@ -6,6 +7,7 @@ import type { Seen } from '../grounds/camera.ts';
 import { lengthOf, random } from '../grounds/shapes.ts';
 import { ACTS } from './acts.ts';
 import type { Act } from './acts.ts';
+import { brollyFor } from './brolly.ts';
 import type { Maker } from './folk.ts';
 import { childShare } from './kids.ts';
 import { makeParty } from './looks.ts';
@@ -31,7 +33,7 @@ import type { Door, Place, PlaceKind, Slot, Walks } from './walk.ts';
 // How many belong in each zone comes from the simulation. A party that is one too many where it is goes to a zone that has too few. It walks there if anybody
 // can see it. Out of sight, or indoors, it takes the short way: it is put where it was going. That is the only way anybody is moved, added or taken away.
 
-const { walk: W, stay: STAY, line: L, want: WANT, time: T } = CROWD, TAU = 2 * Math.PI;
+const { walk: W, stay: STAY, cover: COVER, line: L, want: WANT, time: T } = CROWD, TAU = 2 * Math.PI;
 const KINDS_OF_PLACE = ['stand', 'ride', 'game', 'lift', 'hall', 'restroom', 'service', 'stage', 'shade', 'look'] as const;
 
 /** What a party is doing. */
@@ -79,6 +81,8 @@ export interface Party {
   show: number;
   /** Still outside the gates. */
   out: boolean;
+  /** On its way under cover with what it bought in its hands. */
+  fed: boolean;
   /** Its place in its list, so that it can leave it at once. */
   at: number; cell: number;
 }
@@ -100,13 +104,17 @@ export interface Figures {
   act: Uint8Array; many: Uint8Array; seat: Float32Array;
   /** For each figure: how high the ground is under it. Only the rows of the theater are raised. */
   floor: Float32Array;
+  /** For each figure: the umbrella it holds up now, 0 for none, or the place of its colour in the list, from 1. */
+  brolly: Uint8Array;
   /** How many are in the picture now. */
   count: number;
 }
 
 /** What a party does where it stays, by the kind of place. At a stand or a ride this is after the line. */
-const BUSY: Partial<Record<PlaceKind, Act>> = { stand: 'eat', ride: 'board', lift: 'board', game: 'play', stage: 'stage', shade: 'rest', look: 'look' };
+const BUSY: Partial<Record<PlaceKind, Act>> = { stand: 'eat', ride: 'board', lift: 'board', game: 'play', stage: 'stage', shade: 'rest', look: 'look', cover: 'rest' };
 const WALKS = ACTS.indexOf('walk'), LINE = ACTS.indexOf('line'), PAUSE = ACTS.indexOf('pause'), COME = DAY.zones.map((id) => (SET.young.come as Record<string, number>)[id] ?? 0), GAP = CROWD.places.gap, G_ROOM = CROWD.ground.most;
+/** The size of a square patch of ground that the covers are listed by, in metres. */
+const PATCH = 30, patchOf = (x: number, z: number): number => Math.floor(x / PATCH) * 1000 + Math.floor(z / PATCH);
 const between = ([a, b]: readonly number[], t: number): number => a! + (b! - a!) * t;
 
 /** The people of the fair. */
@@ -184,6 +192,12 @@ export class Crowd {
   /** The way round the benches that a figure has yet to walk to its spot, or out from it. */
   private readonly route: (readonly Point[] | null)[]; private readonly turnAt: Uint8Array;
   private readonly own: Uint8Array; private readonly shown: Uint8Array;
+  /** The umbrella each figure has along, up or not. */
+  private readonly brolly: Uint8Array;
+  /** How many more people of each zone are to rest in the shade now, by the simulation's own share. */
+  private readonly shadeRoom: number[] = Array<number>(ZONES).fill(0);
+  /** The places to wait out of the weather, by square patches of the ground. */
+  private readonly covers = new Map<number, number[]>();
   private readonly heads = new Int32Array(4096); private readonly after: Int32Array; private readonly party: Int32Array;
   /** Where each figure of the picture was in the last one, how fast it means to go now, and how fast it went. */
   private readonly old: Float32Array; private readonly going: Float32Array; private readonly went: Float32Array;
@@ -215,14 +229,15 @@ export class Crowd {
     this.x = f(); this.z = f(); this.h = f(); this.step = f(); this.swing = f(); this.settled = f(); this.tx = f(); this.tz = f(); this.th = f(); this.ty = f(); this.y = f(); this.spot = f(); this.goes = f(); this.wake = new Float64Array(most); this.ahead = new Int32Array(most); this.lined = new Uint8Array(most); this.route = Array<readonly Point[] | null>(most).fill(null); this.turnAt = new Uint8Array(most);
     this.round = Array<Turn[] | null>(most).fill(null); this.tried = new Float64Array(most); this.partyOf = Array<Party | null>(most).fill(null);
     this.old = new Float32Array(most * 2); this.going = f(); this.went = f();
-    this.own = new Uint8Array(most); this.shown = new Uint8Array(most); this.after = new Int32Array(most); this.party = new Int32Array(most);
-    this.figures = { pose: new Float32Array(most * 4), move: new Float32Array(most * 4), speed: f(), pace: f(), act: new Uint8Array(most), many: new Uint8Array(most), seat: f(), floor: f(), count: 0 };
+    this.own = new Uint8Array(most); this.brolly = new Uint8Array(most); this.shown = new Uint8Array(most); this.after = new Int32Array(most); this.party = new Int32Array(most);
+    this.figures = { pose: new Float32Array(most * 4), move: new Float32Array(most * 4), speed: f(), pace: f(), act: new Uint8Array(most), many: new Uint8Array(most), seat: f(), floor: f(), brolly: new Uint8Array(most), count: 0 };
     this.spots = Array.from({ length: ZONES }, (_, z) => Object.fromEntries(KINDS_OF_PLACE.map((k) => [k, this.places.flatMap((p, i) => (p.zone === z && p.kind === k ? [i] : []))])) as Record<PlaceKind, number[]>);
     this.gateKnots = new Set(walks.doors.flatMap((d) => (d.kind === 'gate' ? d.knots.slice(1) : [])));
     const outside = new Set(walks.doors.flatMap((d) => (d.kind === 'bus' ? [] : d.knots.slice(0, 2))));
-    this.knotsIn = Array.from({ length: ZONES }, (_, z) => walks.knots.flatMap((k, i) => (k.zone === z && !outside.has(i) && walks.links[i]!.some((l) => l.room > W.room) ? [i] : [])));
+    this.knotsIn = Array.from({ length: ZONES }, (_, z) => walks.knots.flatMap((k, i) => (k.zone === z && i < walks.own && !outside.has(i) && walks.links[i]!.some((l) => l.to < walks.own && l.room > W.room) ? [i] : [])));
     this.goalsIn = this.knotsIn.map((list) => { const every = Math.max(1, list.length / W.goals); return Array.from({ length: Math.min(W.goals, list.length) }, (_, i) => list[Math.floor(i * every)]!); });
     this.places.forEach((p, i) => this.indexOf.set(p, i));
+    this.places.forEach((p, i) => { if (p.kind !== 'cover' && p.kind !== 'shade') return; const key = patchOf(p.at.x, p.at.z), list = this.covers.get(key); if (list) list.push(i); else this.covers.set(key, [i]); });
     const middle = this.knotsIn.map((list) => { const n = Math.max(1, list.length); return [list.reduce((a, k) => a + walks.knots[k]!.x, 0) / n, list.reduce((a, k) => a + walks.knots[k]!.z, 0) / n] as const; });
     this.doorsNear = middle.map(([mx, mz], z) => this.places.flatMap((p, i) => (p.inside ? [i] : [])).sort((a, b) => { const p = this.places[a]!, q = this.places[b]!; return (p.zone === z ? 0 : Math.hypot(p.at.x - mx, p.at.z - mz)) - (q.zone === z ? 0 : Math.hypot(q.at.x - mx, q.at.z - mz)); }).slice(0, 12));
     this.clear();
@@ -260,13 +275,15 @@ export class Crowd {
     this.hour = crowds[last];
     this.wanted = wantedAt(crowds[last - 1], crowds[last], inHour(hour), this.most * T.room);
     if (last < 0) { if (this.parties.length || this.now > 0) this.clear(); this.now = this.control = now; return; }
-    if (jump || (first && now > T.jump)) { this.clear(); this.now = this.control = now; this.setLines(); this.fill(); for (const i of this.stages) this.seat(i); this.full.clear(); this.settleLines(); return; }
+    if (jump || (first && now > T.jump)) { this.clear(); this.now = this.control = now; this.setLines(); this.fill(); for (const i of this.stages) this.seat(i); this.full.clear(); this.settleLines(); this.shelter(true); return; }
     const dt = now - this.now;
     this.now = now;
     if (dt <= 0) return;
+    const before = this.control;
     while (this.control + T.control <= now) { this.control += T.control; this.steer(); this.lookAgain(); }
     this.serve();
     for (let i = this.parties.length - 1; i >= 0; i--) { const p = this.parties[i]!; for (let k = 0; p.t1 <= now && k < 40 && this.parties[i] === p; k++) this.on(p); }
+    if (this.control > before) this.shelter();
   }
 
   // ---- What the simulation asks for ----
@@ -358,6 +375,51 @@ export class Crowd {
     return !p.folk.some((i) => (this.shown[i] && this.inSight(this.x[i]!, this.z[i]!)) || (this.own[i] && this.inSight(this.tx[i]!, this.tz[i]!)));
   }
 
+  // ---- Out of the weather ----
+
+  /** True when a party only waits: it talks, eats, rests or looks at something, and is not in a line, at a game, on a ride or before a stage. */
+  waitsAbout(p: Party): boolean { return p.doing === 'stay' && !p.leaving && !p.rising && COVER.busy.includes(p.busy) && p.place?.kind !== 'stage'; }
+
+  /** True when a party stands where the weather of this hour does not reach it: under a roof in the rain, and in any shade in the heat. */
+  sheltered(p: Party): boolean { return p.doing === 'inside' || (p.doing === 'stay' && !!p.place && (this.hour?.sky === 'rain' ? p.place.dry === true : p.place.kind === 'cover' || p.place.kind === 'shade')); }
+
+  /** The nearest place out of the weather that is open, has room for a party and is not too far on foot. -1 when there is none. In the heat people like shade best where somebody sits already. It asks how many they are and never who. */
+  coverFor(p: Party): number {
+    const [x, z] = this.spotOf(p), near: [number, number][] = [], reach = COVER.reach, n = Math.ceil(reach / PATCH), key = patchOf(x, z), hot = this.hour?.sky === 'heat';
+    for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (const i of this.covers.get(key + a * 1000 + b) ?? []) { const { at } = this.places[i]!, d = Math.hypot(at.x - x, at.z - z); if (d <= reach && this.places[i] !== p.place) near.push([d - (hot && this.taken.get(i)!.some((n) => n > 0) ? COVER.company : 0), i]); }
+    near.sort((u, v) => u[0] - v[0]);
+    for (const [, i] of near) { const place = this.places[i]!; if (this.open(place) && this.roomAt(i, p) && this.together(place, this.taken.get(i)!, p.folk.length, 0) && this.walks.farTo(place.knot)[p.knot]! <= COVER.way) return i; }
+    return -1;
+  }
+
+  /**
+   * In the rain everybody who only waits goes under the nearest roof, awning or umbrella that has room. In the heat of the day people go to the shade until as many
+   * rest there as the simulation says. `now` puts them there at once, for a clock that has jumped, with a part of those who stroll, who would have gone there by then.
+   */
+  private shelter(now = false): void {
+    const sky = this.hour?.sky;
+    this.shadeRoom.fill(0);
+    if (!sky) return;
+    // How many more of each zone's people are to rest in the shade.
+    // A fair whose shade the simulation does not work out takes the share that it says looks for shade in a hot hour.
+    const known = this.hour!.resting.some((n) => n > 0), room = this.have.map((row, z) => (sky === 'rain' ? Infinity : (known ? this.hour!.resting[z]! : z < 4 ? TUNABLES.shade.seek : 0) * row.reduce((a, b) => a + b, 0)));
+    if (sky === 'heat') for (const p of this.parties) if (p.zone >= 0 && p.place && (p.place.kind === 'cover' || p.place.kind === 'shade') && !p.leaving) room[p.zone]! -= p.folk.length;
+    // Some who only stroll turn off to the shade too, a few at a time, while it has fewer people than the simulation counts there.
+    const strolls = now || (sky === 'heat' && known);
+    for (const p of [...this.parties]) {
+      if (p.zone < 0 || !(this.waitsAbout(p) || (strolls && p.doing === 'walk' && !p.place && !p.leaving && p.bound < 0 && room[p.zone]! >= p.folk.length && this.next() < (now ? COVER.start : COVER.turn))) || this.sheltered(p) || room[p.zone]! < p.folk.length * 0.5) continue;
+      const i = this.coverFor(p);
+      if (i < 0) continue;
+      const fed = p.doing === 'stay' && p.busy === 'eat';
+      room[p.zone]! -= p.folk.length;
+      this.head(p, i);
+      p.fed = fed;
+      if (now && p.place === this.places[i]) { this.put(p, p.place!.knot); this.reach(p); }
+    }
+    // Those who are done with something go there too, for as long as there are fewer than the simulation counts.
+    if (sky === 'heat' && known) room.forEach((n, z) => { this.shadeRoom[z] = n; });
+  }
+
   // ---- Coming and going ----
 
   /** A new party of a kind. Null when there is no room for one. */
@@ -365,11 +427,11 @@ export class Crowd {
     const { people, young: forKids } = this.waiting.get(k) ?? this.madeFor(k, zone);
     if (people.length > this.free.length) { this.waiting.set(k, { people, young: forKids }); return null; }
     this.waiting.delete(k);
-    const folk = people.map((person) => { const i = this.free.pop()!; this.who[i] = person; this.shown[i] = 0; this.own[i] = 0; this.lined[i] = 0; this.route[i] = null; this.round[i] = null; this.tried[i] = 0; this.step[i] = this.next() * TAU; return i; });
+    const folk = people.map((person, m) => { const i = this.free.pop()!; this.brolly[i] = brollyFor(this.seed, this.serial, m); this.who[i] = person; this.shown[i] = 0; this.own[i] = 0; this.lined[i] = 0; this.route[i] = null; this.round[i] = null; this.tried[i] = 0; this.step[i] = this.next() * TAU; return i; });
     const slow = people.some((p) => p.thing === 'stroller') ? 0.92 : 1, young = people.some((p) => p.age === 0) ? 1.08 : 9;
     const p: Party = {
       id: this.serial, kind: k, people, folk, zone: -1, doing: 'walk', x0: 0, z0: 0, x1: 0, z1: 0, t0: this.now, t1: this.now, turn: 0, pace: Math.min(young, between(W.pace[k]!, this.next())) * slow, lane: between(W.lane, this.next()), half: Math.max(...people.map((q) => Math.abs(q.right))) + 0.25,
-      knot: 0, next: -1, goal: -1, place: null, door: null, leaving: false, bound: -1, spots: [], queued: false, through: false, entering: false, coming: false, busy: 'talk', row: rowOf(folk, people), via: [], file: false, side: 0, held: 0, stayed: 0, drift: 0, keep: 1, due: false, rising: false, young: forKids, children: people.reduce((n, q) => n + (q.age === 0 ? 1 : 0), 0), show: -1, done: false, out: false, at: this.parties.length, cell: -1,
+      knot: 0, next: -1, goal: -1, place: null, door: null, leaving: false, bound: -1, spots: [], queued: false, through: false, entering: false, coming: false, busy: 'talk', row: rowOf(folk, people), via: [], file: false, side: 0, held: 0, stayed: 0, drift: 0, keep: 1, due: false, rising: false, young: forKids, children: people.reduce((n, q) => n + (q.age === 0 ? 1 : 0), 0), show: -1, done: false, out: false, fed: false, at: this.parties.length, cell: -1,
     };
     this.parties.push(p);
     this.looks++;
@@ -595,6 +657,9 @@ export class Crowd {
     const { hour } = this;
     if (place.kind === 'entry' || place.kind === 'exit' || place.kind === 'ticket') return true;
     if (!hour || hour.closed[place.zone]) return false;
+    // A cover is only looked for in the weather that it keeps off, and in the rain nobody stops under a tree or at a fence.
+    if (place.kind === 'cover') return hour.sky === 'rain' ? place.dry === true : hour.sky === 'heat';
+    if (hour.sky === 'rain' && (place.kind === 'shade' || place.kind === 'look')) return place.dry === true;
     if (hour.storm && !place.inside) return false;
     if (place.kind === 'hall' && place.zone !== 5 && this.clock >= T.halls) return false;
     return place.kind !== 'stage' || this.playing(this.indexOf.get(place)!);
@@ -611,7 +676,8 @@ export class Crowd {
     const hour = this.hour!, base = (WANT as unknown as Record<string, number[]>)[kind]![k]! * (1 + (L.fill * (this.gaps[zone]![kind as keyof Gaps] ?? 0)) / Math.max(1, this.have[zone]!.reduce((a, b) => a + b, 0))), all = Math.max(1, this.have[zone]!.reduce((a, b) => a + b, 0));
     if (kind === 'stand') return base * (0.25 + 0.75 * ((hour.appetite[0]! + 2 * hour.appetite[1]! + hour.appetite[2]!) / 4)) * (1 + Math.max(...hour.waits.food[0]!) * 0.02);
     if (kind === 'ride') return base * (1 + Math.max(...hour.waits.rides) * 0.02);
-    if (kind === 'shade') return base + WANT.rest * hour.resting[zone]!;
+    // In a hot hour whose shade the simulation knows, people are sent to the shade near them instead.
+    if (kind === 'shade') return hour.sky === 'heat' && hour.resting[zone]! > 0 ? 0 : base + WANT.rest * hour.resting[zone]!;
     if (kind === 'hall' || kind === 'restroom') { const part = this.indoors[zone]! / all, most = CROWD.inside[zone]!; return part >= most ? 0 : base * (zone > 3 && kind === 'hall' ? 4 * (1 - part / most) + 0.4 : 1); }
     return base;
   }
@@ -637,6 +703,11 @@ export class Crowd {
         if (to >= 0) this.follow(p, to, WANT.show.headway);
         return;
       }
+    }
+    // In the heat of the day somebody has to rest before they go on, if the simulation has more people in the shade than are there.
+    if (this.shadeRoom[zone]! >= p.folk.length && p.place?.kind !== 'cover' && p.place?.kind !== 'shade' && p.doing !== 'inside') {
+      const i = this.coverFor(p);
+      if (i >= 0) { this.shadeRoom[zone]! -= p.folk.length; this.head(p, i); return; }
     }
     for (let tries = 0; tries < 6; tries++) {
       let all = WANT.stroll[k]! * (tries < 5 ? 1 : 0);
@@ -769,8 +840,8 @@ export class Crowd {
   }
 
   /** Free spots at a place for a whole party, close to each other. Null when there are none. */
-  private together(place: Place, used: Uint8Array, many: number): number[] | null {
-    const { slots } = place, free = slots.flatMap((_, s) => (used[s] ? [] : [s])), from = Math.floor(this.next() * (slots[0]?.ways ? Math.min(free.length, WANT.show.front) : free.length));
+  private together(place: Place, used: Uint8Array, many: number, start = this.next()): number[] | null {
+    const { slots } = place, free = slots.flatMap((_, s) => (used[s] ? [] : [s])), from = Math.floor(start * (slots[0]?.ways ? Math.min(free.length, WANT.show.front) : free.length));
     if (free.length < many) return null;
     for (let k = 0; k < free.length; k++) {
       const a = slots[free[(from + k) % free.length]!]!, far = (s: number): number => Math.hypot(slots[s]!.x - a.x, slots[s]!.z - a.z), near = free.filter((s) => far(s) <= W.reach);
@@ -980,7 +1051,7 @@ export class Crowd {
     if (place.inside) { this.goIn(p); return; }
     // Whoever has the seat of somebody who is still in it waits outside until it is free.
     if (place.kind === 'stage' && p.spots.some((s) => this.taken.get(i)![s]! > 1)) { this.hold(p, WANT.show.wait); return; }
-    this.setDoing(p, 'stay'); p.busy = BUSY[place.kind] ?? 'talk';
+    this.setDoing(p, 'stay'); p.busy = p.fed && place.kind === 'cover' ? 'eat' : BUSY[place.kind] ?? 'talk'; p.fed = false;
     // A party goes in round one end of a row, all together.
     const way = p.spots.reduce((n, s) => n + (place.slots[s]!.ways ? lengthOf(place.slots[s]!.ways![0]) - lengthOf(place.slots[s]!.ways![1]) : 0), 0) > 0 ? 1 : 0;
     let far = 0;
@@ -1044,7 +1115,7 @@ export class Crowd {
   /** Stands about for a while: a rest at the side of the way, or a chat, everybody turned to each other. */
   private talk(p: Party): void {
     this.setDoing(p, 'stay'); p.busy = 'talk';
-    const at = this.walks.knots[p.knot]!, room = Math.max(0, Math.min(1.1, this.walks.links[p.knot]!.reduce((n, l) => Math.max(n, l.room), 0))) * 0.6, side = this.next() * TAU;
+    const at = this.walks.knots[p.knot]!, room = Math.max(0, Math.min(1.1, this.walks.links[p.knot]!.reduce((n, l) => (l.to < this.walks.own ? Math.max(n, l.room) : n), 0))) * 0.6, side = this.next() * TAU;
     this.ring(p, at.x + Math.sin(side) * room, at.z + Math.cos(side) * room);
     this.hold(p, between(STAY.talk, this.next()));
   }
@@ -1088,8 +1159,11 @@ export class Crowd {
   private setLines(): void {
     const { waits } = this.hour!, per = L.perMinute as Record<string, number>, usual = L.usual as Record<string, number>;
     this.gaps.forEach((g) => { g.stand = g.ride = g.lift = g.restroom = g.service = 0; });
-    for (const q of this.queues.values()) { const { kind, sort, zone } = q.place, minutes = q.minutes = kind === 'stand' ? waits.food[0]![sort]! : kind === 'ride' ? waits.rides[sort]! : kind === 'lift' ? waits.lift : kind === 'restroom' ? waits.restrooms[zone]! : 0; q.most = Math.min(q.place.slots.length, usual[kind]! * (kind === 'stand' ? Math.min(2.4, Math.max(0.7, this.hour!.appetite[sort]!)) : 1) + minutes * (per[kind] ?? 0)); if (minutes > 4 && this.open(q.place)) this.gaps[zone]![kind as keyof Gaps] += Math.max(0, q.most * L.ahead - q.coming); }
+    for (const q of this.queues.values()) { const { kind, sort, zone } = q.place, minutes = q.minutes = kind === 'stand' ? waits.food[0]![sort]! : kind === 'ride' ? waits.rides[sort]! : kind === 'lift' ? waits.lift : kind === 'restroom' ? waits.restrooms[zone]! : 0; q.most = Math.min(q.place.slots.length, usual[kind]! * this.moodFor(kind, sort) * (kind === 'stand' ? Math.min(2.4, Math.max(0.7, this.hour!.appetite[sort]!)) : 1) + minutes * (per[kind] ?? 0)); if (minutes > 4 && this.open(q.place)) this.gaps[zone]![kind as keyof Gaps] += Math.max(0, q.most * L.ahead - q.coming); }
   }
+
+  /** How much shorter or longer the weather makes a usual line outdoors: by as much as the simulation says people want what is at its head. */
+  private moodFor(kind: PlaceKind, sort: number): number { const { sky, mood } = this.hour!; return !sky || !mood ? 1 : kind === 'stand' ? mood.food[sort]! : kind === 'ride' || kind === 'lift' ? mood.ride : 1; }
 
   /** How long the head of a line takes, so that somebody who joins its end waits as long as the simulation says. */
   private served(q: Queue, p: Party): number { if (q.place.kind === 'entry' || q.place.kind === 'exit' || q.place.kind === 'ticket') return p.folk.length * (q.place.kind === 'ticket' ? L.gate.ticket : L.gate.pass) * (0.9 + 0.2 * this.next()); return p.folk.length * (q.minutes > 4 ? (q.minutes * L.minute) / Math.max(5, q.line.reduce((n, o) => n + o.folk.length, 0)) : L.slow) * (0.7 + 0.6 * this.next()); }
@@ -1187,7 +1261,7 @@ export class Crowd {
 
   /** Works out where every figure in the picture is, and writes it down for whoever draws them. `near` is false from far off, where nobody can see people step round each other. */
   show(seen: Seen, still = false): Figures {
-    const { figures: out, now } = this, dt = Math.min(1.5, Math.max(0, now - this.drawnAt)), near = seen.height < W.avoid && !still, { pose, move } = out, first = this.drawnAt === 0;
+    const { figures: out, now } = this, dt = Math.min(1.5, Math.max(0, now - this.drawnAt)), near = seen.height < W.avoid && !still, { pose, move } = out, first = this.drawnAt === 0, raining = this.hour?.sky === 'rain';
     this.drawnAt = now;
     let n = 0;
     this.lining = false;
@@ -1244,7 +1318,7 @@ export class Crowd {
           y += ((own && d < 0.1 && !(way && this.turnAt[f]! < way.length) && !p.rising ? this.ty[f]! : 0) - y) * Math.min(1, W.sit * dt);
           if (y < 0.01) y = 0;
         }
-        this.y[f] = y; out.seat[n] = y; out.floor[n] = bowl ? floorAt((x - bowl.x) * Math.cos(bowl.turn) - (z - bowl.z) * Math.sin(bowl.turn), (x - bowl.x) * Math.sin(bowl.turn) + (z - bowl.z) * Math.cos(bowl.turn)) : 0; out.pace[n] = lined === 2 ? Math.min(line!.pace, p.pace) : p.pace; out.many[n] = p.folk.length; if (dt > 0 || fresh) this.going[f] = speed;
+        this.y[f] = y; out.seat[n] = y; out.floor[n] = bowl ? floorAt((x - bowl.x) * Math.cos(bowl.turn) - (z - bowl.z) * Math.sin(bowl.turn), (x - bowl.x) * Math.sin(bowl.turn) + (z - bowl.z) * Math.cos(bowl.turn)) : 0; out.brolly[n] = raining && !(p.doing === 'stay' && p.place?.dry) ? this.brolly[f]! : 0; out.pace[n] = lined === 2 ? Math.min(line!.pace, p.pace) : p.pace; out.many[n] = p.folk.length; if (dt > 0 || fresh) this.going[f] = speed;
         out.act[n] = this.going[f]! > 0 ? WALKS : act;
         this.x[f] = x; this.z[f] = z; this.h[f] = h; this.party[f] = p.id; this.partyOf[f] = p; if (lined === 2) this.lining = true;
         const k = n * 4;

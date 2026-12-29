@@ -5,6 +5,9 @@ import { THINGS } from '../crowd/looks.ts';
 // which part of the body it belongs to: 0 skin, 1 hair, 2 long hair, 3 shirt, 4 sleeve, 5 forearm, 6 trousers, 7 lower leg, 8 shoe, 9 skirt, 10 hat crown,
 // 11 cap bill, 12 brim, 13 cup. For things the three numbers are whether the corner takes the thing's colour, nothing, and which thing it is.
 
+/** The number of an umbrella among the things people have with them. It is up only in the rain, and comes after those that belong to somebody. */
+export const UMBRELLA = THINGS.length;
+
 const BOX = new BoxGeometry(1, 1, 1);
 
 /** Puts simple shapes together into one. */
@@ -83,5 +86,8 @@ export function thingShape(): BufferGeometry {
   for (const s of [-1, 1]) { b.beam([s * 0.22, 0.98, 0.32], [s * 0.22, 0.42, 0.72], 0.035, 0.09); b.beam([s * 0.22, 0.42, 0.6], [s * 0.22, 0.1, 1.12], 0.035, 0.09); for (const z of [0.55, 1.12]) b.tube(0.11, 0.11, 0.05, s * 0.25, 0.11, z, 7, { shade: 0.02, lean: Math.PI / 2, open: false }); }
   b.box(0.46, 0.04, 0.04, 0, 0.98, 0.32, 0.02);
   at(0, 'cane'); b.box(0.035, 0.86, 0.035, 0.36, 0.43, 0.2, 0.12, 0.06); b.box(0.035, 0.035, 0.16, 0.36, 0.87, 0.15, 0.12);
+  // Up from the hand, a little inward, so that the roof of it is over the head.
+  b.limb = [0, 0, UMBRELLA]; b.add(BOX, 0.12, [0.19, 1.5, 0.07], [-0.04, 0, 0.13], [0.026, 1.4, 0.026]);
+  b.limb = [1, 0, UMBRELLA]; b.tube(0.07, 0.62, 0.24, 0.09, 2.13, 0.04, 8); b.tube(0, 0.07, 0.07, 0.09, 2.285, 0.04, 8, { shade: 0.8 });
   return b.build();
 }

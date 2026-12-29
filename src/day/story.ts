@@ -6,6 +6,8 @@ import { TROUBLE_LABELS, ZONE_LABELS } from '../labels.ts';
 import type { Given } from './orders.ts';
 import type { Reading } from './readings.ts';
 import { DAY } from './settings.ts';
+import { effectWords } from './weather-effects.ts';
+import type { Effects } from './weather-effects.ts';
 
 /** What happened in an hour, as far as the story needs it. */
 export interface HourFacts {
@@ -20,12 +22,18 @@ export interface HourFacts {
   changes?: readonly Given[];
   /** Trouble in this hour. */
   incidents: readonly Incident[];
+  /** What the weather did to this hour, if anything. */
+  effects?: Effects | null;
 }
 
 const NIGHT = T.calendar.nightStart, HEAT = T.weather.hotShiftHours;
 
 /** What the weather did to an hour, or nothing worth saying. */
-function weatherLine(hour: number, { weather, stormFrom, stormTo }: HourFacts['weather']): string | null {
+function weatherLine(hour: number, { weather, stormFrom, stormTo }: HourFacts['weather'], effects?: Effects | null): string | null {
+  if (effects && (weather === 'hot' || weather === 'rain' || weather === 'storm')) {
+    const said = effectWords(effects, weather, { hour, heat: hour >= HEAT[0] && hour < HEAT[1], barns: hour < T.calendar.exhibitsClose, begins: hour === stormFrom });
+    if (said) return said;
+  }
   if (weather === 'storm') {
     if (hour === stormFrom) return 'A storm hit. Rides and outdoor stands are shut, and many guests went home.';
     if (hour > stormFrom && hour < stormTo) return 'The storm is still here. Nobody new comes in, and guests wait in the halls and barns.';
@@ -66,20 +74,23 @@ export function storyOf(f: HourFacts): string[] {
   const { reading, before } = f, { hour, moods } = reading;
   if (hour >= f.closeHour) return ['The grounds are closed for the night.'];
   const worst = moods ? (['tense', 'restless'] as const).map((m) => ({ m, zone: moods.indexOf(m) })).find((x) => x.zone >= 0) : undefined;
+  const weather = weatherLine(hour, f.weather, f.effects), told = f.effects ? weather : null;
   const said: (string | null | false | undefined)[] = [
     ...f.incidents.map((i) => `${TROUBLE_LABELS[i.kind]} ${ZONE_LABELS[i.zone]}.`),
     changeLine(f),
     worst && (worst.m === 'tense' ? `${ZONE_LABELS[worst.zone]} is tense. More officers there would help.` : `${ZONE_LABELS[worst.zone]} is getting restless.`),
     hour === 0 && `The gates opened, and ${formatCount(reading.arrivals)} guests come in this hour.`,
-    f.weather.weather === 'storm' && weatherLine(hour, f.weather),
+    f.weather.weather === 'storm' && weather,
     hour === T.show.hour && f.show === 'on' && 'The closing show is on, and guests stop to watch.',
     hour === T.show.hour && f.show === 'cancelled' && 'The closing show was called off.',
     hour === NIGHT && f.concert > 0 && `The concert opened its doors to ${formatCount(f.concert)} people. Its tickets and its bill are counted now.`,
     rushLine(reading),
-    f.weather.weather !== 'storm' && weatherLine(hour, f.weather),
+    f.weather.weather !== 'storm' && weather,
     hour === T.calendar.exhibitsClose && 'The barns and exhibits closed for the night.',
     hour === T.calendar.hours - 1 && 'It is the last hour before closing.',
     hour > 0 && crowdLine(reading, before),
   ];
-  return said.filter((s): s is string => typeof s === 'string').slice(0, 2);
+  const lines = said.filter((s): s is string => typeof s === 'string');
+  // When the weather moved the numbers, one of the two says so, whatever else went on.
+  return told && !lines.slice(0, 2).includes(told) ? [lines[0]!, told] : lines.slice(0, 2);
 }

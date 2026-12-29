@@ -1,9 +1,10 @@
 import { setUpCredits } from '../credits.ts';
 import { readDay } from '../day/address.ts';
 import { DayController } from '../day/controller.ts';
-import { mixLight, stillLight } from '../day/light.ts';
+import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
 import { DayView } from '../day/view.ts';
+import { cloudGlow, fallingAt, weatherAsked } from '../day/weather.ts';
 import { CHOICES, graphicsAsked, levelFor, panelOpen } from '../crowd/address.ts';
 import type { Graphics, GuestSetting } from '../crowd/address.ts';
 import { Crowd } from '../crowd/crowd.ts';
@@ -14,7 +15,7 @@ import { People } from './people.ts';
 import type { Guests } from './people.ts';
 import { RealPeople } from './realistic.ts';
 import { CROWD } from '../crowd/settings.ts';
-import { Walks } from '../crowd/walk.ts';
+import { Walks, zoneIndex } from '../crowd/walk.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
 import { wayOut, withPlots } from './layout.ts';
@@ -172,13 +173,17 @@ canvas.addEventListener('pointermove', (e) => {
 for (const type of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(type, (e) => {
   fingers.delete(e.pointerId);
   if (fingers.size === 0) canvas.classList.remove('dragging');
-  if (type === 'pointerup' && travelled < 5) point([e.clientX, e.clientY], 30);
+  if (type !== 'pointerup' || travelled >= 5) return;
+  point([e.clientX, e.clientY], 30);
+  tapZone([e.clientX, e.clientY]);
 });
 // A finger leaves as it lifts, so only a mouse takes the name away with it.
 canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideTip(); });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); go(zoomView(goal, Math.exp(Math.min(120, Math.max(-120, e.deltaY * (e.deltaMode ? 16 : 1))) * 0.0022), limits(), settings, [e.clientX, e.clientY], screen)); }, { passive: false });
 addEventListener('keydown', (e) => {
   if (e.key === ' ' && e.target === canvas) { e.preventDefault(); return panels.toggle(); }
+  if (e.key === 'Enter' && e.target === canvas) { e.preventDefault(); return tapZone([screen.width / 2, screen.height / 2]); }
+  if (e.key === 'Escape' && e.target === canvas) return panels.showZone(null);
   const action = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!action || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, select, dialog')) return;
   e.preventDefault();
@@ -194,10 +199,11 @@ for (const name of CHOICES.crowd) get(`crowd-${name}`).addEventListener('click',
 get('graphics-open').addEventListener('click', () => openGraphics(get('graphics-open').ariaExpanded !== 'true'));
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
-const asked = readDay(location.search), day = new DayController(asked.settings);
+const look = weatherAsked(location.search), asked = readDay(location.search), day = new DayController(asked.settings);
 day.open(asked.day);
 if (asked.hour) day.goTo(asked.hour);
 const panels = new DayView(get('fair-day'), day, {
+  weather: look,
   places: DAY.zones.map((id) => map.zones.find((z) => z.id === id)?.name ?? ''),
   onPhase: (phase) => {
     clockGoal = phase === 'running' ? 1 : 0;
@@ -253,7 +259,7 @@ const zoneLabels = map.zones.flatMap((zone, i) => {
   button.type = 'button';
   button.style.setProperty('--zone', color);
   button.append(swatch, zone.name);
-  button.addEventListener('click', () => { const p = places.find((q) => q.id === zone.id); if (p) flyTo(p); });
+  button.addEventListener('click', (e) => { const p = places.find((q) => q.id === zone.id); if (p) flyTo(p); openZone(i, button, e.detail === 0); });
   item.append(button);
   get('zones').append(item);
   const label = document.createElement('span');
@@ -261,6 +267,36 @@ const zoneLabels = map.zones.flatMap((zone, i) => {
   label.style.setProperty('--zone', color);
   labels.append(label);
   return { label, at: centroid(zone.polygons[0]!) };
+});
+
+// The zone whose numbers are open, by its place on the map, and what opened it.
+const simZone = zoneIndex(map);
+let zoneOpen = -1, opener: HTMLElement | null = null;
+
+/** Opens the numbers of a zone of the map and draws a line round it. */
+function openZone(i: number, from: HTMLElement, focus: boolean): void {
+  const { id, name, polygons } = map.zones[i]!, zone = simZone(id), own = DAY.zones.indexOf(id) >= 0;
+  if (zone < 0) return;
+  zoneOpen = i; opener = from;
+  panels.showZone({ name, zone, ...(own ? {} : { with: map.zones.find((z) => z.id === DAY.zones[zone])?.name ?? '' }) }, focus);
+  world?.outline(polygons, STYLE.zoneColors[i % STYLE.zoneColors.length], goal.height);
+  stale = true;
+}
+
+/** A tap on the ground opens the numbers of the zone it is in. While some are open, a tap puts them away. */
+function tapZone(at: Point): void {
+  if (zoneOpen >= 0) return panels.showZone(null);
+  const ground = groundAt(view, at, screen, settings), i = map.zones.findIndex((z) => z.polygons.some((ring) => inside(ground, ring)));
+  if (i >= 0) openZone(i, canvas, false);
+}
+get('fair-day').addEventListener('sheet', (e) => {
+  const { id, open } = (e as CustomEvent<{ id: string; open: boolean }>).detail;
+  if (id !== 'day-zone' || open || zoneOpen < 0) return;
+  zoneOpen = -1;
+  world?.outline(null);
+  stale = true;
+  // The keyboard goes back to where it came from.
+  if (document.activeElement?.closest('#day-zone')) opener?.focus({ preventScroll: true });
 });
 
 /** Puts the zone names over their ground. They step aside when they would cover each other or the view is close. */
@@ -302,7 +338,12 @@ function tick(now: number): void {
   if (world?.watchStages(view, screen, calm ? Infinity : passed / 1000)) stale = true;
   if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
-  world.setLight(onClock > 0 ? mixLight(stillLight(night * night * (3 - 2 * night)), panels.light, onClock) : stillLight(night * night * (3 - 2 * night)));
+  const dark = night * night * (3 - 2 * night), still = look ? stillUnder(dark, look) : stillLight(dark);
+  world.setLight(onClock > 0 ? mixLight(still, panels.light, onClock) : still);
+  // The weather comes with the clock of the day. One asked for by the address is there from the start.
+  const falling = fallingAt(day.clock.hour, panels.skyDay), part = look ? 1 : onClock, glow = cloudGlow(seconds, falling.storm * part, moving);
+  world.setWeather({ rain: falling.rain * part, wet: falling.wet * part }, glow);
+  panels.glow(glow);
   world.pose(seconds, !moving);
   const from = performance.now();
   // The people live by the day's clock, so they stand still when it does and hurry when it is quick.

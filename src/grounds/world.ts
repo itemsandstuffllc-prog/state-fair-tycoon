@@ -1,7 +1,9 @@
-import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, Mesh, Object3D, OrthographicCamera, PCFShadowMap, Points, SRGBColorSpace, Scene, Vector3, WebGLRenderer } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, Mesh, MeshBasicMaterial, Object3D, OrthographicCamera, PCFShadowMap, Points, SRGBColorSpace, Scene, Vector3, WebGLRenderer } from 'three';
 import type { Material } from 'three';
+import { coversOf, dryInto } from '../crowd/cover.ts';
 import { stillLight } from '../day/light.ts';
 import type { Light, Rgb } from '../day/light.ts';
+import type { Falling } from '../day/weather.ts';
 import { ANIMALS } from './animals.ts';
 import { drawYards } from './barns.ts';
 import { drawBuildings, newParts, roofTop } from './buildings.ts';
@@ -12,20 +14,21 @@ import { COPIES, drawGates, drawLift, drawPlots, drawSpots } from './features.ts
 import { drawStalls } from './games.ts';
 import { glasshouseLights } from './glasshouse-plan.ts';
 import { Flock } from './flock.ts';
-import { groundLayers, lightField, nightLights } from './ground.ts';
+import { groundLayers, lightField, nightLights, strip } from './ground.ts';
 import { boothsOf, furnitureOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
-import type { GroundsMap } from './map.ts';
+import type { GroundsMap, Point } from './map.ts';
 import type { Guests } from './people.ts';
 import { StageLights, driftLights, stageLight, standingLights, stripGeometry, stripMaterial } from './lights.ts';
 import { drawBooths } from './market.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
 import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
-import type { Model } from './model.ts';
+import { Model } from './model.ts';
 import { Movers } from './movers.ts';
 import { animalsIn } from './pens.ts';
 import type { AnimalSetting } from './pens.ts';
 import { markersOf } from './places.ts';
+import { RAIN, Rain } from './rain.ts';
 import { drawRides } from './rides.ts';
 import { StageRoofs, roofedStages } from './roofs.ts';
 import { StageTrees } from './stage-trees.ts';
@@ -34,6 +37,7 @@ import { drawServices, drawStops, serviceMarks } from './services.ts';
 import { signSheet } from './signs.ts';
 import { drawLotCards, lotsOf } from './lots.ts';
 import { StallPlay } from './play.ts';
+import { closed } from './shapes.ts';
 import { showcaseLamps, showcaseLights } from './showcase-plan.ts';
 import { drawStands, plainGrade } from './stands.ts';
 import type { Grade } from './stands.ts';
@@ -97,6 +101,11 @@ export class World {
   peopleTime = 0;
   private still = false;
   private readonly solid: Material;
+  private readonly rain = new Rain();
+  /** How hard it rains now, from 0 to 1. */
+  private raining = 0;
+  /** The line round the zone whose numbers are open. */
+  private zoneLine: Mesh | null = null;
 
   /** Called when something new can be drawn, such as an animal whose picture has come. */
   onChange: () => void = () => {};
@@ -134,7 +143,7 @@ export class World {
 
     const layers = groundLayers(map), ground = this.add([...layers.map((l) => l.model)], material('ground'), false, layers);
     ground.renderOrder = -1;
-    const solid = this.solid = material('solid'), glow = material('glow');
+    const solid = this.solid = material('solid', { wet: true }), glow = material('glow');
     this.add([parts.solid], solid);
     this.roofs = new StageRoofs(roofedStages(map), parts.cover);
     this.scene.add(...this.roofs.meshes);
@@ -191,7 +200,9 @@ export class World {
     this.scene.add(this.halos);
 
     const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
-    const texture = new DataTexture(lightField([...glasshouseLights(map), ...showcaseLights(map), ...nightLights(map, lamps, [...stands, ...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows), columns, rows);
+    const field = lightField([...glasshouseLights(map), ...showcaseLights(map), ...nightLights(map, lamps, [...stands, ...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows);
+    dryInto(field, coversOf(map, gradeOf).flatMap((c) => (c.dry ? [c.dry] : [])), { width, height }, columns, rows);
+    const texture = new DataTexture(field, columns, rows);
     texture.magFilter = texture.minFilter = LinearFilter;
     texture.needsUpdate = true;
     shared.lamps.value = texture;
@@ -199,6 +210,7 @@ export class World {
     const lit = roofedStages(map);
     this.stages = lit.map((s) => s.id);
     this.stageLights = new StageLights(lit, texture, { width, height });
+    this.scene.add(this.rain.mesh);
     this.setLight(stillLight(0));
   }
 
@@ -275,12 +287,34 @@ export class World {
     paint(hazy, light.haze);
     air.set(hazy.r, hazy.g, hazy.b, air.w);
     this.hazy = light.hazy;
+    this.sun.shadow.intensity = light.shadow;
+    this.sun.shadow.radius = light.soft;
     this.halos.visible = this.strips.visible = n > 0.01;
     this.movers.light(this.strips.visible);
     const [x, y, z] = light.from;
     if (this.from.x === x && this.from.y === y && this.from.z === z) return;
     this.from.set(x, y, z);
     this.shadow = { x: Infinity, z: 0, reach: 0 };
+  }
+
+  /** Lets it rain, wets the ground and the roofs, and lets the clouds of a storm glow, each from 0 to 1. The shadows are not drawn again for it. */
+  setWeather({ rain, wet }: Pick<Falling, 'rain' | 'wet'>, glow: number): void {
+    this.raining = rain;
+    shared.wet.value = wet;
+    shared.glow.value.set(RAIN.glow.color).multiplyScalar(RAIN.glow.power * glow);
+  }
+
+  /** Draws a line round the pieces of ground of a zone, in one draw call, or takes it away. It is wide enough to see at a view height. */
+  outline(rings: readonly (readonly Point[])[] | null, color = '#ffffff', height = 0): void {
+    if (this.zoneLine) { this.scene.remove(this.zoneLine); this.zoneLine.geometry.dispose(); (this.zoneLine.material as Material).dispose(); this.zoneLine = null; }
+    if (!rings) return;
+    const m = new Model(), { wide, share, high, power } = RAIN.zone;
+    for (const ring of rings) strip(m, closed(ring), Math.max(wide, height * share), color);
+    this.zoneLine = new Mesh(geometryOf([m]), new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: power, depthWrite: false }));
+    this.zoneLine.position.y = high;
+    this.zoneLine.frustumCulled = false;
+    this.zoneLine.renderOrder = -1;
+    this.scene.add(this.zoneLine);
   }
 
   /** Takes a tree out of the page's own copies while its ghost is drawn, and puts it back. */
@@ -341,6 +375,7 @@ export class World {
     shared.haze.value.w = Math.min(0.9, hazeAt(view.height) * this.hazy);
     shared.reach.value.set(far + view.height * STYLE.air.haze.near, far + view.height * STYLE.air.haze.far);
     this.fitShadow(view, Math.hypot(w, h / Math.sin(pitch)));
+    this.rain.fall(this.raining, view, a, pitch, screen, this.seconds, shared.night.value);
     this.renderer.render(this.scene, cam);
     return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
   }

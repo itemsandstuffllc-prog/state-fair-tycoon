@@ -1,6 +1,7 @@
 import { DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Color, Vector2 } from 'three';
 import type { Vector3 } from 'three';
 import { ACTS, SEATED, clipFor, drawFor, keepFor, walkOf } from '../crowd/acts.ts';
+import { BROLLIES } from '../crowd/brolly.ts';
 import type { Crowd } from '../crowd/crowd.ts';
 import type { Folk } from '../crowd/folk.ts';
 import { THINGS } from '../crowd/looks.ts';
@@ -12,7 +13,7 @@ import type { Shares, Wardrobe } from '../people/crowd.ts';
 import { hipsOf } from '../people/library.ts';
 import { CROWD as PEOPLE } from '../people/settings.ts';
 import { floored } from '../people/skin.ts';
-import { thingShape } from './body.ts';
+import { UMBRELLA, thingShape } from './body.ts';
 import type { Seen } from './camera.ts';
 import { material, shared } from './materials.ts';
 import { shareAt, sizeAt } from './people.ts';
@@ -74,7 +75,7 @@ export class RealPeople implements Guests {
 
   /** Puts everybody who can be seen where they are and lets them do what they do. Held still, nobody goes on with their clip. Seconds are those of the day's clock, by which everybody moves. Real are the page's own, by which they make their gestures; left out, both are the same. */
   update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number, real = seconds): void {
-    const { crowd, drawn } = this, { pose, move, speed, pace, act, many, seat, floor, count } = crowd.show(seen, still), gone = this.at < 0 ? 0 : Math.min(1.5, Math.max(0, seconds - this.at)), big = Math.max(sizeAt(pixels), afar(seen.height).tall), carried = shareAt(seen.height / D.small[this.level], D.things), tp = this.pose.array as Float32Array, tm = this.move.array as Float32Array;
+    const { crowd, drawn } = this, { pose, move, speed, pace, act, many, seat, floor, brolly, count } = crowd.show(seen, still), gone = this.at < 0 ? 0 : Math.min(1.5, Math.max(0, seconds - this.at)), big = Math.max(sizeAt(pixels), afar(seen.height).tall), carried = shareAt(seen.height / D.small[this.level], D.things), tp = this.pose.array as Float32Array, tm = this.move.array as Float32Array;
     // How much natural time went by, and how much faster than that the day runs. When the day stands still, so does everybody.
     const own = this.real < 0 || gone === 0 ? 0 : Math.min(1.5, Math.max(0, real - this.real)), natural = gone > 0 && own === 0 ? gone : own, fast = natural > 0 ? gone / natural : 0;
     this.real = real; this.lived += natural;
@@ -98,6 +99,14 @@ export class RealPeople implements Guests {
       if (still && was !== s.clip) drawn.hide(figure);
       const y = floor[i]! + (seat[i]! > 0 ? seat[i]! + PEOPLE.seat - hipsOf(who.guest.who, SEATED) * who.guest.size : 0);
       drawn.put(figure, pose[k]!, pose[k + 1]!, turn, s.clip, speed[i]! * fast, y);
+      // An umbrella goes up in the rain, over whoever has one along, and a balloon or a bag is put away under it.
+      const up = brolly[i]!;
+      if (up && carried > 0 && n < this.pose.count) {
+        const j = n++ * 4;
+        tp[j] = pose[k]!; tp[j + 1] = pose[k + 1]!; tp[j + 2] = turn; tp[j + 3] = 0;
+        tm[j] = who.tall * big; tm[j + 1] = UMBRELLA; tm[j + 2] = tintOf(BROLLIES[up - 1]!); tm[j + 3] = 0;
+        if (who.thing !== 'stroller') continue;
+      }
       // What people have with them is drawn on the level ground, so a stroller is left out of sight while its people sit.
       if (!who.thing || carried <= 0 || n >= this.pose.count || ((floor[i]! > 0.1 || seat[i]! > 0) && who.thing === 'stroller')) continue;
       // A stroller is pushed ahead, and stands beside whoever has stopped.

@@ -2,7 +2,8 @@ import { Color, DataTexture, DynamicDrawUsage, FloatType, InstancedBufferAttribu
 import type { BufferGeometry, Material } from 'three';
 import type { Seen } from './camera.ts';
 import { material, personShade, shared } from './materials.ts';
-import { bodyShape, speckShape, thingShape } from './body.ts';
+import { UMBRELLA, bodyShape, speckShape, thingShape } from './body.ts';
+import { BROLLIES } from '../crowd/brolly.ts';
 import type { Crowd } from '../crowd/crowd.ts';
 import { THINGS } from '../crowd/looks.ts';
 import { CROWD } from '../crowd/settings.ts';
@@ -81,7 +82,7 @@ export class People implements Guests {
 
   /** Puts everybody who can be seen where they are. The sun is where it stands, one long, and pixels is how many of them a metre takes. Held still, nobody is in the middle of a move. */
   update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number): void {
-    const { crowd } = this, { count, pose, move } = crowd.show(seen, still), detail = detailAt(seen.height, this.level), big = sizeAt(pixels);
+    const { crowd } = this, { count, pose, move, brolly } = crowd.show(seen, still), detail = detailAt(seen.height, this.level), big = sizeAt(pixels);
     this.dress();
     shared.clock.value = still ? 0 : seconds % 4096; shared.big.value = big;
     this.sun.value.copy(sun);
@@ -99,7 +100,8 @@ export class People implements Guests {
     // Far off the shade is as big as the speck, so it is drawn at every height.
     sp.set(pose.subarray(0, count * 4)); sm.set(move.subarray(0, count * 4));
     if (carried > 0) for (let i = 0; i < count && n < room; i++) {
-      const k = i * 4, who = crowd.who[move[k + 3]!]!;
+      const k = i * 4, who = crowd.who[move[k + 3]!]!, up = brolly[i]!;
+      if (up) { const j = n++ * 4; tp[j] = pose[k]!; tp[j + 1] = pose[k + 1]!; tp[j + 2] = pose[k + 2]!; tp[j + 3] = 0; tm[j] = who.tall; tm[j + 1] = UMBRELLA; tm[j + 2] = tintOf(BROLLIES[up - 1]!); tm[j + 3] = 0; if (who.thing !== 'stroller' || n >= room) continue; }
       if (!who.thing) continue;
       const j = n++ * 4;
       tp[j] = pose[k]!; tp[j + 1] = pose[k + 1]!; tp[j + 2] = pose[k + 2]!; tp[j + 3] = 0;

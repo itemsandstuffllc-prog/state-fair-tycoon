@@ -1,0 +1,12 @@
+{
+  "rides": [[2], [2, 3], [3]],
+  "comfort": { "good": 2, "fair": 6, "crowdNear": 0.9, "litterShown": 0.15, "heatShown": 0.05 },
+  "words": { "good": "Good", "fair": "Fair", "poor": "Poor", "closed": "Closed" },
+  "labels": {
+    "guests": "Guests here now", "line": "Longest line", "noLine": "No long line", "money": "Money taken this hour", "comfort": "Comfort", "hurts": "What hurts it", "nothing": "Nothing much.", "mood": "Mood tonight", "minutes": "min",
+    "waiting": "The gates open at 9:00. Press play to start the day.", "with": "Counted together with", "over": "The grounds are closed for the night.",
+    "crowding": "Crowding", "litter": "Litter", "heat": "Heat", "rain": "Rain", "storm": "Storm",
+    "crowdingNote": "of the guests it has easy room for", "litterNote": "of 100", "heatNote": "of it with no shade or cooling", "rainNote": "of outdoor guests went inside"
+  },
+  "worth": { "guests": 0.01, "dollars": 1500 }
+}

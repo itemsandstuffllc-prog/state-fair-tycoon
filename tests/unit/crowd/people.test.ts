@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { levelFor, peopleSetting } from '../../../src/crowd/address.ts';
-import { bodyShape, speckShape, thingShape } from '../../../src/grounds/body.ts';
+import { UMBRELLA, bodyShape, speckShape, thingShape } from '../../../src/grounds/body.ts';
 import { THINGS, WEAR, makeParty } from '../../../src/crowd/looks.ts';
 import type { Person } from '../../../src/crowd/looks.ts';
 import { detailAt, sizeAt } from '../../../src/grounds/people.ts';
@@ -50,7 +50,7 @@ describe('how people are drawn', () => {
     const count = (g: ReturnType<typeof speckShape>): number => g.index!.count / 3, full = count(bodyShape(true)), middle = count(bodyShape(false)), speck = count(speckShape());
     expect(full).toBeLessThan(520); expect(middle).toBeLessThan(full * 0.45); expect(speck).toBeLessThan(26);
     const limbs = thingShape().getAttribute('limb'), kinds = new Set(Array.from({ length: limbs.count }, (_, i) => limbs.getZ(i)));
-    expect([...kinds].sort()).toEqual(THINGS.map((_, i) => i));
+    expect([...kinds].sort()).toEqual([...THINGS.map((_, i) => i), UMBRELLA]);
   });
   it('goes over from one shape to the next little by little, and always draws somebody in full', () => {
     for (const level of ['low', 'medium', 'high', 'top'] as const) {

@@ -1,3 +1,4 @@
+import type { Weather } from '@sim/core/types.ts';
 import { weatherText } from '../day-report.ts';
 import { formatDay } from '../format.ts';
 import { CHANGE_LABELS, DAY_LABELS as WORDS } from '../labels.ts';
@@ -9,11 +10,17 @@ import { HourPanel, clockText } from './hour-panel.ts';
 import { clockLight } from './light.ts';
 import type { Light, Rgb } from './light.ts';
 import { DAY } from './settings.ts';
+import { ZonePanel } from './zone-panel.ts';
+import type { ZoneChoice } from './zone-panel.ts';
+import { skyOf } from './weather.ts';
+import type { SkyDay } from './weather.ts';
 
 /** What the page round the panels gives and is told. */
 export interface DayHooks {
   /** The names on the map of the simulation's six zones, in its order. */
   places: readonly string[];
+  /** The weather that the address asks to look at. It changes the light and nothing that is written. */
+  weather?: Weather | null;
   /** The day has left 9:00, ended or gone back to 9:00. */
   onPhase(phase: Phase): void;
 }
@@ -22,7 +29,7 @@ export type Phase = 'waiting' | 'running' | 'over';
 const css = (c: Rgb): string => `rgb(${c.map((x) => Math.round(x * 255)).join(' ')})`;
 
 /** A panel that opens beside the grounds, or slides up from the bottom on a small screen. */
-interface Sheet { panel: HTMLElement; button: HTMLButtonElement }
+interface Sheet { panel: HTMLElement; button?: HTMLButtonElement }
 
 /** The clock, the day picker, the hour panel and the day report. It holds no rules: it shows a controller and passes taps on. */
 export class DayView {
@@ -40,11 +47,16 @@ export class DayView {
   private readonly toggles = el('div', { class: 'toggles' });
   private readonly hour = new HourPanel();
   private readonly changes: ChangesPanel;
+  private readonly zone = new ZonePanel();
+  private readonly zoneName = el('h2');
+  private readonly zoneShut = el('button', { type: 'button', class: 'shut' }, WORDS.close);
+  private readonly zoneSheet: Sheet = { panel: el('section', { id: 'day-zone', class: 'card sheet' }, el('header', {}, this.zoneName, this.zoneShut), this.zone.body) };
   private readonly report = el('dialog', { id: 'day-report', class: 'card', 'aria-label': WORDS.report });
   private readonly reopen = el('button', { type: 'button', id: 'day-report-open', hidden: '' }, WORDS.report);
   private readonly sheets: Sheet[] = [];
   private phase: Phase | null = null;
   private waited = Infinity;
+  private glowing = 0;
 
   /** Builds the panels in a host element and shows the day as the controller has it. */
   constructor(host: HTMLElement, day: DayController, hooks: DayHooks) {
@@ -62,6 +74,11 @@ export class DayView {
     this.changes = new ChangesPanel(day, hooks.places, () => this.changed());
     this.addSheet('day-changes', CHANGE_LABELS.title, this.changes.body);
 
+    // The panel of a zone has no button on the bar: the ground and the list of zones open it.
+    this.sheets.push(this.zoneSheet);
+    host.append(this.zoneSheet.panel);
+    this.zoneShut.addEventListener('click', () => this.showZone(null));
+    this.zoneSheet.panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.showZone(null); });
     this.go.addEventListener('click', () => this.toggle());
     for (const b of this.speeds) b.addEventListener('click', () => { day.speed(Number(b.dataset.speed)); this.refresh(); });
     this.pick.addEventListener('click', () => this.showList(!!this.list.hidden));
@@ -81,7 +98,13 @@ export class DayView {
   }
 
   /** The light of the clock. The page uses it while a day runs. */
-  get light(): Light { return clockLight(this.day.clock.hour, this.day.context); }
+  get light(): Light { return clockLight(this.day.clock.hour, this.skyDay); }
+
+  /** The day whose sky is drawn: this one, or one with the weather that the address asks for. */
+  get skyDay(): SkyDay { return skyOf(this.day.context, this.hooks.weather ?? null); }
+
+  /** Lets the strip of sky over the clock glow with the clouds of a storm, from 0 to 1. */
+  glow(share: number): void { if (share !== this.glowing) this.sky.style.setProperty('--glow', (this.glowing = share).toFixed(3)); }
 
   /** Plays or holds the day. */
   toggle(): void {
@@ -107,6 +130,17 @@ export class DayView {
     this.toggles.append(button);
     button.addEventListener('click', () => this.openSheet(sheet, !panel.classList.contains('open')));
     shut.addEventListener('click', () => { this.openSheet(sheet, false); button.focus({ preventScroll: true }); });
+  }
+
+  /** Opens the panel of a zone with its numbers, or puts it away. With focus the keyboard goes along to it. */
+  showZone(choice: ZoneChoice | null, focus = false): void {
+    if (!choice) { this.openSheet(this.zoneSheet, false); return; }
+    this.zoneName.textContent = choice.name;
+    this.zoneSheet.panel.setAttribute('aria-label', choice.name);
+    this.zone.choose(choice);
+    this.zone.update(this.day);
+    this.openSheet(this.zoneSheet, true);
+    if (focus) this.zoneShut.focus({ preventScroll: true });
   }
 
   /** Puts a panel away by its id. */
@@ -140,6 +174,7 @@ export class DayView {
     this.sky.classList.toggle('moon', this.light.night > 0.9);
     this.hour.update(this.day);
     this.changes.update();
+    this.zone.update(this.day);
   }
 
   private showList(open: boolean): void {
@@ -151,7 +186,7 @@ export class DayView {
     // On a small screen there is room for one at a time.
     if (open && matchMedia(`(max-width: ${DAY.sheetWidth}px)`).matches) for (const other of this.sheets) if (other.panel !== panel) this.openSheet(other, false);
     panel.classList.toggle('open', open);
-    button.setAttribute('aria-pressed', String(open));
+    button?.setAttribute('aria-pressed', String(open));
     document.body.classList.toggle('sheet-up', this.sheets.some((s) => s.panel.classList.contains('open')));
     panel.dispatchEvent(new CustomEvent('sheet', { bubbles: true, detail: { id: panel.id, open } }));
   }
