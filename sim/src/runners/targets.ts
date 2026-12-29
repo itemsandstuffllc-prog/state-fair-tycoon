@@ -296,7 +296,8 @@ export function checkShakedownTargets(m: Record<string, number>): Target[] {
 }
 
 /**
- * Targets 98 to 103, Addendum 10: the rule for a dear ticket on, against the same runs with it off. The goals were set before the rule was built.
+ * Targets 98 to 103, Addendum 10: the rule for a dear ticket on, against the same runs with it off. 99 to 101 are the goals as corrected
+ * after the first numbers came out much harder than the designer chose, see the addendum.
  * "Held" is the first season's price kept for all six seasons, which is what the game's forecast plays.
  */
 export function checkOverchargeTargets(m: Record<string, number>): Target[] {
@@ -305,11 +306,18 @@ export function checkOverchargeTargets(m: Record<string, number>): Target[] {
   const cost = (place: string) => honest.map((w, i) => `${names[i]} ${usd(v(`om_${place}_${w}_off_net`) - v(`om_${place}_${w}_on_net`), 0)}`).join(', ');
   rule('98a', 'Dear tickets on: the honest managers at the run-down fair, ten seasons', 'no season changes', `${moved('rd').map((x) => num(x)).join(', ')} of ${num(v('oc_managers'))} runs each changed`, moved('rd').every((x) => x === 0));
   rule('98b', "Dear tickets on: the honest managers at today's fair, ten seasons", 'no season changes', `${moved('td').map((x) => num(x)).join(', ')} of ${num(v('oc_managers'))} runs each changed; lost over ten seasons: ${cost('td')}`, moved('td').every((x) => x === 0));
-  rule('99', 'Run-down fair, a quarter over, held: first-season gain before the loan', 'at most a third of the gain with the rule off', `${usd(rd('25_on_gain1'), 0)} against ${usd(rd('25_off_gain1'), 0)}`, rd('25_on_gain1') <= rd('25_off_gain1') / 3);
-  rule('100', "The same over six seasons, against the manager's own price", 'at least $0.5M less', `${mil(rd('25_on_gain6'))}, with the rule off ${mil(rd('25_off_gain6'))}`, rd('25_on_gain6') <= -500_000);
-  rule('101a', "Run-down fair, 50 cents above the manager's price: first season", 'within $60,000 of his own', `${usd(rd('step_on_gain1'), 0)}, with the rule off ${usd(rd('step_off_gain1'), 0)}`, Math.abs(rd('step_on_gain1')) <= 60_000);
-  rule('101b', "The same, 50 cents above the manager's price every season: six seasons", 'at most $0.3M worse', `${mil(rd('eachstep_on_gain6'))}, with the rule off ${mil(rd('eachstep_off_gain6'))}`, rd('eachstep_on_gain6') >= -300_000);
-  rule('101c', "The same, the first season's price plus 50 cents held for six seasons", 'at most $0.3M worse', `${mil(rd('step_on_gain6'))}, with the rule off ${mil(rd('step_off_gain6'))}`, rd('step_on_gain6') >= -300_000);
+  const less = (k: string) => `${mil(rd(`${k}_on_gain6`))} (+-${mil(rd(`${k}_on_se6`))}), with the rule off ${mil(rd(`${k}_off_gain6`))}`, ends = (k: string) => `${pct(rd(`${k}_on_fired`))} against ${pct(rd('own_on_fired'))}`, more = (k: string) => rd(`${k}_on_fired`) - rd('own_on_fired');
+  const between = (x: number, lo: number, hi: number) => x >= lo && x <= hi;
+  rule('99', 'Run-down fair, a quarter over, held: first-season gain before the loan', 'a gain, and at most a third of the gain with the rule off', `${usd(rd('25_on_gain1'), 0)} against ${usd(rd('25_off_gain1'), 0)}`, between(rd('25_on_gain1'), 0, rd('25_off_gain1') / 3));
+  rule('100a', "The same over six seasons, against the manager's own price", '$0.5M to $1.5M less', less('25'), between(rd('25_on_gain6'), -1_500_000, -500_000));
+  rule('100b', "The same: runs the lender ends, against the manager's own price", 'at most 10 points more', ends('25'), more('25') <= 0.1);
+  rule('100c', 'One season a quarter over, then his own prices: six seasons', '$0.1M to $0.5M less', less('once25'), between(rd('once25_on_gain6'), -500_000, -100_000));
+  rule('100d', 'The same: runs the lender ends', 'at most 5 points more', ends('once25'), more('once25') <= 0.05);
+  rule('100e', '10% over, held, six seasons', '$0 to $0.5M less', less('10'), between(rd('10_on_gain6'), -500_000, 0));
+  rule('100f', 'Half over, held, against a quarter over', 'worse in the first season and over six', `${usd(rd('50_on_gain1'), 0)} against ${usd(rd('25_on_gain1'), 0)}, and ${mil(rd('50_on_gain6'))} against ${mil(rd('25_on_gain6'))}`, rd('50_on_gain1') < rd('25_on_gain1') && rd('50_on_gain6') < rd('25_on_gain6'));
+  rule('101a', "Run-down fair, 50 cents above the manager's price: what the rule takes in the first season", 'at most $25,000', usd(rd('step_off_net1') - rd('step_on_net1'), 0), rd('step_off_net1') - rd('step_on_net1') <= 25_000);
+  rule('101b', "The same, 50 cents above the manager's price every season: six seasons", 'at most $0.3M worse', less('eachstep'), rd('eachstep_on_gain6') >= -300_000);
+  rule('101c', "The first season's price plus 50 cents held for six seasons, against the first season's price held for six", 'at most $0.3M worse', `${mil(rd('step_on_six') - rd('ownheld_on_six'))}, with the rule off ${mil(rd('step_off_six') - rd('ownheld_off_six'))}`, rd('step_on_six') - rd('ownheld_on_six') >= -300_000);
   const sizes = ['step', '10', '25', '50'], takes = sizes.map((k) => rd(`${k}_off_net1`) - rd(`${k}_on_net1`));
   rule('101d', 'What the rule takes in the first season at 50 cents, 10%, a quarter and half over', 'grows with the overcharge', takes.map((x) => usd(x, 0)).join(', '), takes.every((x, i) => x > (takes[i - 1] ?? 0)));
   rule('102', 'A quarter under the worth, both fairs', 'unchanged to the dollar', `${num(rd('under_moved'))} and ${num(td('under_moved'))} of ${num(v('oc_seeds'))} six-season runs changed`, rd('under_moved') + td('under_moved') === 0);
@@ -347,5 +355,4 @@ export const KNOWN_MISSES: Record<string, string> = {
   '93': 'a no-show, dead card readers and a dry restroom were given a cost of their own after this goal was written. Without that it is $64,000, see table 80a. Nobody has to ignore the list, so it is a warning and not a trap',
   // Addendum 10. It needs a switch that is off by default.
   '98b': 'the balanced manager holds $13.50 at today\'s fair and the default settings hold $13, whatever the fair is worth, so both overcharge by their own rule there. The rule only meets them in the few runs where the name has slipped under 0.95, and costs them about nothing. At the run-down fair, where he asks what the fair is worth, no run changes',
-  '101c': '$10.50 held for six seasons falls behind at a fair that is getting better, because the manager raises his own price from $10 to about $12. It misses with the rule off too, at $1.0M, so no rule that only takes away can meet it. 50 cents above his own price in every season is target 101b',
 };

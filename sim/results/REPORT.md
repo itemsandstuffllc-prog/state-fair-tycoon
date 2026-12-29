@@ -15,7 +15,7 @@ The report has ten parts. Part 1 is the spec and Addendum 1, run in the `today` 
 | 7. Balance fixes as switches | 71 to 78 | 10 of 13 |
 | 8. Things to buy, giving back and the next fair | 79 to 88 | 7 of 12 |
 | 9. Opening Wednesday as a shakedown day | 89 to 97 | 7 of 9 |
-| 10. Charging more than the fair is worth | 98 to 103 | 9 of 11 |
+| 10. Charging more than the fair is worth | 98 to 103 | 15 of 16 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -3149,36 +3149,41 @@ A quarter over the worth, held for six seasons:
 
 |  | run-down fair, rule off | rule on | today's fair, rule off | rule on |
 |---|---|---|---|---|
-| First season against his own price | $334,000 | -$22,000 | $484,000 | $484,000 |
-| Visitors, first season | 531,000 | 494,000 | 947,000 | 947,000 |
-| Six seasons against his own price | $0.90M | -$3.08M | -$3.29M | -$4.06M |
-| Name after six seasons | 86% | 82% | 89% | 90% |
-| Lender ends the run | 3.0% | 33.2% | 62.2% | 72.1% |
+| First season against his own price | $334,000 | $110,000 | $484,000 | $484,000 |
+| Visitors, first season | 531,000 | 508,000 | 947,000 | 947,000 |
+| Six seasons against his own price | $0.90M | -$1.04M | -$3.29M | -$3.79M |
+| Name after six seasons | 86% | 84% | 89% | 89% |
+| Lender ends the run | 3.0% | 13.6% | 62.2% | 68.1% |
 
-- **Right away.** Past 25 cents over the worth, more guests stay home the same season. At a name of 80% the price curve starts out about twice as steep from there. The rule fades as the name gets better and is gone at 95%.
-- **Later.** When the fair's name is on its floor and cannot fall, what the floor swallows because of the price becomes a grudge: some guests stay away. 70% of it is still there a year later, and every dear season adds to it.
-- **Everybody else is left alone.** A price at or under the worth, or within 25 cents over it, changes nothing.
+- **Right away.** Past 30 cents over the worth, more guests stay home the same season. At a name of 80% the price curve starts out 78% steeper from there. The rule fades as the name gets better and is gone at 95%.
+- **Later.** When the fair's name is on its floor and cannot fall, what the floor swallows because of the price becomes a grudge: a few guests stay away, about 2 in 1,000 after one season a quarter over. 70% of it is still there a year later, and every dear season adds to it.
+- **Softer than at first.** The first numbers took all of the gain at a quarter over and had the lender end one run in three. The addendum says why they were changed.
+- **Everybody else is left alone.** A price at or under the worth, or within 30 cents over it, changes nothing.
 
 ### Targets 98 to 103
 
-9 of 11 checks hit.
+15 of 16 checks hit.
 
 | id | target | goal | measured | result |
 |---|---|---|---|---|
 | 98a | Dear tickets on: the honest managers at the run-down fair, ten seasons | no season changes | 0, 0, 0 of 200 runs each changed | hit |
-| 98b | Dear tickets on: the honest managers at today's fair, ten seasons | no season changes | 13, 0, 8 of 200 runs each changed; lost over ten seasons: balanced $1,002, cautious $0, default settings $38 | missed |
-| 99 | Run-down fair, a quarter over, held: first-season gain before the loan | at most a third of the gain with the rule off | -$21,942 against $334,121 | hit |
-| 100 | The same over six seasons, against the manager's own price | at least $0.5M less | -$3.08M, with the rule off $0.90M | hit |
-| 101a | Run-down fair, 50 cents above the manager's price: first season | within $60,000 of his own | $57,118, with the rule off $98,045 | hit |
-| 101b | The same, 50 cents above the manager's price every season: six seasons | at most $0.3M worse | $0.22M, with the rule off $0.68M | hit |
-| 101c | The same, the first season's price plus 50 cents held for six seasons | at most $0.3M worse | -$1.17M, with the rule off -$1.00M | missed |
-| 101d | What the rule takes in the first season at 50 cents, 10%, a quarter and half over | grows with the overcharge | $40,927, $119,307, $356,062, $711,678 | hit |
+| 98b | Dear tickets on: the honest managers at today's fair, ten seasons | no season changes | 12, 0, 3 of 200 runs each changed; lost over ten seasons: balanced $852, cautious $0, default settings $4 | missed |
+| 99 | Run-down fair, a quarter over, held: first-season gain before the loan | a gain, and at most a third of the gain with the rule off | $110,174 against $334,121 | hit |
+| 100a | The same over six seasons, against the manager's own price | $0.5M to $1.5M less | -$1.04M (+-$0.05M), with the rule off $0.90M | hit |
+| 100b | The same: runs the lender ends, against the manager's own price | at most 10 points more | 13.6% against 8.6% | hit |
+| 100c | One season a quarter over, then his own prices: six seasons | $0.1M to $0.5M less | -$0.48M (+-$0.06M), with the rule off $0.57M | hit |
+| 100d | The same: runs the lender ends | at most 5 points more | 12.6% against 8.6% | hit |
+| 100e | 10% over, held, six seasons | $0 to $0.5M less | -$0.24M (+-$0.04M), with the rule off $0.06M | hit |
+| 100f | Half over, held, against a quarter over | worse in the first season and over six | -$191,589 against $110,174, and -$5.97M against -$1.04M | hit |
+| 101a | Run-down fair, 50 cents above the manager's price: what the rule takes in the first season | at most $25,000 | $21,107 | hit |
+| 101b | The same, 50 cents above the manager's price every season: six seasons | at most $0.3M worse | $0.48M (+-$0.03M), with the rule off $0.68M | hit |
+| 101c | The first season's price plus 50 cents held for six seasons, against the first season's price held for six | at most $0.3M worse | $1.54M, with the rule off $1.61M | hit |
+| 101d | What the rule takes in the first season at 50 cents, 10%, a quarter and half over | grows with the overcharge | $21,107, $71,098, $223,946, $459,661 | hit |
 | 102 | A quarter under the worth, both fairs | unchanged to the dollar | 0 and 0 of 1,000 six-season runs changed | hit |
-| 103a | Today's fair, a quarter over, held | no gentler than with the rule off | first season $484,016 against $484,016, six seasons -$4.06M against -$3.29M, ended by the lender 72.1% against 62.2% | hit |
+| 103a | Today's fair, a quarter over, held | no gentler than with the rule off | first season $484,016 against $484,016, six seasons -$3.79M against -$3.29M, ended by the lender 68.1% against 62.2% | hit |
 | 103b | Today's fair, 50 cents above the manager's price | costs little: at most $60,000 in the first season and $0.3M over six | $144,308 and -$0.27M, with the rule off $144,308 and -$0.27M | hit |
 
 - 98b is missed: the balanced manager holds $13.50 at today's fair and the default settings hold $13, whatever the fair is worth, so both overcharge by their own rule there. The rule only meets them in the few runs where the name has slipped under 0.95, and costs them about nothing. At the run-down fair, where he asks what the fair is worth, no run changes.
-- 101c is missed: $10.50 held for six seasons falls behind at a fair that is getting better, because the manager raises his own price from $10 to about $12. It misses with the rule off too, at $1.0M, so no rule that only takes away can meet it. 50 cents above his own price in every season is target 101b.
 
 ### The curve
 
@@ -3190,20 +3195,22 @@ A quarter over the worth, held for six seasons:
 | his own price | 10 | on | 583,000 | 143,000 | 0 | 57.5 | 0.8 | 6.94 | 0 | 0.9 | 816,000 | 8.6 |
 | a quarter under | 7.5 | off | 622,000 | -434,000 | -577,000 | 56.7 | 0.8 | -0.94 | -7.89 | 0.801 | 0 | 100 |
 | a quarter under | 7.5 | on | 622,000 | -434,000 | -577,000 | 56.7 | 0.8 | -0.94 | -7.89 | 0.801 | 0 | 100 |
+| his own first price | 10 | off | 583,000 | 143,000 | 0 | 57.5 | 0.8 | 4.33 | -2.61 | 0.881 | 831,000 | 15.2 |
+| his own first price | 10 | on | 583,000 | 143,000 | 0 | 57.5 | 0.8 | 4.33 | -2.61 | 0.881 | 831,000 | 15.2 |
 | 50 cents over his own | 10.5 | off | 575,000 | 241,000 | 98,000 | 55.8 | 0.8 | 5.94 | -1 | 0.9 | 845,000 | 7.6 |
-| 50 cents over his own | 10.5 | on | 570,000 | 200,000 | 57,000 | 55.9 | 0.8 | 5.78 | -1.17 | 0.897 | 840,000 | 9.1 |
+| 50 cents over his own | 10.5 | on | 572,000 | 220,000 | 77,000 | 55.8 | 0.8 | 5.87 | -1.07 | 0.898 | 843,000 | 8.1 |
 | 10% over | 11 | off | 565,000 | 324,000 | 181,000 | 54 | 0.8 | 7 | 0.06 | 0.905 | 833,000 | 5 |
-| 10% over | 11 | on | 552,000 | 204,000 | 62,000 | 54.3 | 0.8 | 6.35 | -0.59 | 0.895 | 819,000 | 9.6 |
+| 10% over | 11 | on | 557,000 | 253,000 | 110,000 | 54.2 | 0.8 | 6.7 | -0.24 | 0.9 | 827,000 | 7.2 |
 | a quarter over | 12.5 | off | 531,000 | 477,000 | 334,000 | 48.9 | 0.8 | 7.84 | 0.9 | 0.857 | 698,000 | 3 |
-| a quarter over | 12.5 | on | 494,000 | 121,000 | -22,000 | 49.6 | 0.8 | 3.86 | -3.08 | 0.824 | 622,000 | 33.2 |
+| a quarter over | 12.5 | on | 508,000 | 253,000 | 110,000 | 49.3 | 0.8 | 5.9 | -1.04 | 0.839 | 661,000 | 13.6 |
 | half over | 15 | off | 457,000 | 411,000 | 268,000 | 46 | 0.8 | 5.75 | -1.19 | 0.8 | 496,000 | 8.5 |
-| half over | 15 | on | 394,000 | -301,000 | -444,000 | 46.7 | 0.8 | -0.63 | -7.57 | 0.8 | 331,000 | 100 |
+| half over | 15 | on | 416,000 | -49,000 | -192,000 | 46.5 | 0.8 | 0.97 | -5.97 | 0.8 | 431,000 | 73 |
 
 The balanced manager with the game's rules, 1000 seeds, the rule of Addendum 10 off and on. "Over" is against the first season's worth, rounded to 50 cents as in the game, and he moves everything else himself. Net is before the loan payment, and a run the lender ends keeps the seasons it had. Season 6 counts the runs still going.
 
-- **The first season stops paying for a big overcharge.** At 10% over the run-down fair still earns $62,000 more than at his own price, at a quarter -$22,000 and at half -$444,000.
-- **Holding his own price plus 50 cents costs money even with the rule off,** because he raises his price as the fair gets better and the held one stays behind. That is -$1.00M. The rule adds $0.16M to it.
-- **Part of the loss over six seasons is the lender.** With the rule off the extra money of the first season pays the first loan payments. With it on that money is not there, and 33.2% of runs end early against 8.6% at his own price.
+- **A dear ticket still earns more in the first season, and a big one does not.** At 10% over the run-down fair still earns $110,000 more than at his own price, at a quarter $110,000 and at half -$192,000.
+- **Holding his own price plus 50 cents costs money even with the rule off,** because he raises his price as the fair gets better and the held one stays behind. That is -$1.00M. The rule adds $0.06M to it.
+- **Part of the loss over six seasons is the lender.** With the rule off the extra money of the first season pays the first loan payments. With it on there is much less of it, and 13.6% of runs end early against 8.6% at his own price.
 
 #### One admission price held for six seasons, today's fair
 
@@ -3213,14 +3220,16 @@ The balanced manager with the game's rules, 1000 seeds, the rule of Addendum 10 
 | his own price | 13.5 | on | 1,019,000 | 1,087,000 | 0 | 71.1 | 0.987 | 3.94 | 0 | 0.989 | 973,000 | 21.3 |
 | a quarter under | 9.5 | off | 1,100,000 | -476,000 | -1,563,000 | 71.2 | 0.985 | -1.75 | -5.69 | 0.984 | 0 | 100 |
 | a quarter under | 9.5 | on | 1,100,000 | -476,000 | -1,563,000 | 71.2 | 0.985 | -1.75 | -5.69 | 0.984 | 0 | 100 |
+| his own first price | 13.5 | off | 1,019,000 | 1,087,000 | 0 | 71.1 | 0.987 | 3.94 | 0 | 0.989 | 973,000 | 21.3 |
+| his own first price | 13.5 | on | 1,019,000 | 1,087,000 | 0 | 71.1 | 0.987 | 3.94 | 0 | 0.989 | 973,000 | 21.3 |
 | 50 cents over his own | 14 | off | 1,007,000 | 1,231,000 | 144,000 | 69.8 | 0.978 | 3.67 | -0.27 | 0.972 | 941,000 | 22.9 |
-| 50 cents over his own | 14 | on | 1,007,000 | 1,231,000 | 144,000 | 69.8 | 0.978 | 3.67 | -0.27 | 0.972 | 941,000 | 23.2 |
+| 50 cents over his own | 14 | on | 1,007,000 | 1,231,000 | 144,000 | 69.8 | 0.978 | 3.67 | -0.27 | 0.972 | 941,000 | 22.9 |
 | 10% over | 14.5 | off | 994,000 | 1,352,000 | 265,000 | 68.5 | 0.969 | 3.16 | -0.78 | 0.954 | 905,000 | 28.7 |
 | 10% over | 14.5 | on | 994,000 | 1,352,000 | 265,000 | 68.5 | 0.969 | 3.15 | -0.79 | 0.954 | 905,000 | 28.7 |
 | a quarter over | 16 | off | 947,000 | 1,571,000 | 484,000 | 64.6 | 0.942 | 0.65 | -3.29 | 0.894 | 783,000 | 62.2 |
-| a quarter over | 16 | on | 947,000 | 1,571,000 | 484,000 | 64.6 | 0.942 | -0.12 | -4.06 | 0.895 | 757,000 | 72.1 |
+| a quarter over | 16 | on | 947,000 | 1,571,000 | 484,000 | 64.6 | 0.942 | 0.15 | -3.79 | 0.895 | 767,000 | 68.1 |
 | half over | 19.5 | off | 807,000 | 1,276,000 | 190,000 | 60.5 | 0.914 | -4.13 | -8.08 | 0.847 | 452,000 | 100 |
-| half over | 19.5 | on | 807,000 | 1,276,000 | 190,000 | 60.5 | 0.914 | -5.74 | -9.68 | 0.852 | 0 | 100 |
+| half over | 19.5 | on | 807,000 | 1,276,000 | 190,000 | 60.5 | 0.914 | -5.1 | -9.04 | 0.85 | 414,000 | 100 |
 
 The balanced manager with the game's rules, 1000 seeds, the rule of Addendum 10 off and on. "Over" is against the first season's worth, rounded to 50 cents as in the game, and he moves everything else himself. Net is before the loan payment, and a run the lender ends keeps the seasons it had. Season 6 counts the runs still going.
 
@@ -3233,15 +3242,15 @@ The balanced manager with the game's rules, 1000 seeds, the rule of Addendum 10 
 | fair | admission | price $ | rule | visitors, season 1 | season 1 net $ | against his own $ | satisfaction, season 1 | name after season 1 | six seasons $M | against his own $M | name after six | visitors, season 6 | lender ends it % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | the run-down fair | 50 cents over his own, every season | 10.5 | off | 575,000 | 241,000 | 98,000 | 55.8 | 0.8 | 7.62 | 0.68 | 0.886 | 779,000 | 5.8 |
-| the run-down fair | 50 cents over his own, every season | 10.5 | on | 570,000 | 200,000 | 57,000 | 55.9 | 0.8 | 7.16 | 0.22 | 0.881 | 766,000 | 7.7 |
+| the run-down fair | 50 cents over his own, every season | 10.5 | on | 572,000 | 220,000 | 77,000 | 55.8 | 0.8 | 7.42 | 0.48 | 0.884 | 772,000 | 6.4 |
 | the run-down fair | a quarter over each season's worth | 12.5 | off | 531,000 | 477,000 | 334,000 | 48.9 | 0.8 | 7.49 | 0.54 | 0.802 | 583,000 | 3 |
-| the run-down fair | a quarter over each season's worth | 12.5 | on | 494,000 | 121,000 | -22,000 | 49.6 | 0.8 | 2.32 | -4.62 | 0.801 | 499,000 | 47.2 |
+| the run-down fair | a quarter over each season's worth | 12.5 | on | 508,000 | 253,000 | 110,000 | 49.3 | 0.8 | 4.79 | -2.15 | 0.801 | 544,000 | 17.6 |
 | the run-down fair | a quarter over in the first season only | 12.5 | off | 531,000 | 477,000 | 334,000 | 48.9 | 0.8 | 7.51 | 0.57 | 0.906 | 817,000 | 6.4 |
-| the run-down fair | a quarter over in the first season only | 12.5 | on | 494,000 | 121,000 | -22,000 | 49.6 | 0.8 | 5.58 | -1.36 | 0.881 | 786,000 | 19.6 |
+| the run-down fair | a quarter over in the first season only | 12.5 | on | 508,000 | 253,000 | 110,000 | 49.3 | 0.8 | 6.46 | -0.48 | 0.892 | 802,000 | 12.6 |
 | today's fair | 50 cents over his own, every season | 14 | off | 1,007,000 | 1,231,000 | 144,000 | 69.8 | 0.978 | 3.67 | -0.27 | 0.972 | 941,000 | 22.9 |
-| today's fair | 50 cents over his own, every season | 14 | on | 1,007,000 | 1,231,000 | 144,000 | 69.8 | 0.978 | 3.67 | -0.27 | 0.972 | 941,000 | 23.2 |
+| today's fair | 50 cents over his own, every season | 14 | on | 1,007,000 | 1,231,000 | 144,000 | 69.8 | 0.978 | 3.67 | -0.27 | 0.972 | 941,000 | 22.9 |
 | today's fair | a quarter over each season's worth | 16 | off | 947,000 | 1,571,000 | 484,000 | 64.6 | 0.942 | 0.69 | -3.26 | 0.897 | 796,000 | 62.1 |
-| today's fair | a quarter over each season's worth | 16 | on | 947,000 | 1,571,000 | 484,000 | 64.6 | 0.942 | -0.02 | -3.95 | 0.899 | 777,000 | 72.1 |
+| today's fair | a quarter over each season's worth | 16 | on | 947,000 | 1,571,000 | 484,000 | 64.6 | 0.942 | 0.23 | -3.71 | 0.898 | 783,000 | 67.9 |
 | today's fair | a quarter over in the first season only | 16 | off | 947,000 | 1,571,000 | 484,000 | 64.6 | 0.942 | 3.05 | -0.89 | 0.983 | 970,000 | 31.7 |
 | today's fair | a quarter over in the first season only | 16 | on | 947,000 | 1,571,000 | 484,000 | 64.6 | 0.942 | 3.04 | -0.9 | 0.983 | 970,000 | 31.7 |
 
@@ -3259,28 +3268,28 @@ What one dear season leaves behind, and what holding the price does.
 | held for good | off | 4 | 97.4 | 0 | 587,000 | 1,627,000 | 0.812 | 0 |
 | held for good | off | 5 | 97.1 | 0 | 641,000 | 2,132,000 | 0.833 | 0 |
 | held for good | off | 6 | 97 | 0 | 698,000 | 2,341,000 | 0.859 | 0 |
-| held for good | on | 1 | 100 | 22.7 | 494,000 | 121,000 | 0.8 | 1.79 |
-| held for good | on | 2 | 100 | 18.8 | 470,000 | 80,000 | 0.8 | 2.41 |
-| held for good | on | 3 | 88.1 | 14.5 | 489,000 | 520,000 | 0.8 | 2.28 |
-| held for good | on | 4 | 69.9 | 12.5 | 523,000 | 1,025,000 | 0.801 | 1.87 |
-| held for good | on | 5 | 67.7 | 10.9 | 559,000 | 1,524,000 | 0.813 | 1.44 |
-| held for good | on | 6 | 67 | 9 | 622,000 | 2,169,000 | 0.835 | 1.04 |
+| held for good | on | 1 | 100 | 22.2 | 508,000 | 253,000 | 0.8 | 0.24 |
+| held for good | on | 2 | 100 | 18.1 | 489,000 | 242,000 | 0.8 | 0.32 |
+| held for good | on | 3 | 94.2 | 13.7 | 511,000 | 705,000 | 0.8 | 0.3 |
+| held for good | on | 4 | 87.8 | 11.5 | 549,000 | 1,260,000 | 0.805 | 0.24 |
+| held for good | on | 5 | 86.8 | 9.3 | 598,000 | 1,869,000 | 0.822 | 0.18 |
+| held for good | on | 6 | 86.6 | 7.6 | 661,000 | 2,321,000 | 0.846 | 0.13 |
 | first season only | off | 1 | 100 | 0 | 531,000 | 477,000 | 0.8 | 0 |
 | first season only | off | 2 | 100 | 0 | 551,000 | 187,000 | 0.811 | 0 |
 | first season only | off | 3 | 97.8 | 0 | 606,000 | 1,039,000 | 0.826 | 0 |
 | first season only | off | 4 | 94.4 | 0 | 667,000 | 1,657,000 | 0.848 | 0 |
 | first season only | off | 5 | 93.8 | 0 | 740,000 | 2,145,000 | 0.882 | 0 |
 | first season only | off | 6 | 93.6 | 0 | 817,000 | 2,406,000 | 0.913 | 0 |
-| first season only | on | 1 | 100 | 22.7 | 494,000 | 121,000 | 0.8 | 1.79 |
-| first season only | on | 2 | 100 | 0 | 537,000 | 82,000 | 0.805 | 1.32 |
-| first season only | on | 3 | 88.3 | 0 | 586,000 | 873,000 | 0.817 | 0.9 |
-| first season only | on | 4 | 81.6 | 0 | 635,000 | 1,366,000 | 0.833 | 0.61 |
-| first season only | on | 5 | 81 | 0 | 703,000 | 1,956,000 | 0.866 | 0.43 |
-| first season only | on | 6 | 80.5 | 0 | 786,000 | 2,369,000 | 0.9 | 0.3 |
+| first season only | on | 1 | 100 | 22.2 | 508,000 | 253,000 | 0.8 | 0.24 |
+| first season only | on | 2 | 100 | 0 | 545,000 | 137,000 | 0.806 | 0.17 |
+| first season only | on | 3 | 92.9 | 0 | 594,000 | 926,000 | 0.819 | 0.12 |
+| first season only | on | 4 | 88.4 | 0 | 647,000 | 1,466,000 | 0.838 | 0.08 |
+| first season only | on | 5 | 87.8 | 0 | 718,000 | 2,050,000 | 0.872 | 0.06 |
+| first season only | on | 6 | 87.4 | 0 | 802,000 | 2,415,000 | 0.905 | 0.04 |
 
 The overcharge is only counted with the rule on. The grudge is the share of the public that stays away next season because of dear tickets. Each row is the mean of the runs still going.
 
-- **One dear season is felt for years.** It costs the run-down fair $1.36M over six seasons against his own price. With the rule off it earned $0.57M more.
+- **One dear season is felt for years.** It costs the run-down fair $0.48M over six seasons against his own price. With the rule off it earned $0.57M more. The lender ends 12.6% of those runs, against 8.6% for a manager who never does it.
 
 ### The managers
 
@@ -3291,9 +3300,9 @@ The overcharge is only counted with the rule on. The grudge is the share of the 
 | the run-down fair | balanced | 0 | 0 of 200 | 15.998 | 15.998 | 31.5 | 31.5 | 7.5 | 7.5 |
 | the run-down fair | cautious | 0 | 0 of 200 | 8.068 | 8.068 | 62.5 | 62.5 | 27.5 | 27.5 |
 | the run-down fair | default settings | 0 | 0 of 200 | 2.727 | 2.727 | 71.5 | 71.5 | 48.5 | 48.5 |
-| today's fair | balanced | 90.5 | 13 of 200 | 7.064 | 7.063 | 41.5 | 41.5 | 29 | 29 |
-| today's fair | cautious | 38.4 | 0 of 200 | 2.477 | 2.477 | 69.5 | 69.5 | 57 | 57 |
-| today's fair | default settings | 17.3 | 8 of 200 | 2.316 | 2.316 | 64 | 64 | 54.5 | 54.5 |
+| today's fair | balanced | 89.4 | 12 of 200 | 7.064 | 7.063 | 41.5 | 41.5 | 29 | 29 |
+| today's fair | cautious | 24.6 | 0 of 200 | 2.477 | 2.477 | 69.5 | 69.5 | 57 | 57 |
+| today's fair | default settings | 9.2 | 3 of 200 | 2.316 | 2.316 | 64 | 64 | 54.5 | 54.5 |
 
 The game's rules and the loan, ten seasons, 200 seeds. A run has changed when any season's visitors, money or name differs in the last digit. At today's fair the balanced manager holds $13.50 for good, and the default settings hold $13. Neither looks at what the fair is worth.
 
@@ -3302,14 +3311,14 @@ The game's rules and the loan, ten seasons, 200 seeds. A run has changed when an
 | fair | rule | visitors, season 1 | season 1 net $ | missed the first payment % | fired by year 2 % | by year 3 % | by year 4 % | within ten % | net in all $M |
 |---|---|---|---|---|---|---|---|---|---|
 | the run-down fair | off | 514,000 | 994,000 | 0 | 0 | 8.5 | 56.5 | 100 | -0.72 |
-| the run-down fair | on | 473,000 | 623,000 | 0.5 | 0.5 | 42.5 | 92.5 | 100 | -1.5 |
+| the run-down fair | on | 488,000 | 760,000 | 0.5 | 0.5 | 25 | 80.5 | 100 | -1.14 |
 | today's fair | off | 896,000 | 2,187,000 | 0 | 0 | 72 | 98.5 | 100 | -7.83 |
-| today's fair | on | 896,000 | 2,187,000 | 0 | 0 | 80 | 99.5 | 100 | -10.11 |
+| today's fair | on | 896,000 | 2,187,000 | 0 | 0 | 78 | 99.5 | 100 | -9.13 |
 
 He charges 30% over the default price, takes 30% commission and has no officers. The same seeds as table 83.
 
-- **The greedy manager** is hurt at the run-down fair, where the runs that end by year 4 go from 56.5% to 92.5%. At today's fair his first season is the same and he is gone by year 4 as before.
+- **The greedy manager** is hurt at the run-down fair, where the runs that end by year 4 go from 56.5% to 80.5%. At today's fair his first season is the same and he is gone by year 4 as before.
 
 ### Is it ready?
 
-**As far as the numbers go, yes, with 2 misses explained above.** Nothing is switched on. To put it into the game, move `overcharge` from `TrialSwitch` to `BalanceSwitch`, add it to `GAME_RULES` and give it a label there.
+**As far as the numbers go, yes, with one miss explained above.** Nothing is switched on. To put it into the game, move `overcharge` from `TrialSwitch` to `BalanceSwitch`, add it to `GAME_RULES` and give it a label there.

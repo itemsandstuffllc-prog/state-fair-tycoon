@@ -27,8 +27,9 @@ ${md(['', 'run-down fair, rule off', 'rule on', "today's fair, rule off", 'rule 
     both('First season against his own price', 'gain1', usd), both('Visitors, first season', 'visitors1', crowd), both('Six seasons against his own price', 'gain6', mil), both('Name after six seasons', 'name6', (x) => pct(x)), both('Lender ends the run', 'fired', (x) => pct(x, 1)),
   ])}
 
-- **Right away.** Past ${usdCents(O.grace)} over the worth, more guests stay home the same season. At a name of ${pct(T.reputation.min)} the price curve starts out about twice as steep from there. The rule fades as the name gets better and is gone at ${pct(O.trusted)}.
-- **Later.** When the fair's name is on its floor and cannot fall, what the floor swallows because of the price becomes a grudge: some guests stay away. ${pct(O.kept)} of it is still there a year later, and every dear season adds to it.
+- **Right away.** Past ${usdCents(O.grace)} over the worth, more guests stay home the same season. At a name of ${pct(T.reputation.min)} the price curve starts out ${pct(O.steeper / T.demand.gateLinear)} steeper from there. The rule fades as the name gets better and is gone at ${pct(O.trusted)}.
+- **Later.** When the fair's name is on its floor and cannot fall, what the floor swallows because of the price becomes a grudge: a few guests stay away, about ${Math.round(1000 * rd('once25_on_grudge1'))} in 1,000 after one season a quarter over. ${pct(O.kept)} of it is still there a year later, and every dear season adds to it.
+- **Softer than at first.** The first numbers took all of the gain at a quarter over and had the lender end one run in three. The addendum says why they were changed.
 - **Everybody else is left alone.** A price at or under the worth, or within ${usdCents(O.grace)} over it, changes nothing.
 
 ### Targets 98 to 103
@@ -42,9 +43,9 @@ ${miss.map((t) => `- ${t.id} is missed: ${KNOWN_MISSES[t.id] ?? 'not explained y
 ### The curve
 
 ${block('81a_overcharge')}
-- **The first season stops paying for a big overcharge.** At 10% over the run-down fair still earns ${usd(rd('10_on_gain1'))} more than at his own price, at a quarter ${usd(rd('25_on_gain1'))} and at half ${usd(rd('50_on_gain1'))}.
+- **A dear ticket still earns more in the first season, and a big one does not.** At 10% over the run-down fair still earns ${usd(rd('10_on_gain1'))} more than at his own price, at a quarter ${usd(rd('25_on_gain1'))} and at half ${usd(rd('50_on_gain1'))}.
 - **Holding his own price plus 50 cents costs money even with the rule off,** because he raises his price as the fair gets better and the held one stays behind. That is ${mil(rd('step_off_gain6'))}. The rule adds ${mil(rd('step_off_gain6') - rd('step_on_gain6'))} to it.
-- **Part of the loss over six seasons is the lender.** With the rule off the extra money of the first season pays the first loan payments. With it on that money is not there, and ${pct(rd('25_on_fired'), 1)} of runs end early against ${pct(rd('own_on_fired'), 1)} at his own price.
+- **Part of the loss over six seasons is the lender.** With the rule off the extra money of the first season pays the first loan payments. With it on there is much less of it, and ${pct(rd('25_on_fired'), 1)} of runs end early against ${pct(rd('own_on_fired'), 1)} at his own price.
 
 ${block('81b_overcharge_today')}
 - **A fair with a good name was already punished,** through its name, so the rule waits until the name has fallen below ${pct(O.trusted)}. The first season there does not change at all.
@@ -53,7 +54,7 @@ ${block('81b_overcharge_today')}
 
 ${block('82a_overcharge_ways')}
 ${block('82b_overcharge_years', 'What one dear season leaves behind, and what holding the price does.')}
-- **One dear season is felt for years.** It costs the run-down fair ${mil(-rd('once25_on_gain6'))} over six seasons against his own price. With the rule off it earned ${mil(rd('once25_off_gain6'))} more.
+- **One dear season is felt for years.** It costs the run-down fair ${mil(-rd('once25_on_gain6'))} over six seasons against his own price. With the rule off it earned ${mil(rd('once25_off_gain6'))} more. The lender ends ${pct(rd('once25_on_fired'), 1)} of those runs, against ${pct(rd('own_on_fired'), 1)} for a manager who never does it.
 
 ### The managers
 

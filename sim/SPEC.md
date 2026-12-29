@@ -706,7 +706,7 @@ The designer's decision and the reasons are in `../design/balance/addendum-10-ov
 
     over = max(0, price - worth - grace) / worth
 
-`grace` is $0.25. A price rounded to 50 cents can be that far off, so a manager who asks what the fair is worth never meets the rule. Only what lies past the grace counts, so there is no cliff.
+`grace` is $0.30. A price rounded to 50 cents can be 25 cents off, so a manager who asks what the fair is worth never meets the rule. Only what lies past the grace counts, so there is no cliff.
 
 ### K2. Right away
 Each group of guests is multiplied by one more factor each day, after the ordinary price factor:
@@ -714,7 +714,7 @@ Each group of guests is multiplied by one more factor each day, after the ordina
     doubt = clamp((trusted - name) / (trusted - reputation.min), 0, 1)
     factor = exp(-sensitivity x steeper x doubt x over)
 
-`sensitivity` is `segments.priceSensitivity`, as in the ordinary curve. `steeper` is 0.32, on top of `demand.gateLinear` (0.26) and `demand.gateQuad` (0.46, squared). `trusted` is 0.95. At a name of 0.80 the factor is whole, at 0.95 and over there is none. The day's own worth is used, so on a food deal day it is that day's.
+`sensitivity` is `segments.priceSensitivity`, as in the ordinary curve. `steeper` is 0.203, on top of `demand.gateLinear` (0.26) and `demand.gateQuad` (0.46, squared). `trusted` is 0.95. At a name of 0.80 the factor is whole, at 0.95 and over there is none. The day's own worth is used, so on a food deal day it is that day's.
 
 ### K3. Later
 In winter, where `unheld` is the name as it would be without its floor:
@@ -734,10 +734,10 @@ The slope and cap are those of the price line in the score (`satisfaction.price`
 
 | Name | Value | What it is |
 |---|---|---|
-| `overcharge.grace` | 0.25 | dollars over the worth that nobody minds |
-| `overcharge.steeper` | 0.32 | extra slope of the price curve past the grace |
+| `overcharge.grace` | 0.3 | dollars over the worth that nobody minds |
+| `overcharge.steeper` | 0.203 | extra slope of the price curve past the grace |
 | `overcharge.trusted` | 0.95 | name at which guests forgive a dear ticket for the season |
-| `overcharge.grudge` | 0.3 | crowd lost for each unit of the name that the floor swallowed |
+| `overcharge.grudge` | 0.04 | crowd lost for each unit of the name that the floor swallowed |
 | `overcharge.kept` | 0.7 | how much of a grudge is left a year later |
 
 All five are design choices of the addendum.
@@ -746,4 +746,10 @@ All five are design choices of the addendum.
 81 one price held for six seasons, at both fairs, 82 other ways to charge too much and the seasons one by one, 83 the honest managers, 84 the greedy manager. `node src/runners/addendum10.ts` runs only these and puts them into `results/`.
 
 ### Extra targets
-"Held" is the first season's price kept for six seasons, with the manager moving everything else, as in the game's forecast. 98 the honest managers come out the same, at each fair. 99 a quarter over at the run-down fair gains at most a third of what it does with the rule off. 100 over six seasons it ends at least $0.5M below the manager's own price. 101 50 cents over costs little and the cost grows with the overcharge. 102 a quarter under is unchanged to the dollar. 103 at today's fair a quarter over is no gentler than before, and 50 cents over costs little.
+"Held" is the first season's price kept for six seasons, with the manager moving everything else, as in the game's forecast. 98 the honest managers come out the same, at each fair. All of 99 to 101 are at the run-down fair, against the manager's own price unless said, and were corrected once after the first numbers came out too hard:
+
+- 99 a quarter over, held, still gains in the first season, at most a third of what it does with the rule off.
+- 100a over six seasons it ends $0.5M to $1.5M lower. 100b the lender ends at most 10 points more runs. 100c one season a quarter over and then his own prices costs $0.1M to $0.5M over six. 100d the lender ends at most 5 points more of those. 100e 10% over, held, costs $0 to $0.5M over six. 100f half over is worse than a quarter over, in the first season and over six.
+- 101a at 50 cents over his price the rule takes at most $25,000 in the first season. 101b 50 cents over his price every season is at most $0.3M worse over six. 101c his first price plus 50 cents, held, is at most $0.3M worse than his first price held. 101d what the rule takes grows with the overcharge.
+
+102 a quarter under is unchanged to the dollar. 103 at today's fair a quarter over is no gentler than before, and 50 cents over costs little. The prices are always played at 1,000 seeds or more in a proper run: a run that the lender ends early moves a six-season mean a long way.

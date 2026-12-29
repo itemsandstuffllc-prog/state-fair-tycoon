@@ -15,6 +15,8 @@ const pc = (x: number, d = 1) => +(100 * x).toFixed(d) + 0;
 const fix = (x: number, d = 2) => +x.toFixed(d) + 0;
 const thousands = (x: number) => Math.round(x / 1000) * 1000 + 0;
 const mil = (x: number) => fix(x / 1e6);
+/** One standard error of a mean. */
+const se = (xs: number[]) => { const m = mean(xs); return Math.sqrt(mean(xs.map((x) => (x - m) ** 2)) / Math.max(1, xs.length - 1)); };
 const SEASONS = 6;
 interface Part { tables: Table[]; metrics: Record<string, number> }
 
@@ -43,7 +45,7 @@ const over = (share: number) => (_own: number, worth: number) => half(worth * (1
 const step = (own: number) => own + 0.5;
 type Ask = [key: string, label: string, make: () => Bot];
 const HELD: Ask[] = [
-  ['own', 'his own price', () => BOTS.balanced], ['under', 'a quarter under', () => pricedBot(over(-0.25), 'held')], ['step', '50 cents over his own', () => pricedBot(step, 'held')],
+  ['own', 'his own price', () => BOTS.balanced], ['under', 'a quarter under', () => pricedBot(over(-0.25), 'held')], ['ownheld', 'his own first price', () => pricedBot((own) => own, 'held')], ['step', '50 cents over his own', () => pricedBot(step, 'held')],
   ['10', '10% over', () => pricedBot(over(0.1), 'held')], ['25', 'a quarter over', () => pricedBot(over(0.25), 'held')], ['50', 'half over', () => pricedBot(over(0.5), 'held')],
 ];
 const WAYS: Ask[] = [
@@ -71,6 +73,9 @@ const same = (a: Brief, b: Brief) => JSON.stringify(a) === JSON.stringify(b);
 const COLUMNS = ['admission', 'price $', 'rule', 'visitors, season 1', 'season 1 net $', 'against his own $', 'satisfaction, season 1', 'name after season 1', 'six seasons $M', 'against his own $M', 'name after six', 'visitors, season 6', 'lender ends it %'];
 const PLACES: [StartKind, string, string, string][] = [['rundown', 'rd', '81a_overcharge', 'the run-down fair'], ['today', 'td', '81b_overcharge_today', "today's fair"]];
 
+/** The goals are set at 1,000 seeds. A run that the lender ends moves a six-season mean a long way, so a proper run never uses fewer. A quick look can. */
+const enough = (n: number) => (n >= 500 ? Math.max(1000, n) : n);
+
 /** 81 and 82. One price held for six seasons, and other ways to charge too much. */
 function pricesLab(n: number): Part {
   const M: Record<string, number> = { oc_seeds: n }, tables: Table[] = [], ways: Cell[][] = [], years: Cell[][] = [];
@@ -83,7 +88,7 @@ function pricesLab(n: number): Part {
         if (key === 'own') own[mode] = rs;
         runs.push(rs);
         const gain1 = avg(rs, (r) => r.net1) - avg(own[mode]!, (r) => r.net1), gain6 = avg(rs, (r) => r.six) - avg(own[mode]!, (r) => r.six);
-        Object.assign(M, { [`${k}_visitors1`]: avg(rs, (r) => r.visitors1), [`${k}_net1`]: avg(rs, (r) => r.net1), [`${k}_gain1`]: gain1, [`${k}_score1`]: avg(rs, (r) => r.score1), [`${k}_name1`]: avg(rs, (r) => r.name1), [`${k}_six`]: avg(rs, (r) => r.six), [`${k}_gain6`]: gain6, [`${k}_name6`]: avg(rs, (r) => r.name6), [`${k}_visitors6`]: still(rs), [`${k}_fired`]: share(rs.map((r) => r.fired)) });
+        Object.assign(M, { [`${k}_visitors1`]: avg(rs, (r) => r.visitors1), [`${k}_net1`]: avg(rs, (r) => r.net1), [`${k}_gain1`]: gain1, [`${k}_score1`]: avg(rs, (r) => r.score1), [`${k}_name1`]: avg(rs, (r) => r.name1), [`${k}_six`]: avg(rs, (r) => r.six), [`${k}_gain6`]: gain6, [`${k}_se6`]: se(rs.map((r, i) => r.six - own[mode]![i]!.six)), [`${k}_name6`]: avg(rs, (r) => r.name6), [`${k}_visitors6`]: still(rs), [`${k}_fired`]: share(rs.map((r) => r.fired)) });
         const line: Cell[] = [label, fix(avg(rs, (r) => r.price)), mode, thousands(avg(rs, (r) => r.visitors1)), thousands(avg(rs, (r) => r.net1)), thousands(gain1), fix(avg(rs, (r) => r.score1), 1), fix(avg(rs, (r) => r.name1), 3), mil(avg(rs, (r) => r.six)), mil(gain6), fix(avg(rs, (r) => r.name6), 3), thousands(still(rs)), pc(M[`${k}_fired`]!)];
         out.push(group === WAYS ? [name, ...line] : line);
         if (start === 'rundown' && (key === '25' || key === 'once25')) for (let y = 0; y < SEASONS; y++) {
@@ -135,6 +140,6 @@ function managersLab(n: number): Part {
 
 /** Everything of Addendum 10. */
 export function runOverchargeLab(n: number): Lab {
-  const parts = [pricesLab(n), managersLab(n)];
+  const parts = [pricesLab(enough(n)), managersLab(n)];
   return { tables: parts.flatMap((p) => p.tables), metrics: Object.assign({}, ...parts.map((p) => p.metrics)) };
 }
