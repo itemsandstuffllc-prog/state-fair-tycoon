@@ -1,4 +1,5 @@
 import { playSeason } from '../season-run.ts';
+import type { SeasonRun } from '../season-run.ts';
 import type { Settings } from '../settings.ts';
 import { PLAN, heldPrice, writePlan } from './plan.ts';
 import type { Prices } from './plan.ts';
@@ -31,17 +32,23 @@ export const forecastSeeds = (own: number): number[] => PLAN.forecast.seeds.filt
 export const keyOf = (prices: Prices): string => writePlan(prices);
 
 /** Plays the forecast seasons with some prices, with everything else left to the manager of the settings. `pause` is awaited after every day, and a signal stops it there. */
-export async function forecast(settings: Settings, prices: Prices, pause?: () => Promise<void>, signal?: AbortSignal): Promise<Forecast> {
-  const seeds = forecastSeeds(settings.seed), sum = { visitors: 0, money: 0, satisfaction: 0, name: 0, fullDays: 0 }, mean = (total: number): number => total / seeds.length;
-  let least = Infinity, most = -Infinity;
-  for (const seed of seeds) {
-    const { season, reputationAfter } = await playSeason({ ...settings, seed, plan: prices }, { pause: async () => { signal?.throwIfAborted(); await pause?.(); } });
-    sum.visitors += season.visitors; sum.money += season.net; sum.satisfaction += season.satisfaction; sum.name += reputationAfter;
-    sum.fullDays += season.days.filter((d) => d.capUsed >= 1).length;
-    least = Math.min(least, season.net); most = Math.max(most, season.net);
-  }
-  return { visitors: mean(sum.visitors), money: mean(sum.money), satisfaction: mean(sum.satisfaction), name: mean(sum.name), fullDays: mean(sum.fullDays), least, most };
+export async function playForecast(settings: Settings, prices: Prices, pause?: () => Promise<void>, signal?: AbortSignal): Promise<SeasonRun[]> {
+  const runs: SeasonRun[] = [];
+  for (const seed of forecastSeeds(settings.seed)) runs.push(await playSeason({ ...settings, seed, plan: prices }, { pause: async () => { signal?.throwIfAborted(); await pause?.(); } }));
+  return runs;
 }
+
+/** What some seasons came to on average. */
+export function averageOf(runs: readonly SeasonRun[]): Forecast {
+  const mean = (of: (run: SeasonRun) => number): number => runs.reduce((sum, run) => sum + of(run), 0) / runs.length, money = runs.map((r) => r.season.net);
+  return {
+    visitors: mean((r) => r.season.visitors), money: mean((r) => r.season.net), satisfaction: mean((r) => r.season.satisfaction), name: mean((r) => r.reputationAfter),
+    fullDays: mean((r) => r.season.days.filter((d) => d.capUsed >= 1).length), least: Math.min(...money), most: Math.max(...money),
+  };
+}
+
+/** The average of the forecast seasons with some prices. */
+export const forecast = async (settings: Settings, prices: Prices, pause?: () => Promise<void>, signal?: AbortSignal): Promise<Forecast> => averageOf(await playForecast(settings, prices, pause, signal));
 
 /** The changes the page tells about, from the plan as it stands. One that would change nothing is left out. */
 export function ideasFor(prices: Prices): Idea[] {

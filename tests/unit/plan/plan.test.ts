@@ -14,8 +14,8 @@ import type { ManagerId, Settings } from '../../../src/settings.ts';
 const settings = (more: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...more });
 const LOTS = [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0];
 /** One of each part, none of them a price that any manager asks. */
-const WHOLE: Required<Plan> = { gatePrice: 11.5, parkingPrice: 7, wristband: 41, parkAndRide: LOTS };
-const PARTS = Object.keys(WHOLE) as (keyof Plan)[];
+const WHOLE: Omit<Required<Plan>, 'commission'> = { gatePrice: 11.5, parkingPrice: 7, wristband: 41, parkAndRide: LOTS };
+const PARTS = Object.keys(WHOLE) as (keyof typeof WHOLE)[];
 const ORDERS: readonly KeptOrder[] = [{ day: 0, hour: 0, order: { kind: 'lots', to: 1 } }, { day: 1, hour: 3, order: { kind: 'officers', zone: 2, to: 17 } }];
 const query = (address: string): string => `?${address.split('?')[1]!}`;
 const totals = async (s: Settings): Promise<[number, number, number]> => { const r = await playSeason(s); return [Math.round(r.season.visitors), Math.round(r.season.net), Math.round(r.cashAfter)]; };
@@ -168,8 +168,8 @@ describe('a day on the grounds', () => {
 
 describe('the line on the season page', () => {
   it('names the player\'s own prices and who decides the rest', () => {
-    expect(planLine({ gatePrice: 11, parkingPrice: 12, wristband: 38, parkAndRide: [0, 0, 1, 2, 1, 0, 0, 0, 0, 1, 1, 0] }, 'balanced')).toBe('Your prices: gate $11.00, parking $12, wristband $38, bus lots on 5 days. The balanced manager decides the rest.');
-    expect(planLine({ parkingPrice: 0, parkAndRide: Array(12).fill(0) }, 'greedy')).toBe('Your prices: free parking, no bus lots. The greedy manager decides the rest.');
+    expect(planLine({ gatePrice: 11, parkingPrice: 12, wristband: 38, parkAndRide: [0, 0, 1, 2, 1, 0, 0, 0, 0, 1, 1, 0] }, 'balanced')).toBe('Your choices: gate $11.00, parking $12, wristband $38, bus lots on 5 days. The balanced manager decides the rest.');
+    expect(planLine({ parkingPrice: 0, parkAndRide: Array(12).fill(0) }, 'greedy')).toBe('Your choices: free parking, no bus lots. The greedy manager decides the rest.');
     expect(planLine({ parkAndRide: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0] }, 'balanced')).toContain('bus lots on 1 day.');
   });
   it('stands in one place, by the form', () => {

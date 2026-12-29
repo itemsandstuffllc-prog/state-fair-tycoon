@@ -5,8 +5,10 @@ import type { KeptOrder } from './day/faults.ts';
 import { formatCount, formatDay, formatHour, formatMoney, formatPercent } from './format.ts';
 import type { Deal, Scale } from './plan/facts.ts';
 import type { Forecast, Idea } from './plan/forecast.ts';
-import { PLAN } from './plan/plan.ts';
+import { PLAN, pointsOf } from './plan/plan.ts';
 import type { Plan, PricePart, Prices } from './plan/plan.ts';
+import type { FoodRow, GradeList, RateRules, StandSeason } from './plan/stands.ts';
+import type { Years } from './plan/years.ts';
 import type { LoanDelay } from './season-run.ts';
 import { MANAGERS } from './settings.ts';
 import type { ManagerId } from './settings.ts';
@@ -172,9 +174,9 @@ export const PLAN_LABELS = {
   buses: 'Park and ride', busesNote: 'Guests park free and ride a bus in. Press a day to change its lots.', off: 'Off', lot: 'lot', lots: 'lots',
   expect: 'What to expect', visitors: 'Visitors this season', money: 'Money before the loan payment', satisfaction: 'Guest satisfaction', nameAfter: "The fair's name after the season", fullDays: 'Days the parking lots fill', notCounted: 'Your orders on the grounds are not counted.', none: 'None', hardly: 'Hardly ever',
   working: 'Working it out.', again: 'Working it out again.', failed: 'The forecast stopped because of an error.', ideas: 'If you change it',
-  reset: "Use the manager's prices", run: 'Run the season', grounds: 'See the grounds',
+  reset: "Use the manager's prices", theirPrices: "with the manager's prices", theirAll: "with the manager's prices and rate", run: 'Run the season', grounds: 'See the grounds',
   ordersKept: 'The orders you gave on the grounds are part of this season.',
-  ordersLeft: 'The orders you gave on the grounds belong to other prices, so this season leaves them out. Set the prices back and they return.',
+  ordersLeft: 'The orders you gave on the grounds belong to other choices than these, so this season leaves them out. Set them back and they return.',
 };
 
 /** A price with its cents, for example $11.00. */
@@ -253,13 +255,16 @@ export function floorLine({ name, satisfaction }: Forecast): string | null {
   return near(name, PLAN.forecast.round.name) > min || asked >= min ? null : `A name cannot fall below ${formatPercent(min)}, so a score this low keeps guests away next season instead.`;
 }
 
-/** The lines of the forecast: a name, the figure, and how it compares with the manager's plan. */
-export function forecastLines(mine: Forecast, managers: Forecast, own: boolean): { label: string; text: string; note: string }[] {
-  const note = (text: string | null): string => (own ? `${text ? `${text.charAt(0).toUpperCase()}${text.slice(1)} than` : 'About the same as'} with the manager's prices.` : ''), days = Math.round(mine.fullDays) - Math.round(managers.fullDays);
+/** One line of a forecast: a name, the figure, and a sentence under it. */
+export interface Line { label: string; text: string; note: string }
+
+/** The lines of the forecast: a name, the figure, and how it compares with the manager's plan. `than` is what it is held against. */
+export function forecastLines(mine: Forecast, managers: Forecast, own: boolean, than = PLAN_LABELS.theirPrices): Line[] {
+  const note = (text: string | null): string => (own ? `${text ? `${text.charAt(0).toUpperCase()}${text.slice(1)} than` : 'About the same as'} ${than}.` : ''), days = Math.round(mine.fullDays) - Math.round(managers.fullDays);
   // The steps between the figures as they are shown, so that the note agrees with what the eye sees.
   const points = (part: 'satisfaction' | 'name'): string => {
     const size = PLAN.forecast.round[part], by = Math.round(mine[part] / size) - Math.round(managers[part] / size), said = Math.abs(by) * (part === 'name' ? size * 100 : size);
-    return !own ? '' : by === 0 ? "The same as with the manager's prices." : note(`about ${formatCount(said)} ${Math.round(said) === 1 ? 'point' : 'points'} ${by > 0 ? 'higher' : 'lower'}`);
+    return !own ? '' : by === 0 ? `The same as ${than}.` : note(`about ${formatCount(said)} ${Math.round(said) === 1 ? 'point' : 'points'} ${by > 0 ? 'higher' : 'lower'}`);
   };
   const { round } = PLAN.forecast;
   return [
@@ -286,15 +291,174 @@ export function ideaText({ id, prices }: Idea, changed: Forecast, now: Forecast)
 }
 
 /** What a screen reader says once the forecast has changed. */
-export const forecastSpoken = (lines: ReturnType<typeof forecastLines>): string => lines.map(({ label, text, note }) => `${label}: ${text}.${note ? ` ${note}` : ''}`).join(' ');
+export const forecastSpoken = (lines: readonly Line[]): string => lines.map(({ label, text, note }) => `${label}: ${text}.${note ? ` ${note}` : ''}`).join(' ');
 
-/** Which prices of a season are the player's own, or null when the manager has set them all. */
+/** Which choices of a season are the player's own, or null when the manager has set them all. */
 export function planLine(plan: Plan | undefined, manager: ManagerId): string | null {
   if (!plan) return null;
-  const { gatePrice, parkingPrice, wristband, parkAndRide }: Partial<Prices> = plan, days = parkAndRide?.filter((n) => n > 0).length;
+  const { gatePrice, parkingPrice, wristband, parkAndRide, commission }: Partial<Prices> = plan, days = parkAndRide?.filter((n) => n > 0).length;
   const said = [
     ...(gatePrice === undefined ? [] : [`gate ${formatPrice(gatePrice)}`]), ...(parkingPrice === undefined ? [] : [parkingPrice === 0 ? 'free parking' : `parking ${formatMoney(parkingPrice)}`]),
     ...(wristband === undefined ? [] : [`wristband ${formatMoney(wristband)}`]), ...(days === undefined ? [] : [days === 0 ? 'no bus lots' : `bus lots on ${days} ${days === 1 ? 'day' : 'days'}`]),
+    ...(commission === undefined ? [] : [`${rateText(commission)} of food sales`]),
   ];
-  return said.length === 0 ? null : `Your prices: ${said.join(', ')}. The ${MANAGERS[manager].toLowerCase()} manager decides the rest.`;
+  return said.length === 0 ? null : `Your choices: ${said.join(', ')}. The ${MANAGERS[manager].toLowerCase()} manager decides the rest.`;
+}
+
+/** The simulation's four grades of stands, one of them and several. */
+export const GRADE_LABELS: readonly { one: string; many: string }[] = [
+  { one: 'pop-up', many: 'pop-ups' }, { one: 'plain trailer', many: 'plain trailers' }, { one: 'polished trailer', many: 'polished trailers' }, { one: 'signature stand', many: 'signature stands' },
+];
+
+const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+/** A small whole number as a word, and a larger one in figures. */
+const inWords = (n: number): string => NUMBER_WORDS[n] ?? String(n);
+const capital = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+const SEASONS = inWords(PLAN.years.seasons);
+
+/** The words on the Vendors tab. */
+export const VENDOR_LABELS = {
+  rate: "The fair's share of food sales", rateNote: 'The fair keeps it from every sale', spoken: 'Share of food sales', by: `${PLAN.rate.by} points`, row: 'Pick a share', managers: 'manager', managersOwn: "the manager's rate", yours: 'Your rate.', reset: "Use the manager's rate",
+  stands: 'Your stands', food: 'Sells', count: 'Stands', lots: { prime: 'Best lots', back: 'Back rows', hall: 'Halls' } satisfies Record<keyof FoodRow['where'], string>,
+  now: 'This season', winter: 'After the first winter', later: `After ${SEASONS} seasons`,
+  income: 'Money from food sales', menu: 'Menu prices', normal: 'Normal', unhappy: 'Stands unhappy at the end', back: 'Stands that come back', popups: 'Pop-ups left', signature: 'Signature stands', money: `Money over the ${SEASONS} seasons`, ended: 'Ended by the lender', nobody: `The lender ended every run before the ${SEASONS} seasons were over.`,
+  trap: 'The slow trap',
+};
+
+/** A share of food sales, for example 17.5%. */
+export const rateText = (rate: number): string => `${pointsOf(rate)}%`;
+
+/** What a button of the rate stepper is called. */
+export const rateStepText = (way: -1 | 1): string => `${VENDOR_LABELS.spoken} ${way > 0 ? PLAN_LABELS.up : PLAN_LABELS.down} ${VENDOR_LABELS.by}`;
+
+/** Whose the rate is. With a rate of the player's own it says what the manager would take. */
+export const whoseRate = (rate: number, managers: number, manager: ManagerId): string => (rate === managers ? `The ${MANAGERS[manager].toLowerCase()} manager's rate.` : `${VENDOR_LABELS.yours} The manager's is ${rateText(managers)}.`);
+
+const hundred = (share: number): number => Math.round(share * 100);
+const some = (count: number, grade: number): string => `${formatCount(count)} ${count === 1 ? GRADE_LABELS[grade]!.one : GRADE_LABELS[grade]!.many}`;
+
+/** What the simulation's rules say about the rate for this fair, one sentence or two for each. `name` is the fair's name as it opens. */
+export function rateNotes({ floor, signatureTop, signatureName, halls, leaving }: RateRules, name: number): string[] {
+  const top = PLAN.rate.most / 100, flat = leaving.filter((l) => hundred(l.high) - hundred(l.low) <= 1), moved = leaving.filter((l) => !flat.includes(l));
+  const lows = [...new Set(moved.map((l) => hundred(l.low)))].sort((a, b) => a - b);
+  return [
+    `${rateText(floor)} is the least any stand pays.${halls.count > 0 ? ` The ${formatCount(halls.count)} stands in the halls pay ${rateText(halls.rate)}.` : ''}`,
+    `Above ${rateText(signatureTop)} no new signature stand comes to any fair. At that rate or less they come only to a fair with a name above ${formatPercent(signatureName)}, and yours is ${formatPercent(name)}.`,
+    ...flat.map((l) => `${capital(GRADE_LABELS[l.grade]!.many)} take any rate here: after a normal year about ${hundred(l.high)} in 100 leave, at ${rateText(floor)} and at ${rateText(top)} alike.`),
+    ...(moved.length > 0 ? [`After a normal year at ${rateText(top)}, ${listed(moved.map((l) => `about ${hundred(l.high)} in 100 ${GRADE_LABELS[l.grade]!.many}`))} would leave. At ${rateText(floor)} it is about ${lows.length > 1 ? `${lows[0]} to ${lows.at(-1)}` : lows[0]} in 100.`] : []),
+    'A higher rate also pushes up menu prices.',
+  ];
+}
+
+/** How many stands the fair opens with, by grade. */
+export const standsLine = (lists: readonly GradeList[]): string => `${formatCount(lists.reduce((sum, l) => sum + l.count, 0))} stands: ${listed(lists.map((l) => some(l.count, l.grade)))}.`;
+
+/** What so many pop-ups do to a fair, when the simulation takes points off for them. */
+export const shabbyLine = (): string => `Once more than ${formatPercent(TUNABLES.grades.shabbyFrom)} of the stands are pop-ups, guests find the fair shabby and take points off. Yours is past that.`;
+
+/** What the simulation knows of one grade before the fair opens: hookups, and the way up. */
+export function gradeLines({ count, noHookup, onTheWay, hookupNext }: GradeList): string[] {
+  const { noHookupLeave } = TUNABLES.rv, { streak } = TUNABLES.grades;
+  return [
+    ...(noHookup === null ? [] : [noHookup === 0 ? 'All of them need a power hookup, and all have one.' : `${formatCount(noHookup)} of the ${formatCount(count)} need a power hookup and have none. For that alone about ${hundred(noHookupLeave)} in 100 of those leave over the winter.`]),
+    ...(onTheWay === null ? [] : [`A stand that earns well for ${inWords(streak)} seasons in a row can move up a grade.${hookupNext ? ' It needs a power hookup then.' : ''} ${onTheWay === 0 ? 'None has a good season behind it yet.' : `${formatCount(onTheWay)} ${onTheWay === 1 ? 'has' : 'have'} one behind ${onTheWay === 1 ? 'it' : 'them'}.`}`]),
+  ];
+}
+
+/** The name of a food at the start of a cell. */
+export const foodText = (food: string): string => capital(food);
+
+/** How many stands of a grade the forecast expects to be unhappy on closing day, against all of the grade. */
+export const unhappyText = (unhappy: number, count: number): string => (Math.round(unhappy) === 0 ? 'hardly any unhappy at the end' : `about ${Math.round(unhappy)} of ${count} unhappy at the end`);
+
+/** Menu prices against normal ones, where 1 is normal. */
+export function menuText(index: number): string {
+  const points = Math.round((index - 1) * 100);
+  return points === 0 ? VENDOR_LABELS.normal : `about ${Math.abs(points)}% ${points > 0 ? 'above' : 'below'} normal`;
+}
+
+/** Everything a forecast says of one share of food sales. */
+export interface RateOutlook { rate: number; menu: number; season: Forecast; stands: StandSeason; years: Years }
+
+/** How a whole figure compares with another, for example 3 fewer. Null when both round to the same. */
+function moreOf(mine: number, other: number, more = 'more', less = 'fewer'): string | null {
+  const by = Math.round(mine) - Math.round(other);
+  return by === 0 ? null : `${formatCount(Math.abs(by))} ${by > 0 ? more : less}`;
+}
+const inPoints = (mine: number, other: number, more = 'higher', less = 'lower'): string | null => { const by = Math.round(mine) - Math.round(other); return by === 0 ? null : `${Math.abs(by)} ${Math.abs(by) === 1 ? 'point' : 'points'} ${by > 0 ? more : less}`; };
+const all = (stands: StandSeason): number => stands.unhappy.reduce((sum, n) => sum + n, 0);
+const total = (dollars: number): string => `about ${formatMoney(near(dollars, PLAN.years.round.money))}`;
+const totalChange = (by: number): string | null => { const size = Math.abs(near(by, PLAN.years.round.money)); return size === 0 ? null : `about ${formatMoney(size)} ${by > 0 ? 'more' : 'less'}`; };
+
+/** What to expect at a rate, in three groups: this season, the first winter and the last season of the forecast. Each line is held against the manager's own rate. */
+export function rateLines(mine: RateOutlook, theirs: RateOutlook, lists: readonly GradeList[]): { title: string; lines: Line[] }[] {
+  const own = mine.rate !== theirs.rate, V = VENDOR_LABELS, count = lists.reduce((sum, l) => sum + l.count, 0);
+  const note = (change: string | null): string => (own ? `${change ? `${capital(change)} than` : 'About the same as'} at the manager's ${rateText(theirs.rate)}.` : '');
+  const by = (of: (grade: number) => number): string => `${capital(lists.map((l) => `${GRADE_LABELS[l.grade]!.many} ${of(l.grade)}`).join(', '))}.`, joined = (...notes: string[]): string => notes.filter((n) => n !== '').join(' ');
+  const unhappy = Math.round(all(mine.stands)), { last } = mine.years, other = theirs.years.last, back = mine.years.back, theirBack = theirs.years.back;
+  return [
+    { title: V.now, lines: [
+      { label: V.income, text: aboutText(mine.stands.commission, 'money'), note: note(changeText(mine.stands.commission - theirs.stands.commission, 'money')) },
+      { label: V.menu, text: menuText(mine.menu), note: note(inPoints((mine.menu - 1) * 100, (theirs.menu - 1) * 100)) },
+      { label: PLAN_LABELS.satisfaction, text: `about ${Math.round(mine.season.satisfaction)} of 100`, note: note(inPoints(mine.season.satisfaction, theirs.season.satisfaction)) },
+      { label: V.unhappy, text: unhappy === 0 ? 'hardly any' : `about ${unhappy} of ${count}`, note: joined(unhappy === 0 ? '' : by((g) => Math.round(mine.stands.unhappy[g]!)), note(moreOf(all(mine.stands), all(theirs.stands)))) },
+    ] },
+    ...(back === null ? [] : [{ title: V.winter, lines: [
+      { label: V.back, text: `about ${hundred(back)} in 100`, note: joined(by((g) => hundred(mine.years.backByGrade[g] ?? 1)), note(theirBack === null ? null : moreOf(back * 100, theirBack * 100))) },
+    ] }]),
+    { title: V.later, lines: [
+      ...(last ? [
+        ...(Math.round(last.popups) + Math.round(other?.popups ?? 0) === 0 ? [] : [{ label: V.popups, text: Math.round(last.popups) === 0 ? PLAN_LABELS.none : `about ${Math.round(last.popups)} of ${Math.round(last.stands)}`, note: other ? note(moreOf(last.popups, other.popups)) : '' }]),
+        { label: V.signature, text: Math.round(last.signature) === 0 ? 'none, or hardly any' : `about ${Math.round(last.signature)}`, note: other ? note(moreOf(last.signature, other.signature)) : '' },
+        { label: PLAN_LABELS.name, text: `about ${formatPercent(last.name)}`, note: other ? note(inPoints(last.name * 100, other.name * 100)) : '' },
+      ] : []),
+      { label: V.money, text: total(mine.years.money), note: note(totalChange(mine.years.money - theirs.years.money)) },
+      ...(mine.years.ended + (own ? theirs.years.ended : 0) === 0 ? [] : [{ label: V.ended, text: `${mine.years.ended} of ${mine.years.runs} runs`, note: joined(last ? '' : V.nobody, own ? `At the manager's ${rateText(theirs.rate)}: ${theirs.years.ended}.` : '') }]),
+    ] },
+  ];
+}
+
+/** Where the figures over the years come from, and what is held in them. */
+export const yearsNote = ({ runs, ended }: Years, manager: ManagerId): string =>
+  `From ${runs} other fairs, each run for ${SEASONS} seasons by the ${MANAGERS[manager].toLowerCase()} manager. What you set is held in every season. The rest is the manager's to change.${ended > 0 && ended < runs ? ' The figures for the last season are of the runs that got there. The money counts them all.' : ''} The money is before loan payments and winter building. A stand counts as unhappy when its chance of leaving is above about ${100 - TUNABLES.mood.unhappyBelow} in 100.`;
+
+/** The lines about the years at the end of the forecast for prices. With no plan of the player's own there is nothing to hold them against. */
+export function yearsLines(mine: Years, managers: Years, own: boolean, than = PLAN_LABELS.theirPrices): string[] {
+  const said = ({ last, money }: Years): string => `${last ? `the fair's name about ${formatPercent(last.name)}, about ${formatCount(near(last.visitors, PLAN.years.round.visitors))} visitors in season ${SEASONS}, and ` : ''}${total(money)} in all before loan payments`;
+  return [
+    `After ${SEASONS} seasons ${own ? 'at these prices' : than}: ${said(mine)}.`,
+    ...(own ? [`${capital(than)}: ${said(managers)}.`] : []),
+    ...(mine.ended + (own ? managers.ended : 0) === 0 ? [] : [`The lender ended ${mine.ended} of the ${mine.runs} runs before that${own ? `, and ${managers.ended} ${than}` : ''}.`]),
+  ];
+}
+
+/** What another rate would do, against the one that is chosen: this season in one line, and the last season of the forecast in another. */
+export function rateIdeaText(changed: RateOutlook, now: RateOutlook): { title: string; lines: string[] } {
+  const { last, ended, runs } = changed.years, other = now.years.last;
+  const later = !last ? [] : [
+    `about ${some(Math.round(last.popups), 0)}`, `${Math.round(last.signature) === 0 ? 'no' : `about ${Math.round(last.signature)}`} ${Math.round(last.signature) === 1 ? GRADE_LABELS[3]!.one : GRADE_LABELS[3]!.many}`, `a name of about ${formatPercent(last.name)}`,
+  ].slice(Math.round(last.popups) + Math.round(other?.popups ?? 0) === 0 ? 1 : 0);
+  const money = totalChange(changed.years.money - now.years.money);
+  return {
+    title: `At ${rateText(changed.rate)}.`,
+    lines: [
+      `This season: ${changeText(changed.stands.commission - now.stands.commission, 'money') ?? 'about the same money'} from food sales.`,
+      last ? `By season ${SEASONS}: ${listed(later)}. ${capital(money ?? 'about the same money')} over the ${SEASONS} seasons.${ended !== now.years.ended ? ` The lender ended ${ended} of ${runs} runs, not ${now.years.ended}.` : ''}` : `${VENDOR_LABELS.nobody} ${capital(money ?? 'about the same money')} in all.`,
+    ],
+  };
+}
+
+/** Whether the forecasts bear out the slow trap between two rates: the higher one brings more this season, and less money and a worse name over the years. A higher rate that ends every run has no name left to compare. */
+export function trapHolds(low: RateOutlook, high: RateOutlook): boolean {
+  const { money, name } = PLAN.years.round, worse = high.years.last === null || (low.years.last !== null && near(high.years.last.name, name) < near(low.years.last.name, name));
+  return high.rate > low.rate && changeText(high.stands.commission - low.stands.commission, 'money') !== null && high.stands.commission > low.stands.commission && near(high.years.money - low.years.money, money) < 0 && worse;
+}
+
+/** The slow trap in the forecast's own figures, or null when they do not bear it out. */
+export function trapText(low: RateOutlook, high: RateOutlook): string | null {
+  if (!trapHolds(low, high)) return null;
+  const a = low.years.last, b = high.years.last, against = (mine: string, theirs: string): string => `${mine} against ${theirs}`, signature = Math.round(b?.signature ?? 0);
+  const more = changeText(high.stands.commission - low.stands.commission, 'money')!, less = totalChange(high.years.money - low.years.money)!;
+  const later = !b ? VENDOR_LABELS.nobody : !a ? '' : `By season ${SEASONS} the fair has ${listed([...(Math.round(a.popups) + Math.round(b.popups) === 0 ? [] : [against(some(Math.round(b.popups), 0), String(Math.round(a.popups)))]), against(signature === 0 ? `no ${GRADE_LABELS[3]!.many}` : some(signature, 3), String(Math.round(a.signature))), against(`a name of ${formatPercent(b.name)}`, formatPercent(a.name))])}.`;
+  return `At ${rateText(high.rate)} the fair keeps ${more} from food sales this season than at ${rateText(low.rate)}, because the stands have already signed. They judge the year in winter, and the bill comes then and after. ${later} All ${SEASONS} seasons together leave ${less}.`;
 }

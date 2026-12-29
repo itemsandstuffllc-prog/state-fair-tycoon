@@ -20,7 +20,7 @@
 <div id="tabs" role="tablist" aria-label="Before opening"></div>
 <div id="orders" role="status"></div>
 <main>
-<div id="prices">
+<div id="prices" class="panel">
   <div id="set">
     <section id="gate" class="card" aria-labelledby="gatePrice-title">
       <div id="gatePrice"></div>
@@ -39,7 +39,8 @@
   </div>
   <section id="expect" class="card" aria-labelledby="expect-title">
     <h2 id="expect-title"></h2>
-    <dl id="forecast"></dl>
+    <dl id="forecast" class="forecast"></dl>
+    <div id="years"></div>
     <p id="forecast-note" class="soft"></p>
   </section>
   <section id="buses" class="card" aria-labelledby="buses-title">
@@ -52,7 +53,7 @@
   <div id="after">
     <section id="ideas" class="card" aria-labelledby="ideas-title" hidden>
       <h2 id="ideas-title"></h2>
-      <dl id="idea-list"></dl>
+      <dl id="idea-list" class="ideas"></dl>
     </section>
     <nav aria-label="Go on">
       <a id="run-link" class="main" href="./index.html"></a>
@@ -60,6 +61,38 @@
       <button id="reset" type="button"></button>
     </nav>
   </div>
+</div>
+<div id="vendors" class="panel" hidden>
+  <section id="rate" class="card" aria-labelledby="commission-title">
+    <div id="commission" class="price"></div>
+    <div id="rates" role="group"></div>
+    <ul id="rate-notes"></ul>
+  </section>
+  <section id="rate-expect" class="card" aria-labelledby="rate-expect-title">
+    <h2 id="rate-expect-title"></h2>
+    <div id="rate-forecast"></div>
+    <p id="rate-forecast-note" class="soft"></p>
+  </section>
+  <div id="rate-more">
+    <section id="rate-ideas" class="card" aria-labelledby="rate-ideas-title">
+      <h2 id="rate-ideas-title"></h2>
+      <dl id="rate-idea-list" class="ideas"></dl>
+    </section>
+    <section id="trap" class="card" aria-labelledby="trap-title" hidden>
+      <h2 id="trap-title"></h2>
+      <p id="trap-text"></p>
+    </section>
+  </div>
+  <section id="stands" class="card" aria-labelledby="stands-title">
+    <h2 id="stands-title"></h2>
+    <p id="stands-line"></p>
+    <div id="grades"></div>
+  </section>
+  <nav id="rate-go" aria-label="Go on">
+    <a id="rate-run-link" class="main" href="./index.html"></a>
+    <a id="rate-grounds-link" href="./grounds.html"></a>
+    <button id="rate-reset" type="button"></button>
+  </nav>
 </div>
 </main>
 <p id="spoken" class="unseen" role="status"></p>
