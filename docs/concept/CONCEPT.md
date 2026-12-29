@@ -1998,6 +1998,14 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 72. **Crowd movement:** decided December 28: fix what is left, walkers cutting
     through a line where it bends and passers-by bunching.
 73. **Hometown Showcase:** decided December 28: build the hall.
+74. **The pin over the theater:** decided December 28: "it should be there
+    during the event". The gold pin stays visible while an act is on. It
+    lifts above the stage roof so it does not cover the performers, and
+    drops back afterward.
+75. **The lifted duck and its net:** decided December 28: fine that they grow
+    a little while up, so the lift is easy to spot.
+76. **The pony stall's height:** decided December 28: fine that it now stands
+    a little taller than the water race stall beside it.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
