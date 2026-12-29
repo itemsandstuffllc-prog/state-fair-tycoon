@@ -4,12 +4,14 @@ import { guestSetting } from '../../../src/crowd/address.ts';
 import { Crowd } from '../../../src/crowd/crowd.ts';
 import { folkMaker } from '../../../src/crowd/folk.ts';
 import type { Folk } from '../../../src/crowd/folk.ts';
+import { childShare } from '../../../src/crowd/kids.ts';
 import type { HourCrowd } from '../../../src/crowd/numbers.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import { DAY } from '../../../src/day/settings.ts';
 import type { Seen } from '../../../src/grounds/camera.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 import { guestOf } from '../../../src/people/guests.ts';
+import { CROWD as SET } from '../../../src/people/settings.ts';
 import { PEOPLE, isChild } from '../../../src/people/library.ts';
 import { walks } from './grounds.ts';
 
@@ -76,8 +78,10 @@ describe('the realistic crowd on the grounds', () => {
     for (const pairs of [zone, act, place]) { expect(pairs.length).toBeGreaterThan(20000); expect(tied(pairs)).toBeLessThan(1.5); }
     const everyone = start(3, 10000);
     everyone.advance(4, crowds.slice(0, 4), null);
-    const young = PEOPLE.filter((_, who) => isChild(who)).length / PEOPLE.length, kids = (test: (p: Crowd['parties'][number]) => boolean): number => { const list = everyone.parties.filter(test).flatMap((p) => p.people as Folk[]); return list.filter((p) => isChild(p.guest.who)).length / list.length; };
-    for (const z of [0, 1, 2, 3, 4, 5]) expect(Math.abs(kids((p) => p.zone === z) - young), `zone ${z}`).toBeLessThan(0.06);
+    // How many are children follows the hour, and is higher in the two zones with places for them.
+    const young = childShare(4), kids = (test: (p: Crowd['parties'][number]) => boolean): number => { const list = everyone.parties.filter(test).flatMap((p) => p.people as Folk[]); return list.filter((p) => isChild(p.guest.who)).length / list.length; };
+    for (const z of [1, 2, 4, 5]) expect(Math.abs(kids((p) => p.zone === z) - young), `zone ${z}`).toBeLessThan(0.05);
+    for (const z of [0, 3]) { expect(kids((p) => p.zone === z), `zone ${z}`).toBeGreaterThan(young - 0.02); expect(kids((p) => p.zone === z), `zone ${z}`).toBeLessThan(young * SET.young.area); }
   }, 30_000);
   it('keeps every child in reach of an adult of its party', () => {
     const crowd = start();

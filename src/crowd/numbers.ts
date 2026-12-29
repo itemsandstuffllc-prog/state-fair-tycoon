@@ -32,6 +32,8 @@ export interface HourCrowd {
   appetite: number[];
   /** True while a storm keeps everything outdoors shut. */
   storm: boolean;
+  /** True on a day whose card is Kids Day. */
+  kidsDay?: boolean;
 }
 
 const NIGHT = T.calendar.nightStart;
@@ -46,7 +48,7 @@ export function crowdIn(before: DayState, after: DayState): HourCrowd {
   const arrivals = now.bySegment.map((n, s) => n - was.bySegment[s]!), closed = now.shut.map((shut, z) => shut || was.closed[z]!);
   const base: HourCrowd = {
     hour: h, zones: Array.from({ length: ZONES }, () => Array<number>(KINDS).fill(0)), arrivals, bus: Math.min(1, now.access.busRiders / Math.max(1, now.access.expected)), closed, resting: Array<number>(ZONES).fill(0),
-    waits: waitsIn(before, after), appetite: T.appetite.map((row, c) => row[h]! / APPETITE[c]!), storm,
+    waits: waitsIn(before, after), appetite: T.appetite.map((row, c) => row[h]! / APPETITE[c]!), storm, kidsDay: inputs.policy.calendar[ctx.day] === 'kids',
   };
   if (now.hourlyCrowd[h]! <= 0) return { ...base, closed: closed.map(() => true) };
   const pref = night ? BY_NIGHT : BY_DAY, crowd = [...was.crowd];

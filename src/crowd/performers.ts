@@ -22,13 +22,31 @@ export function actOn(stage: number, clock: number): { number: number; since: nu
   return { number: Math.floor(at / A.every), since: Math.min(since, clock - A.from) * DAY.secondsPerHour, left: Math.min(A.long - since, A.to - clock) * DAY.secondsPerHour };
 }
 
+/** How many seconds it is from an hour of the fair's clock until an act begins at a stage: 0 while one is on, and Infinity when there is none to come. */
+export function untilStart(stage: number, clock: number): number {
+  if (actOn(stage, clock)) return 0;
+  // The first act of the day may be one that would have begun before the stages open.
+  const first = A.from - clock, wait = first > 0 && actOn(stage, A.from) ? first : Math.max(first, A.every - ((clock + stage * 0.37) % A.every));
+  return actOn(stage, clock + wait + 1e-6) ? wait * DAY.secondsPerHour : Infinity;
+}
+
 /** How many seconds it is from an hour of the fair's clock to the end of the act that is on at a stage, or of the next one if that begins within so many hours. 0 when there is none. */
 export function untilEnd(stage: number, clock: number, within: number): number {
-  const on = actOn(stage, clock);
-  if (on) return on.left;
-  const at = clock + stage * 0.37, wait = Math.max(A.from - clock, A.every - (at % A.every)), next = actOn(stage, clock + wait + 1e-6);
-  return wait <= within && next ? wait * DAY.secondsPerHour + next.left : 0;
+  const wait = untilStart(stage, clock), hours = wait / DAY.secondsPerHour, act = hours <= within ? actOn(stage, clock + hours + (wait ? 1e-6 : 0)) : null;
+  return act ? wait + act.left : 0;
 }
+
+/** The hour at which an act of a stage ends, by its number. */
+export const endOf = (stage: number, number: number): number => Math.min(A.to, number * A.every - stage * 0.37 + A.long);
+
+/** The act that comes after the one that is on at a stage at an hour, or the next one between acts: its number and how many seconds it is until it begins. Null when there is none to come. */
+export function nextAct(stage: number, clock: number): { number: number; wait: number } | null {
+  const on = actOn(stage, clock), number = on ? on.number + 1 : actAt(stage, clock), start = Math.max(A.from, number * A.every - stage * 0.37);
+  return number < 0 || start >= A.to ? null : { number, wait: (start - clock) * DAY.secondsPerHour };
+}
+
+/** The number of the act that is on at a stage at an hour, or of the next one. -1 when there is none to come. */
+export function actAt(stage: number, clock: number): number { const wait = untilStart(stage, clock); return Number.isFinite(wait) ? actOn(stage, clock + wait / DAY.secondsPerHour + (wait ? 1e-6 : 0))!.number : -1; }
 
 /** Draws a performer from the seed and their number: an adult, and the colours of their clothes. */
 export function performerOf(seed: number, number: number): Guest {

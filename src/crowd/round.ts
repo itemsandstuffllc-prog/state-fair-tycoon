@@ -29,6 +29,27 @@ export function runsInto(a: Point, b: Point, row: Row, room: number): boolean {
   return false;
 }
 
+/** Where somebody comes to who means to step from one spot to another beside people in lines, given as the pairs of neighbours in them: four numbers for each, for so many pairs. Nobody steps between two neighbours or nearer to them than the room, but whoever is nearer already may be. Null when the step is free. */
+export function keepOut(from: Point, to: Point, pairs: ArrayLike<number>, many: number, room: number): Point | null {
+  let [x, z] = to, hit = false;
+  const cuts = (k: number): boolean => { const a: Point = [pairs[k]!, pairs[k + 1]!], b: Point = [pairs[k + 2]!, pairs[k + 3]!], p: Point = [x, z]; return side(a, b, from) * side(a, b, p) <= 0 && side(from, p, a) * side(from, p, b) <= 0 && (x !== from[0] || z !== from[1]); };
+  for (let turn = 0; turn < 4; turn++) {
+    let moved = false;
+    for (let i = 0; i < many; i++) {
+      const k = i * 4, ax = pairs[k]!, az = pairs[k + 1]!, dx = pairs[k + 2]! - ax, dz = pairs[k + 3]! - az, q = dx * dx + dz * dz || 1;
+      const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / q)), u = Math.min(1, Math.max(0, ((from[0] - ax) * dx + (from[1] - az) * dz) / q)), nx = ax + dx * t, nz = az + dz * t, fx = from[0] - ax - dx * u, fz = from[1] - az - dz * u, was = Math.hypot(fx, fz), d = Math.hypot(x - nx, z - nz), least = Math.min(room, was + 0.01), through = cuts(k);
+      if (!through && d >= least - 1e-6) continue;
+      hit = moved = true;
+      // Back to the side it came from, or straight out when it is on that side still.
+      const ox = through || d < 1e-6 ? fx : x - nx, oz = through || d < 1e-6 ? fz : z - nz, o = Math.hypot(ox, oz);
+      if (o > 1e-6) { x = nx + (ox / o) * least; z = nz + (oz / o) * least; } else { const l = Math.sqrt(q); x = nx - (dz / l) * least; z = nz + (dx / l) * least; }
+    }
+    if (!moved) return hit ? [x, z] : null;
+  }
+  for (let i = 0; i < many; i++) if (cuts(i * 4)) return from;
+  return [x, z];
+}
+
 /** The way from one spot to another round all rows in between, as spots to walk by with the last one at the end. Clear tells whether the ground of a straight way is free. When there is no room side by side they go round one behind another, and when there is no way round at all, it is the straight way. */
 export function wayRound(from: Point, to: Point, rows: readonly Row[], size: Size, clear: (a: Point, b: Point) => boolean, depth = 3): Turn[] {
   return search(from, to, rows, size, clear, depth) ?? search(from, to, rows, { half: 0.2, long: size.long }, clear, depth)?.map((t) => ({ ...t, file: true })) ?? [{ at: to, file: false }];

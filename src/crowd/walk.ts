@@ -13,6 +13,8 @@ import { plainGrade } from '../grounds/stands.ts';
 import type { Grade } from '../grounds/stands.ts';
 import { STYLE } from '../grounds/style.ts';
 import { Ground, solidsOf, standsIn } from './ground.ts';
+import { kidGround, onKidGround } from './kids.ts';
+import type { KidGround } from './kids.ts';
 import { CROWD } from './settings.ts';
 import { seatsOf } from './theater.ts';
 
@@ -28,7 +30,7 @@ export interface Slot { x: number; z: number; turn: number; seat?: number; /** W
 /** The deck of a stage: its middle, the way to its audience, how high it is and how far it reaches. */
 export interface Deck { x: number; z: number; turn: number; high: number; wide: number; deep: number }
 /** Somewhere to go: its zone in the simulation's order, the knot of the network it hangs on, the first spot, and a spot for everybody else. A line's spots run from its head. */
-export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number; /** Of a stage: where its performers stand. */ deck?: Deck }
+export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number; /** Of a stage: where its performers stand. */ deck?: Deck; /** Of a stage: the part of its spots that its fullest audience takes. */ fill?: number; /** Made for children, by the map. */ kids?: boolean }
 /** A knot: a spot with its zone, or -1 outside the gates. */
 export interface Knot { x: number; z: number; zone: number }
 /** A way from one knot to another, with how far to either side it is clear. */
@@ -51,6 +53,9 @@ export class Walks {
   readonly places: Place[] = [];
   readonly doors: Door[] = [];
   readonly ground: Ground;
+  /** The ground that the map gives to children, and the knots on it. */
+  readonly young: KidGround;
+  readonly kidKnots = new Set<number>();
   private readonly map: GroundsMap;
   private readonly gradeOf: (index: number) => Grade;
   private readonly zoneOf: (id: string | null | undefined) => number;
@@ -77,6 +82,9 @@ export class Walks {
     this.join();
     this.layGateLines();
     this.layPlaces();
+    this.young = kidGround(map);
+    this.knots.forEach((k, i) => { if (k.zone >= 0 && onKidGround(this.young, [k.x, k.z])) this.kidKnots.add(i); });
+    for (const p of this.places) if (onKidGround(this.young, [p.at.x, p.at.z])) p.kids = true;
   }
 
   /** The simulation's zone at a spot: the one it is in, or the nearest. */
@@ -288,7 +296,7 @@ export class Walks {
   }
 
   /** Adds a place if it can be reached and stood at. */
-  private add(kind: PlaceKind, id: string, zone: number, at: Slot, slots: Slot[], extra: Partial<Pick<Place, 'line' | 'inside' | 'sort' | 'deck'>> = {}): boolean {
+  private add(kind: PlaceKind, id: string, zone: number, at: Slot, slots: Slot[], extra: Partial<Pick<Place, 'line' | 'inside' | 'sort' | 'deck' | 'fill'>> = {}): boolean {
     if (zone < 0) return false;
     const knot = this.hang([at.x, at.z]);
     if (knot === null) return false;
@@ -390,9 +398,9 @@ export class Walks {
     if (birds) { const way = mainWays(map).map((w) => nearestOn(birds.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, spot = ahead(birds.at[0], birds.at[1], turnTo([way[0] - birds.at[0], way[1] - birds.at[1]]), 5.4 + stand + 0.4); this.add('hall', birds.id, zoneOf(birds.zone), spot, [spot], { inside: true }); }
     for (const s of map.stages) {
       const size = P.stages, to = nearest(s.at), turn = turnTo([to[0] - s.at[0], to[1] - s.at[1]]);
-      if (s.look === 'amphitheater') { const way = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, look = turnTo([way[0] - s.at[0], way[1] - s.at[1]]), deck: Point = [s.at[0] - Math.sin(look) * 10, s.at[1] - Math.cos(look) * 10], side = this.wayIn(deck, look), back = ahead(deck[0], deck[1], look + side, P.benches.aisle.out + 0.6); this.add('stage', s.id, zoneOf(s.zone), back, this.seating(deck, look, size.amphitheater, side), { deck: { x: deck[0], z: deck[1], turn: look, high: 1.1, wide: 14, deep: 8 } }); this.shorten([back.x, back.z]); }
-      else if (s.look === 'timber-stage' || s.look === 'gazebo') { const r = s.look === 'gazebo' ? 6.5 : 10, spots = this.audience(s.at, turn, r, size[s.look], s.look === 'gazebo' ? 2.6 : 5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots, { deck: s.look === 'gazebo' ? { x: s.at[0], z: s.at[1], turn, high: 0.9, wide: 7, deep: 6 } : { x: s.at[0], z: s.at[1], turn, high: 0.8, wide: 6, deep: 6 } }); }
-      else if (s.building && map.buildings.find((b) => b.id === s.building)?.kind === 'stage') { const b = map.buildings.find((q) => q.id === s.building)!, box = boxOf(b.polygon), side = sideFacing(box, doorSide(b, map)), [long, deep] = side % 2 ? [box.width, box.length] : [box.length, box.width], face = box.turn + [0, Math.PI / 2, Math.PI, -Math.PI / 2][side]!, spots = this.audience(centroid(b.polygon), face, (side % 2 ? box.length : box.width) / 2 + 3, size.stage, 1.5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots, { deck: { x: box.x, z: box.z, turn: face, high: 1.3, wide: long * 0.8, deep: deep * 0.8 } }); }
+      if (s.look === 'amphitheater') { const way = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, look = turnTo([way[0] - s.at[0], way[1] - s.at[1]]), deck: Point = [s.at[0] - Math.sin(look) * 10, s.at[1] - Math.cos(look) * 10], side = this.wayIn(deck, look), back = ahead(deck[0], deck[1], look + side, P.benches.aisle.out + 0.6); this.add('stage', s.id, zoneOf(s.zone), back, this.seating(deck, look, size.amphitheater, side), { fill: P.audience.amphitheater, deck: { x: deck[0], z: deck[1], turn: look, high: 1.1, wide: 14, deep: 8 } }); this.shorten([back.x, back.z]); }
+      else if (s.look === 'timber-stage' || s.look === 'gazebo') { const r = s.look === 'gazebo' ? 6.5 : 10, spots = this.audience(s.at, turn, r, size[s.look], s.look === 'gazebo' ? 2.6 : 5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots, { fill: P.audience[s.look], deck: s.look === 'gazebo' ? { x: s.at[0], z: s.at[1], turn, high: 0.9, wide: 7, deep: 6 } : { x: s.at[0], z: s.at[1], turn, high: 0.8, wide: 6, deep: 6 } }); }
+      else if (s.building && map.buildings.find((b) => b.id === s.building)?.kind === 'stage') { const b = map.buildings.find((q) => q.id === s.building)!, box = boxOf(b.polygon), side = sideFacing(box, doorSide(b, map)), [long, deep] = side % 2 ? [box.width, box.length] : [box.length, box.width], face = box.turn + [0, Math.PI / 2, Math.PI, -Math.PI / 2][side]!, spots = this.audience(centroid(b.polygon), face, (side % 2 ? box.length : box.width) / 2 + 3, size.stage, 1.5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots, { fill: P.audience.stage, deck: { x: box.x, z: box.z, turn: face, high: 1.3, wide: long * 0.8, deep: deep * 0.8 } }); }
     }
     for (const run of lines) run();
     this.shade(taken);
