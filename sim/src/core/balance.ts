@@ -5,8 +5,8 @@ import type { BalanceSwitch, BalanceSwitches, FairState, Policy } from './types.
 export const SWITCHES: readonly BalanceSwitch[] = [
   'costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'readouts', 'hallsByCrowd', 'carnivalGuarantee', 'coolingCapacity',
 ];
-/** Those nine, the shakedown day of Addendum 9 and the overcharging rule of Addendum 10. The last two stay out of the list above so that no table of Addendum 7 gains a row. */
-export const ALL_SWITCHES: readonly BalanceSwitch[] = [...SWITCHES, 'shakedown', 'overcharge'];
+/** Those nine, the shakedown day of Addendum 9, the overcharging rule of Addendum 10 and the night rules of Addendum 11. The last three stay out of the list above so that no table of Addendum 7 gains a row. */
+export const ALL_SWITCHES: readonly BalanceSwitch[] = [...SWITCHES, 'shakedown', 'overcharge', 'nights'];
 /** The five fixes from the balance audit. */
 export const TOP_FIVE: readonly BalanceSwitch[] = SWITCHES.slice(0, 5);
 /**
@@ -22,10 +22,12 @@ export const GAME_RULES: readonly BalanceSwitch[] = [...TOP_FIVE, 'shakedown', '
  * the rule off and on on top of these, so this list never changes, whatever joins `GAME_RULES`.
  */
 export const RULES_BEFORE_OVERCHARGE: readonly BalanceSwitch[] = ['costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'shakedown'];
+/** The game's rules as they were when Addendum 11 was measured. Its tables and tests play the night rules off and on on top of these, so this list never changes either. */
+export const RULES_BEFORE_NIGHTS: readonly BalanceSwitch[] = [...RULES_BEFORE_OVERCHARGE, 'overcharge'];
 
-/** The nine switches of Addendum 7 on or off, or only those named. The shakedown and the overcharging rule have to be named. */
+/** The nine switches of Addendum 7 on or off, or only those named. The shakedown, the overcharging rule and the night rules have to be named. */
 export const someSwitches = (on: boolean | readonly BalanceSwitch[]): BalanceSwitches =>
-  ({ ...Object.fromEntries(SWITCHES.map((k) => [k, typeof on === 'boolean' ? on : on.includes(k)])), ...(typeof on !== 'boolean' && on.includes('shakedown') ? { shakedown: true } : {}), ...(typeof on !== 'boolean' && on.includes('overcharge') ? { overcharge: true } : {}) }) as BalanceSwitches;
+  ({ ...Object.fromEntries(SWITCHES.map((k) => [k, typeof on === 'boolean' ? on : on.includes(k)])), ...(typeof on !== 'boolean' && on.includes('shakedown') ? { shakedown: true } : {}), ...(typeof on !== 'boolean' && on.includes('overcharge') ? { overcharge: true } : {}), ...(typeof on !== 'boolean' && on.includes('nights') ? { nights: true } : {}) }) as BalanceSwitches;
 
 /** The policy as the fair can carry it out. With `signatureLimit` on, commission has a floor. Safe to apply twice. */
 export function houseRules(state: Pick<FairState, 'balance'>, p: Policy): Policy {

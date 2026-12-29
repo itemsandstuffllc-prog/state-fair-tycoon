@@ -19,6 +19,8 @@ import { seekShade, shadeRelief } from './shade.ts';
 import { breakdowns, dryZone, openNow, openingDraw, orderFaults, planOrders, playFaults, maintenancePeople, shareLoss, staffAgainstPlan, weekendPoints } from './shakedown.ts';
 import { glassVisits, hallDaySales, paradeSales, paradeToday } from './later.ts';
 import { staysHome } from './overcharge.ts';
+import { curfewKeeps, ruleComplaints, teenRules } from './nights.ts';
+import type { TeenRules, Watch } from './nights.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
 import type { ShowState } from './events.ts';
@@ -29,6 +31,9 @@ const normalise = (rows: readonly (readonly number[])[]) => rows.map((r) => { co
 const ARRIVAL = normalise(T.segments.arrival);
 const ZONE_DAY = normalise(T.segments.zoneDay);
 const ZONE_NIGHT = normalise(T.segments.zoneNight);
+
+/** Share of the hall's crowd who are teens on the original three concert tiers. */
+const HALL_TEENS = 0.22;
 
 const capped = (x: number, [slope, cap]: readonly [number, number]) => clamp(x * slope, 0, cap);
 export const dayGroup = (dow: number): number => (dow === 4 ? 1 : dow === 5 ? 2 : dow === 6 ? 3 : 0);
@@ -93,6 +98,8 @@ export interface DayInputs {
   officers: number[];
   /** How much running each ride stands before it breaks today. Empty while ride lines are off. */
   rideLuck: number[];
+  /** Addendum 11: a chaperone rule that begins later than 18:00, and the curfew. Left out when neither is in use. */
+  teens?: TeenRules;
   /** What the food hall sells today, before it is known who came. Only with a Hometown Showcase. */
   hallSales?: number;
 }
@@ -146,6 +153,8 @@ export interface DayNow {
   extras?: { parade: boolean; routeFood: number; otherFood: number };
   /** Addendum 9: the faults of opening week as they stand, and how things stood at 9:00: what was paid, and what each fault had cost. Only with the `shakedown` switch on. */
   shake?: Shakedown; shakeAt?: { spent: number; cost: number[] };
+  /** Addendum 11: who watched the grounds this evening against who was needed, and the mess of last night: hours of work left, and points times guest-hours so far. Only with the `nights` switch on. */
+  watch?: Watch; mess?: { left: number; felt: number };
 }
 
 /** A day in progress. Plain data: it survives JSON, so a game can save between any two hours. */
@@ -199,7 +208,7 @@ function getThere(want: readonly number[], morningNew: readonly number[], concer
 }
 
 /** Opens a day at 9:00: demand, tickets, parking and buses are settled, and no hour has been played. */
-export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: ParcelEffects, ctx: DayContext, site: SiteEffects = siteEffects(state, p), shake?: Shakedown): DayState {
+export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: ParcelEffects, ctx: DayContext, site: SiteEffects = siteEffects(state, p), shake?: Shakedown, mess = 0): DayState {
   const D = T.demand, W = T.weather, seg = T.segments;
   const weather = ctx.weather, X = site.extras;
 
@@ -258,7 +267,7 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
     for (let s = 0; s < S; s++) want[s]! *= 1 + (tickets * C.companions) / Math.max(1, mainDraw);
   }
   const access = getThere(want, morningNew, concertOnly, p.parkAndRide[ctx.day]!, p, e);
-  const concertSeg = concert.mix ? concert.mix.map((x) => concertOnly * x) : [0, concertOnly * 0.78, 0, concertOnly * 0.22];
+  const concertSeg = concert.mix ? concert.mix.map((x) => concertOnly * x) : [0, concertOnly * (1 - HALL_TEENS), 0, concertOnly * HALL_TEENS];
 
   // A card can move arrivals earlier or later without changing how many come.
   const tiltTotal = ARRIVAL.map((row) => sum(row.map((x, h) => x * tilt(card, h))));
@@ -276,13 +285,17 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
     chaperoneStay = 1 - gone;
     unsupervised = (unsupervised * (1 - cut)) / chaperoneStay;
   }
+  const teens = state.balance.nights ? teenRules(p, sum(want), sum(p.security.night) * p.security.byDay[dayGroup(ctx.dow)]!, state.balance.chaperoneNeedsOfficers, 1 - (card?.calm?.teens ?? 0)) : null;
+  // Teens who cannot stay for the show buy fewer tickets for it.
+  const kept = teens ? 1 - (concert.mix ? concert.mix[3]! : HALL_TEENS) * (1 - teens.tickets) : 1;
+  if (teens) concertSeg[3]! *= teens.tickets;
   const show = showTonight(p, ctx);
   const officers = p.security.night.map((n) => n * p.security.byDay[dayGroup(ctx.dow)]!);
   const zeros = (n: number) => Array<number>(n).fill(0);
   const none = () => Array<boolean>(Z).fill(false);
   return {
     inputs: {
-      policy: p, market, parcels: e, ctx, site, fairGate: fair, want, morningNew, concert, hallGuests, tickets, concertOnly, concertSeg,
+      policy: p, market, parcels: e, ctx, site, fairGate: fair, want, morningNew, concert, hallGuests: hallGuests * kept, tickets: tickets * kept, concertOnly: concertOnly * kept, concertSeg,
       // A cancelled show is called off during the evening, so it has already held some people back.
       pull: show === 'none' ? 0 : showPull(p) * (show === 'cancelled' ? T.show.cancelShare : 1),
       tiltTotal,
@@ -292,6 +305,7 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
       ridePrice, cheapRides: card?.rides ? rideSpendAt(p.wristband * card.rides.price) / ridePrice : 1,
       unsupervised, chaperoneStay, enforced, balance: state.balance, officers,
       rideLuck: breakdownLuck(state, site, ctx.day),
+      ...(teens ? { teens } : {}),
       ...(X?.hall ? { hallSales: hallDaySales(X.hall.fineSales, access.expected * (W.demand.fine / (ctx.washout ? W.washoutDemand : W.demand[weather])), weather) } : {}),
     },
     now: {
@@ -308,6 +322,7 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
       grounds: site.grounds ? openGrounds(site.grounds, p, ctx.day) : null,
       ...(state.balance.readouts ? { coverage: { officers: nightTable(), full: nightTable(), useful: nightTable() } } : {}),
       ...(X ? { extras: { parade: false, routeFood: 0, otherFood: 0 } } : {}),
+      ...(state.balance.nights ? { watch: { need: zeros(Z), have: zeros(Z) }, mess: { left: mess, felt: 0 } } : {}),
       // What was paid before the gates opened is no cost of the day.
       ...(shake ? { shake, shakeAt: { spent: sum(Object.values(shake.spent)), cost: shake.faults.map((f) => f.cost) } } : {}),
     },
@@ -400,12 +415,14 @@ function applyChange({ inputs, now }: DayState, c: HourChange): void {
 /** Plays the next hour in place. */
 function playHour({ inputs, now }: DayState): void {
   const W = T.weather, SH = T.show, seg = T.segments;
-  const { policy: p, market, parcels: e, ctx, site, concertSeg, pull, comfort, lighting, downtime, ridePrice, cheapRides, unsupervised, chaperoneStay } = inputs;
+  const { policy: p, market, parcels: e, ctx, site, concertSeg, pull, comfort, lighting, downtime, ridePrice, cheapRides, chaperoneStay, teens } = inputs;
   const turnedOff = 1 - T.policies.chaperoneFamilyDrop * inputs.enforced;
   const { crowd, litter, tension, peakTension, closed, bySegment, food, foodHourly, backlog, foodLost, hourlyCrowd, incidents, ridesHourly, seen, officers, show } = now;
   const { people, mornings } = now.access;
   const extra = now.grounds, X = site.extras;
   const h = now.hour++;
+  // With an hour of their own the rules about teens take the place of the chaperone rule from 18:00.
+  const oldRule = p.chaperone && !teens, unsupervised = teens ? teens.unsupervised[h < teens.chaperone ? 0 : 1]! * (h < teens.curfew ? teens.event : 1) : inputs.unsupervised;
   if (now.shake) planOrders(now.shake, ctx.day, h);
   if (h >= now.closeHour) { crowd.fill(0); for (const f of now.shake?.faults ?? []) f.lately = 0; return; }
   // Addendum 9: what is not ready this hour. Undefined with the switch off.
@@ -422,14 +439,15 @@ function playHour({ inputs, now }: DayState): void {
   const served = inputs.balance.coolingCapacity ? T.balance.cooling.guestsPerStation : T.cooling.guestsPerStation;
   const coolingAt = (z: number, guests: number) => coolingRelief((stationsOn ? p.cooling[z]! : 0) + now.coolRooms[z]! + (X ? X.stations[z]! : 0), guests, served);
   const gateCapacity = T.staff.gatePerHour * site.staff * now.staff.gate * (p.bagChecks ? 1 - T.staff.bagCheckSlowdown : 1) * (X ? X.service * X.staff : 1) * (faults ? faults.short.gate : 1);
-  const litterStart = now.staff.sanitation * site.staff * (X ? X.staff : 1) * (faults ? faults.short.sanitation : 1);
+  const litterStart = now.staff.sanitation * site.staff * (X ? X.staff : 1) * (faults ? faults.short.sanitation : 1) * (now.mess && now.mess.left > 0 ? 1 - T.nights.mess.cleaners : 1);
   const beerNow = card?.beer ?? 1;
   const night = h >= NIGHT;
   const stormNow = h >= ctx.stormFrom && h < ctx.stormTo;
-  if (h === NIGHT && p.chaperone) {
+  if (h === NIGHT && oldRule) {
     crowd[3]! *= chaperoneStay;
     crowd[0]! *= turnedOff;
   }
+  if (teens) for (const s of [0, 3]) crowd[s]! *= teens.goHome[s === 0 ? 0 : 1]![h] ?? 1;
 
   // Arrivals
   let arriving = 0;
@@ -449,10 +467,11 @@ function playHour({ inputs, now }: DayState): void {
         const before = sum(ARRIVAL[s]!.slice(0, 3));
         a *= h < 3 ? 1 + parade.early : 1 - (parade.early * before) / (1 - before);
       }
-      if (night && s === 3 && p.chaperone) a *= chaperoneStay;
-      if (night && s === 0 && p.chaperone) a *= turnedOff;
+      if (night && s === 3 && oldRule) a *= chaperoneStay;
+      if (night && s === 0 && oldRule) a *= turnedOff;
+      if (teens && (s === 0 || s === 3)) a *= teens.come[s === 0 ? 0 : 1]![h]!;
       if (pull > 0 && h >= SH.arrivalsFrom) a *= 1 + SH.arrivals[ctx.dow === 4 || ctx.dow === 5 ? 1 : 0]! * pull;
-      if (h >= 7 && h <= 10) a += concertSeg[s]! / 4;
+      if (h >= 7 && h <= 10) a += (concertSeg[s]! / 4) * (teens && s === 3 ? curfewKeeps(teens, h) : 1);
       crowd[s]! += a;
       bySegment[s]! += a;
       arriving += a;
@@ -465,6 +484,11 @@ function playHour({ inputs, now }: DayState): void {
   const total = crowd[0]! + crowd[1]! + crowd[2]! + crowd[3]!;
   hourlyCrowd[h] = total;
   now.guestHours += total;
+  if (now.mess && now.mess.left > 0) {
+    const M = T.nights.mess;
+    now.mess.felt += M.points * Math.ceil(now.mess.left / M.hours) * total;
+    now.mess.left = Math.max(0, now.mess.left - now.staff.sanitation);
+  }
   if (!night) {
     now.dayPeak = Math.max(now.dayPeak, total);
     now.dayGap = 1 - Math.min(1, p.security.dayOfficers / Math.max(1, (now.dayPeak / 1000) * T.security.dayNeedPerThousand));
@@ -696,6 +720,11 @@ function playHour({ inputs, now }: DayState): void {
   // Night tension
   if (night) {
     now.extraOfficerHours += sum(officers) - sum(inputs.officers);
+    // Addendum 11: how well each zone was watched, hour by hour. More officers than it needs do not make up for an hour with too few.
+    if (now.watch) for (let z = 0; z < Z; z++) {
+      const need = (zone[z]! / 1000) * T.security.needPerThousand;
+      now.watch.need[z]! += need / (H - NIGHT); now.watch.have[z]! += Math.min(need, officers[z]!) / (H - NIGHT);
+    }
     now.eveningCrowd += total / (H - NIGHT);
     now.eveningUnsup += (crowd[3]! * unsupervised) / (H - NIGHT);
     if (h === NIGHT) {
@@ -892,7 +921,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
   const eveningGuests = eveningCrowd * 2;
   const C = T.policies.complaints;
   const complaints = (eveningGuests / 10_000)
-    * ((p.bagChecks ? C.bagChecks : 0) + (p.chaperone ? C.chaperone : 0) + (H - now.postedClose) * C.earlyClose)
+    * ((p.bagChecks ? C.bagChecks : 0) + (inputs.teens ? ruleComplaints(p) : p.chaperone ? C.chaperone : 0) + (H - now.postedClose) * C.earlyClose)
     + (show === 'on' && p.show !== 'none' ? SH.noise[p.show] : 0);
   const litterMean = litterPain / gh;
   const plan = site.grounds, extra = now.grounds;
@@ -908,7 +937,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
     crowding: -capped((crowdPain / gh) * mixOf(seg.crowdWeight), Q.crowding),
     gateQueue: -capped((gateQueue / Math.max(1, visitors)) * mixOf(seg.queueWeight), Q.gateQueue),
     foodQueue: -capped((foodQueue / Math.max(1, foodTotal)) * mixOf(seg.queueWeight), Q.foodQueue),
-    litter: -capped(litterMean, Q.litter),
+    litter: -capped(litterMean, Q.litter) - (now.mess ? now.mess.felt / gh : 0),
     heat: hot ? -Math.min(Q.heat[1], Q.heat[0] * mixOf(seg.heatWeight) * (1 - meanRelief) + heatEvents * T.cooling.illnessSatisfaction) : 0,
     price: -capped(Math.max(0, p.gatePrice / fair - 1) * mixOf(seg.priceWeight), Q.price),
     menuPrice: clamp(-(market.priceIndex - 1) * Q.menuPrice[0], -Q.menuPrice[1], Q.menuPriceBonusCap),

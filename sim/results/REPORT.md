@@ -2,7 +2,7 @@
 
 Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has ten parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 10 are Addenda 2 to 10, each with its own targets tables.
+The report has eleven parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 11 are Addenda 2 to 11, each with its own targets tables.
 
 | part | targets | checks hit |
 |---|---|---|
@@ -16,6 +16,7 @@ The report has ten parts. Part 1 is the spec and Addendum 1, run in the `today` 
 | 8. Things to buy, giving back and the next fair | 79 to 88 | 7 of 12 |
 | 9. Opening Wednesday as a shakedown day | 89 to 97 | 7 of 9 |
 | 10. Charging more than the fair is worth | 98 to 103 | 15 of 16 |
+| 11. The nights after closing, and the rules about teens | 104 to 112 | 13 of 15 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -3322,3 +3323,230 @@ He charges 30% over the default price, takes 30% commission and has no officers.
 ### Is it ready?
 
 **As far as the numbers go, yes, with one miss explained above.** Nothing is switched on. To put it into the game, move `overcharge` from `TrialSwitch` to `BalanceSwitch`, add it to `GAME_RULES` and give it a label there.
+
+# Part 11. Addendum 11: the nights after closing, and the rules about teens
+
+One switch, `balance.nights`, off by default and not among the game's rules. With it off every table from before this part comes out the same. The rules, the candidates and the reasons are in `design/balance/addendum-11-nights.md`. The fairs here are the game's own, with `RULES_BEFORE_NIGHTS`, and this switch off and on.
+
+### The short answer
+
+The run-down fair:
+
+| night officers | nights with a find of 12 | what the rule takes, season 1 | over six | six seasons against his own officers, rule off | rule on | lender ends it, rule off | rule on |
+|---|---|---|---|---|---|---|---|
+| his own | 0.9 | $15,000 | $0.28M | $0.00M | $0.00M | 8.6% | 10.0% |
+| half | 4.0 | $70,000 | $1.23M | $0.71M | -$0.24M | 4.7% | 9.6% |
+| none | 10.2 | $243,000 | $3.60M | -$1.76M | -$5.07M | 16.1% | 59.2% |
+
+Today's fair:
+
+| night officers | nights with a find of 12 | what the rule takes, season 1 | over six | six seasons against his own officers, rule off | rule on | lender ends it, rule off | rule on |
+|---|---|---|---|---|---|---|---|
+| his own | 2.0 | $32,000 | $0.22M | $0.00M | $0.00M | 21.3% | 23.3% |
+| half | 6.9 | $136,000 | $0.78M | -$1.82M | -$2.39M | 42.3% | 53.3% |
+| none | 11.4 | $312,000 | $0.59M | -$6.01M | -$6.38M | 99.2% | 100.0% |
+
+- **After closing.** A zone that had too few officers in the evening may have something stolen or broken in the night. The morning finds a stand broken into, a ride or a building damaged, or a mess, and never more than 2 things. Lights take 40% off the chance and cameras 65%.
+- **Halving the night officers no longer pays.** At the run-down fair it still brings $17,000 more in the first season, and over six it comes to -$0.24M where it was $0.71M.
+- **A dollar lost early costs more than a dollar.** The balanced manager pays $0.12M for finds over six seasons and ends $0.28M lower, because the money is missing for repairs and loan payments.
+- **An hour for the chaperone rule works as asked.** With half the officers a night's highest tension is 25.8 with no rule, 22.8 from 9 PM, 19.4 from 8 PM and 7.0 from 6 PM.
+- **The curfew is the strongest step.** At 9 PM: 21.2 and -$70,000 against no rule in the first season. An adult from 9 PM: 22.8 and -$15,000.
+
+### Targets 104 to 112
+
+13 of 15 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 104a | Night rules on: run-down fair, the balanced manager's own security, first season | something found on at most 2 nights of 12, and at most $40,000 | 0.94 nights, $15,000 | hit |
+| 104b | The same over six seasons | at most $0.3M | $0.28M, of which $0.12M is paid for finds | hit |
+| 105 | Run-down fair, half his night officers, six seasons against his own | $0 to $1.0M less | -$0.24M (+-$0.04M), with the rule off $0.71M | hit |
+| 106 | Run-down fair, no night officers against half | clearly worse, in the first season and over six | -$287,000 and -$4.84M | hit |
+| 107a | Lights alone with half the night officers, run-down fair, first season | at least the price of $25,000 | $29,000, and with his own officers $6,000 | hit |
+| 107b | Cameras alone with half the night officers, run-down fair, first season | at least the price of $45,000 | $52,000, and with his own officers $10,000 | hit |
+| 108a | Today's fair, the balanced manager's own security, first season | at most $60,000 | $32,000 | hit |
+| 108b | Today's fair, half his night officers against his own | no gentler than with the rule off | first season -$169,000 against -$66,000, six seasons -$2.39M against -$1.82M | hit |
+| 109 | An adult from 9 PM, 8 PM and 6 PM, half the night officers, run-down fair | in order from no rule to 6 PM in tension, guests and complaints | a night's highest tension 25.8, 22.8, 19.4, 7.0; guests 582,554, 582,404, 581,699, 577,394; complaints 0, 122, 181, 295 | hit |
+| 110a | Curfew at 9 PM against an adult from 9 PM, half the night officers | calmer | a night's highest tension 21.2 against 22.8, today's fair 42.2 against 45.6 | hit |
+| 110b | The same: what each takes from the first season, run-down fair, his own officers, half and none | the curfew costs more | $92,000 against $26,000, $70,000 against $15,000, $22,000 against $18,000 | hit |
+| 111a | Curfew at 9 PM over six seasons at a calm fair: his own officers, run-down | loses | -$1.70M (+-$0.05M) | hit |
+| 111b | Curfew at 9 PM over six seasons at a fair in trouble at night: half his officers, run-down | pays | -$1.01M (+-$0.04M), today's fair -$0.02M (+-$0.04M) | missed |
+| 111c | Curfew at 9 PM over six seasons at a fair in trouble at night: no night officers, run-down | pays | -$0.32M (+-$0.02M) | missed |
+| 112 | What thin cover costs overnight at 100%, 90%, 75%, 50%, 25% and 0% of his night officers | grows, and no step is over 2.5 times as steep as the whole | run-down $16,000, $20,000, $30,000, $70,000, $144,000, $244,000; today's $32,000, $41,000, $65,000, $136,000, $238,000, $312,000 | hit |
+
+- 111b is missed: the trouble at a run-down fair with half its officers is what happens after closing, and that comes from the missing officers and not from who is there in the evening. The curfew sends paying guests home and prevents few finds. At today's fair, where the evenings themselves are tense, it about breaks even. An adult from 9 PM does better at both.
+- 111c is missed: with no officers nobody is at the gates to ask, so the curfew does nothing and only costs. The same is true of the chaperone rule. The two goals, that it needs officers and that it pays with none, cannot both hold.
+
+### The nights
+
+#### Night officers, lights and cameras, the run-down fair
+
+| night officers | bought | rule | nights with a find, season 1 | paid for finds $, season 1 | season 1 net $ | against his own officers $ | against the same officers and nothing bought $ | six seasons $M | against his own officers $M | against nothing bought $M | lender ends it % |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| his own | none | off | 0 | 0 | 143,000 | 0 | 0 | 6.94 | 0 | 0 | 8.6 |
+| his own | none | on | 0.94 | 14,000 | 128,000 | 0 | 0 | 6.66 | 0 | 0 | 10 |
+| his own | lights | on | 0.56 | 8,000 | 109,000 | -19,000 | -19,000 | 6.43 | -0.23 | -0.23 | 11.3 |
+| his own | cameras | on | 0.31 | 5,000 | 93,000 | -35,000 | -35,000 | 6.21 | -0.45 | -0.45 | 12.6 |
+| his own | both | on | 0.18 | 3,000 | 70,000 | -58,000 | -58,000 | 5.89 | -0.77 | -0.77 | 14.6 |
+| half | none | off | 0 | 0 | 215,000 | 72,000 | 0 | 7.65 | 0.71 | 0 | 4.7 |
+| half | none | on | 4.04 | 67,000 | 145,000 | 17,000 | 0 | 6.42 | -0.24 | 0 | 9.6 |
+| half | lights | on | 2.62 | 41,000 | 149,000 | 21,000 | 4,000 | 6.61 | -0.05 | 0.18 | 9.3 |
+| half | cameras | on | 1.64 | 25,000 | 152,000 | 24,000 | 7,000 | 6.79 | 0.13 | 0.37 | 8.9 |
+| half | both | on | 0.99 | 15,000 | 138,000 | 10,000 | -7,000 | 6.7 | 0.04 | 0.28 | 9.3 |
+| none | none | off | 0 | 0 | 102,000 | -41,000 | 0 | 5.18 | -1.76 | 0 | 16.1 |
+| none | none | on | 10.2 | 237,000 | -142,000 | -270,000 | 0 | 1.59 | -5.07 | 0 | 59.2 |
+| none | lights | on | 8.4 | 170,000 | -82,000 | -210,000 | 60,000 | 2.36 | -4.29 | 0.78 | 46.5 |
+| none | cameras | on | 6.07 | 109,000 | 24,000 | -103,000 | 166,000 | 4.01 | -2.65 | 2.43 | 27.1 |
+| none | both | on | 4.17 | 69,000 | 54,000 | -74,000 | 195,000 | 4.58 | -2.08 | 2.99 | 22 |
+
+The balanced manager with the game's rules, 1000 seeds, the night rules off and on. A share of his officers is his first season's number times that share, held for six seasons, and he moves everything else. "His own" follows the crowd from year to year. Net is before the loan payment and after the price of lights and cameras, and a run the lender ends keeps the seasons it had.
+
+#### Night officers, lights and cameras, today's fair
+
+| night officers | bought | rule | nights with a find, season 1 | paid for finds $, season 1 | season 1 net $ | against his own officers $ | against the same officers and nothing bought $ | six seasons $M | against his own officers $M | against nothing bought $M | lender ends it % |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| his own | none | off | 0 | 0 | 1,087,000 | 0 | 0 | 3.94 | 0 | 0 | 21.3 |
+| his own | none | on | 1.97 | 31,000 | 1,055,000 | 0 | 0 | 3.72 | 0 | 0 | 23.3 |
+| his own | lights | on | 1.24 | 19,000 | 1,043,000 | -12,000 | -12,000 | 3.68 | -0.05 | -0.05 | 23.7 |
+| his own | cameras | on | 0.72 | 11,000 | 1,036,000 | -18,000 | -18,000 | 3.67 | -0.06 | -0.06 | 23.1 |
+| his own | both | on | 0.42 | 6,000 | 1,016,000 | -38,000 | -38,000 | 3.56 | -0.17 | -0.17 | 24.5 |
+| half | none | off | 0 | 0 | 1,021,000 | -66,000 | 0 | 2.12 | -1.82 | 0 | 42.3 |
+| half | none | on | 6.89 | 130,000 | 885,000 | -169,000 | 0 | 1.33 | -2.39 | 0 | 53.3 |
+| half | lights | on | 4.92 | 85,000 | 925,000 | -129,000 | 40,000 | 1.64 | -2.08 | 0.31 | 47.9 |
+| half | cameras | on | 3.18 | 51,000 | 981,000 | -74,000 | 96,000 | 2.23 | -1.5 | 0.89 | 40.7 |
+| half | both | on | 2.04 | 31,000 | 987,000 | -68,000 | 102,000 | 2.32 | -1.4 | 0.99 | 38.9 |
+| none | none | off | 0 | 0 | 565,000 | -522,000 | 0 | -2.07 | -6.01 | 0 | 99.2 |
+| none | none | on | 11.41 | 300,000 | 253,000 | -801,000 | 0 | -2.66 | -6.38 | 0 | 100 |
+| none | lights | on | 10.48 | 250,000 | 322,000 | -733,000 | 69,000 | -2.42 | -6.15 | 0.24 | 99.9 |
+| none | cameras | on | 8.66 | 179,000 | 505,000 | -550,000 | 252,000 | -1.81 | -5.53 | 0.85 | 99 |
+| none | both | on | 6.55 | 120,000 | 582,000 | -472,000 | 329,000 | -1.52 | -5.24 | 1.14 | 97.5 |
+
+The balanced manager with the game's rules, 1000 seeds, the night rules off and on. A share of his officers is his first season's number times that share, held for six seasons, and he moves everything else. "His own" follows the crowd from year to year. Net is before the loan payment and after the price of lights and cameras, and a run the lender ends keeps the seasons it had.
+
+#### What the mornings find
+
+| fair | night officers | bought | nights with a find of 12 | stands broken into | rides or buildings damaged | messes | the fair's share for stands $ | repair bills $ | cleaners $ | what damage held up $ | stands lost the first winter | stands lost over six |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | his own | none | 0.94 | 0.4 | 0.35 | 0.24 | 5,100 | 8,300 | 1,000 | 600 | 0.07 | 0.51 |
+| the run-down fair | his own | lights | 0.56 | 0.23 | 0.2 | 0.14 | 3,000 | 4,700 | 600 | 300 | 0.05 | 0.29 |
+| the run-down fair | his own | cameras | 0.31 | 0.14 | 0.11 | 0.07 | 1,800 | 2,500 | 300 | 100 | 0.02 | 0.16 |
+| the run-down fair | his own | both | 0.18 | 0.08 | 0.07 | 0.04 | 1,000 | 1,600 | 200 | 100 | 0.01 | 0.11 |
+| the run-down fair | half | none | 4.04 | 1.92 | 1.61 | 1.21 | 25,000 | 37,100 | 4,800 | 2,300 | 0.3 | 2.08 |
+| the run-down fair | half | lights | 2.62 | 1.19 | 0.98 | 0.73 | 15,600 | 22,600 | 2,900 | 1,400 | 0.2 | 1.33 |
+| the run-down fair | half | cameras | 1.64 | 0.69 | 0.62 | 0.43 | 9,000 | 14,300 | 1,700 | 900 | 0.11 | 0.81 |
+| the run-down fair | half | both | 0.99 | 0.41 | 0.36 | 0.24 | 5,300 | 8,500 | 1,000 | 500 | 0.07 | 0.5 |
+| the run-down fair | none | none | 10.2 | 6.73 | 5.72 | 4.23 | 87,800 | 132,000 | 16,900 | 8,200 | 1.02 | 3.4 |
+| the run-down fair | none | lights | 8.4 | 4.82 | 4.13 | 3.09 | 62,700 | 95,200 | 12,400 | 5,800 | 0.74 | 2.93 |
+| the run-down fair | none | cameras | 6.07 | 3.11 | 2.65 | 1.99 | 40,300 | 61,200 | 8,000 | 3,700 | 0.48 | 2.31 |
+| the run-down fair | none | both | 4.17 | 1.96 | 1.67 | 1.26 | 25,500 | 38,700 | 5,000 | 2,300 | 0.31 | 1.61 |
+| today's fair | his own | none | 1.97 | 0.86 | 0.76 | 0.54 | 11,100 | 17,600 | 2,200 | 1,400 | 0.11 | 0.64 |
+| today's fair | his own | lights | 1.24 | 0.53 | 0.46 | 0.32 | 6,900 | 10,800 | 1,300 | 900 | 0.07 | 0.38 |
+| today's fair | his own | cameras | 0.72 | 0.31 | 0.26 | 0.18 | 4,000 | 6,100 | 700 | 400 | 0.04 | 0.22 |
+| today's fair | his own | both | 0.42 | 0.18 | 0.15 | 0.1 | 2,400 | 3,500 | 400 | 300 | 0.02 | 0.13 |
+| today's fair | half | none | 6.89 | 3.73 | 3.15 | 2.31 | 48,600 | 72,400 | 9,300 | 5,400 | 0.55 | 2.2 |
+| today's fair | half | lights | 4.92 | 2.42 | 2.04 | 1.5 | 31,600 | 47,200 | 6,000 | 3,600 | 0.35 | 1.49 |
+| today's fair | half | cameras | 3.18 | 1.45 | 1.23 | 0.92 | 18,900 | 28,400 | 3,700 | 2,100 | 0.21 | 0.94 |
+| today's fair | half | both | 2.04 | 0.89 | 0.75 | 0.56 | 11,700 | 17,400 | 2,200 | 1,400 | 0.13 | 0.58 |
+| today's fair | none | none | 11.41 | 8.48 | 7.3 | 5.34 | 110,800 | 168,000 | 21,300 | 11,700 | 1.3 | 2.56 |
+| today's fair | none | lights | 10.48 | 7.08 | 6.05 | 4.47 | 92,400 | 139,600 | 17,900 | 9,700 | 1.06 | 2.19 |
+| today's fair | none | cameras | 8.66 | 5.08 | 4.32 | 3.23 | 66,000 | 99,800 | 12,900 | 7,100 | 0.76 | 1.8 |
+| today's fair | none | both | 6.55 | 3.4 | 2.9 | 2.19 | 44,200 | 66,800 | 8,800 | 4,700 | 0.52 | 1.28 |
+
+The runs of tables 85a and 85b with the rule on. All but the last column are the first season's. More than one thing can be found on a morning. "What damage held up" is the estimate of the fault list: rides not sold and portable restrooms. Stands lost are those that would have stayed had nobody broken in.
+
+#### What a night costs as the officers thin out
+
+His own officers are fewer than the zones need on quiet nights, which is why his own plan has a small chance too.
+
+| fair | share of his officers % | needed officers who were there % | chance of a find a night % | nights with a find of 12 | paid for finds $ | what the rule takes from the season $ |
+|---|---|---|---|---|---|---|
+| the run-down fair | 100 | 78.3 | 7.9 | 0.98 | 14,900 | 15,500 |
+| the run-down fair | 90 | 73.1 | 10.4 | 1.27 | 19,000 | 19,800 |
+| the run-down fair | 75 | 63.9 | 16.1 | 1.88 | 28,900 | 30,200 |
+| the run-down fair | 50 | 45.2 | 34 | 4.01 | 66,200 | 70,200 |
+| the run-down fair | 25 | 24.3 | 61.2 | 7.35 | 141,100 | 144,300 |
+| the run-down fair | 0 | 0 | 84.8 | 10.21 | 239,100 | 244,400 |
+| today's fair | 100 | 74.3 | 16.6 | 1.96 | 30,700 | 32,100 |
+| today's fair | 90 | 68.9 | 21.5 | 2.49 | 39,500 | 41,200 |
+| today's fair | 75 | 59.7 | 31.9 | 3.74 | 62,600 | 65,300 |
+| today's fair | 50 | 42.1 | 57.6 | 6.88 | 130,800 | 135,900 |
+| today's fair | 25 | 22.8 | 82.7 | 9.99 | 228,700 | 237,700 |
+| today's fair | 0 | 0 | 95.2 | 11.42 | 300,300 | 311,900 |
+
+First season, the balanced manager, 300 seeds.
+
+### The rules about teens
+
+#### An hour for the chaperone rule, and the curfew
+
+| fair | night officers | rule about teens | highest tension of a night | highest of the season | visitors, season 1, against neither | guests on an evening | complaints | satisfaction | nights with a find | season 1 net against neither $ | six seasons against neither $M | give or take $M | lender ends it % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | his own | neither | 11.2 | 33.8 | 0 | 14,000 | 0 | 57.5 | 0.94 | 0 | 0 | 0 | 10 |
+| the run-down fair | his own | an adult from 9 PM | 10.9 | 31.6 | 0 | 14,000 | 122 | 57.3 | 0.9 | -26,000 | -0.52 | 0.03 | 12.3 |
+| the run-down fair | his own | an adult from 8 PM | 10.4 | 27.8 | -1,000 | 14,000 | 181 | 57.2 | 0.87 | -46,000 | -0.88 | 0.04 | 14.5 |
+| the run-down fair | his own | an adult from 6 PM | 1.6 | 5.5 | -6,000 | 14,000 | 294 | 57.2 | 0.81 | -104,000 | -1.72 | 0.05 | 20.8 |
+| the run-down fair | his own | curfew at 9 PM | 10.2 | 28.3 | -5,000 | 13,000 | 192 | 57.1 | 0.81 | -92,000 | -1.7 | 0.05 | 20.2 |
+| the run-down fair | his own | curfew at 8 PM | 8.4 | 22.1 | -10,000 | 13,000 | 274 | 57.1 | 0.68 | -169,000 | -2.84 | 0.06 | 30.8 |
+| the run-down fair | his own | curfew at 6 PM | 0.1 | 0.9 | -31,000 | 11,000 | 412 | 57.5 | 0.51 | -391,000 | -5.64 | 0.07 | 71.7 |
+| the run-down fair | his own | an adult from 6 PM, curfew at 9 PM | 1.6 | 5.4 | -9,000 | 13,000 | 352 | 57.1 | 0.7 | -166,000 | -2.81 | 0.06 | 30.3 |
+| the run-down fair | half | neither | 25.8 | 64.5 | 0 | 14,000 | 0 | 57.3 | 4.04 | 0 | 0 | 0 | 9.6 |
+| the run-down fair | half | an adult from 9 PM | 22.8 | 54.7 | 0 | 14,000 | 122 | 57.1 | 3.89 | -15,000 | -0.21 | 0.03 | 10.9 |
+| the run-down fair | half | an adult from 8 PM | 19.4 | 43.3 | -1,000 | 14,000 | 181 | 57.1 | 3.79 | -27,000 | -0.34 | 0.04 | 11.6 |
+| the run-down fair | half | an adult from 6 PM | 7 | 14.3 | -5,000 | 14,000 | 295 | 57.1 | 3.59 | -81,000 | -1.01 | 0.05 | 16.3 |
+| the run-down fair | half | curfew at 9 PM | 21.2 | 51 | -4,000 | 13,000 | 192 | 57 | 3.5 | -70,000 | -1.01 | 0.04 | 15.1 |
+| the run-down fair | half | curfew at 8 PM | 16.7 | 37.2 | -10,000 | 13,000 | 275 | 57 | 3.13 | -137,000 | -1.94 | 0.06 | 23.2 |
+| the run-down fair | half | curfew at 6 PM | 2.1 | 4.6 | -29,000 | 12,000 | 415 | 57.4 | 2.52 | -346,000 | -4.65 | 0.07 | 58.9 |
+| the run-down fair | half | an adult from 6 PM, curfew at 9 PM | 6.8 | 13.3 | -9,000 | 13,000 | 353 | 57 | 3.21 | -137,000 | -1.95 | 0.06 | 23.2 |
+| the run-down fair | none | neither | 53.8 | 93.2 | 0 | 14,000 | 0 | 56 | 10.2 | 0 | 0 | 0 | 59.2 |
+| the run-down fair | none | an adult from 9 PM | 53.8 | 93.2 | 0 | 14,000 | 122 | 55.8 | 10.2 | -18,000 | -0.24 | 0.02 | 64 |
+| the run-down fair | none | an adult from 8 PM | 53.8 | 93.2 | 0 | 14,000 | 183 | 55.7 | 10.2 | -27,000 | -0.38 | 0.02 | 66.7 |
+| the run-down fair | none | an adult from 6 PM | 53.8 | 93.2 | 0 | 14,000 | 305 | 55.5 | 10.2 | -45,000 | -0.64 | 0.03 | 71.9 |
+| the run-down fair | none | curfew at 9 PM | 53.8 | 93.2 | 0 | 14,000 | 203 | 55.7 | 10.2 | -22,000 | -0.32 | 0.02 | 65.2 |
+| the run-down fair | none | curfew at 8 PM | 53.8 | 93.2 | 0 | 14,000 | 305 | 55.5 | 10.2 | -33,000 | -0.52 | 0.03 | 69.4 |
+| the run-down fair | none | curfew at 6 PM | 53.8 | 93.2 | 0 | 14,000 | 508 | 55.1 | 10.2 | -55,000 | -0.82 | 0.04 | 75.4 |
+| the run-down fair | none | an adult from 6 PM, curfew at 9 PM | 53.8 | 93.2 | 0 | 14,000 | 386 | 55.3 | 10.2 | -49,000 | -0.72 | 0.03 | 73.3 |
+| today's fair | his own | neither | 34.1 | 86.4 | 0 | 26,000 | 0 | 71 | 1.97 | 0 | 0 | 0 | 23.3 |
+| today's fair | his own | an adult from 9 PM | 30.1 | 76.7 | 0 | 25,000 | 220 | 70.7 | 1.89 | -40,000 | -0.49 | 0.02 | 28 |
+| today's fair | his own | an adult from 8 PM | 24.9 | 60.8 | -2,000 | 25,000 | 327 | 70.5 | 1.81 | -77,000 | -0.78 | 0.02 | 31 |
+| today's fair | his own | an adult from 6 PM | 4.6 | 15.1 | -9,000 | 25,000 | 532 | 70.4 | 1.66 | -203,000 | -1.69 | 0.03 | 42 |
+| today's fair | his own | curfew at 9 PM | 27.3 | 72 | -8,000 | 24,000 | 347 | 70.5 | 1.65 | -225,000 | -1.91 | 0.03 | 44.8 |
+| today's fair | his own | curfew at 8 PM | 20.3 | 51.9 | -18,000 | 23,000 | 496 | 70.4 | 1.4 | -416,000 | -3.03 | 0.04 | 62.7 |
+| today's fair | his own | curfew at 6 PM | 0 | 0.2 | -54,000 | 21,000 | 746 | 70.4 | 1.05 | -987,000 | -5 | 0.06 | 98.2 |
+| today's fair | his own | an adult from 6 PM, curfew at 9 PM | 4.3 | 13.6 | -16,000 | 23,000 | 637 | 70.2 | 1.44 | -379,000 | -2.93 | 0.04 | 60.9 |
+| today's fair | half | neither | 53.2 | 97.9 | 0 | 26,000 | 0 | 70.3 | 6.89 | 0 | 0 | 0 | 53.3 |
+| today's fair | half | an adult from 9 PM | 45.6 | 92.8 | 2,000 | 25,000 | 219 | 70.1 | 6.7 | 35,000 | 0.44 | 0.03 | 46.7 |
+| today's fair | half | an adult from 8 PM | 37.4 | 82.2 | 3,000 | 25,000 | 326 | 70.1 | 6.55 | 65,000 | 0.95 | 0.04 | 39.5 |
+| today's fair | half | an adult from 6 PM | 14.5 | 42.2 | -2,000 | 25,000 | 533 | 70.2 | 6.22 | 24,000 | 0.95 | 0.05 | 38 |
+| today's fair | half | curfew at 9 PM | 42.2 | 88.8 | -3,000 | 24,000 | 347 | 70.1 | 6.16 | -62,000 | -0.02 | 0.04 | 52.5 |
+| today's fair | half | curfew at 8 PM | 30.7 | 66.7 | -11,000 | 23,000 | 497 | 70.2 | 5.57 | -182,000 | -0.45 | 0.04 | 61 |
+| today's fair | half | curfew at 6 PM | 1.2 | 3.9 | -45,000 | 21,000 | 751 | 70.3 | 4.57 | -707,000 | -2.41 | 0.06 | 96.6 |
+| today's fair | half | an adult from 6 PM, curfew at 9 PM | 12.2 | 32.6 | -9,000 | 23,000 | 639 | 70.1 | 5.63 | -137,000 | -0.24 | 0.05 | 56.2 |
+
+The same runs with the night rules on and nothing else bought. The rule is held for six seasons. "Neither" is the same officers with no rule about teens.
+
+- **With no officers neither rule does anything,** because nobody is at the gates to ask. The fair pays for the checks and hears the complaints.
+
+### The managers
+
+#### The managers when nobody changes anything
+
+| fair | manager | nights with a find, season 1 | season 1 against the rule off $ | ten seasons $M, rule off | rule on | missed a payment %, off | on | lender ends it %, off | on |
+|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | balanced | 0.99 | -16,000 | 16 | 15.45 | 31.5 | 33.5 | 7.5 | 8.5 |
+| the run-down fair | cautious | 0.36 | -5,000 | 8.07 | 7.83 | 62.5 | 64 | 27.5 | 29 |
+| the run-down fair | default settings | 0.68 | -11,000 | 2.73 | 2.53 | 71.5 | 76 | 48.5 | 52 |
+| the run-down fair | greedy | 9.82 | -228,000 | -1.14 | -1.4 | 100 | 100 | 100 | 100 |
+| the run-down fair | no security | 10.29 | -248,000 | 9.33 | 2.37 | 50 | 91.5 | 22 | 73 |
+| today's fair | balanced | 2.01 | -33,000 | 7.06 | 6.52 | 41.5 | 43 | 29 | 31.5 |
+| today's fair | cautious | 0.69 | -10,000 | 2.48 | 2.39 | 69.5 | 69.5 | 57 | 58.5 |
+| today's fair | default settings | 1.26 | -19,000 | 2.32 | 2.15 | 64 | 65.5 | 54.5 | 56.5 |
+| today's fair | greedy | 11.39 | -306,000 | -9.13 | -9.81 | 100 | 100 | 100 | 100 |
+| today's fair | no security | 11.52 | -315,000 | -3.06 | -3.56 | 100 | 100 | 100 | 100 |
+
+The game's rules and the loan, ten seasons, 200 seeds. The greedy manager and the one with no security have no officers at all.
+
+- **What the switch does to a manager who changes nothing:** at the run-down fair the first season is $16,000 lower for the balanced manager, $5,000 for the cautious one and $11,000 for the default settings.
+
+### Is it ready?
+
+**As far as the numbers go, yes, with 2 misses explained above.** Nothing is switched on. To put it into the game, add `nights` to `GAME_RULES`. The game has a label for the rule and no screens for its choices yet.

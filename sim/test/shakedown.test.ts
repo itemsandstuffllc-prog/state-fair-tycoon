@@ -50,7 +50,7 @@ test('the shakedown is off by default and leaves no trace while it is off', () =
   const s = newFair(3), p = defaultPolicy('rundown'), r = simulateSeason(s, p);
   assert.ok(!('shakedown' in s.balance)); assert.ok(!('shakedown' in r)); assert.ok(!('shakedown' in r.costs)); assert.ok(!('shakedown' in r.days[0]!)); assert.ok(!('faults' in r.days[3]!.satisfactionLines));
   assert.ok(!('fresh' in winter(s, r, p, []).state));
-  assert.ok(!SWITCHES.includes('shakedown')); assert.deepEqual([...ALL_SWITCHES], [...SWITCHES, 'shakedown', 'overcharge']);
+  assert.ok(!SWITCHES.includes('shakedown')); assert.deepEqual([...ALL_SWITCHES], [...SWITCHES, 'shakedown', 'overcharge', 'nights']);
   assert.ok(!('shakedown' in someSwitches(true)), 'true means the nine switches of Addendum 7');
 });
 test('with the switch off a shakedown plan changes nothing and costs nothing', () => {

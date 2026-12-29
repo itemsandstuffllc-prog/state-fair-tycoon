@@ -99,6 +99,11 @@ export interface Policy {
   extras?: ExtrasPlan;
   // Addendum 9. Acts only with `balance.shakedown` on. Left out, crews fix faults in the order they show and nothing extra is paid.
   shakedown?: ShakedownPlan;
+  // Addendum 11. Both act only with `balance.nights` on, and take an hour index from `nights.hours`: 9, 11 or 12 for 18:00, 20:00 or 21:00.
+  /** The hour from which the chaperone rule holds. Left out, 18:00. */
+  chaperoneHour?: number;
+  /** The hour from which no teen is on the grounds. Left out or null, there is no curfew. At or before the chaperone rule's hour, it takes that rule's place. */
+  curfew?: number | null;
 }
 
 /** How a manager deals with opening week under Addendum 9. Anything left out is the plain choice. */
@@ -138,6 +143,8 @@ export interface Fault {
   from: number | null;
   /** Dollars it has cost the fair so far, and in the last hour played: what it took plus what guests did not spend. An estimate for rides and stands. */
   cost: number; lately: number;
+  /** Addendum 11: damage found in the morning. It sets nothing off and does not count against a clean list. Left out for every other fault. */
+  overnight?: true;
 }
 
 /** The faults of a season so far, and what the player has decided about them. Plain data. */
@@ -191,7 +198,25 @@ export interface FaultView {
   cost: number; lately: number;
   /** The fault that set it off. */
   from: number | null;
+  /** Damage found in the morning. Left out for every other fault. */
+  overnight?: true;
 }
+
+/** Addendum 11: the three kinds of thing found in the morning. */
+export type NightKind = 'stand' | 'damage' | 'mess';
+/** One thing found in the morning: what and where. Nothing says who did it, because the simulation does not know. */
+export interface NightFind {
+  zone: number; kind: NightKind;
+  /** What the fair pays for it: its share of a stand's loss, the repair bill, or the cleaners. */
+  cost: number;
+  /** The stand that was broken into, by its id. */
+  stand?: number;
+  /** What was damaged, and a number from 0 to 1 that never changes, to pick one ride or building by. */
+  what?: 'ride' | 'building'; where?: number;
+}
+/** The night after a day: how likely it was that something would be found, 0 to 1, the share of the needed officers who were there in the evening, and what was found. */
+export interface Overnight { chance: number; cover: number; finds: NightFind[] }
+
 /** A crew and the fault it works on in the coming hour, or null when it has nothing to do. */
 export interface CrewView { trade: FaultTrade; crew: number; fault: number | null }
 
@@ -299,11 +324,11 @@ export interface ChairliftPlan { oneWay: number; roundTrip: number; crew: [numbe
 export type GroundsPart = 'restrooms' | 'chairlift' | 'butter' | 'dairy' | 'shade';
 export type GroundsParts = Record<GroundsPart, boolean>;
 
-/** The nine balance switches of Addendum 7, `shakedown` from Addendum 9 and `overcharge` from Addendum 10. All off by default. The game has a label for each. */
+/** The nine balance switches of Addendum 7, `shakedown` from Addendum 9, `overcharge` from Addendum 10 and `nights` from Addendum 11. All off by default. The game has a label for each. */
 export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
-  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown' | 'overcharge';
-/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, and `overcharge`, from Addendum 10, are left out while they are off. */
-export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge'>, boolean> & { shakedown?: true; overcharge?: true };
+  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown' | 'overcharge' | 'nights';
+/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, `overcharge`, from Addendum 10, and `nights`, from Addendum 11, are left out while they are off. */
+export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true };
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }
@@ -587,6 +612,8 @@ export interface DayResult {
   extras?: ExtrasDay;
   /** Faults guests have met so far, how many of all are fixed, how many are open at closing time, and what was paid today. Only there with `balance.shakedown` on. */
   shakedown?: { shown: number; fixed: number; open: number; cost: number; /** What each fault cost today, by id, as an estimate for rides and stands. */ faults: { id: number; kind: FaultKind; cost: number }[] };
+  /** Addendum 11: the night that followed, and what was found the next morning. Its cost is in this day's contribution. Only there with `balance.nights` on. */
+  overnight?: Overnight;
 }
 
 /** Officers on duty against the most that can do any good. Nothing in the simulation reads it. */
@@ -621,7 +648,7 @@ export interface CostLines {
   shakedown?: number;
 }
 
-export interface VendorSettlement { id: number; gross: number; commission: number; take: number; /** Extra cost of deal portions, not part of the split. */ dealCost: number }
+export interface VendorSettlement { id: number; gross: number; commission: number; take: number; /** Extra cost of deal portions, not part of the split. */ dealCost: number; /** Addendum 11: nights on which the stand was broken into. Left out when there was none. */ broken?: number }
 
 export interface SeasonResult {
   year: number;
@@ -656,6 +683,8 @@ export interface SeasonResult {
   shakedown?: { faults: Fault[]; openFriday: number; clean: boolean; spent: Shakedown['spent'] };
   /** Addendum 10: the adult ticket's price, what guests thought it was worth, and how far over that it was past the grace, as a share of the worth. Only with `balance.overcharge` on and a price past the grace. */
   overcharge?: { price: number; worth: number; over: number };
+  /** Addendum 11: nights with something found, everything that was, and what the fair paid for it, which is on the `incidents` cost line. Only with `balance.nights` on. */
+  nights?: { nights: number; cost: number; finds: ({ day: number } & NightFind)[] };
 }
 
 /** Why a vendor is unhappy. */
@@ -668,6 +697,8 @@ export interface VendorMood {
   mood: number;
   /** Mood points each cause takes away on its own, largest first. Causes that take nothing are left out. */
   causes: { cause: MoodCause; points: number }[];
+  /** Addendum 11: points lost because the stand was broken into. Left out when it was not. */
+  broken?: number;
 }
 
 /** Warnings come in this order, one step a day at most. */
@@ -715,4 +746,6 @@ export interface WinterReport {
   actsDropped: number;
   /** Signature stands, or trailers ready to become one, turned down this winter because every signature spot is taken. Only with `signatureLimit` on. */
   signatureFull?: number;
+  /** Addendum 11: stands that left and would have stayed had they not been broken into. Only with `balance.nights` on. */
+  brokenLeft?: number;
 }

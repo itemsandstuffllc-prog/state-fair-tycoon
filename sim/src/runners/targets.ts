@@ -1,3 +1,5 @@
+import { TUNABLES as T } from '../tunables.ts';
+
 export interface Target { id: string; name: string; goal: string; measured: string; hit: boolean; gap: string }
 
 /** Helpers that turn a metric into a target row. */
@@ -326,6 +328,35 @@ export function checkOverchargeTargets(m: Record<string, number>): Target[] {
   return out;
 }
 
+/**
+ * Targets 104 to 112, Addendum 11: the night rules on, on top of the game's rules as they were before. The goals are the brief's. Where it gave no
+ * number the goal says so in the addendum. A share of the officers is his first season's number held for six seasons, as in the game's forecast.
+ */
+export function checkNightTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, rule } = checker(m), v = (k: string) => m[`nt_${k}`]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0);
+  const takes = (k: string) => v(`${k}_plain_off_net1`) - v(`${k}_plain_on_net1`), takes6 = (k: string) => v(`${k}_plain_off_six`) - v(`${k}_plain_on_six`);
+  rule('104a', "Night rules on: run-down fair, the balanced manager's own security, first season", 'something found on at most 2 nights of 12, and at most $40,000', `${num(v('rd_own_plain_on_nights'), 2)} nights, ${k0(takes('rd_own'))}`, v('rd_own_plain_on_nights') <= 2 && takes('rd_own') <= 40_000);
+  rule('104b', 'The same over six seasons', 'at most $0.3M', `${mil(takes6('rd_own'))}, of which ${mil(v('rd_own_plain_on_all'))} is paid for finds`, takes6('rd_own') <= 300_000);
+  rule('105', 'Run-down fair, half his night officers, six seasons against his own', '$0 to $1.0M less', `${mil(v('rd_half_plain_on_own6'))} (+-${mil(v('rd_half_plain_on_ownse'))}), with the rule off ${mil(v('rd_half_plain_off_own6'))}`, v('rd_half_plain_on_own6') <= 0 && v('rd_half_plain_on_own6') >= -1_000_000);
+  rule('106', 'Run-down fair, no night officers against half', 'clearly worse, in the first season and over six', `${k0(v('rd_none_plain_on_net1') - v('rd_half_plain_on_net1'))} and ${mil(v('rd_none_plain_on_six') - v('rd_half_plain_on_six'))}`, v('rd_none_plain_on_net1') < v('rd_half_plain_on_net1') - 100_000 && v('rd_none_plain_on_six') < v('rd_half_plain_on_six') - 1_000_000);
+  for (const [id, kit, name, price] of [['107a', 'lights', 'Lights', T.policies.lightsCost], ['107b', 'cameras', 'Cameras', T.policies.cameraCost]] as const)
+    rule(id, `${name} alone with half the night officers, run-down fair, first season`, `at least the price of ${usd(price, 0)}`, `${k0(v(`rd_half_${kit}_on_base1`) + price)}, and with his own officers ${k0(v(`rd_own_${kit}_on_base1`) + price)}`, v(`rd_half_${kit}_on_base1`) >= 0);
+  rule('108a', "Today's fair, the balanced manager's own security, first season", 'at most $60,000', k0(takes('td_own')), takes('td_own') <= 60_000);
+  rule('108b', "Today's fair, half his night officers against his own", 'no gentler than with the rule off', `first season ${k0(v('td_half_plain_on_own1'))} against ${k0(v('td_half_plain_off_own1'))}, six seasons ${mil(v('td_half_plain_on_own6'))} against ${mil(v('td_half_plain_off_own6'))}`, v('td_half_plain_on_own1') <= v('td_half_plain_off_own1') && v('td_half_plain_on_own6') <= v('td_half_plain_off_own6'));
+  const steps = ['off', 'c9', 'c8', 'c6'], row = (x: string) => steps.map((s) => v(`rd_half_${s}_${x}`)), falls = (xs: number[]) => xs.every((x, i) => i === 0 || x < xs[i - 1]!);
+  rule('109', 'An adult from 9 PM, 8 PM and 6 PM, half the night officers, run-down fair', 'in order from no rule to 6 PM in tension, guests and complaints', `a night's highest tension ${row('peak').map((x) => num(x, 1)).join(', ')}; guests ${row('visitors').map((x) => num(x)).join(', ')}; complaints ${row('complaints').map((x) => num(x)).join(', ')}`, falls(row('peak')) && falls(row('visitors')) && falls(row('complaints').map((x) => -x)));
+  rule('110a', 'Curfew at 9 PM against an adult from 9 PM, half the night officers', 'calmer', `a night's highest tension ${num(v('rd_half_k9_peak'), 1)} against ${num(v('rd_half_c9_peak'), 1)}, today's fair ${num(v('td_half_k9_peak'), 1)} against ${num(v('td_half_c9_peak'), 1)}`, v('rd_half_k9_peak') < v('rd_half_c9_peak') && v('td_half_k9_peak') < v('td_half_c9_peak'));
+  const bills = ['own', 'half', 'none'].map((c) => [v(`rd_${c}_k9_base1`), v(`rd_${c}_c9_base1`)] as const);
+  rule('110b', 'The same: what each takes from the first season, run-down fair, his own officers, half and none', 'the curfew costs more', bills.map(([k, c]) => `${k0(-k)} against ${k0(-c)}`).join(', '), bills.every(([k, c]) => k < c));
+  const six = (k: string) => `${mil(v(`${k}_k9_base6`))} (+-${mil(v(`${k}_k9_basese`))})`;
+  rule('111a', 'Curfew at 9 PM over six seasons at a calm fair: his own officers, run-down', 'loses', six('rd_own'), v('rd_own_k9_base6') < 0);
+  rule('111b', 'Curfew at 9 PM over six seasons at a fair in trouble at night: half his officers, run-down', 'pays', `${six('rd_half')}, today's fair ${six('td_half')}`, v('rd_half_k9_base6') > 0);
+  rule('111c', 'Curfew at 9 PM over six seasons at a fair in trouble at night: no night officers, run-down', 'pays', six('rd_none'), v('rd_none_k9_base6') > 0);
+  const covers = [100, 90, 75, 50, 25, 0], thin = (p: string) => covers.map((c) => v(`${p}_cover${c}_takes`)), grows = (xs: number[]) => xs.every((x, i) => i === 0 || x > xs[i - 1]!), cliff = (xs: number[]) => Math.max(...xs.slice(1).map((x, i) => (x - xs[i]!) / (covers[i]! - covers[i + 1]!))) / ((xs.at(-1)! - xs[0]!) / 100);
+  rule('112', 'What thin cover costs overnight at 100%, 90%, 75%, 50%, 25% and 0% of his night officers', 'grows, and no step is over 2.5 times as steep as the whole', `run-down ${thin('rd').map(k0).join(', ')}; today's ${thin('td').map(k0).join(', ')}`, [thin('rd'), thin('td')].every((xs) => grows(xs) && cliff(xs) <= 2.5));
+  return out;
+}
+
 /** Every target, in order. */
 export function allTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
@@ -335,7 +366,7 @@ export function allTargets(m: Record<string, number>): Target[] {
   const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
   const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
   // Left out when only the earlier experiments were run.
-  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m))];
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m))];
 }
 
 /** Targets that gave way, by id, with the reason. An empty list means every target is met. */
@@ -355,4 +386,7 @@ export const KNOWN_MISSES: Record<string, string> = {
   '93': 'a no-show, dead card readers and a dry restroom were given a cost of their own after this goal was written. Without that it is $64,000, see table 80a. Nobody has to ignore the list, so it is a warning and not a trap',
   // Addendum 10. It needs a switch that is off by default.
   '98b': 'the balanced manager holds $13.50 at today\'s fair and the default settings hold $13, whatever the fair is worth, so both overcharge by their own rule there. The rule only meets them in the few runs where the name has slipped under 0.95, and costs them about nothing. At the run-down fair, where he asks what the fair is worth, no run changes',
+  // Addendum 11. It needs a switch that is off by default.
+  '111b': 'the trouble at a run-down fair with half its officers is what happens after closing, and that comes from the missing officers and not from who is there in the evening. The curfew sends paying guests home and prevents few finds. At today\'s fair, where the evenings themselves are tense, it about breaks even. An adult from 9 PM does better at both',
+  '111c': 'with no officers nobody is at the gates to ask, so the curfew does nothing and only costs. The same is true of the chaperone rule. The two goals, that it needs officers and that it pays with none, cannot both hold',
 };

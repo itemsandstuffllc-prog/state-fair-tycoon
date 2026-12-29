@@ -209,9 +209,11 @@ export function settle(state: FairState, policy: Policy, days: DayResult[]): Ven
     });
   }
   const thin = T.dealDay.thinMargin * dealDepth(p.dealPrice);
+  // Addendum 11: how often each stand was broken into on the nights after these days.
+  const broken = days.flatMap((d) => d.overnight?.finds ?? []).filter((f) => f.kind === 'stand').map((f) => f.stand);
   return state.vendors.map((v, i) => {
     const commission = gross[i]! * rateFor(v, p);
-    return { id: v.id, gross: gross[i]!, commission, take: gross[i]! - commission, dealCost: onDeal[i]! * thin };
+    return { id: v.id, gross: gross[i]!, commission, take: gross[i]! - commission, dealCost: onDeal[i]! * thin, ...(broken.includes(v.id) ? { broken: broken.filter((id) => id === v.id).length } : {}) };
   });
 }
 
@@ -229,8 +231,9 @@ export function grievances(state: FairState, p: Policy): Grievances {
 /**
  * How likely a vendor is to quit this winter, given its smoothed sales (`trend`) and what deal portions cost it. The winter decision
  * and the mood readout both use this. A vendor with no hookup can also leave for that reason alone, which is not counted here.
+ * `broken` is how often the stand was broken into this season.
  */
-export function quitOdds(v: Vendor, p: Policy, dealCost: number, g: Grievances): { chance: number; countered: boolean; discount: number } {
+export function quitOdds(v: Vendor, p: Policy, dealCost: number, g: Grievances, broken = 0): { chance: number; countered: boolean; discount: number } {
   let discount = v.discount, countered = false;
   const judge = () => {
     const rate = rateFor({ lot: v.lot, discount }, p);
@@ -250,6 +253,7 @@ export function quitOdds(v: Vendor, p: Policy, dealCost: number, g: Grievances):
   if (side(v) === 0) extra += g.undercut[v.category]!;
   else if (v.category === 0) extra += g.undercutHall;
   if (g.exclusive && v.category === 0) extra += T.sponsors.exclusiveLeave;
+  extra += T.nights.stand.leave * broken;
   return { chance: clamp(V.baseAttrition + extra + 1 / (1 + Math.exp(-V.leaveSteepness * (1 - ratio))), 0, 1), countered, discount };
 }
 
@@ -263,6 +267,7 @@ export function winterVendors(state: FairState, policy: Policy, settlements: Ven
   const report: WinterReport = {
     returned: 0, left: 0, countered: 0, applicants: 0, hired: 0, hiredQuality: 0, applicantQuality: 0, bigReturnRate: 1, leftIconic: 0,
     climbed: 0, returnByCategory: [1, 1, 1], returnByGrade: [1, 1, 1, 1], actsDropped: 0,
+    ...(state.balance.nights ? { brokenLeft: 0 } : {}),
   };
   const stay: Vendor[] = [];
   let big = 0, bigStayed = 0;
@@ -273,11 +278,12 @@ export function winterVendors(state: FairState, policy: Policy, settlements: Ven
     const v = pool[i]!;
     const roll = rng(), hookRoll = rng();
     v.trend = V.memory * (settlements[i]!.gross / v.normalGross) + (1 - V.memory) * v.trend;
-    const { chance: leave, countered, discount } = quitOdds(v, p, settlements[i]!.dealCost, gripes);
+    const { dealCost, broken } = settlements[i]!, { chance: leave, countered, discount } = quitOdds(v, p, dealCost, gripes, broken);
     if (countered) report.countered++;
     v.discount = discount;
     const stranded = needsHookup(v.tier) && !v.hasHookup && hookRoll < T.rv.noHookupLeave;
     const goes = roll < leave || stranded;
+    if (broken && goes && !stranded && roll >= quitOdds(v, p, dealCost, gripes).chance) report.brokenLeft!++;
     if (needsHookup(v.tier)) { big++; if (!goes) bigStayed++; }
     byCategory[v.category]!++;
     byGrade[TIERS.indexOf(v.tier)]!++;

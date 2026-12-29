@@ -753,3 +753,104 @@ All five are design choices of the addendum.
 - 101a at 50 cents over his price the rule takes at most $25,000 in the first season. 101b 50 cents over his price every season is at most $0.3M worse over six. 101c his first price plus 50 cents, held, is at most $0.3M worse than his first price held. 101d what the rule takes grows with the overcharge.
 
 102 a quarter under is unchanged to the dollar. 103 at today's fair a quarter over is no gentler than before, and 50 cents over costs little. The prices are always played at 1,000 seeds or more in a proper run: a run that the lender ends early moves a six-season mean a long way.
+
+## Addendum 11: the nights after closing, and the rules about teens (December 29)
+
+The designer's words and the reasons are in `../design/balance/addendum-11-nights.md`. This section says how the simulation does it. One switch, `balance.nights`, off by default. It is in `ALL_SWITCHES` and not in the nine `SWITCHES`, so it has to be named, and it is not in `GAME_RULES`. The tables play it off and on over `RULES_BEFORE_NIGHTS`, the game's seven rules as they were before it. **With it off every earlier file must come out byte for byte the same,** and the two new settings in the policy do nothing. The rules are in `src/core/nights.ts`, the numbers in `nights` in `src/tunables.ts`.
+
+### L1. The watch
+For each zone, over the five hours from 18:00:
+
+    need = mean over the hours of guests / 1000 x security.needPerThousand
+    have = mean over the hours of min(that hour's need, officers there)
+    missing = 1 - have / need
+
+Officers moved during the evening count from the hour they move. An hour with more officers than it needs does not make up for one with too few. An hour in which the grounds are closed needs none. A zone with nobody in it all evening counts as one that needs one officer and has none.
+
+### L2. The chance
+For each zone, each of the twelve nights:
+
+    restless = clamp((the zone's highest tension - calm) / (tension.red - calm), 0, 1)
+    short = need x (least + (1 - least) x missing ^ thin)
+    chance = 1 - exp(-rate x short x (1 + restless weight x restless) x (1 - lights) x (1 - cameras))
+
+The last two factors are there only when the policy has lights or cameras. `need` follows the crowd, so a bigger fair has more to lose. `thin` is 3: the first officers missing cost little and the last ones a lot, with no step anywhere.
+
+### L3. The draw
+One stream, `overnight`, keyed by the seed, the year and the day. Every zone takes four numbers whatever happens: whether, what kind, which one, how much. So no plan changes anybody else's luck. A night brings at most `most` things (2). If more zones come up, the ones whose number lay furthest under their chance are kept. More officers never bring more finds.
+
+### L4. What is found
+| Kind | How often | What the fair pays | What else |
+|---|---|---|---|
+| `stand` | 40% | half of what the stand lost, $7,000 to $19,000 | The stand is one of the zone's own kind, outdoors or in a hall. Its chance of leaving in the winter rises by `stand.leave` (15 points) each time. `vendorMoods` shows it at once: `mood` is lower by as much and `broken` says how many points |
+| `damage` | 35% | a repair bill, $12,000 to $34,000 | On the Midway a ride and elsewhere a restroom goes on the fault list in the morning, see L5 |
+| `mess` | 25% | $4,000 for cleaners | Four hours of work at a normal crew, from 9:00. Until it is cleared a tenth of the cleaners are on it and each guest there scores 4 points less, on the `litter` line. What is left over waits for the next day |
+
+A zone with no stand has a mess in its place. All payments are on the `incidents` cost line and in the contribution of the day whose night it was. After the last day the bills still come, and nothing waits for a crew.
+
+### L5. Damage on the fault list
+It uses the list of Addendum 9 as it is: a ride waits for the inspector's crew (5 hours) and a restroom for maintenance (5 hours, with portable units by the hour). It shows from 9:00 and is marked `overnight`.
+
+- **After opening week** the same list goes on. Crews work every day from Monday, the second weekend too, and nothing costs double then.
+- **On the first weekend** nobody can work on it, so it costs double and waits for Monday, like the rest of the list.
+- **It never spoils a clean list.** The count on Friday morning leaves it out. While it is open on Saturday or Sunday it takes the usual half point.
+- **It sets nothing off,** and damage found on Monday morning waits for a crew that day.
+- **Food Row has no restroom,** and other zones may have none open. Then there is only the bill. The same goes for a fair with `shakedown` off.
+- **`faultBoard` works on every day.** What nobody will finish while the fair is on has day 12 as its `done`.
+
+### L6. When each rule about teens holds
+`Policy.chaperoneHour` is the hour from which `Policy.chaperone` holds, and `Policy.curfew` the hour from which no teen is on the grounds. Both take 9, 11 or 12, for 18:00, 20:00 and 21:00. Anything else is an error. Left out, the chaperone rule starts at 18:00 as it always did, and there is no curfew.
+
+The two never start together. With the curfew at or before the chaperone rule's hour only the curfew is left, and the other costs nothing. With the curfew later each holds for its own part of the evening. `teenHours(policy)` tells which hours really hold.
+
+### L7. The chaperone rule from a later hour
+The same sums as at 18:00, from its hour on: at that hour the groups without an adult who do not come back with one go home, and 1% of families. After it as many fewer arrive. Before it nothing is different. The price at the gates ($45,000) and the complaints (9 for every 10,000 evening guests) count by the share of the five evening hours it holds: all, three fifths, two fifths. How far it works still depends on the officers on duty (`chaperoneNeedsOfficers`).
+
+### L8. The curfew
+`e` is how far there are officers at the gates to ask, the same number as for the chaperone rule.
+
+- From its hour a share `e` of all teens goes home, and as many fewer arrive.
+- In the two hours before, `late` x `e` of the teens on their way do not come.
+- From two hours before, `away` x `e` of the families on their way do not come, and at the hour `leave` x `e` of those on the grounds go home with their teens.
+- `tickets` x `e` x its share of the evening of the teens' concert tickets are not sold.
+- The teen evening event works until the hour and does nothing after it. It is still paid for.
+- $55,000 at the gates and 15 complaints for every 10,000 evening guests, both by its share of the evening. The fair's name loses `name` each season it is set.
+
+With no officers `e` is 0. Then it only costs.
+
+### L9. What can be read
+| Where | What |
+|---|---|
+| `DayResult.overnight` | `chance` that anything would be found that night, `cover` (share of the needed officers who were there) and `finds`. Each find has `zone`, `kind`, `cost`, and `stand` (an id), or `what` and `where`. Nothing says who did it, because the simulation does not know |
+| `SeasonResult.nights` | `nights` with something found, `cost`, and all `finds` with their day |
+| `VendorSettlement.broken`, `VendorMood.broken` | how often a stand was broken into, and the points it lost for it |
+| `WinterReport.brokenLeft` | stands that left and would have stayed otherwise |
+| `Fault.overnight`, `FaultView.overnight` | marks damage on the fault list |
+| `DayState.now.watch`, `now.mess`, `inputs.teens` | the evening's watch so far, the mess that is left, and the two rules as they play out that evening |
+
+All of it is left out while the switch is off. `watch` and `mess` are plain data and survive a save.
+
+### Tunables
+
+| Name | Value | What it is |
+|---|---|---|
+| `nights.rate` | 0.043 | chance for each officer a zone was short of, on a calm evening |
+| `nights.thin` | 3 | power of the share of officers missing |
+| `nights.least` | 0.01 | part of the chance that full cover leaves |
+| `nights.calm`, `nights.restless` | 20, 0.5 | tension up to which an evening adds nothing, and what a red one adds |
+| `nights.lights`, `nights.cameras` | 0.4, 0.65 | share of the chance each takes off |
+| `nights.most` | 2 | most things found on one morning |
+| `nights.kinds` | 0.4, 0.35, 0.25 | stand, damage, mess |
+| `nights.stand` | $14,000 to $38,000, 0.5, 0.15 | what the stand lost, the fair's share, added chance of leaving |
+| `nights.damage` | $12,000 to $34,000 | repair bill |
+| `nights.mess` | $4,000, 4 hours, 0.1, 4 points | cleaners' pay, work, share of the crew, points off |
+| `nights.hours` | 9, 11, 12 | hours a rule about teens can start |
+| `nights.curfew` | $55,000, 2 hours, 0.25, 0.03, 0.03, 0.25, 15, 0.002 | price at the gates, hours before it, teens who do not come late, families who stay away, families who leave, tickets not sold, complaints, name |
+
+All are design choices of the addendum.
+
+### Extra experiments
+85 night officers with lights and cameras at both fairs, 86 what the mornings find, 87 the chaperone hours and the curfew, 88 what a night costs as officers thin out, 89 the managers when nobody changes anything. `node src/runners/addendum11.ts` runs only these and puts them into `results/`. Run it after `addendum10.ts`, never before.
+
+### Extra targets
+A share of the officers is the first season's number held for six seasons, with the manager moving the rest, as in the game's forecast. 104 the balanced manager's own security at the run-down fair: a find on at most 2 nights and at most $40,000 in the first season, and at most $0.3M over six. 105 half his night officers end $0 to $1.0M under his own. 106 none is clearly worse than half. 107 lights alone and cameras alone earn back their price in a season with half the officers. 108 at today's fair his own security costs at most $60,000 a season, and half is no gentler than before. 109 the chaperone hours come out in order. 110 the curfew at 9 PM is calmer than an adult from 9 PM and costs more. 111 over six seasons the curfew loses at a calm fair and pays at one in trouble. 112 what thin cover costs grows without a cliff.

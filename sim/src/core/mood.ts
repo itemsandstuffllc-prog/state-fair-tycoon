@@ -26,8 +26,8 @@ function weatherLoss(days: readonly DayResult[], s: number, c: number): number {
 }
 
 /** A vendor's chance of leaving, counting a missing hookup. */
-function gone(v: Vendor, p: Policy, dealCost: number, g: ReturnType<typeof grievances>): number {
-  const { chance } = quitOdds(v, p, dealCost, g);
+function gone(v: Vendor, p: Policy, dealCost: number, g: ReturnType<typeof grievances>, broken = 0): number {
+  const { chance } = quitOdds(v, p, dealCost, g, broken);
   return needsHookup(v.tier) && !v.hasHookup ? 1 - (1 - chance) * (1 - T.rv.noHookupLeave) : chance;
 }
 
@@ -52,15 +52,15 @@ export function vendorMoods(state: FairState, policy: Policy, days: readonly Day
   const lines = [0, 1, 2].map((c) => { const lost = sum(days.map((d) => d.foodLost[c]!)), served = sold(days, 0, c) + sold(days, 1, c); return served > 0 ? (served + lost) / served : 1; });
 
   return state.vendors.map((v, i) => {
-    const { gross, dealCost } = books[i]!;
+    const { gross, dealCost, broken = 0 } = books[i]!;
     const s = side(v), c = v.category, lean = M.settle * (1 - done);
     const expected = (1 - lean) * (gross / done) + lean * Math.max(gross / done, v.trend * v.normalGross);
     const cost = dealCost * dealGrowth;
     /** Chance of leaving if sales, terms or grievances were different. */
-    const odds = (sales = 1, q = p, deals = cost, gripes = g, hookup = v.hasHookup) =>
-      gone({ ...v, hasHookup: hookup, trend: V.memory * ((expected * sales) / v.normalGross) + (1 - V.memory) * v.trend }, q, deals, gripes);
-    const now = odds();
-    if (!allCauses && 100 * (1 - now) >= M.unhappyBelow) return { id: v.id, tier: v.tier, mood: 100 * (1 - now), causes: [] };
+    const odds = (sales = 1, q = p, deals = cost, gripes = g, hookup = v.hasHookup, hit = broken) =>
+      gone({ ...v, hasHookup: hookup, trend: V.memory * ((expected * sales) / v.normalGross) + (1 - V.memory) * v.trend }, q, deals, gripes, hit);
+    const now = odds(), hurt = broken > 0 ? { broken: 100 * (now - odds(1, p, cost, g, v.hasHookup, 0)) } : {};
+    if (!allCauses && 100 * (1 - now) >= M.unhappyBelow) return { id: v.id, tier: v.tier, mood: 100 * (1 - now), causes: [], ...hurt };
     const priceNow = menuPrice(v, rateFor(v, p)), priceThen = menuPrice(v, rateFor(v, fairTerms));
     const cheap = p.ownStandPrice < 1 && s === 0 ? market.ownShare[c]! : 0;
     const without: Record<MoodCause, number> = {
@@ -73,7 +73,7 @@ export function vendorMoods(state: FairState, policy: Policy, days: readonly Day
     };
     const causes = (Object.keys(without) as MoodCause[]).map((cause) => ({ cause, points: 100 * (now - without[cause]) }))
       .filter((x) => x.points > 0).sort((a, b) => b.points - a.points);
-    return { id: v.id, tier: v.tier, mood: 100 * (1 - now), causes };
+    return { id: v.id, tier: v.tier, mood: 100 * (1 - now), causes, ...hurt };
   });
 }
 

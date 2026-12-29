@@ -61,7 +61,7 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
   costCurve: 'running costs follow the crowd', signatureLimit: 'a limit on signature stands', stormClause: 'a storm clause on the loan',
   chaperoneNeedsOfficers: 'chaperones need officers', rentVacancy: 'high booth rent leaves booths empty', readouts: 'security coverage is recorded',
   hallsByCrowd: 'the best booths depend on the crowd', carnivalGuarantee: 'the bigger carnivals want a guarantee', coolingCapacity: 'cooling stations have a limit',
-  shakedown: 'opening Wednesday is a small day with things to fix', overcharge: 'overcharging keeps guests away',
+  shakedown: 'opening Wednesday is a small day with things to fix', overcharge: 'overcharging keeps guests away', nights: 'too few night officers means theft and damage after closing',
 };
 
 /** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */

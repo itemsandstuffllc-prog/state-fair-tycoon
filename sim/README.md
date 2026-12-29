@@ -12,6 +12,7 @@ npm test                 # type check, unit tests, then one test per balance tar
 npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
 node src/runners/addendum10.ts               # only Addendum 10, put into the results that are there (about 15 minutes)
+node src/runners/addendum11.ts               # the same for Addendum 11 (about 30 minutes). Run it after addendum10.ts, which cuts off the parts that follow its own
 npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
@@ -53,6 +54,8 @@ The numbers behind each are in `../design/balance/fix-pick-list.md` and Part 7 o
 A tenth switch, `shakedown`, comes from Addendum 9. It is off by default as well, and on in the game since the opening Wednesday screen was built. It has to be named: `true` means the nine above.
 
 An eleventh, `overcharge`, comes from Addendum 10: a ticket priced over what the fair is worth keeps more guests at home the same season, and at a fair whose name cannot fall any further it leaves a grudge for some seasons after. It is off by default as well, and on in the game since December 29, 2026. It has to be named, like `shakedown`. The tables of Addendum 10 play it off and on over `RULES_BEFORE_OVERCHARGE`, the game's rules as they were before. The rule is in `src/core/overcharge.ts` and section K of `SPEC.md`, the results in Part 10 of the report.
+
+A twelfth, `nights`, comes from Addendum 11: theft and damage after closing where a zone had too few officers, an hour to choose for the chaperone rule (`Policy.chaperoneHour`) and a teen curfew (`Policy.curfew`). It is off by default and not yet a rule of the game. It has to be named as well. Its tables play it off and on over `RULES_BEFORE_NIGHTS`. The rules are in `src/core/nights.ts` and section L of `SPEC.md`, the results in Part 11 of the report.
 
 ## Opening week
 
@@ -103,6 +106,7 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/core/later.ts` | Addendum 8: the next fair, projects, pledges, the parade, owned rides and buses, rentals, insurance |
 | `src/core/shakedown.ts` | Addendum 9: the opening crowd, the faults, the crews, the walk-through and the ride inspection |
 | `src/core/overcharge.ts` | Addendum 10: who stays home from an overpriced ticket, and the grudge it leaves |
+| `src/core/nights.ts` | Addendum 11: what the morning finds after a night with too few officers, the hour of the chaperone rule, and the teen curfew |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |

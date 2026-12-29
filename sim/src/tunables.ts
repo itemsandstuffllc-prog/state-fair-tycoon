@@ -1127,4 +1127,32 @@ export const TUNABLES = {
     grudge: 0.04, // design choice, Addendum 10: share of the public that stays away for each unit of the name that its floor swallowed because of the price. Small on purpose, about 2 guests in 1,000 for a quarter over: more, and one dear season costs over $0.5M in six
     kept: 0.7, // design choice, Addendum 10: how much of that is left a year later, so a third of it is still there after three winters. `shunned` halves each year
   },
+
+  // Addendum 11: theft and damage after closing, an hour for the chaperone rule, and a teen curfew. Acts only with `balance.nights` on. Asked for by the
+  // designer on December 29, 2026. Every number here is a design choice of that addendum.
+  nights: {
+    rate: 0.043, // chance of a find in a zone for each officer it was short of on a calm evening, before the shares below
+    thin: 3, // how the share of the needed officers that was missing counts: over 1, so the first gaps cost little and half the officers cost less than half of what none do
+    least: 0.01, // the part of the chance with none that is left with full cover
+    calm: 20, // tension up to which an evening adds nothing. From here to `tension.red` it adds in a straight line
+    restless: 0.5, // what a zone that reached the red level adds to its chance, as a share of it
+    lights: 0.4, // share of the chance that better lighting takes off
+    cameras: 0.65, // share of what is left that cameras take off
+    most: 2, // things found on one morning, at most. What was likeliest to happen comes first
+    kinds: { stand: 0.4, damage: 0.35, mess: 0.25 }, // how often each of the three is what is found
+    stand: { loss: [14_000, 38_000], share: 0.5, leave: 0.15 }, // what the stand lost, fewest and most, the share the fair pays, and how much likelier the stand is to leave in the winter
+    damage: { bill: [12_000, 34_000] }, // repair bill, fewest and most. What the thing costs while it is out of use is the list's own
+    mess: { cost: 4_000, hours: 4, cleaners: 0.1, points: 4 }, // cleaners' pay, hours at a normal crew until it is gone, share of the crew that is on it, and points off for guests who are there meanwhile
+    hours: [9, 11, 12], // the hours a rule about teens can begin: 18:00, 20:00, 21:00
+    curfew: {
+      gateCost: 55_000, // checks at the gates for a season from 18:00. A later hour costs its part of the evening, as for the chaperone rule
+      before: 2, // hours before it in which people already think twice about coming
+      late: 0.25, // share of the teens arriving in those hours who do not come
+      away: 0.03, // share of the families arriving from then on who do not come
+      leave: 0.03, // share of the families on the grounds who go home with their teens at the hour
+      tickets: 0.25, // share of the teens' concert tickets that are not sold, with the whole evening closed to them
+      complaints: 15, // for every 10,000 evening guests, from 18:00
+      name: 0.002, // off the fair's name for each season it is used
+    },
+  },
 } as const;

@@ -181,3 +181,18 @@ id,target,goal,measured,result,gap
 102,"A quarter under the worth, both fairs",unchanged to the dollar,"0 and 0 of 1,000 six-season runs changed",hit,
 103a,"Today's fair, a quarter over, held",no gentler than with the rule off,"first season $484,016 against $484,016, six seasons -$3.79M against -$3.29M, ended by the lender 68.1% against 62.2%",hit,
 103b,"Today's fair, 50 cents above the manager's price","costs little: at most $60,000 in the first season and $0.3M over six","$144,308 and -$0.27M, with the rule off $144,308 and -$0.27M",hit,
+104a,"Night rules on: run-down fair, the balanced manager's own security, first season","something found on at most 2 nights of 12, and at most $40,000","0.94 nights, $15,000",hit,
+104b,The same over six seasons,at most $0.3M,"$0.28M, of which $0.12M is paid for finds",hit,
+105,"Run-down fair, half his night officers, six seasons against his own",$0 to $1.0M less,"-$0.24M (+-$0.04M), with the rule off $0.71M",hit,
+106,"Run-down fair, no night officers against half","clearly worse, in the first season and over six","-$287,000 and -$4.84M",hit,
+107a,"Lights alone with half the night officers, run-down fair, first season","at least the price of $25,000","$29,000, and with his own officers $6,000",hit,
+107b,"Cameras alone with half the night officers, run-down fair, first season","at least the price of $45,000","$52,000, and with his own officers $10,000",hit,
+108a,"Today's fair, the balanced manager's own security, first season","at most $60,000","$32,000",hit,
+108b,"Today's fair, half his night officers against his own",no gentler than with the rule off,"first season -$169,000 against -$66,000, six seasons -$2.39M against -$1.82M",hit,
+109,"An adult from 9 PM, 8 PM and 6 PM, half the night officers, run-down fair","in order from no rule to 6 PM in tension, guests and complaints","a night's highest tension 25.8, 22.8, 19.4, 7.0; guests 582,554, 582,404, 581,699, 577,394; complaints 0, 122, 181, 295",hit,
+110a,"Curfew at 9 PM against an adult from 9 PM, half the night officers",calmer,"a night's highest tension 21.2 against 22.8, today's fair 42.2 against 45.6",hit,
+110b,"The same: what each takes from the first season, run-down fair, his own officers, half and none",the curfew costs more,"$92,000 against $26,000, $70,000 against $15,000, $22,000 against $18,000",hit,
+111a,"Curfew at 9 PM over six seasons at a calm fair: his own officers, run-down",loses,-$1.70M (+-$0.05M),hit,
+111b,"Curfew at 9 PM over six seasons at a fair in trouble at night: half his officers, run-down",pays,"-$1.01M (+-$0.04M), today's fair -$0.02M (+-$0.04M)",missed,see measured value
+111c,"Curfew at 9 PM over six seasons at a fair in trouble at night: no night officers, run-down",pays,-$0.32M (+-$0.02M),missed,see measured value
+112,"What thin cover costs overnight at 100%, 90%, 75%, 50%, 25% and 0% of his night officers","grows, and no step is over 2.5 times as steep as the whole","run-down $16,000, $20,000, $30,000, $70,000, $144,000, $244,000; today's $32,000, $41,000, $65,000, $136,000, $238,000, $312,000",hit,
