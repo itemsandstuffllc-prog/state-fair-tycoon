@@ -2281,6 +2281,51 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     "Weight to busy nights" go further than the balanced manager already
     does? The planning page says "Supervised evening program" and the day
     report says "Late activity": one name for both.
+112. **Overcharging, measured (Addendum 10).** The rule of item 104 is in
+    the simulation behind the switch `overcharge`. Past 30 cents over the
+    fair's worth more guests stay home the same season, most at a fair
+    with a poor name and none at a name of 95%; and at a fair whose name
+    is on its floor a small grudge keeps guests away for a few seasons.
+    The first tuning was much harder than the designer chose (a quarter
+    over ended one run in three), because one target read as a cap on
+    what a small overcharge may earn; it was softened. Run-down fair, a
+    quarter over, held, 1,000 seeds, rule off and on: first season
+    $477,000 and $253,000 (the manager's own price brings $143,000); six
+    seasons $7.84M and $5.90M (own: $6.94M); the lender ends 3.0% and
+    13.6% of runs (own: 8.6%). One overcharged season and then fair
+    prices costs $0.48M over six. A price at or under the worth is
+    unchanged. To be switched on in the game.
+113. **Answers on the Security tab,** December 29. Should thin security
+    hurt more at the run-down fair: "Yes". Should a night rule pay for
+    itself: "Could there be random theft or vandalism over night? Calm
+    helps is good too, could help a player who is missing a fundamental."
+    Should "Weight to busy nights" go further: "Yes". The evening
+    program's name: "Maybe something along the lines of 'Teen event
+    activity' - could also make a curfew or have to be with an adult past
+    a certain time. Or all together." Then: "By all together we could ban
+    teens after a certain time too. Yes build". Built the same day: the
+    button sets the game's own weighting (55, 100, 165 and 110%), which
+    lowers the highest tension by a point or two for 0.9% more cost (is
+    that worth a button?); the program is the "Teen evening event" on the
+    planning page and in the day report; the chaperone rule's line opens
+    "After 6 PM, teens need an adult with them." The wording rule now
+    reads: age is named only in the policies about age (the teen event,
+    the chaperone rule, the curfew to come). How a night goes wrong is
+    still told as unsupervised groups gathering in a crowd, by place and
+    time, and never by who people are or how they look.
+114. **Nights, to be built (Addendum 11).** Approved by the designer on
+    December 29. Theft and vandalism after closing: the chance rises with
+    thin night cover and a restless evening and falls with lighting and
+    cameras; in the morning a stand is found broken into, a ride or
+    building damaged (on the To fix list) or a mess to clean. The
+    chaperone rule gets an hour to choose (6, 8 or 9 PM). A teen curfew is
+    the third and strongest step: no teens on the grounds after a chosen
+    hour, at the cost of families leaving, evening sales, the most
+    complaints and a little of the fair's name. Targets: halved night
+    officers no longer earn more over six seasons at the run-down fair;
+    lighting and cameras each earn back their price at a fair with thin
+    cover; a manager with proper cover loses at most about $40,000 a
+    season; the curfew pays only at a fair in real trouble at night.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
