@@ -72,6 +72,9 @@ export function ponyBoard(): { left: number; right: number; lane: number; at: (u
   return { left: -right, right, lane: ((high - low) * 1.25) / lanes, at: (u, v, lift) => [u, low + v * Math.cos(tip) + lift * Math.sin(tip), z + 0.3 - v * Math.sin(tip) + lift * Math.cos(tip)] };
 }
 
+/** What the pony race is seen under: the front edge of the roof, and the outer edge of the awning lifted from it. Each is how far out it is, and how high its underside. */
+export function ponyAwning(): { edge: readonly [number, number]; tip: readonly [number, number] } { const { front, roof, open: { roof: back, out, rise } } = first.pony, z = front - back; return { edge: [z + 0.04, roof - 0.1], tip: [z + 0.04 + out + 0.03, roof - 0.05 + rise - 0.09] }; }
+
 /** The open water of the duck pond: half its length, and where it ends at the back and at the front. The rails and the shelf of the counter reach over the rest of the tank. */
 export function trough(): { half: number; back: number; front: number } { const [t0, t1] = first.duck.tank as [number, number, number]; return { half: first.duck.half - 0.09, back: t0 + 0.075, front: t1 - 0.23 }; }
 

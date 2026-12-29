@@ -4,7 +4,7 @@ import { newParts } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import { inView } from './camera.ts';
 import type { Seen } from './camera.ts';
-import { duck, pony, ponyColors } from './first-games.ts';
+import { duck, net, pony, ponyColors } from './first-games.ts';
 import first from './games.json';
 import type { Stall } from './games.ts';
 import { kitGeometry, material } from './materials.ts';
@@ -62,18 +62,29 @@ function current(way: number, off: number): { x: number; z: number; turn: number
 /** How far the current has carried the first duck of a stall. */
 const carried = (seconds: number, seed: number): number => seconds * W.speed + random(seed * 389)() * ROUND;
 
-/** Which duck is picked up around a second, and how high it is held, from 0 on the water to 1. It is one that comes past the players. */
-export function liftAt(seconds: number, seed: number): { duck: number; up: number } {
-  const { every, up, hold } = W.lift, count = Math.floor(seconds / every), t = seconds - count * every, spot = REACH * (0.35 + 1.3 * random(seed * 557 + count)()), duck = Math.round(((spot - carried(count * every + up + hold / 2, seed)) / ROUND) * DUCKS);
-  return { duck: ((duck % DUCKS) + DUCKS) % DUCKS, up: t < up ? smooth(t / up) : 1 - smooth((t - up - hold) / up) };
+/** Which duck is picked up around a second, how high it is held, from 0 on the water to 1, and how far it is tipped over up there, from 0 to 1. It is one that comes past the players. */
+export function liftAt(seconds: number, seed: number): { duck: number; up: number; over: number } {
+  const { every, up, hold, flip } = W.lift, count = Math.floor(seconds / every), t = seconds - count * every, spot = REACH * (0.35 + 1.3 * random(seed * 557 + count)()), duck = Math.round(((spot - carried(count * every + up + hold / 2, seed)) / ROUND) * DUCKS);
+  return { duck: ((duck % DUCKS) + DUCKS) % DUCKS, up: t < up ? smooth(t / up) : 1 - smooth((t - up - hold) / up), over: smooth((t - up) / flip) * (1 - smooth((t - up - hold + flip) / flip)) };
 }
 
-/** Where a duck is at a second, in the stall's own metres: on the water or lifted off it, which way its bill points, how it rolls and pitches, and its bob and its lift by themselves. */
-export function duckAt(seconds: number, k: number, seed: number): { at: Vec; turn: number; tip: number; lean: number; bob: number; up: number } {
+/** Where a duck is at a second, in the stall's own metres: on the water or lifted off it, which way its bill points, how it rolls and pitches, and its bob and its lift by themselves, and its size: what is lifted is drawn larger, so that it reads from the camera's height. */
+export function duckAt(seconds: number, k: number, seed: number): { at: Vec; turn: number; tip: number; lean: number; bob: number; up: number; size: number } {
   const next = random(seed * 733 + k * 29), [least, most] = W.slow as [number, number], wave = (quick = 1): number => { const long = (least + (most - least) * next()) / quick, from = next(); return Math.sin(2 * Math.PI * (seconds / long + from)); };
-  const { x, z, turn } = current(carried(seconds, seed) + (k * ROUND) / DUCKS + wave() * W.sway, wave() * W.drift), yaw = wave() * W.yaw, bob = wave(4) * W.bob, tip = wave(3) * W.rock, lean = wave(3) * W.rock, lift = liftAt(seconds, seed), high = lift.duck === k ? lift.up : 0, up = high * W.lift.high;
-  // Whoever has picked it up rolls it over to see the number on its underside.
-  return { at: [x, first.duck.tank[2]! - 0.02 + bob * (1 - high) + up, z], turn: turn + yaw, tip: tip * (1 - high) - high * high * W.lift.roll, lean: lean * (1 - high), bob, up };
+  const { x, z, turn } = current(carried(seconds, seed) + (k * ROUND) / DUCKS + wave() * W.sway, wave() * W.drift), yaw = wave() * W.yaw, bob = wave(4) * W.bob, tip = wave(3) * W.rock, lean = wave(3) * W.rock, lift = liftAt(seconds, seed), high = lift.duck === k ? lift.up : 0, over = lift.duck === k ? lift.over : 0, up = high * W.lift.high;
+  // Up there the net rolls it onto its side, so that its pale underside shows to the front. On its side it lies a little higher.
+  return { at: [x, first.duck.tank[2]! - 0.02 + bob * (1 - high) + up + over * W.lift.raise, z + high * W.lift.out], turn: turn + yaw + (Math.PI / 2 - turn - yaw) * over, tip: tip * (1 - high) - over * W.lift.roll, lean: lean * (1 - high), bob, up, size: 1 + W.lift.grow * high };
+}
+
+/** Where the hand net is at a second, by the middle of its hoop, with the way its pole points and how the hoop leans, and whether it is away from its place on the counter. It comes over before a lift, dips in before the duck with its hoop on edge, goes under it, carries it up and down again, and goes back the same way. */
+export function netAt(seconds: number, seed: number): { at: Vec; turn: number; lean: number; busy: boolean; size: number } {
+  const N = first.duck.net, { every, up, hold, come } = W.lift, t = ((seconds % every) + every) % every, whole = up * 2 + hold, soon = t > every - come, rest = { at: N.rest as unknown as Vec, turn: Math.PI / 2, lean: N.steep, size: 1 };
+  if (!soon && t > whole + come) return { ...rest, busy: false };
+  // The duck that is next, wherever the current has it now.
+  const { duck: k, over, up: high } = liftAt(soon ? seconds + come : seconds, seed), { at: [x, y, z] } = duckAt(seconds, k, seed), under: Vec = [x, y - N.under, z - N.side * (soon ? 0 : over)];
+  if (!soon && t <= whole) return { at: under, turn: 0, lean: over * N.tip, busy: true, size: 1 + W.lift.wide * high };
+  const [out, above, tilt] = N.ready as [number, number, number], away = soon ? (every - t) / come : (t - whole) / come, ready: Vec = [x, first.duck.tank[2]! + above, POOL.front + out + N.r * Math.cos(tilt)], dip = smooth(away / N.near), far = smooth((away - N.near) / (1 - N.near));
+  return away < N.near ? { at: between(under, ready, dip), turn: 0, lean: tilt * dip, busy: true, size: 1 } : { at: between(ready, rest.at, far, N.arc), turn: rest.turn * far, lean: tilt + (rest.lean - tilt) * far, busy: true, size: 1 };
 }
 
 /** How many seconds late a stall runs, by how many of its game stand before it in the fair, so that no two are in step. The golden share keeps any number of them well apart. */
@@ -122,10 +133,12 @@ const SHAPES: Record<string, (p: Parts) => void> = {
   // One metre of water along +z. It is as long as the way from the gun to the target.
   jet: (p) => { p.solid.bar([0, 0, 0], [0, 0, 1], 0.045, '#d9f4fb'); p.solid.ball(0.09, 0, 0, 1, '#eefafd'); },
   dart: (p) => { p.solid.bar([0, 0, -0.14], [0, 0, 0.14], 0.035, '#e8e6de'); p.solid.box(0.15, 0.02, 0.1, 0, -0.01, -0.12, MAIN); p.solid.box(0.02, 0.15, 0.1, 0, -0.075, -0.12, MAIN); },
-  ball: (p) => p.solid.ball(0.085, 0, 0, 0, '#fbf7ea'),
+  // Eight sides are enough for something so small.
+  ball: (p) => { const r = 0.092; for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const at = (k: number): Vec => [Math.sin((k * Math.PI) / 2) * r, 0, Math.cos((k * Math.PI) / 2) * r]; p.solid.tri(at(s > 0 ? i : i + 1), at(s > 0 ? i + 1 : i), [0, s * r, 0], '#fbf7ea'); } },
   // A pony on the small post that holds it up from its lane.
-  pony: (p) => { p.solid.box(0.03, 0.12, 0.03, 0, -0.04, -0.02, first.colors.metal); pony(p.solid, 0, 0.21, 0, first.pony.size, MAIN, SECOND, false, first.colors.mane); },
-  duck: (p) => duck(p.solid, first.duck.size, MAIN),
+  pony: (p) => { flat(p.solid, [[-0.015, -0.04], [0.015, -0.04], [0.015, 0.08], [-0.015, 0.08]], [0, 0, -0.005], first.colors.metal); pony(p.solid, 0, 0.21, 0, first.pony.size, MAIN, SECOND, false, first.colors.mane); },
+  duck: (p) => duck(p.solid, first.duck.size, MAIN, true),
+  net: (p) => net(p.solid, MAIN),
   // What lights up round the lane of the winner, flat on the board.
   light: (p) => { const { left: a, right: b, lane } = ponyBoard(), c = first.colors.bulb; for (const s of [-1, 1]) flat(p.glow, [[a, (s * lane) / 2 - 0.02], [b, (s * lane) / 2 - 0.02], [b, (s * lane) / 2 + 0.02], [a, (s * lane) / 2 + 0.02]], [0, 0, 0.035], c); },
   // And what lights up behind the number of the winner's place at the counter, since the awning hides the upper lanes from above.
@@ -134,7 +147,7 @@ const SHAPES: Record<string, (p: Parts) => void> = {
 };
 
 /** The shapes that share a mesh: a copy shows one of them, and the others are drawn as nothing. The ponies and ducks go with the thrown ball, so they take no draw call of their own while a stall with bottles is in view. */
-const MESHES: readonly (readonly string[])[] = [['balloon'], ['bottle'], ['marker'], ['jet'], ['dart'], ['ball', 'pony', 'duck', 'light', 'burst'], ['ring']];
+const MESHES: readonly (readonly string[])[] = [['balloon'], ['bottle'], ['marker'], ['jet'], ['dart'], ['ball', 'pony', 'duck', 'net', 'light', 'burst'], ['ring']];
 
 /** The mixed material for a mesh of several shapes: the corners of every shape but the copy's own fall together in one point. */
 function sharing(): Material {
@@ -201,7 +214,9 @@ export class StallPlay {
       if (ponies.length) add('burst', stall, (t, still) => { const lane = lit(t, still); return lane === null ? HIDDEN : { at: ponies[lane]!.place, size: 1 }; });
       // The ducks. They go on from another second in each pond, and lift theirs at another moment.
       const later = lateOf(nth, W.lift.every);
-      ducks.forEach(({ at, turn, pale }, k) => add('duck', stall, (t, still) => (still ? { at, turn, size: 1 } : { ...duckAt(t + later, k, i + 1), size: 1 }), pale ? first.colors.duckPale : first.colors.duck));
+      ducks.forEach(({ at, turn, pale }, k) => add('duck', stall, (t, still) => (still ? { at, turn, size: 1 } : duckAt(t + later, k, i + 1)), pale ? first.colors.duckPale : first.colors.duck));
+      const inks = first.looks['duck-pond'];
+      if (ducks.length) add('net', stall, (t, still) => (still ? { at: first.duck.net.rest as unknown as Vec, turn: Math.PI / 2, lean: first.duck.net.steep, size: 1 } : netAt(t + later, i + 1)), inks[nth % inks.length]!.pale);
     });
     const c = new Color();
     for (const shapes of MESHES) {

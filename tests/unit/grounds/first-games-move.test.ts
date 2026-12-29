@@ -59,8 +59,8 @@ const hull = (k: number, t: number, seed: number): { x: number; z: number; r: nu
 
 describe('the duck pond', () => {
   const { half, back, front } = trough(), n = ducks.length, corner = [half - 0.08, front - 0.04] as const, times = Array.from({ length: 500 }, (_, i) => i * 0.37);
-  it('keeps every duck on the water, clear of the edge', () => {
-    for (const seed of SEEDS) for (const t of times) for (let k = 0; k < n; k++) for (const c of hull(k, t, seed)) {
+  it('keeps every duck on the water, clear of the edge, but for the one that is lifted over the counter', () => {
+    for (const seed of SEEDS) for (const t of times) for (let k = 0; k < n; k++) if (duckAt(t, k, seed).up === 0) for (const c of hull(k, t, seed)) {
       expect(Math.abs(c.x) + c.r).toBeLessThan(half); expect(c.z - c.r).toBeGreaterThan(back); expect(c.z + c.r).toBeLessThan(front);
       // The posts of the front stand in the two corners.
       expect(Math.abs(c.x) + c.r > corner[0] && c.z + c.r > corner[1]).toBe(false);
@@ -75,7 +75,7 @@ describe('the duck pond', () => {
     for (const k of [0, 6]) {
       const path = Array.from({ length: 700 }, (_, i) => duckAt(i * 0.1, k, 3));
       expect(Math.max(...path.map((p) => p.at[0]))).toBeGreaterThan(half - 0.6); expect(Math.min(...path.map((p) => p.at[0]))).toBeLessThan(0.6 - half);
-      path.slice(1).forEach((p, i) => { const q = path[i]!, dx = p.at[0] - q.at[0], dz = p.at[2] - q.at[2], step = Math.hypot(dx, dz); expect(step).toBeLessThan(0.05); expect(step).toBeGreaterThan(0.005); expect((dx * Math.sin(p.turn) + dz * Math.cos(p.turn)) / step).toBeGreaterThan(0.8); });
+      path.slice(1).forEach((p, i) => { const q = path[i]!; if (p.up || q.up) return; const dx = p.at[0] - q.at[0], dz = p.at[2] - q.at[2], step = Math.hypot(dx, dz); expect(step).toBeLessThan(0.05); expect(step).toBeGreaterThan(0.005); expect((dx * Math.sin(p.turn) + dz * Math.cos(p.turn)) / step).toBeGreaterThan(0.8); });
     }
   });
   it('bobs each a little, not all together', () => { const up = (k: number): number[] => times.slice(0, 60).map((t) => duckAt(t, k, 3).bob); for (let k = 0; k < n; k++) { expect(Math.max(...up(k).map(Math.abs))).toBeLessThanOrEqual(D.bob); expect(Math.max(...up(k)) - Math.min(...up(k))).toBeGreaterThan(D.bob); } expect(up(0)).not.toEqual(up(1)); });

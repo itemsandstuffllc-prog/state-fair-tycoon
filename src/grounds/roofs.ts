@@ -14,7 +14,7 @@ import data from './roofs.json';
 /**
  * When and how a stage roof fades. A roof opens when the narrow side of the screen shows no more than `open` metres and closes again past `shut`. The view is on a
  * stage when its middle is within `near` metres of it plus a `part` of what the narrow side shows, and stays on it for a little longer, by `hold`. The fade takes
- * `seconds`, and `least` of the roof stays to be seen. Markers within `clear` metres of the stage shrink away with it. What `trees` holds is for stage-trees.ts.
+ * `seconds`, and `least` of the roof stays to be seen. Markers within `clear` metres of the stage shrink away with it. At a kind of stage in `lift` the marker rises by so many metres while an act is on, since it would cover the performers. What `trees` holds is for stage-trees.ts.
  */
 export const ROOFS = data;
 
@@ -45,6 +45,9 @@ export const showOf = (faded: number, least = data.least): number => 1 - (1 - le
 
 /** The size of a marker at a spot, from 1 to 0, when the roofs have faded this far. */
 export function markerSize(stages: readonly RoofedStage[], faded: readonly number[], [x, z]: Point): number { return stages.reduce((size, { at }, k) => (Math.hypot(at[0] - x, at[1] - z) <= data.clear ? Math.min(size, 1 - faded[k]! * faded[k]! * (3 - 2 * faded[k]!)) : size), 1); }
+
+/** How far the marker at a spot is raised, in metres, when the lights of the stages are up this far: from 0 to the whole lift of the kind of stage that stands on that very spot. */
+export function markerLift(stages: readonly RoofedStage[], up: readonly number[], [x, z]: Point): number { return stages.reduce((lift, { at, look }, k) => (Math.hypot(at[0] - x, at[1] - z) < 1 ? Math.max(lift, ((data.lift as Record<string, number>)[look] ?? 0) * up[k]! * up[k]! * (3 - 2 * up[k]!)) : lift), 0); }
 
 /** A material of the grounds of which only a part shows, told corner by corner: each belongs to one of so many things, by its `stage`, and show says how much of that one is seen. */
 export function faint(kind: 'solid' | 'leaf', many: number, show: { value: number[] }): MeshLambertMaterial {
@@ -144,6 +147,9 @@ export class StageRoofs {
 
   /** Sets how far the lights of a stage are up. */
   setLights(stage: number, up: number): void { this.up.value[stage] = up; }
+
+  /** How far a marker at a spot is raised now. */
+  liftAt(at: Point): number { return markerLift(this.stages, this.up.value, at); }
 
   /** The size of a marker at a spot now. */
   markerAt(at: Point): number { return markerSize(this.stages, this.faded, at); }

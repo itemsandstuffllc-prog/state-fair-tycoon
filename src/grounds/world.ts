@@ -66,6 +66,8 @@ export class World {
   private readonly marks: InstancedMesh;
   /** How many of the markers are the big ones, which come first. */
   private readonly named: number;
+  /** How high each marker is when nothing raises it. */
+  private readonly markBase: readonly number[];
   private readonly spot = new Object3D();
   /** What moves on the game stalls. */
   private readonly play: StallPlay;
@@ -171,6 +173,7 @@ export class World {
     const named = markersOf(map, roofTop, STYLE.markerHeights, STYLE.markerHeights.low), served = serviceMarks(map, services, roofTop), { mark, markSize } = STYLE.services;
     this.markers = [...named, ...served];
     this.named = named.length;
+    this.markBase = this.markers.map((m) => m.y);
     this.marks = this.copy(COPIES.marker(), glow, this.markers.map((m, i): Copy => ({ x: m.at[0], y: m.y, z: m.at[1], turn: 0, ...(i < named.length ? { color: STYLE.markerColor } : { color: mark, scale: markSize }) })), false);
     const strips = stripMaterial();
     this.movers = new Movers(map, rides, strips);
@@ -291,17 +294,25 @@ export class World {
   /** Lets the lights of the stages follow the acts, by the people's own clock. With nobody on the grounds there is no act. */
   private lightStages(): void {
     const crowd = this.people?.crowd;
-    this.stages.forEach((id, k) => { const place = crowd?.walks.places.findIndex((p) => p.id === id) ?? -1, up = place < 0 ? 0 : stageLight(place, crowd!.hourNow); if (this.stageLights.set(k, up)) this.roofs.setLights(k, up); });
+    let moved = false;
+    this.stages.forEach((id, k) => { const place = crowd?.walks.places.findIndex((p) => p.id === id) ?? -1, up = place < 0 ? 0 : stageLight(place, crowd!.hourNow); if (this.stageLights.set(k, up)) { this.roofs.setLights(k, up); moved = true; } });
+    if (moved) this.placeMarks();
+  }
+
+  /** Puts the markers where they are now: they shrink away over an open stage, and one may be raised during an act. */
+  private placeMarks(): void {
+    const { roofs, marks, spot: o } = this;
+    this.markers.forEach((m, i) => { m.y = this.markBase[i]! + roofs.liftAt(m.at); o.position.set(m.at[0], m.y, m.at[1]); o.scale.setScalar(roofs.markerAt(m.at) * (i < this.named ? 1 : STYLE.services.markSize)); o.updateMatrix(); marks.setMatrixAt(i, o.matrix); });
+    marks.instanceMatrix.needsUpdate = true;
   }
 
   /** Lets the roof of a stage that the view is close to fade, or come back, over some seconds, and with it the trees in the way. True while one is on its way. */
   watchStages(view: View, screen: Screen, seconds: number): boolean {
-    const { roofs, marks } = this, before = roofs.shadows, moved = roofs.watch(view, screen.width / screen.height, seconds), turning = this.stageTrees.watch(roofs.on, view.turn, seconds, this.swapTree);
+    const { roofs } = this, before = roofs.shadows, moved = roofs.watch(view, screen.width / screen.height, seconds), turning = this.stageTrees.watch(roofs.on, view.turn, seconds, this.swapTree);
     if (!moved) return turning;
     // Without its roof the sun reaches a stage. The picture of the shadows is drawn again once for that, half way through.
     if (roofs.shadows !== before) this.shadow = { x: Infinity, z: 0, reach: 0 };
-    this.markers.forEach((m, i) => { const size = roofs.markerAt(m.at) * (i < this.named ? 1 : STYLE.services.markSize), o = this.spot; o.position.set(m.at[0], m.y, m.at[1]); o.scale.setScalar(size); o.updateMatrix(); marks.setMatrixAt(i, o.matrix); });
-    marks.instanceMatrix.needsUpdate = true;
+    this.placeMarks();
     return true;
   }
 

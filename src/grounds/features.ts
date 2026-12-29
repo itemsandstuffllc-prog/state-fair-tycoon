@@ -134,6 +134,10 @@ const SPOTS: Record<string, (p: Parts, i: number, s: Spot) => void> = {
   'timber-stage': (p) => {
     p.solid.box(14, 0.8, 9, 0, 0, 0, '#6d4f36', '#a07a52'); for (const x of [-5, 5]) for (const z of [-3, 3]) p.solid.box(0.7, 5, 0.7, x, 0.8, z, '#6d4f36');
     p.cover.quad([-6, 5.6, 4], [0, 8.4, 4], [0, 8.4, -4], [-6, 5.6, -4], '#7d5a3c'); p.cover.quad([6, 5.6, -4], [0, 8.4, -4], [0, 8.4, 4], [6, 5.6, 4], '#7d5a3c'); p.cover.bar([-6, 5.7, 3.9], [6, 5.7, 3.9], 0.5, '#5a402b'); p.glow.box(3, 0.4, 0.4, 0, 5.2, 3.6, '#ffe2a0');
+    // A timber rail round three sides at the top of the posts, with lanterns hanging from it.
+    const wood = '#5a402b', lantern = (x: number, z: number): void => { p.solid.box(0.44, 0.12, 0.44, x, 5.02, z, '#23262b'); p.cover.box(0.32, 0.42, 0.32, x, 4.6, z, `#ffd68a${LIT}`); };
+    p.solid.bar([-5, 5.25, 3.45], [5, 5.25, 3.45], 0.2, wood); for (const x of [-5, 5]) { p.solid.bar([x, 5.25, -3], [x, 5.25, 3], 0.2, wood); for (const z of [-1.4, 1.4]) lantern(x, z); }
+    for (let k = 0; k < 5; k++) lantern(-4 + k * 2, 3.45);
   },
   helipad: (p) => {
     p.solid.round(9, 9, 0.12, 0, 0, 0, '#77736b', 20); p.solid.at(0, 0.14, 0, 0, () => { p.solid.sheet([[-2.6, -3], [-1.6, -3], [-1.6, 3], [-2.6, 3]], 0, '#f4f1e8'); p.solid.sheet([[1.6, -3], [2.6, -3], [2.6, 3], [1.6, 3]], 0, '#f4f1e8'); p.solid.sheet([[-1.6, -0.5], [1.6, -0.5], [1.6, 0.5], [-1.6, 0.5]], 0, '#f4f1e8'); });

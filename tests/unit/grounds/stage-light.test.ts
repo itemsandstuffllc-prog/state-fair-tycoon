@@ -65,8 +65,8 @@ describe('the lights of a stage', () => {
     }
   });
   it('never step', () => { for (const { i } of places) { let last = stageLight(i, 0); for (let h = 0; h < 14; h += 0.0005) { const up = stageLight(i, h); expect(Math.abs(up - last)).toBeLessThan(0.02); last = up; } } });
-  it('fall on the theater and the gazebo, on the performers and not on the back rows', () => {
-    const lit = stages.filter((q) => stagePools(q).length); expect(lit.map((q) => q.look).sort()).toEqual(['amphitheater', 'gazebo']);
+  it('fall on the theater, the gazebo and the timber stage, on the performers and not on the back rows', () => {
+    const lit = stages.filter((q) => stagePools(q).length); expect(lit.map((q) => q.look).sort()).toEqual(['amphitheater', 'gazebo', 'timber-stage']);
     for (const { p, i } of places) {
       const stage = stages.find((q) => q.id === p.id)!, pools = stagePools(stage), light = (x: number, z: number): number => pools.reduce((sum, l) => sum + l.power * Math.max(0, 1 - Math.hypot(l.at[0] - x, l.at[1] - z) / l.reach) ** 2, 0);
       if (!pools.length) continue;

@@ -33,23 +33,38 @@ export function pony(m: Model, x: number, y: number, z: number, size: number, co
   flat(m, turned([[-0.14, 0.06], [0.07, 0.06], [0.06, 0.215], [-0.13, 0.215]]), [x, y, z + 0.01], cloth, size);
 }
 
-/** A yellow duck that looks along +z: a boat of a body with its tail up, wings, a round head and a flat bill. */
-export function duck(m: Model, size: number, body: string = C.duck): void {
-  const s = size;
+/** A yellow duck that looks along +z: a boat of a body with its tail up, wings, a round head and a flat bill. One that is lifted off the water has a pale underside, and flat eyes to pay for the net. */
+export function duck(m: Model, size: number, body: string = C.duck, lifted = false): void {
+  const s = size, from = m.colors.length;
   m.ball(0.2 * s, 0, 0.09 * s, 0, body, { tall: 0.72 });
+  if (lifted) for (let i = from; i < m.colors.length; i += 3) if (m.points[i * 3 + 1]! + m.points[i * 3 + 4]! + m.points[i * 3 + 7]! < 0.12 * s) m.colors.fill(C.belly, i, i + 3);
   m.tri([-0.1 * s, 0.12 * s, -0.12 * s], [0.1 * s, 0.12 * s, -0.12 * s], [0, 0.27 * s, -0.27 * s], body); m.tri([0.1 * s, 0.12 * s, -0.12 * s], [-0.1 * s, 0.12 * s, -0.12 * s], [0, 0.27 * s, -0.27 * s], body);
   m.ball(0.12 * s, 0, 0.31 * s, 0.11 * s, body);
   m.box(0.11 * s, 0.035 * s, 0.12 * s, 0, 0.28 * s, 0.26 * s, C.beak);
-  for (const e of [-1, 1]) m.box(0.025 * s, 0.035 * s, 0.025 * s, e * 0.07 * s, 0.34 * s, 0.205 * s, C.dark);
+  if (lifted) for (const e of [-1, 1]) m.quad([(e * 0.07 - 0.02) * s, 0.335 * s, (0.232 - e * 0.012) * s], [(e * 0.07 + 0.02) * s, 0.335 * s, (0.232 + e * -0.012) * s], [(e * 0.07 + 0.02) * s, 0.38 * s, 0.205 * s], [(e * 0.07 - 0.02) * s, 0.38 * s, 0.205 * s], C.dark);
+  else for (const e of [-1, 1]) m.box(0.025 * s, 0.035 * s, 0.025 * s, e * 0.07 * s, 0.34 * s, 0.205 * s, C.dark);
 }
 
-/** The shell of a trailer that is open along its front: back, sides and a roof in stripes that hangs over a little, with the name on its back. */
-function shell(p: Parts, l: Paint, words: string, half: number, front: number, back: number, high: number): void {
+/** A hand net round the middle of its hoop, which lies flat: a rim, a dark bag under it that a yellow duck and its pale underside both stand out from, and a pole that rises toward +z. It is only ever seen from above, so the rim has no underside. */
+export function net(m: Model, rim: string): void {
+  const { r, deep, pole, steep } = D.net, n = 7, at = (i: number, k: number, y: number): Vec => [Math.sin(((i + 0.5) / n) * 2 * Math.PI) * k, y, Math.cos(((i + 0.5) / n) * 2 * Math.PI) * k];
+  for (let i = 0; i < n; i++) {
+    m.quad(at(i, r + 0.035, 0), at(i + 1, r + 0.035, 0), at(i + 1, r - 0.045, 0.03), at(i, r - 0.045, 0.03), rim);
+    m.tri(at(i, r, 0), [0, -deep, 0], at(i + 1, r, 0), C.net); m.tri(at(i + 1, r, 0), [0, -deep, 0], at(i, r, 0), C.net);
+  }
+  m.bar([0, 0, r], [0, Math.sin(steep) * pole, r + Math.cos(steep) * pole], 0.06, rim);
+}
+
+/** The shell of a trailer that is open along its front: back, sides and a roof in stripes that hangs over a little, with the name on its back. The sides can be low from some way back on, up to where the counter stands, so that the game shows from beside it. */
+function shell(p: Parts, l: Paint, words: string, half: number, front: number, back: number, high: number, low?: { from: number; to: number; high: number }): void {
   const w = half * 2, d = front + back, n = Math.round(w / 0.8), m = p.solid;
   box(p, w, high, 0.08, 0, high / 2, -back + 0.04, mixColors(l.main, BLACK, 0.15));
   for (const s of [-1, 1]) {
-    box(p, 0.09, high, d, s * (half - 0.045), high / 2, (front - back) / 2, l.main);
-    m.at(s * (half + 0.001), 0, (front - back) / 2, (s * Math.PI) / 2, () => { for (let k = 0; k < 4; k++) flat(m, [[-d / 2 + (d * k) / 4, 0.06], [-d / 2 + (d * (k + 0.5)) / 4, 0.06], [-d / 2 + (d * (k + 0.5)) / 4, high - 0.05], [-d / 2 + (d * k) / 4, high - 0.05]], [0, 0, 0.004], l.second); flat(m, starRing(0.5), [0, high * 0.55, 0.012], l.pale); });
+    for (const [z0, z1, y, n] of low ? [[-back, low.from, high, 3], [low.from, low.to, low.high, 2]] as const : [[-back, front, high, 4]] as const) {
+      const d = z1 - z0;
+      box(p, 0.09, y, d, s * (half - 0.045), y / 2, (z0 + z1) / 2, l.main);
+      m.at(s * (half + 0.001), 0, (z0 + z1) / 2, (s * Math.PI) / 2, () => { for (let k = 0; k < n; k++) flat(m, [[-d / 2 + (d * k) / n, 0.06], [-d / 2 + (d * (k + 0.5)) / n, 0.06], [-d / 2 + (d * (k + 0.5)) / n, y - 0.05], [-d / 2 + (d * k) / n, y - 0.05]], [0, 0, 0.004], l.second); if (y === high) flat(m, starRing(0.5), [0, high * 0.55, 0.012], l.pale); });
+    }
   }
   m.box(w + 0.06, 0.1, d + 0.08, 0, high - 0.02, (front - back) / 2, l.second, l.pale);
   for (let k = 0; k < n; k++) m.sheet([[-half + (w * k) / n, -back], [-half + (w * (k + 0.5)) / n, -back], [-half + (w * (k + 0.5)) / n, front], [-half + (w * k) / n, front]], high + 0.09, l.main);
@@ -66,10 +81,11 @@ const { pony: P, duck: D, star: S, patch: G } = data;
 const DRAW: Record<string, (p: Parts, words: string, l: Paint) => void> = {
   // A long trailer. Players on stools roll balls up a ramp, and seven ponies run along a sloping board of turf just behind the counter.
   'pony-dash': (p, words, l) => {
-    const { half: h, front: f, back: b, roof: y, lanes } = P, [z, low] = P.board as [number, number, number], m = p.solid, w = h * 2, inner = w - 0.5, { left: x0, right: x1, lane, at } = ponyBoard();
-    shell(p, l, words, h, f - 0.1, b, y);
-    // The board leans back, so that it can be seen from above.
-    box(p, inner, low, 0.5, 0, low / 2, z + 0.1, l.main);
+    const { half: h, front: f, back: b, roof: y, lanes } = P, [z, low] = P.board as [number, number, number], m = p.solid, w = h * 2, inner = w - 0.5, { left: x0, right: x1, lane, at } = ponyBoard(), O = P.open, e = f - O.roof;
+    // The roof ends over the board and the sides are low beside it, so that all lanes show from above and from the side.
+    shell(p, l, words, h, e, b, y, { from: O.from, to: f - 0.1, high: O.side });
+    // The board stands nearly upright, on a base of its own.
+    box(p, inner, low, 0.5, 0, low / 2, z + 0.1, l.main); { const [bx, by, bz] = at(0, (lanes * lane) / 2, -0.035); lean(m, [inner + 0.1, lanes * lane + 0.08, 0.06], [bx, by, bz], l.second, { back: -P.lean }); }
     m.at(0, 0, 0, 0, () => {
       const sheet = (x0: number, x1: number, v0: number, v1: number, lift: number, color: string): void => m.quad(at(x0, v0, lift), at(x1, v0, lift), at(x1, v1, lift), at(x0, v1, lift), color);
       for (let k = 0; k < lanes; k++) sheet(x0, x1, k * lane, (k + 1) * lane, 0, k % 2 ? C.turf : C.turfDark);
@@ -79,25 +95,26 @@ const DRAW: Record<string, (p: Parts, words: string, l: Paint) => void> = {
       for (let k = 0; k < lanes; k++) { const [nx, nv, nq] = at(x0 + 0.2, (k + 0.5) * lane, 0.06); drawNumber(p, k + 1, nx, nv, nq, 0.24, 0.15); }
     });
     // Prizes behind the board, and lamps under the roof.
-    wallOfToys(p, -h + 0.2, h - 0.2, 2.2, 2, z - 0.62, l.set, 1.05, 2); box(p, inner, 1.1, 0.04, 0, 2.6, z - 0.68, mixColors(l.main, BLACK, 0.4));
+    wallOfToys(p, -h + 0.2, h - 0.2, y - 1.3, 2, z - 0.62, l.set, 1.05, 2); box(p, inner, 1.1, 0.04, 0, y - 0.9, z - 0.68, mixColors(l.main, BLACK, 0.4));
     counter(p, -h, h, f, 'stripes', [l.third, l.pale, l.main], 0.42, l.second);
     spread(-h + 0.2, h - 0.75, lanes).forEach((x, k) => {
-      lean(m, [0.5, 0.05, 0.62], [x, 1.12, f - 0.34], l.pale, { back: 0.32 });
-      for (const [u, v] of [[-0.12, 0], [0.12, 0], [0, 0.1]] as const) flat(m, oval(0, 0, 0.05, 0.05, 6), [x + u, 1.14 + v * 0.5, f - 0.24 + 0.02 - v * 0.9], C.dark);
+      lean(m, [0.5, 0.05, 0.46], [x, 1.07, f - 0.3], l.pale, { back: 0.16 });
+      for (const [u, v] of [[-0.12, 0], [0.12, 0], [0, 0.1]] as const) flat(m, oval(0, 0, 0.05, 0.05, 6), [x + u, 1.13 + v * 0.3, f - 0.22 - v * 0.9], C.dark);
       m.ball(0.06, x + 0.18, 1.1, f - 0.08, prize(l, k)); drawNumber(p, k + 1, x, 0.58, f + 0.02, 0.34, 0.25);
       m.round(0.16, 0.05, 0.05, x, 0, f + 0.72, C.steel, 7); m.round(0.045, 0.045, 0.46, x, 0.03, f + 0.72, C.steel, 5); m.round(0.19, 0.19, 0.09, x, 0.48, f + 0.72, l.third, 9); m.round(0.2, 0.2, 0.03, x, 0.5, f + 0.72, l.second, 9);
     });
     mats(p, -h + 0.05, h - 0.05, f + 0.1, f + 1.12);
-    flip(p, -h, h, y - 0.05, f - 0.06, 0.5, 0.24, l.third, l.pale, true);
-    for (let k = 0; k < 14; k += 2) { const a = -h + (w * k) / 14; m.quad([a, y + 0.195, f + 0.44], [a + w / 14, y + 0.195, f + 0.44], [a + w / 14, y - 0.044, f - 0.06], [a, y - 0.044, f - 0.06], l.pale); }
-    // Prizes hang at both ends only, so that the race can be seen.
-    for (const s of [-1, 1]) hung(p, s < 0 ? -h + 0.2 : h - 1.2, s < 0 ? -h + 1.2 : h - 0.2, 2, y - 0.42, f + 0.2, s < 0 ? l.set : [...l.set].reverse(), 1.08);
-    for (const s of [-1, 1]) { box(p, 0.16, y, 0.14, s * (h - 0.08), y / 2, f - 0.02, l.second); column(p, s * (h - 0.1), 1.35, f + 0.14, 4, s > 0 ? 0 : 3, l.set); }
+    // The awning is short and lifted steeply, for the same reason.
+    flip(p, -h, h, y - 0.05, e + 0.04, O.out, O.rise, l.third, l.pale, true);
+    for (let k = 0; k < 14; k += 2) { const a = -h + (w * k) / 14; m.quad([a, y - 0.045 + O.rise, e + 0.04 + O.out], [a + w / 14, y - 0.045 + O.rise, e + 0.04 + O.out], [a + w / 14, y - 0.044, e + 0.04], [a, y - 0.044, e + 0.04], l.pale); }
+    // Prizes sit on the edge of the roof and sit in pairs at both ends of the counter, where they hide nothing of the race.
+    for (const s of [-1, 1]) spread(s < 0 ? -h + 0.1 : h - 1.8, s < 0 ? -h + 1.8 : h - 0.1, 4).forEach((x, k) => toy(p, x, y + 0.32, e - 0.12, k + 1, prize(l, s > 0 ? k : k + 2), 1.08));
+    for (const s of [-1, 1]) { box(p, 0.1, y, 0.1, s * (h - 0.05), y / 2, e + 0.17, l.second); column(p, s * (h - 0.12), 1.25, f - 0.1, 2, s > 0 ? 0 : 3, l.set); }
     // The sign, with a pony running at either end of it.
-    nameBoard(p, words, 4.6, 1.05, 0, y + 0.32, f - 0.3, l.main, l.second, l.third);
-    for (const s of [-1, 1]) { p.solid.bar([s * 1.7, y + 0.4, f - 0.36], [s * 1.7, y + 0.1, f - 1.1], 0.07, C.metal); box(p, 0.08, 0.5, 0.08, s * 3.3, y + 0.3, f - 0.34, C.metal); slab(m, oval(0, 0, 0.98, 0.62, 14), 0.05, [s * 3.3, y + 0.95, f - 0.3], l.second); slab(m, oval(0, 0, 0.9, 0.54, 14), 0.07, [s * 3.3, y + 0.95, f - 0.3], l.pale); for (const e of [1, -1]) place(p, s * 3.3, y + 0.95, f - 0.3 + e * 0.04, e > 0 ? 0 : Math.PI, () => pony(m, 0, -0.05, 0.01, 1.3, C.ponies[s > 0 ? 1 : 0]!, l.third, s * e > 0)); }
-    flags(p, l, [-h + 0.2, -2.45, 2.35, h - 0.75], y + 0.08, f - 0.6);
-    p.glow.box(w - 0.8, 0.05, 0.1, 0, y - 0.24, 0.25, C.light);
+    nameBoard(p, words, 4.6, 1.05, 0, y + 0.32, e - 0.14, l.main, l.second, l.third);
+    for (const s of [-1, 1]) { p.solid.bar([s * 1.7, y + 0.4, e - 0.2], [s * 1.7, y + 0.1, e - 0.94], 0.07, C.metal); box(p, 0.08, 0.5, 0.08, s * 3.3, y + 0.3, e - 0.18, C.metal); slab(m, oval(0, 0, 0.98, 0.62, 14), 0.05, [s * 3.3, y + 0.95, e - 0.14], l.second); slab(m, oval(0, 0, 0.9, 0.54, 14), 0.07, [s * 3.3, y + 0.95, e - 0.14], l.pale); for (const e of [1, -1]) place(p, s * 3.3, y + 0.95, e - 0.14 + e * 0.04, e > 0 ? 0 : Math.PI, () => pony(m, 0, -0.05, 0.01, 1.3, C.ponies[s > 0 ? 1 : 0]!, l.third, s * e > 0)); }
+    flags(p, l, [-h + 0.2, -2.45, 2.35, h - 0.75], y + 0.08, e - 0.44);
+    p.glow.box(w - 0.8, 0.05, 0.1, 0, y - 0.14, 0.1, C.light);
   },
   // A trailer round a long tank. Ducks float in it, nets on poles lean against its side, and prizes fill the wall behind.
   'duck-pond': (p, words, l) => {

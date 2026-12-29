@@ -53,7 +53,7 @@ describe('the fade of a roof', () => {
   it('leaves the stage lights, which are the only other thing in the cover', () => {
     const [roof, lamps] = new StageRoofs(stages, parts.cover).meshes as [Mesh, Mesh], count = (m: Mesh): number => m.geometry.getAttribute('position').count / 3, look = (k: number): string => stages[k]!.look;
     expect(count(roof) + count(lamps)).toBe(parts.cover.triangles);
-    expect([...new Set(lamps.geometry.getAttribute('stage').array)].map(look).sort()).toEqual(['amphitheater', 'gazebo']);
+    expect([...new Set(lamps.geometry.getAttribute('stage').array)].map(look).sort()).toEqual(['amphitheater', 'gazebo', 'timber-stage']);
     expect((lamps.material as Material).transparent).toBe(false); expect(roof.castShadow).toBe(true); expect(lamps.castShadow).toBe(false);
   });
   it('takes the shadow of a roof away once, half way', () => {

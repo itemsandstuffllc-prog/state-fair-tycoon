@@ -4,6 +4,7 @@
   "seconds": 0.5,
   "least": 0.14,
   "clear": 20,
+  "lift": { "amphitheater": 9 },
   "trees": {
     "least": 0.2,
     "around": { "gazebo": 10, "amphitheater": 16, "timber-stage": 11, "stage": 19 }, "ahead": { "timber-stage": 3 },
