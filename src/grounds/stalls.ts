@@ -1,5 +1,6 @@
 import { place } from './buildings.ts';
 import type { Parts } from './buildings.ts';
+import first from './games.json';
 import { mixColors } from './ground.ts';
 import type { Point } from './map.ts';
 import type { Vec } from './model.ts';
@@ -30,6 +31,10 @@ export interface PlaySpots {
   pegs: Vec[];
   /** The lanes of a water race: where the marker starts, and the gun and the target of its jet. */
   lanes: { marker: Vec; gun: Vec; target: Vec }[];
+  /** The lanes of a pony race: where each pony starts, where the winner's race ends, where it rests while motion is off, and the number of its player's place on the front of the counter. */
+  ponies: { start: Vec; finish: Vec; rest: Vec; place: Vec }[];
+  /** Ducks on the water as they rest while motion is off. A few are pale. */
+  ducks: { at: Vec; turn: number; pale: boolean }[];
   /** Where whoever plays each game stands: balloons, bottles, rings. Things are thrown from there. */
   from: { balloons: Vec[]; bottles: Vec[]; rings: Vec[] };
 }
@@ -61,14 +66,31 @@ function bay(k: number): [number, number] { const { half: h, end } = THREE, x = 
 /** The middles of a row of so many between two ends. */
 export const spread = (a: number, b: number, n: number): number[] => Array.from({ length: n }, (_, i) => a + ((b - a) * (i + 0.5)) / n);
 
+/** The sloping board that the ponies run on: its left and right ends, how far apart its lanes are, and the point some way along it, up its slope and out from it. */
+export function ponyBoard(): { left: number; right: number; lane: number; at: (u: number, v: number, lift: number) => Vec } {
+  const { half, lanes, lean: tip } = first.pony, [z, low, high] = first.pony.board as [number, number, number], right = half - 0.25;
+  return { left: -right, right, lane: ((high - low) * 1.25) / lanes, at: (u, v, lift) => [u, low + v * Math.cos(tip) + lift * Math.sin(tip), z + 0.3 - v * Math.sin(tip) + lift * Math.cos(tip)] };
+}
+
+/** The open water of the duck pond: half its length, and where it ends at the back and at the front. The rails and the shelf of the counter reach over the rest of the tank. */
+export function trough(): { half: number; back: number; front: number } { const [t0, t1] = first.duck.tank as [number, number, number]; return { half: first.duck.half - 0.09, back: t0 + 0.075, front: t1 - 0.23 }; }
+
 /** Where a stall's moving parts rest. A stall of a kind without any gets empty lists. */
 export function playSpots(kind: string): PlaySpots {
-  const spots: PlaySpots = { balloons: boardsOf(kind).flatMap((b, i) => boardSpots(b, 71 + i).filter((q) => q.loose)), stacks: [], pegs: [], lanes: [], from: { balloons: [], bottles: [], rings: [] } };
+  const spots: PlaySpots = { balloons: boardsOf(kind).flatMap((b, i) => boardSpots(b, 71 + i).filter((q) => q.loose)), stacks: [], pegs: [], lanes: [], ponies: [], ducks: [], from: { balloons: [], bottles: [], rings: [] } };
   if (kind === 'balloons') { const { half: h } = BALLOONS; spots.from.balloons = [[-0.9, 1.35, h + 0.3], [0.7, 1.35, h + 0.3], [h + 0.3, 1.35, 0.4]]; }
   if (kind === 'bottles') { const { half: h, front, shelf, stacks } = BOTTLES; spots.stacks = spread(-h + 0.2, h - 0.2, stacks).map((x): Vec => [x, 0.61, shelf]); spots.from.bottles = [-1.8, -0.4, 1.5].map((x): Vec => [x, 1.4, front + 0.3]); }
   if (kind === 'water-race') {
     const { half: h, front: f, lanes, target: t, low } = WATER;
     spots.lanes = spread(-h + 0.35, h - 0.35, lanes).map((x) => ({ marker: [x, low, t - 0.1] as Vec, gun: [x, 1.18, f - 0.42] as Vec, target: [x, 0.88, t + 0.03] as Vec }));
+  }
+  if (kind === 'pony-dash') {
+    const { left, right, lane, at } = ponyBoard(), { runs, ends, half, front } = first.pony, [a, b] = ends as [number, number], places = spread(-half + 0.2, half - 0.75, runs.length);
+    spots.ponies = runs.map((run, k) => { const on = (share: number): Vec => at(left + a + (right - left - a - b) * share, (k + 0.45) * lane, 0.05); return { start: on(0), finish: on(1), rest: on(run), place: [places[k]!, 0.58, front + 0.013] }; });
+  }
+  if (kind === 'duck-pond') {
+    const { half: h, ducks, tank, rest } = first.duck, [z, step, over] = rest as [number, number, number];
+    spots.ducks = spread(-h + 0.45, h - 0.45, ducks).map((x, i) => ({ at: [x, tank[2]! - 0.02, z + ((i * step) % over)], turn: 1.57 + ((i % 5) - 2) * 0.35, pale: i % 6 === 4 }));
   }
   if (kind === 'three-games') {
     const { wall, front, stacks, pegs } = THREE, mid = (k: number): number => { const [a, b] = bay(k); return (a + b) / 2; };

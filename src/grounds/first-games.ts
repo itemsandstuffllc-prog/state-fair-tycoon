@@ -8,9 +8,10 @@ import type { Point } from './map.ts';
 import type { Model, Vec } from './model.ts';
 import { flat, lean, oval, rod, slab, starRing } from './pieces.ts';
 import { signFace } from './signs.ts';
-import { ROW, column, counter, flip, hung, mats, nameBoard, spread, tentTop, toy, wallOfToys } from './stalls.ts';
+import { ROW, column, counter, flip, hung, mats, nameBoard, ponyBoard, spread, tentTop, toy, wallOfToys } from './stalls.ts';
 
 // The four games that the fair had first: the pony race, the duck pond, the star toss and the patch of prizes. They are built from the same parts as the four in stalls.ts and drawn to the same scale.
+// The ponies on their board and the ducks on their water move, so play.ts draws them where stalls.ts tells (see playSpots).
 // Each has a look of its own in games.json, and a second one for when the same game stands in another ride area.
 
 /** The colours of one operator. Set picks the prizes. */
@@ -25,15 +26,15 @@ const box = (p: Parts, w: number, h: number, d: number, x: number, y: number, z:
 const PONY: Point[] = [[-0.36, 0.02], [-0.5, -0.3], [-0.42, -0.32], [-0.24, -0.06], [0.14, -0.07], [0.34, -0.3], [0.42, -0.26], [0.27, 0], [0.33, 0.14], [0.5, 0.2], [0.52, 0.29], [0.38, 0.4], [0.31, 0.47], [0.29, 0.39], [0.14, 0.2], [-0.24, 0.2], [-0.4, 0.15], [-0.56, 0.02], [-0.52, -0.02]];
 
 /** A pony of our own on a wall that looks along +z, with a mane and a cloth on its back. */
-function pony(m: Model, x: number, y: number, z: number, size: number, color: string, cloth: string, back = false): void {
+export function pony(m: Model, x: number, y: number, z: number, size: number, color: string, cloth: string, back = false, mane = mixColors(color, '#fff4dc', 0.55)): void {
   const s = back ? -1 : 1, turned = (ring: readonly Point[]): Point[] => ring.map(([a, b]): Point => [a * s, b]);
   flat(m, turned(PONY), [x, y, z], color, size);
-  flat(m, turned([[0.12, 0.2], [0.27, 0.42], [0.2, 0.42], [0.04, 0.24]]), [x, y, z + 0.006], mixColors(color, '#fff4dc', 0.55), size);
+  flat(m, turned([[0.12, 0.2], [0.27, 0.42], [0.2, 0.42], [0.04, 0.24]]), [x, y, z + 0.006], mane, size);
   flat(m, turned([[-0.14, 0.06], [0.07, 0.06], [0.06, 0.215], [-0.13, 0.215]]), [x, y, z + 0.01], cloth, size);
 }
 
 /** A yellow duck that looks along +z: a boat of a body with its tail up, wings, a round head and a flat bill. */
-function duck(m: Model, size: number, body: string = C.duck): void {
+export function duck(m: Model, size: number, body: string = C.duck): void {
   const s = size;
   m.ball(0.2 * s, 0, 0.09 * s, 0, body, { tall: 0.72 });
   m.tri([-0.1 * s, 0.12 * s, -0.12 * s], [0.1 * s, 0.12 * s, -0.12 * s], [0, 0.27 * s, -0.27 * s], body); m.tri([0.1 * s, 0.12 * s, -0.12 * s], [-0.1 * s, 0.12 * s, -0.12 * s], [0, 0.27 * s, -0.27 * s], body);
@@ -65,19 +66,17 @@ const { pony: P, duck: D, star: S, patch: G } = data;
 const DRAW: Record<string, (p: Parts, words: string, l: Paint) => void> = {
   // A long trailer. Players on stools roll balls up a ramp, and seven ponies run along a sloping board of turf just behind the counter.
   'pony-dash': (p, words, l) => {
-    const { half: h, front: f, back: b, roof: y, lanes, runs } = P, [z, low, high] = P.board as [number, number, number], m = p.solid, w = h * 2, inner = w - 0.5, tall = high - low;
+    const { half: h, front: f, back: b, roof: y, lanes } = P, [z, low] = P.board as [number, number, number], m = p.solid, w = h * 2, inner = w - 0.5, { left: x0, right: x1, lane, at } = ponyBoard();
     shell(p, l, words, h, f - 0.1, b, y);
     // The board leans back, so that it can be seen from above.
     box(p, inner, low, 0.5, 0, low / 2, z + 0.1, l.main);
     m.at(0, 0, 0, 0, () => {
-      const tip = 0.8, at = (u: number, v: number, lift: number): Vec => [u, low + v * Math.cos(tip) + lift * Math.sin(tip), z + 0.3 - v * Math.sin(tip) + lift * Math.cos(tip)];
       const sheet = (x0: number, x1: number, v0: number, v1: number, lift: number, color: string): void => m.quad(at(x0, v0, lift), at(x1, v0, lift), at(x1, v1, lift), at(x0, v1, lift), color);
-      const lane = (tall * 1.25) / lanes, x0 = -inner / 2, x1 = inner / 2;
       for (let k = 0; k < lanes; k++) sheet(x0, x1, k * lane, (k + 1) * lane, 0, k % 2 ? C.turf : C.turfDark);
       for (let k = 0; k <= lanes; k++) sheet(x0, x1, k * lane - 0.012, k * lane + 0.012, 0.02, '#fbf7ea');
       for (let k = 0; k < lanes * 2; k++) for (const c of [0, 1]) sheet(x1 - 0.62 + c * 0.09, x1 - 0.53 + c * 0.09, (k * lane) / 2, ((k + 1) * lane) / 2, 0.024, (k + c) % 2 ? C.dark : '#fbf7ea');
-      // Each pony stands up from its lane, with its number at the start.
-      for (let k = 0; k < lanes; k++) { const [x, v, q] = at(x0 + 0.75 + (inner - 1.6) * runs[k]!, (k + 0.45) * lane, 0.05); box(p, 0.03, 0.12, 0.03, x, v + 0.02, q - 0.02, C.metal); pony(m, x, v + 0.21, q, 0.74, C.ponies[k % C.ponies.length]!, prize(l, k)); const [nx, nv, nq] = at(x0 + 0.2, (k + 0.5) * lane, 0.06); drawNumber(p, k + 1, nx, nv, nq, 0.24, 0.15); }
+      // The number of each lane at its start.
+      for (let k = 0; k < lanes; k++) { const [nx, nv, nq] = at(x0 + 0.2, (k + 0.5) * lane, 0.06); drawNumber(p, k + 1, nx, nv, nq, 0.24, 0.15); }
     });
     // Prizes behind the board, and lamps under the roof.
     wallOfToys(p, -h + 0.2, h - 0.2, 2.2, 2, z - 0.62, l.set, 1.05, 2); box(p, inner, 1.1, 0.04, 0, 2.6, z - 0.68, mixColors(l.main, BLACK, 0.4));
@@ -102,16 +101,15 @@ const DRAW: Record<string, (p: Parts, words: string, l: Paint) => void> = {
   },
   // A trailer round a long tank. Ducks float in it, nets on poles lean against its side, and prizes fill the wall behind.
   'duck-pond': (p, words, l) => {
-    const { half: h, front: f, back: b, roof: y, ducks } = D, [t0, t1, wl] = D.tank as [number, number, number], m = p.solid, w = h * 2;
+    const { half: h, front: f, back: b, roof: y } = D, [t0, t1, wl] = D.tank as [number, number, number], m = p.solid, w = h * 2;
     shell(p, l, words, h, f - 0.25, b, y);
     // The tank: blue sides, water with paler streaks, and a round rail along the rim.
     box(p, w - 0.1, wl - 0.02, t1 - t0, 0, wl / 2 - 0.01, (t0 + t1) / 2, l.main, C.water);
     for (let k = 0; k < 12; k++) { const x = -h + 0.35 + ((k * 2.61) % (w - 1.2)), z = t0 + 0.16 + ((k * 0.37) % (t1 - t0 - 0.3)); m.sheet([[x, z], [x + 0.22, z - 0.03], [x + 0.6, z], [x + 0.24, z + 0.035]], wl - 0.01, C.waterLight); }
     for (const z of [t0, t1]) rod(m, [-h + 0.02, wl + 0.02, z], [h - 0.02, wl + 0.02, z], 0.075, l.second, { sides: 6 });
-    for (let i = 0; i < ducks; i++) { const x = -h + 0.45 + ((w - 0.9) * (i + 0.5)) / ducks, z = t0 + 0.25 + ((i * 0.41) % 0.62); m.at(x, wl - 0.02, z, 1.57 + ((i % 5) - 2) * 0.35, () => duck(m, 1.02, i % 6 === 4 ? '#f7f3ea' : C.duck)); }
     counter(p, -h, h, t1 + 0.1, 'drops', [l.second, l.pale, l.third, C.waterLight], 0.44, l.main);
-    // Nets in a rack at one end.
-    for (let k = 0; k < 4; k++) { const x = h - 0.5 - k * 0.34; m.bar([x, 0.95, t1 + 0.05], [x - 0.1, 2.05, t0 - 0.1], 0.035, C.wood); for (let i = 0; i < 6; i++) { const a = (i / 6) * 2 * Math.PI, c = ((i + 1) / 6) * 2 * Math.PI, q = (r: number): Vec => [x - 0.11 + Math.cos(r) * 0.14, 2.18 + Math.sin(r) * 0.14, t0 - 0.12]; m.bar(q(a), q(c), 0.03, l.third); } }
+    // Nets stand on the counter at one end, clear of the water.
+    for (let k = 0; k < 4; k++) { const x = h - 0.5 - k * 0.34; m.bar([x, 1.02, t1 + 0.1], [x - 0.1, 2.1, t1 - 0.14], 0.035, C.wood); for (let i = 0; i < 6; i++) { const a = (i / 6) * 2 * Math.PI, c = ((i + 1) / 6) * 2 * Math.PI, q = (r: number): Vec => [x - 0.11 + Math.cos(r) * 0.14, 2.23 + Math.sin(r) * 0.14, t1 - 0.16]; m.bar(q(a), q(c), 0.03, l.third); } }
     // The wall of prizes just behind the tank, on two steps.
     box(p, w - 0.2, y - 0.9, 0.05, 0, 0.9 + (y - 0.9) / 2, -0.5, mixColors(l.main, BLACK, 0.35));
     box(p, w - 0.2, 0.16, 0.5, 0, wl + 0.12, t0 - 0.32, l.third, l.pale); wallOfToys(p, -h + 0.2, h - 0.2, 1.42, 4, -0.44, l.set, 1.1, 2);
@@ -175,6 +173,9 @@ const DRAW: Record<string, (p: Parts, words: string, l: Paint) => void> = {
     p.glow.box(w - 0.6, 0.05, 0.1, 0, y - 0.24, 0.5, C.light);
   },
 };
+
+/** The colours of the ponies of a stall, body and cloth, by how many of its kind stand before it in the fair. */
+export function ponyColors(many: number): [string, string][] { const looks = data.looks['pony-dash'], l = looks[many % looks.length]!; return P.runs.map((_, k) => [C.ponies[k % C.ponies.length]!, prize(l, k)]); }
 
 /** The four games, each drawn to the scale of the others. They take the name to write on them and how many of their kind stand before them in the fair, which picks their colours. */
 export const FIRST_GAMES: Readonly<Record<string, (p: Parts, words: string, many?: number) => void>> = Object.fromEntries(Object.entries(DRAW).map(([kind, draw]) => [kind, (p: Parts, words: string, many = 0): void => { const looks = (data.looks as Record<string, Paint[]>)[kind]!; place(p, 0, 0, 0, 0, () => draw(p, words, looks[many % looks.length]!), ROW.scale); }]));
