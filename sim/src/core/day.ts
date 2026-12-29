@@ -16,7 +16,7 @@ import { openGrounds } from './grounds.ts';
 import type { GroundsNow, GroundsPlan } from './grounds.ts';
 import { afterMeals, attendantCost, restroomHour, restroomScore } from './restrooms.ts';
 import { seekShade, shadeRelief } from './shade.ts';
-import { breakdowns, openNow, openingDraw, orderFaults, playFaults, maintenancePeople, weekendPoints } from './shakedown.ts';
+import { breakdowns, dryZone, openNow, openingDraw, orderFaults, planOrders, playFaults, maintenancePeople, shareLoss, staffAgainstPlan, weekendPoints } from './shakedown.ts';
 import { glassVisits, hallDaySales, paradeSales, paradeToday } from './later.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
@@ -143,8 +143,8 @@ export interface DayNow {
   coverage?: { officers: number[][]; full: number[][]; useful: number[][] };
   /** Addendum 8 so far: whether the parade has run, and outdoor and indoor food by whether it was sold on its route. */
   extras?: { parade: boolean; routeFood: number; otherFood: number };
-  /** Addendum 9: the faults of opening week as they stand. Only with the `shakedown` switch on. */
-  shake?: Shakedown;
+  /** Addendum 9: the faults of opening week as they stand, and how things stood at 9:00: what was paid, and what each fault had cost. Only with the `shakedown` switch on. */
+  shake?: Shakedown; shakeAt?: { spent: number; cost: number[] };
 }
 
 /** A day in progress. Plain data: it survives JSON, so a game can save between any two hours. */
@@ -307,7 +307,8 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
       grounds: site.grounds ? openGrounds(site.grounds, p, ctx.day) : null,
       ...(state.balance.readouts ? { coverage: { officers: nightTable(), full: nightTable(), useful: nightTable() } } : {}),
       ...(X ? { extras: { parade: false, routeFood: 0, otherFood: 0 } } : {}),
-      ...(shake ? { shake } : {}),
+      // What was paid before the gates opened is no cost of the day.
+      ...(shake ? { shake, shakeAt: { spent: sum(Object.values(shake.spent)), cost: shake.faults.map((f) => f.cost) } } : {}),
     },
   };
 }
@@ -404,9 +405,10 @@ function playHour({ inputs, now }: DayState): void {
   const { people, mornings } = now.access;
   const extra = now.grounds, X = site.extras;
   const h = now.hour++;
-  if (h >= now.closeHour) { crowd.fill(0); return; }
+  if (now.shake) planOrders(now.shake, ctx.day, h);
+  if (h >= now.closeHour) { crowd.fill(0); for (const f of now.shake?.faults ?? []) f.lately = 0; return; }
   // Addendum 9: what is not ready this hour. Undefined with the switch off.
-  const faults = now.shake && playFaults(now.shake, ctx.day, h, maintenancePeople(now.staff.maintenance, site.staff));
+  const faults = now.shake && playFaults(now.shake, ctx.day, h, maintenancePeople(now.staff.maintenance, site.staff), staffAgainstPlan(p, now.staff));
   const plan = faults?.water.length ? withoutWater(site.grounds, faults.water) : site.grounds;
   const shutStands = faults ? Math.min(1, faults.stands / Math.max(1, now.shake!.stands)) : 0, shutRides = faults ? Math.min(1, faults.rides / Math.max(1, now.shake!.rides)) : 0;
   const weather = ctx.weather, hot = weather === 'hot';
@@ -472,6 +474,10 @@ function playHour({ inputs, now }: DayState): void {
     // With its card readers down a gate works at half speed, so it has twice the crowd to get through for its crew.
     const slow = Math.min(1, faults.readers / T.shakedown.gates);
     lineAtGate = (1 - slow) * lineAtGate + slow * Math.max(0, (2 * arriving) / Math.max(1, gateCapacity) - T.staff.gateNeed);
+    // Nobody can pay by card there, and some guests get in without paying.
+    const free = Math.min(arriving, faults.readers * T.shakedown.unpaid);
+    now.freeEntry += free;
+    shareLoss(now.shake!, faults.active, 'readers', free * meanGate(p, card, now.bySegment) * (X?.community === ctx.day ? 0 : 1));
   }
   now.gateQueue += lineAtGate * arriving;
 
@@ -569,6 +575,7 @@ function playHour({ inputs, now }: DayState): void {
   const news = plan?.butter && plan.butter.lift > 0 ? butterLift(plan.butter, ctx.day) / T.butter.lift : 0;
   const dairyTaken = plan?.dairy && extra?.dairy && !closed[4] ? dairyHour(plan.dairy, extra.dairy, crowd, h, weather, news, h + 1 < now.closeHour) : 0;
   let outdoorFood = 0;
+  const foodAt = shutStands > 0 ? food.map((r) => [...r]) : null;
   for (let sd = 0; sd < 2; sd++) {
     for (let c = 0; c < 3; c++) {
       let wantFood = 0, onRoute = 0;
@@ -611,6 +618,13 @@ function playHour({ inputs, now }: DayState): void {
     }
   }
 
+  if (shutStands > 0) {
+    // What the stands would have sold on top, as the fair's share of it.
+    let sold = 0;
+    for (let sd = 0; sd < 2; sd++) for (let c = 0; c < 3; c++) sold += (food[sd]![c]! - foodAt![sd]![c]!) * market.blendedRate[sd]![c]!;
+    shareLoss(now.shake!, faults!.active, 'stands', sold * unspent(shutStands));
+  }
+
   // Rides
   const running = site.lines ? runRepairs(inputs, now, faults ? faults.short.maintenance : 1) : [];
   if (shutRides > 0) shutSome(running, faults!.rides);
@@ -646,6 +660,7 @@ function playHour({ inputs, now }: DayState): void {
       now.smallWaits[h] = served.smallWait;
     }
     now.rides += ridesHourly[h]!;
+    if (shutRides > 0) shareLoss(now.shake!, faults!.active, 'rides', ridesHourly[h]! * T.midway.fairShare * unspent(shutRides));
   } else if (site.lines) {
     // A storm or a closed Midway breaks up the lines.
     for (const band of now.rideLine) band.forEach((q, k) => { now.rideLost[k]! += q[1]!; });
@@ -768,6 +783,15 @@ function runRepairs(inputs: DayInputs, now: DayNow, there: number): number[] {
   });
 }
 
+/** What a head pays at the gate on average, after discounts, given who has come so far. */
+function meanGate(p: Policy, card: ThemeCard | undefined, came: readonly number[]): number {
+  let paid = 0, heads = 0;
+  for (let s = 0; s < S; s++) { const pays = card ? card.pays[s]! : 1; if (pays === 0) continue; paid += came[s]! * YIELD[s]! * p.gatePrice * pays; heads += came[s]!; }
+  return heads > 0 ? paid / heads : 0;
+}
+/** What guests did not spend for each dollar that they did, with this share of the rides or stands shut. */
+const unspent = (shut: number): number => { const lost = Math.min(0.95, T.shakedown.lost * shut); return lost / (1 - lost); };
+
 /** Takes rides out of service for the hour, spread evenly over the lineup so that no one class carries it all. */
 function shutSome(running: number[], rides: number): void {
   const n = Math.min(running.length, Math.max(1, Math.round(rides)));
@@ -777,10 +801,9 @@ function shutSome(running: number[], rides: number): void {
 /** The grounds with some restroom buildings shut. Each entry picks one of the buildings that are open. */
 function withoutWater(plan: GroundsPlan | null, shut: readonly number[]): GroundsPlan | null {
   if (!plan?.restrooms) return plan;
-  const each = T.restrooms.fixtures * T.restrooms.visitsPerFixture, fixed = [...plan.restrooms.fixed], all = sum(fixed);
+  const each = T.restrooms.fixtures * T.restrooms.visitsPerFixture, fixed = [...plan.restrooms.fixed];
   for (const where of shut) {
-    let left = where * all, z = 0;
-    while (z < Z - 1 && left >= plan.restrooms.fixed[z]!) left -= plan.restrooms.fixed[z++]!;
+    const z = dryZone(plan.restrooms.fixed, where);
     fixed[z] = Math.max(0, fixed[z]! - each);
   }
   return { ...plan, restrooms: { ...plan.restrooms, fixed } };
@@ -920,8 +943,8 @@ export function finishDay({ inputs, now }: DayState): DayResult {
   for (const k of Object.keys(lines) as SatisfactionLine[]) lines[k] += 0;
   const satisfaction = clamp(sum(Object.values(lines)), 0, 100);
 
-  // The call-in bonus is paid on opening day, for the first shift.
-  const calledIn = now.shake && ctx.day === 0 ? now.shake.spent.callIn : 0;
+  // Call-in bonuses, agency workers and portable units paid for today. Overtime comes after the gates close.
+  const calledIn = now.shake ? sum(Object.values(now.shake.spent)) - now.shakeAt!.spent : 0;
   const contribution = gate + parking + foodCommission + rides * T.midway.fairShare + concertRevenue + rainGear * W.rainGearShare
     - concert.cost - busCost - securityCost - coolingCost - activityCost - variableCost - heatCost - incidentCost + ownSales - ownCost - nightShow - (card?.cost ?? 0)
     + (extra?.chairlift ? extra.chairlift.sales - extra.chairlift.crewCost : 0) + (plan?.dairy && extra?.dairy ? extra.dairy.sales - dairyDayCost(plan.dairy, extra.dairy.sales) : 0) - restroomPay
@@ -948,7 +971,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
     contribution, foodCommission, ownSales, ownCost, indoorShare: indoorHours / gh, show, showCost: nightShow,
     ...(grounds ? { grounds } : {}),
     ...(extras ? { extras } : {}),
-    ...(now.shake ? { shakedown: { shown: now.shake.faults.filter((f) => f.shown).length, fixed: now.shake.faults.filter((f) => f.fixed).length, open: openNow(now.shake), cost: calledIn } } : {}),
+    ...(now.shake ? { shakedown: { shown: now.shake.faults.filter((f) => f.shown).length, fixed: now.shake.faults.filter((f) => f.fixed).length, open: openNow(now.shake), cost: calledIn, faults: now.shake.faults.filter((f) => f.shown).map((f) => ({ id: f.id, kind: f.kind, cost: f.cost - (now.shakeAt!.cost[now.shake!.faults.indexOf(f)] ?? 0) })) } } : {}),
     ...(now.coverage ? { coverage: { ...now.coverage, day: { officers: p.security.dayOfficers, useful: Math.ceil((now.dayPeak / 1000) * T.security.dayNeedPerThousand) } } } : {}),
   };
 }

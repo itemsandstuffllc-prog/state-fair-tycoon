@@ -1077,7 +1077,7 @@ export const TUNABLES = {
   // Addendum 9: opening Wednesday as a shakedown day. Acts only with `balance.shakedown` on. Everything here is a design choice: "Addendum 9"
   // marks a number from the proposal, "decided" one the designer has settled, and "set here" one that the addendum gives only in words.
   shakedown: {
-    crowd: { name: [0.8, 1.2], share: [0.7, 0.9], back: 1 }, // name and share: decided December 28, 2026: opening crowd against an ordinary Wednesday, by the fair's name. back: share of those who stay away that comes on a later day of the season instead, decided by the designer on December 28, 2026. It was 0 at first
+    crowd: { name: [0.8, 1.2], share: [0.7, 0.9], back: 1 }, // name and share: decided December 28, 2026: opening crowd against an ordinary Wednesday, by the fair's name. back: share of those who stay away that comes on a later day of the season instead, decided by the designer on December 28, 2026. It was 0 at first. Counted against today's opening day, which draws `demand.openingDay` of an ordinary Wednesday, by his second answer of that evening
     rundownOpen: 0.41, // DERIVED: openShare of the run-down start. The count of faults runs from here to a fair with everything open
     count: { rundown: [6, 8], good: [2, 3] }, // Addendum 9: fewest and most faults before anything new
     newChance: 0.05, // chance of one more for each ride, stand or building that is new this season, decided by the designer on December 28, 2026. It was 0.2 at first
@@ -1094,9 +1094,14 @@ export const TUNABLES = {
       readers: { shows: 0, hours: [3, 3], trade: 'maintenance', early: true }, // decided, was 1. 9:00, the first sale at the gate
       generator: { shows: 11, hours: [3, 6], trade: 'maintenance', early: true }, // decided, was 1 to 3. 20:00, the lights come on at dusk
     },
+    // That these three cost something of their own was decided on December 28, 2026. The numbers are set here, so that each one left alone through opening
+    // Wednesday costs a run-down fair $1,500 to $5,000. The first two cost double over the weekend like everything else.
+    unpaid: 20, // guests an hour who get in without paying at a gate whose card readers are down. It depends on the clerk with the cash box and not on the crowd
+    portables: 120, // dollars an hour for portable units outside a restroom without water
+    cover: 250, // dollars an hour for agency workers in the place of a no-show. Less if staff from another department fill the gap
     lateOpens: 4, // Addendum 9: a late stand opens at 13:00
     short: 0.15, // Addendum 9: share of one department missing after a no-show
-    callIn: 1_500, // Addendum 9: bonus that fills the gap an hour later
+    callIn: 1_500, // Addendum 9: bonus that fills the gap an hour later, and ends the agency's bill
     crewSize: 45, // set here: maintenance staff on the ground for each crew, so the run-down fair has one and a full-size fair two
     crews: { cleaning: 1, inspector: 1 }, // Addendum 9 for the inspector, set here for the cleaners
     overtime: { price: 4_000, hours: 4 }, // Addendum 9: Wednesday night, for every crew
@@ -1109,8 +1114,7 @@ export const TUNABLES = {
     clean: { points: 1, name: 0.005 }, // Addendum 9: an empty list on Friday, points on Saturday and Sunday and on the name when the season ends
     // Asked for by the designer on December 28, 2026. Price, share and hours are set here.
     walk: { from: 2, price: 2_500, share: 0.5, hours: 3 }, // first season it is on offer, what it costs, share of what can be found that it finds, and each crew's hours from 6:00 on opening day
-    // In the game's rules for opening week: decided by the designer on December 28, 2026. An outside inspector, paid by the ride. The two numbers are set here,
-    // and how much it saves is still the designer's to choose: 25% is always worth its price, 10% would be a real choice. Both are in table 80b.
+    // An outside inspector, paid by the ride. That it is in, its price and the 25% were decided by the designer on December 28, 2026. 10% was the other choice, see table 80b.
     inspection: { perRide: 150, fewer: 0.25 }, // price for each ride, and how many fewer breakdowns through the first Sunday
   },
 } as const;

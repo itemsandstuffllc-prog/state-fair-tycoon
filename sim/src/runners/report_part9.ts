@@ -23,6 +23,18 @@ export function partNine(lab: Lab, all: Target[]): string {
 
 One switch, \`balance.shakedown\`, off by default. With it off every table from before this part comes out the same. The rules are in \`design/balance/addendum-9-shakedown-wednesday.md\`. The numbers here are the ones the designer decided on December 28, 2026.
 
+### The short answer
+
+${md(['fixes 1 to 5 on', 'shakedown off', 'shakedown on'], [
+    ['First season before the loan', usd(f('net_off')), `${usd(f('net_on'))}, which is ${usd(-f('cost'))} less`],
+    ['List clean by Friday, first season', '', `${pct(f('clean'), 1)}, with overtime ${pct(f('overtime_clean'), 1)}`],
+    ['A sound manager misses the first payment', pct(ten('off_missed1'), 1), pct(ten('nothing_missed1'), 1)],
+    ['A sound manager is fired within ten seasons', pct(ten('off_fired'), 1), pct(ten('nothing_fired'), 1)],
+    ['A careless manager misses the first payment', '', pct(ten('ignorer_missed1'), 1)],
+    ['A careless manager is fired within ten seasons', '', pct(ten('ignorer_fired'), 1)],
+    ['A sound manager\'s ten seasons', mil(ten('off_net')), mil(ten('nothing_net'))],
+  ])}
+
 The managers start from the balanced one at the run-down fair:
 
 - **Nothing extra:** the crews work through the list in the order it shows itself.
@@ -42,7 +54,9 @@ ${md(['', 'first proposed', 'decided', 'why'], [
     ['Card readers down', `${hours(FIRST_HOURS.readers)} hour`, `${h('readers')} hours`, 'the same'],
     ['Generator', `${hours(FIRST_HOURS.generator)} hours`, `${h('generator')} hours`, 'the same'],
     ['Chance of a fault for each new thing', '20%', `${100 * S.newChance}%`, 'a fair that rebuilds was punished for it'],
-    ['Ride inspection', 'a proposal', `in, at $${S.inspection.perRide} a ride`, 'how much it saves is still open, see below'],
+    ['Ride inspection', 'a proposal', `in, at $${S.inspection.perRide} a ride and ${over}% fewer breakdowns`, '10% was the other choice, see below'],
+    ['Opening day\'s extra crowd', 'lost', 'comes later as well', `today it draws ${pct(T.demand.openingDay)} of an ordinary Wednesday`],
+    ['No-show, dead card readers, dry restroom', 'cost next to nothing', 'each has a price of its own', 'nobody would have fixed them'],
   ])}
 
 ${md(['measured, fixes 1 to 5 on', 'first numbers', 'decided numbers'], [
@@ -64,18 +78,18 @@ ${md(['id', 'target', 'goal', 'measured', 'result'], mine.map((t) => [t.id, t.na
 
 ${miss.map((t) => `- ${t.id} is missed: ${KNOWN_MISSES[t.id] ?? 'not explained yet'}.`).join('\n')}
 
-Two yardsticks changed on the simulation's advice. The designer was not asked about them, because they are our own targets and not rules of the game:
+Two yardsticks were changed earlier on the simulation's advice. The designer was not asked about them, because they are our own targets and not rules of the game:
 
 - **94** asks for a clear list by Thursday night at a fair in good order. It asked for Wednesday night. A generator that trips at 20:00 now takes ${h('generator')} hours, so it cannot be fixed before the gates close.
 - **90** keeps its range, and a little over 35% is accepted. Today's opening day draws ${pct(T.demand.openingDay)} of an ordinary Wednesday, so a crowd of ${pct(S.crowd.share[0])} of one is ${pct(1 - S.crowd.share[0] / T.demand.openingDay)} smaller, and the day's income falls about as much. The two decisions cannot both be met to the last point.
 
 ### What matters most
 
-1. **The first season loses ${usd(-f('cost'))} of ${usd(f('net_off'))}.** With the first numbers it lost ${usd(-was('cost'))}. Everybody who is missing against an ordinary Wednesday now comes later, but today's opening day draws ${Math.round(100 * (T.demand.openingDay - 1))}% more than an ordinary one, and that extra does not come back. Those guests are about half of what is still lost, some $32,000. Concert tickets not sold that night are another $16,000, and the rest is the faults (side test, 200 seeds). A fair in good order loses ${usd(-g('cost'))} of ${usd(g('net_off'))}.
+1. **The first season loses ${usd(-f('cost'))} of ${usd(f('net_off'))}.** With the first numbers it lost ${usd(-was('cost'))}. Everybody who stays away from the smaller Wednesday now comes on a later day, so a season has as many visitors as without the shakedown. What is still lost is the faults, and about $16,000 of concert tickets not sold that night (side test, 200 seeds). A fair in good order loses ${usd(-g('cost'))} of ${usd(g('net_off'))}.
 2. **A sound manager is a little less safe.** The first payment is missed in ${pct(ten('nothing_missed1'), 1)} of runs against ${pct(ten('off_missed1'), 1)} with no shakedown, and ${pct(ten('nothing_fired'), 1)} are fired within ten seasons against ${pct(ten('off_fired'), 1)}. The storm clause lets some first payments wait a year, and those do not count as missed: ${pct(ten('nothing_delayed1'), 1)} against ${pct(ten('off_delayed1'), 1)}.
 3. **The list is a contest now.** The crews have it empty by Friday in ${pct(f('clean'), 1)} of first seasons. Overtime lifts that to ${pct(f('overtime_clean'), 1)}.
-4. **Ignoring the list hurts, and it adds up.** ${f('ignored_friday').toFixed(1)} faults are open on Friday. The weekend earns ${pct(-f('weekend'), 1)} less, the Saturday and Sunday score is ${(-f('points')).toFixed(1)} points lower, and the season ends ${usd(f('net'))} worse. Over ten seasons it costs ${mil(-ten('ignorer_gain'))}, because the fair's name stays lower.
-5. **Several faults cost next to nothing on Wednesday.** On a thin day a gate at half speed has no line, and the other restrooms take the load. The generator is the one that matters: left over the weekend it costs ${usd(v('kind_generator_weekend'))}.
+4. **Ignoring the list hurts, and it adds up.** ${f('ignored_friday').toFixed(1)} faults are open on Friday. The weekend earns ${pct(-f('weekend'), 1)} less, the Saturday and Sunday score is ${(-f('points')).toFixed(1)} points lower, and the season ends ${usd(f('net'))} worse. Over ten seasons it costs ${mil(-ten('ignorer_gain'))}, because the fair's name stays lower. That is more than the ${usd(90_000)} we had aimed for at most, because of the next point.
+5. **Every quiet fault now has a price.** Left alone through Wednesday a no-show costs ${usd(v('kind_noshow_wed'))}, a dry restroom ${usd(v('kind_water_wed'))} and dead card readers ${usd(v('kind_readers_wed'))}. Over the weekend the restroom costs another ${usd(v('kind_water_weekend'))} and the readers ${usd(v('kind_readers_weekend'))}. A no-show is over the next morning. The generator is still the one to fix first: ${usd(v('kind_generator_weekend'))} over the weekend.
 6. **A fair that rebuilds no longer drowns in faults.** The balanced manager opens a second season with ${s2('new').toFixed(0)} new rides, stands and buildings on average. That makes ${s2('faults').toFixed(1)} faults, against ${f('faults').toFixed(1)} in the first season.
 
 ### Opening Wednesday
@@ -84,21 +98,21 @@ ${block('75_opening')}
 ### The list and the first weekend
 
 ${block('76_list')}
-${block('78_kinds', 'A no-show, a dry restroom and a card reader are nearly free on a quiet Wednesday. The generator is the one to fix before Friday.')}
+${block('78_kinds', 'A no-show, a dry restroom and dead card readers cost money from their first hour. The generator is the one to fix before Friday.')}
 ### What the extras are worth
 
 ${block('77_extras')}
 - **Overtime on Wednesday night is worth its price,** by about ${usd(f('overtime'))} in a first season and ${usd(s2('overtime'))} in a second.
 - **The walk-through is worth its price too.** In a second season it brings ${usd(worth(s2, 'walk'))} for ${usd(s2('walk_spent'))}, and lifts a clean Friday from ${pct(s2('clean'), 1)} to ${pct(s2('walk_clean'), 1)}.
-- **The call-in bonus is not.** A few missing staff on a thin Wednesday cost nothing, so $${S.callIn.toLocaleString('en-US')} buys nothing.
+- **The call-in bonus is worth it now.** At $${S.callIn.toLocaleString('en-US')} it ends an agency bill of $${S.cover} an hour, so paid in the morning it saves about half. From 16:00 it no longer pays.
 - **The walk-through and the inspection do not make each other pointless.** Together they are worth ${usd(worth(s2, 'both'))} in a second season, against ${usd(worth(s2, 'walk'))} and ${usd(worth(s2, 'inspection'))} apart. The walk finds things all over the grounds. The inspection is about rides only.
 
 ### The ride inspection at two strengths
 
 ${block('80b_inspection')}
 - **At ${over}% fewer breakdowns it is always worth booking.** After its price it leaves ${usd(after('first', 0.25))} in the first season, ${usd(after('second', 0.25))} in the second and ${usd(after('good', 0.25))} at a fair in good order, so it about breaks even in the year. The name does the rest: ${usd(v('insp_ten_0.25'))} over ten seasons (+-${usd(v('insp_ten_0.25_se'))}).
-- **At 10% it is a real choice.** It leaves ${usd(after('first', 0.1))}, ${usd(after('second', 0.1))} and ${usd(after('good', 0.1))}, so it costs money every year. Over ten seasons it comes out ${usd(v('insp_ten_0.1'))} ahead (+-${usd(v('insp_ten_0.1_se'))}). A manager who is short of cash can skip it.
-- It is built at ${over}% until the designer chooses. One number changes it, \`inspection.fewer\`.
+- **At 10% it is a real choice.** It leaves ${usd(after('first', 0.1))}, ${usd(after('second', 0.1))} and ${usd(after('good', 0.1))}, so it costs money every year. Over ten seasons it comes out ${usd(v('insp_ten_0.1'))} ahead (+-${usd(v('insp_ten_0.1_se'))}), which could be nothing.
+- **Decided: ${over}%.** The 10% rows are the road not taken.
 
 ### Ten seasons with the loan
 
@@ -116,7 +130,7 @@ ${md(['manager', 'fixes 1 to 5 on: season', 'within 10 seasons', 'within 15 seas
 
 The season is the middle run's, over ${next('seeds')} seeds with the shakedown off. A fired run counts as never. **The game can now be won with the five fixes on, and mostly not without them.** Without them it is the money that is missing and not the name, so a lower bar would not help. The five fixes are what makes the next fair a goal that most players can reach.
 
-The shakedown does not close that door. With the five fixes and the decided numbers the builder still gets there in season 10 in the middle run and in 91 of 100 runs within 15 seasons, against 93 with no shakedown. With the first numbers it was season 11 and 85 of 100 (side test, 100 seeds).
+The shakedown does not close that door. With the five fixes and the decided numbers the builder still gets there in season 10 in the middle run and in 94 of 100 runs within 15 seasons, against 93 with no shakedown. With the first numbers it was season 11 and 85 of 100 (side test, 100 seeds).
 
 ### Numbers set here, because the addendum gives only words
 
@@ -125,6 +139,9 @@ ${md(['what', 'number', 'why'], [
     ['One gate of several', `${S.gates} gates`, 'card readers go down at one. It serves half as fast'],
     ['One row of rides', `${100 * S.row}% of the rides`, 'five of 26 at the run-down fair'],
     ['Buying lost at a shut ride or stand', `${100 * S.lost}%`, 'the rest goes to another. Set with the row so that an ignored list costs a weekend 3% to 6%'],
+    ['Card readers down', `${S.unpaid} guests an hour get in without paying`, 'it depends on the clerk with the cash box and not on the crowd, so a busy weekend does not blow it up'],
+    ['Restroom without water', `$${S.portables} an hour for portable units`, 'about $1,500 for opening day'],
+    ['No-show', `$${S.cover} an hour for agency workers, less when staff are moved in`, 'more than the bonus by the middle of the afternoon'],
     ['Maintenance crews', `one for each ${S.crewSize} people on the ground, one at least`, 'one at the run-down fair, two at full size'],
     ['Cleaning crew and inspector', 'one each', 'the addendum gives the inspector'],
     ['Weekend', 'no crew works on the list from Friday to Sunday, and what is left is fixed on Monday morning', '"stays through the weekend"'],
@@ -136,21 +153,8 @@ ${md(['what', 'number', 'why'], [
 
 ### Is it ready?
 
-**Yes, as far as the numbers go.** With the decided numbers and the five fixes on, the day does what it was meant to. The game itself is not ready for it: it has no screen for the list of faults, so all a player would see is a poorer Wednesday, with no way to send a crew or pay for overtime. The switch stays off until the designer says so.
+**Yes, as far as the numbers go.** With the decided numbers and the five fixes on, the day does what it was meant to. The designer has said yes to switching it on once the opening Wednesday screen is there. The simulation's side of that screen is built: what it can read and order is in section J6 of \`sim/SPEC.md\`. The switch stays off until the screen is done.
 
-${md(['fixes 1 to 5 on', 'shakedown off', 'shakedown on'], [
-    ['First season before the loan', usd(f('net_off')), `${usd(f('net_on'))}, which is ${usd(-f('cost'))} less`],
-    ['List clean by Friday, first season', '', `${pct(f('clean'), 1)}, with overtime ${pct(f('overtime_clean'), 1)}`],
-    ['A sound manager misses the first payment', pct(ten('off_missed1'), 1), pct(ten('nothing_missed1'), 1)],
-    ['A sound manager is fired within ten seasons', pct(ten('off_fired'), 1), pct(ten('nothing_fired'), 1)],
-    ['A sound manager\'s ten seasons', mil(ten('off_net')), mil(ten('nothing_net'))],
-  ])}
-
-Left for the designer:
-
-1. Whether to switch the day on, once the list can be seen and worked in the game.
-2. Whether the inspection saves ${over}% or 10% of breakdowns.
-3. Whether today's extra opening crowd, the ${Math.round(100 * (T.demand.openingDay - 1))}% over an ordinary Wednesday, should come back later as well. It does not now. That is worth about $32,000 in the first season.
-4. Whether the faults that cost next to nothing should get a price of their own. A gate without card readers could lose some sales, and a no-show could be a third of a department. Not run.
+Left for the designer: how hard a careless first season should be. Ignoring the whole list costs ${usd(f('net'))}, and ${pct(ten('ignorer_missed1'), 1)} of careless managers miss the first payment. If that is too much, let the portable units and the card readers cost the same on the weekend as in the week, not double. Not run.
 `;
 }

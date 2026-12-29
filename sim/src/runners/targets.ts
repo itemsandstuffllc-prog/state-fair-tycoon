@@ -321,4 +321,5 @@ export const KNOWN_MISSES: Record<string, string> = {
   '88': 'without the fixes most players can pay for neither',
   // Addendum 9, with the numbers decided on December 28, 2026. It needs a switch that is off by default.
   '90': 'today\'s opening day is 110% of an ordinary Wednesday, so the 70% the designer chose is a crowd 36% smaller, and the income falls about as much',
+  '93': 'a no-show, dead card readers and a dry restroom were given a cost of their own after this goal was written. Without that it is $64,000, see table 80a. Nobody has to ignore the list, so it is a warning and not a trap',
 };

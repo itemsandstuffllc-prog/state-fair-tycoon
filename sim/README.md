@@ -55,9 +55,9 @@ A tenth switch, `shakedown`, comes from Addendum 9 and is off as well. It has to
 
 With `shakedown` on, opening Wednesday draws a smaller crowd and some things are not ready. The rules are in `src/core/shakedown.ts`, the numbers in `shakedown` in `src/tunables.ts`, and the results in Part 9 of the report.
 
-- **The list** is in `shake` on the season and on `day.now`. A fault with `shown` false has not turned up yet, so do not show it to the player unless `known` is true.
+- **The list** is read with `faultBoard(day)`, which leaves out whatever has not turned up. What it holds is in section J6 of `SPEC.md`. `day.now.shake` has everything, the hidden faults too, so a screen should not read it.
 - **Before the season,** in `Policy.shakedown`: `walk` for the Tuesday walk-through (second season on), `inspection` for the ride inspection, `overtime` and `callIn` as standing orders, `crews: false` to leave everything alone.
-- **Between hours,** in `faults` in the second argument of `advanceHour`: `first` for the ids to fix first, `callIn` for the no-shows to pay the bonus for, `overtime` for tonight.
+- **Between hours,** in `faults` in the second argument of `advanceHour`: `first` for the ids to fix first, `send` to send a crew now, `callIn` for the no-shows to pay the bonus for, `overtime` for tonight.
 - **Afterwards,** `shakedown` on the day and on the season, `faults` in the satisfaction lines, and the `shakedown` cost line. All of them are left out while the switch is off.
 - **`SHAKEDOWN_BOTS`** holds the six managers that Part 9 compares.
 

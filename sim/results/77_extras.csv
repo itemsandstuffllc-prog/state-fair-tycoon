@@ -1,31 +1,31 @@
 game,fair,paid for,price paid $,worth in the season $,after its price $,+-,done by Wednesday night %,clean on Friday %,season score,on the name
-fixes 1 to 5 on,"run-down, first season",call-in bonus,1600,2,-1581,105,30,78.5,0.001,0
-fixes 1 to 5 on,"run-down, first season",overtime on Wednesday night,2800,6798,3998,1156,68.5,91,0.051,0.001
-fixes 1 to 5 on,"run-down, first season",ride inspection,3900,4501,601,84,34,78.5,0.339,0.0024
-fixes 1 to 5 on,"run-down, second season",call-in bonus,1600,1,-1581,105,29,78.5,0.001,0
-fixes 1 to 5 on,"run-down, second season",overtime on Wednesday night,2800,7418,4578,1221,67.5,92,0.053,0.001
-fixes 1 to 5 on,"run-down, second season",walk-through on Tuesday,2500,5936,3436,1118,52.5,87.5,0.04,0.0007
-fixes 1 to 5 on,"run-down, second season",ride inspection,4400,5562,1190,287,38.5,80,0.322,0.0023
-fixes 1 to 5 on,"run-down, second season",walk-through and inspection,6900,11142,4269,1131,59,88.5,0.357,0.003
-fixes 1 to 5 on,"run-down, second season",all of it,10100,15122,5027,1430,87,95,0.381,0.0035
-fixes 1 to 5 on,"good order, season 11",call-in bonus,600,0,-630,91,76,92,0,0
-fixes 1 to 5 on,"good order, season 11",overtime on Wednesday night,1000,12113,11153,4107,100,100,0.024,0.0006
-fixes 1 to 5 on,"good order, season 11",walk-through on Tuesday,2500,7714,5214,3198,89,97,0.018,0.0004
-fixes 1 to 5 on,"good order, season 11",ride inspection,8300,7171,-1079,168,77,92,0.144,0.001
-fixes 1 to 5 on,"good order, season 11",walk-through and inspection,10800,14836,4086,3203,90,97,0.162,0.0014
-fixes 1 to 5 on,"good order, season 11",all of it,11800,20043,8263,4218,100,100,0.172,0.0016
-no fixes on,"run-down, first season",call-in bonus,1600,2,-1581,105,30,78.5,0.001,0
-no fixes on,"run-down, first season",overtime on Wednesday night,2800,6798,3998,1156,68.5,91,0.051,0.001
-no fixes on,"run-down, first season",ride inspection,3900,4501,601,84,34,78.5,0.339,0.0024
-no fixes on,"run-down, second season",call-in bonus,1600,1,-1581,105,29,78.5,0.001,0
-no fixes on,"run-down, second season",overtime on Wednesday night,2800,7417,4577,1221,67.5,92,0.053,0.001
-no fixes on,"run-down, second season",walk-through on Tuesday,2500,5935,3435,1117,52.5,87.5,0.04,0.0007
-no fixes on,"run-down, second season",ride inspection,4400,5565,1192,287,38.5,80,0.322,0.0023
-no fixes on,"run-down, second season",walk-through and inspection,6900,11143,4271,1131,59,88.5,0.357,0.003
-no fixes on,"run-down, second season",all of it,10100,15123,5028,1430,87,95,0.381,0.0035
-no fixes on,"good order, season 11",call-in bonus,600,0,-630,91,76,92,0,0
-no fixes on,"good order, season 11",overtime on Wednesday night,1000,12081,11121,4097,100,100,0.024,0.0006
-no fixes on,"good order, season 11",walk-through on Tuesday,2500,7697,5197,3192,89,97,0.018,0.0004
-no fixes on,"good order, season 11",ride inspection,8300,7171,-1079,168,77,92,0.144,0.001
-no fixes on,"good order, season 11",walk-through and inspection,10800,14819,4069,3197,90,97,0.163,0.0014
-no fixes on,"good order, season 11",all of it,11800,20010,8230,4208,100,100,0.172,0.0016
+fixes 1 to 5 on,"run-down, first season",call-in bonus,1600,3351,1769,113,30,78.5,0.001,0
+fixes 1 to 5 on,"run-down, first season",overtime on Wednesday night,2800,7056,4256,1164,68.5,91,0.051,0.001
+fixes 1 to 5 on,"run-down, first season",ride inspection,3900,4520,620,84,34,78.5,0.339,0.0024
+fixes 1 to 5 on,"run-down, second season",call-in bonus,1600,3332,1757,113,28.5,78.5,0.001,0
+fixes 1 to 5 on,"run-down, second season",overtime on Wednesday night,2900,7751,4891,1254,68,92,0.053,0.001
+fixes 1 to 5 on,"run-down, second season",walk-through on Tuesday,2500,6659,4159,1152,53,87.5,0.039,0.0007
+fixes 1 to 5 on,"run-down, second season",ride inspection,4500,5736,1237,292,38.5,80,0.322,0.0023
+fixes 1 to 5 on,"run-down, second season",walk-through and inspection,7000,12032,5033,1164,59.5,88.5,0.356,0.003
+fixes 1 to 5 on,"run-down, second season",all of it,10200,19383,9189,1434,87,95,0.38,0.0035
+fixes 1 to 5 on,"good order, season 11",call-in bonus,600,1351,721,102,76,92,0,0
+fixes 1 to 5 on,"good order, season 11",overtime on Wednesday night,1000,12172,11212,4124,100,100,0.024,0.0006
+fixes 1 to 5 on,"good order, season 11",walk-through on Tuesday,2500,8000,5500,3248,89,97,0.018,0.0004
+fixes 1 to 5 on,"good order, season 11",ride inspection,8300,7210,-1040,166,77,92,0.144,0.001
+fixes 1 to 5 on,"good order, season 11",walk-through and inspection,10800,15167,4417,3251,90,97,0.162,0.0014
+fixes 1 to 5 on,"good order, season 11",all of it,11800,21676,9896,4198,100,100,0.171,0.0016
+no fixes on,"run-down, first season",call-in bonus,1600,3351,1769,113,30,78.5,0.001,0
+no fixes on,"run-down, first season",overtime on Wednesday night,2800,7056,4256,1164,68.5,91,0.051,0.001
+no fixes on,"run-down, first season",ride inspection,3900,4520,620,84,34,78.5,0.339,0.0024
+no fixes on,"run-down, second season",call-in bonus,1600,3332,1757,113,28.5,78.5,0.001,0
+no fixes on,"run-down, second season",overtime on Wednesday night,2900,7748,4888,1254,68,92,0.053,0.001
+no fixes on,"run-down, second season",walk-through on Tuesday,2500,6658,4158,1152,53,87.5,0.039,0.0007
+no fixes on,"run-down, second season",ride inspection,4500,5731,1232,292,38.5,80,0.322,0.0023
+no fixes on,"run-down, second season",walk-through and inspection,7000,12028,5030,1164,59.5,88.5,0.356,0.003
+no fixes on,"run-down, second season",all of it,10200,19379,9185,1434,87,95,0.38,0.0035
+no fixes on,"good order, season 11",call-in bonus,600,1351,721,102,76,92,0,0
+no fixes on,"good order, season 11",overtime on Wednesday night,1000,12137,11177,4113,100,100,0.024,0.0006
+no fixes on,"good order, season 11",walk-through on Tuesday,2500,7975,5475,3239,89,97,0.018,0.0004
+no fixes on,"good order, season 11",ride inspection,8300,7206,-1044,167,77,92,0.144,0.001
+no fixes on,"good order, season 11",walk-through and inspection,10800,15136,4386,3242,90,97,0.162,0.0014
+no fixes on,"good order, season 11",all of it,11800,21631,9851,4186,100,100,0.172,0.0016

@@ -45,12 +45,14 @@ const policyOf = (s: FairState, plan: ShakedownPlan | null): Policy => { const p
 /** One season from the same fairs with one plan. Null plays it with the switch off. */
 const play = (fairs: FairState[], plan: ShakedownPlan | null): SeasonResult[] => fairs.map((s) => (plan ? simulateSeason(s, policyOf(s, plan)) : simulateSeason(without(s), policyOf(s, null))));
 
+/** What the manager chose to pay for. Agency workers and portable units are not in it: they are what a fault costs. */
+const bought = (r: SeasonResult): number => { const c = r.shakedown!.spent; return c.overtime + c.callIn + c.walk + c.inspection; };
 /** What a season comes to over all the fairs. */
 const facts = (rs: SeasonResult[]) => {
   const k = (f: (x: NonNullable<SeasonResult['shakedown']>) => number) => avg(rs, (r) => f(r.shakedown!));
   return {
     faults: k((x) => x.faults.length), seconds: k((x) => x.faults.filter((f) => f.from !== null).length), friday: k((x) => x.openFriday), clean: k((x) => Number(x.clean)),
-    wednesday: share(rs.map((r) => r.shakedown!.faults.every((f) => f.day > 0 || (f.fixed !== null && f.fixed.day <= 0)))), spent: avg(rs, (r) => r.costs.shakedown!),
+    wednesday: share(rs.map((r) => r.shakedown!.faults.every((f) => f.day > 0 || (f.fixed !== null && f.fixed.day <= 0)))), spent: avg(rs, bought),
     income: avg(rs, (r) => weekend(r, dayIncome)), points: avg(rs, (r) => (r.days[3]!.satisfaction + r.days[4]!.satisfaction) / 2), net: avg(rs, (r) => r.net), satisfaction: avg(rs, (r) => r.satisfaction),
   };
 };
@@ -99,7 +101,7 @@ function stagesLab(n: number): Part {
 }
 
 /** One fault of a kind, alone, already showing. */
-const lone = (kind: FaultKind, day: number): Fault => ({ id: 0, kind, where: 0.3, dept: 'gate', day, hour: S.faults[kind].shows, work: 99, shown: false, known: false, started: false, fixed: null, from: 0 });
+const lone = (kind: FaultKind, day: number): Fault => ({ id: 0, kind, where: 0.3, dept: 'gate', day, hour: S.faults[kind].shows, work: 99, shown: false, known: false, started: false, fixed: null, from: 0, cost: 0, lately: 0 });
 /** 78. What each kind of fault costs, alone, on opening day and over the weekend if it is still there. */
 function kindsLab(n: number): Part {
   const M: Record<string, number> = {}, rows: Cell[][] = [], fairs = fairsAt('first', Math.max(12, Math.round(n / 10)), TOP_FIVE);
@@ -150,7 +152,7 @@ function managersLab(n: number): Part {
     columns: ['game', 'manager', 'first season net $', 'missed the first payment %', 'missed one of the first two %', 'fired %', 'ten-season net $M', 'change $M', '+-', 'name at the end'], rows }] };
 }
 
-type Numbers = { newChance: number; crowd: { share: number[]; back: number }; faults: Record<FaultKind, { hours: number[]; trade: string | null }>; inspection: { fewer: number; perRide: number } };
+type Numbers = { newChance: number; unpaid: number; portables: number; cover: number; crowd: { share: number[]; back: number }; faults: Record<FaultKind, { hours: number[]; trade: string | null }>; inspection: { fewer: number; perRide: number } };
 /** Plays with other numbers for the shakedown and puts the real ones back. */
 export function withNumbers<X>(change: (s: Numbers) => void, run: () => X): X {
   const live = T.shakedown as unknown as Numbers, was = structuredClone(live);
@@ -162,8 +164,8 @@ const STRENGTHS = [0, 0.1, 0.25] as const;
 /** The repair hours that were proposed first, before the designer decided on longer ones. */
 export const FIRST_HOURS: Record<Exclude<FaultKind, 'late' | 'noshow'>, [number, number]> = { ride: [2, 2], check: [1, 1], water: [2, 2], readers: [1, 1], generator: [1, 3] };
 const shorter = (s: Numbers) => { for (const [k, h] of Object.entries(FIRST_HOURS)) s.faults[k as FaultKind].hours = [...h]; };
-/** The first numbers of Addendum 9, kept so that the report can show what was decided against: those hours, a fifth for each new thing, and nobody comes back. */
-export const proposed = (s: Numbers): void => { shorter(s); s.newChance = 0.2; s.crowd.back = 0; };
+/** The first numbers of Addendum 9, kept so that the report can show what was decided against: those hours, a fifth for each new thing, nobody comes back, and nothing to pay for a no-show, dead card readers or a dry restroom. */
+export const proposed = (s: Numbers): void => { shorter(s); s.newChance = 0.2; s.crowd.back = 0; s.unpaid = 0; s.portables = 0; s.cover = 0; };
 const CASES: [string, string, (s: Numbers) => void][] = [
   ['now', 'as decided', () => {}],
   ['first', 'the first numbers', proposed],
@@ -172,6 +174,7 @@ const CASES: [string, string, (s: Numbers) => void][] = [
   ['new20', 'decided, but 20% for each new thing', (s) => { s.newChance = 0.2; }],
   ['noback', 'decided, but nobody comes later', (s) => { s.crowd.back = 0; }],
   ['half', 'decided, but half of them come later', (s) => { s.crowd.back = 0.5; }],
+  ['free', 'decided, but the three quiet faults still cost nothing', (s) => { s.unpaid = 0; s.portables = 0; s.cover = 0; }],
 ];
 
 /** 80. The same tables with other numbers, to see which ones the targets ask for. */
@@ -190,7 +193,7 @@ function numbersLab(n: number): Part {
   for (const [stage, label] of STAGES) {
     const fairs = fairsAt(stage, stage === 'good' ? Math.max(8, Math.round(n / 10)) : few, TOP_FIVE), base = play(fairs, {});
     for (const fewer of STRENGTHS) withNumbers((s) => { s.inspection.fewer = fewer; }, () => {
-      const rs = play(fairs, { inspection: true }), gain = rs.map((r, i) => r.net + r.costs.shakedown! - base[i]!.net), rides = avg(fairs, (s) => s.rides.length), price = avg(rs, (r) => r.costs.shakedown!), k = `insp_${stage}_${fewer}`;
+      const rs = play(fairs, { inspection: true }), gain = rs.map((r, i) => r.net + bought(r) - base[i]!.net), rides = avg(fairs, (s) => s.rides.length), price = avg(rs, bought), k = `insp_${stage}_${fewer}`;
       M[k] = mean(gain); M[`${k}_price`] = price; M[`${k}_se`] = se(gain); M[`${k}_name`] = nameGain(rs, base);
       checks.push([label, pc(fewer), Math.round(rides), hundreds(price), Math.round(mean(gain)), Math.round(mean(gain) - price), Math.round(se(gain)), Math.round(mean(gain) / rides), fix(avg(rs, (r) => r.satisfaction) - avg(base, (r) => r.satisfaction), 3), fix(M[`${k}_name`]!, 4)]);
     });

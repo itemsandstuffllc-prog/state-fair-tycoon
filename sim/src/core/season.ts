@@ -3,7 +3,7 @@ import { depositsPaid } from './acts.ts';
 import { stream, sum } from './rng.ts';
 import { seasonContexts } from './context.ts';
 import { beginDay, dayOver, finishDay, playThrough, spareRoom } from './day.ts';
-import type { DayState } from './day.ts';
+import type { DayInputs, DayState } from './day.ts';
 import { smallChildChoice } from './rides.ts';
 import { shiftedVisits } from './themes.ts';
 import { parcelEffects } from './policy.ts';
@@ -55,13 +55,27 @@ export function beginSeason(state: FairState, p: Policy, forced?: DayContext[]):
   const usual = T.demand.baseDraw * state.reputation * state.novelty * site.draw;
   const moved = p.calendar.some((c) => c !== null)
     ? shiftedVisits(p, weights, smallChildChoice(state.rides), (d) => spareRoom(usual * weights[d]!, p, e, T.themes.crowdedOut)) : weights.map(() => 0);
-  // Addendum 9: those who stay away from the smaller opening day come later, spread over the other days as those days usually draw. Counted against
-  // an ordinary Wednesday, not against the 10% more that opening day draws with the switch off.
   if (state.balance.shakedown && T.shakedown.crowd.back > 0) {
-    const missing = T.shakedown.crowd.back * (1 - openingDraw(state)) * T.demand.dayOfWeek[contexts[0]!.dow]!, others = sum(weights.slice(1));
-    for (let d = 1; d < moved.length; d++) moved[d]! -= missing / others;
+    const more = T.shakedown.crowd.back * comingBack(state, contexts[0]!, (s, c) => beginDay(s, p, isDealDay(p, 0) ? dealMarket : market, e, c, site)) / sum(weights.slice(1));
+    for (let d = 1; d < moved.length; d++) moved[d]! -= more;
   }
   return { contexts, summer: drawn.summer, market, dealMarket, parcels: e, site, moved, accident, accidentDay, press: 0, days: [], ...(state.balance.shakedown ? { shake: openShakedown(state, p) } : {}) };
+}
+
+/**
+ * Addendum 9: everybody who would have come on today's opening day and stays away from the smaller one, in days of an ordinary weight of 1.
+ * They come later, spread over the other days as those days usually draw. People who would have come only for the concert are in it, and come as
+ * ordinary guests: the hall's tickets for that night stay unsold. Counted in ordinary weather, so the days they come on bring their own.
+ */
+function comingBack(state: FairState, opening: DayContext, open: (state: FairState, ctx: DayContext) => DayState): number {
+  const plain: DayContext = { ...opening, weather: 'normal', washout: false, demandNoise: 1, concertNoise: 1, press: 0, shifted: 0 }, balance = { ...state.balance };
+  delete balance.shakedown;
+  const small = open(state, plain).inputs, usual = open({ ...state, balance }, plain).inputs, C = T.concerts;
+  const visits = (d: DayInputs) => sum(d.want) + d.concertOnly, lost = visits(usual) - visits(small);
+  // The hall's crowd brings its own friends. What is left of the difference is the ordinary crowd, which gives the visits in a day of weight 1.
+  const each = usual.tickets > 0 ? C.ownDraw + C.companions : C.companions + T.acts.freeOwnDraw;
+  const crowd = lost - (usual.hallGuests - small.hallGuests) * each, weight = (T.demand.openingDay - openingDraw(state)) * T.demand.dayOfWeek[opening.dow]!;
+  return crowd > 0 ? (lost * weight) / crowd : 0;
 }
 
 /** Opens the next day of a season at 9:00. Step it with advanceHour, then hand it to closeDay. */

@@ -9,22 +9,24 @@ import { defaultPolicy } from '../src/core/policy.ts';
 import { runFair } from '../src/core/run.ts';
 import { beginSeason, closeDay, finishSeason, openDay, simulateSeason } from '../src/core/season.ts';
 import {
-  atNight, atOpening, crewsFrom, drawFaults, faultCount, faultRange, freshThings, inspectionPrice, isOpenFault, openShakedown, openingCrowd, playFaults, secondFault,
+  atNight, atOpening, crewsFrom, drawFaults, faultBoard, faultCount, faultRange, freshThings, inspectionPrice, isOpenFault, openShakedown, openingOffers, orderFaults, openingCrowd, playFaults, secondFault,
 } from '../src/core/shakedown.ts';
+import type { SeasonState } from '../src/core/season.ts';
 import { openShare } from '../src/core/site.ts';
 import { seasonContexts } from '../src/core/context.ts';
 // The runners import each other in a ring, which has to be entered here.
 import '../src/runners/lab.ts';
 import { withNumbers } from '../src/runners/shakedown.ts';
 import { TUNABLES as T } from '../src/tunables.ts';
-import type { BalanceSwitch, Fault, FaultKind, FairState, Policy, Shakedown, ShakedownPlan } from '../src/core/types.ts';
+import type { DayState, HourChange } from '../src/core/day.ts';
+import type { FaultOrders, BalanceSwitch, Fault, FaultKind, FairState, Policy, Shakedown, ShakedownPlan } from '../src/core/types.ts';
 
 const S = T.shakedown, ON: BalanceSwitch[] = ['shakedown'], KINDS = Object.keys(S.faults) as FaultKind[];
 const seeds = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const near = (a: number, b: number, d = 1e-9) => assert.ok(Math.abs(a - b) < d, `${a} is not ${b}`);
 const fair = (change: Partial<FairState> = {}, seed = 1): FairState => ({ ...newFair(seed, 'rundown', true, true, true, ON), ...change });
 const plan = (shakedown?: ShakedownPlan, change: (p: Policy) => void = () => {}): Policy => { const p = defaultPolicy('rundown'); if (shakedown) p.shakedown = shakedown; change(p); return p; };
-const fault = (kind: FaultKind, id = 0, change: Partial<Fault> = {}): Fault => ({ id, kind, where: 0.5, dept: 'gate', day: 0, hour: S.faults[kind].shows, work: S.faults[kind].hours[0], shown: false, known: false, started: false, fixed: null, from: null, ...change });
+const fault = (kind: FaultKind, id = 0, change: Partial<Fault> = {}): Fault => ({ id, kind, where: 0.5, dept: 'gate', day: 0, hour: S.faults[kind].shows, work: S.faults[kind].hours[0], shown: false, known: false, started: false, fixed: null, from: null, cost: 0, lately: 0, ...change });
 const shake = (faults: Fault[], change: Partial<Shakedown> = {}): Shakedown => ({ ...openShakedown(fair(), plan()), faults, ...change });
 /** Plays hours of a day with one maintenance crew and the default plan. */
 const hours = (s: Shakedown, from: number, to: number, day = 0, people = 63): Shakedown => { const x = structuredClone(s); for (let h = from; h < to; h++) playFaults(x, day, h, people); return x; };
@@ -93,23 +95,23 @@ test('opening Wednesday has that share of an ordinary Wednesday, and no other da
   for (let d = 1; d < 12; d++) near(on.days[d]!.visitors, off.days[d]!.visitors, 1e-6);
 }));
 
-/** Who sets out for the fair on each day of a season with the same weather and luck every day, before parking and prices turn anybody away. */
-const settingOut = (state: FairState): number[] => {
-  const p = plan({}, (x) => { x.concerts = Array(12).fill('none'); }), days = seasonContexts(1, 1).days.map((c) => ({ ...c, weather: 'normal' as const, washout: false, demandNoise: 1 }));
+/** Who sets out for the fair on each day of a season with the same weather and luck every day, before parking turns anybody away. Concertgoers count. */
+const settingOut = (state: FairState, concerts: boolean): number[] => {
+  const p = plan({}, (x) => { if (!concerts) x.concerts = Array(12).fill('none'); }), days = seasonContexts(1, 1).days.map((c) => ({ ...c, weather: 'normal' as const, washout: false, demandNoise: 1, concertNoise: 1 }));
   const season = beginSeason(state, p, days);
-  return days.map((_, d) => openDay(state, p, { ...season, days: Array(d).fill(null) }).inputs.want.reduce((a, b) => a + b, 0));
+  return days.map((_, d) => { const { want, concertOnly } = openDay(state, p, { ...season, days: Array(d).fill(null) }).inputs; return want.reduce((a, b) => a + b, concertOnly); });
 };
-test('the visits lost on opening Wednesday all come back on later days of the same season, and none is counted twice', () => {
+test('every visit that opening day loses under the shakedown comes on a later day of the same season, and none is counted twice', () => {
   const total = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
-  for (const reputation of [0.8, 1, 1.2]) {
-    const state = fair({ reputation }), off = settingOut({ ...state, balance: someSwitches(false) }), on = settingOut(state);
-    // Today's opening day draws 10% more than an ordinary Wednesday. Lost is what is missing against an ordinary one.
-    const ordinary = off[0]! / T.demand.openingDay, lost = ordinary - on[0]!, back = on.slice(1).map((x, i) => x - off[i + 1]!);
-    near(on[0]!, openingCrowd(reputation) * ordinary, 1e-6); assert.ok(lost > 0);
-    near(total(back), lost, 1e-6);
-    // Every later day gets the same share more, so a busy day gets more of them than a quiet one.
-    for (const [i, x] of back.entries()) { assert.ok(x > 0); near(x / off[i + 1]!, lost / total(off.slice(1)), 1e-9); }
-    near(total(on), ordinary + total(off.slice(1)), 1e-6);
+  for (const concerts of [false, true]) for (const reputation of [0.8, 1, 1.2]) {
+    const state = fair({ reputation }), off = settingOut({ ...state, balance: someSwitches(false) }, concerts), on = settingOut(state, concerts);
+    const lost = off[0]! - on[0]!, back = on.slice(1).map((x, i) => x - off[i + 1]!);
+    assert.ok(lost > 0); near(total(back), lost, 1e-6); near(total(on), total(off), 1e-6);
+    assert.ok(back.every((x) => x > 0));
+    if (concerts) continue;
+    // All of today's busy opening day is counted, not only the part up to an ordinary Wednesday. A busy day gets more of them than a quiet one.
+    near(on[0]!, (openingCrowd(reputation) * off[0]!) / T.demand.openingDay, 1e-6);
+    for (const [i, x] of back.entries()) near(x / off[i + 1]!, lost / total(off.slice(1)), 1e-9);
   }
 });
 test('with the number at 0 nobody comes back, and at a half, half of them', () => {
@@ -167,8 +169,8 @@ test('no crew can start on a fault before it has shown itself, and it costs noth
   for (const kind of finite) {
     const at = S.faults[kind].shows, x = shake([fault(kind)]);
     const early = hours(x, 0, at); assert.equal(early.faults[0]!.work, x.faults[0]!.work, kind); assert.equal(early.faults[0]!.started, false);
-    const y = structuredClone(x); for (let h = 0; h < at; h++) assert.equal(playFaults(y, 0, h, 63).active, 0, kind);
-    assert.equal(playFaults(y, 0, at, 63).active, 1, kind);
+    const y = structuredClone(x); for (let h = 0; h < at; h++) assert.equal(playFaults(y, 0, h, 63).active.length, 0, kind);
+    assert.equal(playFaults(y, 0, at, 63).active.length, 1, kind);
     assert.equal(y.faults[0]!.work, x.faults[0]!.work - 1, kind);
   }
 });
@@ -322,7 +324,8 @@ test('an inspected ride breaks down less often through the first weekend and as 
 test('every dollar paid is on the shakedown cost line, and the books add up', () => {
   for (const seed of seeds(6)) {
     const s = fair({ year: 2, fresh: { rides: 2, stands: 8, buildings: 0 } }, seed), r = simulateSeason(s, plan({ overtime: true, callIn: true, walk: true, inspection: true })), c = r.shakedown!.spent;
-    assert.equal(r.costs.shakedown, c.overtime + c.callIn + c.walk + c.inspection);
+    near(r.costs.shakedown!, c.overtime + c.callIn + c.walk + c.inspection + c.cover + c.portables, 1e-6);
+    near(r.days.reduce((a, d) => a + d.shakedown!.cost, 0), r.costs.shakedown! - c.walk - c.inspection, 1e-6);
     near(r.net, r.totalRevenue - r.totalCost, 1e-6); near(r.totalCost, Object.values(r.costs).reduce((a, b) => a + b!, 0), 1e-6);
     assert.ok(r.days.every((d) => Number.isFinite(d.visitors) && Number.isFinite(d.satisfaction) && Number.isFinite(d.contribution)));
   }
@@ -336,6 +339,135 @@ test('faults take something: a day with every fault earns less than the same day
   const s = fair(), p = plan({ crews: false });
   const a = played(s, p, shake(KINDS.map((k, i) => fault(k, i)), { plan: { crews: false } })), b = played(s, p, shake([]));
   for (const d of [0, 1, 2, 3, 4]) assert.ok(a.days[d]!.contribution < b.days[d]!.contribution, `day ${d}`);
+});
+
+// --- Three faults with a cost of their own ---
+
+test('dead card readers let some guests in unpaid, a dry restroom needs portable units, and agency workers fill in for a no-show', () => {
+  const hour = (kind: FaultKind, day = 0) => { const x = shake([fault(kind, 0, { shown: true, work: 9 })], { plan: { crews: false } }); return { out: playFaults(x, day, 3, 63), x }; };
+  assert.equal(hour('water').x.spent.portables, S.portables); assert.equal(hour('water', 3).x.spent.portables, 2 * S.portables, 'double on the weekend');
+  near(hour('noshow').x.spent.cover, S.cover); near(hour('noshow').x.faults[0]!.lately, S.cover);
+  assert.equal(hour('readers').out.readers, 1);
+  const s = fair(), p = plan({ crews: false }), gate = (faults: Fault[]) => played(s, p, shake(faults, { plan: { crews: false } })).days[0]!, a = gate([fault('readers')]), b = gate([]);
+  near(a.visitors, b.visitors, 1e-6); assert.ok(a.gate < b.gate);
+  near(b.gate - a.gate, a.shakedown!.faults[0]!.cost, 0.03 * (b.gate - a.gate));
+});
+test('each of the three costs $1,500 to $5,000 on opening Wednesday when nobody does anything, and what is left costs more over the weekend', () => {
+  for (const kind of ['readers', 'water', 'noshow'] as const) {
+    let wed = 0, weekend = 0;
+    for (const k of seeds(12)) {
+      const s = fair({}, k), p = plan({ crews: false }), run = (f: Fault[]) => played(s, p, shake(f, { plan: { crews: false } })).days.map((d) => d.contribution), a = run([]), b = run([fault(kind, 0, { from: 0 })]);
+      wed += (a[0]! - b[0]!) / 12; weekend += [2, 3, 4].reduce((n, d) => n + a[d]! - b[d]!, 0) / 12;
+    }
+    assert.ok(wed >= 1500 && wed <= 5000, `${kind} ${wed}`);
+    if (kind !== 'noshow') assert.ok(weekend > wed, `${kind} ${weekend}`);
+  }
+});
+test('staff moved into a short department take the place of agency workers, and a department the player thinned out himself brings none', () => {
+  const cost = (gate: number, dept: 'gate' | 'sanitation' = 'gate') => { const x = shake([fault('noshow', 0, { dept })]); playFaults(x, 0, 0, 63, { gate, sanitation: 1, maintenance: 1 }); return x.spent.cover; };
+  near(cost(1), S.cover); near(cost(1 / (1 - S.short)), 0); assert.ok(cost(1.05) > 0 && cost(1.05) < S.cover); near(cost(0.5, 'sanitation'), S.cover);
+  const s = fair(), p = plan(), day = openDay(s, p, { ...beginSeason(s, p), shake: shake([fault('noshow')]) });
+  const helped = advanceHour(day, { moveStaff: [{ from: 'sanitation', to: 'gate', people: 60 }] }); assert.equal(helped.now.shake!.spent.cover, 0);
+});
+
+// --- What a list of faults may show, and what it can order ---
+
+/** A day of season one that opens with these faults. */
+const dayWith = (faults: Fault[], p = plan({}), s = fair(), more: Partial<Shakedown> = {}): DayState => openDay(s, p, { ...beginSeason(s, p), shake: shake(faults, more) });
+const step = (d: DayState, n: number, change?: HourChange): DayState => { for (let i = 0; i < n; i++) d = advanceHour(d, i === 0 ? change : undefined); return d; };
+
+test('there is no board while the shakedown is off, and reading one changes nothing', () => {
+  const s = newFair(1), p = defaultPolicy('rundown'); assert.equal(faultBoard(openDay(s, p, beginSeason(s, p))), null);
+  const d = step(openDay(fair(), plan(), beginSeason(fair(), plan())), 4), before = structuredClone(d);
+  faultBoard(d, { overtime: true, first: [0], send: [1] }); assert.deepEqual(d, before); assert.deepEqual(faultBoard(d), faultBoard(JSON.parse(JSON.stringify(d))));
+});
+test('a board shows a fault once it has turned up and never says a word about the rest', () => {
+  for (const k of seeds(20)) {
+    const s = fair({}, k); let d = openDay(s, plan(), beginSeason(s, plan()));
+    assert.deepEqual(faultBoard(d)!.faults, []);
+    while (!dayOver(d)) {
+      d = advanceHour(d);
+      const b = faultBoard(d)!, up = d.now.shake!.faults.filter((f) => f.shown);
+      assert.deepEqual(b.faults.map((f) => f.id).sort(), up.map((f) => f.id).sort());
+      // Without the hidden ones the board reads the same.
+      assert.deepEqual(faultBoard({ ...d, now: { ...d.now, shake: { ...d.now.shake!, faults: up } } }), b);
+      for (const f of b.faults) { assert.ok(f.done.day >= -1 && f.done.day <= 5); assert.ok(f.zone === null || (f.zone >= 0 && f.zone < 6)); assert.equal(f.zone === null, f.kind === 'noshow'); }
+    }
+  }
+});
+test('the board says which crew is on which fault, and when each fault will be done, and it comes true', () => {
+  const list = [fault('water', 0, { hour: 0, work: 3 }), fault('readers', 1, { work: 2 }), fault('ride', 2, { hour: 0, work: 5 }), fault('late', 3, { hour: 0 }), fault('noshow', 4), fault('generator', 5, { hour: 0, work: 6 }), fault('water', 6, { hour: 0, work: 9 })];
+  let d = step(dayWith(list), 1); const b = faultBoard(d)!;
+  assert.deepEqual(b.crews.map((c) => [c.trade, c.fault]), [['maintenance', 0], ['cleaning', null], ['inspector', 2]]);
+  assert.deepEqual(Object.fromEntries(b.faults.map((f) => [f.id, f.state])), { 0: 'working', 1: 'waiting', 2: 'working', 3: 'alone', 4: 'alone', 5: 'waiting', 6: 'waiting' });
+  assert.deepEqual(b.faults.find((f) => f.id === 3)!.done, { day: 0, hour: S.lateOpens }); assert.deepEqual(b.faults.find((f) => f.id === 4)!.done, { day: 0, hour: 14 });
+  // Seeded so that no second fault turns up in the two nights.
+  const s = fair(), p = plan({}); let season: SeasonState = { ...beginSeason(s, p), shake: d.now.shake! };
+  const quiet = seeds(500).find((k) => [0, 1].every((n) => list.every((f) => secondFault(f, n, k, 9) === null)))!;
+  season.shake = { ...season.shake!, seed: quiet }; d = { ...d, now: { ...d.now, shake: season.shake } };
+  while (!dayOver(d)) { const c = faultBoard(d)!; d = advanceHour(d); for (const w of c.crews) if (w.fault !== null) assert.ok(d.now.shake!.faults[w.fault]!.started); }
+  season = closeDay(season, d); while (season.days.length < 5) { let e = openDay(s, p, season); while (!dayOver(e)) e = advanceHour(e); season = closeDay(season, e); }
+  assert.deepEqual(b.faults.map((f) => [f.id, f.done]).sort(), season.shake!.faults.map((f) => [f.id, f.fixed]).sort());
+});
+test('crews on the board follow the staff, and rest over the weekend', () => {
+  const s = fair(), p = plan({}), d = step(dayWith([fault('water', 0, { hour: 0 }), fault('water', 1, { hour: 0 })]), 1);
+  const more = advanceHour(d, { moveStaff: [{ from: 'sanitation', to: 'maintenance', people: 60 }] });
+  assert.deepEqual(faultBoard(more)!.crews.filter((c) => c.trade === 'maintenance').map((c) => c.fault), [0, 1]);
+  let season: SeasonState = { ...beginSeason(s, p), shake: shake([fault('water', 0, { hour: 0, work: 99 })]) };
+  while (season.days.length < 2) { let e = openDay(s, p, season); while (!dayOver(e)) e = advanceHour(e); season = closeDay(season, e); }
+  const b = faultBoard(openDay(s, p, season))!; assert.equal(b.weekend, true); assert.equal(b.clean, false); assert.ok(b.crews.every((c) => c.fault === null)); assert.deepEqual(b.faults[0]!.done, { day: 5, hour: 0 });
+});
+test('an order takes hold in the next hour, costs what it should and lands on the shakedown line', () => {
+  const at = step(dayWith([fault('water', 0, { hour: 0, work: 5 }), fault('readers', 1, { work: 3 }), fault('noshow', 2)]), 1);
+  assert.deepEqual(faultBoard(at)!.callIn, { price: S.callIn, can: [2] });
+  assert.equal(faultBoard(at, { send: [1] })!.crews[0]!.fault, 1, 'a look before the order');
+  const sent = advanceHour(at, { faults: { send: [1], callIn: [2], overtime: true } }), b = faultBoard(sent)!;
+  assert.deepEqual(sent.now.shake!.faults.map((f) => f.work), [4, 2, 0]); assert.equal(sent.now.shake!.spent.callIn, S.callIn); assert.deepEqual(b.callIn.can, []); assert.equal(b.overtime.booked, true); assert.equal(b.overtime.can, true);
+  near(sent.now.shake!.spent.cover, 2 * S.cover, 1e-9); near(advanceHour(sent).now.shake!.spent.cover, 2 * S.cover, 1e-9);
+  const over = step(sent, 12); assert.equal(faultBoard(over)!.overtime.can, false); assert.equal(over.now.shake!.spent.overtime, 0, 'paid at night');
+  const called = faultBoard(at, { callIn: [2] })!.faults.find((f) => f.id === 2)!; assert.equal(called.state, 'called'); assert.deepEqual(called.done, { day: 0, hour: 2 });
+});
+test('an order for a fault that has not turned up does nothing, and the bonus is for no-shows only', () => {
+  const x = shake([fault('water', 0, { shown: true }), fault('noshow', 1)]); orderFaults(x, { first: [1, 0, 7], send: [1], callIn: [0, 1, 7] });
+  assert.deepEqual(x.first, [0]); assert.deepEqual(x.called, []);
+});
+test('a season played by hand is the season played headless with the same orders written down, hour for hour', () => {
+  for (const k of seeds(6)) {
+    const s = fair({ year: 2, fresh: { rides: 4, stands: 30, buildings: 2 } }, k), base: ShakedownPlan = { walk: true, inspection: true }, orders: ({ day: number; hour: number } & FaultOrders)[] = [], hourly: DayState[] = [];
+    let season = beginSeason(s, plan(base));
+    while (season.days.length < 12) {
+      let d = openDay(s, plan(base), season);
+      while (!dayOver(d)) {
+        // A player who takes the newest fault first, pays every bonus and books overtime at three o'clock.
+        const b = faultBoard(d)!, open = b.faults.filter((f) => f.state !== 'done').map((f) => f.id), o: FaultOrders = { ...(open.length > 0 ? { first: open.reverse() } : {}), ...(b.callIn.can.length > 0 ? { callIn: b.callIn.can } : {}), ...(b.overtime.can && b.hour === 6 ? { overtime: true } : {}) };
+        const some = Object.keys(o).length > 0; if (some) orders.push({ day: b.day, hour: b.hour, ...o });
+        d = advanceHour(d, some ? { faults: o } : undefined); hourly.push(d);
+      }
+      season = closeDay(season, d);
+    }
+    assert.ok(orders.some((o) => o.overtime));
+    const written = plan({ ...base, orders }), clean = (x: DayState) => { const now = structuredClone(x.now); delete now.shake!.plan.orders; return now; };
+    let again = beginSeason(s, written), i = 0;
+    while (again.days.length < 12) { let d = openDay(s, written, again); while (!dayOver(d)) { d = advanceHour(d); assert.deepEqual(clean(d), clean(hourly[i++]!)); } again = closeDay(again, d); }
+    assert.deepEqual(simulateSeason(s, written), finishSeason(s, plan(base), season));
+  }
+});
+test('what the list says a fault costs is close to what the fair is missing', () => {
+  for (const [kind, slack] of [['ride', 0.35], ['check', 0.35], ['generator', 0.35], ['water', 0.05]] as const) {
+    let told = 0, real = 0;
+    for (const k of seeds(12)) {
+      const s = fair({}, k), p = plan({ crews: false }), run = (f: Fault[]) => played(s, p, shake(f, { plan: { crews: false } })).days[0]!, a = run([]), b = run([fault(kind, 0, { hour: 0 })]);
+      told += b.shakedown!.faults[0]!.cost; real += a.contribution - b.contribution;
+    }
+    assert.ok(Math.abs(told / real - 1) < slack, `${kind}: ${told / 12} against ${real / 12}`);
+  }
+});
+test('what can be booked before the season follows the rules', () => {
+  const at = (year: number, p?: ShakedownPlan, state = fair({ year })) => openingOffers(state, p);
+  assert.deepEqual(at(1, { walk: true, inspection: true }), { walk: { price: S.walk.price, from: 2, can: false, booked: false }, inspection: { price: inspectionPrice(fair()), can: true, booked: true } });
+  assert.equal(at(2, { walk: true }).walk.booked, true); assert.equal(at(2).walk.can, true); assert.equal(at(2, {}, newFair(1)).inspection.can, false);
+  const s = fair({ year: 2 }), p = plan({ walk: true }), b = faultBoard(openDay(s, p, beginSeason(s, p)))!;
+  assert.equal(b.walk.booked, true); assert.equal(b.walk.can, false); assert.equal(b.inspection.booked, false); assert.ok(b.faults.every((f) => f.early && f.showed === null));
 });
 
 // --- Managers ---
