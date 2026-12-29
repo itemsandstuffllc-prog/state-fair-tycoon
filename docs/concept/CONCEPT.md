@@ -2233,6 +2233,28 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     the 12 forecast runs even on the manager's own choices: is that the
     difficulty to show? Should the names file grow so every stand has a
     name?
+108. **The Staff tab, built December 29.** Gate, cleaning and maintenance
+    crews as Lean, Normal or Full. Normal is the manager's size; Lean and
+    Full are 0.75 and 1.25 of it (the game's own shares). A day-by-day
+    grid marks each crew Fine, Tight or Short from the forecast seasons,
+    by the game's own thresholds: gate wait tight from 2 minutes and short
+    from 5; litter tight from 5% and short from 10%; ride hours lost tight
+    from 10% and short from 13%. Weekend help is left out: the simulation
+    takes one crew size for a season. Measured, balanced manager, twelve
+    forecast fairs, one crew changed at a time, run-down fair: a lean gate
+    crew (142 for 189) waits 2.5 minutes on average and 8 on the worst
+    day, earns about $51,000 more this season and about $0.08M less over
+    six; lean cleaning (133 for 177) has litter at 5% and 14% on the worst
+    day, about $48,000 more this season and $0.12M less over six; lean
+    maintenance (61 for 82) has rides still 10.6% of the time for 8.0%,
+    about $21,000 more this season and $0.24M less over six. A lean crew
+    always earns more this season and less over six.
+109. **Open, from the Staff tab.** Lean gate and lean cleaning together
+    earn about $7.4M over six seasons at the run-down fair against $6.9M
+    for the manager's sizes, with the name at 88%: should lean crews hurt
+    more there? A full gate or cleaning crew costs about $50,000 a season
+    there and adds almost nothing: worth offering? Are the shares and the
+    thresholds right? Is weekend help worth a change to the simulation?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
