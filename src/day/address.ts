@@ -1,26 +1,26 @@
 import { TUNABLES as T } from '@sim/tunables.ts';
-import { DEFAULT_SETTINGS, inspectionFromUrl, parseSeed, planFromUrl, settingsQuery, startFromUrl } from '../settings.ts';
+import { DEFAULT_SETTINGS, inspectionFromUrl, managerFromUrl, parseSeed, planFromUrl, settingsQuery, startFromUrl } from '../settings.ts';
 import type { Settings } from '../settings.ts';
 import { FAIR_HOURS, FIRST_HOUR } from './clock.ts';
 import type { KeptOrder } from './faults.ts';
 import type { Order } from './orders.ts';
 import { DAY } from './settings.ts';
 
-/** What the page's address asks of a day: `seed` and `start` as the season page has them, `day` from 1 to 12, `clock` on the 24 hour clock, where the day is held, `inspection` for the ride inspection, `plan` for what the player set before opening and `fix` for every order given on the grounds, which began with those about the list of opening week. */
+/** What the page's address asks of a day: `seed` and `start` as the season page has them, `day` from 1 to 12, `clock` on the 24 hour clock, where the day is held, `manager` for anyone but the usual one, `inspection` for the ride inspection, `plan` for what the player set before opening and `fix` for every order given on the grounds, which began with those about the list of opening week. */
 export interface DayAddress { settings: Settings; day: number; hour: number | null; orders?: KeptOrder[] }
 
 /** Reads the day from the page's address. Anything that makes no sense is left as the page opens. */
 export function readDay(query: string): DayAddress {
   const q = new URLSearchParams(query), day = Number(q.get('day') ?? 1), clock = Number(q.get('clock') ?? NaN) - FIRST_HOUR, orders = readOrders(q.get('fix') ?? ''), plan = planFromUrl(query);
   return {
-    settings: { ...DEFAULT_SETTINGS, start: startFromUrl(query), seed: parseSeed(q.get('seed') ?? '') ?? DEFAULT_SETTINGS.seed, ...(inspectionFromUrl(query) ? { inspection: true } : {}), ...(plan ? { plan } : {}) },
+    settings: { ...DEFAULT_SETTINGS, start: startFromUrl(query), seed: parseSeed(q.get('seed') ?? '') ?? DEFAULT_SETTINGS.seed, manager: managerFromUrl(query), ...(inspectionFromUrl(query) ? { inspection: true } : {}), ...(plan ? { plan } : {}) },
     day: Number.isInteger(day) && day >= 1 && day <= 12 ? day - 1 : 0,
     hour: clock >= 0 && clock <= FAIR_HOURS ? clock : null,
     ...(orders.length > 0 ? { orders } : {}),
   };
 }
 
-/** The address that opens one day of a season on the grounds page. `day` counts from 0 as the simulation does; the address counts from 1 as people do. The manager is left out: the grounds page plays the day by hand. `orders` are those given so far. */
+/** The address that opens one day of a season on the grounds page. `day` counts from 0 as the simulation does; the address counts from 1 as people do. `orders` are those given so far. */
 export function dayAddress(settings: Settings, day: number, orders: readonly KeptOrder[] = []): string {
   const { seed, start, ...more } = settingsQuery(settings);
   return `./grounds.html?${new URLSearchParams({ seed: seed!, start: start!, day: String(day + 1), ...more, ...(orders.length > 0 ? { fix: writeOrders(orders) } : {}) })}`;
@@ -42,11 +42,8 @@ export function keepAddress(query: string): void { try { history.replaceState(nu
 /** The address of the season page with the settings of a day's season and the orders given in it. */
 export const seasonAddress = (settings: Settings, orders: readonly KeptOrder[] = []): string => `./index.html?${new URLSearchParams({ ...settingsQuery(settings), ...(orders.length > 0 ? { fix: writeOrders(orders) } : {}) })}`;
 
-/** The address of the season page or of the planning page, whose own links also name the manager, unless it is the usual one: the prices shown there are the manager's wherever the player has set none. */
-export function withManager(address: string, { manager }: Settings): string { return manager === DEFAULT_SETTINGS.manager ? address : `${address}&${new URLSearchParams({ manager })}`; }
-
 /** The address of the planning page with the settings of a season and the orders given in it. */
-export const planAddress = (settings: Settings, orders: readonly KeptOrder[] = []): string => withManager(seasonAddress(settings, orders).replace('./index.html', './plan.html'), settings);
+export const planAddress = (settings: Settings, orders: readonly KeptOrder[] = []): string => seasonAddress(settings, orders).replace('./index.html', './plan.html');
 
 // An order is written as its day from 1, the hour it was carried out on the 24 hour clock, a letter for what it does, and the little that letter needs.
 //   s, n, c and a place   send a crew now, put next in line, pay the call-in bonus: 111s2 is the second thing on the list at 11:00 on day one. The place is

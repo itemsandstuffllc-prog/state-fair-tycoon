@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { beginSeason, openDay } from '@sim/core/season.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
-import { INCIDENT_LABELS, PLAN_LABELS, aboutText, busLine, changeText, floorLine, forecastLines, forecastNote, fullDaysText, ideaText, ticketLine, worthLine } from '../../../src/labels.ts';
+import { INCIDENT_LABELS, PLAN_LABELS, aboutText, busLine, changeText, floorLine, forecastLines, forecastNote, fullDaysText, ideaText, ticketLine, worthLine, worthText } from '../../../src/labels.ts';
 import { busBill, busLot, gateWorth, otherTickets, parkingSpaces, scaleOf } from '../../../src/plan/facts.ts';
 import { forecast, forecastSeeds, ideasFor, inSlices } from '../../../src/plan/forecast.ts';
 import type { Forecast } from '../../../src/plan/forecast.ts';
@@ -147,6 +147,14 @@ describe('the scale under the gate price', () => {
       expect(/no points are lost/.test(worthLine(gatePrice, scale)), String(gatePrice)).toBe(!scale.costs);
     }
   });
+  it('tells the worth in dollars, by the simulation\'s own figure, whatever the player asks', () => {
+    for (const start of STARTS) for (const seed of [1, 12]) {
+      const told = [undefined, { gatePrice: 5 }, { gatePrice: 25, parkingPrice: 0 }].map((plan) => { const s = settings({ seed, start, ...(plan ? { plan } : {}) }), opening = openFair(s); return worthText(gateWorth(opening, policyFor(s, opening))); });
+      const s = settings({ seed, start }), opening = openFair(s), policy = policyFor(s, opening), { fairGate } = openDay(opening, policy, beginSeason(opening, policy)).inputs;
+      expect(new Set(told)).toEqual(new Set([`Guests think an adult ticket to this fair is worth about $${fairGate.toFixed(2)}.`]));
+    }
+    expect(worthText(10.041)).toBe('Guests think an adult ticket to this fair is worth about $10.04.');
+  });
   it('shows the other tickets the simulation sells', () => {
     expect(otherTickets(T.prices.adultGate)).toEqual({ reduced: 10, ahead: 9 });
     expect(ticketLine(otherTickets(10))).toBe('Youth and seniors $7.69 · Bought ahead $6.92 · Under six free');
@@ -159,8 +167,8 @@ describe('parking and buses', () => {
     expect(parkingSpaces(opening, policy) * T.access.turnover * T.access.guestsPerCar).toBeCloseTo(carCap, 6);
   });
   for (const start of STARTS) it(`cost what the simulation's books charge: ${start}`, async () => {
-    const lots = [0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 2, 1], s = settings({ start, plan: { parkAndRide: lots } }), bill = busBill(lots, openFair(s)), { season } = await playSeason(s);
-    expect(bill).toEqual({ days: 4, lots: 6, cost: season.costs.buses });
+    const lots = [0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 2, 0], s = settings({ start, plan: { parkAndRide: lots } }), bill = busBill(lots, openFair(s)), { season } = await playSeason(s);
+    expect(bill).toEqual({ days: 3, lots: 6, cost: season.costs.buses });
     expect(busLine(bill, busLot(openFair(s)))).toBe('6 lot days: $123,000. Each lot costs $20,500 a day and brings up to 5,500 guests.');
   });
   it('say so when none run', () => { const fair = openFair(settings()); expect(busLine(busBill(Array(12).fill(0), fair), busLot(fair))).toMatch(/^No bus lots\. Each lot costs/); expect(PLAN_LABELS.off).toBe('Off'); });

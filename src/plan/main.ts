@@ -1,10 +1,10 @@
-import { dayAddress, keepAddress, planAddress, readDay, seasonAddress, withManager } from '../day/address.ts';
+import { dayAddress, keepAddress, planAddress, readDay, seasonAddress } from '../day/address.ts';
 import { fairName } from '../fair-name.ts';
 import { formatCount, formatMoney, formatPercent } from '../format.ts';
-import { PLAN_LABELS as W, busLine, dayText, forecastLines, forecastNote, forecastSpoken, groundsNote, ideaText, lotsText, priceText, stepText, ticketLine, whoseBuses, whoseLine, worthLine } from '../labels.ts';
+import { PLAN_LABELS as W, busLine, dayText, forecastLines, forecastNote, forecastSpoken, ideaText, lotsText, priceText, stepText, ticketLine, whoseBuses, whoseLine, worthLine, worthText } from '../labels.ts';
 import { el } from '../page.ts';
 import { openFair, policyFor } from '../season-run.ts';
-import { STARTS, managerFromUrl } from '../settings.ts';
+import { STARTS } from '../settings.ts';
 import type { Settings } from '../settings.ts';
 import { busBill, busLot, gateWorth, otherTickets, parkingSpaces, scaleOf } from './facts.ts';
 import type { Deal } from './facts.ts';
@@ -16,7 +16,7 @@ import { setUpTabs } from './tabs.ts';
 
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
-const asked = readDay(location.search), given = asked.orders ?? [], base: Settings = { ...asked.settings, manager: managerFromUrl(location.search) };
+const asked = readDay(location.search), given = asked.orders ?? [], base = asked.settings;
 const { plan: _, ...unplanned } = base;
 const opening = openFair(base), policy = policyFor(unplanned, opening), managers = pricesOf(policy), worth = gateWorth(opening, policy), lot = busLot(opening);
 let prices = filled(base.plan, managers);
@@ -78,7 +78,7 @@ function show(): void {
   (bars.querySelector('[data-deal="good"]') as HTMLElement).style.width = `${scale.band[0] * 100}%`;
   (bars.querySelector('[data-deal="about"]') as HTMLElement).style.width = `${(scale.band[1] - scale.band[0]) * 100}%`;
   (Object.keys(W.scale) as Deal[]).forEach((deal, i) => { const name = bars.querySelectorAll('span')[i]!; name.textContent = W.scale[deal]; name.classList.toggle('here', deal === scale.deal); });
-  get('worth').textContent = worthLine(prices.gatePrice, scale);
+  get('worth').textContent = `${worthText(worth)} ${worthLine(prices.gatePrice, scale)}`;
   get('tickets').textContent = ticketLine(otherTickets(prices.gatePrice));
   get('bill').textContent = busLine(busBill(prices.parkAndRide, opening), lot);
   const ownDays = ownParts(prices, managers)?.parkAndRide !== undefined;
@@ -87,7 +87,7 @@ function show(): void {
   get('reset').setAttribute('aria-disabled', String(ownParts(prices, managers) === undefined));
   get('orders').textContent = given.length === 0 ? '' : same() ? W.ordersKept : W.ordersLeft;
   const now = settings(), orders = same() ? given : [];
-  get<HTMLAnchorElement>('run-link').href = withManager(seasonAddress(now, orders), now);
+  get<HTMLAnchorElement>('run-link').href = seasonAddress(now, orders);
   get<HTMLAnchorElement>('grounds-link').href = dayAddress(now, orders.at(-1)?.day ?? 0, orders);
 }
 
@@ -141,8 +141,6 @@ get('standing').append(...[[W.cash, formatMoney(opening.cash)], [W.loan, formatM
 get('spaces').textContent = `${formatCount(parkingSpaces(opening, policy))} spaces.`;
 get('wristband-note').textContent = W.wristbandNote;
 for (const [id, text] of [['expect-title', W.expect], ['ideas-title', W.ideas], ['buses-title', W.buses], ['buses-note', W.busesNote], ['run-link', W.run], ['grounds-link', W.grounds], ['reset', W.reset]] as const) get(id).textContent = text;
-get('grounds-note').textContent = groundsNote(base.manager) ?? '';
-get('grounds-note').hidden = groundsNote(base.manager) === null;
 get('reset').addEventListener('click', () => { if (ownParts(prices, managers)) set(managers); });
 setUpTabs(get('tabs'), [{ id: 'prices', name: W.tabs.prices, panel: get('prices') }, { id: 'vendors', name: W.tabs.vendors }, { id: 'staff', name: W.tabs.staff }, { id: 'security', name: W.tabs.security }]);
 show();

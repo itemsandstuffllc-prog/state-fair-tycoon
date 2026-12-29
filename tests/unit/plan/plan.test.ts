@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BOTS } from '@sim/bots.ts';
-import { dayAddress, followDay, planAddress, readDay, seasonAddress, withManager, writeOrders } from '../../../src/day/address.ts';
+import { dayAddress, followDay, planAddress, readDay, seasonAddress, writeOrders } from '../../../src/day/address.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import type { KeptOrder } from '../../../src/day/faults.ts';
+import { DAY } from '../../../src/day/settings.ts';
 import { planLine } from '../../../src/labels.ts';
 import { PLAN, filled, heldPrice, ownParts, pricesOf, readPlan, samePlan, stepLots, stepPrice, writePlan } from '../../../src/plan/plan.ts';
 import type { Plan, PricePart } from '../../../src/plan/plan.ts';
@@ -74,7 +75,10 @@ describe('the steps', () => {
     expect(stepPrice('gatePrice', 16.9, -1, 16.9)).toBe(16.5);
     expect(stepPrice('gatePrice', 16.5, 1, 16.9)).toBe(16.9);
   });
-  it('take a day through off, one lot, two lots and off', () => { expect([0, 1, 2, 3].map(stepLots)).toEqual([1, 2, 0, 0]); });
+  it('take a day through off, one, two and three lots and off, as many as the panel on the grounds allows', () => {
+    expect([0, 1, 2, 3, 4].map(stepLots)).toEqual([1, 2, 3, 0, 0]);
+    expect(PLAN.lots).toBe(DAY.steps.lots);
+  });
 });
 
 describe('the plan in the address', () => {
@@ -83,6 +87,13 @@ describe('the plan in the address', () => {
     expect(readPlan(writePlan(WHOLE))).toEqual(WHOLE);
     for (const part of PARTS) expect(readPlan(writePlan({ [part]: WHOLE[part] })), part).toEqual({ [part]: WHOLE[part] });
     expect(readPlan(writePlan({ parkingPrice: 0, parkAndRide: Array(12).fill(0) }))).toEqual({ parkingPrice: 0, parkAndRide: Array(12).fill(0) });
+  });
+  it('takes three lots, and still reads a plan written when two were the most', () => {
+    const three = [0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 3, 1];
+    expect(writePlan({ parkAndRide: three })).toBe('b000300000031');
+    expect(readPlan('b000300000031')).toEqual({ parkAndRide: three });
+    expect(readPlan('g11.5-p7-w41-b000200000010')).toEqual(WHOLE);
+    expect(readPlan('b000400000000')!.parkAndRide![3]).toBe(3);
   });
   it('is left out when there is none', () => {
     expect(readDay('?seed=4')).toEqual({ settings: settings({ seed: 4 }), day: 0, hour: null });
@@ -112,7 +123,7 @@ describe('the plan in the address', () => {
     expect(planAddress(settings())).toBe('./plan.html?seed=1&start=rundown');
     const s = settings({ manager: 'greedy' });
     expect(planAddress(s)).toBe('./plan.html?seed=1&start=rundown&manager=greedy');
-    expect(withManager(seasonAddress(s), s)).toBe('./index.html?seed=1&start=rundown&manager=greedy');
+    expect(seasonAddress(s)).toBe('./index.html?seed=1&start=rundown&manager=greedy');
     expect(managerFromUrl(query(planAddress(s)))).toBe('greedy');
     for (const bad of ['', '?manager=', '?manager=nobody', '?manager=toString']) expect(managerFromUrl(bad)).toBe('balanced');
   });

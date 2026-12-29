@@ -8,7 +8,7 @@ import type { Forecast, Idea } from './plan/forecast.ts';
 import { PLAN } from './plan/plan.ts';
 import type { Plan, PricePart, Prices } from './plan/plan.ts';
 import type { LoanDelay } from './season-run.ts';
-import { DEFAULT_SETTINGS, MANAGERS } from './settings.ts';
+import { MANAGERS } from './settings.ts';
 import type { ManagerId } from './settings.ts';
 
 // Plain words for the simulation's keys. The types make the build fail if the simulation adds a key that has no words here.
@@ -98,10 +98,10 @@ export const CARRY_LABELS = {
 /** What the season page says of the orders in its address before the season runs: that they are in it, or that they belong to another season. */
 export const HAND_LABELS = {
   kept: 'The orders you gave on the grounds are part of this season. The manager runs the days after your last one.',
-  left: 'The orders you gave on the grounds belong to another seed, start or inspection, so this season leaves them out. Change it back and they return.',
+  left: 'The orders you gave on the grounds belong to another seed, start, manager or inspection, so this season leaves them out. Change it back and they return.',
 };
 
-/** Which days of a season were played by hand, and who runs the rest, or null when nobody gave an order. `manager` is the one the season page has chosen. */
+/** Which days of a season were played by hand, and who runs the rest, or null when nobody gave an order. `manager` is the season's. */
 export function handLine(orders: readonly KeptOrder[], manager: ManagerId): string | null {
   const days = [...new Set(orders.map((o) => o.day))].sort((a, b) => a - b), last = days.at(-1);
   if (last === undefined) return null;
@@ -112,7 +112,6 @@ export function handLine(orders: readonly KeptOrder[], manager: ManagerId): stri
     `${names(days)} ${days.length > 1 ? 'were' : 'was'} played with the orders you gave on the grounds.`,
     ...(between.length > 0 ? [`You gave none on ${names(between)}.`] : []),
     ...(last < TUNABLES.calendar.seasonDays - 1 ? [`From day ${last + 2} on the ${MANAGERS[manager].toLowerCase()} manager runs the fair${people.length > 0 ? `, with your changes to ${listed(people)} still in place` : ''}.`] : []),
-    ...(manager !== DEFAULT_SETTINGS.manager && last < TUNABLES.calendar.seasonDays - 1 ? ['What was settled before opening, such as staff numbers, concerts and stand rents, stays as it was.'] : []),
   ].join(' ');
 }
 
@@ -209,9 +208,12 @@ export function whoseBuses(own: boolean, managersDays: number, manager: ManagerI
   return own ? `Your choice. The manager would run ${theirs}.` : `The ${MANAGERS[manager].toLowerCase()} manager's choice.`;
 }
 
+/** What guests think an adult ticket is worth, in dollars. */
+export const worthText = (worth: number): string => `Guests think an adult ticket to this fair is worth about ${formatPrice(worth)}.`;
+
 /** The sentence under the scale: how the price sits with what the fair offers, and what that does. */
 export function worthLine(price: number, { deal, costs }: Pick<Scale, 'deal' | 'costs'>): string {
-  const at = `Guests weigh the ticket against what the fair offers. At ${formatPrice(price)}`;
+  const at = `At ${formatPrice(price)}`;
   if (deal === 'good') return `${at} it is a good deal, so more of them come and no points are lost.`;
   if (deal === 'over') return `${at} it is more than this fair is worth to them. Fewer come, and those who do take points off for it.`;
   return `${at} it is about what this fair is worth to them, ${costs ? 'but a little above it, so they take a few points off' : 'so no points are lost'}.`;
@@ -285,10 +287,6 @@ export function ideaText({ id, prices }: Idea, changed: Forecast, now: Forecast)
 
 /** What a screen reader says once the forecast has changed. */
 export const forecastSpoken = (lines: ReturnType<typeof forecastLines>): string => lines.map(({ label, text, note }) => `${label}: ${text}.${note ? ` ${note}` : ''}`).join(' ');
-
-/** What the grounds page does differently from this page under any manager but the usual one, or null under that one. */
-export const groundsNote = (manager: ManagerId): string | null => (manager === DEFAULT_SETTINGS.manager ? null
-  : `The grounds page is always run by the ${MANAGERS[DEFAULT_SETTINGS.manager].toLowerCase()} manager, so what you leave to the manager here has that manager's prices there.`);
 
 /** Which prices of a season are the player's own, or null when the manager has set them all. */
 export function planLine(plan: Plan | undefined, manager: ManagerId): string | null {

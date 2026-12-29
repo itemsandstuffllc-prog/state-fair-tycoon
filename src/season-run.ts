@@ -9,7 +9,6 @@ import type { DayState } from '@sim/core/day.ts';
 import type { SeasonState } from '@sim/core/season.ts';
 import type { KeptOrder } from './day/faults.ts';
 import { withPlan } from './plan/plan.ts';
-import { DEFAULT_SETTINGS } from './settings.ts';
 import type { BalanceSwitch, DayContext, DayResult, FairState, Policy, SeasonResult } from '@sim/core/types.ts';
 import type { Settings } from './settings.ts';
 
@@ -87,32 +86,21 @@ function delayOf(opening: FairState, settled: FairState, paid: number, season: S
 }
 
 /**
- * What a manager can still decide once the fair is open, taken over from `next`, on top of a season that was set up by another one. Everything that was
- * booked, hired or signed before opening stays, so the season's books add up.
- */
-function takeOver(setUp: Policy, next: Policy): Policy {
-  const { gatePrice, parkingPrice, wristband, security, closeHour, beerCutoff, parkAndRide, coolingHotDaysOnly } = next;
-  return { ...setUp, gatePrice, parkingPrice, wristband, security, closeHour, beerCutoff, parkAndRide, coolingHotDaysOnly, chairlift: { ...setUp.chairlift, crew: next.chairlift.crew } };
-}
-
-/**
- * Plays season one a day at a time with the simulation's own steps, then settles the loan. By the game's own rules unless others are given. With `orders`
- * from the grounds the season is set up as the grounds page has it, the days up to the last order are played with them, and the manager of the settings
- * takes over from there, with the player's changes to staff, officers and crews still in place.
+ * Plays season one a day at a time with the simulation's own steps, then settles the loan. By the game's own rules unless others are given. The manager of
+ * the settings runs all of it. `orders` from the grounds are carried out on their days, and the player's changes to staff, officers and crews stay in place.
  */
 export async function playSeason(settings: Settings, hooks: RunHooks = {}, rules: readonly BalanceSwitch[] = GAME_RULES, orders: readonly KeptOrder[] = []): Promise<SeasonRun> {
   const bot = BOTS[settings.manager];
   const opening = openFair(settings, rules);
-  const chosen = policyFor(settings, opening), byHand = Math.max(-1, ...orders.map((o) => o.day)) + 1;
-  const policy = byHand > 0 ? policyFor({ ...settings, manager: DEFAULT_SETTINGS.manager }, opening) : chosen, after = settings.manager === DEFAULT_SETTINGS.manager ? policy : takeOver(policy, chosen);
+  const policy = policyFor(settings, opening);
   // The orders come with the words and places of the whole fair, so they are fetched only for a season that has some.
-  const carry = byHand > 0 ? await import('./day/carry.ts') : null;
+  const carry = orders.length > 0 ? await import('./day/carry.ts') : null;
   let stand = carry?.AS_PLANNED;
 
   let progress = beginSeason(opening, policy);
   for (let left = progress.contexts.length; left > 0; left--) {
     let day: DayState;
-    if (carry) ({ state: day, stand } = carry.playDay(opening, progress.days.length < byHand ? policy : after, progress, stand!, orders));
+    if (carry) ({ state: day, stand } = carry.playDay(opening, policy, progress, stand!, orders));
     else for (day = openDay(opening, policy, progress); !dayOver(day);) day = advanceHour(day);
     const booked = bookDay(progress, day);
     progress = booked.progress;
@@ -121,7 +109,7 @@ export async function playSeason(settings: Settings, hooks: RunHooks = {}, rules
   }
 
   const season = finishSeason(opening, policy, progress);
-  const { state, paid, missed } = collectLoan(opening, season, chosen);
+  const { state, paid, missed } = collectLoan(opening, season, policy);
   // Reputation settles in winter. The rest of what winter does belongs to season two and is dropped here.
   const next = state.fired ? state : winter(state, season, bot.policy(state, season), bot.buy(state, season), bot.works?.(state, season)).state;
   return {

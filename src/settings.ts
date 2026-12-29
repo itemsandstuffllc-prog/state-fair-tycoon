@@ -49,14 +49,19 @@ export const inspectionFromUrl = (query: string): boolean => new URLSearchParams
 /** The player's plan in a page's address, or nothing when there is none that makes sense. */
 export const planFromUrl = (query: string): Plan | undefined => readPlan(new URLSearchParams(query).get('plan') ?? '');
 
-/** The manager named in a page's address. Any but the usual one is named there, so that the season page and the planning page speak of the same. */
+/** The manager named in a page's address. An address that names none, or nobody the game knows, means the usual one. */
 export function managerFromUrl(query: string): ManagerId {
   const asked = new URLSearchParams(query).get('manager') ?? '';
   return Object.hasOwn(MANAGERS, asked) ? asked as ManagerId : DEFAULT_SETTINGS.manager;
 }
 
-/** The part of an address that carries a season's settings: the seed, the start, the inspection if it is booked and the player's plan if there is one. The manager is left out. */
-export const settingsQuery = ({ seed, start, inspection, plan }: Settings): Record<string, string> => ({ seed: String(seed), start, ...(inspection ? { inspection: '1' } : {}), ...(writePlan(plan) ? { plan: writePlan(plan) } : {}) });
+/** The part of an address that carries a season's settings: the seed, the start, the manager if it is not the usual one, the inspection if it is booked and the player's plan if there is one. */
+export const settingsQuery = ({ seed, start, manager, inspection, plan }: Settings): Record<string, string> => ({
+  seed: String(seed), start, ...(manager === DEFAULT_SETTINGS.manager ? {} : { manager }), ...(inspection ? { inspection: '1' } : {}), ...(writePlan(plan) ? { plan: writePlan(plan) } : {}),
+});
+
+/** Whether two settings are of the same season but for the player's plan. The orders given on the grounds belong to one such season, and are for no other. */
+export const sameSeason = (a: Settings, b: Settings): boolean => a.seed === b.seed && a.start === b.start && a.manager === b.manager && !a.inspection === !b.inspection;
 
 /** Reads a typed seed. Gives null for anything but a whole number from 0 to MAX_SEED. */
 export function parseSeed(text: string): number | null {

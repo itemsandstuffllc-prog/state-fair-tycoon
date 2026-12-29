@@ -1,10 +1,10 @@
 import { setUpCredits } from './credits.ts';
-import { dayAddress, keepAddress, planAddress, readDay, seasonAddress, withManager } from './day/address.ts';
+import { dayAddress, keepAddress, planAddress, readDay, seasonAddress } from './day/address.ts';
 import { fairName } from './fair-name.ts';
 import { DayTable, el, seasonSummary } from './page.ts';
 import { HAND_LABELS, handLine, inspectionText, planLine, walkText } from './labels.ts';
 import { inspectionPriceFor, playSeason } from './season-run.ts';
-import { DEFAULT_SETTINGS, MANAGERS, MAX_SEED, STARTS, inspectionFromUrl, managerFromUrl, parseSeed, startFromUrl } from './settings.ts';
+import { DEFAULT_SETTINGS, MANAGERS, MAX_SEED, STARTS, inspectionFromUrl, parseSeed, sameSeason, startFromUrl } from './settings.ts';
 import { formatCount, formatMoney } from './format.ts';
 import type { ManagerId, Settings } from './settings.ts';
 
@@ -19,7 +19,7 @@ const describe = (s: Settings): string => `${STARTS[s.start]}, season one, seed 
 
 // The orders of the grounds page come in the address. They were given in one season, and about what went on in it, so they are for no other.
 const played = readDay(location.search), given = played.orders ?? [];
-const same = (s: Settings): boolean => s.seed === played.settings.seed && s.start === played.settings.start && !s.inspection === !played.settings.inspection;
+const same = (s: Settings): boolean => sameSeason(s, played.settings);
 const ordersFor = (s: Settings): typeof given => (same(s) ? given : []);
 
 // What the player set before opening comes in the address too. The form does not change it.
@@ -79,7 +79,7 @@ for (const [id, name] of Object.entries(MANAGERS)) manager.append(el('option', {
 seed.value = String(parseSeed(new URLSearchParams(location.search).get('seed') ?? '') ?? DEFAULT_SETTINGS.seed);
 inspection.value = inspectionFromUrl(location.search) ? '1' : '';
 start.value = startFromUrl(location.search);
-manager.value = managerFromUrl(location.search);
+manager.value = played.settings.manager;
 showSettings();
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
@@ -87,7 +87,7 @@ get('controls').addEventListener('input', () => {
   showSettings();
   // The address keeps the choices, so opening it again brings them back.
   const settings = readSettings();
-  if (settings) keepAddress(`?${withManager(seasonAddress(settings, ordersFor(settings)), settings).split('?')[1]!}`);
+  if (settings) keepAddress(`?${seasonAddress(settings, ordersFor(settings)).split('?')[1]!}`);
 });
 get('controls').addEventListener('submit', async (event) => {
   event.preventDefault();

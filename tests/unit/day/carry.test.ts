@@ -237,30 +237,30 @@ describe('the season page', () => {
     expect(await net(settings({ seed: 1, manager: 'greedy' }))).toEqual(PINS.greedy);
     expect(await net(settings({ seed: 12, start: 'today' }))).toEqual(PINS.today);
   });
-  it('plays the days of the orders as they were played, whoever runs the rest', async () => {
-    const s = settings({ seed: 10 }), mine: DayResult[] = [], c = new DayController(s, undefined, { orders: EVERY });
-    for (let d = 0; d < 4; d++) { c.open(d, true); c.goTo(14); mine.push(c.report!.result); }
+  it('plays the days of the orders as they were played on the grounds, with one manager for the whole season', async () => {
     const nets = new Set<number>();
     for (const manager of ['balanced', 'greedy', 'cautious', 'baseline', 'no_security'] as ManagerId[]) {
-      const run = await playSeason({ ...s, manager }, {}, undefined, EVERY);
-      expect(run.season.days.slice(0, 4)).toStrictEqual(mine);
+      const s = settings({ seed: 10, manager }), mine: DayResult[] = [], c = new DayController(s, undefined, { orders: EVERY });
+      for (let d = 0; d < 12; d++) { c.open(d, true); c.goTo(14); mine.push(c.report!.result); }
+      const run = await playSeason(s, {}, undefined, EVERY);
+      expect(run.season.days, manager).toStrictEqual(mine);
       nets.add(run.season.net);
-      // Whoever comes after finds the prices of its own.
+      // Every manager has prices of its own, from the first day on.
       const gate = BOTS[manager].policy(openFair(s), null).gatePrice;
       if (manager === 'greedy') expect(gate).toBeGreaterThan(BOTS.balanced.policy(openFair(s), null).gatePrice);
     }
     expect(nets.size).toBeGreaterThan(3);
   });
-  it('books officers of days nobody touched under the manager of the form', async () => {
-    const orders = [at(0, 0, { kind: 'lots', to: 1 })], run = await playSeason(settings({ manager: 'no_security' }), {}, undefined, orders);
-    expect(run.season.days[0]!.securityCost).toBeGreaterThan(0);
-    expect(run.season.days.slice(1).map((d) => d.securityCost)).toEqual(Array(11).fill(0));
+  it('books officers of days nobody touched, and of the days played by hand, under the manager of the form', async () => {
+    const orders = [at(0, 0, { kind: 'lots', to: 1 })], run = await playSeason(settings({ manager: 'no_security' }), {}, undefined, orders), usual = await playSeason(settings(), {}, undefined, orders);
+    expect(run.season.days.map((d) => d.securityCost)).toEqual(Array(12).fill(0));
+    expect(usual.season.days[0]!.securityCost).toBeGreaterThan(0);
   });
   it('says which days were played by hand', () => {
     expect(handLine([], 'balanced')).toBeNull();
     expect(handLine([at(0, 0, { kind: 'lots', to: 1 })], 'balanced')).toBe('Day 1 (Wed) was played with the orders you gave on the grounds. From day 2 on the balanced manager runs the fair.');
     expect(handLine(EVERY, 'balanced')).toBe('Day 1 (Wed), Day 2 (Thu) and Day 4 (Sat) were played with the orders you gave on the grounds. You gave none on Day 3 (Fri). From day 5 on the balanced manager runs the fair, with your changes to staff, officers and chairlift crews still in place.');
-    expect(handLine([at(0, 0, { kind: 'lots', to: 1 })], 'greedy')).toBe('Day 1 (Wed) was played with the orders you gave on the grounds. From day 2 on the greedy manager runs the fair. What was settled before opening, such as staff numbers, concerts and stand rents, stays as it was.');
+    expect(handLine([at(0, 0, { kind: 'lots', to: 1 })], 'greedy')).toBe('Day 1 (Wed) was played with the orders you gave on the grounds. From day 2 on the greedy manager runs the fair.');
     expect(handLine([at(11, 0, { kind: 'lots', to: 1 })], 'balanced')).toContain('Day 12 (Sun) was played with');
     expect(handLine([at(11, 0, { kind: 'lots', to: 1 })], 'balanced')).not.toContain('From day');
   });

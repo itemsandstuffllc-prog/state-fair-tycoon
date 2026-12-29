@@ -1,9 +1,10 @@
 import type { Policy } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
+import { DAY } from '../day/settings.ts';
 import data from './plan.json';
 
-/** Every step, range and size of the planning page. The numbers live in plan.json: `steps` in dollars, `lots` the most bus lots on a day, `scale` as shares of what the gate is worth, `pause` and `slice` in milliseconds. */
-export const PLAN = data;
+/** Every step, range and size of the planning page. The numbers live in plan.json: `steps` in dollars, `scale` as shares of what the gate is worth, `pause` and `slice` in milliseconds. `lots`, the most bus lots on a day, is the limit of the changes panel on the grounds. */
+export const PLAN = { ...data, lots: DAY.steps.lots };
 
 /** What the player has set before opening. A part that is left out is the manager's own choice. */
 export interface Plan {
