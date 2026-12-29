@@ -52,21 +52,22 @@ describe('the showcase hall and the gallery', () => {
     });
   });
   it('see guests who walk round what stands there, cross the plaza to the door, and sit at the tables', () => {
-    const crowd = new Crowd(walks, CROWD.levels.high, 1, () => folkMaker(1)), door = walks.places.find((p) => p.id === `${hall.id}-1`)!, crossed = new Set<number>(), came = new Set<number>(), sat = new Set<number>();
+    const door = walks.places.find((p) => p.id === `${hall.id}-1`)!, crossed = new Set<number>(), came = new Set<number>(), sat = new Set<number>();
     let within = 0, steps = 0;
-    run(crowd, 3, 4.6, seenAt([hall.frame.x + 6, hall.frame.z], 90), () => {
+    // Three crowds: in one alone it can be that nobody sits down in these hours.
+    for (const seed of [1, 2, 3]) { const crowd = new Crowd(walks, CROWD.levels.high, seed, () => folkMaker(seed)); run(crowd, 3, 4.6, seenAt([hall.frame.x + 6, hall.frame.z], 90), () => {
       const { pose, move, seat, count } = crowd.figures, own = new Map(crowd.parties.flatMap((p) => p.folk.map((f) => [f, p] as const)));
       for (let i = 0; i < count; i++) {
         const x = pose[i * 4]!, z = pose[i * 4 + 1]!, p = own.get(move[i * 4 + 3]!)!;
         steps++;
-        if (p.place === tables && p.doing === 'stay') { if (seat[i]! > 0.4) sat.add(p.id); continue; }
+        if (p.place === tables && p.doing === 'stay') { if (seat[i]! > 0.4) sat.add(seed * 1e6 + p.id); continue; }
         if (all.some((s) => Math.hypot(s.at[0] - x, s.at[1] - z) < s.r - 0.15) || inside([x, z], hall.terrace)) within++;
-        if (inside([x, z], hall.plaza) && Math.hypot(x - door.at.x, z - door.at.z) > 12) { crossed.add(p.id); if (p.place === door) came.add(p.id); }
+        if (inside([x, z], hall.plaza) && Math.hypot(x - door.at.x, z - door.at.z) > 12) { crossed.add(seed * 1e6 + p.id); if (p.place === door) came.add(seed * 1e6 + p.id); }
       }
-    });
-    expect(steps).toBeGreaterThan(20_000); expect(within / steps).toBeLessThan(0.0005);
-    expect(crossed.size).toBeGreaterThan(10); expect(came.size).toBeGreaterThan(3); expect(sat.size).toBeGreaterThan(0);
-  }, 60_000);
+    }); }
+    expect(steps).toBeGreaterThan(60_000); expect(within / steps).toBeLessThan(0.0005);
+    expect(crossed.size).toBeGreaterThan(30); expect(came.size).toBeGreaterThan(15); expect(sat.size).toBeGreaterThanOrEqual(3);
+  }, 90_000);
 });
 
 describe('a party that takes its spots', () => {

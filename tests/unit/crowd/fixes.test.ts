@@ -111,11 +111,11 @@ describe('passers-by keep their spacing', () => {
     return out.sort((a, b) => a - b);
   };
   it('do not bunch on the food street or at the midway at a busy hour', () => {
-    // Before this was fixed the middle one was 17 to 19 on the street and 10 at the midway, and the largest 29 to 38 and 20.
-    const street = knots(1, saturday, 3.3, seenAt(-10, 80, 150)), midway = knots(1, evening, 10.3, seenAt(320, 60, 150));
-    expect(street[street.length >> 1]).toBeLessThanOrEqual(13); expect(street.at(-1)).toBeLessThanOrEqual(26);
-    expect(midway[midway.length >> 1]).toBeLessThanOrEqual(9); expect(midway.at(-1)).toBeLessThanOrEqual(16);
-  }, 90_000);
+    // Before this was fixed the middle one was 17 to 19 on the street and 10 at the midway, and the largest 29 to 38 and 20. Three crowds of each, since the largest knot of one hangs on a moment.
+    const street = [1, 2, 3].map((seed) => knots(seed, saturday, 3.3, seenAt(-10, 80, 150))), midway = [1, 2, 3].map((seed) => knots(seed, evening, 10.3, seenAt(320, 60, 150))), mean = (list: number[][], of: (l: number[]) => number): number => list.reduce((n, l) => n + of(l), 0) / list.length, middle = (l: number[]): number => l[l.length >> 1]!, largest = (l: number[]): number => l.at(-1)!;
+    expect(mean(street, middle)).toBeLessThanOrEqual(13); expect(mean(street, largest)).toBeLessThanOrEqual(26);
+    expect(mean(midway, middle)).toBeLessThanOrEqual(9); expect(mean(midway, largest)).toBeLessThanOrEqual(16);
+  }, 180_000);
   it('go on with their party when it does: nobody stays behind where it stood and talked', () => {
     const crowd = start(), seen = seenAt(-10, 80, 150);
     let far = 0, all = 0;
@@ -127,16 +127,17 @@ describe('passers-by keep their spacing', () => {
 describe('the main gate', () => {
   it('has its files share those who come between half past nine and ten', () => {
     const files = walks.doors.filter((d) => d.kind === 'gate' && d.file), through = files.map(() => 0);
-    for (const seed of [1, 2, 3]) {
+    // A file lets some thirty parties through in this half hour of one crowd, so it takes several to tell the files apart from chance.
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const crowd = start(seed), was = new Map<Party, number>();
       run(crowd, saturday, 0.02, 1, seenAt(-25, -715, 150), (hour) => { for (const p of crowd.parties) { const i = p.place?.kind === 'entry' && p.doing === 'line' ? files.findIndex((d) => walks.places[d.file!.entry] === p.place) : -1, old = was.get(p); if (hour > 0.5 && old !== undefined && old !== i) through[old]! += p.folk.length; if (i >= 0) was.set(p, i); else was.delete(p); } }, 0.2);
     }
     const all = through.reduce((a, b) => a + b, 0), even = 1 / files.length;
-    expect(all).toBeGreaterThan(600);
+    expect(all).toBeGreaterThan(1600);
     for (const n of through) { expect(n / all).toBeGreaterThan(even * 0.65); expect(n / all).toBeLessThan(even * 1.35); }
     // The four files of the middle opening take their half and no more.
     expect(Math.abs(through.slice(2, 6).reduce((a, b) => a + b, 0) / all - 0.5)).toBeLessThan(0.07);
-  }, 90_000);
+  }, 180_000);
 });
 
 describe('the audience of an act', () => {
@@ -157,7 +158,8 @@ describe('the audience of an act', () => {
       const crowd = start(1, most), inner = crowd as unknown as { x: Float32Array; z: Float32Array; shown: Uint8Array }, acts = new Map<number, { first: number; most: number; soon: number; late: number }>();
       let last = -1, ended = 0;
       run(crowd, saturday, 0.3, 9.5, seenAt(place.deck!.x, place.deck!.z, 60), (hour) => {
-        const here = crowd.parties.filter((q) => q.place === place && q.doing === 'stay' && !q.rising).flatMap((q) => q.folk.map((f, k) => ({ f, s: place.slots[q.spots[k]!]! }))).filter(({ f, s }) => inner.shown[f] && Math.hypot(inner.x[f]! - s.x, inner.z[f]! - s.z) < 0.4).length, act = actOn(i, hour);
+        const on = actOn(i, hour), here = crowd.parties.filter((q) => q.place === place && q.doing === 'stay' && !q.rising && (!on || q.show === on.number)).flatMap((q) => q.folk.map((f, k) => ({ f, s: place.slots[q.spots[k]!]! }))).filter(({ f, s }) => inner.shown[f] && Math.hypot(inner.x[f]! - s.x, inner.z[f]! - s.z) < 0.4).length, act = on;
+        // Those who are there early for the next act are not counted with the audience of this one.
         if (act) {
           const a = acts.get(act.number) ?? { first: 0, most: 0, soon: 0, late: 0 };
           acts.set(act.number, a); last = act.number; ended = hour;

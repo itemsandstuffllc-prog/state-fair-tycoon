@@ -2,7 +2,7 @@ import { lookOf } from '../grounds/buildings.ts';
 import { dropOffOf, furnitureOf, nearestWay } from '../grounds/layout.ts';
 import type { GroundsMap, Point } from '../grounds/map.ts';
 import { cornersOf } from '../grounds/pens.ts';
-import { showcasesOf } from '../grounds/showcase-plan.ts';
+import { SHOWCASE, showcasesOf } from '../grounds/showcase-plan.ts';
 import { closed, grow, inside, lengthOf, outward, pointAlong, turnTo } from '../grounds/shapes.ts';
 import { plainGrade, standLook } from '../grounds/stands.ts';
 import type { Grade } from '../grounds/stands.ts';
@@ -55,7 +55,8 @@ export function coversOf(map: GroundsMap, gradeOf: (index: number) => Grade = pl
     const spots = stop.rows.flatMap((z) => Array.from({ length: Math.floor(stop.wide / stop.gap) }, (_, i): Spot => { const [x, y] = at((i + 0.5) * stop.gap - stop.wide / 2, z); return { x, z: y, turn }; }));
     out.push({ id: 'bus-stop', kind: 'stop', dry: cornersOf({ x: m[0], z: m[1], turn, wide, deep }), spots });
   }
-  for (const h of showcasesOf(map)) for (const q of h.standing) if (q.kind === 'umbrella') out.push({ id: `${h.id}-umbrella`, kind: 'umbrella', dry: Array.from({ length: 16 }, (_, i): Point => [q.at[0] + Math.sin((i / 8) * Math.PI) * q.r, q.at[1] + Math.cos((i / 8) * Math.PI) * q.r]), spots: [] });
+  // The umbrella keeps dry what is under its shade as drawn. The round of ground it takes is wider, since the tables stand round it.
+  for (const h of showcasesOf(map)) for (const q of h.standing) if (q.kind === 'umbrella') out.push({ id: `${h.id}-umbrella`, kind: 'umbrella', dry: Array.from({ length: 16 }, (_, i): Point => [q.at[0] + Math.sin((i / 8) * Math.PI) * SHOWCASE.umbrella.shade.r, q.at[1] + Math.cos((i / 8) * Math.PI) * SHOWCASE.umbrella.shade.r]), spots: [] });
   // In the heat of the day the sun stands from the southeast to the southwest, so the shade of a tree lies to its north.
   furnitureOf(map).trees.oaks.forEach((t, i) => { const size = t.scale ?? 1; if (nearestWay([t.x, t.z], map.walkways).distance < tree.near) out.push({ id: `tree-shade-${i}`, kind: 'tree', dry: null, spots: tree.spots.map(([x, z]): Spot => ({ x: t.x + x! * size, z: t.z + z! * size, turn: turnTo([x!, z!]) })) }); });
   return out;

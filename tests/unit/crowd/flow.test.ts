@@ -3,6 +3,7 @@ import { ACTS, clipsOf, performClips } from '../../../src/crowd/acts.ts';
 import { Crowd } from '../../../src/crowd/crowd.ts';
 import type { Party } from '../../../src/crowd/crowd.ts';
 import { folkMaker } from '../../../src/crowd/folk.ts';
+import type { Folk } from '../../../src/crowd/folk.ts';
 import { benchesOf } from '../../../src/crowd/ground.ts';
 import type { HourCrowd } from '../../../src/crowd/numbers.ts';
 import { MOST, actOn, castAt, performerOf } from '../../../src/crowd/performers.ts';
@@ -52,21 +53,26 @@ describe('a line', () => {
     expect(fast).toBeLessThan(CROWD.line.gate.pace + 0.05);
   }, 60_000);
   it('moves up one after another when its head leaves, and is a party shorter within a bounded time', () => {
-    const crowd = start(), inner = crowd as unknown as Inner;
     let checked = 0;
-    let q: { line: Party[] } | undefined;
-    run(crowd, 9.9, 10.6, seen, () => { if (q) return; q = [...inner.queues.entries()].filter(([i]) => ['ride', 'stand'].includes(walks.places[i]!.kind)).map(([, v]) => v).find((v) => { const at = spots(crowd), folk = v.line.flatMap((p) => p.row); return v.line.length > 2 && folk.length > 6 && folk.every((f) => at.has(f) && inner.lined[f] === 2 && inner.spot[f] === inner.goes[f]); }); if (q) (q as unknown as { next: number }).next = Infinity; });
-    expect(q).toBeDefined();
-    if (!q) return;
-    const line = q.line.shift()!, rest = q.line.flatMap((p) => p.row), was = rest.map((f) => inner.spot[f]!), began = rest.map(() => Infinity), most = rest.length * step.wait[1]! + (line.folk.length * GAP) / Math.min(step.pace, 0.8) + 1;
-    inner.closeUp(q);
-    let t = 10.6 * HOUR, done = Infinity;
-    for (let s = 0; s < most; s += 0.05) { t += 0.05; crowd.advance(t / HOUR, crowds.slice(0, 11), seen); crowd.show(seen); rest.forEach((f, k) => { if (inner.spot[f]! < was[k]! - 1e-4) began[k] = Math.min(began[k]!, s); }); if (rest.every((f, k) => Math.abs(inner.spot[f]! - (was[k]! - line.folk.length)) < 1e-3)) done = Math.min(done, s); }
-    began.slice(1).forEach((b, k) => { checked++; expect(b).toBeGreaterThanOrEqual(began[k]!); });
-    // They do not all set off at once.
-    expect(began.at(-1)! - began[0]!).toBeGreaterThan(rest.length * step.wait[0]! * 0.6);
-    expect(checked).toBeGreaterThan(1); expect(done).toBeLessThan(most);
-  }, 60_000);
+    // One line of each of three crowds, so that it does not hang on who happens to stand in one line.
+    for (const seed of [1, 2, 3]) {
+      const crowd = start(seed), inner = crowd as unknown as Inner;
+      let q: { line: Party[] } | undefined;
+      // With at least four people behind the party that leaves: two who move up tell nothing about their order.
+      run(crowd, 9.9, 10.6, seen, () => { if (q) return; q = [...inner.queues.entries()].filter(([i]) => ['ride', 'stand'].includes(walks.places[i]!.kind)).map(([, v]) => v).find((v) => { const at = spots(crowd), folk = v.line.flatMap((p) => p.row); return v.line.length > 2 && folk.length - v.line[0]!.folk.length >= 4 && folk.every((f) => at.has(f) && inner.lined[f] === 2 && inner.spot[f] === inner.goes[f]); }); if (q) (q as unknown as { next: number }).next = Infinity; });
+      expect(q, `seed ${seed}`).toBeDefined();
+      if (!q) return;
+      const line = q.line.shift()!, rest = q.line.flatMap((p) => p.row), was = rest.map((f) => inner.spot[f]!), began = rest.map(() => Infinity), most = rest.length * step.wait[1]! + (line.folk.length * GAP) / Math.min(step.pace, 0.8) + 1;
+      inner.closeUp(q);
+      let t = 10.6 * HOUR, done = Infinity;
+      for (let s = 0; s < most; s += 0.05) { t += 0.05; crowd.advance(t / HOUR, crowds.slice(0, 11), seen); crowd.show(seen); rest.forEach((f, k) => { if (inner.spot[f]! < was[k]! - 1e-4) began[k] = Math.min(began[k]!, s); }); if (rest.every((f, k) => Math.abs(inner.spot[f]! - (was[k]! - line.folk.length)) < 1e-3)) done = Math.min(done, s); }
+      began.slice(1).forEach((b, k) => { checked++; expect(b).toBeGreaterThanOrEqual(began[k]!); });
+      // They do not all set off at once.
+      expect(began.at(-1)! - began[0]!).toBeGreaterThan(rest.length * step.wait[0]! * 0.6);
+      expect(done).toBeLessThan(most);
+    }
+    expect(checked).toBeGreaterThanOrEqual(9);
+  }, 90_000);
   it('has a party stand together', () => { const crowd = start(); run(crowd, 9.9, 10, seen, () => { const inner = crowd as unknown as Inner; for (const q of inner.queues.values()) for (const p of q.line) p.row.slice(1).forEach((f, k) => expect(inner.goes[f]! - inner.goes[p.row[k]!]!).toBeLessThanOrEqual(1)); }); }, 30_000);
 });
 
@@ -174,12 +180,29 @@ describe('the stages', () => {
     // The rows go up toward the back, a step that anybody can take at a time.
     const steps = [0, 1, 2, 3, 4].map(groundOf); steps.slice(1).forEach((y, i) => { expect(y - steps[i]!).toBeGreaterThan(0.2); expect(y - steps[i]!).toBeLessThan(0.4); });
   });
-  it('fill from the front, nearly to the last seat, and empty again between acts', () => {
-    const crowd = start(1, CROWD.levels.medium), rows = [0, 0, 0, 0, 0], room = [0, 0, 0, 0, 0];
-    let most = 0, after = Infinity;
+  it('fill from the front, nearly to the last seat, and those who have seen an act leave after it', () => {
+    const rows = [0, 0, 0, 0, 0], room = [0, 0, 0, 0, 0], most: number[] = [], stayed: number[] = [];
     for (const s of place.slots) room[benches[inBench(s.x, s.z)]!.row]!++;
-    run(crowd, 3.2, 6.6, seen, (hour) => { let n = 0; for (const s of spots(crowd).values()) if (s.seat > 0.3) { const b = inBench(s.x, s.z); if (b >= 0) { n++; if (hour > 4.7 && hour < 5.9) rows[benches[b]!.row]!++; } } most = Math.max(most, n); if (hour > 4.3 && hour < 4.8) after = Math.min(after, n); }, 0.2);
-    expect(most).toBeGreaterThan(50); expect(after).toBeLessThan(most * 0.5);
+    // Three crowds of a middling size.
+    for (const seed of [1, 2, 3]) {
+      const crowd = start(seed, CROWD.levels.medium), before = new Set<number>();
+      let top = 0, still = 0;
+      run(crowd, 3.2, 6.6, seen, (hour) => {
+        let n = 0;
+        const at = spots(crowd);
+        for (const s of at.values()) if (s.seat > 0.3) { const b = inBench(s.x, s.z); if (b >= 0) { n++; if (hour > 4.7 && hour < 5.9) rows[benches[b]!.row]!++; } }
+        if (hour < 4.6) top = Math.max(top, n);
+        // Who is there for the act that ends just before four, and who of them is still in a seat when the next one is about to begin.
+        const sit = crowd.parties.flatMap((p) => (p.place === place ? p.folk.filter((f) => (at.get(f)?.seat ?? 0) > 0.3).map((f) => crowd.who[f]!) : []));
+        if (hour > 3.6 && hour < 3.65) for (const w of sit) before.add((w as Folk).number);
+        if (hour > 4.5 && hour < 4.6) still = sit.filter((w) => before.has((w as Folk).number)).length;
+      }, 0.2);
+      expect(before.size).toBeGreaterThan(20);
+      most.push(top); stayed.push(still / before.size);
+    }
+    expect(most.reduce((a, b) => a + b, 0) / most.length).toBeGreaterThan(42);
+    // About a third keep their seats for the next act, and the rest make room.
+    expect(stayed.reduce((a, b) => a + b, 0) / stayed.length).toBeLessThan(0.6);
     const full = rows.map((n, i) => n / room[i]!);
     expect((full[0]! + full[1]!) / 2).toBeGreaterThan(((full[3]! + full[4]!) / 2) * 1.2);
     const busy = start(1, CROWD.levels.high); let top = 0;

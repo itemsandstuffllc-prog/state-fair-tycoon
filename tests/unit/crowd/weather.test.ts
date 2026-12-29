@@ -32,7 +32,8 @@ describe('the places to wait out of the weather', () => {
   it('are in every outdoor zone, under a roof or under a tree', () => {
     for (const z of [0, 1, 2, 3]) expect(sum(covers.filter((p) => p.zone === z && p.dry).map((p) => p.slots.length)), `zone ${z}`).toBeGreaterThan(40);
     expect(covers.some((p) => !p.dry)).toBe(true);
-    expect(walks.places.some((p) => p.kind === 'shade' && p.dry)).toBe(true);
+    // The umbrella on the plaza is drawn smaller now, and its seats stand outside it. So no place to rest is dry any more: whoever sits there goes under a roof when it rains.
+    expect(walks.places.some((p) => p.kind === 'shade' && p.dry)).toBe(false);
   });
   it('stand on ground that the roof over them keeps dry, and in nothing solid', () => {
     const dry = coversOf(map).flatMap((c) => (c.dry ? [c.dry] : []));

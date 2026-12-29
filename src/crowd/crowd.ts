@@ -77,8 +77,10 @@ export interface Party {
   young: boolean; children: number;
   /** On its way out after an act, so that it goes on without a chat where everybody comes out. */
   done: boolean;
-  /** The number of the act that it goes to a stage for. */
-  show: number;
+  /** The number of the act that it goes to a stage for, and how many it has seen from the same seats before that. */
+  show: number; seen: number;
+  /** It keeps its seats through the break and sees the next act too. */
+  again: boolean;
   /** Still outside the gates. */
   out: boolean;
   /** On its way under cover with what it bought in its hands. */
@@ -88,7 +90,7 @@ export interface Party {
 }
 
 /** A line at one place. */
-interface Queue { place: Place; line: Party[]; coming: number; next: number; most: number; minutes: number; /** How many places are taken, how many were before the last step up and until when they may still be, and the people as a row for that many. */ folk: number; /** How many have their place at the end kept and are a few steps away. */ due: number; was: number; until: number; row: Row; rowOf: number }
+interface Queue { place: Place; /** At a ride where people gather: it is loaded a few at a time, so that its usual line really stands there. */ lively: boolean; line: Party[]; coming: number; next: number; most: number; minutes: number; /** How many places are taken, how many were before the last step up and until when they may still be, and the people as a row for that many. */ folk: number; /** How many have their place at the end kept and are a few steps away. */ due: number; was: number; until: number; row: Row; rowOf: number }
 
 type Gaps = Record<'stand' | 'ride' | 'lift' | 'restroom' | 'service' | 'ticket' | 'entry' | 'exit', number>;
 
@@ -112,7 +114,7 @@ export interface Figures {
 
 /** What a party does where it stays, by the kind of place. At a stand or a ride this is after the line. */
 const BUSY: Partial<Record<PlaceKind, Act>> = { stand: 'eat', ride: 'board', lift: 'board', game: 'play', stage: 'stage', shade: 'rest', look: 'look', cover: 'rest' };
-const WALKS = ACTS.indexOf('walk'), LINE = ACTS.indexOf('line'), PAUSE = ACTS.indexOf('pause'), COME = DAY.zones.map((id) => (SET.young.come as Record<string, number>)[id] ?? 0), GAP = CROWD.places.gap, G_ROOM = CROWD.ground.most;
+const WALKS = ACTS.indexOf('walk'), LINE = ACTS.indexOf('line'), PAUSE = ACTS.indexOf('pause'), COME = DAY.zones.map((id) => (WANT.lively.come as Record<string, number>)[id] ?? 0), RIDES = DAY.zones.map((id) => WANT.lively.zones.includes(id)), GAP = CROWD.places.gap, G_ROOM = CROWD.ground.most;
 /** The size of a square patch of ground that the covers are listed by, in metres. */
 const PATCH = 30, patchOf = (x: number, z: number): number => Math.floor(x / PATCH) * 1000 + Math.floor(z / PATCH);
 const between = ([a, b]: readonly number[], t: number): number => a! + (b! - a!) * t;
@@ -175,6 +177,8 @@ export class Crowd {
   private readonly full = new Map<number, { act: number; most: number }>();
   /** For each zone the places with an inside, nearest to the zone first. */
   private readonly doorsNear: number[][];
+  /** In the rain, how many are on their way to each place with an inside. */
+  private readonly toDoor = new Map<number, number>();
   private readonly due = Array<number>(KINDS).fill(0);
   private serial = 0;
   private now = 0;
@@ -196,6 +200,8 @@ export class Crowd {
   private readonly brolly: Uint8Array;
   /** How many more people of each zone are to rest in the shade now, by the simulation's own share. */
   private readonly shadeRoom: number[] = Array<number>(ZONES).fill(0);
+  /** For each place under a tree that has more than one, all the places under it. */
+  private readonly shadeOf = new Map<number, number[]>();
   /** The places to wait out of the weather, by square patches of the ground. */
   private readonly covers = new Map<number, number[]>();
   private readonly heads = new Int32Array(4096); private readonly after: Int32Array; private readonly party: Int32Array;
@@ -238,6 +244,9 @@ export class Crowd {
     this.goalsIn = this.knotsIn.map((list) => { const every = Math.max(1, list.length / W.goals); return Array.from({ length: Math.min(W.goals, list.length) }, (_, i) => list[Math.floor(i * every)]!); });
     this.places.forEach((p, i) => this.indexOf.set(p, i));
     this.places.forEach((p, i) => { if (p.kind !== 'cover' && p.kind !== 'shade') return; const key = patchOf(p.at.x, p.at.z), list = this.covers.get(key); if (list) list.push(i); else this.covers.set(key, [i]); });
+    const trees = new Map<string, number[]>();
+    this.places.forEach((p, i) => { const tree = /^tree-(?:shade-)?(\d+)$/.exec(p.id)?.[1]; if (!tree) return; const list = trees.get(tree); if (list) list.push(i); else trees.set(tree, [i]); });
+    for (const list of trees.values()) if (list.length > 1) for (const i of list) this.shadeOf.set(i, list);
     const middle = this.knotsIn.map((list) => { const n = Math.max(1, list.length); return [list.reduce((a, k) => a + walks.knots[k]!.x, 0) / n, list.reduce((a, k) => a + walks.knots[k]!.z, 0) / n] as const; });
     this.doorsNear = middle.map(([mx, mz], z) => this.places.flatMap((p, i) => (p.inside ? [i] : [])).sort((a, b) => { const p = this.places[a]!, q = this.places[b]!; return (p.zone === z ? 0 : Math.hypot(p.at.x - mx, p.at.z - mz)) - (q.zone === z ? 0 : Math.hypot(q.at.x - mx, q.at.z - mz)); }).slice(0, 12));
     this.clear();
@@ -255,7 +264,7 @@ export class Crowd {
     for (const row of [...this.have, ...this.bound]) row.fill(0);
     for (const c of this.cells) c.length = 0;
     this.queues.clear(); this.taken.clear(); this.offAt.clear(); this.sent.clear(); this.full.clear();
-    this.places.forEach((p, i) => { if (p.line) this.queues.set(i, { place: p, line: [], coming: 0, next: 0, most: 1, minutes: 0, folk: 0, due: 0, was: 0, until: 0, row: [], rowOf: -1 }); else if (!p.inside) this.taken.set(i, new Uint8Array(p.slots.length)); });
+    this.places.forEach((p, i) => { if (p.line) this.queues.set(i, { place: p, lively: p.kind === 'ride' && (RIDES[p.zone]! || p.kids === true), line: [], coming: 0, next: 0, most: 1, minutes: 0, folk: 0, due: 0, was: 0, until: 0, row: [], rowOf: -1 }); else if (!p.inside) this.taken.set(i, new Uint8Array(p.slots.length)); });
   }
 
   /** The hour of the fair's clock that everybody lives in, counted from opening. */
@@ -275,7 +284,7 @@ export class Crowd {
     this.hour = crowds[last];
     this.wanted = wantedAt(crowds[last - 1], crowds[last], inHour(hour), this.most * T.room);
     if (last < 0) { if (this.parties.length || this.now > 0) this.clear(); this.now = this.control = now; return; }
-    if (jump || (first && now > T.jump)) { this.clear(); this.now = this.control = now; this.setLines(); this.fill(); for (const i of this.stages) this.seat(i); this.full.clear(); this.settleLines(); this.shelter(true); return; }
+    if (jump || (first && now > T.jump)) { this.clear(); this.now = this.control = now; this.setLines(); this.fill(); for (const i of this.stages) this.seat(i); this.full.clear(); this.settleLines(); for (let k = 0; k < COVER.passes; k++) this.shelter(true, k > 0); return; }
     const dt = now - this.now;
     this.now = now;
     if (dt <= 0) return;
@@ -306,8 +315,10 @@ export class Crowd {
   /** Twice a second of the fair's clock: lets people in, sends people home, and evens out the zones among those nobody can see. */
   private steer(): void {
     const sum = (list: number[][], k: number): number => list.reduce((n, row) => n + row[k]!, 0);
-    this.setLines(); this.countAges();
+    this.setLines(); this.countAges(); this.countDoors();
     for (const i of this.stages) { this.audience(i); this.gather(i); }
+    // In the rain those whom nobody sees go home first, so that the streets are not full of people on the long way out.
+    const wet = this.hour!.sky === 'rain';
     for (let k = 0; k < KINDS; k++) {
       const goal = sum(this.wanted.zones, k), here = sum(this.have, k) + this.outside[k]!, gap = goal - here;
       // The simulation's own arrivals, and a few more or fewer if the count has fallen behind.
@@ -315,7 +326,7 @@ export class Crowd {
       while (this.due[k]! >= 1 && this.free.length > 4) { const p = this.arrive(k); if (!p) break; this.due[k]! -= p.folk.length; }
       this.due[k] = Math.min(this.due[k]!, 30);
       let extra = here - goal;
-      for (let tries = 0; extra > 1.5 && tries < SET.young.tries; tries++) { const p = (tries % 3 === 1 ? this.byKids(k) : null) ?? this.fromFullest(k); if (!p) break; if (p.leaving || p.place?.kind === 'stage' || (tries < SET.young.tries * 0.75 && (p.doing === 'line' || this.waits(p)))) continue; if (this.goHome(p)) extra -= p.folk.length; }
+      for (let tries = 0; extra > 1.5 && tries < SET.young.tries; tries++) { const p = (tries % 3 === 1 ? this.byKids(k) : null) ?? this.fromFullest(k); if (!p) break; if (p.leaving || p.place?.kind === 'stage' || (tries < SET.young.tries * 0.75 && (p.doing === 'line' || this.waits(p) || (wet && !this.hidden(p))))) continue; if (this.goHome(p)) extra -= p.folk.length; }
       // Those out of sight are moved to where they belong.
       for (let tries = 0; tries < 30; tries++) {
         const p = this.fromFullest(k);
@@ -383,10 +394,20 @@ export class Crowd {
   /** True when a party stands where the weather of this hour does not reach it: under a roof in the rain, and in any shade in the heat. */
   sheltered(p: Party): boolean { return p.doing === 'inside' || (p.doing === 'stay' && !!p.place && (this.hour?.sky === 'rain' ? p.place.dry === true : p.place.kind === 'cover' || p.place.kind === 'shade')); }
 
-  /** The nearest place out of the weather that is open, has room for a party and is not too far on foot. -1 when there is none. In the heat people like shade best where somebody sits already. It asks how many they are and never who. */
+  /** How many people have a spot in the shade that a place is part of. Many a tree has two places: to rest right round its trunk, and to stand in its shade. */
+  private under(i: number): number { let n = 0; for (const k of this.shadeOf.get(i) ?? [i]) for (const u of this.taken.get(k)!) n += u; return n; }
+
+  /** True when a party is a few steps from a place that keeps the rain off, whether it has room or not. */
+  private besideCover(p: Party): boolean {
+    const [x, z] = this.spotOf(p), key = patchOf(x, z);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const i of this.covers.get(key + a * 1000 + b) ?? []) { const q = this.places[i]!; if (q.dry && q.slots.some((s) => Math.hypot(s.x - x, s.z - z) < COVER.beside)) return true; }
+    return false;
+  }
+
+  /** The nearest place out of the weather that is open, has room for a party and is not too far on foot. -1 when there is none. A shade that somebody has already counts as further off, by so much for each of them, so that people spread over all the shade there is. It asks how many they are and never who. */
   coverFor(p: Party): number {
     const [x, z] = this.spotOf(p), near: [number, number][] = [], reach = COVER.reach, n = Math.ceil(reach / PATCH), key = patchOf(x, z), hot = this.hour?.sky === 'heat';
-    for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (const i of this.covers.get(key + a * 1000 + b) ?? []) { const { at } = this.places[i]!, d = Math.hypot(at.x - x, at.z - z); if (d <= reach && this.places[i] !== p.place) near.push([d - (hot && this.taken.get(i)!.some((n) => n > 0) ? COVER.company : 0), i]); }
+    for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (const i of this.covers.get(key + a * 1000 + b) ?? []) { const { at } = this.places[i]!, d = Math.hypot(at.x - x, at.z - z); if (d <= reach && this.places[i] !== p.place) near.push([d + (hot ? this.under(i) * COVER.crowd : 0), i]); }
     near.sort((u, v) => u[0] - v[0]);
     for (const [, i] of near) { const place = this.places[i]!; if (this.open(place) && this.roomAt(i, p) && this.together(place, this.taken.get(i)!, p.folk.length, 0) && this.walks.farTo(place.knot)[p.knot]! <= COVER.way) return i; }
     return -1;
@@ -394,10 +415,12 @@ export class Crowd {
 
   /**
    * In the rain everybody who only waits goes under the nearest roof, awning or umbrella that has room. In the heat of the day people go to the shade until as many
-   * rest there as the simulation says. `now` puts them there at once, for a clock that has jumped, with a part of those who stroll, who would have gone there by then.
+   * rest there as the simulation says. `now` puts them there at once, for a clock that has jumped, `again` once more, with a part of those who stroll, who would have gone there by then.
    */
-  private shelter(now = false): void {
+  private shelter(now = false, again = false): void {
     const sky = this.hour?.sky;
+    // Once more after a jump in time only fills the shade up to what the simulation counts there.
+    if (again && (sky !== 'heat' || !this.hour!.resting.some((n) => n > 0))) return;
     this.shadeRoom.fill(0);
     if (!sky) return;
     // How many more of each zone's people are to rest in the shade.
@@ -409,7 +432,8 @@ export class Crowd {
     for (const p of [...this.parties]) {
       if (p.zone < 0 || !(this.waitsAbout(p) || (strolls && p.doing === 'walk' && !p.place && !p.leaving && p.bound < 0 && room[p.zone]! >= p.folk.length && this.next() < (now ? COVER.start : COVER.turn))) || this.sheltered(p) || room[p.zone]! < p.folk.length * 0.5) continue;
       const i = this.coverFor(p);
-      if (i < 0) continue;
+      // In the rain nobody stands about in the open beside a cover that is full: whoever finds no room goes on with their day.
+      if (i < 0) { if (sky === 'rain' && !now && this.besideCover(p)) this.finish(p); continue; }
       const fed = p.doing === 'stay' && p.busy === 'eat';
       room[p.zone]! -= p.folk.length;
       this.head(p, i);
@@ -431,7 +455,7 @@ export class Crowd {
     const slow = people.some((p) => p.thing === 'stroller') ? 0.92 : 1, young = people.some((p) => p.age === 0) ? 1.08 : 9;
     const p: Party = {
       id: this.serial, kind: k, people, folk, zone: -1, doing: 'walk', x0: 0, z0: 0, x1: 0, z1: 0, t0: this.now, t1: this.now, turn: 0, pace: Math.min(young, between(W.pace[k]!, this.next())) * slow, lane: between(W.lane, this.next()), half: Math.max(...people.map((q) => Math.abs(q.right))) + 0.25,
-      knot: 0, next: -1, goal: -1, place: null, door: null, leaving: false, bound: -1, spots: [], queued: false, through: false, entering: false, coming: false, busy: 'talk', row: rowOf(folk, people), via: [], file: false, side: 0, held: 0, stayed: 0, drift: 0, keep: 1, due: false, rising: false, young: forKids, children: people.reduce((n, q) => n + (q.age === 0 ? 1 : 0), 0), show: -1, done: false, out: false, fed: false, at: this.parties.length, cell: -1,
+      knot: 0, next: -1, goal: -1, place: null, door: null, leaving: false, bound: -1, spots: [], queued: false, through: false, entering: false, coming: false, busy: 'talk', row: rowOf(folk, people), via: [], file: false, side: 0, held: 0, stayed: 0, drift: 0, keep: 1, due: false, rising: false, young: forKids, children: people.reduce((n, q) => n + (q.age === 0 ? 1 : 0), 0), show: -1, seen: 0, again: false, done: false, out: false, fed: false, at: this.parties.length, cell: -1,
     };
     this.parties.push(p);
     this.looks++;
@@ -461,6 +485,13 @@ export class Crowd {
     for (const a of ages) a[0] = a[1] = 0;
     youngIn.fill(0); kidsIn.fill(0);
     for (const p of this.parties) { if (p.leaving) continue; const a = ages[p.young ? 1 : 0]!; a[0]! += p.children; a[1]! += p.folk.length; const z = p.bound >= 0 ? p.bound : p.zone; if (p.young && z >= 0) { youngIn[z]! += p.folk.length; kidsIn[z]! += p.children; } }
+  }
+
+  /** Counts who is on the way to each door in the rain, so that not everybody who goes through a building does so by the same one. */
+  private countDoors(): void {
+    this.toDoor.clear();
+    if (this.hour?.sky !== 'rain') return;
+    for (const p of this.parties) if (p.doing === 'walk' && p.place?.inside) { const i = this.indexOf.get(p.place)!; this.toDoor.set(i, (this.toDoor.get(i) ?? 0) + p.folk.length); }
   }
 
   /** Puts a party in a zone's count, or in none. */
@@ -573,13 +604,13 @@ export class Crowd {
     for (const d of out) { at -= d.share / (150 + this.toGate(d, p.knot)); if (at <= 0) { door = d; break; } }
     if (hidden) {
       const from = this.beforeSight(p.doing === 'inside' ? p.place!.knot : p.knot, door.knots[0]!);
-      if (from < 0) { this.gone(p, p.doing === 'inside' ? 'inside' : 'unseen'); return true; }
+      if (from < 0 || this.byAnotherWay()) { this.gone(p, p.doing === 'inside' ? 'inside' : 'unseen'); return true; }
       this.letGo(p); this.setDoing(p, 'walk'); this.put(p, from);
     }
     // From the middle of the fair it is a long way out. If everything is in sight, some go into a hall and are not seen again.
     const far = this.toGate(door, p.knot);
     p.leaving = true; this.setBound(p, -1); this.setZone(p, p.zone);
-    if (!hidden && far > W.far) { const near = this.nearDoor(p.knot, far * 0.7); if (near >= 0) { p.door = null; this.head(p, near); return true; } }
+    if (!hidden && far > W.far) { const near = this.nearDoor(p.knot, far * 0.7); if (near >= 0 && !this.soonGone(p.knot, door.knots[0]!, this.places[near]!.knot)) { p.door = null; this.head(p, near); return true; } }
     this.letGo(p); this.setDoing(p, 'walk');
     p.door = door; p.place = null; p.goal = door.knots[0]!;
     // Out through the main gate they go by the file with the shortest line.
@@ -593,7 +624,7 @@ export class Crowd {
   private nearDoor(knot: number, most: number): number {
     let best = -1, least = most;
     const { x, z } = this.walks.knots[knot]!;
-    this.places.forEach((p, i) => { if (!p.inside || this.hour!.closed[p.zone] || Math.abs(p.at.x - x) + Math.abs(p.at.z - z) > most * 1.4) return; const d = this.walks.farTo(p.knot)[knot]!, seems = d * (0.5 + this.next()); if (d < most && seems < least) { least = seems; best = i; } });
+    this.places.forEach((p, i) => { if (!p.inside || this.hour!.closed[p.zone] || Math.abs(p.at.x - x) + Math.abs(p.at.z - z) > most * 1.4) return; const d = this.walks.farTo(p.knot)[knot]!, seems = d * (0.5 + this.next()) * (1 + (this.toDoor.get(i) ?? 0) / COVER.spread.door); if (d < most && seems < least) { least = seems; best = i; } });
     return best;
   }
 
@@ -684,7 +715,8 @@ export class Crowd {
 
   /** Picks something to do in a zone and sets off for it. */
   private choose(p: Party, zone: number): void {
-    const spots = this.spots[zone]!, k = p.kind;
+    const spots = this.spots[zone]!, k = p.kind, more: Partial<Record<PlaceKind | 'stroll', number>> | null = this.hour!.sky === 'rain' ? null : p.young && COME[zone] ? WANT.lively.young : RIDES[zone] && Math.max(...this.hour!.waits.rides) <= 4 ? WANT.lively.rides : null;
+    // Among the rides people want the rides and the games most, for as long as the simulation has no long lines there. Those bring people of their own.
     // Whoever is by the barns' yards, or comes out of the barn beside them, often goes to the fence to look at the animals.
     if (zone === 4 && p.place?.kind !== 'look') {
       const near = spots.look.filter((i) => this.walks.farTo(this.places[i]!.knot)[p.knot]! < WANT.yard.far && this.open(this.places[i]!) && this.roomAt(i, p));
@@ -710,15 +742,26 @@ export class Crowd {
       if (i >= 0) { this.shadeRoom[zone]! -= p.folk.length; this.head(p, i); return; }
     }
     for (let tries = 0; tries < 6; tries++) {
-      let all = WANT.stroll[k]! * (tries < 5 ? 1 : 0);
-      const pulls = KINDS_OF_PLACE.map((kind) => { const w = spots[kind].length ? this.pull(kind, k, zone) : 0; all += w; return w; });
+      let all = WANT.stroll[k]! * (tries < 5 ? 1 : 0) * (more?.stroll ?? 1);
+      const pulls = KINDS_OF_PLACE.map((kind) => { const w = spots[kind].length ? this.pull(kind, k, zone) * (more?.[kind] ?? 1) : 0; all += w; return w; });
       let at = this.next() * all, chosen: PlaceKind | null = null;
       for (let i = 0; i < pulls.length; i++) { at -= pulls[i]!; if (at < 0) { chosen = KINDS_OF_PLACE[i]!; break; } }
       if (!chosen) break;
-      const place = this.pickPlace(p, this.forWhom(p, spots[chosen]));
-      if (place >= 0) { this.head(p, place); return; }
+      // On a hot day whoever wants to rest looks for the shade near them that has the fewest people.
+      const place = chosen === 'shade' && this.hour!.sky === 'heat' ? this.coverFor(p) : this.pickPlace(p, this.forWhom(p, spots[chosen]), more !== null);
+      if (place >= 0) { const from = more ? this.shortWay(p, this.places[place]!.knot) : -1; this.head(p, place); if (from >= 0) this.follow(p, from, WANT.lively.every); return; }
     }
-    this.stroll(p, zone);
+    this.stroll(p, zone, more !== null);
+  }
+
+  /** Among the rides and at the children's places, whoever is out of sight is put where they come into view of where they are going, as an audience is, so that these places do not wait for people who walk where nobody sees them. The knot, or -1 when they walk all the way. */
+  private shortWay(p: Party, goal: number): number {
+    if (p.doing === 'inside' || p.leaving || p.bound >= 0 || !this.hidden(p)) return -1;
+    const to = this.unseenBy(p, goal);
+    // Nobody is put in another zone on the way, and only so many come by one way that they are no crowd there. The rest walk.
+    if (to < 0 || to === p.knot || this.walks.knots[to]!.zone !== p.zone || (this.offAt.get(to) ?? -Infinity) > this.now) return -1;
+    this.tell(p, 'unseen'); this.letGo(p); this.put(p, to); this.watch?.(p.x0, p.z0, 'unseen', true);
+    return to;
   }
 
   /** The places of a list that a party picks from. One that came for the children's places goes to those where there are any, and only a few of the others do. */
@@ -728,14 +771,15 @@ export class Crowd {
     return own.length ? own : list;
   }
 
-  /** One of these places: open, with room, and not further than need be. */
-  private pickPlace(p: Party, list: readonly number[]): number {
+  /** One of these places: open, with room, and not further than need be. `near` looks at more of them and keeps closer, so that people go from ride to ride and not across the whole midway. */
+  private pickPlace(p: Party, list: readonly number[], near = false): number {
     let best = -1, least = Infinity;
-    for (let t = 0; t < W.look; t++) {
+    for (let t = 0; t < (near ? WANT.lively.look : W.look); t++) {
       const i = list[Math.floor(this.next() * list.length)]!, place = this.places[i]!;
       if (!this.open(place) || i === (p.place ? this.indexOf.get(p.place)! : -1) || !this.roomAt(i, p)) continue;
-      const line = place.line ? this.queues.get(i)!.line.length : 0, sort = place.kind === 'stand' ? this.hour!.appetite[place.sort]! : place.kind === 'ride' ? 1 + this.hour!.waits.rides[place.sort]! * 0.05 : 1;
-      const d = ((this.walks.farTo(place.knot)[p.knot]! + 30) * (0.5 + this.next()) * (1 + line * 0.05)) / Math.max(0.2, sort);
+      const far = this.walks.farTo(place.knot)[p.knot]!, line = place.line ? this.queues.get(i)!.line.length : 0, sort = place.kind === 'stand' ? this.hour!.appetite[place.sort]! : place.kind === 'ride' ? 1 + this.hour!.waits.rides[place.sort]! * 0.05 : 1;
+      if (near && far > WANT.lively.far && !this.hidden(p)) continue;
+      const d = ((far + (near ? 8 : 30)) * (0.5 + this.next()) * (1 + line * 0.05)) / Math.max(0.2, sort);
       if (d < least) { least = d; best = i; }
     }
     return best;
@@ -745,6 +789,8 @@ export class Crowd {
   private roomAt(i: number, p: Party): boolean {
     const q = this.queues.get(i), n = p.folk.length;
     // A long line loses people at its head while others are still on their way to it, so more may set off than fit in it at once.
+    // A ride where people gather has more on their way to it than its usual line, and never more in the line. Those out of sight leave the most of it to people near by, who are there sooner.
+    if (q?.lively && q.minutes <= 4) return q.folk + n <= Math.max(q.most, n) && q.coming + n <= Math.max(q.most * WANT.lively.ahead * (this.seen && this.hidden(p) ? WANT.lively.unseen : 1), n);
     if (q) return q.coming + n <= Math.max(q.minutes > 4 ? q.most * L.ahead : q.most, n);
     const used = this.taken.get(i);
     return !used || used.reduce((a, b) => a - (b ? 1 : 0), this.places[i]!.kind === 'stage' ? this.audience(i) : used.length) >= n;
@@ -774,6 +820,7 @@ export class Crowd {
   private gather(i: number): void {
     const S = WANT.show, next = nextAct(i, this.clock), wait = next?.wait ?? Infinity, early = S.early * DAY.secondsPerHour, place = this.places[i]!, hour = this.hour!;
     if (wait <= 0 || wait > early || hour.closed[place.zone] || hour.storm) return;
+    if (place.slots[0]?.ways) { this.gatherSeats(i, next!.number, wait); return; }
     const act = next!.number, goal = this.crowdFor(i) * Math.min(1, (early - wait) / (S.ramp * DAY.secondsPerHour)), used = this.taken.get(i)!, freeFrom = new Float64Array(used.length), here = this.have[place.zone]!, far = this.walks.farTo(place.knot);
     let booked = 0;
     for (const p of this.parties) {
@@ -805,11 +852,73 @@ export class Crowd {
     }
   }
 
+  /**
+   * The same for the theater, where every seat has a way round the benches and the whole audience would have to change in the short break. Everybody has a time of
+   * their own to be in their seat, spread from well before the end of the act before to just before the start. Whoever comes while that act is on takes a free seat and waits there.
+   * A few more are asked than would come now, since the fair fills up until the act begins.
+   */
+  private gatherSeats(i: number, act: number, wait: number): void {
+    const S = WANT.show, Q = S.seats, h = DAY.secondsPerHour, place = this.places[i]!, used = this.taken.get(i)!, freeFrom = new Float64Array(used.length), here = this.have[place.zone]!, goal = Math.min(place.slots.length * (place.fill ?? 1), this.crowdFor(i) * S.more) * Math.min(1, (S.early * h - wait) / (Q.ramp * h));
+    let booked = 0;
+    for (const p of this.parties) {
+      if (p.place !== place || p.rising) continue;
+      const mine = p.show === act || (p.again && p.show === act - 1);
+      if (mine) booked += p.folk.length;
+      for (const s of p.spots) freeFrom[s] = Math.max(freeFrom[s]!, mine || p.doing !== 'stay' ? Infinity : p.t1 + S.rise);
+    }
+    const all = here.reduce((n, m, k) => n + m * WANT.stage[k]!, 0);
+    for (let tries = 0; booked + 1 <= goal && tries < S.tries; tries++) {
+      let at = this.next() * all, k = 0;
+      while (k < KINDS - 1 && (at -= here[k]! * WANT.stage[k]!) > 0) k++;
+      const list = this.cells[place.zone * KINDS + k]!, p = list[Math.floor(this.next() * list.length)];
+      if (!p || p.leaving || p.bound >= 0 || p.entering || p.coming || p.doing === 'line' || p.queued || p.place?.kind === 'stage' || p.show === act - 1 || booked + p.folk.length > goal + 1) continue;
+      const hidden = this.hidden(p);
+      // Those who stroll near by are asked first: they can be there early. Whoever is in sight is called away from nothing.
+      if (hidden ? tries < Q.nearby : p.doing !== 'walk' || p.place) continue;
+      const from = hidden ? this.unseenBy(p, place.knot) : p.knot;
+      if (from < 0) continue;
+      const way = this.metresTo(from, place.knot), least = (way + this.toSeat.get(i)!) / p.pace + Q.slack;
+      if (least > wait - Q.last || (!hidden && way > Q.near)) continue;
+      let come = hidden ? between([Math.max(least, wait - Q.first * h), wait - Q.last], this.next()) : least, spots: number[] | null = null;
+      // Whoever is in sight comes at once and takes a seat that is free now. Whoever comes late leaves the seats that are free now to those who come early. When no seat is free by then it comes later, if it is still out of sight.
+      for (let t = 0; t < (hidden ? Q.looks : 1) && !spots && come <= wait - Q.last * 0.5; t++) { const by = hidden ? this.now + come : 0, late = hidden && come > wait - Q.first * h * 0.5; spots = (late && this.together(place, used.map((n, s) => (n && freeFrom[s]! <= by ? 0 : 1)), p.folk.length)) || this.together(place, used.map((_, s) => (freeFrom[s]! > by ? 1 : 0)), p.folk.length); if (!spots) come += (wait - Q.last * 0.5 - come) * (t < Q.looks - 2 ? this.next() : 1) + 0.01; }
+      if (!spots || come > wait) continue;
+      const rest = hidden ? come - least : 0;
+      if (hidden) { this.tell(p, p.doing === 'inside' ? 'inside' : 'unseen'); this.letGo(p); this.setDoing(p, 'walk'); this.put(p, from); this.watch?.(p.x0, p.z0, 'unseen', true); }
+      this.head(p, i, spots); p.show = act;
+      if (hidden) this.follow(p, from, S.headway, rest);
+      for (const s of spots) freeFrom[s] = Infinity;
+      booked += p.folk.length;
+    }
+  }
+
+  /** How many metres it is on foot from a knot to a goal. Unlike farTo it does not count grass and tight ways as longer. */
+  private metresTo(from: number, goal: number): number {
+    const way = this.walks.wayTo(goal), { knots } = this.walks;
+    let long = 0;
+    for (let k = from, n = 0; k !== goal && n < 1500; n++) { const to = way[k]!; if (to < 0) break; long += Math.hypot(knots[to]!.x - knots[k]!.x, knots[to]!.z - knots[k]!.z); k = to; }
+    return long;
+  }
+
   /** After a jump in time the audience of an act that is on is in place already, and some of that of one that begins soon. */
   private seat(i: number): void {
-    const S = WANT.show, on = actOn(i, this.clock), next = nextAct(i, this.clock), wait = on ? 0 : next?.wait ?? Infinity, place = this.places[i]!, hour = this.hour!, used = this.taken.get(i)!;
-    if (wait > S.soon || hour.closed[place.zone] || hour.storm) return;
-    const act = on ? on.number : next!.number, goal = this.crowdFor(i) * (1 - wait / S.soon);
+    const S = WANT.show, on = actOn(i, this.clock), next = nextAct(i, this.clock), wait = on ? 0 : next?.wait ?? Infinity, place = this.places[i]!, hour = this.hour!;
+    if (hour.closed[place.zone] || hour.storm) return;
+    // Whoever is on the way there already has come by now.
+    for (const p of [...this.parties]) if (p.place === place && p.doing === 'walk' && !p.leaving && !p.entering && !p.coming && (on || wait <= S.soon)) { this.put(p, place.knot); this.reach(p); }
+    if (slotsHaveWays(place)) {
+      // At the theater those of the act that is on are there, and as many of those for the next one as would have come by now or have stayed for it.
+      const Q = S.seats, h = DAY.secondsPerHour, to = next?.wait ?? Infinity, come = Math.min(1, Math.max(0, (Q.first * h - to) / (Q.first * h - Q.last))), all = Math.min(place.slots.length * (place.fill ?? 1), this.crowdFor(i) * S.more);
+      if (on) this.seatFor(i, on.number, all);
+      if (next && to < Q.first * h) this.seatFor(i, next.number, all * (1 - Q.again) * come + (on ? 0 : all * Q.again));
+      return;
+    }
+    if (wait <= S.soon) this.seatFor(i, on ? on.number : next!.number, this.crowdFor(i) * (1 - wait / S.soon));
+  }
+
+  /** Puts people of a stage's zone in its audience at once, until so many are there for an act. */
+  private seatFor(i: number, act: number, goal: number): void {
+    const S = WANT.show, place = this.places[i]!, used = this.taken.get(i)!;
     let here = this.parties.reduce((n, p) => n + (p.place === place && p.show === act ? p.folk.length : 0), 0);
     for (let tries = 0; here + 1 <= goal && tries < S.tries * 8; tries++) {
       const list = this.cells[place.zone * KINDS + (tries % KINDS)]!, p = list[Math.floor(this.next() * list.length)];
@@ -834,9 +943,15 @@ export class Crowd {
     if (used && !spots) { this.stroll(p, place.zone); return; }
     this.letGo(p); this.setDoing(p, 'walk');
     p.through = false; p.place = place; p.goal = place.knot;
-    if (q) { q.coming += p.folk.length; p.queued = true; } else if (used && spots) { for (const at of nearAdults(place.slots, spots, p.people)) { used[at]!++; p.spots.push(at); } if (place.kind === 'stage') p.show = actAt(i, this.clock); }
+    if (q) { q.coming += p.folk.length; p.queued = true; } else if (used && spots) { for (const at of nearAdults(place.slots, spots, p.people)) { used[at]!++; p.spots.push(at); } if (place.kind === 'stage') { p.show = this.actFor(i); p.seen = 0; p.again = false; } }
     if (was === 'inside') { this.comeOut(p); return; }
     this.leg(p);
+  }
+
+  /** The number of the act that somebody comes for who sets off for a stage now. Whoever turns up at the theater well into an act takes a seat and waits there for the next one. */
+  private actFor(i: number): number {
+    const on = this.places[i]!.slots[0]?.ways ? actOn(i, this.clock) : null, after = on && on.since > WANT.show.seats.join * DAY.secondsPerHour ? nextAct(i, this.clock) : null;
+    return after ? after.number : actAt(i, this.clock);
   }
 
   /** Free spots at a place for a whole party, close to each other. Null when there are none. */
@@ -852,13 +967,14 @@ export class Crowd {
   }
 
   /** Walks to a knot somewhere in a zone. */
-  private stroll(p: Party, zone: number): void {
+  private stroll(p: Party, zone: number, short = false): void {
     const all = this.goalsIn[zone]!, own = COME[zone] ? all.filter((k) => this.walks.kidKnots.has(k) === p.young) : all, list = own.length ? own : all, was = p.doing, out = p.place;
     let best = p.knot, least = Infinity;
     for (let t = 0; t < 4; t++) { const k = list[Math.floor(this.next() * list.length)]!, far = this.walks.farTo(k)[p.knot]!; if (far > 25 && far * (0.6 + this.next()) < least) { least = far; best = k; } }
+    const at = this.walks.knots[best]!, from = short && this.inSight(at.x, at.z) ? this.shortWay(p, best) : -1;
     this.letGo(p); this.setDoing(p, 'walk');
     p.goal = best;
-    if (was === 'inside' && out) { p.place = out; this.comeOut(p); p.place = null; } else { p.place = null; this.leg(p); }
+    if (was === 'inside' && out) { p.place = out; this.comeOut(p); p.place = null; } else { p.place = null; this.leg(p); if (from >= 0) this.follow(p, from, WANT.lively.every); }
   }
 
   /** Gives back whatever a party holds at a place: its spots, or its place in a line. */
@@ -887,12 +1003,22 @@ export class Crowd {
     if (q && (next === p.goal || Math.hypot(q.place.at.x - x, q.place.at.z - z) < W.round) && this.toEnd(p, q, x, z)) return;
     // A knot where people stand in a line now is passed over for the one after it.
     for (let k = 0; k < 4 && next !== p.goal && this.amongLines(walks.knots[next]!.x, walks.knots[next]!.z); k++) { const on = walks.wayTo(p.goal)[next]!, to = walks.knots[on]!; if (walks.ground.roomAlong([x, z], [to.x, to.z]) < 0.3) break; next = on; }
+    if (this.hour?.sky === 'rain') next = this.anotherWay(p, next);
     p.next = next;
     const a = walks.knots[next]!;
     if (next === p.goal) { this.go(p, a.x, a.z, x, z); return; }
     // On the right hand side of the way, as far over as it is clear both on this piece and on the next.
     const after = walks.wayTo(p.goal)[next]!, room = Math.max(0, Math.min(walks.roomOf(p.knot, next), walks.roomOf(next, after)) - p.half * 0.7) * (this.gateKnots.has(next) ? p.lane * 1.8 - 0.85 : p.leaving ? p.lane * 1.25 - 0.3 : p.lane), b = walks.knots[after]!, dx = b.x - here.x, dz = b.z - here.z, long = Math.hypot(dx, dz) || 1;
     this.go(p, a.x - (dz / long) * room, a.z + (dx / long) * room, x, z);
+  }
+
+  /** In the rain people keep closer to the buildings, and with their umbrellas up a crowd that all takes the one shortest way looks like a heap. So each keeps to a side of its own, by its number, among the ways on from here that are hardly longer. */
+  private anotherWay(p: Party, next: number): number {
+    const { walks } = this, at = walks.knots[p.knot]!, to = walks.knots[next]!, far = walks.farTo(p.goal), here = far[p.knot]! + COVER.spread.detour, ways = walks.links[p.knot]!.filter((l) => l.to === next || (l.to < walks.own && l.room > W.room && walks.knots[l.to]!.zone >= 0 && far[l.to]! < far[p.knot]! - COVER.spread.on && l.cost + far[l.to]! < here && !this.amongLines(walks.knots[l.to]!.x, walks.knots[l.to]!.z)));
+    if (ways.length < 2) return next;
+    // From the left of the straight way to the right of it.
+    const long = Math.hypot(to.x - at.x, to.z - at.z) || 1, off = (k: number): number => ((walks.knots[k]!.z - at.z) * (to.x - at.x) - (walks.knots[k]!.x - at.x) * (to.z - at.z)) / long / (Math.hypot(walks.knots[k]!.x - at.x, walks.knots[k]!.z - at.z) || 1);
+    return ways.sort((a, b) => off(a.to) - off(b.to) || a.to - b.to)[Math.floor(((p.id * 0.618034) % 1) * ways.length)]!.to;
   }
 
   /** Sends a party to the end of the line it is bound for. False when there is no clear way to it from here. */
@@ -990,7 +1116,7 @@ export class Crowd {
   /** Goes on to whatever comes after what a party has just finished. */
   private on(p: Party): void {
     if (p.doing === 'inside') { this.leave(p); return; }
-    if (p.doing === 'stay') { if (this.rise(p)) return; this.finish(p); return; }
+    if (p.doing === 'stay') { if (this.staysOn(p) || this.rise(p)) return; this.finish(p); return; }
     if (p.doing === 'line') { p.t1 = this.now + 1e6; return; }
     if (p.entering) { p.entering = false; if (p.leaving) { this.gone(p, 'inside'); return; } this.setDoing(p, 'inside'); this.hold(p, between((STAY as Record<string, number[]>)[p.place!.kind]!, this.next()) * (p.through ? 0.04 : p.zone > 3 ? 1.3 : 1)); return; }
     if (p.via.length) { const { at: [x, z], file } = p.via.shift()!; const [fromX, fromZ] = this.spotOf(p); p.file = file; this.toward(p, x, z, fromX, fromZ); return; }
@@ -1011,7 +1137,7 @@ export class Crowd {
     const at = this.walks.knots[p.knot]!;
     if ((p.bound < 0 && !p.leaving) || this.inSight(at.x, at.z)) return false;
     if (p.through && p.bound >= 0) { const to = p.bound; p.through = false; this.setBound(p, -1); this.moveTo(p, to); return true; }
-    const from = this.beforeSight(p.knot, p.goal), end = this.walks.knots[p.goal]!;
+    const across = this.beforeSight(p.knot, p.goal), end = this.walks.knots[p.goal]!, from = across >= 0 && !this.inSight(end.x, end.z) && this.byAnotherWay() ? -1 : across;
     if (from < 0 && p.leaving) { this.gone(p, 'unseen'); return true; }
     const to = from >= 0 ? from : this.inSight(end.x, end.z) ? p.knot : this.unseenIn(p.bound, p.goal);
     if (to === p.knot) return false;
@@ -1049,8 +1175,8 @@ export class Crowd {
     if (q && !gate && !p.leaving && q.line.reduce((n, o) => n + o.folk.length, p.folk.length) > place.slots.length) { this.finish(p); return; }
     if (q && (gate || !p.leaving)) { this.setDoing(p, 'line'); if (p.due) { p.due = false; q.due -= p.folk.length; } q.line.push(p); for (const f of p.folk) this.lined[f] = 1; this.hold(p, 1e6); this.closeUp(q); if (q.line.length === 1) q.next = this.now + this.served(q, p); return; }
     if (place.inside) { this.goIn(p); return; }
-    // Whoever has the seat of somebody who is still in it waits outside until it is free.
-    if (place.kind === 'stage' && p.spots.some((s) => this.taken.get(i)![s]! > 1)) { this.hold(p, WANT.show.wait); return; }
+    // Whoever has the seat of somebody who is still in it, and will be when they come to it, waits outside until it is free.
+    if (place.kind === 'stage' && p.spots.some((s) => this.taken.get(i)![s]! > 1) && (this.hidden(p) || !this.freeInTime(p, place))) { this.hold(p, WANT.show.wait); return; }
     this.setDoing(p, 'stay'); p.busy = p.fed && place.kind === 'cover' ? 'eat' : BUSY[place.kind] ?? 'talk'; p.fed = false;
     // A party goes in round one end of a row, all together.
     const way = p.spots.reduce((n, s) => n + (place.slots[s]!.ways ? lengthOf(place.slots[s]!.ways![0]) - lengthOf(place.slots[s]!.ways![1]) : 0), 0) > 0 ? 1 : 0;
@@ -1059,8 +1185,34 @@ export class Crowd {
     // Whoever is in place before an act stays to its end, and leaves some time after.
     const end = this.showEnd(i) && Math.max(this.showEnd(i), (endOf(i, p.show) - this.clock) * DAY.secondsPerHour);
     const stay = far / p.pace + between((STAY as Record<string, number[]>)[place.kind === 'look' && place.zone === 4 ? 'yard' : place.kind]!, this.next());
-    if (end) { const last = Math.max(far / p.pace + 12, end) + between(STAY.after, this.next()); this.hold(p, place.slots[0]!.ways || !this.playing(i) || p.show !== actAt(i, this.clock) ? last : Math.min(last, stay)); return; }
+    if (end && place.slots[0]!.ways) { this.hold(p, this.seatedFor(p, i, end, far / p.pace)); return; }
+    if (end) { const last = Math.max(far / p.pace + 12, end) + between(STAY.after, this.next()); this.hold(p, !this.playing(i) || p.show !== actAt(i, this.clock) ? last : Math.min(last, stay)); return; }
     this.hold(p, stay);
+  }
+
+  /** How long a party keeps its seats at the theater, with the walk to them: some stay on for the next act, a few leave before the end, and the rest go little by little after it. */
+  private seatedFor(p: Party, i: number, end: number, walk: number): number {
+    const S = WANT.show.seats, least = walk + S.least, part = this.next(), after = nextAct(i, endOf(i, p.show) - 1e-6);
+    // Nobody sits through more than two acts.
+    p.again = p.seen < 1 && after !== null && after.number === p.show + 1 && part < S.again;
+    return Math.max(least, part >= S.again && part < S.again + S.leave ? end - this.next() * S.out * DAY.secondsPerHour : end + between(S.after, this.next()));
+  }
+
+  /** Keeps its seats for the next act when the one it came for is over. False when it does not. */
+  private staysOn(p: Party): boolean {
+    const { place } = p;
+    if (!p.again || !place) return false;
+    const i = this.indexOf.get(place)!, next = p.show + 1, end = (endOf(i, next) - this.clock) * DAY.secondsPerHour;
+    p.again = false;
+    if (this.hour!.closed[place.zone] || this.hour!.storm || end <= 0) return false;
+    p.show = next; p.seen++;
+    this.hold(p, this.seatedFor(p, i, end, 0));
+    return true;
+  }
+
+  /** True when those who sit in a party's seats now will have left them before it can be there. */
+  private freeInTime(p: Party, place: Place): boolean {
+    return p.spots.every((s) => { const come = this.now + Math.min(...(place.slots[s]!.ways ?? [[]]).map(lengthOf)) / p.pace - WANT.show.seats.room; return this.parties.every((o) => o === p || o.place !== place || o.rising || !o.spots.includes(s) || (o.doing === 'stay' && !o.again && o.t1 < come)); });
   }
 
   /** Gets up from between the benches and goes out round the end of the row. False when there is nothing to go round, or nobody to see it. */
@@ -1114,6 +1266,8 @@ export class Crowd {
 
   /** Stands about for a while: a rest at the side of the way, or a chat, everybody turned to each other. */
   private talk(p: Party): void {
+    // In the rain nobody stops to do that beside a cover: they go under it, or on when it is full.
+    if (this.hour?.sky === 'rain') { const i = this.coverFor(p); if (i >= 0) { this.head(p, i); return; } const was = p.goal; if (this.besideCover(p)) { this.stroll(p, p.zone); if (p.goal !== was) return; } }
     this.setDoing(p, 'stay'); p.busy = 'talk';
     const at = this.walks.knots[p.knot]!, room = Math.max(0, Math.min(1.1, this.walks.links[p.knot]!.reduce((n, l) => (l.to < this.walks.own ? Math.max(n, l.room) : n), 0))) * 0.6, side = this.next() * TAU;
     this.ring(p, at.x + Math.sin(side) * room, at.z + Math.cos(side) * room);
@@ -1125,10 +1279,22 @@ export class Crowd {
     const [x, z] = this.spotOf(p);
     if (to === p.zone || !this.inSight(x, z)) return false;
     const far = this.farFrom(p.knot, to), near = far > W.far ? this.nearDoor(p.knot, far * 0.6) : -1;
-    if (near < 0) return false;
+    if (near < 0 || this.soonGone(p.knot, this.goalsIn[to]![0] ?? p.knot, this.places[near]!.knot)) return false;
     this.head(p, near);
     p.through = true;
     return true;
+  }
+
+  /** True in the rain for most of those whom nobody sees and whose way leads through the picture: they take another way round it. Or the street that the camera is on would be full of people who only cross it. */
+  private byAnotherWay(): boolean { return this.hour?.sky === 'rain' && this.next() >= COVER.spread.through; }
+
+  /** True in the rain when somebody on the way to a goal is out of sight sooner than they would be at a door. Then they need no door, and do not all press toward the one that is nearest. */
+  private soonGone(from: number, goal: number, door: number): boolean {
+    if (this.hour?.sky !== 'rain') return false;
+    const way = this.walks.wayTo(goal), { knots } = this.walks, most = this.metresTo(from, door);
+    let long = 0;
+    for (let k = from; k !== goal && long < most; ) { const to = way[k]!; if (to < 0) return false; long += Math.hypot(knots[to]!.x - knots[k]!.x, knots[to]!.z - knots[k]!.z); k = to; if (!this.inSight(knots[k]!.x, knots[k]!.z)) return true; }
+    return false;
   }
 
   /** About how far it is from a knot to a zone. */
@@ -1166,7 +1332,7 @@ export class Crowd {
   private moodFor(kind: PlaceKind, sort: number): number { const { sky, mood } = this.hour!; return !sky || !mood ? 1 : kind === 'stand' ? mood.food[sort]! : kind === 'ride' || kind === 'lift' ? mood.ride : 1; }
 
   /** How long the head of a line takes, so that somebody who joins its end waits as long as the simulation says. */
-  private served(q: Queue, p: Party): number { if (q.place.kind === 'entry' || q.place.kind === 'exit' || q.place.kind === 'ticket') return p.folk.length * (q.place.kind === 'ticket' ? L.gate.ticket : L.gate.pass) * (0.9 + 0.2 * this.next()); return p.folk.length * (q.minutes > 4 ? (q.minutes * L.minute) / Math.max(5, q.line.reduce((n, o) => n + o.folk.length, 0)) : L.slow) * (0.7 + 0.6 * this.next()); }
+  private served(q: Queue, p: Party): number { if (q.place.kind === 'entry' || q.place.kind === 'exit' || q.place.kind === 'ticket') return p.folk.length * (q.place.kind === 'ticket' ? L.gate.ticket : L.gate.pass) * (0.9 + 0.2 * this.next()); return p.folk.length * (q.minutes > 4 ? (q.minutes * L.minute) / Math.max(5, q.line.reduce((n, o) => n + o.folk.length, 0)) : q.lively ? L.slow * Math.min(WANT.lively.load, Math.max(1, q.most / Math.max(1, q.line.reduce((n, o) => n + o.folk.length, 0)))) : L.slow) * (0.7 + 0.6 * this.next()); }
 
   /** A spot along a line, counted in places from its head. Beyond the end it goes on straight. */
   private placeIn(slots: readonly Slot[], at: number): Slot {
@@ -1451,6 +1617,9 @@ export class Crowd {
     }
   }
 }
+
+/** True for a place whose seats have a way to them round the benches. */
+const slotsHaveWays = (p: Place): boolean => p.slots[0]?.ways !== undefined;
 
 /** Which spot of a place each of a party takes, so that every child is as near to somebody grown up as these spots allow. Round a tree or in a corner, spots that follow each other in the list may lie far apart. */
 export function nearAdults(slots: readonly Slot[], spots: readonly number[], people: readonly Person[]): number[] {
