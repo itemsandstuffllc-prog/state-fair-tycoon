@@ -2105,12 +2105,25 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     and the other changes carry over too. As asked: Orders from the To fix list hold
     on later days. Staff moved on Wednesday are forgotten when Thursday is
     opened. Should staff moves and other changes carry over too?
+    As built on December 29: every order is kept with its day and hour, and
+    opening a day plays the days before it with their orders. Staff by
+    department and chairlift crews stay where they were left. Bus lots, cool
+    rooms, closed zones and an early close end with the day, because the
+    simulation resets them each morning. Officers: see item 100. The Changes
+    panel has a part "From the day before" that says what carried over and
+    what the officers cost tonight. The address carries every order.
 94. **The season report and the player's orders:** decided December 29: yes,
     the season page uses the orders given on the grounds. As asked: The season page
     plays its own manager, with the inspection if booked. Should it use the
     orders given on the grounds?
+    As built on December 29: the season page plays the days with orders as
+    they were played, then the manager chosen in its form, and says so above
+    the table. With no orders every season is number for number what it was.
 95. **Open: going back.** Opening an earlier day, or starting a day again,
     drops the orders of that day and later ones without a word. Warn first?
+    As built on December 29: the day picker now says so in a line whenever
+    there are orders. Looking at an earlier day from the season table keeps
+    the later days' orders. Still open: see item 99.
 96. **Open: streams of walkers on dry days.** Dry days have the streams that
     made the clumps in the rain, up to about 70 people within 5 m on the
     path by the children's area. The rain fix would thin them, and streets
@@ -2119,6 +2132,11 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     As asked: The umbrella is smaller now and
     its seats stand outside it, so people leave them when it rains. A wider
     umbrella, tables closer in, or as it is?
+    As built on December 29: one solid umbrella of 3.8 m radius (was 2.3),
+    every seat at least 0.4 m inside its edge, and guests at its tables stay
+    seated in the rain. Open: it now stands taller than the plaza's lamps,
+    is that height right? And the tables under it are dim at night: add a
+    soft light under the canopy?
 98. **The first Milestone 3 screens:** mockups of Prices, Vendors and
     commission, Staff and Security were shown on December 29 with five
     questions. The designer answered "Yes to all". Read as: build them as
@@ -2127,8 +2145,25 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     busy nights" button, and night rules that can be changed only before the
     season. He named no screen to build first, so Prices goes first, after
     the work of item 93. To be confirmed with him.
-99. **Open: going back.** Still item 95: warn before opening an earlier day
-    drops the orders of that day and later ones?
+99. **Open: going back.** Still item 95. The warning is built. Is a warning
+    enough, or should picking an earlier day keep the orders of later days?
+    With a whole season of orders, one tap now drops a lot.
+100. **Open, built one way: how officer changes carry.** The first build
+    carried a zone's officers as a fixed number. Raising the Midway from 9
+    to 13 on the first Wednesday then left 13 there on Saturday, when the
+    plan sends 24, and Saturday's peak tension went from 25 to 56 of 100
+    (seed 1). Built instead, as the safer choice and for the designer to
+    confirm: a change carries as so many more or fewer than each day's plan.
+    The same order now gives 28 on Saturday and a peak of 19. Four extra
+    officers cost $1,320 on a Saturday night.
+101. **Open: a zone taken to no officers.** By the rule of item 100, taking
+    a zone from 9 to 0 carries as "9 fewer", so a Saturday still has 15
+    there. The panel says so. Should "none" mean none on every later night?
+102. **The Prices tab, started December 29.** The first planning screen,
+    "Before opening": gate, parking and wristband prices and bus lots by
+    day, kept in the address, with a forecast averaged over other seeds.
+    Whatever the player does not set stays with the manager chosen in the
+    season page's form. Prices can be set only before opening for now.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
