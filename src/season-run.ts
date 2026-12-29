@@ -3,7 +3,7 @@ import { GAME_RULES } from '@sim/core/balance.ts';
 import { advanceHour, dayOver } from '@sim/core/day.ts';
 import { collectLoan, newFair, winter } from '@sim/core/offseason.ts';
 import { beginSeason, closeDay, finishSeason, openDay } from '@sim/core/season.ts';
-import { openingOffers } from '@sim/core/shakedown.ts';
+import { crewsFrom, openingOffers } from '@sim/core/shakedown.ts';
 import { TUNABLES } from '@sim/tunables.ts';
 import type { DayState } from '@sim/core/day.ts';
 import type { SeasonState } from '@sim/core/season.ts';
@@ -65,6 +65,9 @@ export function inspectionPriceFor(settings: Settings, rules: readonly BalanceSw
   const { inspection } = openingOffers(openFair(settings, rules));
   return inspection.can ? inspection.price : null;
 }
+
+/** The repair crews that so many maintenance staff make, and how many people the next one takes. A number of people goes in and nothing about any fair, so the planning page can ask it without coming near the list. */
+export const repairCrewsOf = (people: number): { crews: number; next: number } => { const crews = crewsFrom(people); return { crews, next: (crews + 1) * TUNABLES.shakedown.crewSize }; };
 
 /** What the manager does with a fair, with the player's own plan over it and the ride inspection booked if the settings ask for it and the rules have one. */
 export function policyFor(settings: Settings, opening: FairState): Policy {

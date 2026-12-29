@@ -40,7 +40,7 @@
   <section id="expect" class="card" aria-labelledby="expect-title">
     <h2 id="expect-title"></h2>
     <dl id="forecast" class="forecast"></dl>
-    <div id="years"></div>
+    <div id="years" class="years"></div>
     <p id="forecast-note" class="soft"></p>
   </section>
   <section id="buses" class="card" aria-labelledby="buses-title">
@@ -93,6 +93,46 @@
     <a id="rate-grounds-link" href="./grounds.html"></a>
     <button id="rate-reset" type="button"></button>
   </nav>
+</div>
+<div id="staff" class="panel" hidden>
+  <div class="side">
+    <section id="crews" class="card" aria-labelledby="crews-title">
+      <h2 id="crews-title"></h2>
+      <p id="crews-note" class="soft"></p>
+      <div id="crew-list"></div>
+    </section>
+    <section id="crew-days" class="card" aria-labelledby="crew-days-title">
+      <h2 id="crew-days-title"></h2>
+      <div id="crew-marks"></div>
+      <ul id="crew-days-note" class="soft"></ul>
+    </section>
+    <section id="crew-ideas" class="card" aria-labelledby="crew-ideas-title">
+      <h2 id="crew-ideas-title"></h2>
+      <p id="crew-ideas-note" class="soft"></p>
+      <dl id="crew-idea-list" class="ideas"></dl>
+    </section>
+  </div>
+  <div class="side">
+    <section id="crew-expect" class="card" aria-labelledby="crew-expect-title">
+      <h2 id="crew-expect-title"></h2>
+      <dl id="crew-forecast" class="forecast"></dl>
+      <div id="crew-years" class="years"></div>
+      <p id="crew-forecast-note" class="soft"></p>
+    </section>
+    <section id="payroll" class="card" aria-labelledby="payroll-title">
+      <h2 id="payroll-title"></h2>
+      <dl id="pay-list" class="forecast"></dl>
+    </section>
+    <section id="opening-week" class="card" aria-labelledby="opening-week-title">
+      <h2 id="opening-week-title"></h2>
+      <p id="repair-crews"></p>
+    </section>
+    <nav id="crew-go" aria-label="Go on">
+      <a id="crew-run-link" class="main" href="./index.html"></a>
+      <a id="crew-grounds-link" href="./grounds.html"></a>
+      <button id="crew-reset" type="button"></button>
+    </nav>
+  </div>
 </div>
 </main>
 <p id="spoken" class="unseen" role="status"></p>

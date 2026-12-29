@@ -34,6 +34,9 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
 #rate-expect { grid-area: 1 / 2 / 4 / 3; align-self: stretch; }
 #stands { grid-area: 3 / 1 / 5 / 2; }
 #rate-go { grid-area: 4 / 2 / 5 / 3; }
+/* On the Staff tab each side is a column of its own, so neither waits for the other. */
+#staff { grid-template-rows: auto; }
+.side { display: grid; gap: 12px; align-content: start; }
 .panel section { padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
 
 .price { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; }
@@ -86,15 +89,50 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
 .forecast { display: grid; gap: 8px; }
 #rate-forecast { display: grid; gap: 8px; }
 #rate-forecast h3 { margin: 4px 0 0; padding-bottom: 3px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--trim); }
-#years { display: grid; gap: 4px; font-size: 14px; line-height: 1.35; }
-#years:not(:empty) { padding-top: 8px; border-top: 1px solid var(--line); }
-#forecast, #years, .ideas, #rate-forecast, #trap { transition: opacity .2s; }
-:is(#forecast, #years, .ideas, #rate-forecast, #trap)[aria-busy="true"] { opacity: .65; }
+#crews-note, #crew-ideas-note { font-size: 13px; line-height: 1.35; }
+.crew { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 4px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.crew:first-child { border-top: 0; padding-top: 0; }
+.crew:last-child { padding-bottom: 0; }
+.crew h3 { margin: 0; font-size: 16px; }
+.crew .cost { font-weight: 700; font-variant-numeric: tabular-nums; }
+.crew p { font-size: 14px; line-height: 1.35; }
+.crew .sizes { grid-area: 1 / 2 / 3 / 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.crew .sizes button { padding: 4px 2px; line-height: 1.2; }
+.crew .sizes small { display: block; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.crew :is(.few, .whose) { grid-column: 1 / -1; }
+.crew .whose { grid-area: 3 / 2 / 4 / 3; text-align: center; }
+.crew .few { grid-area: 3 / 1 / 4 / 2; }
+
+/* One row for a day on a phone. Where there is room the days stand side by side, so the same table is laid out by columns. */
+#crew-marks table { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-template-columns: auto; grid-auto-columns: minmax(0, 1fr); gap: 3px; font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+#crew-marks :is(thead, tbody, tr) { display: contents; }
+#crew-marks :is(th, td) { padding: 5px 2px; text-align: center; font-weight: 700; }
+#crew-marks thead th { padding-right: 8px; text-align: left; align-self: center; font-size: 14px; }
+#crew-marks th { color: var(--soft); }
+#crew-marks td { border: 1px solid var(--line); border-radius: 5px; }
+#crew-marks td small { display: block; font-size: 12px; font-weight: 500; }
+/* A dot, a triangle and a square, so the marks do not lean on color. */
+#crew-marks i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; background: currentColor; border-radius: 50%; }
+#crew-marks [data-mark="tight"] { border-color: var(--trim); color: var(--trim); }
+#crew-marks [data-mark="tight"] i { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+#crew-marks [data-mark="short"] { border-color: #e88a45; background: #e88a45; color: #1d1d1d; }
+#crew-marks [data-mark="short"] i { border-radius: 0; }
+#crew-days-note { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.35; }
+/* A column for each crew, the smaller size over the bigger one. */
+#crew-idea-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 12px 20px; }
+#crew-idea-list [data-crew="gate"] { grid-column: 1; }
+#crew-idea-list [data-crew="sanitation"] { grid-column: 2; }
+#crew-idea-list [data-crew="maintenance"] { grid-column: 3; }
+
+.years { display: grid; gap: 4px; font-size: 14px; line-height: 1.35; }
+.years:not(:empty) { padding-top: 8px; border-top: 1px solid var(--line); }
+:is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list) { transition: opacity .2s; }
+:is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list)[aria-busy="true"] { opacity: .65; }
 .forecast > div { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; }
 .forecast dd { font-weight: 700; }
 .forecast .soft { grid-column: 1 / -1; font-weight: 500; font-size: 13px; }
 .ideas, #trap { font-size: 14px; line-height: 1.35; }
-#forecast-note, #rate-forecast-note { font-size: 13px; line-height: 1.35; }
+#forecast-note, #rate-forecast-note, #crew-forecast-note { font-size: 13px; line-height: 1.35; }
 .ideas { display: grid; gap: 8px; }
 #rate-idea-list { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 20px; }
 .ideas dt { font-weight: 700; }
@@ -106,6 +144,10 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
 
 @media (max-width: 900px) {
   .panel, #vendors { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  /* One column: what to expect comes before the other sizes, which nothing can be pressed in. */
+  .side { display: contents; }
+  #crew-ideas { order: 1; }
+  #crew-go { order: 2; }
   #set, #expect, #buses, #after, #rate, #rate-more, #rate-expect, #stands, #rate-go { grid-area: auto; }
 }
 @media (max-width: 640px) {
@@ -128,8 +170,23 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
   #set > :not(#gate) .hand { justify-content: space-between; gap: 4px; }
   #set > :not(#gate) output { min-width: 0; font-size: 22px; }
   #worth { font-size: 14px; }
+  .crew { grid-template-columns: minmax(0, 1fr); }
+  .crew :is(.sizes, .whose, .few) { grid-area: auto; }
+  .crew .whose { text-align: left; }
+  #crew-marks table { display: table; table-layout: fixed; width: 100%; border-spacing: 3px 4px; }
+  #crew-marks thead { display: table-header-group; }
+  #crew-marks tbody { display: table-row-group; }
+  #crew-marks tr { display: table-row; }
+  #crew-marks :is(th, td) { padding: 6px 1px; white-space: nowrap; }
+  #crew-marks i { margin-right: 3px; }
+  #crew-marks thead th { padding: 0; text-align: center; font-size: 13px; }
+  #crew-marks thead th:first-child { width: 48px; text-align: left; }
+  #crew-marks tbody th { text-align: left; }
+  #crew-marks td small { display: inline; margin-left: 3px; }
+  #crew-idea-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #crew-idea-list > div { grid-column: 1 !important; }
   #days { grid-template-columns: repeat(4, 1fr); gap: 6px; }
 }
-@media (prefers-reduced-motion: reduce) { #forecast, #years, .ideas, #rate-forecast, #trap { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list) { transition: none; } }
 /* The smallest phones: one price under the other. */
 @media (max-width: 370px) { #set { grid-template-columns: 1fr; } }

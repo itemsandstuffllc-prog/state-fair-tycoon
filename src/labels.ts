@@ -3,10 +3,11 @@ import type { BalanceSwitch, BalanceSwitches, CostLines, FaultLine, IncidentKind
 import { TUNABLES } from '@sim/tunables.ts';
 import type { KeptOrder } from './day/faults.ts';
 import { formatCount, formatDay, formatHour, formatMoney, formatPercent } from './format.ts';
+import type { CrewIdea, CrewSeason, Mark, Payroll } from './plan/crews.ts';
 import type { Deal, Scale } from './plan/facts.ts';
 import type { Forecast, Idea } from './plan/forecast.ts';
-import { PLAN, pointsOf } from './plan/plan.ts';
-import type { Plan, PricePart, Prices } from './plan/plan.ts';
+import { CREWS, PLAN, pointsOf, sizeOf } from './plan/plan.ts';
+import type { Crew, Plan, PricePart, Prices, Size } from './plan/plan.ts';
 import type { FoodRow, GradeList, RateRules, StandSeason } from './plan/stands.ts';
 import type { Years } from './plan/years.ts';
 import type { LoanDelay } from './season-run.ts';
@@ -174,7 +175,7 @@ export const PLAN_LABELS = {
   buses: 'Park and ride', busesNote: 'Guests park free and ride a bus in. Press a day to change its lots.', off: 'Off', lot: 'lot', lots: 'lots',
   expect: 'What to expect', visitors: 'Visitors this season', money: 'Money before the loan payment', satisfaction: 'Guest satisfaction', nameAfter: "The fair's name after the season", fullDays: 'Days the parking lots fill', notCounted: 'Your orders on the grounds are not counted.', none: 'None', hardly: 'Hardly ever',
   working: 'Working it out.', again: 'Working it out again.', failed: 'The forecast stopped because of an error.', ideas: 'If you change it',
-  reset: "Use the manager's prices", theirPrices: "with the manager's prices", theirAll: "with the manager's prices and rate", run: 'Run the season', grounds: 'See the grounds',
+  reset: "Use the manager's prices", theirPrices: "with the manager's prices", theirAll: "with the manager's prices and rate", theirSizes: "with the manager's sizes", theirPlan: 'with everything left to the manager', these: 'at these prices', yourPlan: 'with your plan', run: 'Run the season', grounds: 'See the grounds',
   ordersKept: 'The orders you gave on the grounds are part of this season.',
   ordersLeft: 'The orders you gave on the grounds belong to other choices than these, so this season leaves them out. Set them back and they return.',
 };
@@ -296,11 +297,12 @@ export const forecastSpoken = (lines: readonly Line[]): string => lines.map(({ l
 /** Which choices of a season are the player's own, or null when the manager has set them all. */
 export function planLine(plan: Plan | undefined, manager: ManagerId): string | null {
   if (!plan) return null;
-  const { gatePrice, parkingPrice, wristband, parkAndRide, commission }: Partial<Prices> = plan, days = parkAndRide?.filter((n) => n > 0).length;
+  const { gatePrice, parkingPrice, wristband, parkAndRide, commission, staff }: Partial<Prices> = plan, days = parkAndRide?.filter((n) => n > 0).length;
   const said = [
     ...(gatePrice === undefined ? [] : [`gate ${formatPrice(gatePrice)}`]), ...(parkingPrice === undefined ? [] : [parkingPrice === 0 ? 'free parking' : `parking ${formatMoney(parkingPrice)}`]),
     ...(wristband === undefined ? [] : [`wristband ${formatMoney(wristband)}`]), ...(days === undefined ? [] : [days === 0 ? 'no bus lots' : `bus lots on ${days} ${days === 1 ? 'day' : 'days'}`]),
     ...(commission === undefined ? [] : [`${rateText(commission)} of food sales`]),
+    ...CREWS.flatMap((crew) => (sizeOf(staff, crew) === 'normal' ? [] : [crewName(crew, sizeOf(staff, crew))])),
   ];
   return said.length === 0 ? null : `Your choices: ${said.join(', ')}. The ${MANAGERS[manager].toLowerCase()} manager decides the rest.`;
 }
@@ -422,11 +424,11 @@ export function rateLines(mine: RateOutlook, theirs: RateOutlook, lists: readonl
 export const yearsNote = ({ runs, ended }: Years, manager: ManagerId): string =>
   `From ${runs} other fairs, each run for ${SEASONS} seasons by the ${MANAGERS[manager].toLowerCase()} manager. What you set is held in every season. The rest is the manager's to change.${ended > 0 && ended < runs ? ' The figures for the last season are of the runs that got there. The money counts them all.' : ''} The money is before loan payments and winter building. A stand counts as unhappy when its chance of leaving is above about ${100 - TUNABLES.mood.unhappyBelow} in 100.`;
 
-/** The lines about the years at the end of the forecast for prices. With no plan of the player's own there is nothing to hold them against. */
-export function yearsLines(mine: Years, managers: Years, own: boolean, than = PLAN_LABELS.theirPrices): string[] {
+/** The lines about the years at the end of a forecast. `these` is what the player's own plan is called, and `than` the one it is held against. With no plan of the player's own there is nothing to hold them against. */
+export function yearsLines(mine: Years, managers: Years, own: boolean, than = PLAN_LABELS.theirPrices, these = PLAN_LABELS.these): string[] {
   const said = ({ last, money }: Years): string => `${last ? `the fair's name about ${formatPercent(last.name)}, about ${formatCount(near(last.visitors, PLAN.years.round.visitors))} visitors in season ${SEASONS}, and ` : ''}${total(money)} in all before loan payments`;
   return [
-    `After ${SEASONS} seasons ${own ? 'at these prices' : than}: ${said(mine)}.`,
+    `After ${SEASONS} seasons ${own ? these : than}: ${said(mine)}.`,
     ...(own ? [`${capital(than)}: ${said(managers)}.`] : []),
     ...(mine.ended + (own ? managers.ended : 0) === 0 ? [] : [`The lender ended ${mine.ended} of the ${mine.runs} runs before that${own ? `, and ${managers.ended} ${than}` : ''}.`]),
   ];
@@ -461,4 +463,118 @@ export function trapText(low: RateOutlook, high: RateOutlook): string | null {
   const more = changeText(high.stands.commission - low.stands.commission, 'money')!, less = totalChange(high.years.money - low.years.money)!;
   const later = !b ? VENDOR_LABELS.nobody : !a ? '' : `By season ${SEASONS} the fair has ${listed([...(Math.round(a.popups) + Math.round(b.popups) === 0 ? [] : [against(some(Math.round(b.popups), 0), String(Math.round(a.popups)))]), against(signature === 0 ? `no ${GRADE_LABELS[3]!.many}` : some(signature, 3), String(Math.round(a.signature))), against(`a name of ${formatPercent(b.name)}`, formatPercent(a.name))])}.`;
   return `At ${rateText(high.rate)} the fair keeps ${more} from food sales this season than at ${rateText(low.rate)}, because the stands have already signed. They judge the year in winter, and the bill comes then and after. ${later} All ${SEASONS} seasons together leave ${less}.`;
+}
+
+/** The words on the Staff tab. */
+export const STAFF_LABELS = {
+  title: 'Seasonal crews', reset: "Use the manager's sizes", yours: 'Your size.', these: 'with these crews', hardly: 'hardly any', days: 'Day by day', day: 'Day', pay: 'Payroll this season', opening: 'Opening week', of: 'crew size',
+  note: `Everyone earns $${TUNABLES.staff.wage.toFixed(2)} an hour for ${NUMBER_WORDS[TUNABLES.staff.hoursPerDay]} hours a day. A size holds for all ${TUNABLES.calendar.seasonDays} days. On the grounds you can still move people from one crew to another.`,
+  crews: { gate: 'Gate crew', sanitation: 'Cleaning crew', maintenance: 'Maintenance crew' } satisfies Record<Crew, string>,
+  columns: { gate: 'Gate', sanitation: 'Cleaning', maintenance: 'Maintenance' } satisfies Record<Crew, string>,
+  sizes: { lean: 'Lean', normal: 'Normal', full: 'Full' } satisfies Record<Size, string>,
+  marks: { fine: 'Fine', tight: 'Tight', short: 'Short' } satisfies Record<Mark, string>,
+  wait: 'Wait to get in', litter: 'Litter', still: 'Rides standing still', sameRides: 'The same at every crew size this season.',
+  ideasNote: 'This season only. What you choose is followed over the years under What to expect.',
+};
+
+/** What a crew of some size is called in the middle of a sentence. */
+const crewName = (crew: Crew, size: Size): string => `${STAFF_LABELS.sizes[size]} ${STAFF_LABELS.crews[crew]}`.toLowerCase();
+const peopleText = (people: number): string => `${formatCount(people)} people`;
+
+/** How many people a crew is and what it costs a day. */
+export const crewText = ({ people, day }: { people: number; day: number }): string => `${peopleText(people)}, ${formatMoney(day)} a day`;
+
+/** Whose the size of a crew is. With a size of the player's own it says how many the manager would have. */
+export const whoseCrew = (size: Size, managers: number, manager: ManagerId): string => (size === 'normal' ? `The ${MANAGERS[manager].toLowerCase()} manager's size.` : `${STAFF_LABELS.yours} The manager's is ${peopleText(managers)}.`);
+
+/** What too small a crew does, as the simulation has it. `byDay` is whether this fair's rides break down one by one. */
+export function fewText(crew: Crew, byDay: boolean): string {
+  if (crew === 'gate') return 'Too few: longer waits to get in, and guests take points off for them.';
+  if (crew === 'sanitation') return 'Too few: litter builds up. Guests take points off for it, and the nights get tenser.';
+  return byDay ? 'Too few: broken rides stand still for longer, and all rides wear faster from year to year.' : 'Too few: rides wear faster from year to year. This season they are out as often at any size.';
+}
+
+/** What a year with the maintenance crew does to the wear of the rides, as a share of all the wear there can be. */
+export function wearText(change: number): string {
+  const points = Math.abs(hundred(change)), said = `about ${points} ${points === 1 ? 'point' : 'points'} of 100`;
+  return `A year at this size ${points === 0 ? 'leaves the wear of the rides about where it was' : change < 0 ? `takes ${said} off the wear of the rides` : `adds ${said} to the wear of the rides`}.`;
+}
+
+/** What a crew looks after on a day, short enough for a cell: minutes at the gate, and a share for litter and for rides standing still. */
+export const figureText = (crew: Crew, figure: number): string => (crew === 'gate' ? `${Math.round(figure)} min` : `${hundred(figure)}%`);
+
+/** What the marks of the twelve days go by, one sentence or two for each crew. */
+export function daysNote(byDay: boolean): string[] {
+  const { gate, sanitation, maintenance } = PLAN.crews.marks, W = STAFF_LABELS.columns;
+  return [
+    'How each crew stands up to the crowd on an average of the forecast seasons, with your whole plan.',
+    `${W.gate}: the average wait to get in. Tight from ${gate.tight} minutes, short from ${gate.short}.`,
+    `${W.sanitation}: litter, from 0% for clean to 100% for as bad as it gets. Tight from ${hundred(sanitation.tight)}%, short from ${hundred(sanitation.short)}%.`,
+    byDay ? `${W.maintenance}: ride hours lost to breakdowns. Tight from ${hundred(maintenance.tight)}%, short from ${hundred(maintenance.short)}%.` : `${W.maintenance} has no marks at this fair: its size does not change the rides from one day to the next.`,
+  ];
+}
+
+const minutes = (x: number): string => (Math.round(x) === 0 ? STAFF_LABELS.hardly : `about ${Math.round(x)} ${Math.round(x) === 1 ? 'minute' : 'minutes'}`);
+const percent = (x: number): string => (hundred(x) === 0 ? STAFF_LABELS.hardly : `about ${hundred(x)}%`);
+const ofTime = (x: number): string => (hundred(x) === 0 ? STAFF_LABELS.hardly : `${percent(x)} of the time`);
+/** The worst of the twelve days for something, and how bad it is. */
+const worstDay = (of: readonly number[]): { day: number; figure: number } => { const figure = Math.max(...of); return { day: of.indexOf(figure), figure }; };
+
+/** What the crews' part of a forecast needs. */
+export interface CrewOutlook { season: Forecast; crews: CrewSeason }
+
+/** What to expect with the crews as they are: getting in, litter, rides, and then the score and the money as the other tabs have them. */
+export function staffLines(mine: CrewOutlook, theirs: CrewOutlook, own: boolean): Line[] {
+  const than = PLAN_LABELS.theirSizes, against = (text: string, other: string): string => (!own ? '' : text === other ? `The same as ${than}.` : `${capital(than)}: ${other}.`), joined = (...notes: string[]): string => notes.filter((n) => n !== '').join(' ');
+  const worst = (name: string, list: readonly number[], said: (x: number) => string): string => { const { day, figure } = worstDay(list); return said(figure) === STAFF_LABELS.hardly ? '' : `${name} on ${dayText(day).long}: ${said(figure)}.`; };
+  const { days, wait, litter, still } = mine.crews, byDay = days.every((d) => d.maintenance !== null), shared = forecastLines(mine.season, theirs.season, own, than);
+  return [
+    { label: STAFF_LABELS.wait, text: minutes(wait), note: joined(worst('Longest', days.map((d) => d.gate), minutes), against(minutes(wait), minutes(theirs.crews.wait))) },
+    { label: STAFF_LABELS.litter, text: percent(litter), note: joined(worst('Worst', days.map((d) => d.sanitation), percent), against(percent(litter), percent(theirs.crews.litter))) },
+    { label: STAFF_LABELS.still, text: ofTime(still), note: byDay ? against(percent(still), percent(theirs.crews.still)) : STAFF_LABELS.sameRides },
+    ...[PLAN_LABELS.satisfaction, PLAN_LABELS.money].map((label) => shared.find((line) => line.label === label)!),
+  ];
+}
+
+/** Where the Staff tab's forecast comes from, and what happens to the sizes over the years. */
+export const staffNote = (season: Forecast, manager: ManagerId, orders = false): string => `${forecastNote(season, manager, orders)} Over the years a crew keeps the size you give it, and its head count follows the size of the crowd.`;
+
+/** The season's payroll, crew by crew and in all, to the dollar as the books have it. */
+export function payrollLines(mine: Payroll, theirs: Payroll, own: boolean): Line[] {
+  const note = (part: Crew | 'all'): string => {
+    const by = Math.round(mine[part] - theirs[part]);
+    return !own || by === 0 ? '' : `${formatMoney(Math.abs(by))} ${by > 0 ? 'more' : 'less'} than ${part === 'all' ? PLAN_LABELS.theirSizes : "at the manager's size"}.`;
+  };
+  return [
+    ...CREWS.map((crew) => ({ label: STAFF_LABELS.crews[crew], text: formatMoney(mine[crew]), note: note(crew) })),
+    { label: `Everyone else, ${peopleText(mine.otherPeople)}`, text: formatMoney(mine.others), note: '' },
+    { label: 'All seasonal staff', text: formatMoney(mine.all), note: note('all') },
+  ];
+}
+
+const repairText = (crews: number): string => `${inWords(crews)} repair ${crews === 1 ? 'crew' : 'crews'}`;
+
+/** How many repair crews the maintenance crew makes in opening week, and what the next one takes. It says nothing of what is on the list. */
+export const openingText = ({ people, crews, next }: { people: number; crews: number; next: number }): string =>
+  `In opening week the maintenance crew also works the To fix list on the grounds. ${peopleText(people)} make ${repairText(crews)}. It takes ${formatCount(next)} to make ${inWords(crews + 1)}.`;
+
+/** A forecast with one crew at some size: how many people that is, the repair crews and the wear by the simulation's rules. */
+export interface CrewIdeaOutlook extends CrewOutlook { people: number; repair: number; wear: number }
+
+/** What one crew does at another size, against the size it has: the pay and the money, and then what that crew looks after. */
+export function crewIdeaText({ crew, size }: CrewIdea, changed: CrewIdeaOutlook, now: CrewIdeaOutlook): { title: string; lines: string[] } {
+  const pay = Math.round(changed.crews.pay.all - now.crews.pay.all), money = changeText(changed.season.money - now.season.money, 'money');
+  const goes = (from: string, to: string): string => (from === to ? `${to}, as now` : `from ${from} to ${to}`), worst = (of: (crews: CrewSeason) => number[], said: (x: number) => string): string => `On the worst day: ${goes(said(worstDay(of(now.crews)).figure), said(worstDay(of(changed.crews)).figure))}.`;
+  const work = {
+    gate: () => [`Average wait: ${goes(minutes(now.crews.wait), minutes(changed.crews.wait))}. ${worst((c) => c.days.map((d) => d.gate), minutes)}`],
+    sanitation: () => [`${STAFF_LABELS.litter}: ${goes(percent(now.crews.litter), percent(changed.crews.litter))}. ${worst((c) => c.days.map((d) => d.sanitation), percent)}`],
+    maintenance: () => [
+      `${STAFF_LABELS.still}: ${goes(ofTime(now.crews.still), ofTime(changed.crews.still))}. ${wearText(changed.wear)}`,
+      ...(changed.repair === now.repair ? [] : [`It makes ${repairText(changed.repair)} in opening week, not ${inWords(now.repair)}.`]),
+    ],
+  }[crew]();
+  return {
+    title: `${capital(crewName(crew, size))}, ${peopleText(changed.people)}.`,
+    lines: [`${pay < 0 ? `Saves ${formatMoney(-pay)}` : `Costs ${formatMoney(pay)} more`} in pay. The season leaves ${money ?? 'about the same money'}.`, ...work],
+  };
 }
