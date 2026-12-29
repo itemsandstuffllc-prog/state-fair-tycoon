@@ -1,5 +1,8 @@
 import type { Department } from '@sim/core/day.ts';
 import type { BalanceSwitch, BalanceSwitches, CostLines, FaultLine, IncidentKind, RestroomLine, RevenueLines, SatisfactionLine, Weather } from '@sim/core/types.ts';
+import { TUNABLES } from '@sim/tunables.ts';
+import { formatCount, formatMoney, formatPercent } from './format.ts';
+import type { LoanDelay } from './season-run.ts';
 
 // Plain words for the simulation's keys. The types make the build fail if the simulation adds a key that has no words here.
 
@@ -49,6 +52,17 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
   hallsByCrowd: 'the best booths depend on the crowd', carnivalGuarantee: 'the bigger carnivals want a guarantee', coolingCapacity: 'cooling stations have a limit',
   shakedown: 'opening Wednesday is a shakedown day',
 };
+
+/** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */
+export function stormClauseLines(delay: LoanDelay | null): string[] {
+  if (!delay) return [];
+  const { moved, due, lent, stormDays } = delay, what = due - moved < 0.5 ? `the whole ${formatMoney(due)} payment` : `${formatMoney(moved)} of the ${formatMoney(due)} payment`;
+  return [
+    `The storm clause moved ${what} to next season, after ${formatCount(stormDays)} storm days. There is no penalty.`,
+    `What moved is paid off over the payments from then on, at the usual ${formatPercent(TUNABLES.loan.rate)} interest, and the last one comes a year later.`,
+    ...(lent > 0 ? [`The fair ended the season ${formatMoney(lent)} short of cash. That was added to the loan too.`] : []),
+  ];
+}
 
 /** One line that names the house rules a fair is played by. */
 export function ruleLine(rules: BalanceSwitches): string {

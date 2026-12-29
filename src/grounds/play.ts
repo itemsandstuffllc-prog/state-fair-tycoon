@@ -4,7 +4,7 @@ import { newParts } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import { inView } from './camera.ts';
 import type { Seen } from './camera.ts';
-import { duck, net, pony, ponyColors } from './first-games.ts';
+import { duck, duckShade, net, pony, ponyColors, ponyShade } from './first-games.ts';
 import first from './games.json';
 import type { Stall } from './games.ts';
 import { kitGeometry, material } from './materials.ts';
@@ -125,6 +125,11 @@ interface Spot { at: Vec; turn?: number; tip?: number; lean?: number; size: numb
 /** One kind of thing that moves: its mesh, the stalls that have it, and where each copy is at a second. Still holds it at rest. */
 interface Things { mesh: InstancedMesh; stalls: readonly Stall[]; list: { stall: Stall; at: (seconds: number, still: boolean) => Spot }[] }
 
+/** The shade that goes with a thing and moves with it. It is told apart from the thing itself, since it may lie under a neighbour. */
+const SHADES: Record<string, (p: Parts) => void> = { pony: (p) => ponyShade(p.solid, 0.21, first.pony.size), duck: (p) => duckShade(p.solid) };
+/** What is added to the number of a shape for the corners of its shade. It has to stay under a half, or the shade is not drawn. */
+const SHADE = 0.25;
+
 const SHAPES: Record<string, (p: Parts) => void> = {
   balloon: (p) => p.solid.ball(ROW.balloon.size, 0, 0, 0, MAIN, { tall: 1.1 }),
   bottle: (p) => { const { high: h, r, white, band } = ROW.bottles.bottle; p.solid.round(r, r, h * 0.6, 0, 0, 0, white, 6); p.solid.round(r, r * 0.4, h * 0.38, 0, h * 0.6, 0, white, 6); p.solid.round(r * 1.05, r * 1.05, 0.06, 0, h * 0.2, 0, band, 6); },
@@ -142,7 +147,7 @@ const SHAPES: Record<string, (p: Parts) => void> = {
   // What lights up round the lane of the winner, flat on the board.
   light: (p) => { const { left: a, right: b, lane } = ponyBoard(), c = first.colors.bulb; for (const s of [-1, 1]) flat(p.glow, [[a, (s * lane) / 2 - 0.02], [b, (s * lane) / 2 - 0.02], [b, (s * lane) / 2 + 0.02], [a, (s * lane) / 2 + 0.02]], [0, 0, 0.035], c); },
   // And what lights up behind the number of the winner's place at the counter, since the awning hides the upper lanes from above.
-  burst: (p) => flat(p.glow, starRing(first.pony.burst, 8, 0.74), [0, 0, 0], first.colors.bulb),
+  burst: (p) => flat(p.glow, starRing(first.pony.burst, 6, 0.7), [0, 0, 0], first.colors.bulb),
   ring: (p) => { const n = 8, at = (i: number, r: number): Vec => [Math.cos((i / n) * 2 * Math.PI) * r, 0, Math.sin((i / n) * 2 * Math.PI) * r]; for (let i = 0; i < n; i++) rod(p.solid, at(i, 0.13), at(i + 1, 0.13), 0.026, i % 2 ? MAIN : SECOND, { sides: 4 }); },
 };
 
@@ -216,14 +221,14 @@ export class StallPlay {
       const later = lateOf(nth, W.lift.every);
       ducks.forEach(({ at, turn, pale }, k) => add('duck', stall, (t, still) => (still ? { at, turn, size: 1 } : duckAt(t + later, k, i + 1)), pale ? first.colors.duckPale : first.colors.duck));
       const inks = first.looks['duck-pond'];
-      if (ducks.length) add('net', stall, (t, still) => (still ? { at: first.duck.net.rest as unknown as Vec, turn: Math.PI / 2, lean: first.duck.net.steep, size: 1 } : netAt(t + later, i + 1)), inks[nth % inks.length]!.pale);
+      if (ducks.length) add('net', stall, (t, still) => (still ? { at: first.duck.net.rest as unknown as Vec, turn: Math.PI / 2, lean: first.duck.net.steep, size: 1 } : netAt(t + later, i + 1)), inks[nth % inks.length]!.third);
     });
     const c = new Color();
     for (const shapes of MESHES) {
       const mine = shapes.filter((name) => lists.get(name)!.list.length), list = mine.flatMap((name) => lists.get(name)!.list), tints = mine.flatMap((name) => lists.get(name)!.tints), shared = mine.length > 1;
       if (!list.length) continue;
       const p = newParts(), drawn = [p.solid, p.glow, p.glass], marks: number[][] = [[], [], []];
-      mine.forEach((name, k) => { SHAPES[name]!(p); drawn.forEach((m, j) => { while (marks[j]!.length < m.colors.length) marks[j]!.push(k); }); });
+      mine.forEach((name, k) => { SHAPES[name]!(p); drawn.forEach((m, j) => { while (marks[j]!.length < m.colors.length) marks[j]!.push(k); }); SHADES[name]?.(p); drawn.forEach((m, j) => { while (marks[j]!.length < m.colors.length) marks[j]!.push(k + SHADE); }); });
       const geometry = kitGeometry(p), mesh = new InstancedMesh(geometry, shared && !skin ? sharing() : plain, list.length);
       if (shared) { geometry.setAttribute('shape', new BufferAttribute(new Float32Array(marks.flat()), 1)); geometry.setAttribute('which', new InstancedBufferAttribute(new Float32Array(mine.flatMap((name, k) => lists.get(name)!.list.map(() => k))), 1)); }
       (['tintA', 'tintB'] as const).forEach((name, k) => { const values = new Float32Array(list.length * 3); tints.forEach((t, i) => c.set(t[k]!).toArray(values, i * 3)); geometry.setAttribute(name, new InstancedBufferAttribute(values, 3)); });

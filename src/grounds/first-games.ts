@@ -33,21 +33,33 @@ export function pony(m: Model, x: number, y: number, z: number, size: number, co
   flat(m, turned([[-0.14, 0.06], [0.07, 0.06], [0.06, 0.215], [-0.13, 0.215]]), [x, y, z + 0.01], cloth, size);
 }
 
-/** A yellow duck that looks along +z: a boat of a body with its tail up, wings, a round head and a flat bill. One that is lifted off the water has a pale underside, and flat eyes to pay for the net. */
+/** The shade of a pony on the board behind it: its body and neck in a few corners, a little lower and to the side. */
+export function ponyShade(m: Model, y: number, size: number): void { const [x, down, back] = P.shade.at as [number, number, number]; flat(m, P.shade.ring as unknown as Point[], [x, y + down, back], C.turfShade, size); }
+
+/** The shade of a duck, flat on the water. It shows round the body, and is turned away from sight while the duck is tipped over. */
+export function duckShade(m: Model): void { const { wide, long, sides, y } = D.shade; m.sheet(oval(0, 0.02, wide, long, sides), y, C.waterShade); }
+
+/** A yellow duck that looks along +z: a boat of a body with its tail up, wings, a round head and a flat bill. One that can be lifted off the water has a pale mark, two feet and a flat bill on its underside, so that it reads as a duck from below too. */
 export function duck(m: Model, size: number, body: string = C.duck, lifted = false): void {
   const s = size, from = m.colors.length;
   m.ball(0.2 * s, 0, 0.09 * s, 0, body, { tall: 0.72 });
-  if (lifted) for (let i = from; i < m.colors.length; i += 3) if (m.points[i * 3 + 1]! + m.points[i * 3 + 4]! + m.points[i * 3 + 7]! < 0.12 * s) m.colors.fill(C.belly, i, i + 3);
+  if (lifted) {
+    // The mark is the lowest two faces of the body. The feet lie against its lower flanks, since that is what the camera sees of a duck on its side.
+    const low = (i: number): number => m.points[i * 3 + 1]! + m.points[i * 3 + 4]! + m.points[i * 3 + 7]!, faces = Array.from({ length: (m.colors.length - from) / 3 }, (_, k) => from + k * 3), least = Math.min(...faces.map(low));
+    for (const i of faces) if (low(i) < least + 0.02 * s) m.colors.fill(C.belly, i, i + 3);
+    for (const e of [-1, 1]) { const a: Vec = [e * 0.14 * s, -0.035 * s, 0.04 * s], b: Vec = [e * 0.174 * s, 0.014 * s, -0.09 * s], c: Vec = [e * 0.09 * s, -0.065 * s, -0.12 * s]; if (e > 0) m.tri(a, c, b, C.beak); else m.tri(a, b, c, C.beak); }
+  }
   m.tri([-0.1 * s, 0.12 * s, -0.12 * s], [0.1 * s, 0.12 * s, -0.12 * s], [0, 0.27 * s, -0.27 * s], body); m.tri([0.1 * s, 0.12 * s, -0.12 * s], [-0.1 * s, 0.12 * s, -0.12 * s], [0, 0.27 * s, -0.27 * s], body);
   m.ball(0.12 * s, 0, 0.31 * s, 0.11 * s, body);
-  m.box(0.11 * s, 0.035 * s, 0.12 * s, 0, 0.28 * s, 0.26 * s, C.beak);
+  if (lifted) { const z = 0.2 * s, end = 0.335 * s, w = 0.065 * s, y = 0.3 * s, t = 0.03 * s; m.quad([-w, y + t, z], [-w * 0.6, y, end], [w * 0.6, y, end], [w, y + t, z], C.beak); m.quad([-w, y - t, z], [w, y - t, z], [w * 0.6, y, end], [-w * 0.6, y, end], C.beak); }
+  else m.box(0.11 * s, 0.035 * s, 0.12 * s, 0, 0.28 * s, 0.26 * s, C.beak);
   if (lifted) for (const e of [-1, 1]) m.quad([(e * 0.07 - 0.02) * s, 0.335 * s, (0.232 - e * 0.012) * s], [(e * 0.07 + 0.02) * s, 0.335 * s, (0.232 + e * -0.012) * s], [(e * 0.07 + 0.02) * s, 0.38 * s, 0.205 * s], [(e * 0.07 - 0.02) * s, 0.38 * s, 0.205 * s], C.dark);
   else for (const e of [-1, 1]) m.box(0.025 * s, 0.035 * s, 0.025 * s, e * 0.07 * s, 0.34 * s, 0.205 * s, C.dark);
 }
 
 /** A hand net round the middle of its hoop, which lies flat: a rim, a dark bag under it that a yellow duck and its pale underside both stand out from, and a pole that rises toward +z. It is only ever seen from above, so the rim has no underside. */
 export function net(m: Model, rim: string): void {
-  const { r, deep, pole, steep } = D.net, n = 7, at = (i: number, k: number, y: number): Vec => [Math.sin(((i + 0.5) / n) * 2 * Math.PI) * k, y, Math.cos(((i + 0.5) / n) * 2 * Math.PI) * k];
+  const { r, deep, pole, steep } = D.net, n = 6, at = (i: number, k: number, y: number): Vec => [Math.sin(((i + 0.5) / n) * 2 * Math.PI) * k, y, Math.cos(((i + 0.5) / n) * 2 * Math.PI) * k];
   for (let i = 0; i < n; i++) {
     m.quad(at(i, r + 0.035, 0), at(i + 1, r + 0.035, 0), at(i + 1, r - 0.045, 0.03), at(i, r - 0.045, 0.03), rim);
     m.tri(at(i, r, 0), [0, -deep, 0], at(i + 1, r, 0), C.net); m.tri(at(i + 1, r, 0), [0, -deep, 0], at(i, r, 0), C.net);
@@ -109,7 +121,9 @@ const DRAW: Record<string, (p: Parts, words: string, l: Paint) => void> = {
     for (let k = 0; k < 14; k += 2) { const a = -h + (w * k) / 14; m.quad([a, y - 0.045 + O.rise, e + 0.04 + O.out], [a + w / 14, y - 0.045 + O.rise, e + 0.04 + O.out], [a + w / 14, y - 0.044, e + 0.04], [a, y - 0.044, e + 0.04], l.pale); }
     // Prizes sit on the edge of the roof and sit in pairs at both ends of the counter, where they hide nothing of the race.
     for (const s of [-1, 1]) spread(s < 0 ? -h + 0.1 : h - 1.8, s < 0 ? -h + 1.8 : h - 0.1, 4).forEach((x, k) => toy(p, x, y + 0.32, e - 0.12, k + 1, prize(l, s > 0 ? k : k + 2), 1.08));
-    for (const s of [-1, 1]) { box(p, 0.1, y, 0.1, s * (h - 0.05), y / 2, e + 0.17, l.second); column(p, s * (h - 0.12), 1.25, f - 0.1, 2, s > 0 ? 0 : 3, l.set); }
+    for (const s of [-1, 1]) {
+      // The post stands behind the end of the board, where the high side wall stops, and an arm from it holds the front edge of the roof. Nothing then stands between the ponies and a camera at the side.
+      box(p, 0.1, y, 0.1, s * (h - 0.05), y / 2, O.from + 0.02, l.second); m.bar([s * (h - 0.05), y - 0.62, O.from + 0.05], [s * (h - 0.05), y - 0.05, e], 0.07, l.second); column(p, s * (h - 0.12), 1.25, f - 0.1, 2, s > 0 ? 0 : 3, l.set); }
     // The sign, with a pony running at either end of it.
     nameBoard(p, words, 4.6, 1.05, 0, y + 0.32, e - 0.14, l.main, l.second, l.third);
     for (const s of [-1, 1]) { p.solid.bar([s * 1.7, y + 0.4, e - 0.2], [s * 1.7, y + 0.1, e - 0.94], 0.07, C.metal); box(p, 0.08, 0.5, 0.08, s * 3.3, y + 0.3, e - 0.18, C.metal); slab(m, oval(0, 0, 0.98, 0.62, 14), 0.05, [s * 3.3, y + 0.95, e - 0.14], l.second); slab(m, oval(0, 0, 0.9, 0.54, 14), 0.07, [s * 3.3, y + 0.95, e - 0.14], l.pale); for (const e of [1, -1]) place(p, s * 3.3, y + 0.95, e - 0.14 + e * 0.04, e > 0 ? 0 : Math.PI, () => pony(m, 0, -0.05, 0.01, 1.3, C.ponies[s > 0 ? 1 : 0]!, l.third, s * e > 0)); }

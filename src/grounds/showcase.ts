@@ -10,7 +10,7 @@ import { flat, slab } from './pieces.ts';
 import { boxOf, grow, intoBox, outward, random } from './shapes.ts';
 import { SHOWCASE as S, inFront } from './showcase-plan.ts';
 import type { FrontFrame, ShowcaseSite, Standing } from './showcase-plan.ts';
-import { signFace } from './signs.ts';
+import { bothSides, signFace } from './signs.ts';
 import { massOf } from './style.ts';
 
 const C = S.colors, pane = (i: number): string => tinted(S.panes[((i % 4) + 4) % 4]!);
@@ -196,14 +196,15 @@ function drawTerrace(p: Parts, { frame, side }: ShowcaseSite): void {
   cafe.along.forEach((k, i) => cafe.out.forEach((z, j) => {
     const u = x(k + (j ? 0.7 : 0)), y = t.high;
     p.solid.box(0.06, cafe.high, 0.06, u, y, z, C.steel); p.solid.round(cafe.table, cafe.table, 0.06, u, y + 0.74, z, C.cap, 8);
-    p.solid.round(cafe.shade, 0.05, 0.62, u, y + cafe.high - 0.35, z, i % 2 === j ? C.shade : C.metal, 8);
+    p.solid.round(cafe.shade, 0.05, cafe.drop, u, y + cafe.high - cafe.drop, z, i % 2 === j ? C.shade : C.metal, 8);
     for (let n = 0; n < 3; n++) { const a = n * 2.1 + i; p.solid.box(0.42, 0.46, 0.42, u + Math.cos(a) * 0.95, y, z + Math.sin(a) * 0.95, C.steel, C.wood); }
   }));
+  // Each canopy is an open arbor of steel hoops, with panes only over the strip by the wall, so that the tables show from above.
   c.spring.forEach((spring, i) => {
     const mid = x(c.from + i * (c.wide + c.gap) + c.wide / 2), half = c.wide / 2, r = (half * half + c.rise * c.rise) / (2 * c.rise), over = Array.from({ length: c.slices + 1 }, (_, k): Point => { const u = -half + (c.wide * k) / c.slices; return [mid + u, spring + c.rise - r + Math.sqrt(r * r - u * u)]; });
-    over.slice(1).forEach(([u, y], k) => { const [a, b] = over[k]!; p.glass.quad([a, b, c.far], [u, y, c.far], [u, y, c.near], [a, b, c.near], clear(C.canopy, c.seen)); });
-    for (let n = 0; n < c.ribs; n++) { const z = c.near + ((c.far - c.near) * n) / (c.ribs - 1), end = n % (c.ribs - 1) === 0; over.slice(1).forEach(([u, y], k) => p.solid.bar([over[k]![0], over[k]![1] + 0.04, z], [u, y + 0.04, z], end ? 0.24 : 0.13, C.steel)); if (end) p.solid.bar([mid - half, spring, z], [mid + half, spring, z], 0.12, C.steel); }
-    for (const k of [0, 2, 4, 6, 8]) { const [u, y] = over[k]!; p.solid.bar([u, y + 0.03, c.near], [u, y + 0.03, c.far], k % 8 ? 0.08 : 0.2, C.steel); }
+    over.slice(1).forEach(([u, y], k) => { const [a, b] = over[k]!; p.glass.quad([a, b, c.cover], [u, y, c.cover], [u, y, c.near], [a, b, c.near], clear(C.canopy, c.seen)); });
+    for (const z of c.hoops) { const end = z === c.near || z === c.far; over.slice(1).forEach(([u, y], k) => p.solid.bar([over[k]![0], over[k]![1] + 0.04, z], [u, y + 0.04, z], end ? 0.24 : 0.12, C.steel)); if (end) p.solid.bar([mid - half, spring, z], [mid + half, spring, z], 0.12, C.steel); }
+    for (const k of [0, 2, 4, 6, 8]) { const [u, y] = over[k]!; p.solid.bar([u, y + 0.03, c.near], [u, y + 0.03, k % 8 ? c.cover : c.far], k % 8 ? 0.08 : 0.12, C.steel); }
     for (const k of [-1, 1]) for (const z of [c.near, c.far]) p.solid.box(0.24, spring, 0.24, mid + k * (half - 0.05), 0, z, C.steel);
     // A soft line of light under the crown.
     p.glow.box(0.12, 0.06, c.far - c.near - 2, mid, spring + c.rise - 0.3, (c.near + c.far) / 2, C.light);
@@ -222,23 +223,26 @@ const STANDING: Partial<Record<Standing['kind'], (p: Parts, i: number, name: str
   lamp: (p) => { const { high, disc } = S.lamp; p.solid.round(0.42, 0.42, 0.6, 0, 0, 0, C.kerb, 8); p.solid.round(0.13, 0.1, high - 0.9, 0, 0.6, 0, C.dark, 6); p.solid.round(0.12, 0.5, 0.45, 0, high - 0.35, 0, C.dark, 8); p.glow.round(0.42, 0.42, 0.14, 0, high + 0.1, 0, C.light, 8); p.solid.round(disc, disc, 0.12, 0, high + 0.24, 0, C.dark, 12); },
   planter: (p, i) => flowers(p, 0, 0, S.planter, 0, i),
   post: (p, _i, name) => {
-    const { wide, high, top } = S.post;
-    p.solid.box(wide + 0.3, 0.2, 0.7, 0, 0, 0, C.kerb); p.solid.box(wide, high - top, 0.36, 0, 0.2, 0, C.dark); p.solid.box(wide, top, 0.36, 0, 0.2 + high - top, 0, C.yellow);
-    signFace(p, name, { wide: wide - 0.16, high: (wide - 0.16) / 2.4, y: high - top - 0.75, z: 0.2, ink: C.letter, ground: C.dark, lines: 2 });
+    // A wide board over people's heads, the same on both faces, since its name has to be read from the usual height.
+    const { wide, board: b } = S.post;
+    p.solid.box(wide + 0.3, 0.2, 0.7, 0, 0, 0, C.kerb); p.solid.box(wide, b.y - 0.2, b.deep, 0, 0.2, 0, C.dark); p.solid.box(b.wide + 0.24, b.high + 0.24, b.deep, 0, b.y - 0.12, 0, C.dark); p.solid.box(b.wide + 0.24, b.top, b.deep + 0.06, 0, b.y + b.high + 0.12, 0, C.yellow);
+    bothSides(p, name, { wide: b.wide, high: b.high, y: b.y, z: 0, off: b.deep / 2 + 0.02, ink: C.letter, ground: C.dark, lines: 2 });
   },
-  // A very large round shade over picnic tables.
+  // A tall round shade over the middle of a ring of picnic tables. It stands so high that the camera sees under it to every seat.
   umbrella: (p) => {
-    const { r, high, rise, sides, tables, off } = S.umbrella;
+    const { tables, off, shade: { r, high, rise, valance, sides } } = S.umbrella;
     p.solid.round(0.7, 0.7, 0.25, 0, 0, 0, C.kerb, 8); p.solid.round(0.13, 0.1, high + rise, 0, 0, 0, C.steel, 6);
     p.solid.round(r, 0.12, rise, 0, high, 0, [C.blue, C.blueDark], sides); p.solid.round(0.2, 0, 0.4, 0, high + rise, 0, C.blueDark, 6);
-    p.solid.round(r * 0.99, r, 0.42, 0, high - 0.42, 0, [C.blue, C.blueDark], sides);
+    p.solid.round(r * 0.98, r, valance, 0, high - valance, 0, [C.blueDark, C.blue], sides);
     for (let k = 0; k < tables; k++) p.solid.at(0, 0, 0, (k + 0.5) * ((2 * Math.PI) / tables), () => { p.solid.box(1.9, 0.08, 0.8, 0, 0.72, off, C.wood); for (const z of [-0.72, 0.72]) p.solid.box(1.9, 0.07, 0.3, 0, 0.42, off + z, C.wood); for (const u of [-0.65, 0.65]) p.solid.box(0.1, 0.72, 1.3, u, 0, off, C.steel); });
   },
   // Dark mulch with low shrubs, in a pale kerb.
   bed: (p) => {
-    const { r, shrubs } = S.bed, next = random(23);
+    const { r, shrubs, lights } = S.bed, next = random(23);
     p.solid.round(r + 0.3, r + 0.3, 0.24, 0, 0, 0, C.kerb, 28); p.solid.round(r, r - 0.8, 0.22, 0, 0.23, 0, C.mulch, 28);
     for (let i = 0; i < shrubs; i++) { const a = i * 2.4, k = Math.sqrt((i + 0.6) / shrubs) * (r - 0.9), s = 0.36 + next() * 0.34; p.solid.ball(s, Math.cos(a) * k, 0.45 + s * 0.4, Math.sin(a) * k, C.shrubs[Math.floor(next() * C.shrubs.length)]!, { rough: 0.18, tall: 0.85 }); }
+    // Small lights along the inside of the kerb.
+    for (let i = 0; i < lights; i++) { const a = (i / lights) * 2 * Math.PI, x = Math.cos(a) * (r - 0.25), z = Math.sin(a) * (r - 0.25); p.solid.box(0.1, 0.3, 0.1, x, 0.4, z, C.dark); p.glow.box(0.26, 0.14, 0.26, x, 0.7, z, C.light); }
   },
 };
 
@@ -271,13 +275,16 @@ export function plazaPale(m: Model, { frame: f, side, plaza, path, standing }: S
 
 /** Draws a plain brick building: a flat roof with a low edge and a few units on it, windows in a row, one door under a small canopy, the building's name on a small sign, a bench and a bike rack. */
 export function drawPlainBrick(p: Parts, b: Building, { name, frame: f }: { name: string; frame: FrontFrame }): void {
-  const box = boxOf(b.polygon), m = massOf(b.kind, b.look), ring = b.polygon.map((q) => intoBox(q, box)), { door: d, sign: s, bench, rack, hoops, units, sill, metal, dark, wood } = S.plainBrick, { low, wide, every } = m.panes!;
+  const box = boxOf(b.polygon), plainMass = massOf(b.kind, b.look), m = { ...plainMass, panes: S.plainBrick.panes }, ring = b.polygon.map((q) => intoBox(q, box)), { door: d, sign: s, bench, rack, hoops, units, sill, metal, dark, wood, frame: k } = S.plainBrick, { low, high, wide, every } = m.panes;
   place(p, box.x, 0, box.z, box.turn, () => {
     drawMass(p, ring, box, m);
     for (const [x, z, w, h, deep] of units as [number, number, number, number, number][]) p.solid.box(w, h, deep, x, m.height + 0.6, z, metal);
-    // A stone sill under every window. The windows stand as the plain mass puts them.
+    // A stone sill under every window, a pale frame round it and a bar down its middle. The windows stand as the plain mass puts them.
     const r = outward(ring);
-    r.forEach(([u, v], i) => { const [q, t] = r[(i + 1) % r.length]!, l = Math.hypot(q - u, t - v), n = Math.floor((l - 2) / every); for (let k = 0; k < n; k++) { const g = (k + 0.5) / n; p.solid.at(u + (q - u) * g, 0, v + (t - v) * g, Math.atan2(-(t - v), q - u), () => p.solid.box(wide + 0.3, 0.16, 0.36, 0, low - 0.16, 0, sill)); } });
+    r.forEach(([u, v], i) => { const [q, t] = r[(i + 1) % r.length]!, l = Math.hypot(q - u, t - v), n = Math.floor((l - 2) / every); for (let i = 0; i < n; i++) { const g = (i + 0.5) / n; p.solid.at(u + (q - u) * g, 0, v + (t - v) * g, Math.atan2(-(t - v), q - u), () => {
+      p.solid.box(wide + 0.6, 0.18, 0.4, 0, low - 0.18, 0, sill);
+      const x = wide / 2 + k.thick; flat(p.solid, [[-x, low], [x, low], [x, high + k.thick], [-x, high + k.thick]], [0, 0, 0.03], k.color); flat(p.solid, [[-k.bar / 2, low], [k.bar / 2, low], [k.bar / 2, high], [-k.bar / 2, high]], [0, 0, 0.09], k.color);
+    }); } });
   });
   place(p, f.x, 0, f.z, f.turn, () => {
     p.solid.box(d.wide + 0.4, d.high + 0.2, 0.2, 0, 0, 0, dark);
