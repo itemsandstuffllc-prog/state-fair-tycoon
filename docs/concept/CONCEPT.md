@@ -2255,6 +2255,32 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     more there? A full gate or cleaning crew costs about $50,000 a season
     there and adds almost nothing: worth offering? Are the shares and the
     thresholds right? Is weekend help worth a change to the simulation?
+110. **The Security tab, built December 29.** The day patrol, a night
+    number for each zone, the weighting of the nights (the manager's own,
+    even, or weighted to busy nights) and the simulation's seven night
+    rules as switches, set before the season. A table marks each zone
+    Calm, Restless or Tense on each kind of night by the simulation's own
+    levels (40 and 70) and says what full cover would take on a packed
+    Saturday. Night trouble is told only as unsupervised groups gathering
+    in a crowd, by place and time; a test holds the tab's words to that.
+    Measured, balanced manager, twelve forecast fairs. Run-down fair: the
+    manager's plan costs $442,000, the highest tension averages 33 of 100
+    and no zone closes; with no night officers tension reaches 95, a zone
+    closes in 7 of 12 seasons and six seasons bring $3.9M for $6.9M; night
+    officers halved leave $66,000 more this season and $7.9M over six,
+    with a zone closing in 1 of 12 seasons; the chaperone rule takes the
+    highest tension to 6 and costs about $107,000 this season. Today's
+    fair: the manager's plan has a zone close in 1 of 12 seasons at a
+    highest tension of 85; with no night officers the lender ends all
+    twelve runs; night officers halved bring $2.0M over six for $3.9M.
+    Every night rule loses money this season and none pays back over six.
+111. **Open, from the Security tab.** Halving the night officers pays at
+    the run-down fair (about $1.0M more over six seasons): should thin
+    security hurt more there, like overcharging and lean crews? Should any
+    night rule ever pay for itself, or do they only buy calm? Should
+    "Weight to busy nights" go further than the balanced manager already
+    does? The planning page says "Supervised evening program" and the day
+    report says "Late activity": one name for both.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
