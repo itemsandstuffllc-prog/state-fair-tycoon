@@ -14,6 +14,9 @@ import { crewSeason } from './crews.ts';
 import type { CrewSeason } from './crews.ts';
 import { averageOf, ideasFor, inSlices, keyOf, playForecast } from './forecast.ts';
 import type { Forecast } from './forecast.ts';
+import { nightSeason } from './nights.ts';
+import type { NightSeason } from './nights.ts';
+import { securityTab } from './security.ts';
 import { staffTab } from './staff.ts';
 import { PLAN, filled, ownParts, pricesOf, samePlan, stepLots, stepPrice } from './plan.ts';
 import type { Plan, PricePart, Prices } from './plan.ts';
@@ -30,7 +33,7 @@ const asked = readDay(location.search), given = asked.orders ?? [], base = asked
 const { plan: _, ...unplanned } = base;
 const opening = openFair(base), policy = policyFor(unplanned, opening), managers = pricesOf(policy), worth = gateWorth(opening, policy), lot = busLot(opening);
 let prices = filled(base.plan, managers);
-const OPEN_TABS = ['prices', 'vendors', 'staff'];
+const OPEN_TABS = ['prices', 'vendors', 'staff', 'security'];
 let tab = tabIn(location.search, OPEN_TABS);
 
 /** The season with the prices as they stand. */
@@ -54,9 +57,13 @@ const staff = staffTab({
   opening, policy, manager: base.manager, set: (crews) => set({ staff: crews }), orders: () => given.length > 0 && same(), shown,
   look: (crews) => look({ ...prices, staff: crews }, work.signal), years: async (crews) => (await ahead({ ...prices, staff: crews }, work.signal)).years,
 });
+const security = securityTab({
+  policy, manager: base.manager, managers: managers.security, set: (now) => set({ security: now }), orders: () => given.length > 0 && same(), shown,
+  look: (now) => look({ ...prices, security: now }, work.signal), years: async (now) => (await ahead({ ...prices, security: now }, work.signal)).years,
+});
 
-/** The player's own prices, without the share of food sales and the crews, which are the other tabs'. */
-const ownPrices = (): Plan | undefined => ownParts({ ...prices, commission: managers.commission, staff: managers.staff }, managers);
+/** The player's own prices, without the share of food sales, the crews and security, which are the other tabs'. */
+const ownPrices = (): Plan | undefined => ownParts({ ...prices, commission: managers.commission, staff: managers.staff, security: managers.security }, managers);
 
 /** Builds the minus, the price and the plus of one part, and gives what brings them up to date. */
 function stepper(part: PricePart, note?: string): () => void {
@@ -99,6 +106,7 @@ function show(): void {
   for (const showDay of days) showDay();
   vendors.show(prices.commission);
   staff.show(prices.staff);
+  security.show(prices.security);
   const scale = scaleOf(prices.gatePrice, worth), bars = get('scale');
   bars.style.setProperty('--at', String(scale.at));
   (bars.querySelector('[data-deal="good"]') as HTMLElement).style.width = `${scale.band[0] * 100}%`;
@@ -113,12 +121,14 @@ function show(): void {
   get('reset').setAttribute('aria-disabled', String(ownPrices() === undefined));
   get('orders').textContent = given.length === 0 ? '' : same() ? W.ordersKept : W.ordersLeft;
   const now = settings(), orders = same() ? given : [];
-  for (const id of ['run-link', 'rate-run-link', 'crew-run-link']) get<HTMLAnchorElement>(id).href = seasonAddress(now, orders);
+  for (const id of ['run-link', 'rate-run-link', 'crew-run-link', 'guard-run-link']) get<HTMLAnchorElement>(id).href = seasonAddress(now, orders);
   for (const id of ['grounds-link', 'rate-grounds-link', 'crew-grounds-link']) get<HTMLAnchorElement>(id).href = dayAddress(now, orders.at(-1)?.day ?? 0, orders);
+  // This one always opens the first day.
+  get<HTMLAnchorElement>('guard-open').href = dayAddress(now, 0, orders);
 }
 
 /** What has been worked out for one plan. The seasons that were played are kept only until they have been followed over the years. */
-interface Known { season: Forecast; stands: StandSeason; crews: CrewSeason; runs: SeasonRun[] | null; years?: Years }
+interface Known { season: Forecast; stands: StandSeason; crews: CrewSeason; nights: NightSeason; runs: SeasonRun[] | null; years?: Years }
 
 // By the prices of the plan. The seasons of a forecast are always the same, so it holds for as long as the page is open.
 const known = new Map<string, Known>();
@@ -128,7 +138,7 @@ let work = new AbortController(), waiting = 0, pause = inSlices(), first = true;
 async function look(at: Prices, signal: AbortSignal): Promise<Known> {
   const key = keyOf(at), had = known.get(key);
   if (had) return had;
-  const runs = await playForecast(base, at, pause, signal), found: Known = { season: averageOf(runs), stands: standSeason(runs), crews: crewSeason(runs), runs };
+  const runs = await playForecast(base, at, pause, signal), found: Known = { season: averageOf(runs), stands: standSeason(runs), crews: crewSeason(runs), nights: nightSeason(runs), runs };
   known.set(key, found);
   return found;
 }
@@ -158,14 +168,15 @@ function expectSoon(wait = PLAN.forecast.pause): void {
   const { signal } = work, say = known.size === 0 ? W.working : W.again, page = document.body;
   if (tab === 'vendors') vendors.busy(say);
   else if (tab === 'staff') staff.busy(say);
+  else if (tab === 'security') security.busy(say);
   else { for (const id of ['forecast', 'years', 'idea-list']) get(id).setAttribute('aria-busy', 'true'); get('forecast-note').textContent = say; }
   waiting = window.setTimeout(() => {
     const began = performance.now();
     pause = inSlices();
     // For whoever times the page: the milliseconds until everything on the open tab was worked out.
-    (tab === 'vendors' ? vendors.expect(prices.commission) : tab === 'staff' ? staff.expect(prices.staff, signal) : expect(signal)).then(() => { page.dataset.all = (performance.now() - began).toFixed(0); }).catch((error: unknown) => {
+    (tab === 'vendors' ? vendors.expect(prices.commission) : tab === 'staff' ? staff.expect(prices.staff, signal) : tab === 'security' ? security.expect(prices.security, signal) : expect(signal)).then(() => { page.dataset.all = (performance.now() - began).toFixed(0); }).catch((error: unknown) => {
       if (signal.aborted) return;
-      get(tab === 'vendors' ? 'rate-expect-title' : tab === 'staff' ? 'crew-forecast-note' : 'forecast-note').textContent = W.failed;
+      get(tab === 'vendors' ? 'rate-expect-title' : tab === 'staff' ? 'crew-forecast-note' : tab === 'security' ? 'guard-forecast-note' : 'forecast-note').textContent = W.failed;
       console.error(error);
     });
   }, wait);
@@ -173,7 +184,7 @@ function expectSoon(wait = PLAN.forecast.pause): void {
 
 /** Works out the forecast for the prices as they stand and shows it, then the years after it, and then does the same for the changes the player might make. */
 async function expect(signal: AbortSignal): Promise<void> {
-  const began = performance.now(), at = prices, own = ownParts(at, managers) !== undefined, than = Object.keys(at.staff).length > 0 ? W.theirPlan : at.commission === managers.commission ? W.theirPrices : W.theirAll;
+  const began = performance.now(), at = prices, parts = ownParts(at, managers), own = parts !== undefined, others = parts?.staff !== undefined || parts?.security !== undefined, than = others ? W.theirPlan : at.commission === managers.commission ? W.theirPrices : W.theirAll;
   const theirs = await look(managers, signal), mine = await look(at, signal);
   signal.throwIfAborted();
   const lines = forecastLines(mine.season, theirs.season, own, than), box = get('forecast'), took = (): string => (performance.now() - began).toFixed(0);
@@ -181,7 +192,7 @@ async function expect(signal: AbortSignal): Promise<void> {
   box.setAttribute('aria-busy', 'false');
   box.dataset.took = took();
   get('forecast-note').textContent = forecastNote(mine.season, base.manager, given.length > 0 && same());
-  const later = yearsLines((await ahead(at, signal)).years, (await ahead(managers, signal)).years, own, than, Object.keys(at.staff).length > 0 ? W.yourPlan : W.these);
+  const later = yearsLines((await ahead(at, signal)).years, (await ahead(managers, signal)).years, own, than, others ? W.yourPlan : W.these);
   signal.throwIfAborted();
   get('years').replaceChildren(...later.map((line) => el('p', {}, line)));
   get('years').setAttribute('aria-busy', 'false');
@@ -202,7 +213,7 @@ get('standing').append(...[[W.cash, formatMoney(opening.cash)], [W.loan, formatM
 get('spaces').textContent = `${formatCount(parkingSpaces(opening, policy))} spaces.`;
 get('wristband-note').textContent = W.wristbandNote;
 for (const [id, text] of [['expect-title', W.expect], ['ideas-title', W.ideas], ['buses-title', W.buses], ['buses-note', W.busesNote], ['run-link', W.run], ['grounds-link', W.grounds], ['rate-run-link', W.run], ['rate-grounds-link', W.grounds], ['crew-run-link', W.run], ['crew-grounds-link', W.grounds], ['reset', W.reset]] as const) get(id).textContent = text;
-get('reset').addEventListener('click', () => { if (ownPrices()) set({ ...managers, commission: prices.commission, staff: prices.staff }); });
-setUpTabs(get('tabs'), [{ id: 'prices', name: W.tabs.prices, panel: get('prices') }, { id: 'vendors', name: W.tabs.vendors, panel: get('vendors') }, { id: 'staff', name: W.tabs.staff, panel: get('staff') }, { id: 'security', name: W.tabs.security }], tab, (id) => { tab = id; keep(); expectSoon(0); });
+get('reset').addEventListener('click', () => { if (ownPrices()) set({ ...managers, commission: prices.commission, staff: prices.staff, security: prices.security }); });
+setUpTabs(get('tabs'), [{ id: 'prices', name: W.tabs.prices, panel: get('prices') }, { id: 'vendors', name: W.tabs.vendors, panel: get('vendors') }, { id: 'staff', name: W.tabs.staff, panel: get('staff') }, { id: 'security', name: W.tabs.security, panel: get('security') }], tab, (id) => { tab = id; keep(); expectSoon(0); });
 show();
 expectSoon(0);

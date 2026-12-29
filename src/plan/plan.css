@@ -34,8 +34,8 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
 #rate-expect { grid-area: 1 / 2 / 4 / 3; align-self: stretch; }
 #stands { grid-area: 3 / 1 / 5 / 2; }
 #rate-go { grid-area: 4 / 2 / 5 / 3; }
-/* On the Staff tab each side is a column of its own, so neither waits for the other. */
-#staff { grid-template-rows: auto; }
+/* On the Staff and Security tabs each side is a column of its own, so neither waits for the other. */
+:is(#staff, #security) { grid-template-rows: auto; }
 .side { display: grid; gap: 12px; align-content: start; }
 .panel section { padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
 
@@ -89,7 +89,7 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
 .forecast { display: grid; gap: 8px; }
 #rate-forecast { display: grid; gap: 8px; }
 #rate-forecast h3 { margin: 4px 0 0; padding-bottom: 3px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--trim); }
-#crews-note, #crew-ideas-note { font-size: 13px; line-height: 1.35; }
+#crews-note, #crew-ideas-note, #rules-note, #guard-ideas-note { font-size: 13px; line-height: 1.35; }
 .crew { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 4px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
 .crew:first-child { border-top: 0; padding-top: 0; }
 .crew:last-child { padding-bottom: 0; }
@@ -124,15 +124,61 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
 #crew-idea-list [data-crew="sanitation"] { grid-column: 2; }
 #crew-idea-list [data-crew="maintenance"] { grid-column: 3; }
 
+#patrol { gap: 4px; }
+#patrol p { font-size: 14px; line-height: 1.35; }
+#patrol output { min-width: 64px; }
+#night-weights { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+#night-weights button { padding: 5px 8px; line-height: 1.25; }
+#night-weights small { display: block; font-size: 12px; font-weight: 500; }
+#night-table table { width: 100%; border-collapse: separate; border-spacing: 3px 4px; font-size: 14px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+#night-table th { text-align: left; }
+#night-table thead th { color: var(--soft); font-size: 13px; vertical-align: bottom; }
+#night-table thead th { white-space: nowrap; }
+#night-table thead small { display: block; font-weight: 500; }
+#night-table thead th:nth-child(n+3):not(:last-child), #night-table tfoot td { text-align: center; }
+#night-table .theirs { display: block; color: var(--trim); font-size: 12px; font-weight: 500; }
+#night-table .hand { display: flex; align-items: center; gap: 4px; }
+#night-table .hand button { width: 44px; padding: 0; font-size: 20px; }
+#night-table output { min-width: 30px; text-align: center; font-size: 19px; font-weight: 700; }
+#night-table output.own { color: var(--trim); }
+#night-table tbody td[data-day] { width: 72px; padding: 5px 2px; border: 1px solid var(--line); border-radius: 5px; text-align: center; }
+#night-table td b { display: block; font-size: 16px; }
+#night-table .mark { font-size: 12px; font-weight: 700; white-space: nowrap; }
+#night-table tbody td.packed[data-day] { width: 182px; padding: 5px 8px; text-align: left; }
+#night-table .packed .mark { font-size: 14px; }
+#night-table .packed small { display: block; font-size: 12px; }
+/* The same dot, triangle and square as on the Staff tab. */
+#night-table i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; background: currentColor; border-radius: 50%; }
+#night-table [data-mark="restless"] { border-color: var(--trim); color: var(--trim); }
+#night-table [data-mark="restless"] i { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+#night-table [data-mark="tense"] { border-color: #e88a45; background: #e88a45; color: #1d1d1d; }
+#night-table [data-mark="tense"] i { border-radius: 0; }
+#night-table tfoot :is(th, td) { padding: 4px 0; font-weight: 700; }
+#night-notes { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.35; }
+.rule { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.rule:first-child { border-top: 0; padding-top: 0; }
+.rule:last-child { padding-bottom: 0; }
+.rule h3 { margin: 0; font-size: 16px; }
+.rule p { font-size: 14px; line-height: 1.35; }
+.rule .cost { grid-row: 2; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rule button { grid-area: 1 / 2 / 3 / 3; min-width: 72px; }
+.rule .soft { grid-column: 1 / -1; }
+.rule [aria-checked="true"] { background: var(--trim); border-color: var(--trim); color: #1d1d1d; }
+#guard-idea-list { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; }
+#wrong { font-size: 14px; line-height: 1.35; }
+#wrong h3 { margin: 0; font-size: 14px; color: var(--trim); }
+#wrong :is(ol, ul) { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
+#wrong ul { padding: 0; list-style: none; }
+
 .years { display: grid; gap: 4px; font-size: 14px; line-height: 1.35; }
 .years:not(:empty) { padding-top: 8px; border-top: 1px solid var(--line); }
-:is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list) { transition: opacity .2s; }
-:is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list)[aria-busy="true"] { opacity: .65; }
+:is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list, #guard-forecast, #guard-bill-list, #night-table :is(.mark, .packed small), #patrol-need) { transition: opacity .2s; }
+:is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list, #guard-forecast, #guard-bill-list, #night-table :is(.mark, .packed small), #patrol-need)[aria-busy="true"], #night-table[aria-busy="true"] :is(.mark, .packed small) { opacity: .65; }
 .forecast > div { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; }
 .forecast dd { font-weight: 700; }
 .forecast .soft { grid-column: 1 / -1; font-weight: 500; font-size: 13px; }
 .ideas, #trap { font-size: 14px; line-height: 1.35; }
-#forecast-note, #rate-forecast-note, #crew-forecast-note { font-size: 13px; line-height: 1.35; }
+#forecast-note, #rate-forecast-note, #crew-forecast-note, #guard-forecast-note { font-size: 13px; line-height: 1.35; }
 .ideas { display: grid; gap: 8px; }
 #rate-idea-list { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 20px; }
 .ideas dt { font-weight: 700; }
@@ -146,8 +192,8 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
   .panel, #vendors { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   /* One column: what to expect comes before the other sizes, which nothing can be pressed in. */
   .side { display: contents; }
-  #crew-ideas { order: 1; }
-  #crew-go { order: 2; }
+  :is(#crew-ideas, #guard-ideas, #wrong) { order: 1; }
+  :is(#crew-go, #guard-go) { order: 2; }
   #set, #expect, #buses, #after, #rate, #rate-more, #rate-expect, #stands, #rate-go { grid-area: auto; }
 }
 @media (max-width: 640px) {
@@ -185,8 +231,24 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
   #crew-marks td small { display: inline; margin-left: 3px; }
   #crew-idea-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   #crew-idea-list > div { grid-column: 1 !important; }
+  /* A zone is a block of its own: its name and number, the four kinds of night side by side, and the packed Saturday under them. */
+  #night-table :is(table, tbody, tfoot) { display: grid; gap: 10px; }
+  #night-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #night-table :is(tbody, tfoot) tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); }
+  #night-table th { grid-column: 1 / 3; font-size: 15px; }
+  #night-table .set { grid-column: 3 / 5; }
+  #night-table .hand { justify-content: flex-end; }
+  #night-table tbody td[data-day] { width: auto; }
+  #night-table td[data-day]::before { content: attr(data-day); display: block; font-size: 12px; font-weight: 500; }
+  #night-table tbody td.packed[data-day] { grid-column: 1 / -1; width: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  #night-table .packed::before { flex: 1 0 auto; }
+  #night-table .packed small { flex: 1 0 100%; }
+  #night-table tfoot { margin-top: 10px; }
+  #night-table tfoot th { grid-column: 1 / -1; }
+  #night-table tfoot td { text-align: left; padding: 0; }
+  #night-table .none { display: none; }
   #days { grid-template-columns: repeat(4, 1fr); gap: 6px; }
 }
-@media (prefers-reduced-motion: reduce) { :is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list, #guard-forecast, #guard-bill-list, #night-table :is(.mark, .packed small), #patrol-need) { transition: none; } }
 /* The smallest phones: one price under the other. */
 @media (max-width: 370px) { #set { grid-template-columns: 1fr; } }

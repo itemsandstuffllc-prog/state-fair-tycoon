@@ -6,8 +6,9 @@ import { formatCount, formatDay, formatHour, formatMoney, formatPercent } from '
 import type { CrewIdea, CrewSeason, Mark, Payroll } from './plan/crews.ts';
 import type { Deal, Scale } from './plan/facts.ts';
 import type { Forecast, Idea } from './plan/forecast.ts';
-import { CREWS, PLAN, pointsOf, sizeOf } from './plan/plan.ts';
-import type { Crew, Plan, PricePart, Prices, Size } from './plan/plan.ts';
+import type { NightSeason, Packed, SecurityBill, SecurityIdea } from './plan/nights.ts';
+import { CREWS, PLAN, RULES, USUAL, pointsOf, ruleCost, sizeOf } from './plan/plan.ts';
+import type { Crew, FullSecurity, NightRule, Plan, PricePart, Security, Size, Weighting } from './plan/plan.ts';
 import type { FoodRow, GradeList, RateRules, StandSeason } from './plan/stands.ts';
 import type { Years } from './plan/years.ts';
 import type { LoanDelay } from './season-run.ts';
@@ -175,7 +176,7 @@ export const PLAN_LABELS = {
   buses: 'Park and ride', busesNote: 'Guests park free and ride a bus in. Press a day to change its lots.', off: 'Off', lot: 'lot', lots: 'lots',
   expect: 'What to expect', visitors: 'Visitors this season', money: 'Money before the loan payment', satisfaction: 'Guest satisfaction', nameAfter: "The fair's name after the season", fullDays: 'Days the parking lots fill', notCounted: 'Your orders on the grounds are not counted.', none: 'None', hardly: 'Hardly ever',
   working: 'Working it out.', again: 'Working it out again.', failed: 'The forecast stopped because of an error.', ideas: 'If you change it',
-  reset: "Use the manager's prices", theirPrices: "with the manager's prices", theirAll: "with the manager's prices and rate", theirSizes: "with the manager's sizes", theirPlan: 'with everything left to the manager', these: 'at these prices', yourPlan: 'with your plan', run: 'Run the season', grounds: 'See the grounds',
+  reset: "Use the manager's prices", theirPrices: "with the manager's prices", theirAll: "with the manager's prices and rate", theirSizes: "with the manager's sizes", theirSecurity: "with the manager's security", theirPlan: 'with everything left to the manager', these: 'at these prices', yourPlan: 'with your plan', run: 'Run the season', grounds: 'See the grounds',
   ordersKept: 'The orders you gave on the grounds are part of this season.',
   ordersLeft: 'The orders you gave on the grounds belong to other choices than these, so this season leaves them out. Set them back and they return.',
 };
@@ -297,12 +298,13 @@ export const forecastSpoken = (lines: readonly Line[]): string => lines.map(({ l
 /** Which choices of a season are the player's own, or null when the manager has set them all. */
 export function planLine(plan: Plan | undefined, manager: ManagerId): string | null {
   if (!plan) return null;
-  const { gatePrice, parkingPrice, wristband, parkAndRide, commission, staff }: Partial<Prices> = plan, days = parkAndRide?.filter((n) => n > 0).length;
+  const { gatePrice, parkingPrice, wristband, parkAndRide, commission, staff, security }: Plan = plan, days = parkAndRide?.filter((n) => n > 0).length;
   const said = [
     ...(gatePrice === undefined ? [] : [`gate ${formatPrice(gatePrice)}`]), ...(parkingPrice === undefined ? [] : [parkingPrice === 0 ? 'free parking' : `parking ${formatMoney(parkingPrice)}`]),
     ...(wristband === undefined ? [] : [`wristband ${formatMoney(wristband)}`]), ...(days === undefined ? [] : [days === 0 ? 'no bus lots' : `bus lots on ${days} ${days === 1 ? 'day' : 'days'}`]),
     ...(commission === undefined ? [] : [`${rateText(commission)} of food sales`]),
     ...CREWS.flatMap((crew) => (sizeOf(staff, crew) === 'normal' ? [] : [crewName(crew, sizeOf(staff, crew))])),
+    ...securityChoices(security),
   ];
   return said.length === 0 ? null : `Your choices: ${said.join(', ')}. The ${MANAGERS[manager].toLowerCase()} manager decides the rest.`;
 }
@@ -576,5 +578,143 @@ export function crewIdeaText({ crew, size }: CrewIdea, changed: CrewIdeaOutlook,
   return {
     title: `${capital(crewName(crew, size))}, ${peopleText(changed.people)}.`,
     lines: [`${pay < 0 ? `Saves ${formatMoney(-pay)}` : `Costs ${formatMoney(pay)} more`} in pay. The season leaves ${money ?? 'about the same money'}.`, ...work],
+  };
+}
+
+/** The four kinds of night in the simulation's order, for the head of a column and in full. */
+export const NIGHT_LABELS: readonly { short: string; long: string }[] = [{ short: 'Mon to Thu', long: 'Monday to Thursday' }, { short: 'Fri', long: 'Friday' }, { short: 'Sat', long: 'Saturday' }, { short: 'Sun', long: 'Sunday' }];
+
+const { nightStart: NIGHT, firstHour: FIRST, seasonDays: NIGHTS } = TUNABLES.calendar, LEVELS = TUNABLES.tension;
+const EVENING = formatHour(FIRST + NIGHT);
+
+/** The words on the Security tab. Trouble at night is told as groups with nobody to supervise them that gather in a crowd, and by place and time. It is never told as anything about who people are, and officers are the fair's own staff who stand, walk and are seen. */
+export const SECURITY_LABELS = {
+  day: 'Day patrol', dayNote: `Officers on the grounds from ${formatHour(FIRST)} to ${EVENING}, every day.`, daySpoken: 'Officers on the day patrol', dayLess: 'Fewer officers on the day patrol', dayMore: 'More officers on the day patrol',
+  dayFew: 'Too few: guests take points off for it, and the nights start tenser.',
+  night: `Night plan, from ${EVENING}`, zone: 'Zone', set: 'Your number', packed: 'A packed Saturday', all: 'Officers a night', cost: 'Cost a night', less: 'One officer fewer', more: 'One officer more', managers: 'manager',
+  weights: { own: "The manager's own", even: 'Even on every night', busy: 'Weight to busy nights' } satisfies Record<Weighting, string>, weighting: 'How the nights are weighted', theirs: "The manager's way.",
+  marks: { calm: MOOD_LABELS.calm, restless: MOOD_LABELS.restless, tense: MOOD_LABELS.tense },
+  tableNote: [
+    'Your number for a zone is 100%. The weighting puts more or fewer of them on each kind of night. The simulation counts parts of a shift, so a column can be an officer off its sum.',
+    `The marks are from the forecast seasons, with your whole plan. A zone has the mark that at least half of those nights reach: ${MOOD_LABELS.restless.toLowerCase()} from a tension of ${LEVELS.amber}, ${MOOD_LABELS.tense.toLowerCase()} from ${LEVELS.red}.`,
+    'A packed Saturday is the fuller one of each season. With full cover nothing goes wrong in a zone, however tense it gets.',
+  ],
+  rules: 'Night rules', rulesNote: `Set before the season. They hold for all ${NIGHTS} days and cannot be changed on the grounds.`, on: 'On', off: 'Off', free: 'No charge',
+  bill: 'Security this season', fixed: 'Command post, medics and radios', fixedNote: 'Fixed. The fair pays it even with no officers at all.', total: 'All security',
+  top: 'Highest tension', restless: 'Nights a zone gets restless', tense: 'Nights a zone gets tense', zoneClosed: 'A zone had to close', groundsClosed: 'The grounds had to close',
+  wrong: 'How a night goes wrong', wrongNote: `Every zone has a tension from 0 to 100, counted from ${EVENING}. It rises where unsupervised groups gather in a crowd, and with crowding, litter, long food lines, poor light, late beer, a hot day and too small a day patrol. Officers in the zone bring it down. It goes in this order.`,
+  can: 'What you can still do that night, on the grounds', actions: [[CHANGE_LABELS.officers, 'More officers calm a tense zone. A change also holds for the days after.'], [CHANGE_LABELS.zones, CHANGE_LABELS.zonesNote], [CHANGE_LABELS.grounds, CHANGE_LABELS.groundsNote]],
+  ideasNote: 'This season only. What you choose is followed over the years under What to expect.', these: 'with this security', reset: "Use the manager's security", open: 'Open the gates on Wednesday',
+};
+
+const officersText = (n: number): string => `${formatCount(n)} ${Math.round(n) === 1 ? 'officer' : 'officers'}`;
+const managerOf = (manager: ManagerId): string => `The ${MANAGERS[manager].toLowerCase()} manager's`;
+
+/** Whose the day patrol is. With a number of the player's own it says how many the manager would send. */
+export const whosePatrol = (officers: number, managers: number, manager: ManagerId): string => (officers === managers ? `${managerOf(manager)} number.` : `Your number. The manager's is ${formatCount(managers)}.`);
+
+/** Whose the night plan is. */
+export const whoseNight = ({ night, weight }: Pick<FullSecurity, 'night' | 'weight'>, managers: Pick<FullSecurity, 'night' | 'weight'>, manager: ManagerId): string =>
+  (weight === managers.weight && night.every((n, zone) => n === managers.night[zone]) ? `${managerOf(manager)} night plan.` : 'Your night plan.');
+
+/** What each way of weighting the nights does. */
+export const weightNote = (weight: Weighting): string => ({ own: "The manager's own weighting.", even: 'The same officers on every night.', busy: 'Fewer on quiet nights, more on busy ones.' })[weight];
+
+/** How big the day patrol has to be on the fullest day, by the simulation's own measure. */
+export const dayPatrolNote = ({ dayNeed }: Pick<NightSeason, 'dayNeed'>): string => `On the fullest day of a season about ${formatCount(dayNeed)} are enough. More officers than that do nothing more.`;
+
+const complaintsText = (per: number): string => `about ${formatCount(per)} complaints for every 10,000 guests in the evening`;
+
+/** One rule for the night: its name, its price, and what it does and what guests think of it, in the simulation's own numbers. */
+export function nightRuleText(rule: NightRule): { name: string; price: string; text: string } {
+  const P = TUNABLES.policies, cost = ruleCost(rule), { early } = PLAN.security, at = (hour: number): string => formatHour(FIRST + hour);
+  const price = rule === 'lateActivity' ? `${formatMoney(P.activityCostPerNight)} a night, ${formatMoney(cost)} in all` : cost === 0 ? SECURITY_LABELS.free : formatMoney(cost);
+  const [name, text] = ({
+    // The simulation has it dark from its hour 12 on.
+    lights: ['Better lighting', `The zones are brighter, so tension rises less from ${at(12)} on.`],
+    cameras: ['Cameras', `They take ${LEVELS.cameras} points off the tension in every zone, every hour of the night.`],
+    lateActivity: ['Supervised evening program', `The fair runs a supervised program in the evening. It draws about ${hundred(LEVELS.activityTeens)}% of the unsupervised groups out of the crowd, and turns nobody away.`],
+    beerCutoff: [`Beer sales stop at ${at(early.beerCutoff)}`, `Beer usually stops at ${at(USUAL.beerCutoff)}. The late hours are a little calmer, and the stands sell fewer drinks.`],
+    bagChecks: ['Bag checks at the gates', `The gates let guests in ${hundred(TUNABLES.staff.bagCheckSlowdown)}% slower, and there are ${complaintsText(P.complaints.bagChecks)}. The checks do not lower the tension. A zone or the grounds have to close ${hundred(1 - TUNABLES.incidents.bagCheckSerious)}% less often when something does go wrong.`],
+    chaperone: [`Chaperone rule after ${EVENING}`, `The fair asks that young guests come with an adult. That takes up to ${hundred(P.chaperoneCut)}% of the unsupervised groups out of the crowd. It works in full with ${TUNABLES.balance.chaperoneOfficers} officers on duty for every 100,000 guests of the day, and less with fewer. Some guests stay away, and there are ${complaintsText(P.complaints.chaperone)}, the most of any rule.`],
+    closeHour: [`Close at ${at(early.closeHour)}`, `An hour earlier than ${at(USUAL.closeHour)}. Officers are paid for an hour less, sales stop an hour sooner, and there are ${complaintsText(P.complaints.earlyClose)}.`],
+  } satisfies Record<NightRule, [string, string]>)[rule];
+  return { name, price, text };
+}
+
+/** A name as it reads in the middle of a sentence. */
+const inside = (text: string): string => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+
+/** What the player set of security, for the line on the season page. */
+function securityChoices({ day, night, weight, rules }: Security = {}): string[] {
+  const zones = night?.filter((n) => n !== null).length ?? 0;
+  const said = [
+    ...(day === undefined ? [] : [`${formatCount(day)} on day patrol`]), ...(zones === 0 ? [] : [`night officers in ${zones} ${zones === 1 ? 'zone' : 'zones'}`]),
+    ...(weight === undefined || weight === 'own' ? [] : [{ even: 'even on every night', busy: 'weighted to busy nights' }[weight]]),
+    ...RULES.flatMap((rule) => { const on = rules?.[rule], name = inside(rule === 'chaperone' ? 'Chaperone rule' : nightRuleText(rule).name); return on === undefined ? [] : [on ? name : `no ${name}`]; }),
+  ];
+  return said.length === 0 ? [] : [`security (${said.join(', ')})`];
+}
+
+/** What stands beside the mark of a zone on a packed Saturday: how often it got that far, and the officers of full cover when there are fewer. Nothing for a zone that never did. */
+export function coverText({ restless, tense, need }: Packed, officers: number): string {
+  if (restless === 0) return '';
+  const often = tense > 0 ? `${SECURITY_LABELS.marks.tense} in ${tense}` : `${SECURITY_LABELS.marks.restless} in ${restless}`;
+  return `${often} of ${PLAN.forecast.played} seasons.${Math.round(officers) < Math.round(need) ? ` Full cover is about ${formatCount(need)}.` : ''}`;
+}
+
+/** The warnings of a night in the order they come, and what can follow them, in the words of the grounds page. */
+export const warningSteps = (): string[] => [
+  `${MOOD_LABELS.restless}, from ${LEVELS.amber}. The zone is getting restless. This is the first warning, and nothing goes wrong yet.`,
+  `${MOOD_LABELS.tense}, from ${LEVELS.red}. More officers there would help.`,
+  'A tense zone without full cover can go wrong. Something is broken there, a fight closes the zone or, rarely, a crowd panic closes the grounds. That can come in the same hour that it turns tense, so act on the first warning.',
+];
+
+/** What the Security tab needs of a forecast. */
+export interface SecurityOutlook { season: Forecast; nights: NightSeason }
+
+const outOf100 = (tension: number): string => `about ${formatCount(tension)} of 100`;
+const seasonsText = (n: number, of: number): string => (n === 0 ? 'in none' : `in ${n} of ${of} seasons`);
+
+/** What to expect with security as it is: the tension, the nights at each warning, what had to close, and then the score and the money as the other tabs have them. */
+export function securityLines(mine: SecurityOutlook, theirs: SecurityOutlook, own: boolean): Line[] {
+  const S = SECURITY_LABELS, than = PLAN_LABELS.theirSecurity, a = mine.nights, b = theirs.nights, shared = forecastLines(mine.season, theirs.season, own, than);
+  const against = (text: string, other: string): string => (!own ? '' : text === other ? `The same as ${than}.` : `${capital(than)}: ${inside(other)}.`), joined = (...notes: string[]): string => notes.filter((n) => n !== '').join(' ');
+  const line = (label: string, of: (nights: NightSeason) => string, ...notes: string[]): Line => ({ label, text: of(a), note: joined(...notes, against(of(a), of(b))) }), closes = (label: string, of: (nights: NightSeason) => number): Line => { const said = (n: NightSeason): string => seasonsText(of(n), n.seasons); return { ...line(label, said), ...(of(a) + of(b) === 0 ? { note: '' } : {}) }; };
+  return [
+    { label: S.top, text: outOf100(a.top), note: joined(`In the ${ZONE_LABELS[a.where]!}. In the worst of the ${a.seasons} seasons: ${formatCount(a.worst)}.`, against(outOf100(a.top), outOf100(b.top)).replace(' of 100.', '.')) },
+    line(S.restless, (n) => fullDaysText(n.restless), `Tension of ${LEVELS.amber} or more.`), line(S.tense, (n) => fullDaysText(n.tense), `Tension of ${LEVELS.red} or more.`),
+    closes(S.zoneClosed, (n) => n.zoneClosed), closes(S.groundsClosed, (n) => n.groundsClosed),
+    ...[PLAN_LABELS.satisfaction, PLAN_LABELS.money].map((label) => shared.find((l) => l.label === label)!),
+  ];
+}
+
+/** Where the Security tab's forecast comes from, and what happens to the plan over the years. */
+export const securityNote = (season: Forecast, manager: ManagerId, orders = false): string => `${forecastNote(season, manager, orders)} Over the years a number you set stays as it is. The manager's follow the size of the crowd.`;
+
+/** What security costs the season, line by line, to the dollar as the books of the forecast seasons have it. */
+export function securityBill(mine: SecurityBill, theirs: SecurityBill, now: Pick<FullSecurity, 'rules'>, own: boolean): Line[] {
+  const S = SECURITY_LABELS, note = (a: number, b: number): string => { const by = Math.round(a - b); return !own || by === 0 ? '' : `${formatMoney(Math.abs(by))} ${by > 0 ? 'more' : 'less'} than ${PLAN_LABELS.theirSecurity}.`; };
+  return [
+    { label: S.day, text: formatMoney(mine.day), note: note(mine.day, theirs.day) }, { label: 'Night officers', text: formatMoney(mine.night), note: note(mine.night, theirs.night) },
+    { label: S.fixed, text: formatMoney(mine.fixed), note: S.fixedNote },
+    ...RULES.filter((rule) => now.rules[rule]).map((rule) => ({ label: nightRuleText(rule).name, text: ruleCost(rule) === 0 ? S.free : formatMoney(mine.rules[rule]), note: '' })),
+    { label: S.total, text: formatMoney(mine.all), note: note(mine.all, theirs.all) },
+  ];
+}
+
+/** What one change to security would do this season, against the plan as it stands: the money and the score, and then the nights. */
+export function securityIdeaText({ id, security, zone }: SecurityIdea, changed: SecurityOutlook, now: SecurityOutlook): { title: string; lines: string[] } {
+  const S = SECURITY_LABELS, a = changed.nights, b = now.nights, money = changeText(changed.season.money - now.season.money, 'money'), points = inPoints(changed.season.satisfaction, now.season.satisfaction);
+  const title = { day: `${S.day} of ${formatCount(security.day)}, half of now.`, zone: `${officersText(security.night[zone]!)} in the ${ZONE_LABELS[zone]!}.`, rule: `${nightRuleText('chaperone').name}, ${(security.rules.chaperone ? S.on : S.off).toLowerCase()}.` }[id];
+  const goes = (from: string, to: string): string => (from === to ? `${to}, as now` : `from ${from} to ${to}`)
+  const closed = ([[S.zoneClosed, 'zoneClosed'], [S.groundsClosed, 'groundsClosed']] as const).filter(([, k]) => a[k] !== b[k]).map(([label, k]) => `${label}: from ${b[k] === 0 ? 'none' : `${b[k]} of ${b.seasons} seasons`} to ${a[k] === 0 ? 'none' : `${a[k]} of ${a.seasons} seasons`}.`);
+  return {
+    title,
+    lines: [
+      `The season leaves ${money ?? 'about the same money'}. Satisfaction: ${points ?? 'about the same'}.`,
+      `${S.top}: ${goes(outOf100(b.top), outOf100(a.top)).replace(' of 100 to', ' to')}. ${S.tense}: ${goes(inside(fullDaysText(b.tense)), inside(fullDaysText(a.tense)))}.`,
+      ...(closed.length === 0 ? [] : [closed.join(' ')]),
+    ],
   };
 }

@@ -1,9 +1,12 @@
+import { BOTS } from '@sim/bots.ts';
+import { newFair } from '@sim/core/offseason.ts';
+import { defaultPolicy } from '@sim/core/policy.ts';
 import type { Policy, StaffDepartment } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { DAY } from '../day/settings.ts';
 import data from './plan.json';
 
-/** Every step, range and size of the planning page. The numbers live in plan.json: `steps` in dollars, `rate` in points of a food sale, `scale` as shares of what the gate is worth, `pause` and `slice` in milliseconds, `crews` as shares of the manager's own crew and as the figures from which a day is tight or short. `lots`, the most bus lots on a day, is the limit of the changes panel on the grounds. The lowest rate is the simulation's own floor. */
+/** Every step, range and size of the planning page. The numbers live in plan.json: `steps` in dollars, `rate` in points of a food sale, `scale` as shares of what the gate is worth, `pause` and `slice` in milliseconds, `crews` as shares of the manager's own crew and as the figures from which a day is tight or short, `security` in officers, with `early` for the hours, counted from opening, at which beer and the fair stop when the player has them stop early. `lots`, the most bus lots on a day, is the limit of the changes panel on the grounds. The lowest rate is the simulation's own floor. */
 export const PLAN = { ...data, rate: { ...data.rate, least: T.balance.commissionFloor * 100 }, lots: DAY.steps.lots };
 
 /** One of the seasonal crews whose size the player sets, by the simulation's own name for it. */
@@ -18,6 +21,32 @@ export type Crews = Partial<Record<Crew, Size>>;
 /** The crews in the order the page shows them, and the sizes from the smallest up. */
 export const CREWS: readonly Crew[] = ['gate', 'sanitation', 'maintenance'], SIZES: readonly Size[] = ['lean', 'normal', 'full'];
 
+/** One of the rules for the night, by the simulation's own name for it. */
+export type NightRule = 'lights' | 'cameras' | 'lateActivity' | 'beerCutoff' | 'bagChecks' | 'chaperone' | 'closeHour';
+
+/** Every rule for the night that the simulation has, in the order the page shows them. */
+export const RULES: readonly NightRule[] = ['lights', 'cameras', 'lateActivity', 'beerCutoff', 'bagChecks', 'chaperone', 'closeHour'];
+
+/** How the night officers are spread over the four kinds of night: the manager's own way, the same on every night, or more on the busy ones. */
+export type Weighting = 'own' | 'even' | 'busy';
+
+/** The ways to spread the night officers, in the order the page shows them. */
+export const WEIGHTINGS: readonly Weighting[] = ['own', 'even', 'busy'];
+
+/** What the player has set of security. A part that is left out is the manager's, and so is a zone that is null. */
+export interface Security {
+  /** Officers on the day patrol. */
+  day?: number;
+  /** Officers in each zone at night, before the kind of night is weighed in. */
+  night?: readonly (number | null)[];
+  weight?: Weighting;
+  /** Rules switched on or off. */
+  rules?: Partial<Record<NightRule, boolean>>;
+}
+
+/** Security with nothing left to the manager. */
+export interface FullSecurity { day: number; night: readonly number[]; weight: Weighting; rules: Readonly<Record<NightRule, boolean>> }
+
 /** What the player has set before opening. A part that is left out is the manager's own choice. */
 export interface Plan {
   /** An adult ticket at the gate, in dollars. */
@@ -30,10 +59,11 @@ export interface Plan {
   commission?: number;
   /** The size of each seasonal crew. */
   staff?: Crews;
+  security?: Security;
 }
 
 /** A plan with nothing left to the manager, as the page shows it. */
-export type Prices = Required<Plan>;
+export type Prices = Required<Omit<Plan, 'security'>> & { security: FullSecurity };
 
 /** The parts of a plan that are one price for the season. */
 export type PricePart = keyof typeof PLAN.steps;
@@ -41,6 +71,8 @@ export type PricePart = keyof typeof PLAN.steps;
 const PRICE_PARTS = Object.keys(PLAN.steps) as PricePart[];
 const DAYS = T.calendar.seasonDays;
 const LETTERS: Record<PricePart | 'parkAndRide' | 'commission' | 'staff', string> = { gatePrice: 'g', parkingPrice: 'p', wristband: 'w', parkAndRide: 'b', commission: 'c', staff: 's' };
+/** The parts of security in an address: the day patrol, the night officers by zone, the weighting and the rules, one sign for each. */
+const GUARD_LETTERS = { day: 'd', night: 'n', weight: 'k', rules: 'r' } as const, WEIGHT_LETTERS = { even: 'e', busy: 'b' } as const, LEFT = 'x';
 const SIZE_LETTERS: Record<Size, string> = { lean: 'l', normal: 'n', full: 'f' };
 
 /** Holds a price to the range and the step it can be set in. */
@@ -92,8 +124,71 @@ const ownCrews = (staff: Crews | undefined): Crews => Object.fromEntries(CREWS.f
 /** The crews with one of them at another size. */
 export const withCrew = (staff: Crews, crew: Crew, size: Size): Crews => ownCrews({ ...staff, [crew]: size });
 
+/** What a rule costs the season, as the simulation books it. The two early hours are free to set. */
+export function ruleCost(rule: NightRule): number {
+  const { lightsCost, cameraCost, activityCostPerNight, bagCheckCost, chaperoneGateCost } = T.policies;
+  return { lights: lightsCost, cameras: cameraCost, lateActivity: activityCostPerNight * DAYS, beerCutoff: 0, bagChecks: bagCheckCost, chaperone: chaperoneGateCost, closeHour: 0 }[rule];
+}
+
+let busy: readonly number[] | undefined;
+/** How the simulation's balanced manager weights the four kinds of night. He is the one who moves officers from quiet nights to busy ones. */
+export const busyWeights = (): readonly number[] => (busy ??= BOTS.balanced.policy(newFair(1, 'today'), null).security.byDay);
+
+const sameNumbers = (a: readonly number[], b: readonly number[]): boolean => a.length === b.length && a.every((n, i) => n === b[i]);
+const EVEN: Policy['security']['byDay'] = [1, 1, 1, 1];
+/** A rule that is an hour is on when that hour is earlier than the simulation's usual one. */
+const isHour = (rule: NightRule): rule is keyof typeof PLAN.security.early => rule in PLAN.security.early;
+/** The hours, counted from opening, at which beer and the fair stop when nobody has them stop early. */
+export const USUAL: Pick<Policy, 'beerCutoff' | 'closeHour'> = (({ beerCutoff, closeHour }) => ({ beerCutoff, closeHour }))(defaultPolicy());
+
+/** Security as a policy has it. */
+export function securityOf(policy: Policy): FullSecurity {
+  const { dayOfficers, night, byDay } = policy.security;
+  return {
+    day: dayOfficers, night: [...night], weight: sameNumbers(byDay, EVEN) ? 'even' : sameNumbers(byDay, busyWeights()) ? 'busy' : 'own',
+    rules: Object.fromEntries(RULES.map((rule) => [rule, isHour(rule) ? policy[rule] < USUAL[rule] : policy[rule]])) as Record<NightRule, boolean>,
+  };
+}
+
+/** The manager's security with the player's over it, in the simulation's own fields. */
+function guarded(policy: Policy, { day, night, weight, rules }: Security): Partial<Policy> {
+  const { security } = policy, set = RULES.filter((rule) => rules?.[rule] !== undefined);
+  return {
+    ...Object.fromEntries(set.map((rule) => [rule, isHour(rule) ? (rules![rule] ? PLAN.security.early[rule] : USUAL[rule]) : rules![rule]])),
+    security: {
+      dayOfficers: day ?? security.dayOfficers, night: security.night.map((n, zone) => night?.[zone] ?? n),
+      byDay: weight === 'even' ? [...EVEN] : weight === 'busy' ? [...busyWeights()] as typeof EVEN : security.byDay,
+    },
+  };
+}
+
+/** What a player has set of security with the manager's in the gaps. */
+export const fullSecurity = (own: Security | undefined, managers: FullSecurity): FullSecurity => ({
+  day: own?.day ?? managers.day, night: managers.night.map((n, zone) => own?.night?.[zone] ?? n), weight: own?.weight && own.weight !== 'own' ? own.weight : managers.weight,
+  rules: { ...managers.rules, ...own?.rules },
+});
+
+/** The parts of some security that are not the manager's own, zone by zone and rule by rule, or nothing when they all are. */
+export function ownSecurity(security: FullSecurity, managers: FullSecurity): Security | undefined {
+  const own: Security = {}, rules = RULES.filter((rule) => security.rules[rule] !== managers.rules[rule]);
+  if (security.day !== managers.day) own.day = security.day;
+  if (!sameNumbers(security.night, managers.night)) own.night = security.night.map((n, zone) => (n === managers.night[zone] ? null : n));
+  if (security.weight !== managers.weight) own.weight = security.weight;
+  if (rules.length > 0) own.rules = Object.fromEntries(rules.map((rule) => [rule, security.rules[rule]]));
+  return Object.keys(own).length > 0 ? own : undefined;
+}
+
+/** The day patrol one step down (-1) or up (1). It stops at the manager's own number as the prices do. */
+export const stepDay = (officers: number, way: -1 | 1, managers: number): number => stepped(PLAN.security.day, officers, way, managers);
+
+/** The officers of a zone one step down or up. */
+export const stepNight = (officers: number, way: -1 | 1): number => stepped(PLAN.security.night, officers, way, officers);
+
 /** The things of this plan as a manager's own policy has them. His crews are the normal ones, so none has a size of the player's. */
-export const pricesOf = ({ gatePrice, parkingPrice, wristband, parkAndRide, commission }: Policy): Prices => ({ gatePrice, parkingPrice, wristband, parkAndRide: [...parkAndRide], commission, staff: {} });
+export const pricesOf = (policy: Policy): Prices => {
+  const { gatePrice, parkingPrice, wristband, parkAndRide, commission } = policy;
+  return { gatePrice, parkingPrice, wristband, parkAndRide: [...parkAndRide], commission, staff: {}, security: securityOf(policy) };
+};
 
 /** The manager's crews with the player's sizes over them. The simulation counts a crew as a share of a full-size fair's. */
 const sized = (managers: Policy['staff'], staff: Crews): Policy['staff'] => ({ ...managers, ...Object.fromEntries(CREWS.map((crew) => [crew, managers[crew] * PLAN.crews.share[sizeOf(staff, crew)]])) });
@@ -101,38 +196,61 @@ const sized = (managers: Policy['staff'], staff: Crews): Policy['staff'] => ({ .
 /** A policy with the player's parts over it. Nothing else in it changes, and without a plan it is the same policy. */
 export function withPlan(policy: Policy, plan: Plan | undefined): Policy {
   if (!plan) return policy;
-  const { parkAndRide, staff, ...prices } = plan, set = Object.fromEntries(Object.entries(prices).filter(([, v]) => v !== undefined));
-  return { ...policy, ...set, ...(parkAndRide ? { parkAndRide: [...parkAndRide] } : {}), ...(staff ? { staff: sized(policy.staff, staff) } : {}) };
+  const { parkAndRide, staff, security, ...prices } = plan, set = Object.fromEntries(Object.entries(prices).filter(([, v]) => v !== undefined));
+  return { ...policy, ...set, ...(parkAndRide ? { parkAndRide: [...parkAndRide] } : {}), ...(staff ? { staff: sized(policy.staff, staff) } : {}), ...(security ? guarded(policy, security) : {}) };
 }
 
 /** What a plan comes to with the manager's prices in the gaps. */
-export const filled = (plan: Plan | undefined, managers: Prices): Prices => ({ ...managers, ...plan });
-
-const sameLots = (a: readonly number[], b: readonly number[]): boolean => a.length === b.length && a.every((n, i) => n === b[i]);
+export const filled = (plan: Plan | undefined, managers: Prices): Prices => ({ ...managers, ...plan, security: fullSecurity(plan?.security, managers.security) });
 
 /** The parts of some prices that are not the manager's own, or nothing when they all are. */
 export function ownParts(prices: Prices, managers: Prices): Plan | undefined {
   const own: Plan = {};
   for (const part of PRICE_PARTS) if (prices[part] !== managers[part]) own[part] = prices[part];
-  if (!sameLots(prices.parkAndRide, managers.parkAndRide)) own.parkAndRide = prices.parkAndRide;
+  if (!sameNumbers(prices.parkAndRide, managers.parkAndRide)) own.parkAndRide = prices.parkAndRide;
   if (prices.commission !== managers.commission) own.commission = prices.commission;
   if (CREWS.some((crew) => sizeOf(prices.staff, crew) !== sizeOf(managers.staff, crew))) own.staff = ownCrews(prices.staff);
+  const security = ownSecurity(prices.security, managers.security);
+  if (security) own.security = security;
   return Object.keys(own).length > 0 ? own : undefined;
 }
 
 /** Whether two plans come to the same prices under a manager. */
 export const samePlan = (a: Plan | undefined, b: Plan | undefined, managers: Prices): boolean => ownParts(filled(a, managers), filled(b, managers)) === undefined;
 
-/** Writes a plan for a page's address: a letter and a number for each part, such as g11-p12-w38-b000200000020-c12.5, and s with a letter for the size of each crew, such as slnf. Empty when there is none. */
+/** Writes a plan for a page's address: a letter and a number for each part, such as g11-p12-w38-b000200000020-c12.5, and s with a letter for the size of each crew, such as slnf. Security follows in up to four parts: d14 for the day patrol, n3.x.20.x.x.0 for the night officers by zone, ke or kb for the weighting and rxx1xxx0 for the rules, 1 for on and 0 for off, with an x wherever the manager decides. Empty when there is none. */
 export function writePlan(plan: Plan | undefined): string {
   if (!plan) return '';
   const parts = PRICE_PARTS.flatMap((part) => (plan[part] === undefined ? [] : [`${LETTERS[part]}${plan[part]}`]));
-  return [...parts, ...(plan.parkAndRide ? [`${LETTERS.parkAndRide}${plan.parkAndRide.join('')}`] : []), ...(plan.commission === undefined ? [] : [`${LETTERS.commission}${pointsOf(plan.commission)}`]), ...(Object.keys(ownCrews(plan.staff)).length === 0 ? [] : [`${LETTERS.staff}${CREWS.map((crew) => SIZE_LETTERS[sizeOf(plan.staff, crew)]).join('')}`])].join('-');
+  return [...parts, ...(plan.parkAndRide ? [`${LETTERS.parkAndRide}${plan.parkAndRide.join('')}`] : []), ...(plan.commission === undefined ? [] : [`${LETTERS.commission}${pointsOf(plan.commission)}`]), ...(Object.keys(ownCrews(plan.staff)).length === 0 ? [] : [`${LETTERS.staff}${CREWS.map((crew) => SIZE_LETTERS[sizeOf(plan.staff, crew)]).join('')}`]), ...writeSecurity(plan.security)].join('-');
+}
+
+function writeSecurity({ day, night, weight, rules }: Security = {}): string[] {
+  return [
+    ...(day === undefined ? [] : [`${GUARD_LETTERS.day}${day}`]), ...(night?.some((n) => n !== null) ? [`${GUARD_LETTERS.night}${night.map((n) => n ?? LEFT).join('.')}`] : []),
+    ...(weight === undefined || weight === 'own' ? [] : [`${GUARD_LETTERS.weight}${WEIGHT_LETTERS[weight]}`]),
+    ...(RULES.some((rule) => rules?.[rule] !== undefined) ? [`${GUARD_LETTERS.rules}${RULES.map((rule) => (rules![rule] === undefined ? LEFT : Number(rules![rule]))).join('')}`] : []),
+  ];
+}
+
+/** Reads one part of security into `security`. A part that makes no sense, or that is there already, is left out. */
+function readSecurity(security: Security, letter: string | undefined, rest: string): void {
+  const held = ({ by, least, most }: { by: number; least: number; most: number }, n: number): number => Math.min(most, Math.max(least, Math.round(n / by) * by));
+  if (letter === GUARD_LETTERS.day && security.day === undefined && /^\d{1,4}$/.test(rest)) security.day = held(PLAN.security.day, Number(rest));
+  else if (letter === GUARD_LETTERS.night && !security.night) {
+    const zones = rest.split('.');
+    if (zones.length === T.zones.names.length && zones.every((n) => n === LEFT || /^\d{1,3}$/.test(n)) && zones.some((n) => n !== LEFT)) security.night = zones.map((n) => (n === LEFT ? null : held(PLAN.security.night, Number(n))));
+  } else if (letter === GUARD_LETTERS.weight && !security.weight) {
+    const weight = (['even', 'busy'] as const).find((w) => WEIGHT_LETTERS[w] === rest);
+    if (weight) security.weight = weight;
+  } else if (letter === GUARD_LETTERS.rules && !security.rules && rest.length === RULES.length && /^[01x]+$/.test(rest) && /[01]/.test(rest)) {
+    security.rules = Object.fromEntries(RULES.flatMap((rule, i) => (rest[i] === LEFT ? [] : [[rule, rest[i] === '1']])));
+  }
 }
 
 /** Reads a plan back from an address. What makes no sense is left out, and what is out of range or between two steps is held to them. */
 export function readPlan(text: string): Plan | undefined {
-  const plan: Plan = {};
+  const plan: Plan = {}, security: Security = {};
   for (const said of text.split('-')) {
     const letter = said[0], rest = said.slice(1), part = PRICE_PARTS.find((p) => LETTERS[p] === letter), number = /^\d{1,6}(\.\d{1,2})?$/.test(rest);
     if (part && plan[part] === undefined && number) plan[part] = heldPrice(part, Number(rest));
@@ -141,8 +259,9 @@ export function readPlan(text: string): Plan | undefined {
     else if (letter === LETTERS.staff && !plan.staff && rest.length === CREWS.length) {
       const sizes = [...rest].map((l) => SIZES.find((size) => SIZE_LETTERS[size] === l));
       if (sizes.every((size) => size !== undefined)) plan.staff = ownCrews(Object.fromEntries(CREWS.map((crew, i) => [crew, sizes[i]!])));
-    }
+    } else readSecurity(security, letter, rest);
   }
+  if (Object.keys(security).length > 0) plan.security = security;
   if (plan.staff && Object.keys(plan.staff).length === 0) delete plan.staff;
   return Object.keys(plan).length > 0 ? plan : undefined;
 }

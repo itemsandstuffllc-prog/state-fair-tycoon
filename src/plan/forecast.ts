@@ -1,3 +1,4 @@
+import { GAME_RULES } from '@sim/core/balance.ts';
 import { playSeason } from '../season-run.ts';
 import type { SeasonRun } from '../season-run.ts';
 import type { Settings } from '../settings.ts';
@@ -31,10 +32,13 @@ export const forecastSeeds = (own: number): number[] => PLAN.forecast.seeds.filt
 /** What some prices are known by, so that the same ones are not worked out twice. */
 export const keyOf = (prices: Prices): string => writePlan(prices);
 
+/** The game's own rules, and the simulation's record of how many officers each zone had and needed. The record changes no result. */
+const RECORDED = [...GAME_RULES, 'readouts'] as const;
+
 /** Plays the forecast seasons with some prices, with everything else left to the manager of the settings. `pause` is awaited after every day, and a signal stops it there. */
 export async function playForecast(settings: Settings, prices: Prices, pause?: () => Promise<void>, signal?: AbortSignal): Promise<SeasonRun[]> {
   const runs: SeasonRun[] = [];
-  for (const seed of forecastSeeds(settings.seed)) runs.push(await playSeason({ ...settings, seed, plan: prices }, { pause: async () => { signal?.throwIfAborted(); await pause?.(); } }));
+  for (const seed of forecastSeeds(settings.seed)) runs.push(await playSeason({ ...settings, seed, plan: prices }, { pause: async () => { signal?.throwIfAborted(); await pause?.(); } }, RECORDED));
   return runs;
 }
 

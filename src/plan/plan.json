@@ -22,5 +22,11 @@
       "maintenance": { "tight": 0.1, "short": 0.13, "round": 0.01 }
     }
   },
+  "security": {
+    "day": { "by": 2, "least": 0, "most": 80 },
+    "night": { "by": 1, "least": 0, "most": 40 },
+    "early": { "beerCutoff": 11, "closeHour": 13 },
+    "thinner": 2
+  },
   "ideas": { "rate": 25, "gateUp": 0.25, "parking": 12, "saturdays": [3, 10] }
 }
