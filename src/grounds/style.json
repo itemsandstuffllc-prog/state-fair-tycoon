@@ -21,6 +21,8 @@
     "brick-arena": { "height": 11, "rise": 9, "wall": "#a3aaae", "cap": "#b4bbbf", "bands": [[8, "#8a4131"]], "panes": { "low": 1.6, "high": 6.6, "wide": 2, "every": 4.4 } },
     "arched-shed": { "height": 6, "rise": 5 },
     "green-roof-arena": { "roof": "gable", "height": 6, "rise": 4, "wall": "#cdb893", "cap": "#4f8a68" },
+    "showcase-hall": { "height": 14.2, "rise": 4.8 },
+    "plain-brick": { "height": 6, "roof": "flat", "rise": 0, "over": 0.15, "wall": "#835849", "cap": "#aaa59a", "bands": [[0.7, "#6b4a3f"]], "panes": { "low": 2.1, "high": 3.9, "wide": 1.8, "every": 5 } },
     "open-ring": { "height": 0 },
     "cream-hall": { "height": 7, "rise": 3, "wall": "#efe6cd", "cap": "#a0a7aa", "bands": [] },
     "dairy-barn": { "height": 7.4, "rise": 4.6 },

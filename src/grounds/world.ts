@@ -34,6 +34,7 @@ import { drawServices, drawStops, serviceMarks } from './services.ts';
 import { signSheet } from './signs.ts';
 import { drawLotCards, lotsOf } from './lots.ts';
 import { StallPlay } from './play.ts';
+import { showcaseLamps, showcaseLights } from './showcase-plan.ts';
 import { drawStands, plainGrade } from './stands.ts';
 import type { Grade } from './stands.ts';
 import { STANDS, STYLE } from './style.ts';
@@ -184,13 +185,13 @@ export class World {
     this.pose(0);
 
     const spots = new BufferGeometry();
-    spots.setAttribute('position', new BufferAttribute(new Float32Array(lamps.flatMap(([x, z]) => [x, STYLE.lamps.high + 0.3, z])), 3));
+    spots.setAttribute('position', new BufferAttribute(new Float32Array([...lamps.map(([x, z]) => [x, STYLE.lamps.high + 0.3, z]), ...showcaseLamps(map)].flat()), 3));
     this.halos = new Points(spots, haloMaterial());
     this.halos.frustumCulled = false;
     this.scene.add(this.halos);
 
     const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
-    const texture = new DataTexture(lightField([...glasshouseLights(map), ...nightLights(map, lamps, [...stands, ...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows), columns, rows);
+    const texture = new DataTexture(lightField([...glasshouseLights(map), ...showcaseLights(map), ...nightLights(map, lamps, [...stands, ...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows), columns, rows);
     texture.magFilter = texture.minFilter = LinearFilter;
     texture.needsUpdate = true;
     shared.lamps.value = texture;

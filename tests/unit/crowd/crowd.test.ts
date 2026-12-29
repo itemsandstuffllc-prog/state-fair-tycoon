@@ -139,6 +139,8 @@ describe('the clock', () => {
   it('stands everybody still when it is held', () => {
     const crowd = new Crowd(walks, 1500, 1);
     run(crowd, saturday, 3, 3.1, VIEWS.street, () => crowd.show(VIEWS.street));
+    // The steps add up to a hair less than the hour they end at, so the clock is put right on it before it is held.
+    crowd.advance(3.1, saturday.slice(0, 4), VIEWS.street);
     const before = pictureOf(crowd);
     for (let i = 0; i < 30; i++) crowd.advance(3.1, saturday.slice(0, 4), VIEWS.street);
     expect(pictureOf(crowd)).toEqual(before);

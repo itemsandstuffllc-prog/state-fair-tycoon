@@ -35,7 +35,7 @@ function noise(): DataTexture {
 const SURFACES = {
   solid: 'diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vWorld.x + vWorld.z * .7, vWorld.y * .8 + vWorld.z * .2) * .08).r);',
   leaf: 'float lf = texture2D(uNoise, vWorld.xz * .09 + vWorld.y * vec2(.13, .09)).b; diffuseColor.rgb *= .55 + .85 * lf;',
-  glass: 'vec3 pane = diffuseColor.rgb; float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky)); if (diffuseColor.a < .99) diffuseColor.rgb = pane * (.72 + .5 * sky);',
+  glass: 'vec3 pane = diffuseColor.rgb; float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky)); if (diffuseColor.a < .99) diffuseColor.rgb = pane * (.72 + .5 * sky); else if (diffuseColor.a < .998) diffuseColor.rgb *= .42;',
   glow: '',
   // Animals: a little darker toward the ground. The noise is left out, or it would slide over them as they walk.
   beast: 'diffuseColor.rgb *= mix(.8, 1., smoothstep(0., .8, vWorld.y));',
@@ -55,6 +55,12 @@ if (kind == 0) {
     vec2 b = q.yx * vec2(1.1, 2.2); b.x += .5 * mod(floor(b.y), 2.); vec2 f = min(fract(b), 1. - fract(b)); float far = clamp(px * 2.4, 0., 1.);
     float each = fract(sin(dot(floor(b), vec2(12.99, 78.23))) * 43758.5);
     diffuseColor.rgb *= mix((.78 + .44 * each) * mix(.62, 1., smoothstep(0., .1 + px, min(f.x, f.y))), .96, far);
+  } else if (kind == 7) {
+    // Bricks two long and one wide, laid in a zigzag: every step along a row starts the pattern one brick later.
+    vec2 b = vec2(q.x + q.y, q.y - q.x) * 1.45, i = floor(b), f = b - i; float k = mod(i.x - i.y, 4.), far = clamp(px * 2.4, 0., 1.); vec2 g = min(f, 1. - f);
+    float flat_ = step(k, 1.5), seam = min(k < .5 ? f.x : k < 1.5 ? 1. - f.x : g.x, k > 2.5 ? f.y : k > 1.5 ? 1. - f.y : g.y);
+    vec2 own = i - (k < .5 ? vec2(0.) : k < 1.5 ? vec2(1., 0.) : k < 2.5 ? vec2(0., 1.) : vec2(0.)); float each = fract(sin(dot(own, vec2(12.99, 78.23))) * 43758.5);
+    diffuseColor.rgb *= mix((.8 + .3 * each) * mix(.9, 1.12, flat_) * mix(.6, 1., smoothstep(0., .12 + px, seam)), .95 , far);
   } else if (kind == 4) {
     float wave = texture2D(uNoise, q * vec2(.021, .037)).g * .6 + texture2D(uNoise, (q.yx + q * .3) * vec2(.09, .045)).r * .4; diffuseColor.rgb = tint * (.6 + .85 * wave) + smoothstep(.62, .78, wave) * .05;
   } else if (kind == 5) {
@@ -200,6 +206,9 @@ export function shadeMaterial(power: number): ShaderMaterial {
 }
 
 const paint = new Color();
+
+/** The colour of a pane of tinted glass. By day it is darker than other windows, and at night it lights up like them. The glass shader knows it by a last step short of solid, which nobody can see. */
+export const tinted = (color: string): string => `${color}fe`;
 
 /** Turns models into one piece of geometry with flat normals. Ground layers also carry their surface. A colour written as #rrggbbaa can be seen through, and then every corner carries how much of it shows. */
 export function geometryOf(models: readonly Pick<Model, 'points' | 'colors'>[], layers?: readonly Layer[]): BufferGeometry {

@@ -3,10 +3,12 @@ import type { GroundsMap, Point } from './map.ts';
 import { dropOffOf, servicesOf, trolleyRoute, wayOut } from './layout.ts';
 import { Model } from './model.ts';
 import { grow } from './shapes.ts';
+import { plazaBrick, plazaPale } from './showcase.ts';
+import { showcasesOf } from './showcase-plan.ts';
 import { MOTION, STYLE } from './style.ts';
 
 /** What the ground is made of. The number picks its pattern in the shader. */
-export const SURFACE = { grass: 0, paved: 1, asphalt: 2, brick: 3, water: 4, parking: 5, gravel: 6 } as const;
+export const SURFACE = { grass: 0, paved: 1, asphalt: 2, brick: 3, water: 4, parking: 5, gravel: 6, zigzag: 7 } as const;
 
 /** One flat layer of ground. Layers are drawn in order, each over the last, so they need no gaps in height. */
 export interface Layer { surface: number; model: Model }
@@ -71,6 +73,10 @@ export function groundLayers(map: GroundsMap): Layer[] {
     for (let a = -half; a <= half + 0.1; a += half / 4) strip(m, [corner(a, -34), corner(a, 16)], w.band, c.band);
     for (const b of [-34, -21.5, -9, 3.5, 16]) strip(m, [corner(-half, b), corner(half, b)], w.band, c.band);
   });
+  // The plaza of the showcase hall: brick laid in a zigzag, with pale bands and a pale ring round its planting bed.
+  const halls = showcasesOf(map);
+  layer(SURFACE.zigzag, (m) => { for (const h of halls) plazaBrick(m, h); });
+  layer(SURFACE.paved, (m) => { for (const h of halls) plazaPale(m, h); });
   return layers;
 }
 

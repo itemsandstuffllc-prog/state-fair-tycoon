@@ -10,6 +10,7 @@ import type { Point } from '../../../src/grounds/map.ts';
 import { geometryOf } from '../../../src/grounds/materials.ts';
 import { Model, heightIn } from '../../../src/grounds/model.ts';
 import { closed, inside, nearestOn, pointAlong, lengthOf, turnTo } from '../../../src/grounds/shapes.ts';
+import { showcaseGround } from '../../../src/grounds/showcase-plan.ts';
 import { paintsOf } from '../../../src/grounds/signs.ts';
 import { STYLE } from '../../../src/grounds/style.ts';
 
@@ -96,7 +97,7 @@ describe('the spot of the butterfly house', () => {
     for (const s of spots) { for (const g of grounds) expect(gap(g, [[s.x - 3, s.z - 3], [s.x + 3, s.z - 3], [s.x + 3, s.z + 3]])).toBeGreaterThan(4); }
   });
   it('has no tree in it or over a small path, and leaves every other tree as it was', () => {
-    const over = (p: Point): boolean => glasshouseGround(map)(p) || smallPaths(map).some((w) => nearestOn(p, w.line).distance < w.width! / 2 + STYLE.trees.pathGap), { oaks, pines } = treeKinds(map, takenGround(map)), without = { ...map, attractions: map.attractions.map((a) => (a.id === house.id ? { ...a, look: 'mesh-house' } : a)) };
+    const over = (p: Point): boolean => glasshouseGround(map)(p) || showcaseGround(map)(p) || smallPaths(map).some((w) => nearestOn(p, w.line).distance < w.width! / 2 + STYLE.trees.pathGap), { oaks, pines } = treeKinds(map, takenGround(map)), without = { ...map, attractions: map.attractions.map((a) => (a.id === house.id ? { ...a, look: 'mesh-house' } : a)) };
     expect(over(house.at)).toBe(true);
     expect([...oaks, ...pines].some((t) => over([t.x, t.z]))).toBe(false);
     const before = treesOf(without, takenGround(without));
