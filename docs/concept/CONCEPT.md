@@ -2076,7 +2076,8 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     once the night's work is joined. The designer merges.
 85. **Jobs at a time:** decided December 28: three, and one of them can wait
     for the usage reset.
-86. **Open: the price of ignoring the whole list.** With item 81 in, a
+86. **The price of ignoring the whole list:** decided December 29: about
+    $102,800 is right, it stays. As asked: With item 81 in, a
     manager who fixes nothing in a first season loses about $102,800. The
     goal written before item 81 was $40,000 to $90,000 (it was $64,100
     without the three new costs). Nobody has to ignore the list, so it reads
@@ -2100,10 +2101,12 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     welcome, or should it be smaller? Are the taller umbrella and the
     open-topped terrace right? Should the second Pony Dash stall be turned
     on the map so its board shows from more sides?
-93. **Open: what carries from day to day.** Orders from the To fix list hold
+93. **What carries from day to day:** decided December 29: yes, staff moves
+    and the other changes carry over too. As asked: Orders from the To fix list hold
     on later days. Staff moved on Wednesday are forgotten when Thursday is
     opened. Should staff moves and other changes carry over too?
-94. **Open: the season report and the player's orders.** The season page
+94. **The season report and the player's orders:** decided December 29: yes,
+    the season page uses the orders given on the grounds. As asked: The season page
     plays its own manager, with the inspection if booked. Should it use the
     orders given on the grounds?
 95. **Open: going back.** Opening an earlier day, or starting a day again,
@@ -2112,9 +2115,20 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     made the clumps in the rain, up to about 70 people within 5 m on the
     path by the children's area. The rain fix would thin them, and streets
     would look emptier. Apply it every day?
-97. **Open: the plaza seats in the rain.** The umbrella is smaller now and
+97. **The plaza seats in the rain:** decided December 29: "wider umbrella".
+    As asked: The umbrella is smaller now and
     its seats stand outside it, so people leave them when it rains. A wider
     umbrella, tables closer in, or as it is?
+98. **The first Milestone 3 screens:** mockups of Prices, Vendors and
+    commission, Staff and Security were shown on December 29 with five
+    questions. The designer answered "Yes to all". Read as: build them as
+    drawn. That is one planning screen with tabs before opening, crew size
+    as Lean, Normal or Full, night officers as a table with a "weight to
+    busy nights" button, and night rules that can be changed only before the
+    season. He named no screen to build first, so Prices goes first, after
+    the work of item 93. To be confirmed with him.
+99. **Open: going back.** Still item 95: warn before opening an earlier day
+    drops the orders of that day and later ones?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
