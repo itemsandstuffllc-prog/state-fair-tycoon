@@ -2016,7 +2016,18 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 76. **The pony stall's height:** decided December 28: fine that it now stands
     a little taller than the water race stall beside it.
 77. **Weather you can see, and tap a zone:** decided December 28: build it. It
-    is the last step of Milestone 2.
+    is the last step of Milestone 2. As built that night: each weather has
+    its own light and sky, and lamps come part way up in rain and a storm;
+    rain falls and the ground gets wet, stays dry under roofs and dries over
+    2.5 hours; a storm's clouds glow in one slow swell at a time, far off
+    only, never a flash; on a hot day guests rest in shade up to the
+    simulation's share, in rain those who are only waiting go under cover,
+    and about 42% carry an umbrella, which is a draw of its own by seed and
+    number like clothes colours; a tap or key press on a zone shows its
+    guests, longest line, money this hour, comfort, what hurts it and the
+    night mood. On the designer's older card: 57 frames a second in fine
+    weather, rain and storm, 53 to 56 at the closest view of the food street
+    at lunch in the rain.
 78. **The opening Wednesday screen:** decided December 28: build the fault
     list with crews, overtime, the Tuesday walk-through and the ride
     inspection, then switch the shakedown day on.
@@ -2032,7 +2043,15 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     season about $30,200 before the loan (it was $64,200). See Addendum 9 and
     Part 9 of the simulation report.
 82. **Polish pass:** decided December 28: yes, on the rough spots reported that
-    day.
+    day. Done that night: the Showcase's cafe terrace (open hoops, tables
+    show), a smaller and taller plaza umbrella, bigger gallery windows, the
+    planting bed lit at night, a name board on the information post, shade
+    under the ponies and ducks, nine kinds of service hut brought up to the
+    stands' detail, the season page saying why when the storm clause moves
+    part of a loan payment, the theater's marker over the benches during an
+    act (it replaces the lift of item 71), and stage roofs that no longer
+    glow. Left: the second Pony Dash stall (the map turns it edge on) and
+    the kiddie tents.
 83. **Milestone 3:** decided December 28: mockups first for the screens for
     gate and parking price, commission, staff and security. No game code yet.
 84. **Pull request 4:** decided December 28: open it from the working branch
@@ -2045,6 +2064,24 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     without the three new costs). Nobody has to ignore the list, so it reads
     as a warning. If it is too hard, card readers and portable units could
     cost the same on the weekend as in the week, not double. Not measured.
+87. **Open: shade at today's fair.** The simulation works out no shade for
+    the fair as it stands today, so on a hot day only guests who are already
+    waiting move into shade there, up to its general share. Switch shade on
+    for today's fair too?
+88. **Open: a second tap.** A tap anywhere closes the zone panel. Should a tap
+    in another zone switch to that zone instead?
+89. **Open: comfort in the rain.** The simulation takes no comfort points for
+    rain. The zone panel never calls an outdoor zone better than "Fair" in
+    the rain. Right?
+90. **Open: zone money.** It is the fair's own income, so the food street
+    shows about $1,000 an hour while the gate shows over $50,000. Say so on
+    the panel, or show what guests spend there?
+91. **Open: open-air shows in the rain.** Audiences stay seated in the rain.
+    Should they thin out?
+92. **Open: looks from the polish pass.** Is the large name board on the plaza
+    welcome, or should it be smaller? Are the taller umbrella and the
+    open-topped terrace right? Should the second Pony Dash stall be turned
+    on the map so its board shows from more sides?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
