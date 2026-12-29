@@ -267,4 +267,4 @@ describe('the season page', () => {
 });
 
 /** Visitors, net and cash of seasons with nobody at the grounds, as they were before orders were carried. */
-const PINS = { one: [622_059, 560_358, 659_445], ten: [521_695, -441_265, 0], greedy: [552_901, 1_651_746, 1_750_833], today: [946_057, 139_469, 238_556] };
+const PINS = { one: [622_059, 560_358, 659_445], ten: [521_695, -441_265, 0], greedy: [524_261, 1_365_574, 1_464_661], today: [946_057, 139_469, 238_556] };

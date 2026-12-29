@@ -61,7 +61,7 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
   costCurve: 'running costs follow the crowd', signatureLimit: 'a limit on signature stands', stormClause: 'a storm clause on the loan',
   chaperoneNeedsOfficers: 'chaperones need officers', rentVacancy: 'high booth rent leaves booths empty', readouts: 'security coverage is recorded',
   hallsByCrowd: 'the best booths depend on the crowd', carnivalGuarantee: 'the bigger carnivals want a guarantee', coolingCapacity: 'cooling stations have a limit',
-  shakedown: 'opening Wednesday is a small day with things to fix',
+  shakedown: 'opening Wednesday is a small day with things to fix', overcharge: 'overcharging keeps guests away',
 };
 
 /** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */
@@ -219,7 +219,7 @@ export const worthText = (worth: number): string => `Guests think an adult ticke
 export function worthLine(price: number, { deal, costs }: Pick<Scale, 'deal' | 'costs'>): string {
   const at = `At ${formatPrice(price)}`;
   if (deal === 'good') return `${at} it is a good deal, so more of them come and no points are lost.`;
-  if (deal === 'over') return `${at} it is more than this fair is worth to them. Fewer come, and those who do take points off for it.`;
+  if (deal === 'over') return `${at} it is more than this fair is worth to them, and they take points off for it. You may take in more this year, but fewer guests come, and it can cost the fair in the seasons after.`;
   return `${at} it is about what this fair is worth to them, ${costs ? 'but a little above it, so they take a few points off' : 'so no points are lost'}.`;
 }
 

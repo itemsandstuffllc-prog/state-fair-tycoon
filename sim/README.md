@@ -34,7 +34,7 @@ Food deal days, closing shows, theme cards and the bill of concert acts are off 
 
 Addendum 7 holds nine fixes from the balance review, each with its own switch in `FairState.balance`. All of them are off. `newFair(seed, 'rundown', true, true, true, ['costCurve', 'stormClause'])` turns on the two that it names. To make one part of the game, add its name to `balance.on` in `src/tunables.ts`. Every new fair then starts with it, and the fingerprints in `test/regression.test.ts` have to be taken again.
 
-**The game plays with the first five on, and with `shakedown` from Addendum 9.** They are `GAME_RULES` in `src/core/balance.ts`, which the game hands to `newFair`. Change that list to change the game's rules. The simulation's own default stays empty, so the tables that compare switches keep their meaning.
+**The game plays with the first five on, with `shakedown` from Addendum 9 and with `overcharge` from Addendum 10.** They are `GAME_RULES` in `src/core/balance.ts`, which the game hands to `newFair`. Change that list to change the game's rules. The simulation's own default stays empty, so the tables that compare switches keep their meaning.
 
 | Switch | What it does |
 |---|---|
@@ -52,7 +52,7 @@ The numbers behind each are in `../design/balance/fix-pick-list.md` and Part 7 o
 
 A tenth switch, `shakedown`, comes from Addendum 9. It is off by default as well, and on in the game since the opening Wednesday screen was built. It has to be named: `true` means the nine above.
 
-An eleventh, `overcharge`, comes from Addendum 10: a ticket dearer than the fair is worth keeps more guests at home the same season, and at a fair whose name cannot fall any further it leaves a grudge for some seasons after. It is off, **the game does not play with it**, and it has a type of its own, `TrialSwitch`, because the game has a label for every `BalanceSwitch`. The rule is in `src/core/overcharge.ts` and section K of `SPEC.md`, the results in Part 10 of the report.
+An eleventh, `overcharge`, comes from Addendum 10: a ticket priced over what the fair is worth keeps more guests at home the same season, and at a fair whose name cannot fall any further it leaves a grudge for some seasons after. It is off by default as well, and on in the game since December 29, 2026. It has to be named, like `shakedown`. The tables of Addendum 10 play it off and on over `RULES_BEFORE_OVERCHARGE`, the game's rules as they were before. The rule is in `src/core/overcharge.ts` and section K of `SPEC.md`, the results in Part 10 of the report.
 
 ## Opening week
 
@@ -102,7 +102,7 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/core/balance.ts` | Addendum 7: the list of switches, and the commission floor |
 | `src/core/later.ts` | Addendum 8: the next fair, projects, pledges, the parade, owned rides and buses, rentals, insurance |
 | `src/core/shakedown.ts` | Addendum 9: the opening crowd, the faults, the crews, the walk-through and the ride inspection |
-| `src/core/overcharge.ts` | Addendum 10: who stays home from a dear ticket, and the grudge it leaves |
+| `src/core/overcharge.ts` | Addendum 10: who stays home from an overpriced ticket, and the grudge it leaves |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |

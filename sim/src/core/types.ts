@@ -299,17 +299,11 @@ export interface ChairliftPlan { oneWay: number; roundTrip: number; crew: [numbe
 export type GroundsPart = 'restrooms' | 'chairlift' | 'butter' | 'dairy' | 'shade';
 export type GroundsParts = Record<GroundsPart, boolean>;
 
-/** The balance switches of Addendum 7. All off by default. */
+/** The nine balance switches of Addendum 7, `shakedown` from Addendum 9 and `overcharge` from Addendum 10. All off by default. The game has a label for each. */
 export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
-  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown';
-/**
- * A switch that is on trial: built and measured, and not yet offered to the game, which has a label for every `BalanceSwitch`. To hand it to the
- * game, move its name into `BalanceSwitch`, add it to `GAME_RULES` and give it a label there.
- */
-export type TrialSwitch = 'overcharge';
-export type AnySwitch = BalanceSwitch | TrialSwitch;
+  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown' | 'overcharge';
 /** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, and `overcharge`, from Addendum 10, are left out while they are off. */
-export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown'>, boolean> & { shakedown?: true; overcharge?: true };
+export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge'>, boolean> & { shakedown?: true; overcharge?: true };
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }

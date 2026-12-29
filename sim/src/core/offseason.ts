@@ -14,7 +14,7 @@ import { openingVendors, rundownVendors, winterVendors } from './vendors.ts';
 import { someParts } from './grounds.ts';
 import { nameEffects, payUnlock, winterPurchases } from './later.ts';
 import { RESTROOMS_CLOSED, RESTROOM_BUILDINGS } from '../data/ohio_restrooms.ts';
-import type { AnySwitch, FairState, GroundsPart, Loan, ParcelId, Policy, SeasonResult, StartKind, WinterReport, Works } from './types.ts';
+import type { BalanceSwitch, FairState, GroundsPart, Loan, ParcelId, Policy, SeasonResult, StartKind, WinterReport, Works } from './types.ts';
 
 export function annuity(balance: number, rate: number, years: number): number {
   return years <= 0 ? balance : (balance * rate) / (1 - (1 + rate) ** -years);
@@ -26,7 +26,7 @@ export function annuity(balance: number, rate: number, years: number): number {
  * follow `live` unless set apart. `grounds` takes true, false or a list of parts. `balance` does the same for the fixes of Addendum 7,
  * which are off unless named.
  */
-export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown', rideLines = live, grounds: boolean | readonly GroundsPart[] = live, balance: boolean | readonly AnySwitch[] = T.balance.on): FairState {
+export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown', rideLines = live, grounds: boolean | readonly GroundsPart[] = live, balance: boolean | readonly BalanceSwitch[] = T.balance.on): FairState {
   const opening = openingVendors(seed);
   const L = T.loan, R = T.starts.rundown;
   const base: FairState = {

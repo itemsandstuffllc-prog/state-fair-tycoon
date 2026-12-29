@@ -24,7 +24,7 @@ describe('a season without a plan', () => {
   it('has the numbers it always had', async () => {
     expect(await totals(settings())).toEqual([622_059, 560_358, 659_445]);
     expect(await totals(settings({ seed: 10 }))).toEqual([521_695, -441_265, 0]);
-    expect(await totals(settings({ manager: 'greedy' }))).toEqual([552_901, 1_651_746, 1_750_833]);
+    expect(await totals(settings({ manager: 'greedy' }))).toEqual([524_261, 1_365_574, 1_464_661]);
     expect(await totals(settings({ seed: 12, start: 'today' }))).toEqual([946_057, 139_469, 238_556]);
   });
   it('is the same season as one with the manager\'s own prices set by hand', async () => {

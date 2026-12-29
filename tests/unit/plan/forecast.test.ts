@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { overCharge } from '@sim/core/overcharge.ts';
 import { beginSeason, openDay } from '@sim/core/season.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { INCIDENT_LABELS, PLAN_LABELS, aboutText, busLine, changeText, floorLine, forecastLines, forecastNote, fullDaysText, ideaText, ticketLine, worthLine, worthText } from '../../../src/labels.ts';
@@ -146,6 +147,27 @@ describe('the scale under the gate price', () => {
       expect(season.days[5]!.satisfactionLines.price < 0, String(gatePrice)).toBe(scale.costs);
       expect(/no points are lost/.test(worthLine(gatePrice, scale)), String(gatePrice)).toBe(!scale.costs);
     }
+  });
+  for (const start of STARTS) it(`warns of no later cost at the manager's own price: ${start}`, () => {
+    const s = settings({ start }), opening = openFair(s), policy = policyFor(s, opening);
+    expect(worthLine(policy.gatePrice, scaleOf(policy.gatePrice, gateWorth(opening, policy)))).not.toContain('seasons after');
+  });
+  for (const start of STARTS) it(`warns of a later cost only at a price the scale calls over, and the simulation's overcharging rule counts every one of those: ${start}`, async () => {
+    const told = new Set<string>();
+    for (const gatePrice of [8, 10, 10.5, 11, 12.5, 13, 13.5, 14, 17]) {
+      const s = settings({ start, plan: { gatePrice } }), opening = openFair(s), worth = gateWorth(opening, policyFor(s, opening)), scale = scaleOf(gatePrice, worth), { season } = await playSeason(s);
+      expect(worthLine(gatePrice, scale).includes('seasons after'), String(gatePrice)).toBe(scale.deal === 'over');
+      if (scale.deal === 'over') { expect(overCharge(gatePrice, worth), String(gatePrice)).toBeGreaterThan(0); expect(season.overcharge, String(gatePrice)).toBeDefined(); }
+      told.add(scale.deal);
+    }
+    expect(told).toEqual(new Set(['good', 'about', 'over']));
+  });
+  it('says so in these words, and inside the middle band only that a few points are lost', () => {
+    const line = (price: number): string => worthLine(price, scaleOf(price, 10));
+    expect(line(8)).toBe('At $8.00 it is a good deal, so more of them come and no points are lost.');
+    expect(line(10)).toBe('At $10.00 it is about what this fair is worth to them, so no points are lost.');
+    for (const price of [10.29, 10.31]) expect(line(price)).toBe(`At $${price} it is about what this fair is worth to them, but a little above it, so they take a few points off.`);
+    expect(line(12.5)).toBe('At $12.50 it is more than this fair is worth to them, and they take points off for it. You may take in more this year, but fewer guests come, and it can cost the fair in the seasons after.');
   });
   it('tells the worth in dollars, by the simulation\'s own figure, whatever the player asks', () => {
     for (const start of STARTS) for (const seed of [1, 12]) {

@@ -1,12 +1,12 @@
 /** Experiments 81 to 84 from Addendum 10: a ticket dearer than the fair is worth. No file access. */
 import { BOTS } from '../bots.ts';
-import { GAME_RULES } from '../core/balance.ts';
+import { RULES_BEFORE_OVERCHARGE } from '../core/balance.ts';
 import { fairGatePrice } from '../core/day.ts';
 import { newFair } from '../core/offseason.ts';
 import { runFair } from '../core/run.ts';
 import type { Bot, RunResult } from '../core/run.ts';
 import { foodMarkets } from '../core/vendors.ts';
-import type { AnySwitch, FairState, Policy, StartKind } from '../core/types.ts';
+import type { FairState, Policy, StartKind } from '../core/types.ts';
 import { avg } from './lab.ts';
 import type { Cell, Lab, Table } from './lab.ts';
 import { mean, seeds, share } from './stats.ts';
@@ -20,8 +20,8 @@ const se = (xs: number[]) => { const m = mean(xs); return Math.sqrt(mean(xs.map(
 const SEASONS = 6;
 interface Part { tables: Table[]; metrics: Record<string, number> }
 
-/** The game's own fair, with the rule of this addendum or without it. */
-const fair = (seed: number, start: StartKind, on: boolean): FairState => newFair(seed, start, undefined, undefined, undefined, on ? [...GAME_RULES, 'overcharge'] : GAME_RULES as readonly AnySwitch[]);
+/** The game's own fair as it was when this part was written, with the rule of this addendum or without it. */
+const fair = (seed: number, start: StartKind, on: boolean): FairState => newFair(seed, start, undefined, undefined, undefined, on ? [...RULES_BEFORE_OVERCHARGE, 'overcharge'] : RULES_BEFORE_OVERCHARGE);
 const worthOf = (s: FairState, p: Policy): number => fairGatePrice(s, p, foodMarkets(s, p).offer);
 /** What a price control can be set to. */
 const half = (x: number) => Math.round(2 * x) / 2;

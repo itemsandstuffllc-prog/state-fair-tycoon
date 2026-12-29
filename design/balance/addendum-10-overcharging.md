@@ -1,6 +1,8 @@
 # Addendum 10: charging more than the fair is worth
 
-Status: built into the balance simulation on December 29, 2026, measured, and softened once the same day. It sits behind a switch that is off, and the game does not play with it yet. The tables are in Part 10 of `sim/results/REPORT.md`, and the formulas are in the last section of `sim/SPEC.md`.
+**Switched on in the game on December 29, 2026.**
+
+Status: built into the balance simulation on December 29, 2026, measured, and softened once the same day. It sits behind a switch that is off by default in the simulation and on in the game. The tables are in Part 10 of `sim/results/REPORT.md`, and the formulas are in the last section of `sim/SPEC.md`.
 
 ## Where it comes from
 
@@ -11,11 +13,11 @@ The game got a screen where the player sets the admission price before opening. 
 ## 1. The rule in plain words
 
 - **What a ticket is worth.** Guests judge it by the food, the shows and how fresh the fair is. At the run-down fair that is about $10. Up to 30 cents over it, nobody minds.
-- **Right away.** Past that, more guests stay home the same season. The dearer the ticket, the more each extra dollar costs. This is at its hardest at a fair with a poor name and gone at a fair with a name of 95% or better.
-- **Later.** If the name is on its floor and cannot fall, the anger over the price stays with the public instead. A few guests stay away the next season, about 2 in 1,000 after one season a quarter over. That fades by about a third each winter, and another dear season adds to it.
+- **Right away.** Past that, more guests stay home the same season. The higher the price, the more each extra dollar costs. This is at its hardest at a fair with a poor name and gone at a fair with a name of 95% or better.
+- **Later.** If the name is on its floor and cannot fall, the anger over the price stays with the public instead. A few guests stay away the next season, about 2 in 1,000 after one season a quarter over. That fades by about a third each winter, and another overpriced season adds to it.
 - **Fair prices are left alone.** At or under the worth, or within 30 cents over it, not one number changes.
 
-**A sentence for the player:** "Charge more than the fair is worth and you may take in more this year, but fewer guests come, and the fair pays for it in the seasons after."
+**A sentence for the player:** "You may take in more this year, but fewer guests come, and it can cost the fair in the seasons after." The Prices screen shows it only where its scale reads "More than it is worth", which is more than 5% over. Closer to the worth than that, the rule takes little, and 50 cents over still earns more over six seasons (target 101b), so the screen gives no warning there.
 
 ## 2. First numbers, and why they were softened
 
@@ -54,12 +56,12 @@ Run-down fair, balanced manager, a quarter over the worth and held, against his 
 
 - **A squared penalty** barely touches a small overcharge, so 50 cents too much still earned $93,000 more. It also hits the biggest overcharges very hard.
 - **A steeper line at every fair** works at the run-down fair. At today's fair it is too hard: 50 cents over the manager's price lost about $1.1M over six seasons, where it loses $0.3M now (60 seeds). It would also cost the honest manager there, who already charges 50 cents too much by his own rule.
-- **A steeper line that fades with a good name** works at both fairs. **Kept.** A healthy fair already pays for a dear ticket with its name. The run-down one could not.
+- **A steeper line that fades with a good name** works at both fairs. **Kept.** A healthy fair already pays for an overpriced ticket with its name. The run-down one could not.
 
 **Later, two candidates:**
 
-- **The name climbs more slowly** after a dear season, until it has made up what the floor hid. It says nothing while the name stays on the floor, so it costs a fair that keeps overcharging the least. That is the wrong way round.
-- **A grudge** acts from the very next season and grows while the price stays dear. **Kept.**
+- **The name climbs more slowly** after an overpriced season, until it has made up what the floor hid. It says nothing while the name stays on the floor, so it costs a fair that keeps overcharging the least. That is the wrong way round.
+- **A grudge** acts from the very next season and grows while the price stays too high. **Kept.**
 
 Neither of the two later halves is enough on its own. The first half does most of the work.
 
@@ -72,10 +74,10 @@ Every one is a design choice of this addendum.
 | Nobody minds up to | 30 cents over | The price moves in steps of 50 cents, so a manager who aims at the worth can be 25 cents off by rounding. With 25 cents here the rule took a little over $25,000 at 50 cents over. The other 5 cents bring it down to $21,000 |
 | Extra steepness of the price curve | 0.203 | The gentlest that brings the first-season gain at a quarter over down to a third. The curve starts at 0.26 today, so it becomes 78% steeper |
 | Name at which guests forgive it | 95% | The name the next fair asks for, so the game already calls it good. At 100% the first numbers cost today's fair another $0.16M over six seasons at 50 cents over |
-| Grudge | 0.04 of what the floor hid | About 2 guests in 1,000 stay away the next season after a quarter over. Held, it reaches about 3. More than this, and one dear season costs over $0.5M |
+| Grudge | 0.04 of what the floor hid | About 2 guests in 1,000 stay away the next season after a quarter over. Held, it reaches about 3. More than this, and one overpriced season costs over $0.5M |
 | Left of a grudge a year later | 70% | A third of it is still there after three winters. The loss of crowd after an ordinary poor season halves each year |
 
-**The grudge is small now.** Of the $1.04M lost at a quarter over it is $0.10M, and of the $0.48M after one dear season $0.05M (side test, 1,000 seeds with the grudge off). The rest comes from the first season. With less extra money the first loan payments and the repairs are harder to pay for, and the poor season costs crowd the next year by the older rules.
+**The grudge is small now.** Of the $1.04M lost at a quarter over it is $0.10M, and of the $0.48M after one overpriced season $0.05M (side test, 1,000 seeds with the grudge off). The rest comes from the first season. With less extra money the first loan payments and the repairs are harder to pay for, and the poor season costs crowd the next year by the older rules.
 
 ## 5. What it does
 
@@ -101,9 +103,9 @@ Balanced manager, the game's rules, 1,000 seeds. The price is worked out from th
 | Lender ends the run | off | 5.0% | 3.0% | 8.5% | 8.6% |
 | | on | 7.2% | 13.6% | 73.0% | 8.6% |
 
-- **A dear ticket still brings more in the first season,** $110,000 at 10% over and the same at a quarter over. Beyond that it falls.
+- **An overpriced ticket still brings more in the first season,** $110,000 at 10% over and the same at a quarter over. Beyond that it falls.
 - **Over six seasons it loses,** $0.24M at 10% over, $1.04M at a quarter and $5.97M at half.
-- **One dear season and then a fair price** costs $0.48M over six seasons. The lender ends 12.6% of those runs, 4 points more than for a manager who never does it.
+- **One overpriced season and then a fair price** costs $0.48M over six seasons. The lender ends 12.6% of those runs, 4 points more than for a manager who never does it.
 - **A quarter over each season's own worth,** every season, costs $2.15M, where it earned $0.54M more. The lender ends 17.6% of runs, against 3.0% with the rule off.
 
 **Today's fair, a quarter over ($16.00), held**
@@ -139,7 +141,7 @@ The first season there does not change, because its name starts at 100%. The rul
 
 **The one miss, 98b.** The balanced manager holds $13.50 at today's fair and the default settings hold $13, whatever the fair is worth. So they charge too much by their own rule in 89% and 9% of seasons. The cautious manager does so in 25%. The rule meets them only when their name has slipped under 95%, which changed 12, 3 and none of 200 runs. The rule was not bent to hide that.
 
-**The two tight ones, 99 and 100c, pull against each other.** The more of the first-season gain the rule takes, the harder one dear season is to recover from. The gain is as large as 99 allows, and one dear season then costs close to the $0.5M that 100c allows. A run that the lender ends early moves the average a lot, so another set of seeds could land on either side: the first 500 seeds alone give $0.56M. That is why these prices are always played at 1,000 seeds or more.
+**The two tight ones, 99 and 100c, pull against each other.** The more of the first-season gain the rule takes, the harder one overpriced season is to recover from. The gain is as large as 99 allows, and one overpriced season then costs close to the $0.5M that 100c allows. A run that the lender ends early moves the average a lot, so another set of seeds could land on either side: the first 500 seeds alone give $0.56M. That is why these prices are always played at 1,000 seeds or more.
 
 The brief did not put a number on "costs little" for today's fair. $60,000 in the first season and $0.3M over six were used.
 
@@ -158,11 +160,11 @@ He was gone within ten seasons in every run before, and still is.
 
 ## 8. How it is switched on
 
-One switch, `balance.overcharge`, off by default and not in `GAME_RULES`. With it off every older table stays byte for byte the same.
+One switch, `balance.overcharge`, off by default in the simulation and on in the game, where it is one of `GAME_RULES` since December 29, 2026. With it off every older table stays byte for byte the same.
 
-It has a type of its own in the simulation, `TrialSwitch`, because the game keeps a label for every rule it knows, and this one has none yet. To put it into the game: move the name into `BalanceSwitch`, add it to `GAME_RULES`, and give it a label in the game's rule list.
+The tables of this addendum play the rule off and on over the game's rules as they were before it. Those are kept in `RULES_BEFORE_OVERCHARGE`, so the tables stay as they are whatever joins the game's rules later. The season page names the rule in its house rules: "overcharging keeps guests away".
 
 ## 9. For the designer
 
-1. **Switch it on?** It changes nothing for a player who charges what the fair is worth.
-2. **Should a dear first season hurt at today's fair as well?** It still brings $484,000 more there, and the bill comes later. The rule leaves that as it is, because the lender already ends six runs in ten.
+1. **Switch it on?** Done on December 29, 2026. It changes nothing for a player who charges what the fair is worth.
+2. **Should an overpriced first season hurt at today's fair as well?** It still brings $484,000 more there, and the bill comes later. The rule leaves that as it is, because the lender already ends six runs in ten.

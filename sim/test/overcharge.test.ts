@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BOTS, THEME_BOTS } from '../src/bots.ts';
-import { ALL_SWITCHES, GAME_RULES, SWITCHES, TRIAL_SWITCHES, someSwitches } from '../src/core/balance.ts';
+import { ALL_SWITCHES, GAME_RULES, RULES_BEFORE_OVERCHARGE, SWITCHES, someSwitches } from '../src/core/balance.ts';
 import { advanceHour, dayOver, fairGatePrice } from '../src/core/day.ts';
 import { newFair, winter } from '../src/core/offseason.ts';
 import { grudgeAfter, overCharge, staysHome } from '../src/core/overcharge.ts';
@@ -15,10 +15,10 @@ import { foodMarkets } from '../src/core/vendors.ts';
 import { TUNABLES as T } from '../src/tunables.ts';
 import type { FairState, Policy, SeasonResult, StartKind } from '../src/core/types.ts';
 
-const O = T.overcharge, ON = [...GAME_RULES, 'overcharge'] as const, STARTS: StartKind[] = ['rundown', 'today'];
+const O = T.overcharge, ON = [...RULES_BEFORE_OVERCHARGE, 'overcharge'] as const, STARTS: StartKind[] = ['rundown', 'today'];
 const seeds = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const near = (a: number, b: number, d = 1e-9) => assert.ok(Math.abs(a - b) < d, `${a} is not ${b}`);
-const fair = (on: boolean, seed = 1, start: StartKind = 'rundown', change: Partial<FairState> = {}): FairState => ({ ...newFair(seed, start, undefined, undefined, undefined, on ? ON : GAME_RULES), ...change });
+const fair = (on: boolean, seed = 1, start: StartKind = 'rundown', change: Partial<FairState> = {}): FairState => ({ ...newFair(seed, start, undefined, undefined, undefined, on ? ON : RULES_BEFORE_OVERCHARGE), ...change });
 const worthOf = (s: FairState, p: Policy): number => fairGatePrice(s, p, foodMarkets(s, p).offer);
 /** The balanced manager's settings with the gate at some multiple of its worth, not rounded. */
 const priced = (s: FairState, times: number): Policy => { const p = BOTS.balanced.policy(s, null); return { ...p, gatePrice: times * worthOf(s, p) }; };
@@ -28,9 +28,9 @@ const plainRun = (r: RunResult) => ({ final: plain(r.final), years: r.years.map(
 
 // --- The switch ---
 
-test('the switch is off by default, is no rule of the game, and leaves no trace while it is off', () => {
-  assert.deepEqual([...TRIAL_SWITCHES], ['overcharge']);
-  for (const list of [T.balance.on, SWITCHES, ALL_SWITCHES, GAME_RULES]) assert.ok(!(list as readonly string[]).includes('overcharge'));
+test('the switch is a rule of the game, is off by default in the simulation, and leaves no trace while it is off', () => {
+  assert.deepEqual([...GAME_RULES], [...ON]); assert.deepEqual([...ALL_SWITCHES], [...SWITCHES, 'shakedown', 'overcharge']);
+  for (const list of [T.balance.on, SWITCHES, RULES_BEFORE_OVERCHARGE]) assert.ok(!(list as readonly string[]).includes('overcharge'));
   assert.ok(!('overcharge' in someSwitches(true)) && !('overcharge' in newFair(1).balance) && !('overcharge' in fair(false).balance));
   assert.equal(fair(true).balance.overcharge, true);
   const s = fair(false), p = priced(s, 1.5), r = simulateSeason(s, p);
@@ -121,7 +121,7 @@ test('the honest managers at the run-down fair come out number for number the sa
 });
 test('at today\'s fair with every system on the balanced and cautious managers come out the same too', () => {
   for (const [who, bot] of HONEST) if (who !== 'default settings') for (const k of seeds(25)) {
-    const run = (on: boolean) => runFair(k, bot, 8, newFair(k, 'today', true, undefined, undefined, on ? ON : GAME_RULES));
+    const run = (on: boolean) => runFair(k, bot, 8, newFair(k, 'today', true, undefined, undefined, on ? ON : RULES_BEFORE_OVERCHARGE));
     assert.deepEqual(plainRun(run(true)), plainRun(run(false)), `${who}, seed ${k}`);
   }
 });

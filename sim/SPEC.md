@@ -697,9 +697,9 @@ With no order crews take the faults in the order they showed and nothing extra i
 ### Extra targets
 89 the switch off changes nothing. 90 to 94 are the addendum's table. 94 asks for Thursday night since December 28, on the simulation's advice. 95 the first payment is missed at most 10 points more often. 96 the walk-through is worth its price. 97 the walk-through and the inspection do not make each other pointless.
 
-## Addendum 10: a ticket dearer than the fair is worth (December 29)
+## Addendum 10: a ticket priced over what the fair is worth (December 29)
 
-The designer's decision and the reasons are in `../design/balance/addendum-10-overcharging.md`. This section says how the simulation does it. One switch, `balance.overcharge`, off by default. It is on trial: not in `SWITCHES`, `ALL_SWITCHES` or `GAME_RULES`, but in `TRIAL_SWITCHES`, and it has to be named. **With it off every earlier file must come out byte for byte the same.** The rule is in `src/core/overcharge.ts`, the numbers in `overcharge` in `src/tunables.ts`.
+The designer's decision and the reasons are in `../design/balance/addendum-10-overcharging.md`. This section says how the simulation does it. One switch, `balance.overcharge`, off by default and on in the game through `GAME_RULES` since December 29, 2026. It is in `ALL_SWITCHES` and not in the nine `SWITCHES`, so it has to be named. The tables play it off and on over `RULES_BEFORE_OVERCHARGE`, the game's rules as they were before it. **With it off every earlier file must come out byte for byte the same.** The rule is in `src/core/overcharge.ts`, the numbers in `overcharge` in `src/tunables.ts`.
 
 ### K1. How far over
 `worth` is `fairGatePrice`: what guests think an adult ticket is worth, from the food, the shows and how fresh the fair is.
@@ -736,7 +736,7 @@ The slope and cap are those of the price line in the score (`satisfaction.price`
 |---|---|---|
 | `overcharge.grace` | 0.3 | dollars over the worth that nobody minds |
 | `overcharge.steeper` | 0.203 | extra slope of the price curve past the grace |
-| `overcharge.trusted` | 0.95 | name at which guests forgive a dear ticket for the season |
+| `overcharge.trusted` | 0.95 | name at which guests forgive an overpriced ticket for the season |
 | `overcharge.grudge` | 0.04 | crowd lost for each unit of the name that the floor swallowed |
 | `overcharge.kept` | 0.7 | how much of a grudge is left a year later |
 
