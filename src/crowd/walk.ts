@@ -11,6 +11,8 @@ import { boxOf, centroid, closed, inside, intoBox, lengthOf, nearestOn, pointAlo
 import { glasshousesOf } from '../grounds/glasshouse-plan.ts';
 import { plainGrade } from '../grounds/stands.ts';
 import type { Grade } from '../grounds/stands.ts';
+import { SHOWCASE, inFront, plainBricksOf, showcasesOf } from '../grounds/showcase-plan.ts';
+import type { Standing } from '../grounds/showcase-plan.ts';
 import { STYLE } from '../grounds/style.ts';
 import { Ground, solidsOf, standsIn } from './ground.ts';
 import { kidGround, onKidGround } from './kids.ts';
@@ -78,6 +80,7 @@ export class Walks {
     const cells = this.ground.room.length;
     this.near = new Int32Array(cells).fill(-1); this.mark = new Int32Array(cells); this.spent = new Float64Array(cells); this.came = new Int32Array(cells);
     this.layWays();
+    this.layPlazas();
     this.layGates();
     this.join();
     this.layGateLines();
@@ -162,6 +165,18 @@ export class Walks {
     for (let i = ways; i < this.knots.length; i++) for (const k of this.about(this.knots[i]!.x, this.knots[i]!.z, G.link)) this.link(i, k);
     // Ways that run side by side or cross each other are joined where the ground between them is clear.
     for (let i = 0; i < ways; i++) { const p = this.knots[i]!; let done = 0; for (const k of this.about(p.x, p.z, G.cross)) if (k !== i && done < 3 && this.hops(i, k, 4) > 4 && this.link(i, k)) done++; }
+  }
+
+  /** A way over the plaza of every showcase hall, from the walkway to its front door, and a loose net over the rest of it. It is laid after the others, so that it moves none of them. */
+  private layPlazas(): void {
+    for (const h of showcasesOf(this.map)) {
+      const { frame, path, plaza } = h, mid = (a: Point, b: Point): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ends = [mid(path[2]!, path[3]!), mid(path[0]!, path[1]!), inFront(frame, 0, P.door + 1)], first = this.knots.length;
+      let last = this.about(ends[0]![0], ends[0]![1], G.link)[0] ?? -1;
+      for (let i = 0; i < 2; i++) { const part = [ends[i]!, ends[i + 1]!], long = lengthOf(part), n = Math.max(1, Math.round(long / G.step)); for (let k = i ? 1 : 0; k <= n; k++) { const { at } = pointAlong(part, (long * k) / n), me = this.knot(at); if (last >= 0) this.link(last, me); last = me; } }
+      const xs = plaza.map((p) => p[0]), zs = plaza.map((p) => p[1]);
+      for (let x = Math.min(...xs) + G.mesh / 2; x < Math.max(...xs); x += G.mesh) for (let z = Math.min(...zs) + G.mesh / 2; z < Math.max(...zs); z += G.mesh) if (inside([x, z], plaza) && this.ground.roomAt(x, z) > 1.4 && !this.about(x, z, 5.5).length) this.knot([x, z]);
+      for (let i = first; i < this.knots.length; i++) for (const k of this.about(this.knots[i]!.x, this.knots[i]!.z, G.link)) this.link(i, k);
+    }
   }
 
   /** How many links apart two knots are, up to a limit. */
@@ -358,7 +373,7 @@ export class Walks {
   }
 
   private layPlaces(): void {
-    const { map, zoneOf } = this, taken: Point[] = [], ahead = (x: number, z: number, turn: number, d: number): Slot => ({ x: x + Math.sin(turn) * d, z: z + Math.cos(turn) * d, turn: turn + Math.PI });
+    const { map, zoneOf } = this, taken: Point[] = [], drawn = new Map([...showcasesOf(map), ...plainBricksOf(map)].map((h) => [h.id, h.frame])), ahead = (x: number, z: number, turn: number, d: number): Slot => ({ x: x + Math.sin(turn) * d, z: z + Math.cos(turn) * d, turn: turn + Math.PI });
     const nearest = (p: Point): Point => { const k = this.knots[this.about(p[0], p[1], 90)[0] ?? 0]!; return [k.x, k.z]; }, stand = G.body + 0.3;
     // Heads of lines are set before any line is laid, so that no line stands in another's way.
     const lines: (() => void)[] = [], line = (kind: PlaceKind, id: string, zone: number, head: Slot, count: number, sort = 0, inside = false): void => { if (zone < 0) return; taken.push([head.x, head.z]); lines.push(() => { taken.splice(taken.findIndex((q) => q[0] === head.x && q[1] === head.z), 1); this.add(kind, id, zone, head, this.lineFrom(head, count, taken), { line: true, sort, inside }); }); };
@@ -383,8 +398,11 @@ export class Walks {
       if (b.public === false || !b.zone || b.kind === 'stage' || (b.kind === 'service' && b.look !== 'restroom-block')) continue;
       const box = boxOf(b.polygon), c = Math.cos(box.turn), s = Math.sin(box.turn), from = (u: number, v: number): Point => [box.x + u * c + v * s, box.z + v * c - u * s], doors: Slot[] = [];
       const door = dairyDoor(b, map);
+      // The showcase hall and the gallery are drawn with one front door, in the middle of the wall that looks at the way.
+      const face = drawn.get(b.id);
+      if (face) { const [x, z] = inFront(face, 0, P.door); doors.push({ x, z, turn: face.turn + Math.PI }); }
       // The dairy building's doors are at one corner of its front.
-      if (door) doors.push({ x: door.at[0] + Math.sin(door.turn) * P.door, z: door.at[1] + Math.cos(door.turn) * P.door, turn: door.turn + Math.PI });
+      else if (door) doors.push({ x: door.at[0] + Math.sin(door.turn) * P.door, z: door.at[1] + Math.cos(door.turn) * P.door, turn: door.turn + Math.PI });
       else if (isOpenBarn(b)) for (const d of doorsOf(b.polygon.map((q) => intoBox(q, box)))) { const at = from(d.at[0] + d.out[0] * P.door, d.at[1] + d.out[1] * P.door); doors.push({ x: at[0], z: at[1], turn: turnTo(from(d.at[0] - d.out[0], d.at[1] - d.out[1]).map((v, i) => v - at[i]!) as unknown as Point) }); }
       else {
         // The front door, and one on each other side of a big hall that has room.
@@ -404,6 +422,7 @@ export class Walks {
     }
     for (const run of lines) run();
     this.shade(taken);
+    for (const h of showcasesOf(map)) for (const s of h.standing) if (s.kind === 'umbrella') this.tables(h.id, zoneOf(map.buildings.find((b) => b.id === h.id)!.zone), s, h.frame.turn);
     // The fence of every yard that a small path runs along, to stand at and look at the animals.
     const { off, gap, side, near } = P.fence;
     yardsOf(map).forEach((y, i) => {
@@ -414,6 +433,18 @@ export class Walks {
     });
     // Statues and landmarks that people stop to look at.
     for (const f of map.landmarks) if (f.look === 'giant-corn' || f.look === 'red-bird') { const spots = this.audience(f.at!, turnTo([nearest(f.at!)[0] - f.at![0], nearest(f.at!)[1] - f.at![1]]), 5.6, 9, 2.2), first = spots[0]; if (first) this.add('look', f.id, zoneOf(f.zone), first, spots); }
+  }
+
+  /** The picnic tables under a big umbrella, to sit at: the outer bench of each table, with the way to it round the umbrella on either side. */
+  private tables(id: string, zone: number, umbrella: Standing, turn: number): void {
+    const { tables: many, off } = SHOWCASE.umbrella, { bench, seat, apart, round, turn: step } = P.tables, around = umbrella.r + round, at = (a: number, r: number, side = 0): Point => [umbrella.at[0] + Math.sin(a) * r + Math.cos(a) * side, umbrella.at[1] + Math.cos(a) * r - Math.sin(a) * side];
+    // People come to it on the side that looks at the way.
+    const spots = Array.from({ length: many * 2 }, (_, i): Slot => {
+      const a = turn + (Math.floor(i / 2) + 0.5) * ((2 * Math.PI) / many), [x, z] = at(a, off + bench, (i % 2 ? 0.5 : -0.5) * apart), on = a - turn;
+      const way = (long: number): Point[] => { const n = Math.max(1, Math.ceil(Math.abs(long) / step)); return [...Array.from({ length: n + 1 }, (_, k) => at(turn + (long * k) / n, around)), at(a, off + bench + 0.35, (i % 2 ? 0.5 : -0.5) * apart)]; };
+      return { x, z, turn: a + Math.PI, seat, ways: [way(on), way(on - 2 * Math.PI)] };
+    }), [x, z] = at(turn, around);
+    this.add('shade', `${id}-tables`, zone, { x, z, turn: turn + Math.PI }, spots);
   }
 
   /** Places to rest: under trees that stand near a path, spread over the outdoor zones. */

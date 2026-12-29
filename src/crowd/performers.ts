@@ -12,12 +12,15 @@ import type { Deck } from './walk.ts';
 
 const { perform: S } = data, { act: A } = CROWD.time, ADULTS = PEOPLE.flatMap((_, who) => (isChild(who) ? [] : [who]));
 
+/** How far the timetable of a stage is ahead of the clock, in hours, so that no two stages begin together. */
+const offsetOf = (stage: number): number => stage * A.apart + A.shift;
+
 /** The most performers on one stage. */
 export const MOST = S.most;
 
 /** The act that is on at a stage at an hour of the fair's clock: its number, and how many seconds ago it began and how many it has left. Null between acts. */
 export function actOn(stage: number, clock: number): { number: number; since: number; left: number } | null {
-  const at = clock + stage * 0.37, since = at % A.every;
+  const at = clock + offsetOf(stage), since = at % A.every;
   if (clock < A.from || clock >= A.to || since >= A.long) return null;
   return { number: Math.floor(at / A.every), since: Math.min(since, clock - A.from) * DAY.secondsPerHour, left: Math.min(A.long - since, A.to - clock) * DAY.secondsPerHour };
 }
@@ -26,7 +29,7 @@ export function actOn(stage: number, clock: number): { number: number; since: nu
 export function untilStart(stage: number, clock: number): number {
   if (actOn(stage, clock)) return 0;
   // The first act of the day may be one that would have begun before the stages open.
-  const first = A.from - clock, wait = first > 0 && actOn(stage, A.from) ? first : Math.max(first, A.every - ((clock + stage * 0.37) % A.every));
+  const first = A.from - clock, wait = first > 0 && actOn(stage, A.from) ? first : Math.max(first, A.every - ((clock + offsetOf(stage)) % A.every));
   return actOn(stage, clock + wait + 1e-6) ? wait * DAY.secondsPerHour : Infinity;
 }
 
@@ -37,11 +40,11 @@ export function untilEnd(stage: number, clock: number, within: number): number {
 }
 
 /** The hour at which an act of a stage ends, by its number. */
-export const endOf = (stage: number, number: number): number => Math.min(A.to, number * A.every - stage * 0.37 + A.long);
+export const endOf = (stage: number, number: number): number => Math.min(A.to, number * A.every - offsetOf(stage) + A.long);
 
 /** The act that comes after the one that is on at a stage at an hour, or the next one between acts: its number and how many seconds it is until it begins. Null when there is none to come. */
 export function nextAct(stage: number, clock: number): { number: number; wait: number } | null {
-  const on = actOn(stage, clock), number = on ? on.number + 1 : actAt(stage, clock), start = Math.max(A.from, number * A.every - stage * 0.37);
+  const on = actOn(stage, clock), number = on ? on.number + 1 : actAt(stage, clock), start = Math.max(A.from, number * A.every - offsetOf(stage));
   return number < 0 || start >= A.to ? null : { number, wait: (start - clock) * DAY.secondsPerHour };
 }
 

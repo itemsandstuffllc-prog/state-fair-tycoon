@@ -55,8 +55,8 @@ describe('the walking network', () => {
   });
   it('has nobody stand in or on anything', () => {
     for (const p of walks.places) for (const s of [p.at, ...p.slots]) {
-      // The seats before the big outdoor stage are there to sit on.
-      const t = nearestThing(s.x, s.z, 'seat' in s ? ['bowl'] : []);
+      // The seats before the big outdoor stage and under the umbrella are there to sit on.
+      const t = nearestThing(s.x, s.z, 'seat' in s ? ['bowl', 'umbrella'] : []);
       if (t.far < 0.2) expect.fail(`${p.id} has a spot in ${t.what}: ${t.far.toFixed(2)}`);
     }
   });
@@ -87,7 +87,7 @@ describe('the walking network', () => {
     }
   });
   it('has a seat at sitting height on every row of the big outdoor stage', () => {
-    const seated = walks.places.flatMap((p) => p.slots.filter((s) => s.seat).map((s) => ({ p, s })));
+    const seated = walks.places.filter((p) => p.kind === 'stage').flatMap((p) => p.slots.filter((s) => s.seat).map((s) => ({ p, s })));
     expect(seated.length).toBeGreaterThan(120);
     for (const { p, s } of seated) { expect(p.id).toMatch(/amphitheater$/); expect(map.stages.find((q) => q.id === p.id)!.look).toBe('amphitheater'); expect(s.seat).toBeGreaterThan(0.4); expect(s.seat).toBeLessThan(0.5); }
   });
