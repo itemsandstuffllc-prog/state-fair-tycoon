@@ -10,7 +10,7 @@ import { Model } from '../../../src/grounds/model.ts';
 import type { Vec } from '../../../src/grounds/model.ts';
 import { markersOf } from '../../../src/grounds/places.ts';
 import { duckAt, liftAt, netAt } from '../../../src/grounds/play.ts';
-import { ROOFS, markerLift, roofedStages } from '../../../src/grounds/roofs.ts';
+import { ROOFS, markerLift, markerSpot, roofedStages } from '../../../src/grounds/roofs.ts';
 import { ROW, playSpots, ponyAwning, ponyBoard, trough } from '../../../src/grounds/stalls.ts';
 import { STYLE } from '../../../src/grounds/style.ts';
 import { map, walks } from '../crowd/grounds.ts';
@@ -128,15 +128,30 @@ describe('the light of the timber stage', () => {
 
 describe('the marker of the outdoor theater', () => {
   const theater = stages.findIndex((q) => q.look === 'amphitheater'), marks = markersOf(map, () => 7, STYLE.markerHeights, STYLE.markerHeights.low), mark = marks.find((m) => Math.hypot(m.at[0] - stages[theater]!.at[0], m.at[1] - stages[theater]!.at[1]) < 1)!, up = stages.map((_, k) => (k === theater ? 1 : 0));
+  const place = walks.places.find((p) => p.id === stages[theater]!.id)!;
+  /** Where the marker stands and how high it is while an act is on. */
+  const during = (): { at: readonly [number, number]; y: number } => ({ at: markerSpot(stages, up, mark.at), y: mark.y + markerLift(stages, up, mark.at) });
   it('covers none of the deck or its performers while an act is on, from any quarter turn', () => {
-    const { x, z, turn, high } = walks.places.find((p) => p.id === stages[theater]!.id)!.deck!, shape = new Model(); shape.round(0, 1.3, 2.1, 0, 0, 0, '#ffffff', 6); shape.ball(1.35, 0, 2.5, 0, '#ffffff');
-    const covers = (y: number): boolean => [0, 1, 2, 3].some((t) => { const a = heading(t), on = (p: Vec): [number, number] => [p[0] * Math.cos(a) - p[2] * Math.sin(a), p[1] * Math.cos(PITCH) - (p[0] * Math.sin(a) + p[2] * Math.cos(a)) * Math.sin(PITCH)], pts = Array.from({ length: shape.points.length / 3 }, (_, i) => on([mark.at[0] + shape.points[i * 3]!, y + shape.points[i * 3 + 1]!, mark.at[1] + shape.points[i * 3 + 2]!])), box = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))] as [number, number, number, number]; for (let u = -6; u <= 6; u++) for (const v of [-3, 0, 3]) for (const h of [0, 1, 2]) { const [q, r] = on([x + u * Math.cos(turn) + v * Math.sin(turn), high + h, z - u * Math.sin(turn) + v * Math.cos(turn)]); if (q > box[0] && q < box[1] && r > box[2] && r < box[3]) return true; } return false; });
-    expect(covers(mark.y)).toBe(true);
-    expect(covers(mark.y + markerLift(stages, up, mark.at))).toBe(false);
+    const { x, z, turn, high } = place.deck!, shape = new Model(); shape.round(0, 1.3, 2.1, 0, 0, 0, '#ffffff', 6); shape.ball(1.35, 0, 2.5, 0, '#ffffff');
+    const covers = (at: readonly [number, number], y: number): boolean => [0, 1, 2, 3].some((t) => { const a = heading(t), on = (p: Vec): [number, number] => [p[0] * Math.cos(a) - p[2] * Math.sin(a), p[1] * Math.cos(PITCH) - (p[0] * Math.sin(a) + p[2] * Math.cos(a)) * Math.sin(PITCH)], pts = Array.from({ length: shape.points.length / 3 }, (_, i) => on([at[0] + shape.points[i * 3]!, y + shape.points[i * 3 + 1]!, at[1] + shape.points[i * 3 + 2]!])), box = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))] as [number, number, number, number]; for (let u = -6; u <= 6; u++) for (const v of [-3, 0, 3]) for (const h of [0, 1, 2]) { const [q, r] = on([x + u * Math.cos(turn) + v * Math.sin(turn), high + h, z - u * Math.sin(turn) + v * Math.cos(turn)]); if (q > box[0] && q < box[1] && r > box[2] && r < box[3]) return true; } return false; });
+    const now = during();
+    expect(covers(mark.at, mark.y)).toBe(true);
+    expect(covers(now.at, now.y)).toBe(false);
   });
-  it('is where it always was between acts, and goes up and down with the lights, smoothly', () => {
-    expect(markerLift(stages, stages.map(() => 0), mark.at)).toBe(0);
-    let last = 0; for (let i = 0; i <= 100; i++) { const y = markerLift(stages, up.map((v) => (v * i) / 100), mark.at); expect(y).toBeGreaterThanOrEqual(last); expect(y - last).toBeLessThan(0.3); last = y; } expect(last).toBe(ROOFS.lift.amphitheater);
+  it('is seen over the benches while an act is on, from every quarter turn, and not over the grass beside them', () => {
+    // The ground that shows right behind the marker's foot, and how far that is from the nearest seat. Two metres is a bench and the step behind it.
+    const NEAR = 2, behind = (at: readonly [number, number], y: number, t: number): [number, number] => { const a = heading(t), far = y / Math.tan(PITCH); return [at[0] - Math.sin(a) * far, at[1] - Math.cos(a) * far]; };
+    const off = (p: readonly [number, number]): number => Math.min(...place.slots.map((s) => Math.hypot(s.x - p[0], s.z - p[1]))), now = during();
+    for (const t of [0, 1, 2, 3]) expect(off(behind(now.at, now.y, t))).toBeLessThan(NEAR);
+    // Before, it was lifted nine metres above the roof where it stood, and floated over the grass from every turn.
+    const BEFORE = 9; for (const t of [0, 1, 2, 3]) expect(off(behind(mark.at, mark.y + BEFORE, t))).toBeGreaterThan(NEAR);
   });
-  it('is the only one that moves', () => { const all = stages.map(() => 1); for (const m of marks) if (m !== mark) expect(markerLift(stages, all, m.at)).toBe(0); });
+  it('is where it always was between acts, and moves with the lights, smoothly', () => {
+    const none = stages.map(() => 0), part = (i: number): number[] => up.map((v) => (v * i) / 100), away = (i: number): number => { const [x, z] = markerSpot(stages, part(i), mark.at); return Math.hypot(x - mark.at[0], z - mark.at[1]); };
+    expect(markerLift(stages, none, mark.at)).toBe(0); expect(markerSpot(stages, none, mark.at)).toEqual(mark.at);
+    const way = Math.sign(ROOFS.lift.amphitheater); let last = 0, gone = 0;
+    for (let i = 0; i <= 100; i++) { const y = markerLift(stages, part(i), mark.at), d = away(i); expect((y - last) * way).toBeGreaterThanOrEqual(0); expect(Math.abs(y - last)).toBeLessThan(0.3); expect(d).toBeGreaterThanOrEqual(gone); expect(d - gone).toBeLessThan(0.3); last = y; gone = d; }
+    expect(last).toBe(ROOFS.lift.amphitheater); expect(gone).toBeCloseTo(ROOFS.ahead.amphitheater, 6);
+  });
+  it('is the only one that moves', () => { const all = stages.map(() => 1); for (const m of marks) if (m !== mark) { expect(markerLift(stages, all, m.at)).toBe(0); expect(markerSpot(stages, all, m.at)).toEqual(m.at); } });
 });

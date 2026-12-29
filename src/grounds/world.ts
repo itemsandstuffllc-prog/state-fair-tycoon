@@ -337,7 +337,7 @@ export class World {
   /** Puts the markers where they are now: they shrink away over an open stage, and one may be raised during an act. */
   private placeMarks(): void {
     const { roofs, marks, spot: o } = this;
-    this.markers.forEach((m, i) => { m.y = this.markBase[i]! + roofs.liftAt(m.at); o.position.set(m.at[0], m.y, m.at[1]); o.scale.setScalar(roofs.markerAt(m.at) * (i < this.named ? 1 : STYLE.services.markSize)); o.updateMatrix(); marks.setMatrixAt(i, o.matrix); });
+    this.markers.forEach((m, i) => { const [x, z] = roofs.spotFor(m.at); m.y = this.markBase[i]! + roofs.liftAt(m.at); o.position.set(x, m.y, z); o.scale.setScalar(roofs.markerAt(m.at) * (i < this.named ? 1 : STYLE.services.markSize)); o.updateMatrix(); marks.setMatrixAt(i, o.matrix); });
     marks.instanceMatrix.needsUpdate = true;
   }
 

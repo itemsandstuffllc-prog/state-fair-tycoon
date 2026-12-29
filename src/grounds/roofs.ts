@@ -47,7 +47,13 @@ export const showOf = (faded: number, least = data.least): number => 1 - (1 - le
 export function markerSize(stages: readonly RoofedStage[], faded: readonly number[], [x, z]: Point): number { return stages.reduce((size, { at }, k) => (Math.hypot(at[0] - x, at[1] - z) <= data.clear ? Math.min(size, 1 - faded[k]! * faded[k]! * (3 - 2 * faded[k]!)) : size), 1); }
 
 /** How far the marker at a spot is raised, in metres, when the lights of the stages are up this far: from 0 to the whole lift of the kind of stage that stands on that very spot. */
-export function markerLift(stages: readonly RoofedStage[], up: readonly number[], [x, z]: Point): number { return stages.reduce((lift, { at, look }, k) => (Math.hypot(at[0] - x, at[1] - z) < 1 ? Math.max(lift, ((data.lift as Record<string, number>)[look] ?? 0) * up[k]! * up[k]! * (3 - 2 * up[k]!)) : lift), 0); }
+export function markerLift(stages: readonly RoofedStage[], up: readonly number[], [x, z]: Point): number { return stages.reduce((lift, { at, look }, k) => (Math.hypot(at[0] - x, at[1] - z) < 1 ? lift + (((data.lift as Record<string, number>)[look] ?? 0) * up[k]! * up[k]! * (3 - 2 * up[k]!)) : lift), 0); }
+
+/** Where the marker at a spot stands when the lights of the stages are up this far: it steps ahead over the audience, by so many metres for the kind of stage that stands on that very spot. */
+export function markerSpot(stages: readonly RoofedStage[], up: readonly number[], [x, z]: Point): Point {
+  const k = stages.findIndex(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 1), s = stages[k], by = s ? ((data.ahead as Record<string, number>)[s.look] ?? 0) * up[k]! * up[k]! * (3 - 2 * up[k]!) : 0;
+  return by ? [x + Math.sin(s!.turn) * by, z + Math.cos(s!.turn) * by] : [x, z];
+}
 
 /** A material of the grounds of which only a part shows, told corner by corner: each belongs to one of so many things, by its `stage`, and show says how much of that one is seen. */
 export function faint(kind: 'solid' | 'leaf', many: number, show: { value: number[] }): MeshLambertMaterial {
@@ -57,6 +63,8 @@ export function faint(kind: 'solid' | 'leaf', many: number, show: { value: numbe
     plain.call(m, shader, renderer);
     shader.uniforms.uShow = show;
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nattribute float stage; uniform float uShow[${many}]; varying float vShow;`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvShow = uShow[int(stage + .5)];');
+    // Lamps on the ground and on the stage light what is under a roof, not the roof itself.
+    if (kind === 'solid') shader.fragmentShader = shader.fragmentShader.replace('smoothstep(16., 1., vWorld.y)', `smoothstep(${data.lit.toFixed(1)}, 1., vWorld.y)`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vShow;').replace('#include <opaque_fragment>', 'diffuseColor.a = vShow;\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => `faint-${kind}-${many}`;
@@ -150,6 +158,9 @@ export class StageRoofs {
 
   /** How far a marker at a spot is raised now. */
   liftAt(at: Point): number { return markerLift(this.stages, this.up.value, at); }
+
+  /** Where the marker of a spot stands now. */
+  spotFor(at: Point): Point { return markerSpot(this.stages, this.up.value, at); }
 
   /** The size of a marker at a spot now. */
   markerAt(at: Point): number { return markerSize(this.stages, this.faded, at); }
