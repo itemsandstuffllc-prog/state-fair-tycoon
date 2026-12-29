@@ -2314,7 +2314,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     the chaperone rule, the curfew to come). How a night goes wrong is
     still told as unsupervised groups gathering in a crowd, by place and
     time, and never by who people are or how they look.
-114. **Nights, to be built (Addendum 11).** Approved by the designer on
+114. **Nights, as planned (Addendum 11; measured in item 116).** Approved by the designer on
     December 29. Theft and vandalism after closing: the chance rises with
     thin night cover and a restless evening and falls with lighting and
     cameras; in the morning a stand is found broken into, a ride or
@@ -2355,6 +2355,31 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     are too few to show a loss that small. Part 10 of the simulation
     report was written before the switch and still says that nothing is
     switched on; it was left so that its tables stay as measured.
+116. **Nights, measured (Addendum 11).** The rules of item 114 are in the
+    simulation behind the switch `nights`, which is off and not yet among
+    the game's rules. After closing, a zone that was short of officers in
+    the evening may have a stand broken into ($7,000 to $19,000 to the
+    fair, and its owner is likelier to leave), a ride or restroom damaged
+    ($12,000 to $34,000, on the To fix list, which now takes damage on
+    any day) or a mess ($4,000 and cleaners). Lights take 40% off the
+    chance and cameras 65% off what is left. It is told as what was found
+    and where. The chaperone rule can begin at 6, 8 or 9 PM, and a teen
+    curfew from the same hours is the strongest and costliest step. Run-
+    down fair, balanced manager, 1,000 seeds: his own security has a find
+    on 0.9 nights a season and pays about $15,000; with half the night
+    officers 4.0 nights, and six seasons come out $0.24M below his own
+    plan (they were $0.71M above it); with none 10.2 nights, and the
+    lender ends 59% of runs within six seasons (16% before). Lights and
+    cameras each earn back their price at half cover. 13 of 15 targets
+    hit. The two misses are the curfew at a fair in trouble at night: it
+    calms the evening, but the trouble there comes from missing officers,
+    so it never pays (it loses $1.01M over six seasons at half cover and
+    $1.70M at a calm fair; about even at today's fair with half the
+    officers). Open: is no security now too hard? Is half the officers
+    plus cameras, which earns $0.13M more over six seasons than the
+    manager's plan, a welcome choice? Should a curfew ever pay? Next: the
+    game's screens (an hour for each rule on the Security tab, the
+    morning's list on the grounds), and then the switch.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
