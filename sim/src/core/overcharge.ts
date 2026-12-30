@@ -6,16 +6,18 @@
  */
 import { TUNABLES as T } from '../tunables.ts';
 import { clamp } from './rng.ts';
+import { STANDARD } from './levels.ts';
+import type { LevelNumbers } from './types.ts';
 
 const O = T.overcharge;
 
 /** How far a price is over the worth, past the grace, as a share of the worth. 0 for any price an honest rounding can give. */
-export const overCharge = (price: number, worth: number): number => Math.max(0, price - worth - O.grace) / worth;
+export const overCharge = (price: number, worth: number, level: LevelNumbers = STANDARD): number => Math.max(0, price - worth - O.grace - level.room) / worth;
 
 /** Share of a group of guests that stays home the same season, on top of the ordinary price curve. Nobody does at a fair with a trusted name. */
-export function staysHome(price: number, worth: number, name: number, sensitivity = 1): number {
-  const doubt = clamp((O.trusted - name) / (O.trusted - T.reputation.min), 0, 1);
-  return 1 - Math.exp(-sensitivity * O.steeper * doubt * overCharge(price, worth));
+export function staysHome(price: number, worth: number, name: number, sensitivity = 1, level: LevelNumbers = STANDARD): number {
+  const trusted = O.trusted + level.trusted, doubt = clamp((trusted - name) / (trusted - T.reputation.min), 0, 1);
+  return 1 - Math.exp(-sensitivity * O.steeper * doubt * overCharge(price, worth, level));
 }
 
 /** The grudge going into the next season. `over` is the season's overcharge and `unheld` where the name would stand if it had no floor. */

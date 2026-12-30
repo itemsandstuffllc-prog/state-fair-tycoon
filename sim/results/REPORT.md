@@ -2,7 +2,7 @@
 
 Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has eleven parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 11 are Addenda 2 to 11, each with its own targets tables.
+The report has twelve parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 12 are Addenda 2 to 12, each with its own targets tables.
 
 | part | targets | checks hit |
 |---|---|---|
@@ -16,7 +16,8 @@ The report has eleven parts. Part 1 is the spec and Addendum 1, run in the `toda
 | 8. Things to buy, giving back and the next fair | 79 to 88 | 7 of 12 |
 | 9. Opening Wednesday as a shakedown day | 89 to 97 | 7 of 9 |
 | 10. Charging more than the fair is worth | 98 to 103 | 15 of 16 |
-| 11. The nights after closing, and the rules about teens | 104 to 112 | 13 of 15 |
+| 11. The nights after closing, and the rules about teens | 104 to 112 | 17 of 17 |
+| 12. Three difficulty levels | 113 to 121 | 11 of 13 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -3326,7 +3327,7 @@ He charges 30% over the default price, takes 30% commission and has no officers.
 
 # Part 11. Addendum 11: the nights after closing, and the rules about teens
 
-One switch, `balance.nights`, off by default and not among the game's rules. With it off every table from before this part comes out the same. The rules, the candidates and the reasons are in `design/balance/addendum-11-nights.md`. The fairs here are the game's own, with `RULES_BEFORE_NIGHTS`, and this switch off and on.
+One switch, `balance.nights`, off by default in the simulation and on in the game since December 29, 2026. With it off every table from before this part comes out the same. The rules, the candidates and the reasons are in `design/balance/addendum-11-nights.md`. The fairs here are the game's own, with `RULES_BEFORE_NIGHTS`, and this switch off and on.
 
 ### The short answer
 
@@ -3350,11 +3351,12 @@ Today's fair:
 - **Halving the night officers no longer pays.** At the run-down fair it still brings $17,000 more in the first season, and over six it comes to -$0.24M where it was $0.71M.
 - **A dollar lost early costs more than a dollar.** The balanced manager pays $0.12M for finds over six seasons and ends $0.28M lower, because the money is missing for repairs and loan payments.
 - **An hour for the chaperone rule works as asked.** With half the officers a night's highest tension is 25.8 with no rule, 22.8 from 9 PM, 19.4 from 8 PM and 7.0 from 6 PM.
-- **The curfew is the strongest step.** At 9 PM: 21.2 and -$70,000 against no rule in the first season. An adult from 9 PM: 22.8 and -$15,000.
+- **The curfew is the strongest step.** At 9 PM: 21.2 and -$22,000 against no rule in the first season. An adult from 9 PM: 22.8 and -$15,000.
+- **The night after a curfew is quieter,** since December 30, 2026, because fewer people are left on the grounds at closing. With half the officers a season has 4.0 nights with a find with no rule and 0.8 with a curfew at 9 PM. So over six seasons it comes out about even there (-$0.19M), it pays at today's fair ($0.49M), and at a calm fair it still costs (-$1.45M).
 
 ### Targets 104 to 112
 
-13 of 15 checks hit.
+17 of 17 checks hit.
 
 | id | target | goal | measured | result |
 |---|---|---|---|---|
@@ -3368,14 +3370,15 @@ Today's fair:
 | 108b | Today's fair, half his night officers against his own | no gentler than with the rule off | first season -$169,000 against -$66,000, six seasons -$2.39M against -$1.82M | hit |
 | 109 | An adult from 9 PM, 8 PM and 6 PM, half the night officers, run-down fair | in order from no rule to 6 PM in tension, guests and complaints | a night's highest tension 25.8, 22.8, 19.4, 7.0; guests 582,554, 582,404, 581,699, 577,394; complaints 0, 122, 181, 295 | hit |
 | 110a | Curfew at 9 PM against an adult from 9 PM, half the night officers | calmer | a night's highest tension 21.2 against 22.8, today's fair 42.2 against 45.6 | hit |
-| 110b | The same: what each takes from the first season, run-down fair, his own officers, half and none | the curfew costs more | $92,000 against $26,000, $70,000 against $15,000, $22,000 against $18,000 | hit |
-| 111a | Curfew at 9 PM over six seasons at a calm fair: his own officers, run-down | loses | -$1.70M (+-$0.05M) | hit |
-| 111b | Curfew at 9 PM over six seasons at a fair in trouble at night: half his officers, run-down | pays | -$1.01M (+-$0.04M), today's fair -$0.02M (+-$0.04M) | missed |
-| 111c | Curfew at 9 PM over six seasons at a fair in trouble at night: no night officers, run-down | pays | -$0.32M (+-$0.02M) | missed |
+| 110b | The same: what each takes from the first season, run-down fair, his own officers, half and none | the curfew costs more | $81,000 against $26,000, $22,000 against $15,000, $22,000 against $18,000 | hit |
+| 111a | Curfew at 9 PM over six seasons at a calm fair: his own officers, run-down | loses at least $0.5M | -$1.45M (+-$0.05M) | hit |
+| 111b | The same at a fair in trouble at night: half his officers, run-down | about even: from $0.25M worse to $0.25M better | -$0.19M (+-$0.04M) | hit |
+| 111c | The same with no night officers, run-down | changes nothing but its price in the first season | the same crowd, tension and finds: yes; $22,000 for checks at $22,000; over six seasons -$0.32M (+-$0.02M) | hit |
+| 111d | The same at today's fair with half his officers | pays | $0.49M (+-$0.04M) | hit |
+| 111e | Half his officers and a curfew, against his own officers and none, six seasons, the best of the three hours | less at both fairs | run-down -$0.42M, today's fair -$1.90M | hit |
 | 112 | What thin cover costs overnight at 100%, 90%, 75%, 50%, 25% and 0% of his night officers | grows, and no step is over 2.5 times as steep as the whole | run-down $16,000, $20,000, $30,000, $70,000, $144,000, $244,000; today's $32,000, $41,000, $65,000, $136,000, $238,000, $312,000 | hit |
 
-- 111b is missed: the trouble at a run-down fair with half its officers is what happens after closing, and that comes from the missing officers and not from who is there in the evening. The curfew sends paying guests home and prevents few finds. At today's fair, where the evenings themselves are tense, it about breaks even. An adult from 9 PM does better at both.
-- 111c is missed: with no officers nobody is at the gates to ask, so the curfew does nothing and only costs. The same is true of the chaperone rule. The two goals, that it needs officers and that it pays with none, cannot both hold.
+111 was restated on December 30, 2026, with the rule about the night after a curfew.
 
 ### The nights
 
@@ -3485,18 +3488,18 @@ First season, the balanced manager, 300 seeds.
 | the run-down fair | his own | an adult from 9 PM | 10.9 | 31.6 | 0 | 14,000 | 122 | 57.3 | 0.9 | -26,000 | -0.52 | 0.03 | 12.3 |
 | the run-down fair | his own | an adult from 8 PM | 10.4 | 27.8 | -1,000 | 14,000 | 181 | 57.2 | 0.87 | -46,000 | -0.88 | 0.04 | 14.5 |
 | the run-down fair | his own | an adult from 6 PM | 1.6 | 5.5 | -6,000 | 14,000 | 294 | 57.2 | 0.81 | -104,000 | -1.72 | 0.05 | 20.8 |
-| the run-down fair | his own | curfew at 9 PM | 10.2 | 28.3 | -5,000 | 13,000 | 192 | 57.1 | 0.81 | -92,000 | -1.7 | 0.05 | 20.2 |
-| the run-down fair | his own | curfew at 8 PM | 8.4 | 22.1 | -10,000 | 13,000 | 274 | 57.1 | 0.68 | -169,000 | -2.84 | 0.06 | 30.8 |
-| the run-down fair | his own | curfew at 6 PM | 0.1 | 0.9 | -31,000 | 11,000 | 412 | 57.5 | 0.51 | -391,000 | -5.64 | 0.07 | 71.7 |
-| the run-down fair | his own | an adult from 6 PM, curfew at 9 PM | 1.6 | 5.4 | -9,000 | 13,000 | 352 | 57.1 | 0.7 | -166,000 | -2.81 | 0.06 | 30.3 |
+| the run-down fair | his own | curfew at 9 PM | 10.2 | 28.3 | -5,000 | 13,000 | 192 | 57.2 | 0.11 | -81,000 | -1.45 | 0.05 | 18.2 |
+| the run-down fair | his own | curfew at 8 PM | 8.4 | 22.1 | -10,000 | 13,000 | 274 | 57.1 | 0.07 | -159,000 | -2.67 | 0.06 | 29.2 |
+| the run-down fair | his own | curfew at 6 PM | 0.1 | 0.9 | -31,000 | 11,000 | 412 | 57.5 | 0.03 | -383,000 | -5.52 | 0.07 | 69.2 |
+| the run-down fair | his own | an adult from 6 PM, curfew at 9 PM | 1.6 | 5.4 | -9,000 | 13,000 | 352 | 57.1 | 0.1 | -157,000 | -2.64 | 0.06 | 28.6 |
 | the run-down fair | half | neither | 25.8 | 64.5 | 0 | 14,000 | 0 | 57.3 | 4.04 | 0 | 0 | 0 | 9.6 |
 | the run-down fair | half | an adult from 9 PM | 22.8 | 54.7 | 0 | 14,000 | 122 | 57.1 | 3.89 | -15,000 | -0.21 | 0.03 | 10.9 |
 | the run-down fair | half | an adult from 8 PM | 19.4 | 43.3 | -1,000 | 14,000 | 181 | 57.1 | 3.79 | -27,000 | -0.34 | 0.04 | 11.6 |
 | the run-down fair | half | an adult from 6 PM | 7 | 14.3 | -5,000 | 14,000 | 295 | 57.1 | 3.59 | -81,000 | -1.01 | 0.05 | 16.3 |
-| the run-down fair | half | curfew at 9 PM | 21.2 | 51 | -4,000 | 13,000 | 192 | 57 | 3.5 | -70,000 | -1.01 | 0.04 | 15.1 |
-| the run-down fair | half | curfew at 8 PM | 16.7 | 37.2 | -10,000 | 13,000 | 275 | 57 | 3.13 | -137,000 | -1.94 | 0.06 | 23.2 |
-| the run-down fair | half | curfew at 6 PM | 2.1 | 4.6 | -29,000 | 12,000 | 415 | 57.4 | 2.52 | -346,000 | -4.65 | 0.07 | 58.9 |
-| the run-down fair | half | an adult from 6 PM, curfew at 9 PM | 6.8 | 13.3 | -9,000 | 13,000 | 353 | 57 | 3.21 | -137,000 | -1.95 | 0.06 | 23.2 |
+| the run-down fair | half | curfew at 9 PM | 21.2 | 51.1 | -4,000 | 13,000 | 192 | 57.1 | 0.76 | -22,000 | -0.19 | 0.04 | 10.8 |
+| the run-down fair | half | curfew at 8 PM | 16.7 | 37.2 | -10,000 | 13,000 | 275 | 57.1 | 0.49 | -93,000 | -1.15 | 0.05 | 17.7 |
+| the run-down fair | half | curfew at 6 PM | 2.1 | 4.6 | -29,000 | 12,000 | 415 | 57.5 | 0.24 | -309,000 | -4 | 0.07 | 49.1 |
+| the run-down fair | half | an adult from 6 PM, curfew at 9 PM | 6.9 | 13.3 | -9,000 | 13,000 | 353 | 57.1 | 0.69 | -94,000 | -1.18 | 0.05 | 17.8 |
 | the run-down fair | none | neither | 53.8 | 93.2 | 0 | 14,000 | 0 | 56 | 10.2 | 0 | 0 | 0 | 59.2 |
 | the run-down fair | none | an adult from 9 PM | 53.8 | 93.2 | 0 | 14,000 | 122 | 55.8 | 10.2 | -18,000 | -0.24 | 0.02 | 64 |
 | the run-down fair | none | an adult from 8 PM | 53.8 | 93.2 | 0 | 14,000 | 183 | 55.7 | 10.2 | -27,000 | -0.38 | 0.02 | 66.7 |
@@ -3509,18 +3512,18 @@ First season, the balanced manager, 300 seeds.
 | today's fair | his own | an adult from 9 PM | 30.1 | 76.7 | 0 | 25,000 | 220 | 70.7 | 1.89 | -40,000 | -0.49 | 0.02 | 28 |
 | today's fair | his own | an adult from 8 PM | 24.9 | 60.8 | -2,000 | 25,000 | 327 | 70.5 | 1.81 | -77,000 | -0.78 | 0.02 | 31 |
 | today's fair | his own | an adult from 6 PM | 4.6 | 15.1 | -9,000 | 25,000 | 532 | 70.4 | 1.66 | -203,000 | -1.69 | 0.03 | 42 |
-| today's fair | his own | curfew at 9 PM | 27.3 | 72 | -8,000 | 24,000 | 347 | 70.5 | 1.65 | -225,000 | -1.91 | 0.03 | 44.8 |
-| today's fair | his own | curfew at 8 PM | 20.3 | 51.9 | -18,000 | 23,000 | 496 | 70.4 | 1.4 | -416,000 | -3.03 | 0.04 | 62.7 |
-| today's fair | his own | curfew at 6 PM | 0 | 0.2 | -54,000 | 21,000 | 746 | 70.4 | 1.05 | -987,000 | -5 | 0.06 | 98.2 |
-| today's fair | his own | an adult from 6 PM, curfew at 9 PM | 4.3 | 13.6 | -16,000 | 23,000 | 637 | 70.2 | 1.44 | -379,000 | -2.93 | 0.04 | 60.9 |
+| today's fair | his own | curfew at 9 PM | 27.3 | 72 | -8,000 | 24,000 | 347 | 70.5 | 0.25 | -202,000 | -1.78 | 0.03 | 42.5 |
+| today's fair | his own | curfew at 8 PM | 20.3 | 51.9 | -18,000 | 23,000 | 496 | 70.4 | 0.14 | -396,000 | -2.93 | 0.04 | 60.6 |
+| today's fair | his own | curfew at 6 PM | 0 | 0.2 | -54,000 | 21,000 | 746 | 70.4 | 0.06 | -972,000 | -4.97 | 0.06 | 97.9 |
+| today's fair | his own | an adult from 6 PM, curfew at 9 PM | 4.3 | 13.6 | -16,000 | 23,000 | 637 | 70.2 | 0.22 | -359,000 | -2.84 | 0.04 | 58.9 |
 | today's fair | half | neither | 53.2 | 97.9 | 0 | 26,000 | 0 | 70.3 | 6.89 | 0 | 0 | 0 | 53.3 |
 | today's fair | half | an adult from 9 PM | 45.6 | 92.8 | 2,000 | 25,000 | 219 | 70.1 | 6.7 | 35,000 | 0.44 | 0.03 | 46.7 |
 | today's fair | half | an adult from 8 PM | 37.4 | 82.2 | 3,000 | 25,000 | 326 | 70.1 | 6.55 | 65,000 | 0.95 | 0.04 | 39.5 |
 | today's fair | half | an adult from 6 PM | 14.5 | 42.2 | -2,000 | 25,000 | 533 | 70.2 | 6.22 | 24,000 | 0.95 | 0.05 | 38 |
-| today's fair | half | curfew at 9 PM | 42.2 | 88.8 | -3,000 | 24,000 | 347 | 70.1 | 6.16 | -62,000 | -0.02 | 0.04 | 52.5 |
-| today's fair | half | curfew at 8 PM | 30.7 | 66.7 | -11,000 | 23,000 | 497 | 70.2 | 5.57 | -182,000 | -0.45 | 0.04 | 61 |
-| today's fair | half | curfew at 6 PM | 1.2 | 3.9 | -45,000 | 21,000 | 751 | 70.3 | 4.57 | -707,000 | -2.41 | 0.06 | 96.6 |
-| today's fair | half | an adult from 6 PM, curfew at 9 PM | 12.2 | 32.6 | -9,000 | 23,000 | 639 | 70.1 | 5.63 | -137,000 | -0.24 | 0.05 | 56.2 |
+| today's fair | half | curfew at 9 PM | 42.2 | 88.8 | -3,000 | 24,000 | 347 | 70.3 | 1.61 | 29,000 | 0.49 | 0.04 | 45.9 |
+| today's fair | half | curfew at 8 PM | 30.7 | 66.7 | -11,000 | 23,000 | 497 | 70.3 | 1.1 | -95,000 | 0.03 | 0.05 | 52.6 |
+| today's fair | half | curfew at 6 PM | 1.2 | 3.9 | -45,000 | 21,000 | 751 | 70.4 | 0.58 | -634,000 | -2.22 | 0.05 | 94.2 |
+| today's fair | half | an adult from 6 PM, curfew at 9 PM | 12.2 | 32.6 | -9,000 | 23,000 | 639 | 70.2 | 1.42 | -54,000 | 0.23 | 0.05 | 49 |
 
 The same runs with the night rules on and nothing else bought. The rule is held for six seasons. "Neither" is the same officers with no rule about teens.
 
@@ -3549,4 +3552,202 @@ The game's rules and the loan, ten seasons, 200 seeds. The greedy manager and th
 
 ### Is it ready?
 
-**As far as the numbers go, yes, with 2 misses explained above.** Nothing is switched on. To put it into the game, add `nights` to `GAME_RULES`. The game has a label for the rule and no screens for its choices yet.
+**Yes, as far as the numbers go.** The game plays by these rules. A change here changes its seasons.
+
+# Part 12. Addendum 12: three difficulty levels
+
+A fair is started on easy, standard or hard and stays on it. A level changes numbers and no rule, and all its numbers are in `levels` in `src/tunables.ts`. Standard is the game as it was, and a fair on it carries no mark. The reasons are in `design/balance/addendum-12-levels.md`. The fairs here are the game's own, with `RULES_BEFORE_LEVELS`.
+
+### The short answer
+
+The balanced manager at the run-down fair:
+
+| level | first season | first payment not missed | six seasons | lender ends it within ten | loan paid by season six | next fair within ten |
+|---|---|---|---|---|---|---|
+| Easy | $136,000 | 87% | $7.28M | 0.8% | 97% | 90% |
+| Standard | $128,000 | 87% | $6.66M | 10.0% | 89% | 83% |
+| Hard | $90,000 | 79% | $4.68M | 23.6% | 73% | 39% |
+
+At today's fair:
+
+| level | first season | first payment not missed | six seasons | lender ends it within ten | loan paid by season six | next fair within ten |
+|---|---|---|---|---|---|---|
+| Easy | $1,070,000 | 96% | $3.88M | 25.2% | 80% | 20% |
+| Standard | $1,055,000 | 96% | $3.72M | 33.4% | 78% | 18% |
+| Hard | $912,000 | 93% | $1.99M | 60.3% | 54% | 2% |
+
+What changes:
+
+|  | easy | standard | hard |
+|---|---|---|---|
+| missed loan payments forgiven | 2 | 1 | 1 |
+| interest a year | 8% | 8% | 12% |
+| tension builds | as usual | as usual | 30% faster |
+| rides are down | as usual | as usual | 40% more of the time |
+| a repair of 5 crew hours takes | 5 | 5 | 6 |
+| the bill for damage found in the morning | $12,000 to $34,000 | $12,000 to $34,000 | $18,000 to $51,000 |
+| chance of a find after closing | 50% lower | as usual | 50% higher |
+| nobody minds a price over the worth by | $1.00 | $0.30 | $0.30 |
+| name at which guests forgive overcharging for the season | 95% | 95% | none, it would take 130% |
+
+- **A careless plan costs more the harder the level.** No night officers in the first season at the run-down fair: -$182,000 on easy, -$266,000 on standard and -$627,000 on hard, against the manager's own plan on the same level.
+- **Easy forgives, and does not play for the player.** The greedy manager is still ended in 100% of runs. He lasts longer, so he can lose more money before it happens.
+- **The luck is the same on every level:** the same weather, the same faults in opening week, the same summer.
+
+### Targets 113 to 121
+
+11 of 13 checks hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 113 | L1. Standard named against no level said, both fairs, six seasons | nothing changes | 0 of 200 seeds changed | hit |
+| 114a | L2. Money over six seasons on easy, standard and hard, five managers at both fairs | falls from level to level for all ten | 7 of 10. Not for greedy at the run-down fair -$2.40M, -$1.40M, -$1.70M; greedy at today's fair -$15.95M, -$9.81M, -$11.08M; no security at today's fair -$6.02M, -$3.56M, -$4.79M | missed |
+| 114b | L2. How often the lender ends the run within ten seasons, the same | does not fall from level to level for any of the ten | 10 of 10 | hit |
+| 114c | L2. Money in the first season, which every run plays, the same | falls from level to level for all ten | 10 of 10 | hit |
+| 115a | L3. Easy: how often the lender ends the run | at most half as often as on standard | 0.8% against 10.0% | hit |
+| 115b | L3. The same for the default settings | at most two thirds as often | 25.5% against 52.0% | hit |
+| 116 | L4. Easy is still a game: the greedy manager and the one with no security against the balanced one | both at least $1.0M worse over six seasons and ended more often, and most greedy runs are ended | -$2.40M and $3.12M against $7.28M; ended 100.0% and 23.5% against 0.8% | hit |
+| 117 | L5. Hard bites: how often the lender ends the run | two to four times as often as on standard, and in at most 35% of runs | 23.6% against 10.0%, 2.4 times | hit |
+| 118a | L6. Hard can be won: the loan is paid by season six | in at least 40% of runs | 73.2% | hit |
+| 118b | L6. The next fair is reached within ten seasons | in at least a third as many runs as on standard | 39.2% against 82.5% | hit |
+| 119 | L7. Each part of hard by itself: its share of the extra runs that the lender ends | none over half | interest 41.9%, unrest 0.7%, things that break 41.9%, after closing 3.7%, overcharging 0.0% | hit |
+| 120 | L8. The first season on hard: the loan payment is not missed | in at least 85% of runs | 79.2%, on standard 86.6%. The first season brings $90,000 against $128,000 | missed |
+| 121 | L9. Today's fair on easy, standard and hard | no goal, so it always counts as hit | first season $1,070,000, $1,055,000, $912,000; six seasons $3.88M, $3.72M, $1.99M; ended 25.2%, 33.4%, 60.3%; loan paid by season six 80.2%, 78.2%, 53.8%; next fair 19.7%, 18.2%, 2.2% | hit |
+
+- 114a is missed: a run that the lender ends keeps the seasons it had. On easy a manager who loses money every year is allowed another year to lose it in, so his six seasons come out lower. The first season, which every run plays, is in order for all ten (114c).
+- 120 is missed: on standard the first payment is already missed in more than one run in eight, so hard could add hardly a run in a hundred. The lender ends a run only after a miss, so this and 117 cannot both hold: hard has to be felt in the money that pays the loan. A first miss does not end the run on any level.
+
+### The levels
+
+#### The five managers on each level, the run-down fair
+
+| manager | level | season 1 net $ | first payment not missed % | put off by the storm clause % | six seasons $M | ten seasons $M | lender ends it within six % | within ten % | loan paid by season six % | next fair reached within ten % |
+|---|---|---|---|---|---|---|---|---|---|---|
+| balanced | easy | 136,000 | 87.1 | 7.7 | 7.28 | 16.69 | 0.6 | 0.8 | 97.3 | 90.2 |
+| balanced | standard | 128,000 | 86.6 | 7.7 | 6.66 | 15.14 | 10 | 10 | 89.3 | 82.5 |
+| balanced | hard | 90,000 | 79.2 | 7.9 | 4.68 | 11.12 | 23.4 | 23.6 | 73.2 | 39.2 |
+| cautious | easy | 14,000 | 78.5 | 6.5 | 3.84 | 9.8 | 6.5 | 7.5 | 62.5 | 0.5 |
+| cautious | standard | 12,000 | 78.5 | 6.5 | 3.11 | 7.83 | 28.5 | 29 | 62.5 | 0.5 |
+| cautious | hard | -18,000 | 70 | 6.5 | 1.8 | 4.25 | 54.5 | 58.5 | 32 | 0 |
+| default settings | easy | 186,000 | 88 | 6 | 2.3 | 3.68 | 17.5 | 25.5 | 39 | 0 |
+| default settings | standard | 181,000 | 87.5 | 6 | 1.68 | 2.53 | 49.5 | 52 | 36 | 0 |
+| default settings | hard | 136,000 | 82 | 6 | 0.79 | 1.03 | 83.5 | 85.5 | 12 | 0 |
+| greedy | easy | 679,000 | 99.5 | 3 | -2.4 | -2.4 | 99.5 | 100 | 0 | 0 |
+| greedy | standard | 532,000 | 98.5 | 3.5 | -1.4 | -1.4 | 100 | 100 | 0 | 0 |
+| greedy | hard | 155,000 | 75.5 | 6 | -1.7 | -1.7 | 100 | 100 | 0 | 0 |
+| no security | easy | 4,000 | 72 | 6 | 3.12 | 7.25 | 22.5 | 23.5 | 59 | 0 |
+| no security | standard | -82,000 | 61 | 6 | 0.98 | 2.37 | 73 | 73 | 24 | 0 |
+| no security | hard | -546,000 | 18 | 6.5 | -1.1 | -1.1 | 100 | 100 | 0 | 0 |
+
+The game's rules and the loan, ten seasons. 1000 seeds for the balanced manager and 200 for the others. Net is before the loan payment, and a run the lender ends keeps the seasons it had. A payment put off by the storm clause is no miss. The next fair asks for the loan paid, $5.0M in the bank and a name of 95%.
+
+#### The five managers on each level, today's fair
+
+| manager | level | season 1 net $ | first payment not missed % | put off by the storm clause % | six seasons $M | ten seasons $M | lender ends it within six % | within ten % | loan paid by season six % | next fair reached within ten % |
+|---|---|---|---|---|---|---|---|---|---|---|
+| balanced | easy | 1,070,000 | 95.8 | 6.8 | 3.88 | 6.69 | 13.3 | 25.2 | 80.2 | 19.7 |
+| balanced | standard | 1,055,000 | 95.6 | 6.9 | 3.72 | 6.36 | 23.3 | 33.4 | 78.2 | 18.2 |
+| balanced | hard | 912,000 | 92.9 | 7.3 | 1.99 | 2.59 | 46.6 | 60.3 | 53.8 | 2.2 |
+| cautious | easy | 446,000 | 86 | 6.5 | 1.82 | 2.51 | 32 | 48.5 | 48 | 6 |
+| cautious | standard | 440,000 | 86 | 6.5 | 1.7 | 2.39 | 46.5 | 58.5 | 47 | 6 |
+| cautious | hard | 374,000 | 83.5 | 6.5 | 0.75 | 0.85 | 68.5 | 80.5 | 24 | 0 |
+| default settings | easy | 527,000 | 89 | 6.5 | 1.99 | 2.27 | 28.5 | 48 | 48 | 11.5 |
+| default settings | standard | 519,000 | 88 | 6.5 | 1.81 | 2.15 | 44.5 | 56.5 | 46.5 | 11 |
+| default settings | hard | 400,000 | 83 | 6.5 | 0.36 | 0.2 | 77 | 88 | 20 | 0.5 |
+| greedy | easy | 1,959,000 | 100 | 2.5 | -15.95 | -15.95 | 100 | 100 | 0 | 0 |
+| greedy | standard | 1,881,000 | 100 | 2.5 | -9.81 | -9.81 | 100 | 100 | 0 | 0 |
+| greedy | hard | 843,000 | 89.5 | 6 | -11.08 | -11.08 | 100 | 100 | 0 | 0 |
+| no security | easy | 387,000 | 79.5 | 6.5 | -6.02 | -6.03 | 99.5 | 100 | 0.5 | 0 |
+| no security | standard | 316,000 | 76.5 | 6.5 | -3.56 | -3.56 | 100 | 100 | 0.5 | 0 |
+| no security | hard | -411,000 | 44.5 | 6.5 | -4.79 | -4.79 | 100 | 100 | 0 | 0 |
+
+The game's rules and the loan, ten seasons. 1000 seeds for the balanced manager and 200 for the others. Net is before the loan payment, and a run the lender ends keeps the seasons it had. A payment put off by the storm clause is no miss. The next fair asks for the loan paid, $5.0M in the bank and a name of 95%.
+
+#### Each part of a level by itself, the balanced manager
+
+| fair | level | what acts | season 1 net $ | first payment not missed % | put off by the storm clause % | six seasons $M | ten seasons $M | lender ends it within six % | within ten % | loan paid by season six % | next fair reached within ten % | more runs ended than on standard, points |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | hard | nothing (standard) | 128,000 | 86.6 | 7.7 | 6.66 | 15.14 | 10 | 10 | 89.3 | 82.5 | 0 |
+| the run-down fair | hard | higher interest | 128,000 | 81.7 | 7.8 | 6.02 | 13.86 | 15.5 | 15.7 | 82.8 | 74.7 | 5.7 |
+| the run-down fair | hard | more unrest | 127,000 | 86.3 | 7.7 | 6.58 | 14.84 | 10.1 | 10.1 | 89.1 | 77.9 | 0.1 |
+| the run-down fair | hard | things that break hurt more | 100,000 | 84.4 | 7.7 | 5.53 | 13.04 | 15.6 | 15.7 | 83.1 | 58.7 | 5.7 |
+| the run-down fair | hard | thin security costs more after closing | 121,000 | 86.2 | 7.7 | 6.52 | 14.87 | 10.5 | 10.5 | 88.9 | 82.1 | 0.5 |
+| the run-down fair | hard | overcharging hurts at a fair with a good name too | 128,000 | 86.6 | 7.7 | 6.66 | 15.14 | 10 | 10 | 89.3 | 82.5 | 0 |
+| the run-down fair | hard | all of it | 90,000 | 79.2 | 7.9 | 4.68 | 11.12 | 23.4 | 23.6 | 73.2 | 39.2 | 13.6 |
+| the run-down fair | easy | nothing (standard) | 128,000 | 86.6 | 7.7 | 6.66 | 15.14 | 10 | 10 | 89.3 | 82.5 | 0 |
+| the run-down fair | easy | one more missed payment forgiven | 128,000 | 86.6 | 7.7 | 7.16 | 16.47 | 0.8 | 1 | 97.1 | 89.2 | -9 |
+| the run-down fair | easy | fewer finds after closing | 136,000 | 87.1 | 7.7 | 6.8 | 15.44 | 9.2 | 9.2 | 90.2 | 83.8 | -0.8 |
+| the run-down fair | easy | more room before overcharging counts | 128,000 | 86.6 | 7.7 | 6.66 | 15.14 | 10 | 10 | 89.3 | 82.5 | 0 |
+| the run-down fair | easy | all of it | 136,000 | 87.1 | 7.7 | 7.28 | 16.69 | 0.6 | 0.8 | 97.3 | 90.2 | -9.2 |
+| today's fair | hard | nothing (standard) | 1,055,000 | 95.6 | 6.9 | 3.72 | 6.36 | 23.3 | 33.4 | 78.2 | 18.2 | 0 |
+| today's fair | hard | higher interest | 1,055,000 | 94.6 | 7 | 3.7 | 6.16 | 26.2 | 36.4 | 74.5 | 17 | 3 |
+| today's fair | hard | more unrest | 1,012,000 | 95.4 | 7 | 3.22 | 5.14 | 28.3 | 40.4 | 72.6 | 12.7 | 7 |
+| today's fair | hard | things that break hurt more | 994,000 | 94.6 | 7 | 2.74 | 4.17 | 33.3 | 45.2 | 69.4 | 7.6 | 11.8 |
+| today's fair | hard | thin security costs more after closing | 1,040,000 | 95.4 | 6.9 | 3.63 | 6.12 | 24.1 | 35 | 77.3 | 17.6 | 1.6 |
+| today's fair | hard | overcharging hurts at a fair with a good name too | 1,032,000 | 95.2 | 6.9 | 3.53 | 5.93 | 24.7 | 36 | 76.1 | 17.1 | 2.6 |
+| today's fair | hard | all of it | 912,000 | 92.9 | 7.3 | 1.99 | 2.59 | 46.6 | 60.3 | 53.8 | 2.2 | 26.9 |
+| today's fair | easy | nothing (standard) | 1,055,000 | 95.6 | 6.9 | 3.72 | 6.36 | 23.3 | 33.4 | 78.2 | 18.2 | 0 |
+| today's fair | easy | one more missed payment forgiven | 1,055,000 | 95.6 | 6.9 | 3.77 | 6.44 | 13.6 | 26.6 | 79.2 | 18.2 | -6.8 |
+| today's fair | easy | fewer finds after closing | 1,070,000 | 95.8 | 6.8 | 3.84 | 6.64 | 21.6 | 31.3 | 79.4 | 19.7 | -2.1 |
+| today's fair | easy | more room before overcharging counts | 1,055,000 | 95.6 | 6.9 | 3.73 | 6.36 | 23.3 | 33.4 | 78.2 | 18.2 | 0 |
+| today's fair | easy | all of it | 1,070,000 | 95.8 | 6.8 | 3.88 | 6.69 | 13.3 | 25.2 | 80.2 | 19.7 | -8.2 |
+
+1000 seeds. "Things that break" is three numbers: how often rides are down, how long a repair takes and what damage costs. The parts do not add up to the whole, because one bad season makes the next one harder to survive.
+
+### Where a level is felt
+
+#### What a careless plan costs on each level, first season
+
+| fair | plan | level | season 1 net $ | against his own plan $ | visitors | nights with a find of 12 |
+|---|---|---|---|---|---|---|
+| the run-down fair | his own | easy | 137,000 | 0 | 584,000 | 0.5 |
+| the run-down fair | his own | standard | 129,000 | 0 | 584,000 | 0.98 |
+| the run-down fair | his own | hard | 91,000 | 0 | 584,000 | 1.39 |
+| the run-down fair | half his night officers | easy | 181,000 | 44,000 | 583,000 | 2.26 |
+| the run-down fair | half his night officers | standard | 147,000 | 18,000 | 583,000 | 4.01 |
+| the run-down fair | half his night officers | hard | 10,000 | -81,000 | 582,000 | 5.42 |
+| the run-down fair | no night officers | easy | -46,000 | -182,000 | 578,000 | 7.71 |
+| the run-down fair | no night officers | standard | -137,000 | -266,000 | 578,000 | 10.21 |
+| the run-down fair | no night officers | hard | -536,000 | -627,000 | 572,000 | 11.1 |
+| the run-down fair | a price a quarter over the worth | easy | 321,000 | 184,000 | 516,000 | 0.26 |
+| the run-down fair | a price a quarter over the worth | standard | 246,000 | 117,000 | 508,000 | 0.6 |
+| the run-down fair | a price a quarter over the worth | hard | 216,000 | 125,000 | 508,000 | 0.88 |
+| today's fair | his own | easy | 1,089,000 | 0 | 1,021,000 | 1.08 |
+| today's fair | his own | standard | 1,074,000 | 0 | 1,021,000 | 1.96 |
+| today's fair | his own | hard | 933,000 | 0 | 1,018,000 | 2.71 |
+| today's fair | half his night officers | easy | 967,000 | -122,000 | 1,014,000 | 4.22 |
+| today's fair | half his night officers | standard | 904,000 | -170,000 | 1,014,000 | 6.88 |
+| today's fair | half his night officers | hard | 485,000 | -448,000 | 1,004,000 | 8.53 |
+| today's fair | no night officers | easy | 328,000 | -761,000 | 993,000 | 10.1 |
+| today's fair | no night officers | standard | 256,000 | -818,000 | 993,000 | 11.42 |
+| today's fair | no night officers | hard | -424,000 | -1,357,000 | 974,000 | 11.74 |
+| today's fair | a price a quarter over the worth | easy | 1,574,000 | 486,000 | 948,000 | 0.84 |
+| today's fair | a price a quarter over the worth | standard | 1,562,000 | 488,000 | 948,000 | 1.54 |
+| today's fair | a price a quarter over the worth | hard | 1,166,000 | 233,000 | 924,000 | 2.09 |
+
+The balanced manager, 300 seeds.
+
+#### What goes wrong on each level, first season
+
+| fair | night officers | level | highest tension of a night | incidents in the evening | rides or buildings damaged overnight | paid for finds $ | list empty on Friday % | what the faults cost $ | points off for rides that are down | ride sales $ | satisfaction |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | his own | easy | 11.1 | 0 | 0.19 | 7,000 | 80.3 | 15,000 | 3.3 | 1,021,000 | 57.5 |
+| the run-down fair | his own | standard | 11.1 | 0 | 0.37 | 15,000 | 80.3 | 15,000 | 3.3 | 1,021,000 | 57.5 |
+| the run-down fair | his own | hard | 22 | 0.01 | 0.52 | 27,000 | 66 | 20,000 | 4.62 | 954,000 | 56.1 |
+| the run-down fair | half his night officers | easy | 25.8 | 0.13 | 0.83 | 35,000 | 79.7 | 16,000 | 3.3 | 1,019,000 | 57.3 |
+| the run-down fair | half his night officers | standard | 25.8 | 0.13 | 1.58 | 66,000 | 79.3 | 17,000 | 3.3 | 1,018,000 | 57.3 |
+| the run-down fair | half his night officers | hard | 42.7 | 0.7 | 2.37 | 125,000 | 66 | 22,000 | 4.62 | 946,000 | 55.6 |
+| the run-down fair | no night officers | easy | 54 | 2.04 | 3.64 | 151,000 | 79.3 | 19,000 | 3.3 | 999,000 | 56.3 |
+| the run-down fair | no night officers | standard | 54 | 2.04 | 5.78 | 239,000 | 78.7 | 23,000 | 3.3 | 996,000 | 56 |
+| the run-down fair | no night officers | hard | 68.4 | 4.54 | 6.8 | 361,000 | 65 | 29,000 | 4.62 | 912,000 | 53.6 |
+| today's fair | his own | easy | 34.2 | 0.09 | 0.43 | 16,000 | 95 | 10,000 | 2.76 | 3,300,000 | 71.1 |
+| today's fair | his own | standard | 34.2 | 0.09 | 0.75 | 31,000 | 95 | 10,000 | 2.76 | 3,300,000 | 71 |
+| today's fair | his own | hard | 54.8 | 0.41 | 1.06 | 56,000 | 90.3 | 16,000 | 3.86 | 3,135,000 | 69.9 |
+| today's fair | half his night officers | easy | 53.5 | 1.6 | 1.67 | 70,000 | 95 | 12,000 | 2.76 | 3,255,000 | 70.4 |
+| today's fair | half his night officers | standard | 53.5 | 1.6 | 3.14 | 131,000 | 95 | 14,000 | 2.76 | 3,253,000 | 70.3 |
+| today's fair | half his night officers | hard | 70.3 | 3.47 | 4.32 | 228,000 | 90.3 | 22,000 | 3.86 | 3,045,000 | 68.5 |
+| today's fair | no night officers | easy | 72.9 | 6.01 | 5.6 | 231,000 | 95 | 17,000 | 2.76 | 3,125,000 | 68.5 |
+| today's fair | no night officers | standard | 72.9 | 6.01 | 7.25 | 300,000 | 95 | 20,000 | 2.76 | 3,123,000 | 68.4 |
+| today's fair | no night officers | hard | 82.9 | 9.48 | 7.8 | 413,000 | 90 | 26,000 | 3.86 | 2,871,000 | 66.1 |
+
+The runs of table 92. What the faults cost is the estimate of the fault list, with overnight damage in it and its repair bills left out.

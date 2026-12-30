@@ -1,6 +1,7 @@
 /** H6 of Addendum 7: what a careful player needs to see. These read the fair and change nothing. Security coverage is recorded by the day itself. */
 import { TUNABLES as T } from '../tunables.ts';
 import { seasonContexts } from './context.ts';
+import { loanRate } from './levels.ts';
 import { simulateSeason } from './season.ts';
 import type { DayContext, FairState, Policy } from './types.ts';
 
@@ -25,7 +26,7 @@ function poorSeasons(): { seed: number; days: DayContext[] }[] {
 
 /** Before a season: would this plan still cover the loan payment if the summer were a rough one? */
 export function loanWarning(state: FairState, p: Policy): LoanWarning {
-  const due = state.loan.balance > 0 ? Math.min(state.loan.payment, state.loan.balance * (1 + T.loan.rate)) : 0;
+  const due = state.loan.balance > 0 ? Math.min(state.loan.payment, state.loan.balance * (1 + loanRate(state))) : 0;
   const nets = poorSeasons().map(({ seed, days }) => { const r = simulateSeason({ ...state, seed }, p, days); return r.net + r.prepaid; });
   const poorNet = nets.reduce((a, b) => a + b, 0) / nets.length, cashThen = state.cash + poorNet;
   return { due, poorNet, cashThen, short: due > 0 && cashThen < due, shortBy: due > 0 ? Math.max(0, due - cashThen) : 0 };

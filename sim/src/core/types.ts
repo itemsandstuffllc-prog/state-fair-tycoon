@@ -7,6 +7,11 @@ export type IncidentKind = 'vandalism' | 'brawl' | 'panic';
 export type ParcelId = 'armory' | 'campground' | 'shuttle' | 'southmidway' | 'frontage' | 'grandstand' | 'farm' | 'village';
 
 export type StartKind = 'today' | 'rundown';
+/** Addendum 12: how hard a fair is, picked when it is started and kept for its whole run. */
+export type Level = 'easy' | 'standard' | 'hard';
+/** The numbers of a level, see `levels` in the tunables. */
+export type LevelNumber = 'moreMisses' | 'interest' | 'unrest' | 'breakdowns' | 'repairHours' | 'repairBill' | 'finds' | 'room' | 'trusted';
+export type LevelNumbers = Readonly<Record<LevelNumber, number>>;
 export type ProjectId = 'dairy' | 'chairlift' | 'park' | 'hall1' | 'hall2' | 'hall3';
 export type AssetId = 'midway' | 'chairlift' | 'hall' | 'days' | 'packages' | 'stages' | 'gates' | 'kids' | 'drinks' | 'drones' | 'butter';
 export type ShowKind = 'none' | 'fireworks' | 'drones';
@@ -214,8 +219,13 @@ export interface NightFind {
   /** What was damaged, and a number from 0 to 1 that never changes, to pick one ride or building by. */
   what?: 'ride' | 'building'; where?: number;
 }
-/** The night after a day: how likely it was that something would be found, 0 to 1, the share of the needed officers who were there in the evening, and what was found. */
-export interface Overnight { chance: number; cover: number; finds: NightFind[] }
+/** A zone that had too few officers in the evening, and the share of those it needed that was missing: over 0, and 1 with none there. */
+export interface ShortZone { zone: number; share: number }
+/**
+ * The night after a day: how likely it was that something would be found, 0 to 1, the share of the needed officers who were there in the evening, the
+ * zones that were short of theirs, whether or not anything was found there, and what was found.
+ */
+export interface Overnight { chance: number; cover: number; short: ShortZone[]; finds: NightFind[] }
 
 /** A crew and the fault it works on in the coming hour, or null when it has nothing to do. */
 export interface CrewView { trade: FaultTrade; crew: number; fault: number | null }
@@ -473,6 +483,10 @@ export interface FairState {
   fresh?: FreshThings;
   /** Addendum 10: share of the public that stays away because of dear tickets in seasons past. Left out while there is none. Only with `balance.overcharge` on. */
   grudge?: number;
+  /** Addendum 12: the level the fair was started on. Left out on standard. It never changes. */
+  level?: Level;
+  /** For experiments: only these numbers of the level act, and the rest are those of standard. The game never sets it. */
+  levelOnly?: readonly LevelNumber[];
 }
 
 export interface DayContext {

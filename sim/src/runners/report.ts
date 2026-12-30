@@ -10,6 +10,7 @@ import { partEight } from './report_part8.ts';
 import { partNine } from './report_part9.ts';
 import { partTen } from './report_part10.ts';
 import { partEleven } from './report_part11.ts';
+import { partTwelve } from './report_part12.ts';
 
 export const show = (c: Cell): string => (typeof c !== 'number' ? c : c < 0 ? `-${Math.abs(c).toLocaleString('en-US')}` : c.toLocaleString('en-US'));
 export const md = (columns: string[], rows: Cell[][]): string => [`| ${columns.join(' | ')} |`, `|${columns.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(show).join(' | ')} |`)].join('\n');
@@ -35,7 +36,7 @@ export function buildReport(lab: Lab, all: Target[], n: number): string {
   const block = (t: Table, text = '') => `### ${t.title}\n\n${text ? `${text}\n\n` : ''}${md(t.columns, t.rows)}\n${t.note ? `\n${t.note}\n` : ''}`;
   const hits = targets.filter((t) => t.hit).length;
   const group = (lo: number, hi: number) => all.filter((t) => { const k = parseInt(t.id, 10); return k >= lo && k <= hi; });
-  const parts: Cell[][] = [['1. Spec and Addendum 1', 1, 14], ['2. Growth: run-down start, grades, variety, halls, own stands, sponsors', 15, 24], ['3. Food deal day and closing show', 25, 33], ['4. Themed days', 34, 44], ['5. Hourly steps, ride lines, vendor mood and concert acts', 45, 58], ['6. Restrooms, chairlift crews, butter display, dairy counter and shade', 59, 70], ['7. Balance fixes as switches', 71, 78], ['8. Things to buy, giving back and the next fair', 79, 88], ['9. Opening Wednesday as a shakedown day', 89, 97], ['10. Charging more than the fair is worth', 98, 103], ['11. The nights after closing, and the rules about teens', 104, 112]]
+  const parts: Cell[][] = [['1. Spec and Addendum 1', 1, 14], ['2. Growth: run-down start, grades, variety, halls, own stands, sponsors', 15, 24], ['3. Food deal day and closing show', 25, 33], ['4. Themed days', 34, 44], ['5. Hourly steps, ride lines, vendor mood and concert acts', 45, 58], ['6. Restrooms, chairlift crews, butter display, dairy counter and shade', 59, 70], ['7. Balance fixes as switches', 71, 78], ['8. Things to buy, giving back and the next fair', 79, 88], ['9. Opening Wednesday as a shakedown day', 89, 97], ['10. Charging more than the fair is worth', 98, 103], ['11. The nights after closing, and the rules about teens', 104, 112], ['12. Three difficulty levels', 113, 121]]
     .map(([name, lo, hi]) => { const g = group(Number(lo), Number(hi)); return [name!, `${lo} to ${hi}`, `${g.filter((t) => t.hit).length} of ${g.length}`]; });
   const sec = table('06_security').rows;
   const cheapest = (night: string) => sec.filter((r) => r[0] === night).reduce((a, b) => (Number(b[12]) < Number(a[12]) ? b : a));
@@ -45,7 +46,7 @@ export function buildReport(lab: Lab, all: Target[], n: number): string {
 
 Written by \`npm run experiments\` from ${n.toLocaleString('en-US')} seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has eleven parts. Part 1 is the spec and Addendum 1, run in the \`today\` start with every later system neutral. Parts 2 to 11 are Addenda 2 to 11, each with its own targets tables.
+The report has twelve parts. Part 1 is the spec and Addendum 1, run in the \`today\` start with every later system neutral. Parts 2 to 12 are Addenda 2 to 12, each with its own targets tables.
 
 ${md(['part', 'targets', 'checks hit'], parts)}
 
@@ -160,5 +161,6 @@ ${partSeven(lab, all)}
 ${partEight(lab, all)}
 ${partNine(lab, all)}
 ${partTen(lab, all)}
-${partEleven(lab, all)}`;
+${partEleven(lab, all)}
+${partTwelve(lab, all)}`;
 }

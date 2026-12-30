@@ -18,13 +18,14 @@ import { afterMeals, attendantCost, restroomHour, restroomScore } from './restro
 import { seekShade, shadeRelief } from './shade.ts';
 import { breakdowns, dryZone, openNow, openingDraw, orderFaults, planOrders, playFaults, maintenancePeople, shareLoss, staffAgainstPlan, weekendPoints } from './shakedown.ts';
 import { glassVisits, hallDaySales, paradeSales, paradeToday } from './later.ts';
+import { STANDARD, levelOf } from './levels.ts';
 import { staysHome } from './overcharge.ts';
 import { curfewKeeps, ruleComplaints, teenRules } from './nights.ts';
 import type { TeenRules, Watch } from './nights.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
 import type { ShowState } from './events.ts';
-import type { BalanceSwitches, DayContext, DayResult, ExtrasDay, FairState, FaultLine, FaultOrders, GroundsDay, Incident, IncidentKind, Policy, RestroomLine, SatisfactionLine, Shakedown, ThemeCard } from './types.ts';
+import type { BalanceSwitches, DayContext, DayResult, ExtrasDay, FairState, FaultLine, FaultOrders, GroundsDay, Incident, IncidentKind, LevelNumbers, Policy, RestroomLine, SatisfactionLine, Shakedown, ThemeCard } from './types.ts';
 
 const S = 4, Z = 6, H = T.calendar.hours, NIGHT = T.calendar.nightStart;
 const normalise = (rows: readonly (readonly number[])[]) => rows.map((r) => { const t = sum(r); return r.map((x) => x / t); });
@@ -100,6 +101,8 @@ export interface DayInputs {
   rideLuck: number[];
   /** Addendum 11: a chaperone rule that begins later than 18:00, and the curfew. Left out when neither is in use. */
   teens?: TeenRules;
+  /** Addendum 12: the numbers of the fair's difficulty level. Left out on standard. */
+  level?: LevelNumbers;
   /** What the food hall sells today, before it is known who came. Only with a Hometown Showcase. */
   hallSales?: number;
 }
@@ -210,7 +213,7 @@ function getThere(want: readonly number[], morningNew: readonly number[], concer
 /** Opens a day at 9:00: demand, tickets, parking and buses are settled, and no hour has been played. */
 export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: ParcelEffects, ctx: DayContext, site: SiteEffects = siteEffects(state, p), shake?: Shakedown, mess = 0): DayState {
   const D = T.demand, W = T.weather, seg = T.segments;
-  const weather = ctx.weather, X = site.extras;
+  const weather = ctx.weather, X = site.extras, level = levelOf(state);
 
   // --- Daily demand ---
   const fair = fairGatePrice(state, p, market.offer);
@@ -227,7 +230,7 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
     * (X ? X.draw * X.dayDraw[ctx.day]! : 1);
   const want: number[] = [];
   for (let s = 0; s < S; s++) {
-    want.push(draw * seg.share[s]! * gatePriceFactor(p.gatePrice, fair, seg.priceSensitivity[s]!) * (state.balance.overcharge ? 1 - staysHome(p.gatePrice, fair, state.reputation, seg.priceSensitivity[s]!) : 1) * (s === 3 ? 1 + e.teenPull : 1));
+    want.push(draw * seg.share[s]! * gatePriceFactor(p.gatePrice, fair, seg.priceSensitivity[s]!) * (state.balance.overcharge ? 1 - staysHome(p.gatePrice, fair, state.reputation, seg.priceSensitivity[s]!, level) : 1) * (s === 3 ? 1 + e.teenPull : 1));
   }
   const deal = dealEffect(p, ctx.day, market.items);
   if (deal) {
@@ -301,11 +304,12 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
       tiltTotal,
       comfort: T.zones.comfort.map((c, z) => (z === 2 ? c + e.midwayComfort : c) * site.comfort * (X ? X.comfort[z]! : 1) + (X && z === T.later.showcase.zone && (weather === 'rain' || weather === 'storm') ? X.shelter : 0)),
       lighting: T.zones.lighting.map((l) => Math.min(1, l + (p.lights ? T.tension.lightsUpgrade : 0))),
-      downtime: clamp(T.midway.baseDowntime + T.midway.wearDowntime * state.wear, 0, 0.6) * breakdowns(shake, ctx.day),
+      downtime: clamp(T.midway.baseDowntime + T.midway.wearDowntime * state.wear, 0, 0.6) * breakdowns(shake, ctx.day) * level.breakdowns,
       ridePrice, cheapRides: card?.rides ? rideSpendAt(p.wristband * card.rides.price) / ridePrice : 1,
       unsupervised, chaperoneStay, enforced, balance: state.balance, officers,
       rideLuck: breakdownLuck(state, site, ctx.day),
       ...(teens ? { teens } : {}),
+      ...(level === STANDARD ? {} : { level }),
       ...(X?.hall ? { hallSales: hallDaySales(X.hall.fineSales, access.expected * (W.demand.fine / (ctx.washout ? W.washoutDemand : W.demand[weather])), weather) } : {}),
     },
     now: {
@@ -734,7 +738,7 @@ function playHour({ inputs, now }: DayState): void {
       }
     }
     if (!stormNow) {
-      const K = T.tension;
+      const K = T.tension, { unrest } = inputs.level ?? STANDARD;
       for (let z = 0; z < Z; z++) {
         if (closed[z]) { tension[z] = Math.min(tension[z]!, T.incidents.coolTo); continue; }
         const density = zone[z]! / comfort[z]!;
@@ -752,7 +756,7 @@ function playHour({ inputs, now }: DayState): void {
           + (h >= SH.pressureFrom ? (card?.latePressure ?? 0) * Math.min(1.5, density) : 0)
           + (show === 'on' && h >= SH.pressureFrom ? SH.pressure * showPull(p) * Math.min(1.5, density) : 0);
         // A staffed evening program or something to watch slows all of it, whoever is there.
-        const up = X ? rise * X.pressure[z]! : rise;
+        const up = (X ? rise * X.pressure[z]! : rise) * unrest;
         const down = (passing && z === R.zone ? parade.ease : 0) + K.calm + K.officers * Math.min(K.officersMax, coverage) + (p.cameras ? K.cameras : 0) + (card?.calm?.presence ?? 0);
         tension[z] = clamp(tension[z]! + up - down, 0, 100);
         peakTension[z] = Math.max(peakTension[z]!, tension[z]!);

@@ -756,7 +756,7 @@ All five are design choices of the addendum.
 
 ## Addendum 11: the nights after closing, and the rules about teens (December 29)
 
-The designer's words and the reasons are in `../design/balance/addendum-11-nights.md`. This section says how the simulation does it. One switch, `balance.nights`, off by default. It is in `ALL_SWITCHES` and not in the nine `SWITCHES`, so it has to be named, and it is not in `GAME_RULES`. The tables play it off and on over `RULES_BEFORE_NIGHTS`, the game's seven rules as they were before it. **With it off every earlier file must come out byte for byte the same,** and the two new settings in the policy do nothing. The rules are in `src/core/nights.ts`, the numbers in `nights` in `src/tunables.ts`.
+The designer's words and the reasons are in `../design/balance/addendum-11-nights.md`. This section says how the simulation does it. One switch, `balance.nights`, off by default and on in the game through `GAME_RULES` since December 29, 2026. It is in `ALL_SWITCHES` and not in the nine `SWITCHES`, so it has to be named. The tables play it off and on over `RULES_BEFORE_NIGHTS`, the game's seven rules as they were before it. **With it off every earlier file must come out byte for byte the same,** and the two new settings in the policy do nothing. The rules are in `src/core/nights.ts`, the numbers in `nights` in `src/tunables.ts`.
 
 ### L1. The watch
 For each zone, over the five hours from 18:00:
@@ -772,9 +772,9 @@ For each zone, each of the twelve nights:
 
     restless = clamp((the zone's highest tension - calm) / (tension.red - calm), 0, 1)
     short = need x (least + (1 - least) x missing ^ thin)
-    chance = 1 - exp(-rate x short x (1 + restless weight x restless) x (1 - lights) x (1 - cameras))
+    chance = 1 - exp(-rate x short x (1 + restless weight x restless) x (1 - lights) x (1 - cameras) x (1 - quiet))
 
-The last two factors are there only when the policy has lights or cameras. `need` follows the crowd, so a bigger fair has more to lose. `thin` is 3: the first officers missing cost little and the last ones a lot, with no step anywhere.
+Lights and cameras are there only when the policy has them, and `quiet` only on a night with a curfew, see L8. `need` follows the crowd, so a bigger fair has more to lose. `thin` is 3: the first officers missing cost little and the last ones a lot, with no step anywhere.
 
 ### L3. The draw
 One stream, `overnight`, keyed by the seed, the year and the day. Every zone takes four numbers whatever happens: whether, what kind, which one, how much. So no plan changes anybody else's luck. A night brings at most `most` things (2). If more zones come up, the ones whose number lay furthest under their chance are kept. More officers never bring more finds.
@@ -816,12 +816,14 @@ The same sums as at 18:00, from its hour on: at that hour the groups without an 
 - The teen evening event works until the hour and does nothing after it. It is still paid for.
 - $55,000 at the gates and 15 complaints for every 10,000 evening guests, both by its share of the evening. The fair's name loses `name` each season it is set.
 
+- **The night after it is quieter** (December 30, 2026). Fewer people are left on the grounds at closing, so each zone's chance of a find in L2 is lower by `quiet` = `curfew.quiet` x `e`: 95% from 6 PM, 90% from 8 PM and 85% from 9 PM when it is enforced in full. If the grounds had closed by the curfew's hour, `quiet` is 0. The chaperone rule takes nothing off by itself.
+
 With no officers `e` is 0. Then it only costs.
 
 ### L9. What can be read
 | Where | What |
 |---|---|
-| `DayResult.overnight` | `chance` that anything would be found that night, `cover` (share of the needed officers who were there) and `finds`. Each find has `zone`, `kind`, `cost`, and `stand` (an id), or `what` and `where`. Nothing says who did it, because the simulation does not know |
+| `DayResult.overnight` | `chance` that anything would be found that night, `cover` (share of the needed officers who were there), `short` and `finds`. `short` lists every zone with `have` under `need` in L1, in order, as `{ zone, share }`, where `share` is `missing`: over 0, and 1 with no officers. It is there whether or not anything was found, it is empty when every zone had its full cover, and a zone with nobody in it is not on it. A share can be very small, so a screen should set its own least. Each find has `zone`, `kind`, `cost`, and `stand` (an id), or `what` and `where`. Nothing says who did it, because the simulation does not know |
 | `SeasonResult.nights` | `nights` with something found, `cost`, and all `finds` with their day |
 | `VendorSettlement.broken`, `VendorMood.broken` | how often a stand was broken into, and the points it lost for it |
 | `WinterReport.brokenLeft` | stands that left and would have stayed otherwise |
@@ -846,6 +848,7 @@ All of it is left out while the switch is off. `watch` and `mess` are plain data
 | `nights.mess` | $4,000, 4 hours, 0.1, 4 points | cleaners' pay, work, share of the crew, points off |
 | `nights.hours` | 9, 11, 12 | hours a rule about teens can start |
 | `nights.curfew` | $55,000, 2 hours, 0.25, 0.03, 0.03, 0.25, 15, 0.002 | price at the gates, hours before it, teens who do not come late, families who stay away, families who leave, tickets not sold, complaints, name |
+| `nights.curfew.quiet` | 0.95, 0.9, 0.85 | share of the chance of a find that a curfew from 6, 8 or 9 PM takes off the night after it |
 
 All are design choices of the addendum.
 
@@ -853,4 +856,52 @@ All are design choices of the addendum.
 85 night officers with lights and cameras at both fairs, 86 what the mornings find, 87 the chaperone hours and the curfew, 88 what a night costs as officers thin out, 89 the managers when nobody changes anything. `node src/runners/addendum11.ts` runs only these and puts them into `results/`. Run it after `addendum10.ts`, never before.
 
 ### Extra targets
-A share of the officers is the first season's number held for six seasons, with the manager moving the rest, as in the game's forecast. 104 the balanced manager's own security at the run-down fair: a find on at most 2 nights and at most $40,000 in the first season, and at most $0.3M over six. 105 half his night officers end $0 to $1.0M under his own. 106 none is clearly worse than half. 107 lights alone and cameras alone earn back their price in a season with half the officers. 108 at today's fair his own security costs at most $60,000 a season, and half is no gentler than before. 109 the chaperone hours come out in order. 110 the curfew at 9 PM is calmer than an adult from 9 PM and costs more. 111 over six seasons the curfew loses at a calm fair and pays at one in trouble. 112 what thin cover costs grows without a cliff.
+A share of the officers is the first season's number held for six seasons, with the manager moving the rest, as in the game's forecast. 104 the balanced manager's own security at the run-down fair: a find on at most 2 nights and at most $40,000 in the first season, and at most $0.3M over six. 105 half his night officers end $0 to $1.0M under his own. 106 none is clearly worse than half. 107 lights alone and cameras alone earn back their price in a season with half the officers. 108 at today's fair his own security costs at most $60,000 a season, and half is no gentler than before. 109 the chaperone hours come out in order. 110 the curfew at 9 PM is calmer than an adult from 9 PM and costs more. 111 the curfew at 9 PM over six seasons, restated on December 30, 2026: 111a loses at least $0.5M with his own officers, 111b comes out within $0.25M of even with half of them, 111c changes nothing but its price with none, 111d pays at today's fair with half of them, and 111e half the officers with a curfew stay below his own plan without one. 112 what thin cover costs grows without a cliff.
+
+## Addendum 12: three difficulty levels (December 30)
+
+The designer's words, the measurements and the reasons are in `../design/balance/addendum-12-levels.md`. This section says how the simulation does it. A fair is started on `easy`, `standard` or `hard` and keeps the level for its whole run. **A level changes numbers and no rule.** All of them are in `levels` in `src/tunables.ts`, and `src/core/levels.ts` reads them. **On standard every earlier file must come out byte for byte the same.** The tables play the levels over `RULES_BEFORE_LEVELS`, the game's eight rules as they were when this was measured.
+
+### M1. How a level reaches the simulation
+`newFair` takes the level as its seventh argument. It is optional, and left out it is standard. The state holds it in `FairState.level`, which is left out on standard, and `winter` and `collectLoan` carry it along. `levelOf(state)` gives its numbers, and any other name is an error. Every function that takes a level has standard as its default, so older callers need no change. A day keeps the numbers in `DayState.inputs.level`, left out on standard, so a saved day plays on as it was.
+
+`FairState.levelOnly` (the eighth argument) names the only numbers of the level that act. It is for table 91, and the game never sets it.
+
+### M2. What each number does
+Every number changes one that was there before. On standard it adds nothing or multiplies by one.
+
+| Number | What it does |
+|---|---|
+| `moreMisses` | added to `loan.missesAllowed`. A miss that is forgiven is a restructure like the first: the shortfall and a tenth more go into the loan |
+| `interest` | added to `loan.rate`, everywhere the rate is used: the yearly payment, the balance, a restructure, a payment put off by the storm clause, and `loanWarning`. `loanRate(state)` gives the sum |
+| `unrest` | multiplies all that adds to a zone's tension in an evening hour. What calms it does not change, and neither does the tension at 18:00 |
+| `breakdowns` | multiplies the share of the time that rides are down: ride sales, breakdowns on the ride lines and the points for it |
+| `repairHours` | multiplies the crew hours of every fault of opening week, of the faults it sets off, and of damage found in the morning, rounded to whole hours. Which faults turn up, and when, does not change |
+| `repairBill` | multiplies the bill for damage found in the morning. A stand's loss and a mess cost what they did |
+| `finds` | multiplies `nights.rate`, the chance of a find after closing |
+| `room` | dollars added to `overcharge.grace` |
+| `trusted` | added to `overcharge.trusted` in K2 |
+
+The luck is the same on every level: weather, faults, the draws of the night. So on a harder level the same evening brings what it would have brought, and perhaps more. Starting cash is the same.
+
+### M3. The levels
+
+| | easy | standard | hard |
+|---|---|---|---|
+| `moreMisses` | 1 | 0 | 0 |
+| `interest` | 0 | 0 | 0.04 |
+| `unrest` | 1 | 1 | 1.3 |
+| `breakdowns` | 1 | 1 | 1.4 |
+| `repairHours` | 1 | 1 | 1.2 |
+| `repairBill` | 1 | 1 | 1.5 |
+| `finds` | 0.5 | 1 | 1.5 |
+| `room` | 0.7 | 0 | 0 |
+| `trusted` | 0 | 0 | 0.35 |
+
+All are design choices of the addendum.
+
+### Extra experiments
+90 the five managers on every level at both fairs, 91 each part of a level by itself, 92 what a careless plan costs in a first season, 93 what goes wrong in one. `node src/runners/addendum12.ts` runs only these and puts them into `results/`. Run it after `addendum11.ts`, never before.
+
+### Extra targets
+113 to 121 are the brief's L1 to L9, for the balanced manager at the run-down fair unless said. 113 standard named changes nothing. 114 easy is kinder than standard and standard than hard for every manager at both fairs, in money over six seasons, in how often the lender ends the run, and in the first season's money. 115 on easy the lender ends at most half as many runs, and at most two thirds as many for the default settings. 116 easy is still a game. 117 on hard the lender ends two to four times as many runs, and at most 35%. 118 on hard the loan is paid by season six in at least 40% of runs, and the next fair is reached at least a third as often as on standard. 119 no part of hard makes up over half of that. 120 the first payment on hard is not missed in at least 85% of runs. 121 today's fair, with no goal. They are ranges to steer by and not caps.

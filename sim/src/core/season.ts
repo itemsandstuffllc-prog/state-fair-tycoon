@@ -14,8 +14,9 @@ import { butterCost } from './butter.ts';
 import { portableRent } from './restrooms.ts';
 import { laterBooks } from './later.ts';
 import { addDamage, atNight, atOpening, maintenancePeople, openShakedown, openingDraw } from './shakedown.ts';
+import { STANDARD, levelOf } from './levels.ts';
 import { overCharge } from './overcharge.ts';
-import { afterClosing, coverOf, curfewName, nightChances, openNights, ruleCosts } from './nights.ts';
+import { afterClosing, coverOf, curfewName, curfewQuiet, nightChances, openNights, ruleCosts, shortZones } from './nights.ts';
 import type { FairNights } from './nights.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
@@ -100,21 +101,22 @@ export function closeDay(season: SeasonState, day: DayState, found?: (day: numbe
   let press = season.press * T.demand.pressDecay;
   for (const i of d.incidents) press += i.kind === 'brawl' ? T.incidents.brawlPress : i.kind === 'panic' ? T.incidents.panicPress : 0;
   if (accident && d.day === accidentDay) press += T.midway.accidentReputation;
-  const evening = day.now.watch && season.nights ? { ...day.now.watch, peak: day.now.peakTension } : null;
+  const level = day.inputs.level ?? STANDARD;
+  const evening = day.now.watch && season.nights ? { ...day.now.watch, peak: day.now.peakTension, quiet: curfewQuiet(day.inputs.teens, day.now.closeHour) } : null;
   let nights = season.nights, finds: NightFind[] = [];
   if (nights && evening) {
-    finds = found ? found(d.day) : afterClosing(nights, d.day, evening, day.inputs.policy);
-    d = { ...d, contribution: d.contribution - sum(finds.map((f) => f.cost)), overnight: { chance: 1 - nightChances(evening, day.inputs.policy).reduce((none, c) => none * (1 - c), 1), cover: coverOf(evening), finds } };
+    finds = found ? found(d.day) : afterClosing(nights, d.day, evening, day.inputs.policy, level);
+    d = { ...d, contribution: d.contribution - sum(finds.map((f) => f.cost)), overnight: { chance: 1 - nightChances(evening, day.inputs.policy, level).reduce((none, c) => none * (1 - c), 1), cover: coverOf(evening), short: shortZones(evening), finds } };
     nights = { ...nights, mess: day.now.mess!.left + T.nights.mess.hours * finds.filter((f) => f.kind === 'mess').length };
   }
   const later = nights ? { nights } : {};
   if (!day.now.shake) return { ...season, ...later, press: Math.min(0.4, press), days: [...season.days, d] };
   // The night after: overtime on the first one, and whatever is open may set off another.
-  let shake = atNight(day.now.shake, d.day, maintenancePeople(day.now.staff.maintenance, day.inputs.site.staff));
+  let shake = atNight(day.now.shake, d.day, maintenancePeople(day.now.staff.maintenance, day.inputs.site.staff), level);
   const paid = shake.spent.overtime - day.now.shake.spent.overtime;
   if (paid > 0) d = { ...d, contribution: d.contribution - paid, shakedown: { ...d.shakedown!, cost: d.shakedown!.cost + paid } };
   // The last morning finds the fair closed, so nothing waits for a crew.
-  if (nights && finds.length > 0 && d.day + 1 < season.contexts.length) shake = addDamage(shake, finds, d.day + 1, nights.restrooms);
+  if (nights && finds.length > 0 && d.day + 1 < season.contexts.length) shake = addDamage(shake, finds, d.day + 1, nights.restrooms, level);
   return { ...season, ...later, press: Math.min(0.4, press), days: [...season.days, d], shake };
 }
 
@@ -138,7 +140,7 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
   const deposits = depositsPaid(state, p);
   const usedHookups = hookupsRented(state, p);
 
-  const worth = fairGatePrice(state, p, market.offer), over = state.balance.overcharge ? overCharge(p.gatePrice, worth) : 0;
+  const worth = fairGatePrice(state, p, market.offer), over = state.balance.overcharge ? overCharge(p.gatePrice, worth, levelOf(state)) : 0;
   const extras = laterBooks(state, p, days);
   const finds = days.flatMap((d) => (d.overnight?.finds ?? []).map((f) => ({ day: d.day, ...f }))), nights = season.nights ? { nights: new Set(finds.map((f) => f.day)).size, cost: sum(finds.map((f) => f.cost)), finds } : null;
   const revenue: RevenueLines = {

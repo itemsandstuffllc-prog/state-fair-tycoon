@@ -330,7 +330,7 @@ export function checkOverchargeTargets(m: Record<string, number>): Target[] {
 
 /**
  * Targets 104 to 112, Addendum 11: the night rules on, on top of the game's rules as they were before. The goals are the brief's. Where it gave no
- * number the goal says so in the addendum. A share of the officers is his first season's number held for six seasons, as in the game's forecast.
+ * number the goal says so in the addendum. 111 was restated on December 30, 2026, when the curfew came to make the night after it quieter. A share of the officers is his first season's number held for six seasons, as in the game's forecast.
  */
 export function checkNightTargets(m: Record<string, number>): Target[] {
   const { out, num, usd, mil, rule } = checker(m), v = (k: string) => m[`nt_${k}`]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0);
@@ -349,11 +349,45 @@ export function checkNightTargets(m: Record<string, number>): Target[] {
   const bills = ['own', 'half', 'none'].map((c) => [v(`rd_${c}_k9_base1`), v(`rd_${c}_c9_base1`)] as const);
   rule('110b', 'The same: what each takes from the first season, run-down fair, his own officers, half and none', 'the curfew costs more', bills.map(([k, c]) => `${k0(-k)} against ${k0(-c)}`).join(', '), bills.every(([k, c]) => k < c));
   const six = (k: string) => `${mil(v(`${k}_k9_base6`))} (+-${mil(v(`${k}_k9_basese`))})`;
-  rule('111a', 'Curfew at 9 PM over six seasons at a calm fair: his own officers, run-down', 'loses', six('rd_own'), v('rd_own_k9_base6') < 0);
-  rule('111b', 'Curfew at 9 PM over six seasons at a fair in trouble at night: half his officers, run-down', 'pays', `${six('rd_half')}, today's fair ${six('td_half')}`, v('rd_half_k9_base6') > 0);
-  rule('111c', 'Curfew at 9 PM over six seasons at a fair in trouble at night: no night officers, run-down', 'pays', six('rd_none'), v('rd_none_k9_base6') > 0);
+  rule('111a', 'Curfew at 9 PM over six seasons at a calm fair: his own officers, run-down', 'loses at least $0.5M', six('rd_own'), v('rd_own_k9_base6') <= -500_000);
+  rule('111b', 'The same at a fair in trouble at night: half his officers, run-down', 'about even: from $0.25M worse to $0.25M better', six('rd_half'), Math.abs(v('rd_half_k9_base6')) <= 250_000);
+  const price = (T.nights.curfew.gateCost * (T.calendar.hours - T.nights.hours[2])) / (T.calendar.hours - T.calendar.nightStart), still = ['nights', 'visitors', 'evening', 'peak', 'top'].every((x) => v(`rd_none_k9_${x}`) === v(`rd_none_off_${x}`));
+  rule('111c', 'The same with no night officers, run-down', 'changes nothing but its price in the first season', `the same crowd, tension and finds: ${still ? 'yes' : 'no'}; ${usd(-v('rd_none_k9_base1'), 0)} for checks at ${usd(price, 0)}; over six seasons ${six('rd_none')}`, still && Math.abs(v('rd_none_k9_base1') + price) < 1);
+  rule('111d', "The same at today's fair with half his officers", 'pays', six('td_half'), v('td_half_k9_base6') > 0);
+  const cheap = ['rd', 'td'].map((p) => Math.max(...['k9', 'k8', 'k6'].map((k) => v(`${p}_half_${k}_own6`))));
+  rule('111e', "Half his officers and a curfew, against his own officers and none, six seasons, the best of the three hours", 'less at both fairs', `run-down ${mil(cheap[0]!)}, today's fair ${mil(cheap[1]!)}`, cheap.every((x) => x < 0));
   const covers = [100, 90, 75, 50, 25, 0], thin = (p: string) => covers.map((c) => v(`${p}_cover${c}_takes`)), grows = (xs: number[]) => xs.every((x, i) => i === 0 || x > xs[i - 1]!), cliff = (xs: number[]) => Math.max(...xs.slice(1).map((x, i) => (x - xs[i]!) / (covers[i]! - covers[i + 1]!))) / ((xs.at(-1)! - xs[0]!) / 100);
   rule('112', 'What thin cover costs overnight at 100%, 90%, 75%, 50%, 25% and 0% of his night officers', 'grows, and no step is over 2.5 times as steep as the whole', `run-down ${thin('rd').map(k0).join(', ')}; today's ${thin('td').map(k0).join(', ')}`, [thin('rd'), thin('td')].every((xs) => grows(xs) && cliff(xs) <= 2.5));
+  return out;
+}
+
+/**
+ * Targets 113 to 121, Addendum 12: the brief's L1 to L9. They are ranges to steer by. The balanced manager at the run-down fair unless said. In 114b a
+ * tie counts as in order, because the lender ends every run of some managers.
+ */
+export function checkLevelTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[`lv_${k}`]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0);
+  const levels = ['easy', 'standard', 'hard'], who = [['balanced', 'balanced'], ['cautious', 'cautious'], ['baseline', 'default settings'], ['greedy', 'greedy'], ['no_security', 'no security']] as const, places = [['rd', 'the run-down fair'], ['td', "today's fair"]] as const;
+  const rd = (k: string) => v(`rd_balanced_${k}`), all = (p: string, w: string, f: string) => levels.map((l) => v(`${p}_${w}_${l}_${f}`));
+  rule('113', 'L1. Standard named against no level said, both fairs, six seasons', 'nothing changes', `${num(v('moved'))} of ${num(v('managers'))} seeds changed`, v('moved') === 0);
+  const wrong = (f: string, ok: (xs: number[]) => boolean, say: (x: number) => string) => places.flatMap(([p, fair]) => who.filter(([w]) => !ok(all(p, w, f))).map(([w, name]) => `${name} at ${fair} ${all(p, w, f).map(say).join(', ')}`));
+  const money = wrong('six', ([a, b, c]) => a! > b! && b! > c!, mil), first = wrong('net1', ([a, b, c]) => a! > b! && b! > c!, k0), ends = wrong('end', ([a, b, c]) => a! <= b! && b! <= c!, pct);
+  rule('114a', 'L2. Money over six seasons on easy, standard and hard, five managers at both fairs', 'falls from level to level for all ten', money.length ? `${10 - money.length} of 10. Not for ${money.join('; ')}` : '10 of 10', money.length === 0);
+  rule('114b', 'L2. How often the lender ends the run within ten seasons, the same', 'does not fall from level to level for any of the ten', ends.length ? `${10 - ends.length} of 10. Not for ${ends.join('; ')}` : '10 of 10', ends.length === 0);
+  rule('114c', 'L2. Money in the first season, which every run plays, the same', 'falls from level to level for all ten', first.length ? `${10 - first.length} of 10. Not for ${first.join('; ')}` : '10 of 10', first.length === 0);
+  rule('115a', 'L3. Easy: how often the lender ends the run', 'at most half as often as on standard', `${pct(rd('easy_end'))} against ${pct(rd('standard_end'))}`, rd('easy_end') <= rd('standard_end') / 2);
+  rule('115b', 'L3. The same for the default settings', 'at most two thirds as often', `${pct(v('rd_baseline_easy_end'))} against ${pct(v('rd_baseline_standard_end'))}`, v('rd_baseline_easy_end') <= (2 / 3) * v('rd_baseline_standard_end'));
+  const poor = (['greedy', 'no_security'] as const).map((w) => [v(`rd_${w}_easy_six`), v(`rd_${w}_easy_end`)] as const);
+  rule('116', 'L4. Easy is still a game: the greedy manager and the one with no security against the balanced one', 'both at least $1.0M worse over six seasons and ended more often, and most greedy runs are ended', `${mil(poor[0]![0])} and ${mil(poor[1]![0])} against ${mil(rd('easy_six'))}; ended ${pct(poor[0]![1])} and ${pct(poor[1]![1])} against ${pct(rd('easy_end'))}`, poor.every(([six, end]) => six <= rd('easy_six') - 1_000_000 && end > rd('easy_end')) && poor[0]![1] > 0.5);
+  const more = rd('hard_end') / Math.max(1e-9, rd('standard_end'));
+  rule('117', 'L5. Hard bites: how often the lender ends the run', 'two to four times as often as on standard, and in at most 35% of runs', `${pct(rd('hard_end'))} against ${pct(rd('standard_end'))}, ${num(more, 1)} times`, more >= 2 && more <= 4 && rd('hard_end') <= 0.35);
+  rule('118a', 'L6. Hard can be won: the loan is paid by season six', 'in at least 40% of runs', pct(rd('hard_loan6')), rd('hard_loan6') >= 0.4);
+  rule('118b', 'L6. The next fair is reached within ten seasons', 'in at least a third as many runs as on standard', `${pct(rd('hard_next'))} against ${pct(rd('standard_next'))}`, rd('hard_next') >= rd('standard_next') / 3);
+  const extra = rd('hard_end') - rd('standard_end'), parts = [['interest', 'interest'], ['unrest', 'unrest'], ['breaking', 'things that break'], ['finds', 'after closing'], ['trusted', 'overcharging']].map(([k, name]) => [name!, (v(`rd_part_hard_${k}_end`) - rd('standard_end')) / Math.max(1e-9, extra)] as const);
+  rule('119', 'L7. Each part of hard by itself: its share of the extra runs that the lender ends', 'none over half', parts.map(([name, x]) => `${name} ${pct(x)}`).join(', '), parts.every(([, x]) => x <= 0.5));
+  rule('120', 'L8. The first season on hard: the loan payment is not missed', 'in at least 85% of runs', `${pct(rd('hard_paid1'))}, on standard ${pct(rd('standard_paid1'))}. The first season brings ${k0(rd('hard_net1'))} against ${k0(rd('standard_net1'))}`, rd('hard_paid1') >= 0.85);
+  const td = (f: string, say: (x: number) => string) => all('td', 'balanced', f).map(say).join(', ');
+  rule('121', "L9. Today's fair on easy, standard and hard", 'no goal, so it always counts as hit', `first season ${td('net1', k0)}; six seasons ${td('six', mil)}; ended ${td('end', pct)}; loan paid by season six ${td('loan6', pct)}; next fair ${td('next', pct)}`, true);
   return out;
 }
 
@@ -366,7 +400,7 @@ export function allTargets(m: Record<string, number>): Target[] {
   const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
   const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
   // Left out when only the earlier experiments were run.
-  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m))];
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m))];
 }
 
 /** Targets that gave way, by id, with the reason. An empty list means every target is met. */
@@ -386,7 +420,7 @@ export const KNOWN_MISSES: Record<string, string> = {
   '93': 'a no-show, dead card readers and a dry restroom were given a cost of their own after this goal was written. Without that it is $64,000, see table 80a. Nobody has to ignore the list, so it is a warning and not a trap',
   // Addendum 10. It needs a switch that is off by default.
   '98b': 'the balanced manager holds $13.50 at today\'s fair and the default settings hold $13, whatever the fair is worth, so both overcharge by their own rule there. The rule only meets them in the few runs where the name has slipped under 0.95, and costs them about nothing. At the run-down fair, where he asks what the fair is worth, no run changes',
-  // Addendum 11. It needs a switch that is off by default.
-  '111b': 'the trouble at a run-down fair with half its officers is what happens after closing, and that comes from the missing officers and not from who is there in the evening. The curfew sends paying guests home and prevents few finds. At today\'s fair, where the evenings themselves are tense, it about breaks even. An adult from 9 PM does better at both',
-  '111c': 'with no officers nobody is at the gates to ask, so the curfew does nothing and only costs. The same is true of the chaperone rule. The two goals, that it needs officers and that it pays with none, cannot both hold',
+  // Addendum 12.
+  '114a': 'a run that the lender ends keeps the seasons it had. On easy a manager who loses money every year is allowed another year to lose it in, so his six seasons come out lower. The first season, which every run plays, is in order for all ten (114c)',
+  '120': 'on standard the first payment is already missed in more than one run in eight, so hard could add hardly a run in a hundred. The lender ends a run only after a miss, so this and 117 cannot both hold: hard has to be felt in the money that pays the loan. A first miss does not end the run on any level',
 };

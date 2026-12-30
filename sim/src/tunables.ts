@@ -1153,6 +1153,41 @@ export const TUNABLES = {
       tickets: 0.25, // share of the teens' concert tickets that are not sold, with the whole evening closed to them
       complaints: 15, // for every 10,000 evening guests, from 18:00
       name: 0.002, // off the fair's name for each season it is used
+      // Share of the chance of a find that a curfew in force takes off the night after it, for each of the three hours above: fewer people are left on the
+      // grounds at closing. Asked for by the designer on December 30, 2026, so that a 9 PM curfew about breaks even at a fair in trouble. 0.85 is what
+      // that takes at the run-down fair with half the night officers: with 0.65, as much as cameras take, it still loses $0.4M over six seasons. The two
+      // earlier hours are set above it. Table 87 has the results
+      quiet: [0.95, 0.9, 0.85],
+    },
+  },
+
+  // Addendum 12: the three difficulty levels a fair can be started on. Asked for by the designer on December 30, 2026. This is the whole of each level: a
+  // level changes these numbers and no rule. Every number says how it changes one from above, so `standard` is today's game: it adds nothing and multiplies
+  // by one. What a number is for stands beside it under `easy`, and why it has its value on the level that uses it. All are design choices of that
+  // addendum, measured in tables 90 to 93.
+  levels: {
+    easy: {
+      moreMisses: 1, // missed loan payments forgiven on top of `loan.missesAllowed`. The designer's: a third miss ends the run and not the second
+      interest: 0, // added to `loan.rate`
+      unrest: 1, // times what adds to the tension of a zone in an evening hour. What calms it stays
+      breakdowns: 1, // times the share of the time that rides are down
+      repairHours: 1, // times the hours a crew needs for a fault of opening week or for damage found in the morning, in whole hours
+      repairBill: 1, // times the bill for damage found in the morning, `nights.damage`
+      finds: 0.5, // times the chance of a find after closing, `nights.rate`. The designer's "fewer finds". Half is set here, so that a thin plan can be learned from
+      room: 0.7, // dollars over what the fair is worth that nobody minds, on top of `overcharge.grace`. The designer's "more room". A dollar in all is set here, two steps of the price
+      trusted: 0, // added to the name at which guests forgive a high price for the season, `overcharge.trusted`
+    },
+    standard: { moreMisses: 0, interest: 0, unrest: 1, breakdowns: 1, repairHours: 1, repairBill: 1, finds: 1, room: 0, trusted: 0 },
+    hard: {
+      moreMisses: 0,
+      interest: 0.04, // the designer's "higher interest": 12% a year and not 8%, which is $54,000 more in each of the five payments
+      unrest: 1.3, // his "more unrest". A manager with enough officers hardly notices, and one with too few does
+      breakdowns: 1.4, // his "more pain from stuff breaking": how often. With 1.5 they alone made up over half of the runs that hard adds to those the lender ends
+      repairHours: 1.2, // the same: how long it is shut. 6 hours for 5 and 4 for 3. With 1.4 only about half the lists at a run-down fair were empty by Friday, against four in five on standard
+      repairBill: 1.5, // the same: what it costs, $18,000 to $51,000
+      finds: 1.5, // his "thin security costs more after closing"
+      room: 0,
+      trusted: 0.35, // his "overcharging hurts in the first season": to 1.3, over the best name there is, so no name makes guests forgive it
     },
   },
 } as const;

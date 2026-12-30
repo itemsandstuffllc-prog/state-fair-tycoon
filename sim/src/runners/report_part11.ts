@@ -18,7 +18,7 @@ export function partEleven(lab: Lab, all: Target[]): string {
 
   return `# Part 11. Addendum 11: the nights after closing, and the rules about teens
 
-One switch, \`balance.nights\`, off by default and not among the game's rules. With it off every table from before this part comes out the same. The rules, the candidates and the reasons are in \`design/balance/addendum-11-nights.md\`. The fairs here are the game's own, with \`RULES_BEFORE_NIGHTS\`, and this switch off and on.
+One switch, \`balance.nights\`, off by default in the simulation and on in the game since December 29, 2026. With it off every table from before this part comes out the same. The rules, the candidates and the reasons are in \`design/balance/addendum-11-nights.md\`. The fairs here are the game's own, with \`RULES_BEFORE_NIGHTS\`, and this switch off and on.
 
 ### The short answer
 
@@ -35,6 +35,7 @@ ${md(columns, short('td'))}
 - **A dollar lost early costs more than a dollar.** The balanced manager pays ${mil(v('rd_own_plain_on_all'))} for finds over six seasons and ends ${mil(takes6('rd_own'))} lower, because the money is missing for repairs and loan payments.
 - **An hour for the chaperone rule works as asked.** With half the officers a night's highest tension is ${one(v('rd_half_off_peak'))} with no rule, ${one(v('rd_half_c9_peak'))} from 9 PM, ${one(v('rd_half_c8_peak'))} from 8 PM and ${one(v('rd_half_c6_peak'))} from 6 PM.
 - **The curfew is the strongest step.** At 9 PM: ${teen('k9')} against no rule in the first season. An adult from 9 PM: ${teen('c9')}.
+- **The night after a curfew is quieter,** since December 30, 2026, because fewer people are left on the grounds at closing. With half the officers a season has ${one(v('rd_half_off_nights'))} nights with a find with no rule and ${one(v('rd_half_k9_nights'))} with a curfew at 9 PM. So over six seasons it comes out about even there (${mil(v('rd_half_k9_base6'))}), it pays at today's fair (${mil(v('td_half_k9_base6'))}), and at a calm fair it still costs (${mil(v('rd_own_k9_base6'))}).
 
 ### Targets 104 to 112
 
@@ -42,7 +43,7 @@ ${mine.length - miss.length} of ${mine.length} checks hit.
 
 ${md(['id', 'target', 'goal', 'measured', 'result'], mine.map((t) => [t.id, t.name, t.goal, t.measured, t.hit ? 'hit' : 'missed']))}
 
-${miss.map((t) => `- ${t.id} is missed: ${KNOWN_MISSES[t.id] ?? 'not explained yet'}.`).join('\n')}
+${miss.length === 0 ? '111 was restated on December 30, 2026, with the rule about the night after a curfew.' : miss.map((t) => `- ${t.id} is missed: ${KNOWN_MISSES[t.id] ?? 'not explained yet'}.`).join('\n')}
 
 ### The nights
 
@@ -62,6 +63,6 @@ ${block('89_managers')}
 
 ### Is it ready?
 
-${miss.length === 0 ? '**Yes, as far as the numbers go.**' : `**As far as the numbers go, yes, with ${miss.length === 1 ? 'one miss' : `${miss.length} misses`} explained above.**`} Nothing is switched on. To put it into the game, add \`nights\` to \`GAME_RULES\`. The game has a label for the rule and no screens for its choices yet.
+${miss.length === 0 ? '**Yes, as far as the numbers go.**' : `**As far as the numbers go, yes, with ${miss.length === 1 ? 'one miss' : `${miss.length} misses`} explained above.**`} The game plays by these rules. A change here changes its seasons.
 `;
 }

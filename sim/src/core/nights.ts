@@ -6,7 +6,8 @@
  */
 import { TUNABLES as T } from '../tunables.ts';
 import { clamp, pick, stream, sum } from './rng.ts';
-import type { FairState, NightFind, NightKind, Policy } from './types.ts';
+import { STANDARD } from './levels.ts';
+import type { FairState, LevelNumbers, NightFind, NightKind, Policy, ShortZone } from './types.ts';
 
 const N = T.nights, H = T.calendar.hours, NIGHT = T.calendar.nightStart;
 /** The three kinds of thing found in the morning, in the order the luck picks them. */
@@ -16,8 +17,8 @@ export const NIGHT_KINDS: readonly NightKind[] = ['stand', 'damage', 'mess'];
 
 /** Officers each zone needed in the evening and those it had of them, on average over the hours from 18:00. */
 export interface Watch { need: number[]; have: number[] }
-/** An evening as the night sees it: who watched, and the highest tension in each zone. */
-export interface Evening extends Watch { peak: readonly number[] }
+/** An evening as the night sees it: who watched, the highest tension in each zone, and the share of the chance that a curfew took off, left out for none. */
+export interface Evening extends Watch { peak: readonly number[]; quiet?: number }
 
 /** What the nights of a season need to know. Plain data. */
 export interface FairNights {
@@ -37,15 +38,18 @@ export const openNights = (state: FairState): FairNights => ({
 /** Share of the officers the whole fair needed in the evening who were there. */
 export const coverOf = (e: Watch): number => (sum(e.need) > 0 ? sum(e.have) / sum(e.need) : 1);
 
+/** The zones that had fewer officers in the evening than their crowd needed, in order, and the share of those needed that was missing. A zone with nobody in it was not short. */
+export const shortZones = (e: Watch): ShortZone[] => e.need.flatMap((need, zone) => (need > e.have[zone]! ? [{ zone, share: 1 - e.have[zone]! / need }] : []));
+
 /** The chance that something is found in each zone in the morning. */
-export function nightChances(e: Evening, p: Pick<Policy, 'lights' | 'cameras'>): number[] {
-  const kept = (p.lights ? 1 - N.lights : 1) * (p.cameras ? 1 - N.cameras : 1);
+export function nightChances(e: Evening, p: Pick<Policy, 'lights' | 'cameras'>, level: LevelNumbers = STANDARD): number[] {
+  const kept = (p.lights ? 1 - N.lights : 1) * (p.cameras ? 1 - N.cameras : 1) * (1 - (e.quiet ?? 0));
   return e.need.map((need, z) => {
     const missing = need > 0 ? 1 - Math.min(1, e.have[z]! / need) : 1;
     const restless = clamp((e.peak[z]! - N.calm) / (T.tension.red - N.calm), 0, 1);
     // A zone with nobody in it all evening counts as one that needs a single officer and has none.
     const short = (need > 0 ? need : 1) * (N.least + (1 - N.least) * missing ** N.thin);
-    return 1 - Math.exp(-N.rate * short * (1 + N.restless * restless) * kept);
+    return 1 - Math.exp(-N.rate * level.finds * short * (1 + N.restless * restless) * kept);
   });
 }
 
@@ -53,16 +57,16 @@ export function nightChances(e: Evening, p: Pick<Policy, 'lights' | 'cameras'>):
  * What the morning after a day finds: one thing in a zone at most, and no more than `most` in all. It has its own stream with the same number of
  * draws whatever happens, so no plan changes anybody else's luck, and more officers never bring more finds.
  */
-export function afterClosing(fair: Pick<FairNights, 'seed' | 'year' | 'stands'>, day: number, e: Evening, p: Pick<Policy, 'lights' | 'cameras'>): NightFind[] {
+export function afterClosing(fair: Pick<FairNights, 'seed' | 'year' | 'stands'>, day: number, e: Evening, p: Pick<Policy, 'lights' | 'cameras'>, level: LevelNumbers = STANDARD): NightFind[] {
   const r = stream(fair.seed, 'overnight', fair.year, day), out: { sure: number; find: NightFind }[] = [];
-  nightChances(e, p).forEach((chance, zone) => {
+  nightChances(e, p, level).forEach((chance, zone) => {
     const roll = r(), kindRoll = r(), where = r(), size = r();
     if (roll >= chance) return;
     const add = (find: NightFind) => out.push({ sure: roll / chance, find });
     const between = ([lo, hi]: readonly [number, number]) => lo + size * (hi - lo), stands = fair.stands.filter((v) => v.hall === T.zones.indoor[zone as 0]);
     const kind = NIGHT_KINDS[pick(() => kindRoll, NIGHT_KINDS.map((k) => N.kinds[k]))]!;
     if (kind === 'stand' && stands.length > 0) add({ zone, kind, cost: N.stand.share * between(N.stand.loss), stand: stands[Math.floor(where * stands.length)]!.id });
-    else if (kind === 'damage') add({ zone, kind, cost: between(N.damage.bill), what: zone === 2 ? 'ride' : 'building', where });
+    else if (kind === 'damage') add({ zone, kind, cost: level.repairBill * between(N.damage.bill), what: zone === 2 ? 'ride' : 'building', where });
     else add({ zone, kind: 'mess', cost: N.mess.cost });
   });
   return out.sort((a, b) => a.sure - b.sure).slice(0, N.most).map((x) => x.find).sort((a, b) => a.zone - b.zone);
@@ -105,6 +109,15 @@ export interface TeenRules {
 
 /** Share of teens still let in or on the grounds at an hour, for the curfew alone. */
 export const curfewKeeps = (r: Pick<TeenRules, 'curfew' | 'enforced'>, h: number): number => (h >= r.curfew ? 1 - r.enforced : 1);
+
+/**
+ * Share of the chance of a find that tonight's curfew takes off, because fewer people are left on the grounds at closing. It counts as far as the
+ * curfew was enforced, and not at all when the grounds had closed (at `closed`) before it began.
+ */
+export function curfewQuiet(rules: Pick<TeenRules, 'curfew' | 'enforced'> | undefined, closed: number): number {
+  const at = (N.hours as readonly number[]).indexOf(rules?.curfew ?? NEVER);
+  return at >= 0 && closed > N.hours[at]! ? N.curfew.quiet[at]! * rules!.enforced : 0;
+}
 
 /**
  * How the evening goes with the rules as they are set, or null when there is no curfew and the chaperone rule is off or begins at 18:00, which

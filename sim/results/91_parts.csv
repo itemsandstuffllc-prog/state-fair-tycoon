@@ -1,0 +1,25 @@
+fair,level,what acts,season 1 net $,first payment not missed %,put off by the storm clause %,six seasons $M,ten seasons $M,lender ends it within six %,within ten %,loan paid by season six %,next fair reached within ten %,"more runs ended than on standard, points"
+the run-down fair,hard,nothing (standard),128000,86.6,7.7,6.66,15.14,10,10,89.3,82.5,0
+the run-down fair,hard,higher interest,128000,81.7,7.8,6.02,13.86,15.5,15.7,82.8,74.7,5.7
+the run-down fair,hard,more unrest,127000,86.3,7.7,6.58,14.84,10.1,10.1,89.1,77.9,0.1
+the run-down fair,hard,things that break hurt more,100000,84.4,7.7,5.53,13.04,15.6,15.7,83.1,58.7,5.7
+the run-down fair,hard,thin security costs more after closing,121000,86.2,7.7,6.52,14.87,10.5,10.5,88.9,82.1,0.5
+the run-down fair,hard,overcharging hurts at a fair with a good name too,128000,86.6,7.7,6.66,15.14,10,10,89.3,82.5,0
+the run-down fair,hard,all of it,90000,79.2,7.9,4.68,11.12,23.4,23.6,73.2,39.2,13.6
+the run-down fair,easy,nothing (standard),128000,86.6,7.7,6.66,15.14,10,10,89.3,82.5,0
+the run-down fair,easy,one more missed payment forgiven,128000,86.6,7.7,7.16,16.47,0.8,1,97.1,89.2,-9
+the run-down fair,easy,fewer finds after closing,136000,87.1,7.7,6.8,15.44,9.2,9.2,90.2,83.8,-0.8
+the run-down fair,easy,more room before overcharging counts,128000,86.6,7.7,6.66,15.14,10,10,89.3,82.5,0
+the run-down fair,easy,all of it,136000,87.1,7.7,7.28,16.69,0.6,0.8,97.3,90.2,-9.2
+today's fair,hard,nothing (standard),1055000,95.6,6.9,3.72,6.36,23.3,33.4,78.2,18.2,0
+today's fair,hard,higher interest,1055000,94.6,7,3.7,6.16,26.2,36.4,74.5,17,3
+today's fair,hard,more unrest,1012000,95.4,7,3.22,5.14,28.3,40.4,72.6,12.7,7
+today's fair,hard,things that break hurt more,994000,94.6,7,2.74,4.17,33.3,45.2,69.4,7.6,11.8
+today's fair,hard,thin security costs more after closing,1040000,95.4,6.9,3.63,6.12,24.1,35,77.3,17.6,1.6
+today's fair,hard,overcharging hurts at a fair with a good name too,1032000,95.2,6.9,3.53,5.93,24.7,36,76.1,17.1,2.6
+today's fair,hard,all of it,912000,92.9,7.3,1.99,2.59,46.6,60.3,53.8,2.2,26.9
+today's fair,easy,nothing (standard),1055000,95.6,6.9,3.72,6.36,23.3,33.4,78.2,18.2,0
+today's fair,easy,one more missed payment forgiven,1055000,95.6,6.9,3.77,6.44,13.6,26.6,79.2,18.2,-6.8
+today's fair,easy,fewer finds after closing,1070000,95.8,6.8,3.84,6.64,21.6,31.3,79.4,19.7,-2.1
+today's fair,easy,more room before overcharging counts,1055000,95.6,6.9,3.73,6.36,23.3,33.4,78.2,18.2,0
+today's fair,easy,all of it,1070000,95.8,6.8,3.88,6.69,13.3,25.2,80.2,19.7,-8.2

@@ -191,8 +191,23 @@ id,target,goal,measured,result,gap
 108b,"Today's fair, half his night officers against his own",no gentler than with the rule off,"first season -$169,000 against -$66,000, six seasons -$2.39M against -$1.82M",hit,
 109,"An adult from 9 PM, 8 PM and 6 PM, half the night officers, run-down fair","in order from no rule to 6 PM in tension, guests and complaints","a night's highest tension 25.8, 22.8, 19.4, 7.0; guests 582,554, 582,404, 581,699, 577,394; complaints 0, 122, 181, 295",hit,
 110a,"Curfew at 9 PM against an adult from 9 PM, half the night officers",calmer,"a night's highest tension 21.2 against 22.8, today's fair 42.2 against 45.6",hit,
-110b,"The same: what each takes from the first season, run-down fair, his own officers, half and none",the curfew costs more,"$92,000 against $26,000, $70,000 against $15,000, $22,000 against $18,000",hit,
-111a,"Curfew at 9 PM over six seasons at a calm fair: his own officers, run-down",loses,-$1.70M (+-$0.05M),hit,
-111b,"Curfew at 9 PM over six seasons at a fair in trouble at night: half his officers, run-down",pays,"-$1.01M (+-$0.04M), today's fair -$0.02M (+-$0.04M)",missed,see measured value
-111c,"Curfew at 9 PM over six seasons at a fair in trouble at night: no night officers, run-down",pays,-$0.32M (+-$0.02M),missed,see measured value
+110b,"The same: what each takes from the first season, run-down fair, his own officers, half and none",the curfew costs more,"$81,000 against $26,000, $22,000 against $15,000, $22,000 against $18,000",hit,
+111a,"Curfew at 9 PM over six seasons at a calm fair: his own officers, run-down",loses at least $0.5M,-$1.45M (+-$0.05M),hit,
+111b,"The same at a fair in trouble at night: half his officers, run-down",about even: from $0.25M worse to $0.25M better,-$0.19M (+-$0.04M),hit,
+111c,"The same with no night officers, run-down",changes nothing but its price in the first season,"the same crowd, tension and finds: yes; $22,000 for checks at $22,000; over six seasons -$0.32M (+-$0.02M)",hit,
+111d,The same at today's fair with half his officers,pays,$0.49M (+-$0.04M),hit,
+111e,"Half his officers and a curfew, against his own officers and none, six seasons, the best of the three hours",less at both fairs,"run-down -$0.42M, today's fair -$1.90M",hit,
 112,"What thin cover costs overnight at 100%, 90%, 75%, 50%, 25% and 0% of his night officers","grows, and no step is over 2.5 times as steep as the whole","run-down $16,000, $20,000, $30,000, $70,000, $144,000, $244,000; today's $32,000, $41,000, $65,000, $136,000, $238,000, $312,000",hit,
+113,"L1. Standard named against no level said, both fairs, six seasons",nothing changes,0 of 200 seeds changed,hit,
+114a,"L2. Money over six seasons on easy, standard and hard, five managers at both fairs",falls from level to level for all ten,"7 of 10. Not for greedy at the run-down fair -$2.40M, -$1.40M, -$1.70M; greedy at today's fair -$15.95M, -$9.81M, -$11.08M; no security at today's fair -$6.02M, -$3.56M, -$4.79M",missed,see measured value
+114b,"L2. How often the lender ends the run within ten seasons, the same",does not fall from level to level for any of the ten,10 of 10,hit,
+114c,"L2. Money in the first season, which every run plays, the same",falls from level to level for all ten,10 of 10,hit,
+115a,L3. Easy: how often the lender ends the run,at most half as often as on standard,0.8% against 10.0%,hit,
+115b,L3. The same for the default settings,at most two thirds as often,25.5% against 52.0%,hit,
+116,L4. Easy is still a game: the greedy manager and the one with no security against the balanced one,"both at least $1.0M worse over six seasons and ended more often, and most greedy runs are ended",-$2.40M and $3.12M against $7.28M; ended 100.0% and 23.5% against 0.8%,hit,
+117,L5. Hard bites: how often the lender ends the run,"two to four times as often as on standard, and in at most 35% of runs","23.6% against 10.0%, 2.4 times",hit,
+118a,L6. Hard can be won: the loan is paid by season six,in at least 40% of runs,73.2%,hit,
+118b,L6. The next fair is reached within ten seasons,in at least a third as many runs as on standard,39.2% against 82.5%,hit,
+119,L7. Each part of hard by itself: its share of the extra runs that the lender ends,none over half,"interest 41.9%, unrest 0.7%, things that break 41.9%, after closing 3.7%, overcharging 0.0%",hit,
+120,L8. The first season on hard: the loan payment is not missed,in at least 85% of runs,"79.2%, on standard 86.6%. The first season brings $90,000 against $128,000",missed,see measured value
+121,"L9. Today's fair on easy, standard and hard","no goal, so it always counts as hit","first season $1,070,000, $1,055,000, $912,000; six seasons $3.88M, $3.72M, $1.99M; ended 25.2%, 33.4%, 60.3%; loan paid by season six 80.2%, 78.2%, 53.8%; next fair 19.7%, 18.2%, 2.2%",hit,

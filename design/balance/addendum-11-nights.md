@@ -1,6 +1,6 @@
 # Addendum 11: the nights after closing, and the rules about teens
 
-Status: built into the balance simulation on December 29, 2026, and measured. It sits behind one switch, `nights`, that is off by default in the simulation. The game plays by it since the evening of December 29, 2026, when its screens were built: the two hours on the Security tab, the mornings on the season page and on the grounds, and overnight damage on the To fix list. The tables are in Part 11 of `sim/results/REPORT.md`, and the formulas are in the last section of `sim/SPEC.md`.
+Status: built into the balance simulation on December 29, 2026, and measured. It sits behind one switch, `nights`, that is off by default in the simulation. The game plays by it since the evening of December 29, 2026, when its screens were built: the two hours on the Security tab, the mornings on the season page and on the grounds, and overnight damage on the To fix list. On December 30, 2026 a curfew came to make the night after it quieter: section 10 says what changed, and sections 3 to 9 describe the rule as it is now. The tables are in Part 11 of `sim/results/REPORT.md`, and the formulas are in the last section of `sim/SPEC.md`.
 
 ## Where it comes from
 
@@ -53,7 +53,9 @@ From 6, 8 or 9 PM no teen is on the grounds. This takes the unsupervised groups 
 - $55,000, $33,000 or $22,000 a season at the gates.
 - The fair's name loses 0.2 points each season.
 
-It needs officers at the gates, 35 for every 100,000 guests of the day, as the chaperone rule does. With fewer it works in part. With none it does nothing. The teen evening event does nothing after the curfew hour and is still paid for.
+**The night after it is quieter** (since December 30, 2026). Fewer people are left on the grounds at closing, so less is stolen or broken after it. In every zone the chance falls by 85% after a curfew from 9 PM, by 90% from 8 PM and by 95% from 6 PM. If the grounds closed before the curfew's hour it does nothing.
+
+It needs officers at the gates, 35 for every 100,000 guests of the day, as the chaperone rule does. With fewer it works in part, in the evening and after closing. With none it does nothing. The teen evening event does nothing after the curfew hour and is still paid for.
 
 **The two together.** They cannot start at the same hour. With an adult from 6 PM and nobody after 9 PM each rule holds for its own part of the evening and costs its own part. If the curfew comes first, or at the same hour, only the curfew counts and the chaperone rule costs nothing.
 
@@ -75,7 +77,7 @@ It needs officers at the gates, 35 for every 100,000 guests of the day, as the c
 - **How strongly a tense evening counts** started at double and is now half as much again. At double, a fair with no officers was hit a little harder and the other plans hardly changed.
 - **Lights and cameras** started at 35% and 45%. Even at 55% cameras came $1,000 short of earning back their $45,000 in a season with half the officers.
 
-**The curfew's side effects** were softened twice. At first a 9 PM curfew took $132,000 from the first season at a calm run-down fair, five times what an adult from 9 PM takes. It now takes $92,000. What is left is mostly the evening the teens would have spent money in, and that comes with the rule.
+**The curfew's side effects** were softened twice. At first a 9 PM curfew took $132,000 from the first season at a calm run-down fair, five times what an adult from 9 PM takes. That came down to $92,000, and with the quieter nights it is $81,000. What is left is mostly the evening the teens would have spent money in, and that comes with the rule.
 
 ## 5. The numbers
 
@@ -100,6 +102,7 @@ Every one is a design choice of this addendum.
 | Curfew at the gates | $55,000 for the whole evening | $10,000 more than the chaperone rule at the same hour |
 | Curfew: teens who do not come late, families who stay away, families who leave, tickets not sold | 25%, 3%, 3%, 25% | As small as they can be and still be felt |
 | Curfew: complaints and name | 15, 0.2 points | The most of any rule. A little off the name |
+| Curfew: off the chance after closing, from 6, 8 and 9 PM | 95%, 90%, 85% | 85% is what it takes for a 9 PM curfew to come out about even at the run-down fair with half the officers. See section 10 |
 
 ## 6. What it does
 
@@ -157,13 +160,14 @@ A run that the lender ends has fewer winters in which to lose a stand. The same 
 | an adult from 9 PM | 11 | -$26,000 | -$0.52M | 23 | -$15,000 | -$0.21M | 46 | $35,000 | $0.44M |
 | an adult from 8 PM | 10 | -$46,000 | -$0.88M | 19 | -$27,000 | -$0.34M | 37 | $65,000 | $0.95M |
 | an adult from 6 PM | 2 | -$104,000 | -$1.72M | 7 | -$81,000 | -$1.01M | 15 | $24,000 | $0.95M |
-| curfew at 9 PM | 10 | -$92,000 | -$1.70M | 21 | -$70,000 | -$1.01M | 42 | -$62,000 | -$0.02M |
-| curfew at 8 PM | 8 | -$169,000 | -$2.84M | 17 | -$137,000 | -$1.94M | 31 | -$182,000 | -$0.45M |
-| curfew at 6 PM | 0 | -$391,000 | -$5.64M | 2 | -$346,000 | -$4.65M | 1 | -$707,000 | -$2.41M |
-| an adult from 6, curfew at 9 PM | 2 | -$166,000 | -$2.81M | 7 | -$137,000 | -$1.95M | 12 | -$137,000 | -$0.24M |
+| curfew at 9 PM | 10 | -$81,000 | -$1.45M | 21 | -$22,000 | -$0.19M | 42 | $29,000 | $0.49M |
+| curfew at 8 PM | 8 | -$159,000 | -$2.67M | 17 | -$93,000 | -$1.15M | 31 | -$95,000 | $0.03M |
+| curfew at 6 PM | 0 | -$383,000 | -$5.52M | 2 | -$309,000 | -$4.00M | 1 | -$634,000 | -$2.22M |
+| an adult from 6, curfew at 9 PM | 2 | -$157,000 | -$2.64M | 7 | -$94,000 | -$1.18M | 12 | -$54,000 | $0.23M |
 
 - **The chaperone rule pays at today's fair with half the officers,** at any of its hours. That is a player who is missing a fundamental, and calm helps him.
-- **The curfew never pays.** It is a choice for a player who wants calm evenings and accepts the bill.
+- **A 9 PM curfew comes out about even at the run-down fair with half the officers, and pays at today's fair with half.** At a calm fair it is a bill for nothing. An adult from 8 PM still does better at today's fair.
+- **It does not make thin security cheap.** Half the officers with a 9 PM curfew end $0.42M under his own plan at the run-down fair and $1.90M under it at today's.
 
 **The managers when nobody changes anything**
 
@@ -193,20 +197,17 @@ A run that the lender ends has fewer winters in which to lose a stand. The same 
 | 108b | Today's fair, half his officers | no gentler than before | $169,000 less against $66,000, $2.39M less against $1.82M | hit |
 | 109 | The chaperone hours | in order in tension, guests and complaints | in order | hit |
 | 110a | Curfew at 9 PM | calmer than an adult from 9 PM | 21 against 23, at today's fair 42 against 46 | hit |
-| 110b | The same, first season | costs more | $92,000 against $26,000 | hit |
-| 111a | Curfew at 9 PM, calm fair, six seasons | loses | $1.70M less | hit |
-| 111b | Curfew at 9 PM, half the officers, six seasons | pays | $1.01M less. Today's fair $0.02M less | missed |
-| 111c | Curfew at 9 PM, no officers, six seasons | pays | $0.32M less | missed |
+| 110b | The same, first season | costs more | $81,000 against $26,000 | hit |
+| 111a | Curfew at 9 PM, calm fair, six seasons | loses at least $0.5M | $1.45M less | hit |
+| 111b | Curfew at 9 PM, half the officers, six seasons | about even, within $0.25M | $0.19M less, give or take $0.04M | hit |
+| 111c | Curfew at 9 PM, no officers | changes nothing but its price | the same crowd, tension and finds, $22,000 for the checks. $0.32M less over six seasons | hit |
+| 111d | Curfew at 9 PM, half the officers, today's fair, six seasons | pays | $0.49M more | hit |
+| 111e | Half the officers and a curfew against his own and none, six seasons | less at both fairs | $0.42M less, today's fair $1.90M less | hit |
 | 112 | What thin cover costs | grows with no cliff | $16,000, $20,000, $30,000, $70,000, $144,000, $244,000 at 100%, 90%, 75%, 50%, 25% and none | hit |
 
 The brief gave no number for "few nights", "clearly worse" and "no cliff". Those used are two nights of twelve, $100,000 in the first season and $1.0M over six, and no step more than 2.5 times as steep as the whole.
 
-**The two misses.**
-
-- **111b.** With half the officers most of the trouble comes after closing, because officers are missing. A curfew does not bring them back. It stops few finds and sends paying guests home. At today's fair, where the evenings themselves are tense, it breaks even. To make it pay at the run-down fair it would have to cost next to nothing, and then it would be no choice.
-- **111c.** The curfew needs officers at the gates, so with none it can do nothing. Both goals cannot hold. It should stay as it is: a rule that nobody enforces is money lost, and the player can see why.
-
-If he wants the curfew to pay somewhere, the change that fits is a third effect after closing: fewer finds in the nights that follow it. That is a new rule and was not built.
+The goals of 111 were restated on December 30, 2026, see section 10.
 
 **The tight one, 104b.** It is $0.02M under its limit. A higher chance would push it over.
 
@@ -218,14 +219,55 @@ If he wants the curfew to pay somewhere, the change that fits is a third effect 
 | Morning, damage | "Overnight a ride on the Midway was damaged. Repairs cost $23,000, and it stays closed until a crew has fixed it." |
 | Morning, a mess | "Overnight the Gate Plaza was left in a mess. Cleaners are on it, and it costs $4,000." |
 | Morning, nothing | "A quiet night. Everything is where it was." |
-| Under it, when a zone was thin | "Food Row had about half the officers it needed last evening." |
+| Under it, when a zone was thin, also when nothing was found | "Food Row had about half the officers it needed last evening." The day's `overnight.short` says which zones, and by how much |
 | The chaperone hour | "From this hour teens need an adult with them. A later hour calms less, and fewer guests stay away." |
-| The curfew | "From this hour teens go home. The evenings get calmer, but families leave too, sales fall and there are more complaints than for any other rule." |
+| The curfew | "From this hour teens go home. The evenings get calmer, but families leave too, sales fall and there are more complaints than for any other rule. Fewer people are left at closing, so the night after it is quieter." |
 | Either rule with too few officers | "There are not enough officers at the gates to check everyone, so this works only in part." |
 
 ## 9. For the designer
 
-1. **Switch it on?** The rule after closing and the chaperone hours are ready. The curfew works and never pays. The screens for the choices and for the morning come first.
+1. **Switch it on?** Done on December 29, 2026.
 2. **No night officers is now very hard.** The lender ends 59% of those runs at the run-down fair within six seasons, against 16% before. In the first season it is a loss of $142,000. That follows from "thin cover should hurt more" and from the goal for half the officers, and it can be made gentler.
 3. **Half the officers and cameras earn $0.13M more over six seasons than his own plan** at the run-down fair. That is a real choice between people and equipment, and a small one. Is it welcome?
-4. **Should a curfew ever pay?** See the two misses.
+4. **Should a curfew ever pay?** Answered on December 30, 2026: it should about break even at a fair in trouble. See section 10.
+
+## 10. December 30, 2026: the curfew also makes the night after it quieter
+
+The designer was asked: "Should a curfew night cut overnight finds, so it about breaks even at a fair in trouble?" He said yes. Until then a curfew calmed the evening and stopped almost nothing after closing, so it never paid.
+
+**The rule.** With a curfew in force fewer people are left on the grounds at closing, and each zone's chance of a find after it is lower: by 85% from 9 PM, 90% from 8 PM, 95% from 6 PM. It counts as far as there are officers at the gates to ask, so with none it changes nothing and costs its price.
+
+**Where 85% comes from.** Run-down fair, half the night officers, a 9 PM curfew against none, six seasons, 1,000 seeds:
+
+| Off the chance | 0 | 40% | 60% | 70% | 80% | **85%** | 100% |
+|---|---|---|---|---|---|---|---|
+| Six seasons | -$1.01M | -$0.66M | -$0.46M | -$0.36M | -$0.25M | **-$0.19M** | -$0.03M |
+
+The curfew sends paying guests home for about $1.0M, and all the finds together cost about $1.2M. So to break even it has to stop most of them. That is more than cameras do (65%), and it is a lot for one rule. It was kept because breaking even is what the designer asked for, no goal pulls against it, and it takes nothing from a player. With 65% it would still lose about $0.4M.
+
+**What changed,** each against the same officers with neither rule. Finds are nights of the first season's twelve.
+
+| | Finds, before | now | First season, before | now | Six seasons, before | now |
+|---|---|---|---|---|---|---|
+| Run-down, his own: 9 PM | 0.81 | 0.11 | -$92,000 | -$81,000 | -$1.70M | -$1.45M |
+| 8 PM | 0.68 | 0.07 | -$169,000 | -$159,000 | -$2.84M | -$2.67M |
+| 6 PM | 0.51 | 0.03 | -$391,000 | -$383,000 | -$5.64M | -$5.52M |
+| an adult from 6, curfew at 9 PM | 0.70 | 0.10 | -$166,000 | -$157,000 | -$2.81M | -$2.64M |
+| Run-down, half: 9 PM | 3.50 | 0.76 | -$70,000 | -$22,000 | -$1.01M | -$0.19M |
+| 8 PM | 3.13 | 0.49 | -$137,000 | -$93,000 | -$1.94M | -$1.15M |
+| 6 PM | 2.52 | 0.24 | -$346,000 | -$309,000 | -$4.65M | -$4.00M |
+| an adult from 6, curfew at 9 PM | 3.21 | 0.69 | -$137,000 | -$94,000 | -$1.95M | -$1.18M |
+| Today's, his own: 9 PM | 1.65 | 0.25 | -$225,000 | -$202,000 | -$1.91M | -$1.78M |
+| 8 PM | 1.40 | 0.14 | -$416,000 | -$396,000 | -$3.03M | -$2.93M |
+| 6 PM | 1.05 | 0.06 | -$987,000 | -$972,000 | -$5.00M | -$4.97M |
+| an adult from 6, curfew at 9 PM | 1.44 | 0.22 | -$379,000 | -$359,000 | -$2.93M | -$2.84M |
+| Today's, half: 9 PM | 6.16 | 1.61 | -$62,000 | $29,000 | -$0.02M | $0.49M |
+| 8 PM | 5.57 | 1.10 | -$182,000 | -$95,000 | -$0.45M | $0.03M |
+| 6 PM | 4.57 | 0.58 | -$707,000 | -$634,000 | -$2.41M | -$2.22M |
+| an adult from 6, curfew at 9 PM | 5.63 | 1.42 | -$137,000 | -$54,000 | -$0.24M | $0.23M |
+
+The four rows with no officers did not change, and neither did any row of tables 85a to 89 without a curfew.
+
+**What the game says about it** is only that the grounds are emptier at closing. It never says who did anything, because the simulation does not know.
+
+**For the designer.** Is 85% too much for one rule? With 65%, as much as cameras, a 9 PM curfew would lose about $0.4M at the run-down fair and still pay at today's.

@@ -1,11 +1,12 @@
 /** Addendum 11: theft and damage after closing, an hour for the chaperone rule, and a teen curfew. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { BOTS, THEME_BOTS } from '../src/bots.ts';
 import { ALL_SWITCHES, GAME_RULES, RULES_BEFORE_NIGHTS, SWITCHES, someSwitches } from '../src/core/balance.ts';
 import { advanceHour, dayOver, playThrough } from '../src/core/day.ts';
 import { vendorMoods } from '../src/core/mood.ts';
-import { NIGHT_KINDS, afterClosing, nightChances, teenHours } from '../src/core/nights.ts';
+import { NIGHT_KINDS, afterClosing, curfewQuiet, nightChances, shortZones, teenHours } from '../src/core/nights.ts';
 import type { Evening } from '../src/core/nights.ts';
 import { newFair, winter } from '../src/core/offseason.ts';
 import { defaultPolicy } from '../src/core/policy.ts';
@@ -282,6 +283,85 @@ test('the teen evening event does nothing after the curfew hour, and is still pa
   const at = (change: Partial<Policy>) => season(3, 1.5, change), a = at({ curfew: SIX, lateActivity: true }), b = at({ curfew: SIX });
   a.days.forEach((d, i) => assert.deepEqual(d.peakTension, b.days[i]!.peakTension)); near(a.costs.policies - b.costs.policies, 12 * T.policies.activityCostPerNight);
   assert.ok(facts({ curfew: NINE, lateActivity: true }).late < facts({ curfew: NINE }).late, 'before the hour it still helps');
+});
+
+// --- The night after a curfew ---
+
+test('a curfew takes a share off the chance of a find: all of its hour\'s share when it is enforced in full, and more from an earlier hour', () => {
+  const quiet = (curfew: number, enforced = 1, closed: number = T.calendar.hours) => curfewQuiet({ curfew, enforced }, closed);
+  N.hours.forEach((h, i) => { assert.equal(quiet(h), N.curfew.quiet[i]); near(quiet(h, 0.5), N.curfew.quiet[i]! / 2); assert.equal(quiet(h, 0), 0); });
+  assert.ok(quiet(SIX) > quiet(EIGHT) && quiet(EIGHT) > quiet(NINE) && quiet(NINE) > 0 && quiet(SIX) < 1);
+  assert.equal(curfewQuiet(undefined, 14), 0); assert.equal(quiet(99), 0, 'a chaperone rule of its own hour is no curfew');
+  for (const h of N.hours) { assert.equal(quiet(h, 1, h), 0, 'the grounds closed before the curfew began'); assert.equal(quiet(h, 1, h + 1), quiet(h)); }
+});
+test('that share comes off every zone alike, beside lights and cameras, and brings no other find', () => {
+  const thin = evening({ have: evening().need.map((n) => 0.5 * n), peak: [5, 30, 70, 5, 5, 45] }), rate = (e: Evening, kit = EMPTY) => nightChances(e, kit).map((c) => -Math.log(1 - c));
+  for (const kit of [EMPTY, { lights: true, cameras: true }]) rate({ ...thin, quiet: 0.6 }, kit).forEach((x, z) => near(x, 0.4 * rate(thin, kit)[z]!));
+  assert.deepEqual(rate({ ...thin, quiet: 0 }), rate(thin));
+  let fewer = 0;
+  for (const seed of seeds(80)) { const all = afterClosing(fairAtNight(seed), 3, thin, EMPTY), left = afterClosing(fairAtNight(seed), 3, { ...thin, quiet: 0.6 }, EMPTY); for (const f of left) assert.ok(all.some((g) => g.zone === f.zone) || all.length === N.most); assert.ok(left.length <= all.length); fewer += all.length - left.length; }
+  assert.ok(fewer > 10);
+});
+test('the night after each evening of a season with a curfew is as quiet as the officers at the gates made it', () => {
+  for (const start of STARTS) for (const share of [0.25, 1]) for (const curfew of N.hours) for (const closeHour of [14, 12]) {
+    const s = fair(true, 3, start), p = plan(s, share, { curfew, closeHour }); let x = beginSeason(s, p);
+    while (x.days.length < 12) {
+      const d = playThrough(openDay(s, p, x)), e = { ...d.now.watch!, peak: d.now.peakTension }, any = (quiet: number) => 1 - nightChances({ ...e, quiet }, p).reduce((none, c) => none * (1 - c), 1);
+      x = closeDay(x, d); const got = x.days.at(-1)!.overnight!, enforced = d.inputs.teens!.enforced;
+      const by = d.now.closeHour > curfew ? N.curfew.quiet[N.hours.indexOf(curfew)]! * enforced : 0;
+      near(got.chance, any(by)); if (by > 0) assert.ok(got.chance < any(0)); if (share < 1) assert.ok(enforced < 1);
+    }
+  }
+});
+test('with no officers a curfew changes no night and costs its price', () => {
+  for (const start of STARTS) for (const seed of seeds(4)) for (const curfew of N.hours) {
+    const none = season(seed, 0, {}, true, start), on = season(seed, 0, { curfew }, true, start), part = (14 - curfew) / 5;
+    assert.deepEqual(on.days.map((d) => d.overnight), none.days.map((d) => d.overnight)); assert.equal(on.visitors, none.visitors);
+    near(none.net - on.net, N.curfew.gateCost * part, 1e-6);
+  }
+});
+test('over a season an earlier curfew leaves fewer finds, and a chaperone rule takes nothing off by itself', () => {
+  const found = (change: Partial<Policy>) => mean(80, (k) => season(k, 0.5, change).nights!.nights), [off, nine, eight, six] = [found({}), found({ curfew: NINE }), found({ curfew: EIGHT }), found({ curfew: SIX })] as [number, number, number, number];
+  assert.ok(nine < 0.5 * off && eight < nine && six < eight, `${off} ${nine} ${eight} ${six}`);
+  assert.ok(found({ chaperone: true, chaperoneHour: NINE }) > 0.8 * off);
+});
+/** Seasons with no curfew, played by the code as it stood before the curfew reached the night. */
+test('a season with no curfew is what it was before a curfew could make a night quieter', () => {
+  const out: unknown[] = [];
+  for (const start of STARTS) for (const seed of seeds(4)) for (const [share, change] of [[1, {}], [0.5, {}], [0, {}], [0.5, { chaperone: true }], [0.5, { chaperone: true, chaperoneHour: NINE }], [0.5, { lights: true, cameras: true }], [0.5, { curfew: null }]] as [number, Partial<Policy>][]) {
+    const r = season(seed, share, change, true, start);
+    out.push(r.net, r.satisfaction, r.nights!.cost, r.days.map((d) => [d.contribution, d.overnight!.chance, d.overnight!.cover, d.overnight!.finds]));
+  }
+  assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex').slice(0, 12), '6f27daf73ee1');
+});
+
+// --- Which zones were short of officers ---
+
+test('a zone is short by the share of its needed officers who were not there, and a zone with full cover or no crowd is not on the list', () => {
+  assert.deepEqual(shortZones(evening()), []);
+  assert.deepEqual(shortZones(evening({ need: [6, 10, 0, 6, 5, 8], have: [6, 5, 0, 0, 5, 6] })), [{ zone: 1, share: 0.5 }, { zone: 3, share: 1 }, { zone: 5, share: 0.25 }]);
+});
+test('a day tells which zones were short that evening, whether or not anything was found', () => {
+  let quiet = 0;
+  for (const start of STARTS) for (const seed of seeds(3)) {
+    // Far more than enough in five zones, and a few on the Midway.
+    const s = fair(true, seed, start), p = plan(s); p.security = { ...p.security, night: [500, 500, 3, 500, 500, 500] };
+    for (const { overnight: o } of simulateSeason(s, p).days) { assert.deepEqual(o!.short.map((z) => z.zone), [2]); assert.ok(o!.short[0]!.share > 0.3 && o!.short[0]!.share < 1); if (o!.finds.length === 0) quiet++; }
+    for (const d of simulateSeason(s, plan(s, 100)).days) assert.deepEqual(d.overnight!.short, []);
+    for (const d of simulateSeason(s, plan(s, 0)).days) assert.deepEqual(d.overnight!.short, seeds(6).map((z) => ({ zone: z - 1, share: 1 })));
+  }
+  assert.ok(quiet > 10);
+});
+test('the shares add up to the cover of the whole evening, and follow officers who are moved during it', () => {
+  const s = fair(true, 2), p = plan(s, 0.6), x = beginSeason(s, p); let a = openDay(s, p, x), b = a;
+  while (!dayOver(a)) { a = advanceHour(a); b = advanceHour(b, b.now.hour === 11 ? { officers: [200, 200, 0, 200, 200, 200] } : undefined); }
+  for (const d of [a, b]) {
+    const { short, cover } = closeDay(x, d).days[0]!.overnight!, { need, have } = d.now.watch!;
+    for (const { zone, share } of short) near(share, 1 - have[zone]! / need[zone]!);
+    near(total(short.map((z) => z.share * need[z.zone]!)) / total(need), 1 - cover);
+  }
+  const at = (d: typeof a, zone: number) => closeDay(x, d).days[0]!.overnight!.short.find((z) => z.zone === zone)?.share ?? 0;
+  assert.ok(at(b, 2) > at(a, 2) && at(b, 1) < at(a, 1));
 });
 
 // --- The season as a game plays it ---

@@ -25,6 +25,8 @@ export const GAME_RULES: readonly BalanceSwitch[] = [...TOP_FIVE, 'shakedown', '
 export const RULES_BEFORE_OVERCHARGE: readonly BalanceSwitch[] = ['costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'shakedown'];
 /** The game's rules as they were when Addendum 11 was measured. Its tables and tests play the night rules off and on on top of these, so this list never changes either. */
 export const RULES_BEFORE_NIGHTS: readonly BalanceSwitch[] = [...RULES_BEFORE_OVERCHARGE, 'overcharge'];
+/** The game's rules as they were when Addendum 12 was measured. Its tables and tests play the three levels on top of these, so this list never changes either. */
+export const RULES_BEFORE_LEVELS: readonly BalanceSwitch[] = [...RULES_BEFORE_NIGHTS, 'nights'];
 
 /** The nine switches of Addendum 7 on or off, or only those named. The shakedown, the overcharging rule and the night rules have to be named. */
 export const someSwitches = (on: boolean | readonly BalanceSwitch[]): BalanceSwitches =>
