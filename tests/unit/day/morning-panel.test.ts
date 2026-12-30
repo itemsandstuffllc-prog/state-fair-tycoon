@@ -233,7 +233,7 @@ describe('the setting', () => {
     expect(followDay(`${SEED2}&day=9&news=closed&motion=0`, settings, 9, [])).toMatch(/news=closed&motion=0/);
     for (const link of [dayAddress(settings, 8), seasonAddress(settings), planAddress(settings)]) expect(link).not.toMatch(/news|motion/);
   });
-  it('stands with the choices of the Graphics panel, and the page hands it to the day', () => {
+  it('stands with the choices of the Settings panel, and the page hands it to the day', () => {
     const page = source('/grounds.html'), panel = page.slice(page.indexOf('id="graphics-choices"'), page.indexOf('id="foot"')), main = source('/src/grounds/main.ts');
     expect(panel).toMatch(/role="group" aria-labelledby="news-title"/);
     for (const n of DAY.news) expect(panel).toMatch(new RegExp(`<button id="news-${n}" type="button" aria-pressed="(true|false)">`));

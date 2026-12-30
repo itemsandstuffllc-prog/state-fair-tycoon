@@ -6,7 +6,7 @@ import { readAddress } from '../../../src/grounds/camera.ts';
 
 const page = readFileSync(new URL('../../../grounds.html', import.meta.url), 'utf8');
 
-describe('the graphics panel', () => {
+describe('the Settings panel', () => {
   it('shows what the address asks for', () => {
     for (const animals of CHOICES.animals) expect(graphicsAsked(`?animals=${animals}`, false).animals).toBe(animals);
     for (const guests of CHOICES.guests) expect(graphicsAsked(`?guests=${guests}`, false).guests).toBe(guests);

@@ -7,7 +7,7 @@ import { DAY } from '../day/settings.ts';
 import { onLevel } from '../labels.ts';
 import { DayView, LEFT } from '../day/view.ts';
 import { cloudGlow, fallingAt, weatherAsked } from '../day/weather.ts';
-import { CHOICES, graphicsAsked, levelFor, panelOpen } from '../crowd/address.ts';
+import { CHOICES, levelFor, panelOpen } from '../crowd/address.ts';
 import type { Graphics, GuestSetting } from '../crowd/address.ts';
 import { Crowd } from '../crowd/crowd.ts';
 import { folkMaker } from '../crowd/folk.ts';
@@ -20,6 +20,7 @@ import { CROWD } from '../crowd/settings.ts';
 import { Walks, zoneIndex } from '../crowd/walk.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
+import { openChoices } from './choices.ts';
 import { wayOut, withPlots } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
@@ -52,9 +53,10 @@ const address = readAddress(location.search), start = homeView();
 const [sx, sz] = address.at ? toScene(address.at, frame) : [start.x, start.z];
 let goal = keep({ x: sx, z: sz, height: address.height ?? start.height, turn: address.turn ?? start.turn }), view = goal;
 let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World | null = null, cost: Cost = { calls: 0, triangles: 0 };
-// Motion is on unless the visitor's system asks for less of it, or the address says otherwise. The clock runs only while things move.
-let moving = address.motion ?? !calm, seconds = address.time ?? 0, labelled: View | null = null;
-let { animals, guests, crowd } = graphicsAsked(location.search, touch);
+// Each choice is as the address asks, or else as the player left it on an earlier visit, or else as suits the device. The clock runs only while things move.
+const choices = openChoices(location.search, { touch, calm });
+let { motion: moving, animals, guests, crowd } = choices.start;
+let seconds = address.time ?? 0, labelled: View | null = null;
 let people: Guests | null = null, spent = 0;
 let walks: Walks | null = null, wardrobe: Wardrobe | null = null;
 // How far the light has gone over from the Day and Night buttons to the clock of a running day.
@@ -98,10 +100,10 @@ function setMotion(on: boolean): void {
   stale = true;
 }
 
-/** Shows on the buttons of the Graphics panel which choice of a group is taken. */
+/** Shows on the buttons of the Settings panel which choice of a group is taken. */
 function mark(group: keyof Graphics, taken: string): void { for (const name of CHOICES[group]) get(`${group}-${name}`).setAttribute('aria-pressed', String(name === taken)); }
 
-/** Opens or closes the Graphics panel. On a wide screen it shares the left side with the changes panel, so opening one puts the other away. */
+/** Opens or closes the Settings panel. On a wide screen it shares the left side with the changes panel, so opening one puts the other away. */
 function openGraphics(on: boolean): void {
   get('graphics-choices').hidden = !on;
   get('graphics-open').setAttribute('aria-expanded', String(on));
@@ -195,10 +197,11 @@ addEventListener('keydown', (e) => {
 get('controls').addEventListener('click', (e) => { const name = (e.target as HTMLElement).closest('button')?.dataset.do; if (name) ACTIONS[name]!(); });
 get('day').addEventListener('click', () => setNight(false));
 get('night').addEventListener('click', () => setNight(true));
-get('motion').addEventListener('click', () => setMotion(!moving));
-for (const name of CHOICES.animals) get(`animals-${name}`).addEventListener('click', () => setAnimals(name));
-for (const name of CHOICES.guests) get(`guests-${name}`).addEventListener('click', () => { if (guests !== name) void setGuests(name); });
-for (const name of CHOICES.crowd) get(`crowd-${name}`).addEventListener('click', () => { if (crowd !== name) setCrowd(name); });
+choices.listen({
+  moving: () => moving, motion: setMotion, animals: setAnimals,
+  guests: (to) => { if (guests !== to) void setGuests(to); },
+  crowd: (to) => { if (crowd !== to) setCrowd(to); },
+});
 get('graphics-open').addEventListener('click', () => openGraphics(get('graphics-open').ariaExpanded !== 'true'));
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
@@ -208,6 +211,8 @@ if (asked.hour) day.goTo(asked.hour);
 const news = setUpNews(location.search);
 // The hour panel may open as the day arrives, so the page knows by then whether it may slide.
 setMotion(moving);
+// The buttons say what is taken while the grounds are still being built.
+mark('animals', animals); mark('guests', guests); mark('crowd', crowd);
 const panels = new DayView(get('fair-day'), day, {
   weather: look,
   places: DAY.zones.map((id) => map.zones.find((z) => z.id === id)?.name ?? ''),

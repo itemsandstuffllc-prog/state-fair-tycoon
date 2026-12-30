@@ -61,6 +61,6 @@ describe('what the app imports', () => {
     expect(importsOf(files[KEEPER]!)).toEqual([]);
     // Only a choice about how the page behaves is handed to it: its names are in the page's own data, and no module of the simulation or of the season knows it.
     const users = app.filter(([file, source]) => file !== KEEPER && importsOf(source).some((i) => resolve(file, i) === KEEPER)).map(([file]) => file);
-    expect(users).toEqual(['/src/day/news.ts']);
+    expect(users).toEqual(['/src/day/news.ts', '/src/grounds/choices.ts']);
   });
 });
