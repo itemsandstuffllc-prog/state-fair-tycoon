@@ -1943,7 +1943,8 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 48. **Realistic animals and people:** decided December 28 ("i like the
     realistic"). The animals and the guests are ready-made realistic models
     from a free library (MIT licence, see `THIRD-PARTY-NOTICES.md`). The box
-    figures and the earlier animals stay as choices in the Graphics panel.
+    figures and the earlier animals stay as choices in the Settings panel
+    (called Graphics until December 30).
 49. **Llama and rabbit:** decided December 28: remove them. They came from
     other packs and do not match the realistic animals.
 50. **More people:** decided December 28: yes, add more, so that faces, hair
@@ -1997,7 +1998,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 68. **Stage lights:** decided December 28: the timber stage gets them too.
 69. **The theater at the start of a show:** decided December 28: fuller.
 70. **The box figures:** decided December 28: they no longer matter. They stay
-    as a choice in the Graphics panel and keep working, but new work is not
+    as a choice in the Settings panel and keep working, but new work is not
     held up to keep them in step.
 71. **The five balance fixes:** decided December 28: on in the game. They are
     the running cost curve, the limit on signature stands, the storm clause on
@@ -2540,9 +2541,26 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Seen: with this fourth row the panel of choices is taller, so on a
     screen about 820 high the zone list shows five of its seven zones
     before it scrolls, and two at 720.
-    Open: should the panel be called "Settings" now that it holds more
-    than graphics? Should Motion and the graphics choices be remembered
-    the same way?
+    Both questions that were open here were decided the same day: see
+    123.
+123. **The panel is called Settings and remembers its choices (decided
+    and built December 30).** Asked whether the Graphics panel should
+    be renamed Settings, and whether Motion and the graphics choices
+    should be remembered between visits like Morning news, Alex said:
+    "Both yes". The panel's title is "Settings". Motion, Animals, Guests
+    and Crowd size are each kept in the browser under their own name
+    when the player presses them. A choice opens as the address asks,
+    or else as the player left it, or else as the page picked it
+    before: Motion on unless the system asks for less of it, realistic
+    animals and guests, and a crowd size that suits the device. A
+    remembered press wins over the system's wish for less motion. The
+    address has the last word for one visit and never changes what is
+    remembered. "Nobody" can only be asked for by the address and is
+    never remembered. Nothing of a fair is kept.
+    Not remembered, because nobody asked: Day and Night, the clock's
+    speed, and whether the Settings and Zones panels are open.
+    Open: should the clock's speed be remembered too? Should the Motion
+    button move from the header into Settings?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
