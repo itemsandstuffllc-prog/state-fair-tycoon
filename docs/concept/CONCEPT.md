@@ -2519,6 +2519,30 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     The report of the last day says that what is found after that night
     is on the season page, in the same words whatever is found.
     Open: are 60% and 30% the right points for the line?
+122. **The night's news opens by itself (decided and built December
+    30).** Asked whether the "This hour" panel should open by itself on
+    a morning when something was found, Alex said: "Yes and make a
+    setting for this". When a day arrives at 9:00 after a night with a
+    find, the panel is open without a press, on a wide screen and on a
+    phone. It stays as it was on a quiet morning, on day 1 and at any
+    later hour, and once the player closes it it stays closed for that
+    morning. It takes no keyboard focus, does not scroll the page or
+    touch the clock, and does not slide while Motion is off.
+    The setting is "Morning news" in the page's panel of choices:
+    "Opens by itself" or "Stays closed". A press is remembered in the
+    browser for the next visit, and the address can ask for either for
+    one visit (`news=closed`, `news=opens`). This is the first thing
+    the game keeps in the browser. Until now the rule was no browser
+    storage at all. The rule is now: one small module may keep a choice
+    about how a page behaves, by name, and nothing of a fair. The seed,
+    the plan and every order stay in the address, so the same address
+    plays the same fair for anybody. A test holds that.
+    Seen: with this fourth row the panel of choices is taller, so on a
+    screen about 820 high the zone list shows five of its seven zones
+    before it scrolls, and two at 720.
+    Open: should the panel be called "Settings" now that it holds more
+    than graphics? Should Motion and the graphics choices be remembered
+    the same way?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
