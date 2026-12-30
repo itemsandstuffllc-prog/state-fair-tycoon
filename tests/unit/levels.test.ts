@@ -245,12 +245,32 @@ describe('words that follow the level', () => {
     const at = (price: number, i: number): string => worthLine(price, scaleOf(price, 10, ALL[i]!.numbers)), near = 'it is about what this fair is worth to them, but a little above it, so they take a few points off.';
     const over = 'it is more than this fair is worth to them, and they take points off for it. You may take in more this year, but fewer guests come, and it can cost the fair in the seasons after.';
     expect([at(10.9, 0), at(10.9, 1)]).toEqual([`At $10.90 ${near}`, `At $10.90 ${over}`]); expect(at(11.1, 0)).toBe(`At $11.10 ${over}`);
-    expect(at(10.9, 2)).toBe('At $10.90 it is more than this fair is worth to them, and they take points off for it. You may take in more this year, but fewer guests come, even to a fair with a good name, and it can cost the fair in the seasons after.');
+    // On hard the sentence does not promise more money this year: there a price a tenth over already ends the season with less.
+    expect(at(10.9, 2)).toBe('At $10.90 it is more than this fair is worth to them, and they take points off for it. Fewer guests come, even to a fair with a good name, so it may not pay even this year, and it can cost the fair in the seasons after.');
+    for (const i of [0, 1]) expect(at(12.5, i)).toContain('You may take in more this year'); expect(at(12.5, 2)).not.toContain('take in more');
     expect(at(10.4, 2)).toBe(`At $10.40 ${near}`);
     // On standard nothing has moved.
     for (const price of [8, 10, 10.29, 10.4, 10.6, 12.5]) expect(scaleOf(price, 10, ALL[1]!.numbers)).toEqual(scaleOf(price, 10));
     expect(scaleOf(10, 10).band).toEqual([0.45, 0.55]);
   });
+
+  it('say of a price over the worth only what the season bears out: more money this year on standard, less on hard', async () => {
+    const SEEDS = [1, 2, 3, 4, 5, 6];
+    const gain = async (start: StartKind, level: Level, times: number): Promise<number> => {
+      let sum = 0;
+      for (const seed of SEEDS) {
+        const plain = settings({ seed, start, level }), opening = openFair(plain), worth = gateWorth(opening, policyFor(plain, opening));
+        const [own, over] = await Promise.all([playSeason(plain), playSeason(settings({ seed, start, level, plan: { gatePrice: Math.round(worth * times * 100) / 100 } }))]);
+        expect(worthLine(worth * times, scaleOf(worth * times, worth, T.levels[level])), `${start} ${level}`).toContain(level === 'hard' ? 'it may not pay even this year' : 'You may take in more this year');
+        sum += over.season.net - own.season.net;
+      }
+      return sum / SEEDS.length;
+    };
+    // Standard, the run-down fair: a quarter over still takes in more in its first season, as the sentence there says it may.
+    expect(await gain('rundown', 'standard', 1.25)).toBeGreaterThan(0);
+    // Hard, both fairs: a tenth over ends the first season with less than the manager's own price, and a quarter over with far less.
+    for (const start of ['rundown', 'today'] as const) { const tenth = await gain(start, 'hard', 1.1), quarter = await gain(start, 'hard', 1.25); expect(tenth, start).toBeLessThan(0); expect(quarter, start).toBeLessThan(tenth); }
+  }, 120_000);
   it('promise of lights, cameras and a curfew no more than each level gives', () => {
     const evening = { need: [2, 12, 20, 9, 1, 0], have: [0, 6, 10, 9, 1, 0], peak: [0, 30, 80, 10, 5, 0] }, N = T.nights;
     for (const { level, numbers } of ALL) {

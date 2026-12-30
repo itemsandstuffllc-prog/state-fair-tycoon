@@ -287,10 +287,11 @@ export function whoseBuses(own: boolean, managersDays: number, manager: ManagerI
 export const worthText = (worth: number): string => `Guests think an adult ticket to this fair is worth about ${formatPrice(worth)}.`;
 
 /** The sentence under the scale: how the price sits with what the fair offers, and what that does. */
-export function worthLine(price: number, { deal, costs, forgiven }: Pick<Scale, 'deal' | 'costs' | 'forgiven'>): string {
-  const at = `At ${formatPrice(price)}`;
+export function worthLine(price: number, { deal, costs, forgiven, steep }: Pick<Scale, 'deal' | 'costs' | 'forgiven' | 'steep'>): string {
+  const at = `At ${formatPrice(price)}`, even = forgiven ? '' : 'even to a fair with a good name, ';
   if (deal === 'good') return `${at} it is a good deal, so more of them come and no points are lost.`;
-  if (deal === 'over') return `${at} it is more than this fair is worth to them, and they take points off for it. You may take in more this year, but fewer guests come, ${forgiven ? '' : 'even to a fair with a good name, '}and it can cost the fair in the seasons after.`;
+  // Where guests stay home more steeply, as on hard, the sentence promises no more money this year: a price a tenth over already ends that season with less.
+  if (deal === 'over') return `${at} it is more than this fair is worth to them, and they take points off for it. ${steep ? `Fewer guests come, ${even}so it may not pay even this year, and` : `You may take in more this year, but fewer guests come, ${even}and`} it can cost the fair in the seasons after.`;
   return `${at} it is about what this fair is worth to them, ${costs ? 'but a little above it, so they take a few points off' : 'so no points are lost'}.`;
 }
 

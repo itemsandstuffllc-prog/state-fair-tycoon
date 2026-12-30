@@ -17,6 +17,8 @@ export interface Scale {
   costs: boolean;
   /** Whether guests of a fair with a good enough name forgive overcharging for the season. On hard no name is good enough. */
   forgiven: boolean;
+  /** Whether guests stay home more steeply on this level than by the plain rule. Then a price over the worth may not pay even in its first season. */
+  steep: boolean;
   /** Where the marker sits, 0 at the left end and 1 at the right. The worth itself is in the middle. */
   at: number;
   /** Where the middle band begins and ends. */
@@ -32,7 +34,7 @@ export const gateWorth = (opening: FairState, policy: Policy): number => fairGat
  */
 export function scaleOf(price: number, worth: number, level: LevelNumbers = STANDARD): Scale {
   const { about, reach } = PLAN.scale, { grace, trusted } = T.overcharge, off = price / worth - 1, over = off > about && overCharge(price, worth, level) > 0, place = (x: number): number => Math.min(1, Math.max(0, 0.5 + x / reach / 2));
-  return { deal: off < -about ? 'good' : over ? 'over' : 'about', costs: off > 0, forgiven: trusted + level.trusted <= T.reputation.max, at: place(off), band: [place(-about), place(Math.max(about, (grace + level.room) / worth))] };
+  return { deal: off < -about ? 'good' : over ? 'over' : 'about', costs: off > 0, forgiven: trusted + level.trusted <= T.reputation.max, steep: level.stayHome > 1, at: place(off), band: [place(-about), place(Math.max(about, (grace + level.room) / worth))] };
 }
 
 /** The other tickets that follow from the price of an adult one, in the simulation's own shares. */
