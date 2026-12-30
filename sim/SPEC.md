@@ -860,7 +860,7 @@ A share of the officers is the first season's number held for six seasons, with 
 
 ## Addendum 12: three difficulty levels (December 30)
 
-The designer's words, the measurements and the reasons are in `../design/balance/addendum-12-levels.md`. This section says how the simulation does it. A fair is started on `easy`, `standard` or `hard` and keeps the level for its whole run. **A level changes numbers and no rule.** All of them are in `levels` in `src/tunables.ts`, and `src/core/levels.ts` reads them. **On standard every earlier file must come out byte for byte the same.** The tables play the levels over `RULES_BEFORE_LEVELS`, the game's eight rules as they were when this was measured. Later the same day easy got calmer evenings and fewer breakdowns, and hard got `stayHome`, so that overcharging loses money there in the first season.
+The designer's words, the measurements and the reasons are in `../design/balance/addendum-12-levels.md`. This section says how the simulation does it. A fair is started on `easy`, `standard` or `hard` and keeps the level for its whole run. **A level changes numbers and no rule.** All of them are in `levels` in `src/tunables.ts`, and `src/core/levels.ts` reads them. **On standard every earlier file must come out byte for byte the same.** The tables play the levels over `RULES_BEFORE_LEVELS`, the game's eight rules as they were when this was measured. Later the same day easy got calmer evenings and fewer breakdowns, and hard got `stayHome`, so that overcharging loses money there in the first season. That afternoon `unrest` on easy went from 0.8 to 0.85 and `stayHome` on hard from 2.1 to 2.8, and the tables are those of the levels as they are now.
 
 ### M1. How a level reaches the simulation
 `newFair` takes the level as its seventh argument. It is optional, and left out it is standard. The state holds it in `FairState.level`, which is left out on standard, and `winter` and `collectLoan` carry it along. `levelOf(state)` gives its numbers, and any other name is an error. Every function that takes a level has standard as its default, so older callers need no change. A day keeps the numbers in `DayState.inputs.level`, left out on standard, so a saved day plays on as it was.
@@ -891,14 +891,14 @@ The luck is the same on every level: weather, faults, the draws of the night. So
 |---|---|---|---|
 | `moreMisses` | 1 | 0 | 0 |
 | `interest` | 0 | 0 | 0.04 |
-| `unrest` | 0.8 | 1 | 1.3 |
+| `unrest` | 0.85 | 1 | 1.3 |
 | `breakdowns` | 0.75 | 1 | 1.4 |
 | `repairHours` | 1 | 1 | 1.2 |
 | `repairBill` | 1 | 1 | 1.5 |
 | `finds` | 0.5 | 1 | 1.5 |
 | `room` | 0.7 | 0 | 0 |
 | `trusted` | 0 | 0 | 0.35 |
-| `stayHome` | 1 | 1 | 2.1 |
+| `stayHome` | 1 | 1 | 2.8 |
 
 All are design choices of the addendum.
 
@@ -909,5 +909,7 @@ All are design choices of the addendum.
 113 to 121 are the brief's L1 to L9, for the balanced manager at the run-down fair unless said. 113 standard named changes nothing. 114 easy is kinder than standard and standard than hard for every manager at both fairs, in money over six seasons, in how often the lender ends the run, and in the first season's money. 115 on easy the lender ends at most half as many runs, and at most two thirds as many for the default settings. 116 easy is still a game. 117 on hard the lender ends two to four times as many runs, and at most 35%. 118 on hard the loan is paid by season six in at least 40% of runs, and the next fair is reached at least a third as often as on standard. 119 no part of hard makes up over half of that. 120 the first payment on hard is not missed in at least 85% of runs. 121 today's fair, with no goal.
 
 122 to 131 came later the same day. E1 to E4 are about easy: 122 a fifth fewer nights with a restless or a tense zone, and rides down for the level's share less. 123 easy is still a game. 124 the earlier goals for the order of the levels hold. 125 today's fair, with no goal. H1 to H6 are about hard: 126 a quarter over the worth loses $50,000 to $300,000 in the first season at today's fair. 127 it does not gain at the run-down fair. 128 one 50 cent step costs under $40,000. 129 the loss grows with the price. 130 the greedy manager, with no goal. 131 nothing moves for a manager whose price never passes the grace.
+
+132 to 134 came that afternoon. On easy, on the same seeds: 132 the first season with no security ends at most $25,000 above the balanced manager's, and 133 it ends at least $2.0M under him over six seasons and is ended more often. On hard: 134 a price a tenth over the worth loses at least $5,000 in the first season at both fairs.
 
 They are ranges to steer by and not caps.

@@ -362,7 +362,7 @@ export function checkNightTargets(m: Record<string, number>): Target[] {
 }
 
 /**
- * Targets 113 to 131, Addendum 12: the first brief's L1 to L9, then E1 to E4 and H1 to H6 of the second. They are ranges to steer by. The balanced manager at the run-down fair unless said. In 114b a
+ * Targets 113 to 134, Addendum 12: the first brief's L1 to L9, E1 to E4 and H1 to H6 of the second, and E5, E6 and H7 of the third. They are ranges to steer by. The balanced manager at the run-down fair unless said. In 114b a
  * tie counts as in order, because the lender ends every run of some managers.
  */
 export function checkLevelTargets(m: Record<string, number>): Target[] {
@@ -409,6 +409,12 @@ export function checkLevelTargets(m: Record<string, number>): Target[] {
   rule('130', 'H5. The greedy manager on hard: first season, six seasons, how often the lender ends the run', 'no goal, so it always counts as hit', places.map(([p, fair]) => `${fair} ${g(p, 'greedy', 'now')}, before ${g(p, 'greedy', 'before')}`).join('; '), true);
   const quiet = places.flatMap(([p, fair]) => who.map(([w, name]) => ({ name: `${name} at ${fair}`, over: at(`lm_${p}_${w}_over`), moved: at(`lm_${p}_${w}_moved`), count: at(`lm_${p}_${w}_count`) }))), never = quiet.filter((x) => x.over === 0);
   rule('131', 'H6. Hard: runs that changed for managers whose price never passes the grace', 'none, and the balanced manager at the run-down fair is one of them', `${never.map((x) => `${x.name} ${num(x.moved)} of ${num(x.count)}`).join('; ')}. The balanced manager at today's fair does pass it: ${g('td', 'balanced', 'now')}, before ${g('td', 'balanced', 'before')}`, never.every((x) => x.moved === 0) && at('lm_rd_balanced_over') === 0);
+  // 132 to 134: the afternoon of the same day. Evenings a little less calm on easy, and a tenth over that loses money at once on hard. The two managers are set against each other on the same seeds.
+  const thin = (f: string) => v(`rd_no_security_easy_${f}`), well = (f: string) => v(`rd_same_easy_${f}`);
+  rule('132', 'E5. Easy: the first season with no security against the balanced manager\'s, on the same seeds', 'at most $25,000 above it', `${k0(thin('net1'))} against ${k0(well('net1'))}`, thin('net1') - well('net1') <= 25_000);
+  rule('133', 'E6. The same over six seasons, and how often the lender ends the run', 'at least $2.0M under it, and ended more often', `${mil(well('six') - thin('six'))} under, ended ${pct(thin('end'))} against ${pct(well('end'))}`, well('six') - thin('six') >= 2_000_000 && thin('end') > well('end'));
+  const tenth = places.map(([p]) => h(p, '10', 'gain1'));
+  rule('134', "H7. Hard: a price a tenth over the worth, first season against his own price, run-down and today's fair", 'at least $5,000 less at both', `${tenth.map(k0).join(' and ')}, before ${places.map(([p]) => k0(h(p, '10', 'gain1', 'before'))).join(' and ')}`, tenth.every((x) => x <= -5_000));
   return out;
 }
 

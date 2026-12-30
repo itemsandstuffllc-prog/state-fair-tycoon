@@ -1,6 +1,6 @@
 # Addendum 12: three difficulty levels
 
-Status: built into the balance simulation on December 30, 2026, and measured. Easy and hard were changed later the same day, and the last section has what changed and the numbers as they are now. Sections 1, 5 and 7 are up to date. Sections 2 to 4 are the measurements of that morning, before the change. The tables are in Part 12 of `sim/results/REPORT.md`, and the formulas are in the last section of `sim/SPEC.md`.
+Status: built into the balance simulation on December 30, 2026, and measured. Easy and hard were changed twice later the same day. Section 9 has the last change and the numbers as they are now. Sections 1 and 5 are up to date. Sections 2 to 4 are the first measurements, before either change, and section 8 is the first change. The tables are in Part 12 of `sim/results/REPORT.md`, and the formulas are in the last section of `sim/SPEC.md`.
 
 ## Where it comes from
 
@@ -14,16 +14,16 @@ The designer, on December 30, 2026: "We can have different difficulty levels". T
 |---|---|---|---|
 | Missed loan payments that are forgiven | 2 | 1 | 1 |
 | Interest a year | 8% | 8% | **12%** |
-| Tension in the evening builds | **20% less** | as usual | **30% faster** |
+| Tension in the evening builds | **15% less** | as usual | **30% faster** |
 | Rides are down | **25% less of the time** | as usual | **40% more of the time** |
 | A repair of 5 crew hours takes | 5 | 5 | **6** |
 | The bill for damage found in the morning | $12,000 to $34,000 | the same | **$18,000 to $51,000** |
 | Chance of a find after closing | **half** | as usual | **half as much again** |
 | A price over what the fair is worth goes unnoticed up to | **$1.00** | $0.30 | $0.30 |
 | Guests forgive overcharging for the season at a name of | 95% | 95% | **no name** |
-| Past that price guests stay home | as usual | as usual | **2.1 times as steeply** |
+| Past that price guests stay home | as usual | as usual | **2.8 times as steeply** |
 
-**Easy.** A second miss is a restructure like the first, with the same tenth added to the loan. The third ends the run. What adds to the tension of an evening adds a fifth less, and what calms it stays, so the same evening gets tense less easily. Rides are down a quarter less of the time.
+**Easy.** A second miss is a restructure like the first, with the same tenth added to the loan. The third ends the run. What adds to the tension of an evening adds 15% less, and what calms it stays, so the same evening gets tense less easily. Rides are down a quarter less of the time.
 
 **Hard, "higher interest".** The first payment is $555,000 and not $501,000. The rate counts everywhere the loan is worked out again.
 
@@ -39,7 +39,7 @@ The designer, on December 30, 2026: "We can have different difficulty levels". T
 
 The rare serious ride accident was left alone. It is pure luck, and more of it would not be fair.
 
-**Hard, overcharging.** On standard a fair with a name of 95% pays nothing extra in the first season for a high price. On hard it does. More guests stay home there for each dollar past the grace too, so a price a quarter over the worth loses money in the first season at both fairs. A price within the grace costs nothing, as on standard.
+**Hard, overcharging.** On standard a fair with a name of 95% pays nothing extra in the first season for a high price. On hard it does. More guests stay home there for each dollar past the grace too, so a price a tenth over the worth loses money in the first season at both fairs, and a higher one loses more. A price within the grace costs nothing, as on standard.
 
 ## 2. What was tried for hard
 
@@ -289,3 +289,85 @@ First season against the manager's own price, 1,000 seeds.
 
 1. **Is no security on easy too good?** It pays off the loan by season six in 93% of runs now, where it was 59%, and the lender ends 3%. In the first season it even brings more than the balanced plan, $211,000 against $168,000 on the same 200 seeds. Over six seasons it is $2.0M behind and it never reaches the next fair. Half the night officers does better than the manager's own number on easy at the run-down fair, by $56,000 in the first season. It did before this change too, by $44,000. With the evenings 15% calmer and not 20%, no security would end $2.7M behind over six seasons, the lender would end 6%, and its first season would be level with the balanced plan ($166,000 against $168,000).
 2. **Today's fair on hard is a little harder than you were told.** The lender ends 64% of the runs there and not 60%, because the manager's own price is already slightly over what that fair is worth.
+
+
+## 9. December 30, 2026, in the afternoon
+
+### The three answers
+
+1. Easy with no security earns too much in season one. Should the evenings be slightly less calm? **Yes.**
+2. Hard at today's fair is 64% lost and not 60%, because the manager's own $13.50 there is 20 cents over the line. Is that fine? **Yes.**
+3. On hard, a tenth over still gains $40,000 to $51,000 in season one and only loses over six seasons. Should it lose right away too? **Yes.**
+
+### What changed
+
+| | Number | This morning | Now |
+|---|---|---|---|
+| Easy | `unrest`, times what adds to the tension of an evening | 0.8 | **0.85** |
+| Hard | `stayHome`, times how steeply guests stay home for a price past the grace | 2.1 | **2.8** |
+
+Everything else is as it was, and so is standard, to the cent.
+
+### Hard: what was tried
+
+First season against the manager's own price, 1,000 seeds.
+
+| `stayHome` | Run-down fair, 10% over the worth | A quarter over | Today's fair, 10% over | A quarter over |
+|---|---|---|---|---|
+| 2.1, as before | $40,000 | -$107,000 | $51,000 | -$68,000 |
+| 2.6 | $6,000 | -$208,000 | -$3,000 | -$206,000 |
+| 2.7 | -$1,000 | -$228,000 | -$14,000 | -$234,000 |
+| **2.8** | **-$8,000** | **-$248,000** | **-$26,000** | **-$260,000** |
+| 2.9 | -$14,000 | -$268,000 | -$37,000 | -$286,000 |
+
+2.8 is the gentlest, in steps of a tenth, with which a tenth over loses at least $5,000 at both fairs. The run-down fair decides it.
+
+### What it does
+
+**The run-down fair.** This morning's number and the new one where it moved. Standard did not move and is in section 8.
+
+| Manager | Level | First season | Six seasons | Lender ends the run | Loan paid by season six | Next fair within ten |
+|---|---|---|---|---|---|---|
+| balanced | easy | $146,000 | $7.80M | 0.5% | 98% | 96% |
+| | hard | $90,000 | $4.68M | 23.6% | 73% | 39% |
+| cautious | easy | $25,000 | $4.30M | 3.5% | 70% | 5.5% |
+| | hard | -$18,000 | $1.80M | 58.5% | 32% | 0% |
+| default settings | easy | $198,000 | $2.56M, now $2.55M | 19.0% | 51% | 0% |
+| | hard | $136,000 | $0.79M | 85.5% | 12% | 0% |
+| greedy | easy | $819,000, now $790,000 | -$2.18M, now -$2.21M | 100% | 0% | 0% |
+| | hard | -$59,000, now -$202,000 | -$1.97M, now -$2.04M | 100% | 0% | 0% |
+| no security | easy | $211,000, now $166,000 | $5.76M, now $5.17M | 3.0%, now 6.0% | 93%, now 88% | 0% |
+| | hard | -$546,000 | -$1.10M | 100% | 0% | 0% |
+
+**Today's fair, balanced manager**
+
+| Level | First season | Six seasons | Lender ends the run | Loan paid by season six | Next fair within ten |
+|---|---|---|---|---|---|
+| easy | $1,109,000 | $4.61M, now $4.60M | 20.3% | 85% | 30% |
+| standard | $1,055,000 | $3.72M | 33.4% | 78% | 18% |
+| hard | $889,000, now $875,000 | $1.80M, now $1.68M | 64.1%, now 66.3% | 51%, now 50% | 1% |
+
+### The aims
+
+| | Aim | Measured | |
+|---|---|---|---|
+| 132 (A1) | Easy: no security ends the first season at most $25,000 above the balanced manager, on the same 200 seeds | $166,000 against $168,000 | hit |
+| 133 (A2) | The same over six seasons: at least $2.0M under him, and ended more often | $2.65M under. Ended 6.0% against 0.5% | hit |
+| 122a (A3) | Easy: restless and tense nights each a fifth fewer, both fairs, his own officers and half | 27% to 73% fewer restless, 42% to 88% fewer tense | hit |
+| A4 | 114b, 114c, 115a, 115b and 116 stay hit. The misses 114a and 122c get no worse | 5 of 5. 114a stays at 7 of 10, and 122c at 14% fewer | hit |
+| 121 (A5) | Today's fair on easy | no goal, the table above | |
+| 134 (B1) | Hard: a tenth over loses at least $5,000 in the first season at both fairs | $8,000 at the run-down fair and $26,000 at today's | hit |
+| 129 (B2) | A tenth, a quarter and half over: each ends worse than the lower price, run-down and today's fair | first season -$8,000, -$248,000, -$881,000 and -$26,000, -$260,000, -$1,473,000. Six seasons -$0.50M, -$4.05M, -$6.22M and -$1.97M, -$4.59M, -$8.04M | hit |
+| 128 (B3) | One 50 cent step over the worth costs under $40,000 | it still earns $42,000 at the run-down fair and $119,000 at today's. `stayHome` takes $37,000 and $38,000 of what it earned without it | hit |
+| 131 (B4) | Nothing moves where the price never passes the grace | 0 of 1,000 runs of the balanced manager and 0 of 600 of the cautious one, the default settings and no security, all at the run-down fair. 117 to 120 keep their values | hit |
+| 121 (B5) | The balanced manager at today's fair on hard | the lender ends 66.3% of his runs, where it was 64.1% | |
+| 130 (B6) | The greedy manager on hard | first season -$202,000 and not -$59,000 at the run-down fair, $257,000 and not $490,000 at today's. Over six -$2.04M and -$12.76M. Ended 100% as before | |
+
+The three known misses are the ones from before: 114a, 120 and 122c.
+
+**Where the line is on hard.** A price up to 30 cents over the worth costs nothing. One step of 50 cents over still gains in the first season at the run-down fair, and a tenth over, which is a dollar there, loses. A quarter over now loses about a quarter of a million dollars at both fairs.
+
+### For the designer
+
+1. **Today's fair on hard went up once more, from 64% to 66%.** It is the same cause that you said was fine: the manager's own price is 20 cents over the line there, and the line is steeper now.
+2. **Half the night officers still does a little better than the manager's own number on easy at the run-down fair,** by $55,000 in the first season, where it was $56,000. It was so before easy was changed at all. At today's fair half now does $14,000 worse, where it did $7,000 better this morning.

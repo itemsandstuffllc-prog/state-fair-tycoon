@@ -53,7 +53,9 @@ function levelsLab(n: number): Part {
   for (const [start, place, name] of PLACES) {
     const rows: Cell[][] = [];
     for (const [who, label, bot] of WHO) for (const level of LEVELS) {
-      const k = `lv_${place}_${who}_${level}`; book(M, k, play(who === 'balanced' ? n : few, start, bot, level));
+      const k = `lv_${place}_${who}_${level}`, rs = play(who === 'balanced' ? n : few, start, bot, level); book(M, k, rs);
+      // The balanced manager on the seeds of the other four, to set one of them against him season by season.
+      if (who === 'balanced') book(M, `lv_${place}_same_${level}`, rs.slice(0, few));
       rows.push([label, level, ...line(M, k)]);
     }
     tables.push({ id: start === 'rundown' ? '90a_levels' : '90b_levels_today', title: `The five managers on each level, ${name}`, columns: ['manager', 'level', ...COLUMNS], rows,

@@ -128,6 +128,14 @@ test('on easy a fair with no officers at night is still worse off than one with 
   for (const start of STARTS) { const net = (share: number) => total(seeds(40).map((k) => season(fair('easy', k, start), share).net)); assert.ok(net(1) > net(0), start); }
 });
 
+test('on easy a fair with no officers and no security at night does not out-earn a well run one in the first season, and ends well under it over six', () => {
+  // The well run fair on the same seeds. With evenings a fifth calmer, as they were on the morning of December 30, 2026, it came out $43,000 ahead.
+  const n = 200, first = (bot: typeof BOTS.balanced) => total(seeds(n).map((k) => runFair(k, bot, 1, fair('easy', k)).years[0]!.season.net)) / n;
+  const ahead = first(BOTS.no_security) - first(BOTS.balanced); assert.ok(ahead <= 25_000, String(ahead));
+  const six = (bot: typeof BOTS.balanced) => total(seeds(40).map((k) => runFair(k, bot, 6, fair('easy', k)).years.reduce((x, y) => x + y.season.net, 0))) / 40;
+  const behind = six(BOTS.balanced) - six(BOTS.no_security); assert.ok(behind >= 2_000_000, String(behind));
+});
+
 // --- Things that break ---
 
 test('rides are down for a longer share of the day on hard and a shorter one on easy, by the level\'s number', () => {
@@ -214,6 +222,13 @@ test('on hard a price a quarter over the worth loses money in the first season a
     const quarter = gain('hard', start, 0.25), half = gain('hard', start, 0.5); assert.ok(quarter < 0 && half < quarter, `${start} ${quarter} ${half}`);
     if (start === 'today') assert.ok(quarter < -50_000 && quarter > -300_000, String(quarter));
     for (const level of ['easy', 'standard'] as const) assert.ok(gain(level, start, 0.25, 10) > 0, `${start} ${level}`);
+  }
+});
+test('on hard a price a tenth over the worth loses money in the first season at both fairs too, less than a quarter over does, and on standard and easy it gains', () => {
+  for (const start of STARTS) {
+    const tenth = gain('hard', start, 0.1, 300), quarter = gain('hard', start, 0.25); assert.ok(tenth <= -5_000 && quarter < tenth, `${start} ${tenth} ${quarter}`);
+    assert.ok(tenth > -60_000, `${start} ${tenth}, no more than it takes`);
+    for (const level of ['easy', 'standard'] as const) assert.ok(gain(level, start, 0.1, 10) > 0, `${start} ${level}`);
   }
 });
 test('on hard one 50 cent step over the worth costs under $40,000 in the first season', () => {

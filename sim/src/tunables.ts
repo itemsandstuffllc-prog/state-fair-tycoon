@@ -1169,7 +1169,10 @@ export const TUNABLES = {
     easy: {
       moreMisses: 1, // missed loan payments forgiven on top of `loan.missesAllowed`. The designer's: a third miss ends the run and not the second
       interest: 0, // added to `loan.rate`
-      unrest: 0.8, // times what adds to the tension of a zone in an evening hour. What calms it stays. The designer's "calmer evenings". 0.9 leaves today's fair with half the officers too few calmer nights to notice, 17% fewer restless ones, and 0.7 takes most of the trouble away
+      // Times what adds to the tension of a zone in an evening hour. What calms it stays. The designer's "calmer evenings". It was 0.8 for the morning of December
+      // 30, 2026, and with that a fair with no security ended its first season $43,000 above a well run one. He took "slightly less calm evenings" that afternoon:
+      // with 0.85 the two are level. 0.9 leaves too few calmer nights to notice, 17% fewer restless ones at today's fair with half the officers
+      unrest: 0.85,
       breakdowns: 0.75, // times the share of the time that rides are down. The designer's "fewer breakdowns": a quarter less. Each tenth less is worth about $0.23M over six seasons at the run-down fair, and nothing in the aims asks for more than this
       repairHours: 1, // times the hours a crew needs for a fault of opening week or for damage found in the morning, in whole hours
       repairBill: 1, // times the bill for damage found in the morning, `nights.damage`
@@ -1189,9 +1192,10 @@ export const TUNABLES = {
       finds: 1.5, // his "thin security costs more after closing"
       room: 0,
       trusted: 0.35, // his "overcharging hurts in the first season": to 1.3, over the best name there is, so no name makes guests forgive it
-      // The designer's answer later that day, that a price a quarter over the worth should lose money on hard at a fair with a good name too. The gentlest in
-      // steps of 0.1 that takes at least $50,000 off the first season at today's fair (table 95). With 2 it takes $40,000, and with 1 it gained $239,000
-      stayHome: 2.1,
+      // The designer, on the afternoon of December 30, 2026: a price a tenth over the worth should lose money on hard in the first season too, and not only over
+      // six. The gentlest in steps of 0.1 with which it loses at least $5,000 at both fairs (table 95): $8,000 at the run-down one and $26,000 at today's. With 2.7
+      // it is $1,000 at the run-down fair. It was 2.1 that morning, set so that a quarter over lost money, and a tenth over still gained $40,000 and $51,000
+      stayHome: 2.8,
     },
   },
 } as const;
