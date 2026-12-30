@@ -2452,6 +2452,46 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     the hour panel; the last day's report does not say that its night
     is on the season page; the short-of-officers hint waits for the
     simulation to expose it.
+120. **Difficulty levels and the curfew, measured (Addendum 12, and
+    section 10 of Addendum 11).** In the simulation; the game has no
+    picker yet, so every fair is still on standard.
+    A level changes numbers and no rule. Easy: two missed loan payments
+    are forgiven (one on standard), half the finds after closing, and a
+    price up to $1.00 over the worth goes unnoticed ($0.30 on standard).
+    Hard: 12% interest (8%), tension builds 30% faster, rides are down
+    40% more of the time, a repair takes a fifth longer, damage found in
+    the morning costs half as much again, finds after closing are half
+    as likely again, and no name makes guests forgive overcharging.
+    Starting cash and the weather are the same on every level, and so is
+    the luck. Standard is byte for byte the game as it was.
+    Run-down fair, balanced manager, ten seasons, 1,000 seeds, easy /
+    standard / hard: first season $136,000 / $128,000 / $90,000; six
+    seasons $7.28M / $6.66M / $4.68M; the lender ends the run in 0.8% /
+    10.0% / 23.6%; the loan is paid by season six in 97% / 89% / 73%;
+    the next fair is reached within ten seasons in 90% / 83% / 39%. With
+    no security the lender ends 23.5% / 73% / 100% of runs. Today's
+    fair, balanced: the lender ends 25% / 33% / 60%.
+    11 of 13 goals hit. Missed: money over six seasons is not in order
+    for three managers who lose money every year (on easy they last a
+    year longer and lose that year too), and on hard the first loan
+    payment is made in 79% of runs against a wanted 85% (standard makes
+    it in 87%, so the goal could not hold beside "the lender ends two to
+    four times as many runs").
+    The curfew: a night with a curfew in force has 95%, 90% or 85% less
+    chance of a find (from 6, 8 or 9 PM), as far as officers enforce it.
+    A 9 PM curfew over six seasons, old to new: run-down fair with half
+    the night officers -$1.01M to -$0.19M (about even, as decided), with
+    his own officers -$1.70M to -$1.45M, with none -$0.32M unchanged;
+    today's fair with half the officers -$0.02M to +$0.49M. Half the
+    officers with a curfew stays $0.42M under his own plan.
+    A day now also tells which zones were short of officers that evening.
+    Open: is hard right at about one run in four lost? Should easy be
+    kinder in more than the forgiven payment, which is nearly all of it?
+    Should hard be offered at today's fair, where the lender ends 60% of
+    runs? Should overcharging on hard lose money in the first season at
+    a fair with a good name (a quarter over still gains $233,000 there,
+    against $488,000 on standard)? Is 85% off the finds too much for one
+    rule (cameras take 65%)?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
