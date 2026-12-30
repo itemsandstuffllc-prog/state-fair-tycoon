@@ -2594,6 +2594,24 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     one in season one and $2.7M behind over six? Is 64% at today's fair
     on hard fine, or should the manager charge what that fair is worth
     there? Should a tenth over lose at once on hard too (2.7 does it)?
+    Alex answered all three at 12:55 the same day: yes to the less calm
+    easy, 64% is fine, and yes, a tenth over should lose at once. See
+    126 once it is measured.
+125. **The clock's speed is remembered and Motion sits in Settings
+    (decided and built December 30).** Asked whether the clock's speed
+    should be remembered and whether the Motion button should move from
+    the header into Settings, Alex said yes to both. A press on 1x, 2x
+    or 4x is kept in the browser and the page opens at that speed, or
+    else at 1x. A remembered speed never starts the clock. Motion is
+    the first row of the Settings panel, "On" and "Off", remembered as
+    before. The panel's buttons are 34 pixels high now (36 on small
+    screens), so its five rows take 8 pixels more than four did, and
+    the zone list still shows all seven zones on a window 1903 by 907.
+    At 1366 by 820 it shows five and a half before it scrolls, at 1280
+    by 720 three.
+    Seen: where Settings starts closed (phones, touch screens, small
+    windows), Motion now takes two presses. The People test page keeps
+    its own Motion button.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
