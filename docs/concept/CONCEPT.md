@@ -2561,6 +2561,39 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     speed, and whether the Settings and Zones panels are open.
     Open: should the clock's speed be remembered too? Should the Motion
     button move from the header into Settings?
+124. **A kinder easy, and overcharging that loses on hard (Addendum 12,
+    section 8, measured December 30).** Alex's four answers: hard at
+    about one run in four lost is right; easy should be kinder in more
+    ways, "like calmer evenings and fewer breakdowns"; hard stays
+    offered at today's fair; and on hard, overcharging at a fair with a
+    good name should lose money in season one.
+    Easy: evenings get tense a fifth less easily, and rides are down a
+    quarter less of the time. Nights with a restless zone fall by 36%
+    or more and nights with a tense one by 56% or more. Run-down fair,
+    balanced manager, old to new: first season $136,000 to $146,000,
+    six seasons $7.28M to $7.80M, the lender ends 0.8% to 0.5% of runs,
+    the next fair is reached in 90% to 96%. Today's fair: the lender
+    ends 25.2% to 20.3%.
+    Hard: one new number makes guests stay home 2.1 times as steeply
+    for a price past what the fair is worth. A quarter over the worth,
+    first season, old to new: today's fair a gain of $239,000 to a loss
+    of $68,000, the run-down fair a gain of $124,000 to a loss of
+    $107,000. A tenth over still gains $40,000 to $51,000 in the first
+    season and loses over six. One 50 cent step costs nothing.
+    Standard did not move: 3,600 of 3,600 runs are the same.
+    Seen. On easy a fair with no security went from $4,000 to $211,000
+    in its first season, more than the balanced manager on the same
+    seeds ($168,000). Over six seasons it ends $2.0M behind, and the
+    lender ends 3% of its runs. At today's fair on hard the balanced
+    manager's own $13.50 is 20 cents past the grace (that fair is worth
+    $13.00), so the lender now ends 64.1% of those runs and not the
+    60.3% that Alex was told. One new known miss, 122c: the hours that
+    broken rides stand still fall 14% on easy, not a quarter.
+    Open: on easy, should evenings be a little less calm (0.85 for
+    0.8), which leaves a fair with no security level with a well-run
+    one in season one and $2.7M behind over six? Is 64% at today's fair
+    on hard fine, or should the manager charge what that fair is worth
+    there? Should a tenth over lose at once on hard too (2.7 does it)?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
