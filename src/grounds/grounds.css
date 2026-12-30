@@ -33,7 +33,7 @@ aside { position: fixed; left: var(--l); bottom: var(--b); display: grid; gap: 8
 aside > * { pointer-events: auto; }
 summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
 /* On a low screen the list scrolls, so it never reaches the header. */
-#zones { padding: 0 6px 6px; max-height: max(44px, calc(100vh - 623px)); overflow: auto; }
+#zones { padding: 0 6px 6px; max-height: max(44px, calc(100vh - 600px)); overflow: auto; }
 aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
 #zones button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; text-align: left; background: none; border-color: transparent; font-weight: 500; }
 #zones button:hover { background: #3f434d; }
