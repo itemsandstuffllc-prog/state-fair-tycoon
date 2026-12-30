@@ -21,6 +21,18 @@ export function readDay(query: string): DayAddress {
   };
 }
 
+/** Whether the hour panel opens by itself on a morning when something was found, or stays closed. */
+export type NewsSetting = 'opens' | 'closed';
+
+/** The choice that a word names, or null when it names none. */
+const asNews = (said: string | null): NewsSetting | null => (said === 'opens' || said === 'closed' ? said : null);
+
+/**
+ * The choice for the news of the night: what the page's address asks for, or else what the player chose on an earlier visit (`kept`). The panel opens by
+ * itself unless one of them says otherwise.
+ */
+export const newsAsked = (query: string, kept: string | null = null): NewsSetting => asNews(new URLSearchParams(query).get('news')) ?? asNews(kept) ?? 'opens';
+
 /** The address that opens one day of a season on the grounds page. `day` counts from 0 as the simulation does; the address counts from 1 as people do. `orders` are those given so far. */
 export function dayAddress(settings: Settings, day: number, orders: readonly KeptOrder[] = []): string {
   const { seed, start, ...more } = settingsQuery(settings);

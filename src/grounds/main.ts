@@ -1,6 +1,7 @@
 import { setUpCredits } from '../credits.ts';
 import { followDay, keepAddress, planAddress, readDay, seasonAddress } from '../day/address.ts';
 import { DayController } from '../day/controller.ts';
+import { setUpNews } from '../day/news.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
 import { onLevel } from '../labels.ts';
@@ -93,6 +94,7 @@ function setNight(on: boolean): void {
 function setMotion(on: boolean): void {
   moving = on;
   get('motion').setAttribute('aria-pressed', String(on));
+  document.body.dataset.motion = on ? 'on' : 'off';
   stale = true;
 }
 
@@ -203,10 +205,14 @@ setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 const look = weatherAsked(location.search), asked = readDay(location.search), day = new DayController(asked.settings, undefined, { orders: asked.orders });
 day.open(asked.day, true);
 if (asked.hour) day.goTo(asked.hour);
+const news = setUpNews(location.search);
+// The hour panel may open as the day arrives, so the page knows by then whether it may slide.
+setMotion(moving);
 const panels = new DayView(get('fair-day'), day, {
   weather: look,
   places: DAY.zones.map((id) => map.zones.find((z) => z.id === id)?.name ?? ''),
   onAddress: () => { keepAddress(followDay(location.search, day.settings, day.day, day.orders)); linkSeason(); },
+  newsOpens: () => news.opens,
   onPhase: (phase) => {
     clockGoal = phase === 'running' ? 1 : 0;
     // The buttons come back with the light the day left behind.

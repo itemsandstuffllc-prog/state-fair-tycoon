@@ -217,6 +217,9 @@ export const DAY_LABELS = {
   waiting: 'The gates open at 9:00. Press play to start the day.', minutes: 'min',
 };
 
+/** The words of the choice about the news of the night, in the panel of the page's choices. */
+export const NEWS_LABELS = { title: 'Morning news', opens: 'Opens by itself', closed: 'Stays closed' };
+
 /** The words on the panel of things a manager can change during a day. */
 export const CHANGE_LABELS = {
   title: 'Changes', before: 'From the day before', today: "Today's changes", none: 'None yet. A change takes hold at the next hour.', takeBack: 'Take back', less: 'Fewer', more: 'More', was: 'was',

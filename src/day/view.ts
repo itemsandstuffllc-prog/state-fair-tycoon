@@ -25,6 +25,8 @@ export interface DayHooks {
   weather?: Weather | null;
   /** The day, the ride inspection or the orders are others now, so the page's address has to follow. */
   onAddress?(): void;
+  /** Whether the hour panel opens by itself on a morning when something was found after closing. It does when this is left out. */
+  newsOpens?(): boolean;
   /** The day has left 9:00, ended or gone back to 9:00. */
   onPhase(phase: Phase): void;
 }
@@ -68,6 +70,9 @@ export class DayView {
   private readonly report = el('dialog', { id: 'day-report', class: 'card', 'aria-label': WORDS.report });
   private readonly reopen = el('button', { type: 'button', id: 'day-report-open', hidden: '' }, WORDS.report);
   private readonly sheets: Sheet[] = [];
+  private readonly hourSheet: Sheet;
+  /** True while the hour panel stands open because the morning opened it, and nobody has touched it since. */
+  private byItself = false;
   private phase: Phase | null = null;
   private waited = Infinity;
   private glowing = 0;
@@ -84,7 +89,7 @@ export class DayView {
     );
     this.pick.classList.add('card');
     this.hour.body.append(this.reopen);
-    this.addSheet('day-hour', WORDS.hour, this.hour.body);
+    this.hourSheet = this.addSheet('day-hour', WORDS.hour, this.hour.body);
     this.changes = new ChangesPanel(day, hooks.places, () => this.changed());
     this.addSheet('day-changes', CHANGE_LABELS.title, this.changes.body);
     this.fix = new FixPanel(day, () => this.changed());
@@ -99,11 +104,12 @@ export class DayView {
     this.go.addEventListener('click', () => this.toggle());
     for (const b of this.speeds) b.addEventListener('click', () => { day.speed(Number(b.dataset.speed)); this.refresh(); });
     this.pick.addEventListener('click', () => this.showList(!!this.list.hidden));
-    again.addEventListener('click', () => { day.again(); this.showList(false); this.changed(); });
+    again.addEventListener('click', () => { this.again(); this.showList(false); this.changed(); });
     this.list.addEventListener('click', (e) => {
       const chosen = (e.target as HTMLElement).closest<HTMLElement>('[data-day]')?.dataset.day;
       if (chosen === undefined) return;
       day.open(Number(chosen));
+      this.arrive();
       day.play();
       this.showList(false);
       this.changed();
@@ -111,8 +117,23 @@ export class DayView {
     this.list.addEventListener('keydown', (e) => { if (e.key === 'Escape') { this.showList(false); this.pick.focus(); } });
     document.addEventListener('pointerdown', (e) => { const at = e.target as Node; if (!this.list.contains(at) && !this.pick.contains(at)) this.showList(false); });
     this.reopen.addEventListener('click', () => this.showReport());
+    this.arrive();
     this.changed();
   }
+
+  /**
+   * Opens the hour panel when the day that has just come up at 9:00 has something found after closing, unless the player has chosen otherwise. On any other
+   * morning it puts away a panel that only an earlier morning had opened. It is called once for each arrival, and before the words are written, so that the
+   * panel's status region is there to tell them. The keyboard, the page and the clock stay as they are.
+   */
+  private arrive(): void {
+    const news = this.day.clock.hour === 0 && this.day.found.length > 0 && (this.hooks.newsOpens?.() ?? true);
+    if (news && !this.hourSheet.panel.classList.contains('open')) { this.openSheet(this.hourSheet, true); this.byItself = true; }
+    else if (!news && this.byItself) this.openSheet(this.hourSheet, false);
+  }
+
+  /** Puts the same day back to 9:00, where it arrives anew. */
+  private again(): void { this.day.again(); this.arrive(); }
 
   /** The light of the clock. The page uses it while a day runs. */
   get light(): Light { return clockLight(this.day.clock.hour, this.skyDay); }
@@ -125,7 +146,7 @@ export class DayView {
 
   /** Plays or holds the day. */
   toggle(): void {
-    if (this.day.over) this.day.again();
+    if (this.day.over) this.again();
     if (this.day.clock.playing) this.day.pause(); else this.day.play();
     this.changed();
   }
@@ -219,6 +240,7 @@ export class DayView {
     if (open && matchMedia(`(max-width: ${DAY.sheetWidth}px)`).matches) for (const other of this.sheets) if (other.panel !== panel) this.openSheet(other, false);
     // On a wide one two of them share the left side.
     if (open && LEFT.includes(panel.id)) for (const other of this.sheets) if (other.panel !== panel && LEFT.includes(other.panel.id) && other.panel.classList.contains('open')) this.openSheet(other, false);
+    if (panel === this.hourSheet.panel) this.byItself = false;
     panel.classList.toggle('open', open);
     button?.setAttribute('aria-pressed', String(open));
     document.body.classList.toggle('sheet-up', this.sheets.some((s) => s.panel.classList.contains('open')));
@@ -229,7 +251,7 @@ export class DayView {
     const { report } = this.day;
     if (!report) return;
     const again = el('button', { type: 'button' }, WORDS.again), close = el('button', { type: 'button', class: 'shut' }, WORDS.close);
-    again.addEventListener('click', () => { this.report.close(); this.day.again(); this.changed(); });
+    again.addEventListener('click', () => { this.report.close(); this.again(); this.changed(); });
     close.addEventListener('click', () => this.report.close());
     this.report.setAttribute('aria-label', reportTitle(this.day.settings.level));
     this.report.replaceChildren(el('header', {}, el('h2', {}, reportTitle(this.day.settings.level)), close), dayReport(report), el('footer', {}, again));

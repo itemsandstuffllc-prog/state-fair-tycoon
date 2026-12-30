@@ -47,8 +47,20 @@ describe('what the app imports', () => {
     expect(grounds.filter(([, source]) => importsOf(source).some((i) => i.startsWith('@sim/')))).toEqual([]);
     expect(rest.filter(([, source]) => importsOf(source).some((i) => i.includes('grounds/')))).toEqual([]);
   });
-  it('has no outside address and no browser storage', () => {
-    const app = Object.entries(files).filter(([f]) => f.startsWith('/src/'));
-    for (const [file, source] of app) expect(source, file).not.toMatch(/https?:\/\/|localStorage|sessionStorage|indexedDB|document\.cookie/);
+  it('has no outside address, and no browser storage but the one keeper of a choice of the player', () => {
+    const app = Object.entries(files).filter(([f]) => f.startsWith('/src/')), KEEPER = '/src/keeper.ts';
+    for (const [file, source] of app) {
+      expect(source, file).not.toMatch(/https?:\/\/|sessionStorage|indexedDB|document\.cookie/);
+      if (file !== KEEPER) expect(source, file).not.toMatch(/localStorage/);
+    }
+    // The keeper reads one named choice and writes one, each inside a try, and does nothing else with the browser's storage. The season, the plan and every
+    // order stay in the address, so the same address still plays the same fair for anybody.
+    const keeper = files[KEEPER]!.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    expect(keeper.match(/localStorage\S*/g)).toEqual(['localStorage.getItem(name);', 'localStorage.setItem(name,']);
+    expect(keeper.match(/\btry \{/g)).toHaveLength(2);
+    expect(importsOf(files[KEEPER]!)).toEqual([]);
+    // Only a choice about how the page behaves is handed to it: its names are in the page's own data, and no module of the simulation or of the season knows it.
+    const users = app.filter(([file, source]) => file !== KEEPER && importsOf(source).some((i) => resolve(file, i) === KEEPER)).map(([file]) => file);
+    expect(users).toEqual(['/src/day/news.ts']);
   });
 });

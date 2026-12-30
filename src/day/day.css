@@ -172,6 +172,8 @@ body[data-phase="running"] header .pair { display: none; }
   .sheet, #day-hour, #day-changes, #day-fix, #day-zone { left: var(--l); right: auto; bottom: calc(var(--b) + 66px); margin: 0; width: min(560px, 100vw - 270px); max-height: calc(100vh - 170px); }
 }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+/* The hour panel can open by itself, so it does not slide either while the page's own Motion is off. */
+body[data-motion="off"] #day-hour { transition: none; }
 #day-hour .tiles + .soft { margin: 8px 0 0; }
 
 /* What the night before left stands on its own above the story of the hour. */
