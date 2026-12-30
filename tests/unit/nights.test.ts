@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { NightFind, StartKind } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { beforeMorning, dayCosts, dayIncome, nightNotes, openingLine, seasonCosts, total } from '../../src/day-report.ts';
-import { COST_LABELS, ZONE_LABELS, foundText } from '../../src/labels.ts';
+import { COST_LABELS, MORNING_COST_LABEL, NOTHING_FOUND, QUIET_NIGHT, ZONE_LABELS, foundText, morningBillText } from '../../src/labels.ts';
 import { pricesOf } from '../../src/plan/plan.ts';
 import { openFair, playSeason, policyFor } from '../../src/season-run.ts';
 import type { Found, PlayedDay, SeasonRun } from '../../src/season-run.ts';
@@ -32,6 +32,17 @@ describe('what a morning found, in words', () => {
     const told = ZONE_LABELS.map((_, zone) => foundText(find(zone, {})).split(' was ')[0]);
     expect(told).toEqual(['Overnight a stand at the Gate Plaza', 'Overnight a stand on Food Row', 'Overnight a stand on the Midway', "Overnight a stand in Kids' Rides and Park", 'Overnight a stand in Barns and Exhibits', 'Overnight a stand in the Concert Hall']);
     ZONE_LABELS.forEach((name, zone) => { for (const kind of ['stand', 'damage', 'mess'] as const) { const text = foundText(find(zone, { kind, shut: true, what: 'building', cost: 33_999 })); expect(text).toContain(name); expect(text).toMatch(/^[A-Z][^\u2014\u2013;:]*\.$/); expect(text.length).toBeLessThan(150); } });
+  });
+});
+
+describe('what the grounds say of a night, on its morning and in the day report', () => {
+  it('is told plainly, by what happened and when', () => {
+    expect(QUIET_NIGHT).toBe('A quiet night. Everything is where it was.');
+    expect(MORNING_COST_LABEL).toBe('Found this morning, from the night before');
+    expect(morningBillText(17_212.6)).toBe('Day costs here include $17,213 for what was found this morning. It belongs to the night before, so the season page has it under the day before.');
+    for (const text of [QUIET_NIGHT, NOTHING_FOUND, morningBillText(33_999)]) { expect(text).toMatch(/^[A-Z][^\u2014\u2013;:]*\.$/); expect(text.length).toBeLessThan(150); }
+    // A mess is no theft and no damage, so the words for the bill name neither.
+    expect(`${MORNING_COST_LABEL} ${morningBillText(1)}`).not.toMatch(/theft|damage|stolen|broken/i);
   });
 });
 

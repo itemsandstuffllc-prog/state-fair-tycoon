@@ -39,9 +39,12 @@ export function standAfter(stand: Stand, orders: readonly Order[], state: DaySta
   return { officers, staff, crew };
 }
 
-/** Opens the next day of a season at 9:00 with the player's changes to people still in place. The simulation sees no difference to a manager who sends them there as the gates open. */
+/** What was damaged overnight, as something the player knows of at 9:00. The simulation shows it in the first hour, but the morning has told of it by then, so the list has it and takes orders for it. Nothing else that waits to turn up is touched. */
+const withDamage = (now: DayState['now'], day: number): DayState['now'] => (now.shake ? { ...now, shake: { ...now.shake, faults: now.shake.faults.map((f) => (f.overnight && f.day <= day ? { ...f, shown: true } : f)) } } : now);
+
+/** Opens the next day of a season at 9:00 with the player's changes to people still in place, and with the damage of the night on the list. The simulation sees no difference to a manager who sends them there as the gates open. */
 export function openAt(opening: FairState, policy: Policy, season: SeasonState, stand: Stand): DayState {
-  const { inputs, now } = openDay(opening, policy, season), lift = now.grounds?.chairlift;
+  const { inputs, now: opened } = openDay(opening, policy, season), now = withDamage(opened, inputs.ctx.day), lift = now.grounds?.chairlift;
   return {
     inputs,
     now: {

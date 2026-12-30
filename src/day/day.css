@@ -73,6 +73,8 @@ body[data-phase="running"] header .pair { display: none; }
 #day-report .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 12px 24px; }
 #day-report .pairs div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
 #day-report .pairs div:last-child { font-weight: 700; border: 0; }
+/* A long name wraps, its amount never gives way. */
+#day-report .pairs dd { flex: none; }
 
 /* The changes panel, and the list of what to fix in its place. */
 #day-changes, #day-fix { left: var(--l); top: calc(var(--t) + 72px); width: 336px; max-height: calc(100vh - 318px); min-height: 200px; translate: -20px 0; }

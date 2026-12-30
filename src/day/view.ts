@@ -2,7 +2,7 @@ import type { Weather } from '@sim/core/types.ts';
 import { weatherText } from '../day-report.ts';
 import { formatDay } from '../format.ts';
 import { CHANGE_LABELS, DAY_LABELS as WORDS } from '../labels.ts';
-import { DayTable, el } from '../page.ts';
+import { dayReport, el } from '../page.ts';
 import { FAIR_HOURS } from './clock.ts';
 import { ChangesPanel } from './changes-panel.ts';
 import type { DayController } from './controller.ts';
@@ -228,11 +228,10 @@ export class DayView {
   private showReport(): void {
     const { report } = this.day;
     if (!report) return;
-    const table = new DayTable(), again = el('button', { type: 'button' }, WORDS.again), close = el('button', { type: 'button', class: 'shut' }, WORDS.close);
-    table.add(report);
+    const again = el('button', { type: 'button' }, WORDS.again), close = el('button', { type: 'button', class: 'shut' }, WORDS.close);
     again.addEventListener('click', () => { this.report.close(); this.day.again(); this.changed(); });
     close.addEventListener('click', () => this.report.close());
-    this.report.replaceChildren(el('header', {}, el('h2', {}, WORDS.report), close), el('div', { class: 'scroll' }, table.element), el('footer', {}, again));
+    this.report.replaceChildren(el('header', {}, el('h2', {}, WORDS.report), close), dayReport(report), el('footer', {}, again));
     if (!this.report.open) this.report.showModal();
   }
 }

@@ -13,7 +13,7 @@ import { DayController } from '../../../src/day/controller.ts';
 import { standing } from '../../../src/day/orders.ts';
 import { DAY } from '../../../src/day/settings.ts';
 import faultWords from '../../../src/day/faults.json';
-import { NIGHT_COST_LABEL, PLAN_LABELS, RULE_LABELS, SECURITY_LABELS, ZONE_LABELS, bothRulesText, coverText, curfewText, foundText, dayPatrolNote, nightRuleText, planLine, securityIdeaText, securityLines, securityNote, securityBill, warningSteps, weightName, weightNote, whoseNight, whosePatrol, yearsLines } from '../../../src/labels.ts';
+import { MORNING_COST_LABEL, NIGHT_COST_LABEL, NOTHING_FOUND, PLAN_LABELS, QUIET_NIGHT, RULE_LABELS, SECURITY_LABELS, ZONE_LABELS, bothRulesText, coverText, curfewText, foundText, dayPatrolNote, morningBillText, nightRuleText, planLine, securityIdeaText, securityLines, securityNote, securityBill, warningSteps, weightName, weightNote, whoseNight, whosePatrol, yearsLines } from '../../../src/labels.ts';
 import { averageOf, forecastSeeds, inSlices, playForecast } from '../../../src/plan/forecast.ts';
 import type { Forecast } from '../../../src/plan/forecast.ts';
 import { KINDS, STRONGEST, coverMark, nightPlan, nightSeason, securityIdeas } from '../../../src/plan/nights.ts';
@@ -374,12 +374,12 @@ describe('the words of the Security tab', () => {
     expect(all).not.toContain('\u2014');
   }, 60_000);
   it('keep to the same rule on the season page and on the grounds, in every sentence about a night', () => {
-    const deep = (x: unknown): string[] => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(deep) : []), said: string[] = [NIGHT_COST_LABEL, RULE_LABELS.nights, ...deep(faultWords.overnight), faultWords.labels.found, faultWords.labels.thisMorning, faultWords.labels.never];
+    const deep = (x: unknown): string[] => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(deep) : []), said: string[] = [NIGHT_COST_LABEL, MORNING_COST_LABEL, QUIET_NIGHT, NOTHING_FOUND, morningBillText(12_345), RULE_LABELS.nights, ...deep(faultWords.overnight), faultWords.labels.found, faultWords.labels.thisMorning, faultWords.labels.never];
     ZONE_LABELS.forEach((_, zone) => { for (const kind of ['stand', 'damage', 'mess'] as const) for (const what of ['ride', 'building'] as const) for (const shut of [false, true]) said.push(foundText({ zone, kind, what, shut, cost: 12_345 })); });
     // And as the two pages have them, over a season with no night officers.
     const s = settings({ plan: { security: { night: NONE } } }), c = new DayController(s);
     let told = 0;
-    for (let d = 1; d < T.calendar.seasonDays; d++) { c.open(d); told += c.found.length; said.push(...c.found); c.goTo(1); if (d >= T.shakedown.monday) said.push(...deep(c.list)); }
+    for (let d = 1; d < T.calendar.seasonDays; d++) { c.open(d); told += c.found.length; said.push(...c.morning); c.goTo(1); if (d >= T.shakedown.monday) said.push(...deep(c.list)); }
     expect(told).toBeGreaterThan(8);
     const text = ZONE_LABELS.reduce((t, name) => t.replaceAll(name, ''), said.join('\n')).toLowerCase();
     for (const word of [...AGES, ...OTHERS_FORBIDDEN]) expect(text, word).not.toMatch(new RegExp(`\\b${word}`));

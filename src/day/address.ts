@@ -43,6 +43,18 @@ export function keepAddress(query: string): void { try { history.replaceState(nu
 /** The address of the season page with the settings of a day's season and the orders given in it. */
 export const seasonAddress = (settings: Settings, orders: readonly KeptOrder[] = []): string => `./index.html?${new URLSearchParams({ ...settingsQuery(settings), ...(orders.length > 0 ? { fix: writeOrders(orders) } : {}) })}`;
 
+// The planning page's button to run the season puts this in the address, and the season page takes it off as it arrives.
+const RUN = 'run';
+
+/** The address of the season page that also runs the season on arrival, for the planning page's button. */
+export const runAddress = (settings: Settings, orders: readonly KeptOrder[] = []): string => `${seasonAddress(settings, orders)}&${RUN}=1`;
+
+/** Whether the page's address asks to run the season on arrival. Only the planning page's button does. */
+export const runAsked = (query: string): boolean => new URLSearchParams(query).get(RUN) === '1';
+
+/** A page's address without the wish to run, so that a reload or a saved address waits for the player. */
+export function withoutRun(query: string): string { const q = new URLSearchParams(query); q.delete(RUN); return `?${q}`; }
+
 /** The address of the planning page with the settings of a season and the orders given in it. */
 export const planAddress = (settings: Settings, orders: readonly KeptOrder[] = []): string => seasonAddress(settings, orders).replace('./index.html', './plan.html');
 

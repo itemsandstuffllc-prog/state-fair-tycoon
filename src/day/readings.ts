@@ -3,7 +3,7 @@ import type { DayState } from '@sim/core/day.ts';
 import type { SeasonState } from '@sim/core/season.ts';
 import type { DayResult } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
-import { beforeMorning, dayCosts, dayIncome, total } from '../day-report.ts';
+import { beforeMorning, dayCosts, dayIncome, morningBill, total } from '../day-report.ts';
 import { FOOD_LINE_LABELS, OTHER_LINE_LABELS, RIDE_LINE_LABELS, ZONE_LABELS } from '../labels.ts';
 import { bookDay } from '../season-run.ts';
 import { DAY } from './settings.ts';
@@ -19,7 +19,7 @@ export interface Reading {
   /** The hour these numbers belong to, 0 is 9:00 to 10:00. */
   hour: number;
   guests: number; arrivals: number;
-  /** Dollars so far today. */
+  /** Dollars so far today. What the morning found is paid in the first hour. */
   income: number; costs: number; net: number;
   satisfaction: number;
   /** The longest lines, longest first. */
@@ -116,7 +116,7 @@ export const moodOf = (tension: number): Mood => (tension >= T.tension.red ? 'te
 /** Reads the last hour played. The states run from 9:00, one for each hour, and the season holds the days before this one. Whoever has the books of the hour already can hand them in. */
 export function readHour(states: readonly DayState[], season: SeasonState, books: DayResult = booksSoFar(states, season)): Reading {
   const after = states.at(-1)!, before = states.at(-2)!, { now } = after, hour = now.hour - 1;
-  const income = total(dayIncome(books)), costs = total(dayCosts(books));
+  const income = total(dayIncome(books)), costs = total(dayCosts(books)) + morningBill(season.days);
   return {
     hour, guests: now.hourlyCrowd[hour]!, arrivals: cameIn(after) - cameIn(before), income, costs, net: income - costs, satisfaction: books.satisfaction,
     lines: linesIn(before, after),

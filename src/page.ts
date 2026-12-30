@@ -1,7 +1,7 @@
 import { dayAddress } from './day/address.ts';
-import { dayCosts, dayIncome, nightNotes, openingLine, satisfactionItems, seasonCosts, total, weatherText } from './day-report.ts';
+import { dayIncome, nightNotes, openingLine, reportCosts, reportNet, satisfactionItems, seasonCosts, total, weatherText } from './day-report.ts';
 import { formatCount, formatDay, formatMoney, formatPercent, formatPoints } from './format.ts';
-import { REVENUE_LABELS, ruleLine, stormClauseLines } from './labels.ts';
+import { REVENUE_LABELS, morningBillText, ruleLine, stormClauseLines } from './labels.ts';
 import type { KeptOrder } from './day/faults.ts';
 import type { MoneyLine } from './day-report.ts';
 import type { PlayedDay, SeasonRun } from './season-run.ts';
@@ -52,13 +52,13 @@ export class DayTable {
       const head = el('thead', { role: 'rowgroup' }, el('tr', { role: 'row' }, ...names.map((n) => el('th', { scope: 'col', role: 'columnheader' }, n))));
       this.element.append(head, this.body);
     }
-    const income = dayIncome(result), costs = dayCosts(result), name = formatDay(result.day, result.dow);
+    const income = dayIncome(result), costs = reportCosts(day), name = formatDay(result.day, result.dow);
     const detailId = `day-${result.day}-detail`;
     const score = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': detailId, 'aria-label': `Satisfaction ${result.satisfaction.toFixed(1)}, show details` }, result.satisfaction.toFixed(1));
     const cells: (Node | string)[] = [
       this.settings ? el('a', { href: dayAddress(this.settings, result.day, this.orders), title: 'Watch this day on the grounds' }, name) : name, weatherText(day.context), formatCount(result.visitors),
       ...income.slice(0, MAIN_LINES).map((l) => formatMoney(l.amount)), formatMoney(total(income.slice(MAIN_LINES))),
-      formatMoney(total(costs)), formatMoney(result.contribution), score,
+      formatMoney(total(costs)), formatMoney(reportNet(day)), score,
       el('ul', {}, ...nightNotes(day).map((note) => el('li', {}, note))),
     ];
     const row = el('tr', { role: 'row', class: 'day' }, ...cells.map((cell, i) => i === 0
@@ -74,6 +74,13 @@ export class DayTable {
     });
     this.body.append(row, detail);
   }
+}
+
+/** The report of one day on the grounds: its row with the details, and a line on what its morning found if the fair paid for any of it. */
+export function dayReport(day: PlayedDay): HTMLElement {
+  const table = new DayTable();
+  table.add(day);
+  return el('div', { class: 'scroll' }, table.element, ...(day.bill ? [el('p', { class: 'soft', id: 'day-report-morning' }, morningBillText(day.bill))] : []));
 }
 
 /** The season summary: the main figures, then the full books on demand. */

@@ -25,6 +25,8 @@ export interface PlayedDay {
   found: Found[];
   /** The litter that guests met on the day, from 0 for none to 1 for the most there can be. */
   litter: number;
+  /** Only on the grounds, and only when there is one: what the fair paid on this day's morning for what the night before left. The season page has it under the day before. */
+  bill?: number;
 }
 
 /** What the storm clause did to a loan payment, as the simulation settled it. */

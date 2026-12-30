@@ -6,8 +6,8 @@ import { GAME_RULES } from '@sim/core/balance.ts';
 import type { BalanceSwitch, DayContext, DayResult, FairState, FaultBoard, Policy } from '@sim/core/types.ts';
 import { crowdIn } from '../crowd/numbers.ts';
 import type { HourCrowd } from '../crowd/numbers.ts';
-import { beforeMorning } from '../day-report.ts';
-import { foundText } from '../labels.ts';
+import { beforeMorning, morningBill } from '../day-report.ts';
+import { NOTHING_FOUND, QUIET_NIGHT, foundText } from '../labels.ts';
 import { bookDay, foundAfter, openFair, policyFor } from '../season-run.ts';
 import type { PlayedDay } from '../season-run.ts';
 import type { Settings } from '../settings.ts';
@@ -54,7 +54,7 @@ export class DayController {
   done: Given[] = [];
   /** Goes up whenever the day, its hour or its orders change. */
   version = 0;
-  /** The finished day, as the season page reports it but for what the next morning finds: nobody knows that yet. Null until 23:00. */
+  /** The finished day, as the season page reports it but for what the next morning finds: nobody knows that yet. What its own morning found is with it as a bill. Null until 23:00. */
   report: PlayedDay | null = null;
   private asked: Settings;
   private readonly opening: FairState;
@@ -135,6 +135,14 @@ export class DayController {
 
   /** What the night before left, in a sentence for each thing, at 9:00 and through the first hour. Empty after a quiet night and later in the day. */
   get found(): string[] { return this.readings.length > 1 ? [] : foundAfter(this.before[this.day]!).map(foundText); }
+
+  /** What the morning tells of the night before, at 9:00 and through the first hour: what was found, or that nothing was. After an evening with trouble it does not call the night quiet. Empty on day one, later in the day and where the rules have no nights. */
+  get morning(): string[] {
+    const last = this.before[this.day]!.days.at(-1);
+    if (this.readings.length > 1 || !last?.overnight) return [];
+    const { found } = this;
+    return found.length > 0 ? found : [last.incidents.length > 0 ? NOTHING_FOUND : QUIET_NIGHT];
+  }
 
   /** Every order up to now, with its day and hour, the waiting ones too, and those of the address for later. This is what the page's address carries. */
   get orders(): KeptOrder[] { return inOrder([...this.kept, ...this.queue.map(({ order }) => ({ day: this.day, hour: this.state.now.hour, order }))]); }
@@ -270,7 +278,10 @@ export class DayController {
         news: now.shake ? newsOf(boardOf(was)!, boardOf(this.state)!) : null,
       }));
     }
-    if (dayOver(this.state) && !this.report) { const { played } = bookDay(this.before[this.day]!, this.state); this.report = { ...played, result: beforeMorning(played.result), found: [] }; }
+    if (dayOver(this.state) && !this.report) {
+      const season = this.before[this.day]!, { played } = bookDay(season, this.state), bill = morningBill(season.days);
+      this.report = { ...played, result: beforeMorning(played.result), found: [], ...(bill > 0 ? { bill } : {}) };
+    }
     return due > from;
   }
 }

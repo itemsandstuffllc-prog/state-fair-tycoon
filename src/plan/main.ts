@@ -1,5 +1,5 @@
 import type { SeasonRun } from '../season-run.ts';
-import { dayAddress, keepAddress, planAddress, readDay, seasonAddress } from '../day/address.ts';
+import { dayAddress, keepAddress, planAddress, readDay, runAddress } from '../day/address.ts';
 import { fairName } from '../fair-name.ts';
 import { formatCount, formatMoney, formatPercent } from '../format.ts';
 import { PLAN_LABELS as W, busLine, dayText, forecastLines, forecastNote, forecastSpoken, ideaText, lotsText, priceText, stepText, ticketLine, whoseBuses, whoseLine, worthLine, worthText, yearsLines } from '../labels.ts';
@@ -121,7 +121,7 @@ function show(): void {
   get('reset').setAttribute('aria-disabled', String(ownPrices() === undefined));
   get('orders').textContent = given.length === 0 ? '' : same() ? W.ordersKept : W.ordersLeft;
   const now = settings(), orders = same() ? given : [];
-  for (const id of ['run-link', 'rate-run-link', 'crew-run-link', 'guard-run-link']) get<HTMLAnchorElement>(id).href = seasonAddress(now, orders);
+  for (const id of ['run-link', 'rate-run-link', 'crew-run-link', 'guard-run-link']) get<HTMLAnchorElement>(id).href = runAddress(now, orders);
   for (const id of ['grounds-link', 'rate-grounds-link', 'crew-grounds-link']) get<HTMLAnchorElement>(id).href = dayAddress(now, orders.at(-1)?.day ?? 0, orders);
   // This one always opens the first day.
   get<HTMLAnchorElement>('guard-open').href = dayAddress(now, 0, orders);

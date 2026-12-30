@@ -6,6 +6,7 @@ import { dayAddress, readDay, readOrders, seasonAddress } from '../../../src/day
 import { DayController } from '../../../src/day/controller.ts';
 import { listOf, matters, newsOf, verdictOf } from '../../../src/day/faults.ts';
 import type { FixItem, KeptOrder } from '../../../src/day/faults.ts';
+import { reportNet } from '../../../src/day-report.ts';
 import { foundText } from '../../../src/labels.ts';
 import { playSeason } from '../../../src/season-run.ts';
 import type { PlayedDay } from '../../../src/season-run.ts';
@@ -41,7 +42,7 @@ describe('the morning after a night', () => {
           c.goTo(h);
           const text = JSON.stringify([c.stories, c.list, c.report, c.readings, c.zones, c.carried, c.orders, dayAddress(c.settings, c.day, c.orders), seasonAddress(c.settings, c.orders)]);
           expect(text).not.toMatch(/overnight":\{|"finds"|Overnight/);
-          if (c.report) { expect(c.report.found).toEqual([]); expect(c.reading!.net).toBeCloseTo(c.report.result.contribution, 4); }
+          if (c.report) { expect(c.report.found).toEqual([]); expect(c.reading!.net).toBeCloseTo(reportNet(c.report), 4); }
           // Whatever the list has of damage was found on this morning or before.
           for (const f of faultBoard(c.state)!.faults) if (f.overnight) expect(f.showed!.day).toBeLessThanOrEqual(d);
         }

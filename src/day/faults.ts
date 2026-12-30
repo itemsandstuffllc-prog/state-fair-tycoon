@@ -158,7 +158,8 @@ function stateText(f: FaultView, b: FaultBoard): string {
 
 function costText(f: FaultView): string {
   const { exact } = words.kinds[f.kind], about = exact ? '' : W.about, values = { about, cost: money(f.cost, exact), lately: money(f.lately, exact) };
-  if (Math.round(f.cost) === 0) return open(f) ? W.noCost : '';
+  // The repairs of what was damaged overnight are paid for by the time it is on the list.
+  if (Math.round(f.cost) === 0) return open(f) && !f.overnight ? W.noCost : '';
   return fill(open(f) && Math.round(f.lately) > 0 ? W.cost : W.costOver, values);
 }
 

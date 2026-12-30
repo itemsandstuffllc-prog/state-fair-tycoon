@@ -1,5 +1,5 @@
 import { setUpCredits } from './credits.ts';
-import { dayAddress, keepAddress, planAddress, readDay, seasonAddress } from './day/address.ts';
+import { dayAddress, keepAddress, planAddress, readDay, runAsked, seasonAddress, withoutRun } from './day/address.ts';
 import { fairName } from './fair-name.ts';
 import { DayTable, el, seasonSummary } from './page.ts';
 import { HAND_LABELS, handLine, inspectionText, planLine, walkText } from './labels.ts';
@@ -89,8 +89,8 @@ get('controls').addEventListener('input', () => {
   const settings = readSettings();
   if (settings) keepAddress(`?${seasonAddress(settings, ordersFor(settings)).split('?')[1]!}`);
 });
-get('controls').addEventListener('submit', async (event) => {
-  event.preventDefault();
+/** Runs the season of the controls, unless one is running or the seed makes no sense. */
+async function begin(): Promise<void> {
   if (run.disabled) return;
   const settings = readSettings();
   if (!settings) {
@@ -107,4 +107,12 @@ get('controls').addEventListener('submit', async (event) => {
   } finally {
     run.disabled = false;
   }
-});
+}
+get('controls').addEventListener('submit', (event) => { event.preventDefault(); void begin(); });
+
+// The planning page's button has asked for the season already, so it needs no second press here. The wish is taken off the address first.
+if (runAsked(location.search)) {
+  keepAddress(withoutRun(location.search));
+  // On a phone the choices fill the screen, so the page moves on to the figures. On a wide one they are in sight already.
+  void begin().then(() => { get('summary').scrollIntoView({ block: 'nearest' }); });
+}

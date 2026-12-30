@@ -26,9 +26,10 @@ describe('an untouched day', () => {
       day.play();
       day.tick(1e6);
       // The evening knows nothing of what the next morning finds.
-      const evening = beforeMorning(wanted[d]!.result);
-      expect(day.report).toStrictEqual({ ...wanted[d], result: evening, found: [] });
-      expect(day.reading!.net).toBeCloseTo(evening.contribution, 4);
+      const evening = beforeMorning(wanted[d]!.result), bill = d === 0 ? 0 : wanted[d - 1]!.found.reduce((sum, f) => sum + f.cost, 0);
+      // It has the bill of the night before, which the season page has a day earlier.
+      expect(day.report).toStrictEqual({ ...wanted[d], result: evening, found: [], ...(bill > 0 ? { bill } : {}) });
+      expect(day.reading!.net).toBeCloseTo(evening.contribution - bill, 4);
       expect(day.reading!.satisfaction).toBeCloseTo(wanted[d]!.result.satisfaction, 9);
     }
   });

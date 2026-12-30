@@ -1,7 +1,7 @@
 import { TUNABLES } from '@sim/tunables.ts';
 import type { CostLines, DayContext, DayResult, SatisfactionLine, SeasonResult } from '@sim/core/types.ts';
 import { formatCount, formatHour, formatMoney } from './format.ts';
-import { COST_LABELS, INCIDENT_LABELS, NIGHT_COST_LABEL, SATISFACTION_LABELS, WEATHER_LABELS, ZONE_LABELS, foundText } from './labels.ts';
+import { COST_LABELS, INCIDENT_LABELS, MORNING_COST_LABEL, NIGHT_COST_LABEL, SATISFACTION_LABELS, WEATHER_LABELS, ZONE_LABELS, foundText } from './labels.ts';
 import type { PlayedDay } from './season-run.ts';
 
 /** A line of money with the name shown beside it. */
@@ -58,6 +58,17 @@ export function beforeMorning(day: DayResult): DayResult {
   const { overnight: _, ...rest } = day;
   return { ...rest, contribution: day.contribution + nightBills(day) };
 }
+
+/** What was found on the morning after the last of some days and what the fair paid for it, in dollars. 0 after a quiet night, and before the first day is over. */
+export const morningBill = (days: readonly DayResult[]): number => { const last = days.at(-1); return last ? nightBills(last) : 0; };
+
+/** What a day cost as its report has it. On the grounds the bill for what its morning found is a line of its own. */
+export function reportCosts({ result, bill }: Pick<PlayedDay, 'result' | 'bill'>): MoneyLine[] {
+  return [...dayCosts(result), ...(bill ? [{ label: MORNING_COST_LABEL, amount: bill }] : [])];
+}
+
+/** What a day left the fair as its report has it, after the bill for what its morning found. */
+export const reportNet = ({ result, bill = 0 }: Pick<PlayedDay, 'result' | 'bill'>): number => result.contribution - bill;
 
 /** Everything a season cost, line by line. What was found in the mornings has a line of its own, which the simulation books with the trouble of the evenings. */
 export function seasonCosts({ costs, nights }: Pick<SeasonResult, 'costs' | 'nights'>): MoneyLine[] {

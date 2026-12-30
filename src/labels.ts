@@ -45,6 +45,18 @@ export function foundText({ kind, zone, cost, what, shut }: Found): string {
   return `Overnight a ${what === 'ride' ? 'ride' : shut ? 'restroom' : 'building'} ${at} was damaged. Repairs cost ${bill}${shut ? ', and it stays closed until a crew has fixed it' : ''}.`;
 }
 
+/** What a morning says on the grounds when the night before it left nothing to find. */
+export const QUIET_NIGHT = 'A quiet night. Everything is where it was.';
+
+/** What a morning says instead when the evening before had trouble: that was no quiet night, so the morning says only that nothing was found. */
+export const NOTHING_FOUND = 'Nothing was found after closing.';
+
+/** The same bills in the report of a day on the grounds, which has them on the morning they are found. */
+export const MORNING_COST_LABEL = 'Found this morning, from the night before';
+
+/** Under the report of a day on the grounds: what of its costs was found that morning, and where the season page has it. */
+export const morningBillText = (bill: number): string => `Day costs here include ${formatMoney(bill)} for what was found this morning. It belongs to the night before, so the season page has it under the day before.`;
+
 /** Names for the lines of the satisfaction score. */
 export const SATISFACTION_LABELS: Record<SatisfactionLine | RestroomLine | FaultLine, string> = {
   start: 'Starting score', landmarks: 'Landmarks', shows: 'Concerts', food: 'Food on offer', clean: 'Clean grounds', fineDay: 'Fine weather',
