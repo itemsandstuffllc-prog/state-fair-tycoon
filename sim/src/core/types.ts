@@ -10,7 +10,7 @@ export type StartKind = 'today' | 'rundown';
 /** Addendum 12: how hard a fair is, picked when it is started and kept for its whole run. */
 export type Level = 'easy' | 'standard' | 'hard';
 /** The numbers of a level, see `levels` in the tunables. */
-export type LevelNumber = 'moreMisses' | 'interest' | 'unrest' | 'breakdowns' | 'repairHours' | 'repairBill' | 'finds' | 'room' | 'trusted';
+export type LevelNumber = 'moreMisses' | 'interest' | 'unrest' | 'breakdowns' | 'repairHours' | 'repairBill' | 'finds' | 'room' | 'trusted' | 'stayHome';
 export type LevelNumbers = Readonly<Record<LevelNumber, number>>;
 export type ProjectId = 'dairy' | 'chairlift' | 'park' | 'hall1' | 'hall2' | 'hall3';
 export type AssetId = 'midway' | 'chairlift' | 'hall' | 'days' | 'packages' | 'stages' | 'gates' | 'kids' | 'drinks' | 'drones' | 'butter';
@@ -481,7 +481,7 @@ export interface FairState {
   bought?: Purchases;
   /** Addendum 9: what is new this season. Only there with `balance.shakedown` on, from the second season. */
   fresh?: FreshThings;
-  /** Addendum 10: share of the public that stays away because of dear tickets in seasons past. Left out while there is none. Only with `balance.overcharge` on. */
+  /** Addendum 10: share of the public that stays away because of overcharging in seasons past. Left out while there is none. Only with `balance.overcharge` on. */
   grudge?: number;
   /** Addendum 12: the level the fair was started on. Left out on standard. It never changes. */
   level?: Level;

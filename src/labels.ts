@@ -21,9 +21,9 @@ import type { ManagerId, Settings } from './settings.ts';
 
 /** What each difficulty level means, in a line under the choice. */
 export const LEVEL_LINES: Record<Level, string> = {
-  easy: 'The lender forgives a second missed payment, less is stolen or broken after closing, and guests mind a high price less.',
+  easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',
   standard: 'The fair as it was meant to be played.',
-  hard: 'The loan costs more, evenings get tense faster, rides break down more often and repairs take longer. Thin security costs more after closing, and a good name does not make up for overcharging.',
+  hard: 'The loan costs more, evenings get tense faster, rides break down more often and repairs take longer. Thin security costs more, and a price well over what the fair is worth loses money that season.',
 };
 
 /** The line under the choice of a level: its name and what it means. */

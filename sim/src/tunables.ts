@@ -1118,13 +1118,13 @@ export const TUNABLES = {
     inspection: { perRide: 150, fewer: 0.25 }, // price for each ride, and how many fewer breakdowns through the first Sunday
   },
 
-  // Addendum 10: a ticket dearer than the fair is worth. Acts only with `balance.overcharge` on. The designer decided on December 29, 2026 that it "should
+  // Addendum 10: overcharging, a price over what the fair is worth. Acts only with `balance.overcharge` on. The designer decided on December 29, 2026 that it "should
   // hurt more", in the first season and over six. Every number here is a design choice of that addendum.
   overcharge: {
     grace: 0.3, // design choice, Addendum 10: dollars over the worth that nobody minds. A price rounded to 50 cents can be 25 cents off, so an honest manager never meets the rule. The other 5 keep what the rule takes at 50 cents over under $25,000
-    steeper: 0.203, // design choice, Addendum 10: extra slope of the price curve past the grace, on top of `demand.gateLinear`. The gentlest that leaves a quarter over at the run-down fair a third of the first-season gain it had. Any steeper and one dear season is harder to recover from
-    trusted: 0.95, // design choice, Addendum 10: name at which guests forgive a dear ticket for the season, the same as the next fair asks for. The extra slope is whole at `reputation.min` and none here. A healthy fair already pays with its name
-    grudge: 0.04, // design choice, Addendum 10: share of the public that stays away for each unit of the name that its floor swallowed because of the price. Small on purpose, about 2 guests in 1,000 for a quarter over: more, and one dear season costs over $0.5M in six
+    steeper: 0.203, // design choice, Addendum 10: extra slope of the price curve past the grace, on top of `demand.gateLinear`. The gentlest that leaves a quarter over at the run-down fair a third of the first-season gain it had. Any steeper and one season of overcharging is harder to recover from
+    trusted: 0.95, // design choice, Addendum 10: name at which guests forgive a high admission price for the season, the same as the next fair asks for. The extra slope is whole at `reputation.min` and none here. A healthy fair already pays with its name
+    grudge: 0.04, // design choice, Addendum 10: share of the public that stays away for each unit of the name that its floor swallowed because of the price. Small on purpose, about 2 guests in 1,000 for a quarter over: more, and one season of overcharging costs over $0.5M in six
     kept: 0.7, // design choice, Addendum 10: how much of that is left a year later, so a third of it is still there after three winters. `shunned` halves each year
   },
 
@@ -1164,20 +1164,21 @@ export const TUNABLES = {
   // Addendum 12: the three difficulty levels a fair can be started on. Asked for by the designer on December 30, 2026. This is the whole of each level: a
   // level changes these numbers and no rule. Every number says how it changes one from above, so `standard` is today's game: it adds nothing and multiplies
   // by one. What a number is for stands beside it under `easy`, and why it has its value on the level that uses it. All are design choices of that
-  // addendum, measured in tables 90 to 93.
+  // addendum, measured in tables 90 to 96.
   levels: {
     easy: {
       moreMisses: 1, // missed loan payments forgiven on top of `loan.missesAllowed`. The designer's: a third miss ends the run and not the second
       interest: 0, // added to `loan.rate`
-      unrest: 1, // times what adds to the tension of a zone in an evening hour. What calms it stays
-      breakdowns: 1, // times the share of the time that rides are down
+      unrest: 0.8, // times what adds to the tension of a zone in an evening hour. What calms it stays. The designer's "calmer evenings". 0.9 leaves today's fair with half the officers too few calmer nights to notice, 17% fewer restless ones, and 0.7 takes most of the trouble away
+      breakdowns: 0.75, // times the share of the time that rides are down. The designer's "fewer breakdowns": a quarter less. Each tenth less is worth about $0.23M over six seasons at the run-down fair, and nothing in the aims asks for more than this
       repairHours: 1, // times the hours a crew needs for a fault of opening week or for damage found in the morning, in whole hours
       repairBill: 1, // times the bill for damage found in the morning, `nights.damage`
       finds: 0.5, // times the chance of a find after closing, `nights.rate`. The designer's "fewer finds". Half is set here, so that a thin plan can be learned from
       room: 0.7, // dollars over what the fair is worth that nobody minds, on top of `overcharge.grace`. The designer's "more room". A dollar in all is set here, two steps of the price
       trusted: 0, // added to the name at which guests forgive a high price for the season, `overcharge.trusted`
+      stayHome: 1, // times how steeply guests stay home for a price past the grace, `overcharge.steeper`
     },
-    standard: { moreMisses: 0, interest: 0, unrest: 1, breakdowns: 1, repairHours: 1, repairBill: 1, finds: 1, room: 0, trusted: 0 },
+    standard: { moreMisses: 0, interest: 0, unrest: 1, breakdowns: 1, repairHours: 1, repairBill: 1, finds: 1, room: 0, trusted: 0, stayHome: 1 },
     hard: {
       moreMisses: 0,
       interest: 0.04, // the designer's "higher interest": 12% a year and not 8%, which is $54,000 more in each of the five payments
@@ -1188,6 +1189,9 @@ export const TUNABLES = {
       finds: 1.5, // his "thin security costs more after closing"
       room: 0,
       trusted: 0.35, // his "overcharging hurts in the first season": to 1.3, over the best name there is, so no name makes guests forgive it
+      // The designer's answer later that day, that a price a quarter over the worth should lose money on hard at a fair with a good name too. The gentlest in
+      // steps of 0.1 that takes at least $50,000 off the first season at today's fair (table 95). With 2 it takes $40,000, and with 1 it gained $239,000
+      stayHome: 2.1,
     },
   },
 } as const;

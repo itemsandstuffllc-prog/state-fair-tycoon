@@ -22,7 +22,7 @@ export function addToResults(lab: Lab, out: URL): void {
   const old = before(read('targets.csv'), FIRST), rows = toCsv({ columns: ['id'], rows: targets.map((t) => [t.id, t.name, t.goal, t.measured, t.hit ? 'hit' : 'missed', t.gap]) });
   const report = before(read('REPORT.md'), PART)
     .replace('The report has eleven parts.', 'The report has twelve parts.').replace('Parts 2 to 11 are Addenda 2 to 11,', 'Parts 2 to 12 are Addenda 2 to 12,')
-    .replace(/\n\| 12\. Three difficulty [^\n]*/, '').replace(/\n\| 11\. The nights [^\n]*/, (row) => `${row}\n| 12. Three difficulty levels | 113 to 121 | ${targets.filter((t) => t.hit).length} of ${targets.length} |`);
+    .replace(/\n\| 12\. Three difficulty [^\n]*/, '').replace(/\n\| 11\. The nights [^\n]*/, (row) => `${row}\n| 12. Three difficulty levels | 113 to 131 | ${targets.filter((t) => t.hit).length} of ${targets.length} |`);
   for (const t of lab.tables) writeFileSync(new URL(`${t.id}.csv`, out), toCsv(t));
   writeFileSync(new URL('targets.csv', out), old + rows.slice(rows.indexOf('\n') + 1));
   writeFileSync(new URL('REPORT.md', out), `${report.trimEnd()}\n\n${partTwelve(lab, targets)}`);

@@ -1,16 +1,16 @@
 manager,level,season 1 net $,first payment not missed %,put off by the storm clause %,six seasons $M,ten seasons $M,lender ends it within six %,within ten %,loan paid by season six %,next fair reached within ten %
-balanced,easy,1070000,95.8,6.8,3.88,6.69,13.3,25.2,80.2,19.7
+balanced,easy,1109000,96.1,6.6,4.61,8.44,9.1,20.3,85.1,30.4
 balanced,standard,1055000,95.6,6.9,3.72,6.36,23.3,33.4,78.2,18.2
-balanced,hard,912000,92.9,7.3,1.99,2.59,46.6,60.3,53.8,2.2
-cautious,easy,446000,86,6.5,1.82,2.51,32,48.5,48,6
+balanced,hard,889000,92.2,7.4,1.8,2.21,49.8,64.1,51.4,1.3
+cautious,easy,475000,86,6.5,2.43,3.63,25,39.5,53,12
 cautious,standard,440000,86,6.5,1.7,2.39,46.5,58.5,47,6
-cautious,hard,374000,83.5,6.5,0.75,0.85,68.5,80.5,24,0
-default settings,easy,527000,89,6.5,1.99,2.27,28.5,48,48,11.5
+cautious,hard,374000,83.5,6.5,0.75,0.84,68.5,80.5,24,0
+default settings,easy,579000,90,6.5,2.99,3.87,17.5,33.5,62.5,23.5
 default settings,standard,519000,88,6.5,1.81,2.15,44.5,56.5,46.5,11
 default settings,hard,400000,83,6.5,0.36,0.2,77,88,20,0.5
-greedy,easy,1959000,100,2.5,-15.95,-15.95,100,100,0,0
+greedy,easy,2316000,100,2,-15.39,-15.39,100,100,0,0
 greedy,standard,1881000,100,2.5,-9.81,-9.81,100,100,0,0
-greedy,hard,843000,89.5,6,-11.08,-11.08,100,100,0,0
-no security,easy,387000,79.5,6.5,-6.02,-6.03,99.5,100,0.5,0
+greedy,hard,490000,81.5,6.5,-12.31,-12.31,100,100,0,0
+no security,easy,803000,92,5.5,-3.81,-3.88,96.5,100,3,0
 no security,standard,316000,76.5,6.5,-3.56,-3.56,100,100,0.5,0
-no security,hard,-411000,44.5,6.5,-4.79,-4.79,100,100,0,0
+no security,hard,-431000,43.5,6.5,-4.86,-4.86,100,100,0,0

@@ -1,8 +1,9 @@
-/** Experiments 90 to 93 from Addendum 12: the three difficulty levels. No file access. */
+/** Experiments 90 to 96 from Addendum 12: the three difficulty levels. No file access. */
+import { createHash } from 'node:crypto';
 import { BOTS } from '../bots.ts';
 import { RULES_BEFORE_LEVELS } from '../core/balance.ts';
 import { fairGatePrice } from '../core/day.ts';
-import { LEVELS } from '../core/levels.ts';
+import { LEVELS, STANDARD } from '../core/levels.ts';
 import { newFair } from '../core/offseason.ts';
 import { runFair } from '../core/run.ts';
 import type { Bot, RunResult } from '../core/run.ts';
@@ -12,6 +13,7 @@ import type { FairState, Level, LevelNumber, Policy, SeasonResult, StartKind } f
 import { avg } from './lab.ts';
 import type { Cell, Lab, Table } from './lab.ts';
 import { mean, seeds, share } from './stats.ts';
+import { TUNABLES as T } from '../tunables.ts';
 
 const fix = (x: number, d = 2) => +x.toFixed(d) + 0;
 const pc = (x: number, d = 1) => fix(100 * x, d);
@@ -27,8 +29,8 @@ const PLACES: [StartKind, string, string][] = [['rundown', 'rd', 'the run-down f
 export const WHO: readonly [string, string, Bot][] = [['balanced', 'balanced', BOTS.balanced], ['cautious', 'cautious', BOTS.cautious], ['baseline', 'default settings', BOTS.baseline], ['greedy', 'greedy', BOTS.greedy], ['no_security', 'no security', BOTS.no_security]];
 /** What the designer asked for on each level, and the numbers that are behind it. */
 const PARTS: Record<'easy' | 'hard', readonly [string, string, readonly LevelNumber[]][]> = {
-  easy: [['misses', 'one more missed payment forgiven', ['moreMisses']], ['finds', 'fewer finds after closing', ['finds']], ['room', 'more room before overcharging counts', ['room']]],
-  hard: [['interest', 'higher interest', ['interest']], ['unrest', 'more unrest', ['unrest']], ['breaking', 'things that break hurt more', ['breakdowns', 'repairHours', 'repairBill']], ['finds', 'thin security costs more after closing', ['finds']], ['trusted', 'overcharging hurts at a fair with a good name too', ['trusted']]],
+  easy: [['misses', 'one more missed payment forgiven', ['moreMisses']], ['finds', 'fewer finds after closing', ['finds']], ['room', 'more room before overcharging counts', ['room']], ['unrest', 'calmer evenings', ['unrest']], ['breakdowns', 'fewer breakdowns', ['breakdowns']]],
+  hard: [['interest', 'higher interest', ['interest']], ['unrest', 'more unrest', ['unrest']], ['breaking', 'things that break hurt more', ['breakdowns', 'repairHours', 'repairBill']], ['finds', 'thin security costs more after closing', ['finds']], ['trusted', 'overcharging loses money', ['trusted', 'stayHome']]],
 };
 
 /** The few numbers of a run that the tables need. */
@@ -92,8 +94,64 @@ function firstSeasonLab(n: number): Part {
     { id: '93_wrong', title: 'What goes wrong on each level, first season', columns: ['fair', 'night officers', 'level', 'highest tension of a night', 'incidents in the evening', 'rides or buildings damaged overnight', 'paid for finds $', 'list empty on Friday %', 'what the faults cost $', 'points off for rides that are down', 'ride sales $', 'satisfaction'], rows: wrong, note: `The runs of table 92. What the faults cost is the estimate of the fault list, with overnight damage in it and its repair bills left out.` }] };
 }
 
+/** 94. How the evenings and the rides go on each level, in a first season. */
+function eveningsLab(n: number): Part {
+  const M: Record<string, number> = {}, rows: Cell[][] = [];
+  for (const [start, place, name] of PLACES) for (const [id, label, cover] of PLANS.slice(0, 3)) for (const level of LEVELS) {
+    const rs = seeds(n).map((s) => { const f = fair(s, start, level); return simulateSeason(f, plan(f, cover)); }), k = `le_${place}_${id}_${level}`, m = (f: (r: SeasonResult) => number) => avg(rs, f);
+    /** Nights of 12 on which some zone got at least this tense. */
+    const nights = (tension: number) => m((r) => r.days.filter((d) => Math.max(...d.peakTension) >= tension).length);
+    // The points off for rides that are down follow the share of the time they are down, in a straight line under its cap.
+    Object.assign(M, { [`${k}_restless`]: nights(T.tension.amber), [`${k}_tense`]: nights(T.tension.red), [`${k}_down`]: m((r) => mean(r.days.map((d) => -d.satisfactionLines.rides))), [`${k}_out`]: m((r) => r.days.reduce((x, d) => x + d.rideOutages, 0)) });
+    const v = (f: string) => M[`${k}_${f}`]!; rows.push([name, label, level, fix(v('restless')), fix(v('tense')), fix(v('down')), start === 'rundown' ? fix(v('out'), 1) : 'not counted']);
+  }
+  return { metrics: M, tables: [{ id: '94_evenings', title: 'The evenings and the rides on each level, first season', columns: ['fair', 'night officers', 'level', 'nights of 12 with a restless zone', 'nights of 12 with a tense zone', 'points off for rides that are down', 'hours that broken rides stood still'], rows,
+    note: `The balanced manager, ${n} seeds. Restless is a tension of ${T.tension.amber} or more, tense ${T.tension.red} or more. A tense night is a restless one too. Rides stand still by the hour only at a fair that plays the ride lines, and there a ride breaks once a day at most, so those hours move by less than the level's number. The points follow the share of the time that rides are down.` }] };
+}
+
+/** Everything of a hard fair but how steeply guests stay home: hard as it was before that number came. */
+const BEFORE = (Object.keys(STANDARD) as LevelNumber[]).filter((k) => k !== 'stayHome');
+const RULES: ['before' | 'now', readonly LevelNumber[] | undefined][] = [['before', BEFORE], ['now', undefined]];
+/** The balanced manager with the admission price of his first season held for good, as in table 81. */
+const holds = (price: (own: number, worth: number) => number): Bot => {
+  let first: number | null = null;
+  return { ...BOTS.balanced, policy: (s, last) => { const p = BOTS.balanced.policy(s, last); first ??= price(p.gatePrice, fairGatePrice(s, p, foodMarkets(s, p).offer)); return { ...p, gatePrice: first }; } };
+};
+const half = (x: number) => Math.round(2 * x) / 2;
+const PRICES: [string, string, () => Bot][] = [
+  ['own', 'his own', () => BOTS.balanced], ['worth', 'what the fair is worth', () => holds((_own, worth) => half(worth))], ['step', '50 cents over the worth', () => holds((_own, worth) => half(worth) + 0.5)],
+  ['10', '10% over the worth', () => holds((_own, worth) => half(1.1 * worth))], ['25', 'a quarter over the worth', () => holds((_own, worth) => half(1.25 * worth))], ['own25', 'a quarter over his own', () => holds((own) => half(1.25 * own))], ['50', 'half over the worth', () => holds((_own, worth) => half(1.5 * worth))],
+];
+
+/** 95 and 96. Overcharging on hard, with the number that makes it lose money and without it. */
+function hardPricesLab(n: number): Part {
+  const M: Record<string, number> = {}, prices: Cell[][] = [], managers: Cell[][] = [], few = Math.min(n, 200);
+  for (const [start, place, name] of PLACES) {
+    for (const [rule, only] of RULES) for (const [id, label, make] of PRICES) {
+      const k = `lh_${place}_${id}_${rule}`, own = `lh_${place}_own_${rule}`; let price = 0;
+      book(M, k, seeds(n).map((s) => { const bot = make(), f = fair(s, start, 'hard', only); price += bot.policy(f, null).gatePrice / n; return brief(runFair(s, bot, SIX, f)); }));
+      const gain = (f: string) => M[`${k}_${f}`]! - M[`${own}_${f}`]!; M[`${k}_gain1`] = gain('net1'); M[`${k}_gain6`] = gain('six');
+      prices.push([name, rule, label, fix(price), thousands(M[`${k}_net1`]!), thousands(gain('net1')), mil(M[`${k}_six`]!), mil(gain('six')), pc(M[`${k}_end`]!)]);
+    }
+    for (const [who, label, bot] of WHO) {
+      const count = who === 'balanced' ? n : few, k = `lm_${place}_${who}`;
+      // Everything of every season, but for the mark that says which numbers act. Only its print is kept: whole runs of 1,000 seeds do not fit in memory.
+      const print = (r: RunResult) => createHash('sha256').update(JSON.stringify(r.years.map(({ next, ...y }) => [y, { ...next, levelOnly: undefined }]))).digest('hex');
+      const [before, now] = RULES.map(([, only]) => seeds(count).map((s) => { const r = runFair(s, bot, YEARS, fair(s, start, 'hard', only)); return { ...brief(r), print: print(r), over: r.years.some((y) => y.season.overcharge) }; })) as [(Brief & { print: string; over: boolean })[], (Brief & { print: string; over: boolean })[]];
+      M[`${k}_moved`] = now.filter((r, i) => r.print !== before[i]!.print).length; M[`${k}_count`] = count; M[`${k}_over`] = now.filter((r) => r.over).length;
+      book(M, `${k}_before`, before); book(M, `${k}_now`, now);
+      const v = (rule: string, f: string) => M[`${k}_${rule}_${f}`]!; managers.push([name, label, `${M[`${k}_over`]} of ${count}`, `${M[`${k}_moved`]} of ${count}`, ...(['net1', 'six', 'end', 'loan6', 'next'] as const).flatMap((f) => RULES.map(([rule]) => (f === 'net1' ? thousands : f === 'six' ? mil : pc)(v(rule, f))))]);
+    }
+  }
+  return { metrics: M, tables: [
+    { id: '95_hard_prices', title: 'Overcharging on hard, one admission price held for six seasons', columns: ['fair', 'how steeply guests stay home', 'admission', 'price $', 'season 1 net $', 'against his own $', 'six seasons $M', 'against his own $M', 'lender ends it within six %'], rows: prices,
+      note: `The balanced manager on hard, ${n} seeds. "Before" is hard without its number for how steeply guests stay home, and "now" is hard as it is. Prices are in steps of 50 cents, as in the game, and every one but his own is held for good. A fair that improves is soon worth more than a price that is held, which costs money by itself over six seasons: the row for a price at the worth shows how much. At today's fair his own price is 50 cents over the worth.` },
+    { id: '96_hard_managers', title: 'What that number does to each manager on hard', columns: ['fair', 'manager', 'runs with a price past the grace', 'runs that changed', 'season 1 net $, before', 'now', 'six seasons $M, before', 'now', 'lender ends it within ten %, before', 'now', 'loan paid by season six %, before', 'now', 'next fair within ten %, before', 'now'], rows: managers,
+      note: `Ten seasons, ${n} seeds for the balanced manager and ${few} for the others. A run has changed when anything in any of its seasons differs in the last digit.` }] };
+}
+
 /** Everything of Addendum 12. */
 export function runLevelsLab(n: number): Lab {
-  const parts = [levelsLab(n), firstSeasonLab(Math.min(n, 300))];
+  const parts = [levelsLab(n), firstSeasonLab(Math.min(n, 300)), eveningsLab(Math.min(n, 300)), hardPricesLab(n)];
   return { tables: parts.flatMap((p) => p.tables), metrics: Object.assign({}, ...parts.map((p) => p.metrics)) };
 }

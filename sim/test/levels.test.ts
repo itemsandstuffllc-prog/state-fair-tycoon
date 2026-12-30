@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { BOTS } from '../src/bots.ts';
 import { GAME_RULES, RULES_BEFORE_LEVELS, RULES_BEFORE_NIGHTS } from '../src/core/balance.ts';
 import { seasonContexts } from '../src/core/context.ts';
-import { advanceHour, dayOver, playThrough } from '../src/core/day.ts';
+import { advanceHour, dayOver, fairGatePrice, playThrough } from '../src/core/day.ts';
 import { LEVELS, STANDARD, levelOf, loanRate } from '../src/core/levels.ts';
 import { afterClosing, nightChances } from '../src/core/nights.ts';
 import type { Evening } from '../src/core/nights.ts';
@@ -15,6 +15,7 @@ import { loanWarning } from '../src/core/readouts.ts';
 import { runFair } from '../src/core/run.ts';
 import { beginSeason, closeDay, finishSeason, openDay, simulateSeason } from '../src/core/season.ts';
 import { drawFaults, secondFault } from '../src/core/shakedown.ts';
+import { foodMarkets } from '../src/core/vendors.ts';
 import { notFinite } from '../src/runners/finite.ts';
 import { TUNABLES as T } from '../src/tunables.ts';
 import type { BalanceSwitch, FairState, Level, LevelNumber, LevelNumbers, Policy, SeasonResult, StartKind } from '../src/core/types.ts';
@@ -24,8 +25,8 @@ const seeds = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const total = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 const near = (a: number, b: number, d = 1e-9) => assert.ok(Math.abs(a - b) < d, `${a} is not ${b}`);
 const fair = (level?: Level, seed = 1, start: StartKind = 'rundown', rules: readonly BalanceSwitch[] = RULES_BEFORE_LEVELS): FairState => newFair(seed, start, undefined, undefined, undefined, rules, level);
-/** A hard fair on which only some of the level's numbers act. */
-const only = (keys: LevelNumber[], seed = 1, start: StartKind = 'rundown'): FairState => newFair(seed, start, undefined, undefined, undefined, RULES_BEFORE_LEVELS, 'hard', keys);
+/** A fair, on hard unless said, on which only some of the level's numbers act. */
+const only = (keys: LevelNumber[], seed = 1, start: StartKind = 'rundown', level: Level = 'hard'): FairState => newFair(seed, start, undefined, undefined, undefined, RULES_BEFORE_LEVELS, level, keys);
 const plan = (s: FairState, share = 1, change: Partial<Policy> = {}): Policy => { const p = BOTS.balanced.policy(s, null); return { ...p, security: { ...p.security, night: p.security.night.map((n) => n * share) }, ...change }; };
 const season = (s: FairState, share = 1, change: Partial<Policy> = {}): SeasonResult => simulateSeason(s, plan(s, share, change));
 
@@ -34,13 +35,13 @@ const season = (s: FairState, share = 1, change: Partial<Policy> = {}): SeasonRe
 test('there are three levels, and each has a number for everything a level can change', () => {
   assert.deepEqual([...LEVELS], ['easy', 'standard', 'hard']); assert.deepEqual(Object.keys(T.levels).sort(), [...LEVELS].sort());
   for (const level of LEVELS) assert.deepEqual(Object.keys(T.levels[level]), Object.keys(STANDARD));
-  assert.deepEqual({ ...STANDARD }, { moreMisses: 0, interest: 0, unrest: 1, breakdowns: 1, repairHours: 1, repairBill: 1, finds: 1, room: 0, trusted: 0 }, 'standard adds nothing and multiplies by one');
+  assert.deepEqual({ ...STANDARD }, { moreMisses: 0, interest: 0, unrest: 1, breakdowns: 1, repairHours: 1, repairBill: 1, finds: 1, room: 0, trusted: 0, stayHome: 1 }, 'standard adds nothing and multiplies by one');
 });
-test('easy is kinder in the three things the designer named and hard is harsher in the five, and neither touches the rest', () => {
+test('easy is kinder in the five things the designer named and hard is harsher in the five, and neither touches the rest', () => {
   const differ = (level: LevelNumbers) => (Object.keys(STANDARD) as LevelNumber[]).filter((k) => level[k] !== STANDARD[k]).sort();
-  assert.deepEqual(differ(EASY), ['finds', 'moreMisses', 'room']); assert.deepEqual(differ(HARD), ['breakdowns', 'finds', 'interest', 'repairBill', 'repairHours', 'trusted', 'unrest']);
-  assert.equal(EASY.moreMisses, 1); assert.ok(EASY.finds < 1 && EASY.room > 0);
-  for (const k of ['breakdowns', 'finds', 'repairBill', 'repairHours', 'unrest'] as const) assert.ok(HARD[k] > 1, k); assert.ok(HARD.interest > 0 && HARD.trusted > 0);
+  assert.deepEqual(differ(EASY), ['breakdowns', 'finds', 'moreMisses', 'room', 'unrest']); assert.deepEqual(differ(HARD), ['breakdowns', 'finds', 'interest', 'repairBill', 'repairHours', 'stayHome', 'trusted', 'unrest']);
+  assert.equal(EASY.moreMisses, 1); assert.ok(EASY.room > 0); for (const k of ['breakdowns', 'finds', 'unrest'] as const) assert.ok(EASY[k] > 0 && EASY[k] < 1, k);
+  for (const k of ['breakdowns', 'finds', 'repairBill', 'repairHours', 'stayHome', 'unrest'] as const) assert.ok(HARD[k] > 1, k); assert.ok(HARD.interest > 0 && HARD.trusted > 0);
 });
 test('a fair on standard, or with no level said, carries no mark of it and has the numbers of standard', () => {
   assert.deepEqual(fair('standard'), fair()); assert.ok(!('level' in fair()) && !('level' in openDay(fair(), plan(fair()), beginSeason(fair(), plan(fair()))).inputs));
@@ -98,12 +99,12 @@ test('on hard the lender asks for more each year, in the first payment and in ev
 
 // --- Unrest ---
 
-test('on hard the same evening gets tense faster: what adds to it adds more, and what calms it does not change', () => {
+for (const [level, X] of [['hard', HARD], ['easy', EASY]] as const) test(`on ${level} the same evening gets tense ${level === 'hard' ? 'faster' : 'less easily'}: what adds to it adds ${level === 'hard' ? 'more' : 'less'}, and what calms it does not change`, () => {
   // A mild day with a full day patrol starts the evening at the usual tension, and with no officers only the usual calm comes off.
   let looked = 0;
   for (const seed of seeds(6)) {
-    const [a, b] = [only([], seed), only(['unrest'], seed)].map((s) => { const p = plan(s, 0); p.security.dayOfficers = 400; let d = openDay(s, p, beginSeason(s, p)); while (d.now.hour <= T.calendar.nightStart) d = advanceHour(d); return d.now; }) as [ReturnType<typeof openDay>['now'], ReturnType<typeof openDay>['now']];
-    a.tension.forEach((t, z) => { const rise = t - T.tension.start + T.tension.calm; if (t <= 0 || b.tension[z]! >= 100 || rise < 0.5) return; near(b.tension[z]! - T.tension.start + T.tension.calm, HARD.unrest * rise, 1e-6); looked++; });
+    const [a, b] = [only([], seed), only(['unrest'], seed, 'rundown', level)].map((s) => { const p = plan(s, 0); p.security.dayOfficers = 400; let d = openDay(s, p, beginSeason(s, p)); while (d.now.hour <= T.calendar.nightStart) d = advanceHour(d); return d.now; }) as [ReturnType<typeof openDay>['now'], ReturnType<typeof openDay>['now']];
+    a.tension.forEach((t, z) => { const rise = t - T.tension.start + T.tension.calm; if (t <= 0 || b.tension[z]! <= 0 || b.tension[z]! >= 100 || rise < 0.5) return; near(b.tension[z]! - T.tension.start + T.tension.calm, X.unrest * rise, 1e-6); looked++; });
   }
   assert.ok(looked >= 6, String(looked));
 });
@@ -114,14 +115,27 @@ test('unrest alone brings tenser evenings and more trouble in them, and no other
   assert.deepEqual(b[0]!.days[0]!.hourlyCrowd.slice(0, 9), a[0]!.days[0]!.hourlyCrowd.slice(0, 9));
 });
 
+/** Nights of 12 on which some zone reached a tension, over some seasons. */
+const reached = (rs: SeasonResult[], tension: number) => total(rs.map((r) => r.days.filter((d) => Math.max(...d.peakTension) >= tension).length));
+test('on easy far fewer evenings turn restless or tense, at both fairs, with the manager\'s own officers and with half of them, and the day before 6 PM is the same', () => {
+  for (const start of STARTS) for (const share of [1, 0.5]) {
+    const at = (keys: LevelNumber[]) => seeds(60).map((k) => season(only(keys, k, start, 'easy'), share)), a = at([]), b = at(['unrest']);
+    for (const t of [T.tension.amber, T.tension.red]) { assert.ok(reached(a, t) > 0, `${start} ${share} ${t}`); assert.ok(reached(b, t) <= 0.8 * reached(a, t), `${start} ${share} ${t}: ${reached(b, t)} of ${reached(a, t)}`); }
+    assert.deepEqual(b[0]!.days[0]!.hourlyCrowd.slice(0, 9), a[0]!.days[0]!.hourlyCrowd.slice(0, 9)); assert.ok(total(b.map((r) => r.incidents.length)) <= total(a.map((r) => r.incidents.length)));
+  }
+});
+test('on easy a fair with no officers at night is still worse off than one with the manager\'s own', () => {
+  for (const start of STARTS) { const net = (share: number) => total(seeds(40).map((k) => season(fair('easy', k, start), share).net)); assert.ok(net(1) > net(0), start); }
+});
+
 // --- Things that break ---
 
-test('on hard rides are down for a longer share of the day, by the level\'s number', () => {
+test('rides are down for a longer share of the day on hard and a shorter one on easy, by the level\'s number', () => {
   for (const start of STARTS) for (const change of [{}, { shakedown: { inspection: true } }]) {
-    const down = (s: FairState) => openDay(s, plan(s, 1, change), beginSeason(s, plan(s, 1, change))).inputs.downtime; near(down(only(['breakdowns'], 1, start)), HARD.breakdowns * down(fair(undefined, 1, start)));
+    const down = (s: FairState) => openDay(s, plan(s, 1, change), beginSeason(s, plan(s, 1, change))).inputs.downtime; for (const [level, X] of [['hard', HARD], ['easy', EASY]] as const) near(down(only(['breakdowns'], 1, start, level)), X.breakdowns * down(fair(undefined, 1, start)));
   }
-  const outages = (keys: LevelNumber[]) => total(seeds(10).map((k) => total(season(only(keys, k)).days.map((d) => d.rideOutages)))); assert.ok(outages(['breakdowns']) > 1.1 * outages([]), 'each ride breaks once a day at most, so this grows by less');
-  const sales = (keys: LevelNumber[]) => total(seeds(5).map((k) => season(only(keys, k)).rideSpend)); assert.ok(sales(['breakdowns']) < sales([]));
+  const outages = (keys: LevelNumber[], level: Level = 'hard') => total(seeds(10).map((k) => total(season(only(keys, k, 'rundown', level)).days.map((d) => d.rideOutages)))); assert.ok(outages(['breakdowns']) > 1.1 * outages([]), 'each ride breaks once a day at most, so this moves by less'); assert.ok(outages(['breakdowns'], 'easy') < 0.9 * outages([]));
+  const sales = (keys: LevelNumber[], level: Level = 'hard') => total(seeds(5).map((k) => season(only(keys, k, 'rundown', level)).rideSpend)); assert.ok(sales(['breakdowns']) < sales([]) && sales(['breakdowns'], 'easy') > sales([]));
 });
 test('on hard the same faults turn up in opening week and take a crew longer', () => {
   let longer = 0;
@@ -180,10 +194,37 @@ test('easy leaves more room before overcharging counts, and past it the rule is 
 });
 test('on hard overcharging keeps guests away in the first season at a fair with a good name too, and on standard it does not', () => {
   for (const name of [0.95, 1, 1.2]) { assert.equal(staysHome(13, 10, name), 0); assert.ok(staysHome(13, 10, name, 1, HARD) > 0, String(name)); }
-  assert.equal(staysHome(13, 10, 0.8, 1, HARD), staysHome(13, 10, 0.8), 'at the poorest name it is whole on both'); assert.equal(staysHome(10, 10, 1, 1, HARD), 0);
+  assert.equal(staysHome(13, 10, 0.8, 1, { ...HARD, stayHome: 1 }), staysHome(13, 10, 0.8), 'at the poorest name it is whole on both, but for how steep it is'); assert.equal(staysHome(10, 10, 1, 1, HARD), 0);
   const high = { gatePrice: 17 }, crowd = (s: FairState, change: Partial<Policy>) => season(s, 1, change).visitors, off = (s: FairState): FairState => { const balance = { ...s.balance }; delete balance.overcharge; return { ...s, balance }; };
   const s = fair(undefined, 1, 'today'), h = only(['trusted'], 1, 'today');
   assert.equal(crowd(s, high), crowd(off(s), high)); assert.ok(crowd(h, high) < 0.99 * crowd(s, high)); assert.equal(crowd(h, { gatePrice: 13 }), crowd(s, { gatePrice: 13 }));
+});
+test('on hard more guests stay home for each dollar over the worth, by the level\'s number, and nobody extra does within the grace', () => {
+  const rate = (price: number, name: number, x: LevelNumbers) => -Math.log(1 - staysHome(price, 10, name, 1, x)), flat = { ...HARD, stayHome: 1 };
+  for (const price of [11, 12.5, 15]) for (const name of [0.8, 1, 1.2]) near(rate(price, name, HARD), HARD.stayHome * rate(price, name, flat));
+  for (const price of [8, 10, 10 + T.overcharge.grace]) for (const name of [0.8, 1, 1.2]) assert.equal(staysHome(price, 10, name, 1, HARD), 0);
+  assert.ok(staysHome(10.01 + T.overcharge.grace, 10, 0.8, 1, HARD) < 0.002, 'no cliff at the line'); assert.equal(EASY.stayHome, 1);
+  // The price itself, the points off for it and the grudge are the ones of standard. Only who comes is different.
+  const s = only(['stayHome']), p = plan(s, 1, { gatePrice: 12.5 }), a = simulateSeason(s, p), b = simulateSeason(fair(), p); assert.deepEqual(a.overcharge, b.overcharge); assert.ok(a.visitors < b.visitors);
+});
+/** The first season's money at a price some share over what the fair is worth, in the steps of the price control, against the manager's own plan. */
+const gain = (level: Level, start: StartKind, share: number, n = 60) => total(seeds(n).map((k) => { const s = fair(level, k, start), p = plan(s), high = { ...p, gatePrice: Math.round(2 * (1 + share) * fairGatePrice(s, p, foodMarkets(s, p).offer)) / 2 }; return simulateSeason(s, high).net - simulateSeason(s, p).net; })) / n;
+test('on hard a price a quarter over the worth loses money in the first season at both fairs, half over loses more, and on standard and easy a quarter over still gains', () => {
+  for (const start of STARTS) {
+    const quarter = gain('hard', start, 0.25), half = gain('hard', start, 0.5); assert.ok(quarter < 0 && half < quarter, `${start} ${quarter} ${half}`);
+    if (start === 'today') assert.ok(quarter < -50_000 && quarter > -300_000, String(quarter));
+    for (const level of ['easy', 'standard'] as const) assert.ok(gain(level, start, 0.25, 10) > 0, `${start} ${level}`);
+  }
+});
+test('on hard one 50 cent step over the worth costs under $40,000 in the first season', () => {
+  for (const start of STARTS) assert.ok(total(seeds(40).map((k) => { const s = fair('hard', k, start), at = (gatePrice: number) => season(s, 1, { gatePrice }).net, worth = Math.round(2 * fairGatePrice(s, plan(s), foodMarkets(s, plan(s)).offer)) / 2; return at(worth) - at(worth + 0.5); })) / 40 < 40_000, start);
+});
+test('the steeper rule leaves every run alone whose price never passes the grace, and those are all but the greedy manager at the run-down fair', () => {
+  const flat = (seed: number) => only((Object.keys(STANDARD) as LevelNumber[]).filter((k) => k !== 'stayHome'), seed), bare = (r: ReturnType<typeof runFair>) => r.years.map(({ next, ...y }) => [y, next.reputation, next.grudge]);
+  for (const who of ['balanced', 'cautious', 'baseline', 'no_security'] as const) for (const k of seeds(6)) {
+    const a = runFair(k, BOTS[who], 6, fair('hard', k)); assert.ok(a.years.every((y) => !y.season.overcharge), who); assert.deepEqual(bare(a), bare(runFair(k, BOTS[who], 6, flat(k))));
+  }
+  assert.ok(runFair(1, BOTS.greedy, 1, fair('hard')).years[0]!.season.visitors < runFair(1, BOTS.greedy, 1, flat(1)).years[0]!.season.visitors);
 });
 test('on easy a price within the wider room leaves no trace on the season', () => {
   const s = fair('easy'), worth = season(s, 1, { gatePrice: 15 }).overcharge!.worth, gatePrice = worth + T.overcharge.grace + EASY.room / 2, r = season(s, 1, { gatePrice });

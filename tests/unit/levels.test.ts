@@ -198,14 +198,14 @@ describe('words that follow the level', () => {
   it('name what each level changes, as the simulation has it, and nothing that it leaves alone', () => {
     const { easy, standard, hard } = T.levels;
     expect(LEVEL_LINES).toEqual({
-      easy: 'The lender forgives a second missed payment, less is stolen or broken after closing, and guests mind a high price less.',
+      easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',
       standard: 'The fair as it was meant to be played.',
-      hard: 'The loan costs more, evenings get tense faster, rides break down more often and repairs take longer. Thin security costs more after closing, and a good name does not make up for overcharging.',
+      hard: 'The loan costs more, evenings get tense faster, rides break down more often and repairs take longer. Thin security costs more, and a price well over what the fair is worth loses money that season.',
     });
     const changed = (level: object): string[] => Object.entries(level).filter(([k, n]) => n !== standard[k as 'finds']).map(([k]) => k);
-    expect(changed(easy)).toEqual(['moreMisses', 'finds', 'room']); expect(easy.moreMisses).toBe(1); expect(easy.finds).toBeLessThan(1); expect(easy.room).toBeGreaterThan(0);
-    expect(changed(hard)).toEqual(['interest', 'unrest', 'breakdowns', 'repairHours', 'repairBill', 'finds', 'trusted']);
-    for (const more of ['interest', 'unrest', 'breakdowns', 'repairHours', 'repairBill', 'finds', 'trusted'] as const) expect(hard[more], more).toBeGreaterThan(standard[more]);
+    expect(changed(easy)).toEqual(['moreMisses', 'unrest', 'breakdowns', 'finds', 'room']); expect(easy.moreMisses).toBe(1); for (const less of ['unrest', 'breakdowns', 'finds'] as const) expect(easy[less], less).toBeLessThan(1); expect(easy.room).toBeGreaterThan(0);
+    expect(changed(hard)).toEqual(['interest', 'unrest', 'breakdowns', 'repairHours', 'repairBill', 'finds', 'trusted', 'stayHome']);
+    for (const more of ['interest', 'unrest', 'breakdowns', 'repairHours', 'repairBill', 'finds', 'trusted', 'stayHome'] as const) expect(hard[more], more).toBeGreaterThan(standard[more]);
   });
   it('say when the lender ends a run only as the simulation does it', () => {
     // A season the fair cannot pay for, with the misses it already has.
@@ -263,15 +263,20 @@ describe('words that follow the level', () => {
     }
   });
   it('need nothing of their own for the list of what to fix: its times are the simulation\'s for the level', () => {
-    let later = 0;
+    let later = 0, higher = 0;
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       const [easy, plain, hard] = LEVELS.map((level) => { const c = new DayController(settings({ seed, level })); c.goTo(3); const board = faultBoard(c.state)!; expect(c.list!.items.map((i) => i.title).length).toBe(board.faults.length); return { list: c.list!.items, board }; });
-      expect(easy!.list).toEqual(plain!.list);
+      // Everything but the money is the same on easy: rides are down less there, so one that is shut costs a little more.
+      const unpriced = (list: typeof plain) => list!.list.map(({ cost, ...item }) => item);
+      expect(unpriced(easy)).toEqual(unpriced(plain));
+      // The money is told in the same words, and no figure on the easy list is smaller than the same one on standard.
+      const figures = (text: string): number[] => (text.match(/\d[\d,]*/g) ?? []).map((n) => Number(n.replace(/,/g, '')));
+      easy!.list.forEach((item, i) => { const was = plain!.list[i]!; if (figures(item.cost).length !== figures(was.cost).length) return; expect(item.cost.replace(/\d[\d,]*/g, '#')).toBe(was.cost.replace(/\d[\d,]*/g, '#')); figures(item.cost).forEach((n, k) => { expect(n, `${item.title}: ${item.cost} against ${was.cost}`).toBeGreaterThanOrEqual(figures(was.cost)[k]!); if (n > figures(was.cost)[k]!) higher++; }); });
       // The same things turn up on hard, and a crew needs longer.
       expect(hard!.board.faults.map((f) => [f.id, f.kind])).toEqual(plain!.board.faults.map((f) => [f.id, f.kind]));
       hard!.board.faults.forEach((f, i) => { if (f.done.day === 0 && f.trade && f.done.hour > plain!.board.faults[i]!.done.hour) { later++; const was = plain!.list.find((x) => x.place === i)!, now = hard!.list.find((x) => x.place === i)!; expect(now.title).toBe(was.title); expect(now.state).not.toBe(was.state); } });
     }
-    expect(later).toBeGreaterThan(3);
+    expect(later).toBeGreaterThan(3); expect(higher).toBeGreaterThan(0);
     expect(JSON.stringify(faultWords)).not.toMatch(/\b(\d+|two|three|four|five|six) (crew )?hours?\b/i);
   });
 });

@@ -362,7 +362,7 @@ export function checkNightTargets(m: Record<string, number>): Target[] {
 }
 
 /**
- * Targets 113 to 121, Addendum 12: the brief's L1 to L9. They are ranges to steer by. The balanced manager at the run-down fair unless said. In 114b a
+ * Targets 113 to 131, Addendum 12: the first brief's L1 to L9, then E1 to E4 and H1 to H6 of the second. They are ranges to steer by. The balanced manager at the run-down fair unless said. In 114b a
  * tie counts as in order, because the lender ends every run of some managers.
  */
 export function checkLevelTargets(m: Record<string, number>): Target[] {
@@ -388,6 +388,27 @@ export function checkLevelTargets(m: Record<string, number>): Target[] {
   rule('120', 'L8. The first season on hard: the loan payment is not missed', 'in at least 85% of runs', `${pct(rd('hard_paid1'))}, on standard ${pct(rd('standard_paid1'))}. The first season brings ${k0(rd('hard_net1'))} against ${k0(rd('standard_net1'))}`, rd('hard_paid1') >= 0.85);
   const td = (f: string, say: (x: number) => string) => all('td', 'balanced', f).map(say).join(', ');
   rule('121', "L9. Today's fair on easy, standard and hard", 'no goal, so it always counts as hit', `first season ${td('net1', k0)}; six seasons ${td('six', mil)}; ended ${td('end', pct)}; loan paid by season six ${td('loan6', pct)}; next fair ${td('next', pct)}`, true);
+  // 122 to 131: the brief of December 30, later the same day. Calmer evenings and fewer breakdowns on easy, and overcharging that loses money on hard.
+  const at = (k: string) => m[k]!, fall = (p: string, c: string, f: string, l = 'easy') => 1 - at(`le_${p}_${c}_${l}_${f}`) / Math.max(1e-9, at(`le_${p}_${c}_standard_${f}`)), E = T.levels.easy;
+  const nights = places.flatMap(([p, fair]) => [['own', 'his own officers'], ['half', 'half']].map(([c, name]) => ({ say: `${fair}, ${name}: restless ${num(at(`le_${p}_${c}_standard_restless`), 2)} to ${num(at(`le_${p}_${c}_easy_restless`), 2)}, tense ${num(at(`le_${p}_${c}_standard_tense`), 2)} to ${num(at(`le_${p}_${c}_easy_tense`), 2)}`, ok: fall(p, c!, 'restless') >= 0.2 && fall(p, c!, 'tense') >= 0.2 })));
+  rule('122a', 'E1. Easy: nights of 12 on which a zone turns restless and turns tense, first season, against standard', 'each at least a fifth fewer at both fairs, with his own officers and with half', nights.map((x) => x.say).join('; '), nights.every((x) => x.ok));
+  rule('122b', 'E1. Easy: how long rides are down, first season, against standard', `about ${pct(1 - E.breakdowns)} less, in the points off for it at both fairs`, `${pct(fall('rd', 'own', 'down'))} and ${pct(fall('td', 'own', 'down'))}`, places.every(([p]) => Math.abs(fall(p, 'own', 'down') - (1 - E.breakdowns)) <= 0.05));
+  rule('122c', 'E1. The same in the hours that broken rides stand still, run-down fair', 'the same share, within 5 points', `${pct(fall('rd', 'own', 'out'))}, ${num(at('le_rd_own_standard_out'))} hours to ${num(at('le_rd_own_easy_out'))}`, Math.abs(fall('rd', 'own', 'out') - (1 - E.breakdowns)) <= 0.05);
+  const by = (id: string) => out.find((t) => t.id === id)!, held = ['114b', '114c', '115a', '115b'];
+  rule('123', 'E2. Easy is still a game with calmer evenings: how far the greedy manager and the one with no security end under the balanced one', 'goal 116 stays hit: at least $1.0M each over six seasons', `${mil(rd('easy_six') - poor[0]![0])} and ${mil(rd('easy_six') - poor[1]![0])}. In the first season alone no security brings ${k0(v('rd_no_security_easy_net1'))} against ${k0(rd('easy_net1'))}`, by('116').hit);
+  rule('124', 'E3. Goals 114b, 114c, 115a and 115b, and the known miss 114a', 'the four stay hit, and 114a stays at 7 of 10 or better', `${held.filter((id) => by(id).hit).length} of 4 hit, 114a ${10 - money.length} of 10`, held.every((id) => by(id).hit) && money.length <= 3);
+  rule('125', "E4. Today's fair on easy, five managers", 'no goal, so it always counts as hit', who.map(([w, name]) => { const x = (f: string) => v(`td_${w}_easy_${f}`); return `${name}: first season ${k0(x('net1'))}, six seasons ${mil(x('six'))}, ended ${pct(x('end'))}, loan paid by season six ${pct(x('loan6'))}, next fair ${pct(x('next'))}`; }).join('; '), true);
+  const h = (p: string, price: string, f: string, r = 'now') => at(`lh_${p}_${price}_${r}_${f}`);
+  rule('126', "H1. Hard, today's fair, a price a quarter over the worth, first season against his own price", 'between $50,000 and $300,000 less', `${k0(h('td', '25', 'gain1'))}, before ${k0(h('td', '25', 'gain1', 'before'))}. A quarter over his own price ${k0(h('td', 'own25', 'gain1'))}, before ${k0(h('td', 'own25', 'gain1', 'before'))}`, h('td', '25', 'gain1') <= -50_000 && h('td', '25', 'gain1') >= -300_000);
+  rule('127', 'H2. The same at the run-down fair', 'no gain', `${k0(h('rd', '25', 'gain1'))}, before ${k0(h('rd', '25', 'gain1', 'before'))}`, h('rd', '25', 'gain1') <= 0);
+  const step = places.map(([p]) => h(p, 'step', 'net1') - h(p, 'worth', 'net1')), took = places.map(([p]) => h(p, 'step', 'net1', 'before') - h(p, 'step', 'net1'));
+  rule('128', 'H3. Hard: one 50 cent step over the worth, first season, run-down and today\'s fair', 'costs under $40,000', `it still earns ${step.map(k0).join(' and ')} more than a price at the worth. The steeper number took ${took.map(k0).join(' and ')} of that`, step.every((x) => x > -40_000) && took.every((x) => x < 40_000));
+  const chain = (f: string) => places.map(([p]) => ['10', '25', '50'].map((x) => h(p, x, f))), down = (xs: number[]) => xs.every((x, i) => i === 0 || x < xs[i - 1]!);
+  rule('129', 'H4. Hard: 10%, a quarter and half over the worth, against his own price', 'each higher price ends worse than the lower one, in the first season and over six, at both fairs', `first season ${chain('gain1').map((xs) => xs.map(k0).join(', ')).join(' and ')}; six seasons ${chain('gain6').map((xs) => xs.map(mil).join(', ')).join(' and ')}`, [...chain('gain1'), ...chain('gain6')].every(down));
+  const g = (p: string, w: string, r: string) => { const x = (f: string) => at(`lm_${p}_${w}_${r}_${f}`); return `${k0(x('net1'))}, ${mil(x('six'))}, ${pct(x('end'))}`; };
+  rule('130', 'H5. The greedy manager on hard: first season, six seasons, how often the lender ends the run', 'no goal, so it always counts as hit', places.map(([p, fair]) => `${fair} ${g(p, 'greedy', 'now')}, before ${g(p, 'greedy', 'before')}`).join('; '), true);
+  const quiet = places.flatMap(([p, fair]) => who.map(([w, name]) => ({ name: `${name} at ${fair}`, over: at(`lm_${p}_${w}_over`), moved: at(`lm_${p}_${w}_moved`), count: at(`lm_${p}_${w}_count`) }))), never = quiet.filter((x) => x.over === 0);
+  rule('131', 'H6. Hard: runs that changed for managers whose price never passes the grace', 'none, and the balanced manager at the run-down fair is one of them', `${never.map((x) => `${x.name} ${num(x.moved)} of ${num(x.count)}`).join('; ')}. The balanced manager at today's fair does pass it: ${g('td', 'balanced', 'now')}, before ${g('td', 'balanced', 'before')}`, never.every((x) => x.moved === 0) && at('lm_rd_balanced_over') === 0);
   return out;
 }
 
@@ -422,5 +443,6 @@ export const KNOWN_MISSES: Record<string, string> = {
   '98b': 'the balanced manager holds $13.50 at today\'s fair and the default settings hold $13, whatever the fair is worth, so both overcharge by their own rule there. The rule only meets them in the few runs where the name has slipped under 0.95, and costs them about nothing. At the run-down fair, where he asks what the fair is worth, no run changes',
   // Addendum 12.
   '114a': 'a run that the lender ends keeps the seasons it had. On easy a manager who loses money every year is allowed another year to lose it in, so his six seasons come out lower. The first season, which every run plays, is in order for all ten (114c)',
+  '122c': 'a ride breaks once a day at most, and at the run-down fair most of the old ones break on most days on any level. A quarter less wear on the day puts many of those off to a later hour and prevents the rest. The share of the time that the ride sales and the score go by falls by the whole quarter (122b)',
   '120': 'on standard the first payment is already missed in more than one run in eight, so hard could add hardly a run in a hundred. The lender ends a run only after a miss, so this and 117 cannot both hold: hard has to be felt in the money that pays the loan. A first miss does not end the run on any level',
 };
