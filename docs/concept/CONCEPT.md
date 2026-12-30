@@ -2436,6 +2436,22 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     of 99% the 51 cents over cost nothing on Standard. Being built:
     the simulation side as Addendum 12, and a polish pass on the night
     screens.
+119. **Night screens, polish (built December 30).** On the grounds the
+    first hour of a morning with nothing found says "A quiet night.
+    Everything is where it was."; when the evening before had trouble
+    it says "Nothing was found after closing." instead (the overseer's
+    wording: such a night was not quiet; 17 of 924 mornings played with
+    thin cover). The bill of a night is now in the report of the morning
+    that found it, as the cost line "Found this morning, from the night
+    before" with a sentence saying that the season page has it under
+    the day before, so the grounds' days add up to the season page but
+    for the last night, which has no morning there. "Run the season" on
+    the planning page runs it in one press; a reload or a saved address
+    still waits for the player. Damage found overnight is on the To fix
+    list from 9:00. Left: two finds push the Play button partly out of
+    the hour panel; the last day's report does not say that its night
+    is on the season page; the short-of-officers hint waits for the
+    simulation to expose it.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
