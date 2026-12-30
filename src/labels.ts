@@ -1,8 +1,9 @@
 import type { Department } from '@sim/core/day.ts';
-import type { BalanceSwitch, BalanceSwitches, CostLines, FaultLine, IncidentKind, RestroomLine, RevenueLines, SatisfactionLine, Weather } from '@sim/core/types.ts';
+import type { BalanceSwitch, BalanceSwitches, CostLines, FaultLine, IncidentKind, Level, RestroomLine, RevenueLines, SatisfactionLine, ShortZone, Weather } from '@sim/core/types.ts';
 import { ruleComplaints } from '@sim/core/nights.ts';
 import { TUNABLES } from '@sim/tunables.ts';
 import type { KeptOrder } from './day/faults.ts';
+import { DAY } from './day/settings.ts';
 import { formatCount, formatDay, formatHour, formatMoney, formatPercent } from './format.ts';
 import type { CrewIdea, CrewSeason, Mark, Payroll } from './plan/crews.ts';
 import type { Deal, Scale } from './plan/facts.ts';
@@ -13,10 +14,29 @@ import type { Crew, FullSecurity, NightRule, Plan, PricePart, Security, Size, Te
 import type { FoodRow, GradeList, RateRules, StandSeason } from './plan/stands.ts';
 import type { Years } from './plan/years.ts';
 import type { Found, LoanDelay } from './season-run.ts';
-import { MANAGERS } from './settings.ts';
-import type { ManagerId } from './settings.ts';
+import { LEVEL_NAMES, MANAGERS, STARTS } from './settings.ts';
+import type { ManagerId, Settings } from './settings.ts';
 
 // Plain words for the simulation's keys. The types make the build fail if the simulation adds a key that has no words here.
+
+/** What each difficulty level means, in a line under the choice. */
+export const LEVEL_LINES: Record<Level, string> = {
+  easy: 'The lender forgives a second missed payment, less is stolen or broken after closing, and guests mind a high price less.',
+  standard: 'The fair as it was meant to be played.',
+  hard: 'The loan costs more, evenings get tense faster, rides break down more often and repairs take longer. Thin security costs more after closing, and a good name does not make up for overcharging.',
+};
+
+/** The line under the choice of a level: its name and what it means. */
+export const levelLine = (level: Level): string => `${LEVEL_NAMES[level]}. ${LEVEL_LINES[level]}`;
+
+/** The level behind the name of a fair, for example on hard. Empty on standard, which needs no word. */
+export const onLevel = (level: Level = 'standard'): string => (level === 'standard' ? '' : `on ${LEVEL_NAMES[level].toLowerCase()}`);
+
+/** What kind of fair some settings are for, with its level when that is not standard. */
+export const fairText = ({ start, level }: Pick<Settings, 'start' | 'level'>): string => `${STARTS[start]} ${onLevel(level)}`.trimEnd();
+
+/** The heading over the report of a day on the grounds. */
+export const reportTitle = (level?: Level): string => [DAY_LABELS.report, onLevel(level)].filter((x) => x !== '').join(', ');
 
 /** Names for the kinds of weather. */
 export const WEATHER_LABELS: Record<Weather, string> = { fine: 'Fine', normal: 'Normal', hot: 'Hot', rain: 'Rain', storm: 'Storm' };
@@ -50,6 +70,26 @@ export const QUIET_NIGHT = 'A quiet night. Everything is where it was.';
 
 /** What a morning says instead when the evening before had trouble: that was no quiet night, so the morning says only that nothing was found. */
 export const NOTHING_FOUND = 'Nothing was found after closing.';
+
+/**
+ * What a morning says of the zones that were short of officers the evening before: by name, with about how many they had, and how many more there were. The
+ * zones in which something was `found` come first, and they are named from a smaller share missing, so that a find is followed by what there is to know of
+ * its own zone. After those come the shortest. Null when none was short enough for a line. `quiet` is for a morning that found nothing, so that the line
+ * follows on from the one that says so.
+ */
+export function shortText(short: readonly ShortZone[], quiet = false, found: readonly number[] = []): string | null {
+  const { least, named, there } = DAY.short, hit = (z: ShortZone): boolean => found.includes(z.zone);
+  const zones = short.filter((z) => z.share >= (hit(z) ? DAY.short.found : least)).sort((a, b) => Number(hit(b)) - Number(hit(a)) || b.share - a.share), more = zones.length - named;
+  if (zones.length === 0) return null;
+  const [first, ...others] = zones.slice(0, named).map(({ zone, share }) => ({ the: ZONE_NAMES[zone]!.the, had: there.find((t) => 1 - share <= t.upTo)! }));
+  // Two names that each hold an and of their own read badly in a row, so the second gets words of its own.
+  const next = others.map(({ the, had }) => `, and ${had === first!.had ? `so did ${the}` : `${the} had ${had.words}`}`).join('');
+  const text = `${first!.the} had ${first!.had.officers} it needed last evening${next}.${more > 0 ? ` ${formatCount(more)} more ${more === 1 ? 'zone was' : 'zones were'} short too.` : ''}`;
+  return quiet ? `Even so, ${text}` : `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
+/** Under the report of the last day on the grounds. That night has no morning there, so it says where the season has it. It says the same whatever will be found. */
+export const LAST_NIGHT = 'This was the last night of the fair. If anything is found after closing, the season page has it under this day.';
 
 /** The same bills in the report of a day on the grounds, which has them on the morning they are found. */
 export const MORNING_COST_LABEL = 'Found this morning, from the night before';
@@ -95,10 +135,10 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
 /** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */
 export function stormClauseLines(delay: LoanDelay | null): string[] {
   if (!delay) return [];
-  const { moved, due, lent, stormDays } = delay, what = due - moved < 0.5 ? `the whole ${formatMoney(due)} payment` : `${formatMoney(moved)} of the ${formatMoney(due)} payment`;
+  const { moved, due, lent, stormDays, rate } = delay, what = due - moved < 0.5 ? `the whole ${formatMoney(due)} payment` : `${formatMoney(moved)} of the ${formatMoney(due)} payment`;
   return [
     `The storm clause moved ${what} to next season, after ${formatCount(stormDays)} storm days. There is no penalty.`,
-    `What moved is paid off over the payments from then on, at the usual ${formatPercent(TUNABLES.loan.rate)} interest, and the last one comes a year later.`,
+    `What moved is paid off over the payments from then on, at the usual ${formatPercent(rate)} interest, and the last one comes a year later.`,
     ...(lent > 0 ? [`The fair ended the season ${formatMoney(lent)} short of cash. That was added to the loan too.`] : []),
   ];
 }
@@ -130,7 +170,7 @@ export const CARRY_LABELS = {
 /** What the season page says of the orders in its address before the season runs: that they are in it, or that they belong to another season. */
 export const HAND_LABELS = {
   kept: 'The orders you gave on the grounds are part of this season. The manager runs the days after your last one.',
-  left: 'The orders you gave on the grounds belong to another seed, start, manager or inspection, so this season leaves them out. Change it back and they return.',
+  left: 'The orders you gave on the grounds belong to another seed, start, level, manager or inspection, so this season leaves them out. Change it back and they return.',
 };
 
 /** Which days of a season were played by hand, and who runs the rest, or null when nobody gave an order. `manager` is the season's. */
@@ -244,10 +284,10 @@ export function whoseBuses(own: boolean, managersDays: number, manager: ManagerI
 export const worthText = (worth: number): string => `Guests think an adult ticket to this fair is worth about ${formatPrice(worth)}.`;
 
 /** The sentence under the scale: how the price sits with what the fair offers, and what that does. */
-export function worthLine(price: number, { deal, costs }: Pick<Scale, 'deal' | 'costs'>): string {
+export function worthLine(price: number, { deal, costs, forgiven }: Pick<Scale, 'deal' | 'costs' | 'forgiven'>): string {
   const at = `At ${formatPrice(price)}`;
   if (deal === 'good') return `${at} it is a good deal, so more of them come and no points are lost.`;
-  if (deal === 'over') return `${at} it is more than this fair is worth to them, and they take points off for it. You may take in more this year, but fewer guests come, and it can cost the fair in the seasons after.`;
+  if (deal === 'over') return `${at} it is more than this fair is worth to them, and they take points off for it. You may take in more this year, but fewer guests come, ${forgiven ? '' : 'even to a fair with a good name, '}and it can cost the fair in the seasons after.`;
   return `${at} it is about what this fair is worth to them, ${costs ? 'but a little above it, so they take a few points off' : 'so no points are lost'}.`;
 }
 
@@ -679,10 +719,10 @@ export function nightRuleText(rule: NightRule, teens: TeenRules = USUAL_TEENS): 
 
 /** The teen curfew: its price, and what it does and what guests think of it, for its hour or for any while there is none. */
 export function curfewText({ curfew }: Pick<TeenRules, 'curfew'>): { name: string; price: string; text: string } {
-  const costs = TEEN_HOURS.map((hour) => curfewCost({ curfew: hour })), complaints = complaintsText(ruleComplaints({ chaperone: false, curfew: curfew ?? TEEN_HOURS[0]! }));
+  const costs = TEEN_HOURS.map((hour) => curfewCost({ curfew: hour })), complaints = complaintsText(ruleComplaints({ chaperone: false, curfew: curfew ?? TEEN_HOURS[0]! })), off = TUNABLES.nights.curfew.quiet, quiet = curfew === null ? Math.max(...off) : off[TEEN_HOURS.indexOf(curfew)]!;
   return {
     name: SECURITY_LABELS.curfew, price: curfew === null ? `${formatMoney(Math.min(...costs))} to ${formatMoney(Math.max(...costs))}` : formatMoney(curfewCost({ curfew })),
-    text: `From ${curfew === null ? 'the hour you pick' : atHour(curfew)}, teens go home. The evenings can get calmer, but some families leave too, sales fall and there are ${curfew === null ? 'up to ' : ''}${complaints}. It needs as many officers as the chaperone rule. A later hour has a lower price and calms less.`,
+    text: `From ${curfew === null ? 'the hour you pick' : atHour(curfew)}, teens go home. The evenings can get calmer, but some families leave too, sales fall and there are ${curfew === null ? 'up to ' : ''}${complaints}. Fewer people are left at closing, which takes up to ${hundred(quiet)}% off the chance of theft and damage after closing. It needs as many officers as the chaperone rule, and does less with fewer. A later hour has a lower price and calms less.`,
   };
 }
 
@@ -691,7 +731,7 @@ export function bothRulesText({ rules, chaperoneHour, curfew }: Pick<FullSecurit
   if (!rules.chaperone || curfew === null) return '';
   const held = heldHours({ chaperoneHour, curfew });
   if (held.chaperone === null) return `Only the curfew counts, because it starts ${curfew < chaperoneHour ? 'first' : 'at the same hour'}. The chaperone rule does nothing and costs nothing.`;
-  return `Both rules hold, each for its own part of the evening: teens need an adult from ${atHour(held.chaperone)} and go home at ${atHour(curfew)}. The chaperone rule costs less, because it ends when the curfew starts.`;
+  return `Both rules hold, each for its own part of the evening: teens need an adult from ${atHour(held.chaperone)} and go home at ${atHour(curfew)}. The curfew can also make theft and damage after closing rarer. The chaperone rule costs less, because it ends when the curfew starts.`;
 }
 
 /** A name as it reads in the middle of a sentence. */

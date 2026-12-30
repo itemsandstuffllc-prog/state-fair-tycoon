@@ -11,7 +11,7 @@ import type { FixItem, KeptOrder } from '../../../src/day/faults.ts';
 import { HourPanel } from '../../../src/day/hour-panel.ts';
 import { dayCosts, dayIncome, reportCosts, reportNet, total } from '../../../src/day-report.ts';
 import { formatMoney } from '../../../src/format.ts';
-import { MORNING_COST_LABEL, NIGHT_COST_LABEL, foundText } from '../../../src/labels.ts';
+import { MORNING_COST_LABEL, NIGHT_COST_LABEL, foundText, shortText } from '../../../src/labels.ts';
 import { DayTable, dayReport } from '../../../src/page.ts';
 import { openFair, playSeason, policyFor } from '../../../src/season-run.ts';
 import type { PlayedDay } from '../../../src/season-run.ts';
@@ -40,7 +40,7 @@ describe('a quiet night', () => {
       const played = await days(s), c = new DayController(s);
       for (let d = 1; d <= LAST; d++) {
         // An evening with trouble was no quiet night, even when nothing was found after closing: the morning says only that.
-        const finds = played[d - 1]!.found.map(foundText), trouble = played[d - 1]!.result.incidents.length > 0, wanted = finds.length > 0 ? finds : [trouble ? NOTHING : QUIET];
+        const finds = played[d - 1]!.found.map(foundText), trouble = played[d - 1]!.result.incidents.length > 0, short = shortText(played[d - 1]!.result.overnight!.short, finds.length === 0, played[d - 1]!.found.map((f) => f.zone)), wanted = [...(finds.length > 0 ? finds : [trouble ? NOTHING : QUIET]), ...(short ? [short] : [])];
         if (finds.length > 0) found++; else if (trouble) afterTrouble++; else quiet++;
         c.open(d); expect(c.morning, `${nameOf(s)}, day ${d + 1}`).toEqual(wanted); expect(told(c).slice(0, -1)).toEqual(wanted);
         c.goTo(1); expect(c.morning).toEqual(wanted); expect(told(c).slice(0, -1)).toEqual(wanted);

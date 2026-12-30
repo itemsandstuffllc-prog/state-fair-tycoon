@@ -1,7 +1,7 @@
 import type { Weather } from '@sim/core/types.ts';
 import { weatherText } from '../day-report.ts';
 import { formatDay } from '../format.ts';
-import { CHANGE_LABELS, DAY_LABELS as WORDS } from '../labels.ts';
+import { CHANGE_LABELS, DAY_LABELS as WORDS, reportTitle } from '../labels.ts';
 import { dayReport, el } from '../page.ts';
 import { FAIR_HOURS } from './clock.ts';
 import { ChangesPanel } from './changes-panel.ts';
@@ -231,7 +231,8 @@ export class DayView {
     const again = el('button', { type: 'button' }, WORDS.again), close = el('button', { type: 'button', class: 'shut' }, WORDS.close);
     again.addEventListener('click', () => { this.report.close(); this.day.again(); this.changed(); });
     close.addEventListener('click', () => this.report.close());
-    this.report.replaceChildren(el('header', {}, el('h2', {}, WORDS.report), close), dayReport(report), el('footer', {}, again));
+    this.report.setAttribute('aria-label', reportTitle(this.day.settings.level));
+    this.report.replaceChildren(el('header', {}, el('h2', {}, reportTitle(this.day.settings.level)), close), dayReport(report), el('footer', {}, again));
     if (!this.report.open) this.report.showModal();
   }
 }

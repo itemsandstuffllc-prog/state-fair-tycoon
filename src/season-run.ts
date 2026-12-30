@@ -1,6 +1,7 @@
 import { BOTS } from '@sim/bots.ts';
 import { GAME_RULES } from '@sim/core/balance.ts';
 import { advanceHour, dayOver } from '@sim/core/day.ts';
+import { loanRate } from '@sim/core/levels.ts';
 import { collectLoan, newFair, winter } from '@sim/core/offseason.ts';
 import { beginSeason, closeDay, finishSeason, openDay } from '@sim/core/season.ts';
 import { crewsFrom, openingOffers } from '@sim/core/shakedown.ts';
@@ -39,6 +40,8 @@ export interface LoanDelay {
   lent: number;
   /** The days with a storm in the season. */
   stormDays: number;
+  /** The interest of a year on this fair's loan, as a share of what is owed. It follows the level. */
+  rate: number;
 }
 
 /** A finished season one, settled with the lender. */
@@ -66,9 +69,9 @@ export interface RunHooks {
   pause?(): Promise<void>;
 }
 
-/** The fair a season opens with, under the game's own rules unless others are given. The simulation's defaults for everything else. */
+/** The fair a season opens with, on the level of the settings and under the game's own rules unless others are given. The simulation's defaults for everything else. */
 export function openFair(settings: Settings, rules: readonly BalanceSwitch[] = GAME_RULES): FairState {
-  return newFair(settings.seed, settings.start, undefined, undefined, undefined, rules);
+  return newFair(settings.seed, settings.start, undefined, undefined, undefined, rules, settings.level);
 }
 
 /** What the ride inspection costs the fair of these settings, or null when the rules have none. */
@@ -101,8 +104,8 @@ export function bookDay(progress: SeasonState, day: DayState): { progress: Seaso
 /** What the storm clause moved when the loan was settled, or null when it moved nothing. The simulation marks the loan when it uses the clause. */
 function delayOf(opening: FairState, settled: FairState, paid: number, season: SeasonResult): LoanDelay | null {
   if (!settled.loan.deferred || opening.loan.deferred) return null;
-  const owed = opening.loan.balance * (1 + TUNABLES.loan.rate), due = Math.min(opening.loan.payment, owed), lent = settled.loan.balance - (owed - paid);
-  return { moved: due - paid, due, lent: lent < 0.5 ? 0 : lent, stormDays: season.days.filter((d) => d.weather === 'storm').length };
+  const rate = loanRate(opening), owed = opening.loan.balance * (1 + rate), due = Math.min(opening.loan.payment, owed), lent = settled.loan.balance - (owed - paid);
+  return { moved: due - paid, due, lent: lent < 0.5 ? 0 : lent, stormDays: season.days.filter((d) => d.weather === 'storm').length, rate };
 }
 
 /**

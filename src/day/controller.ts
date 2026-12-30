@@ -7,7 +7,7 @@ import type { BalanceSwitch, DayContext, DayResult, FairState, FaultBoard, Polic
 import { crowdIn } from '../crowd/numbers.ts';
 import type { HourCrowd } from '../crowd/numbers.ts';
 import { beforeMorning, morningBill } from '../day-report.ts';
-import { NOTHING_FOUND, QUIET_NIGHT, foundText } from '../labels.ts';
+import { NOTHING_FOUND, QUIET_NIGHT, foundText, shortText } from '../labels.ts';
 import { bookDay, foundAfter, openFair, policyFor } from '../season-run.ts';
 import type { PlayedDay } from '../season-run.ts';
 import type { Settings } from '../settings.ts';
@@ -136,12 +136,12 @@ export class DayController {
   /** What the night before left, in a sentence for each thing, at 9:00 and through the first hour. Empty after a quiet night and later in the day. */
   get found(): string[] { return this.readings.length > 1 ? [] : foundAfter(this.before[this.day]!).map(foundText); }
 
-  /** What the morning tells of the night before, at 9:00 and through the first hour: what was found, or that nothing was. After an evening with trouble it does not call the night quiet. Empty on day one, later in the day and where the rules have no nights. */
+  /** What the morning tells of the night before, at 9:00 and through the first hour: what was found, or that nothing was. After an evening with trouble it does not call the night quiet. Last come the zones that were short of officers that evening, those in which something was found first. Empty on day one, later in the day and where the rules have no nights. */
   get morning(): string[] {
     const last = this.before[this.day]!.days.at(-1);
     if (this.readings.length > 1 || !last?.overnight) return [];
-    const { found } = this;
-    return found.length > 0 ? found : [last.incidents.length > 0 ? NOTHING_FOUND : QUIET_NIGHT];
+    const { found } = this, short = shortText(last.overnight.short, found.length === 0, last.overnight.finds.map((f) => f.zone));
+    return [...(found.length > 0 ? found : [last.incidents.length > 0 ? NOTHING_FOUND : QUIET_NIGHT]), ...(short ? [short] : [])];
   }
 
   /** Every order up to now, with its day and hour, the waiting ones too, and those of the address for later. This is what the page's address carries. */

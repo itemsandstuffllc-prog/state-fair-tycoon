@@ -176,3 +176,7 @@ body[data-phase="running"] header .pair { display: none; }
 
 /* What the night before left stands on its own above the story of the hour. */
 #day-hour .found { margin-bottom: 6px; }
+/* On a morning with news of the night the figures are all still empty, so they come last. Two things found then leave room for the line that says to press Play. */
+#day-hour [data-first="story"] { display: flex; flex-direction: column; }
+#day-hour [data-first="story"] > * { flex: none; }
+#day-hour [data-first="story"] > .tiles, #day-hour [data-first="story"] > .soft { order: 1; }

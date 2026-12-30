@@ -7,7 +7,10 @@ export class Fake {
   children: Child[] = [];
   hidden = false; disabled = false; value = ''; href = ''; title = ''; ariaExpanded = '';
   readonly attributes = new Map<string, string>();
-  readonly style = { setProperty(): void {} };
+  readonly style: Record<string, unknown> = { setProperty(): void {} };
+  readonly dataset: Record<string, string> = {};
+  readonly classList = { add(): void {}, toggle(): void {}, contains: (): boolean => false };
+  tabIndex = 0;
   private readonly heard: [string, (event: unknown) => unknown][] = [];
   readonly tag: string;
   constructor(tag = 'div') { this.tag = tag; }
@@ -18,6 +21,9 @@ export class Fake {
   addEventListener(type: string, listener: (event: unknown) => unknown): void { this.heard.push([type, listener]); }
   /** Lets everybody who listens for something hear it. */
   async tell(type: string): Promise<void> { for (const [t, listener] of this.heard) if (t === type) await listener({ preventDefault() {}, target: this }); }
+  /** The panels put some parts behind another. Here they are only kept, since nothing knows what it stands in. */
+  after(...more: Child[]): void { this.append(...more); }
+  querySelectorAll(tag: string): Fake[] { while (this.all(tag).length < 6) this.append(new Fake(tag)); return this.all(tag); }
   focus(): void {}
   /** How often the page has brought this into sight. */
   shown = 0;
@@ -38,7 +44,8 @@ export class Fake {
 export function fakePage(search = ''): { get(id: string): Fake; kept: string[] } {
   const byId = new Map<string, Fake>(), kept: string[] = [];
   const get = (id: string): Fake => { if (!byId.has(id)) byId.set(id, new Fake()); return byId.get(id)!; };
-  vi.stubGlobal('document', { createElement: (tag: string) => new Fake(tag), getElementById: get, title: '' });
+  vi.stubGlobal('document', { createElement: (tag: string) => new Fake(tag), getElementById: get, title: '', body: new Fake('body') });
+  vi.stubGlobal('window', { setTimeout: (go: () => void, wait: number) => setTimeout(go, wait) });
   vi.stubGlobal('location', { search });
   vi.stubGlobal('history', { replaceState: (_state: unknown, _title: string, address: string) => { kept.push(address); } });
   return { get, kept };

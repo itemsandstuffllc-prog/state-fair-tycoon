@@ -1,11 +1,11 @@
+import { levelOf } from '@sim/core/levels.ts';
 import type { SeasonRun } from '../season-run.ts';
 import { dayAddress, keepAddress, planAddress, readDay, runAddress } from '../day/address.ts';
 import { fairName } from '../fair-name.ts';
 import { formatCount, formatMoney, formatPercent } from '../format.ts';
-import { PLAN_LABELS as W, busLine, dayText, forecastLines, forecastNote, forecastSpoken, ideaText, lotsText, priceText, stepText, ticketLine, whoseBuses, whoseLine, worthLine, worthText, yearsLines } from '../labels.ts';
+import { PLAN_LABELS as W, busLine, dayText, fairText, forecastLines, forecastNote, forecastSpoken, ideaText, lotsText, priceText, stepText, ticketLine, whoseBuses, whoseLine, worthLine, worthText, yearsLines } from '../labels.ts';
 import { el } from '../page.ts';
 import { openFair, policyFor } from '../season-run.ts';
-import { STARTS } from '../settings.ts';
 import type { Settings } from '../settings.ts';
 import { busBill, busLot, gateWorth, otherTickets, parkingSpaces, scaleOf } from './facts.ts';
 import type { Deal } from './facts.ts';
@@ -107,7 +107,7 @@ function show(): void {
   vendors.show(prices.commission);
   staff.show(prices.staff);
   security.show(prices.security);
-  const scale = scaleOf(prices.gatePrice, worth), bars = get('scale');
+  const scale = scaleOf(prices.gatePrice, worth, levelOf(opening)), bars = get('scale');
   bars.style.setProperty('--at', String(scale.at));
   (bars.querySelector('[data-deal="good"]') as HTMLElement).style.width = `${scale.band[0] * 100}%`;
   (bars.querySelector('[data-deal="about"]') as HTMLElement).style.width = `${(scale.band[1] - scale.band[0]) * 100}%`;
@@ -208,7 +208,7 @@ async function expect(signal: AbortSignal): Promise<void> {
 
 document.title = `${W.title}: ${fairName()}`;
 get('fair-name').textContent = fairName();
-get('season-line').textContent = `${W.season} · ${STARTS[base.start]} · ${W.seed} ${base.seed}`;
+get('season-line').textContent = `${W.season} · ${fairText(base)} · ${W.seed} ${base.seed}`;
 get('standing').append(...[[W.cash, formatMoney(opening.cash)], [W.loan, formatMoney(opening.loan.payment)], [W.name, formatPercent(opening.reputation)]].map(([name, value]) => el('div', {}, el('dt', {}, name!), el('dd', {}, value!))));
 get('spaces').textContent = `${formatCount(parkingSpaces(opening, policy))} spaces.`;
 get('wristband-note').textContent = W.wristbandNote;

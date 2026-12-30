@@ -1,7 +1,8 @@
 import { dayAddress } from './day/address.ts';
 import { dayIncome, nightNotes, openingLine, reportCosts, reportNet, satisfactionItems, seasonCosts, total, weatherText } from './day-report.ts';
 import { formatCount, formatDay, formatMoney, formatPercent, formatPoints } from './format.ts';
-import { REVENUE_LABELS, morningBillText, ruleLine, stormClauseLines } from './labels.ts';
+import { LAST_NIGHT, REVENUE_LABELS, morningBillText, ruleLine, stormClauseLines } from './labels.ts';
+import { TUNABLES } from '@sim/tunables.ts';
 import type { KeptOrder } from './day/faults.ts';
 import type { MoneyLine } from './day-report.ts';
 import type { PlayedDay, SeasonRun } from './season-run.ts';
@@ -76,11 +77,11 @@ export class DayTable {
   }
 }
 
-/** The report of one day on the grounds: its row with the details, and a line on what its morning found if the fair paid for any of it. */
+/** The report of one day on the grounds: its row with the details, and a line on what its morning found if the fair paid for any of it. The report of the last day says where the season has what is found after it. */
 export function dayReport(day: PlayedDay): HTMLElement {
   const table = new DayTable();
   table.add(day);
-  return el('div', { class: 'scroll' }, table.element, ...(day.bill ? [el('p', { class: 'soft', id: 'day-report-morning' }, morningBillText(day.bill))] : []));
+  return el('div', { class: 'scroll' }, table.element, ...(day.bill ? [el('p', { class: 'soft', id: 'day-report-morning' }, morningBillText(day.bill))] : []), ...(day.result.day === TUNABLES.calendar.seasonDays - 1 ? [el('p', { class: 'soft', id: 'day-report-last' }, LAST_NIGHT)] : []));
 }
 
 /** The season summary: the main figures, then the full books on demand. */

@@ -18,6 +18,7 @@ button[aria-pressed="true"] { background: var(--trim); border-color: var(--trim)
 
 header { position: fixed; z-index: 2; top: var(--t); left: var(--l); right: var(--r); display: flex; align-items: center; gap: 8px 16px; padding: 8px 8px 8px 14px; border-top: 3px solid var(--trim); }
 h1 { font-size: 19px; line-height: 1.15; }
+h1 small { color: var(--soft); font-weight: 500; font-size: 14px; white-space: nowrap; }
 header a { color: var(--trim); padding: 10px 0; white-space: nowrap; }
 #search { position: relative; margin-left: auto; width: min(20rem, 40vw); }
 #find { width: 100%; font-weight: 500; }

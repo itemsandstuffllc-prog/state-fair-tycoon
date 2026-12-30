@@ -47,6 +47,8 @@ export class HourPanel {
     const hour = day.readings.length;
     if (hour === this.told && hour > 0) return;
     this.told = hour;
+    // Before the gates open every figure is still empty, so what the night left and what to press stand above them.
+    this.body.dataset.first = !now && day.morning.length > 0 ? 'story' : 'figures';
     const from = FIRST_HOUR + hour - 1;
     this.hours.textContent = now ? `${formatHour(from)} to ${formatHour(from + 1)}` : '';
     this.story.replaceChildren(...day.morning.map((text) => el('p', { class: 'found' }, text)), el('p', {}, (day.stories.at(-1) ?? [WORDS.waiting, ...(day.canInspect ? [words.labels.waiting] : [])]).join(' ')));

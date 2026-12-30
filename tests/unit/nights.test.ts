@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { NightFind, StartKind } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { beforeMorning, dayCosts, dayIncome, nightNotes, openingLine, seasonCosts, total } from '../../src/day-report.ts';
-import { COST_LABELS, MORNING_COST_LABEL, NOTHING_FOUND, QUIET_NIGHT, ZONE_LABELS, foundText, morningBillText } from '../../src/labels.ts';
+import { COST_LABELS, LAST_NIGHT, LEVEL_LINES, MORNING_COST_LABEL, NOTHING_FOUND, QUIET_NIGHT, ZONE_LABELS, foundText, morningBillText, shortText } from '../../src/labels.ts';
 import { pricesOf } from '../../src/plan/plan.ts';
 import { openFair, playSeason, policyFor } from '../../src/season-run.ts';
 import type { Found, PlayedDay, SeasonRun } from '../../src/season-run.ts';
@@ -40,7 +40,9 @@ describe('what the grounds say of a night, on its morning and in the day report'
     expect(QUIET_NIGHT).toBe('A quiet night. Everything is where it was.');
     expect(MORNING_COST_LABEL).toBe('Found this morning, from the night before');
     expect(morningBillText(17_212.6)).toBe('Day costs here include $17,213 for what was found this morning. It belongs to the night before, so the season page has it under the day before.');
-    for (const text of [QUIET_NIGHT, NOTHING_FOUND, morningBillText(33_999)]) { expect(text).toMatch(/^[A-Z][^\u2014\u2013;:]*\.$/); expect(text.length).toBeLessThan(150); }
+    for (const zones of [[1], [0.7, 0.7], [0.6, 0.65, 0.75], [0.4, 1, 1], ZONE_LABELS.map(() => 1)]) for (const found of [[], [0], [2, 0]]) for (const quiet of found.length > 0 ? [false] : [false, true]) expect(shortText(zones.map((share, zone) => ({ zone, share })), quiet, found)).toMatch(/^[A-Z][^\u2014\u2013;:]*\.$/);
+    for (const line of Object.values(LEVEL_LINES)) expect(line).toMatch(/^[A-Z][^\u2014\u2013;:]*\.$/);
+    for (const text of [QUIET_NIGHT, NOTHING_FOUND, LAST_NIGHT, morningBillText(33_999)]) { expect(text).toMatch(/^[A-Z][^\u2014\u2013;:]*\.$/); expect(text.length).toBeLessThan(150); }
     // A mess is no theft and no damage, so the words for the bill name neither.
     expect(`${MORNING_COST_LABEL} ${morningBillText(1)}`).not.toMatch(/theft|damage|stolen|broken/i);
   });

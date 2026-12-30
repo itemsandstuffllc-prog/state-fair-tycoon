@@ -3,6 +3,7 @@ import { followDay, keepAddress, planAddress, readDay, seasonAddress } from '../
 import { DayController } from '../day/controller.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
+import { onLevel } from '../labels.ts';
 import { DayView, LEFT } from '../day/view.ts';
 import { cloudGlow, fallingAt, weatherAsked } from '../day/weather.ts';
 import { CHOICES, graphicsAsked, levelFor, panelOpen } from '../crowd/address.ts';
@@ -399,6 +400,7 @@ document.addEventListener('visibilitychange', run);
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('The browser stopped the 3D view. Reload the page to try again.'); });
 addEventListener('resize', () => { Object.assign(screen, { width: innerWidth, height: innerHeight }); world?.resize(screen); labelled = null; go(goal, true); });
 get('fair-name').textContent = map.fair;
+get('fair-level').textContent = onLevel(day.settings.level);
 document.title = `The grounds of the ${map.fair}: State Fair Tycoon`;
 get<HTMLDetailsElement>('legend').open = innerWidth > 900 && innerHeight > 620;
 setTimeout(open, 30);

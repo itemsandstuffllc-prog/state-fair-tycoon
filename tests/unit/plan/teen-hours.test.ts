@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ruleComplaints, ruleCosts, teenHours } from '@sim/core/nights.ts';
-import type { StartKind } from '@sim/core/types.ts';
+import { curfewQuiet, ruleComplaints, ruleCosts, teenHours } from '@sim/core/nights.ts';
+import type { Level, StartKind } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { dayAddress, planAddress, readDay, seasonAddress } from '../../../src/day/address.ts';
 import { PLAN_LABELS, SECURITY_LABELS, bothRulesText, curfewText, nightRuleText, planLine, securityBill, securityIdeaText, securityLines } from '../../../src/labels.ts';
@@ -101,8 +101,8 @@ describe('the words of the two rules', () => {
     for (const hour of TEEN_HOURS) expect(at(hour).text).toContain(`about ${Math.round(ruleComplaints({ chaperone: true, chaperoneHour: hour }))} complaints`);
   });
   it('say what the curfew does and costs, off and from each hour', () => {
-    expect(curfewText({ curfew: null })).toEqual({ name: 'Teen curfew', price: '$22,000 to $55,000', text: 'From the hour you pick, teens go home. The evenings can get calmer, but some families leave too, sales fall and there are up to about 15 complaints for every 10,000 guests in the evening. It needs as many officers as the chaperone rule. A later hour has a lower price and calms less.' });
-    expect(curfewText({ curfew: NINE })).toEqual({ name: 'Teen curfew', price: '$22,000', text: 'From 9 PM, teens go home. The evenings can get calmer, but some families leave too, sales fall and there are about 6 complaints for every 10,000 guests in the evening. It needs as many officers as the chaperone rule. A later hour has a lower price and calms less.' });
+    expect(curfewText({ curfew: null })).toEqual({ name: 'Teen curfew', price: '$22,000 to $55,000', text: 'From the hour you pick, teens go home. The evenings can get calmer, but some families leave too, sales fall and there are up to about 15 complaints for every 10,000 guests in the evening. Fewer people are left at closing, which takes up to 95% off the chance of theft and damage after closing. It needs as many officers as the chaperone rule, and does less with fewer. A later hour has a lower price and calms less.' });
+    expect(curfewText({ curfew: NINE })).toEqual({ name: 'Teen curfew', price: '$22,000', text: 'From 9 PM, teens go home. The evenings can get calmer, but some families leave too, sales fall and there are about 6 complaints for every 10,000 guests in the evening. Fewer people are left at closing, which takes up to 85% off the chance of theft and damage after closing. It needs as many officers as the chaperone rule, and does less with fewer. A later hour has a lower price and calms less.' });
     expect(TEEN_HOURS.map((curfew) => curfewText({ curfew }).price)).toEqual(['$55,000', '$33,000', '$22,000']);
   });
   it('say how the two combine, by the simulation\'s own hours, and nothing with only one of them', () => {
@@ -113,7 +113,7 @@ describe('the words of the two rules', () => {
       else if (held.chaperone === null) { expect(said).toContain('Only the curfew counts'); expect(ruleCost('chaperone', now)).toBe(0); expect(nightRuleText('chaperone', now)).toMatchObject({ price: 'No charge', text: expect.not.stringContaining('complaints') }); }
       else expect(said).toContain('Both rules hold, each for its own part of the evening');
     }
-    expect(bothRulesText(full({ ...ON, curfew: NINE }))).toBe('Both rules hold, each for its own part of the evening: teens need an adult from 6 PM and go home at 9 PM. The chaperone rule costs less, because it ends when the curfew starts.');
+    expect(bothRulesText(full({ ...ON, curfew: NINE }))).toBe('Both rules hold, each for its own part of the evening: teens need an adult from 6 PM and go home at 9 PM. The curfew can also make theft and damage after closing rarer. The chaperone rule costs less, because it ends when the curfew starts.');
     expect(bothRulesText(full({ ...ON, chaperoneHour: NINE, curfew: EIGHT }))).toBe('Only the curfew counts, because it starts first. The chaperone rule does nothing and costs nothing.');
     expect(bothRulesText(full({ ...ON, chaperoneHour: EIGHT, curfew: EIGHT }))).toBe('Only the curfew counts, because it starts at the same hour. The chaperone rule does nothing and costs nothing.');
   });
@@ -150,6 +150,22 @@ describe('what the forecast makes of them', () => {
     const none = await told('rundown', { night: NONE });
     for (const security of [{ ...ON, chaperoneHour: NINE }, { curfew: SIX }] as Security[]) expect((await told('rundown', { night: NONE, ...security })).nights.top).toBeCloseTo(none.nights.top, 9);
   });
+  it('says of each hour how much of the chance after closing the simulation takes off, and of none the most there is', () => {
+    TEEN_HOURS.forEach((curfew, i) => { expect(curfewText({ curfew }).text).toContain(`up to ${Math.round(T.nights.curfew.quiet[i]! * 100)}% off`); });
+    expect(curfewText({ curfew: null }).text).toContain(`up to ${Math.round(Math.max(...T.nights.curfew.quiet) * 100)}% off`);
+    // With officers to ask, each hour takes off its share. With none it does nothing, and with some a part, as the line says.
+    const off = (hour: number, enforced: number): number => curfewQuiet({ curfew: hour, enforced }, T.calendar.hours);
+    TEEN_HOURS.forEach((hour, i) => { expect(off(hour, 1)).toBe(T.nights.curfew.quiet[i]); expect(off(hour, 0.5)).toBeLessThan(off(hour, 1)); expect(off(hour, 0)).toBe(0); });
+  });
+  for (const start of STARTS) it(`has fewer nights with something found under a curfew, at every hour and on every level: ${start}`, async () => {
+    const night = halved(start), found = async (security: Security, level?: Level): Promise<number> => { const s = settings({ start, ...(level ? { level } : {}) }); return nightSeason(await playForecast(s, filled({ security }, pricesFor(s)))).found; };
+    for (const level of [undefined, 'easy', 'hard'] as const) { const without = await found({ night }, level), nine = await found({ night, curfew: NINE }, level); expect(nine, level).toBeLessThan(without / 2); if (!level) for (const curfew of [SIX, EIGHT]) expect(await found({ night, curfew })).toBeLessThanOrEqual(nine); }
+    // Nobody is at the gates to ask, so it changes nothing there.
+    expect(await found({ night: NONE, curfew: NINE })).toBe(await found({ night: NONE }));
+    // And the tab says so, in the line the player reads.
+    const theirs = await told(start, { night }), mine = await told(start, { night, curfew: NINE }), line = securityLines(mine, theirs, true).find((l) => l.label === SECURITY_LABELS.found)!;
+    expect(line.text).not.toBe(securityLines(theirs, theirs, false).find((l) => l.label === SECURITY_LABELS.found)!.text);
+  }, 60_000);
   it('counts the nights with something found, on average over the forecast seasons, and holds them against the manager\'s', async () => {
     for (const start of STARTS) for (const night of [undefined, halved(start), NONE]) {
       const list = await runs(start, night ? { night } : {});

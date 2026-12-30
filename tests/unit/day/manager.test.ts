@@ -92,7 +92,7 @@ describe('the orders and the manager they were given under', () => {
     for (const other of [{ seed: 2 }, { start: 'today' as const }, { inspection: true }]) expect(sameSeason(given, settings(other))).toBe(false);
     expect(sameSeason(given, settings({ inspection: false }))).toBe(true);
   });
-  it('are left out in words that name the manager', () => { expect(HAND_LABELS.left).toContain('seed, start, manager or inspection'); });
+  it('are left out in words that name the manager', () => { expect(HAND_LABELS.left).toContain('seed, start, level, manager or inspection'); });
   it('leave one manager to name for the rest of the season', () => {
     expect(handLine(ORDERS.slice(0, 1), 'cautious')).toBe('Day 1 (Wed) was played with the orders you gave on the grounds. From day 2 on the cautious manager runs the fair.');
   });
