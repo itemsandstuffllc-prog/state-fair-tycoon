@@ -2412,6 +2412,30 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     about 370 pixels longer there; the season page does not say why a
     stand left. Open: should a morning with nothing found say "A quiet
     night"? Should it name the zones that were short of officers?
+118. **Decided December 30: difficulty levels, a curfew that helps at
+    night, and a quiet night that says so.** The designer's answers:
+    - Three difficulty levels, picked when a fair is started, with
+      today's numbers as Standard ("We can have different difficulty
+      levels"). No security at all stays a losing plan on Standard.
+      Easy: one more missed loan payment is forgiven, fewer finds after
+      closing, more room before overcharging bites. Hard, in his words:
+      "maybe higher interest. More unrest. More pain from stuff
+      breaking."; also overcharging hurts in the first season even at a
+      fair with a good name, and thin security costs more. Starting cash
+      and the weather are not changed by a level (the overseer's call:
+      he did not pick them). This also answers whether overcharging
+      should hurt in season one at today's fair: on Hard.
+    - A curfew night also cuts what is found after closing, so that a
+      curfew comes out about even at a fair in trouble at night. It
+      still needs officers to work and still loses at a calm fair.
+    - A morning with nothing found says "A quiet night. Everything is
+      where it was.", and a zone that was short of officers but had
+      nothing found is named ("The Midway was short of officers last
+      night.").
+    The manager's price at today's fair stays $13.50 for now: at a name
+    of 99% the 51 cents over cost nothing on Standard. Being built:
+    the simulation side as Addendum 12, and a polish pass on the night
+    screens.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
