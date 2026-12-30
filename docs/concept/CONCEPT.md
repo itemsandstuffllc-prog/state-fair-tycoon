@@ -2612,6 +2612,31 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Seen: where Settings starts closed (phones, touch screens, small
     windows), Motion now takes two presses. The People test page keeps
     its own Motion button.
+126. **Easy a little less calm, and a tenth over loses on hard
+    (Addendum 12, section 9, measured December 30).** Alex's "Yes to
+    all" at 12:55: easy should be a little less calm so that no
+    security does not out-earn a well-run fair, 64% lost at today's
+    fair on hard is fine, and a tenth over should lose at once on hard.
+    Easy: evenings get tense 15% less easily, where it was 20%. A fair
+    with no security now ends its first season level with a well-run
+    one, $166,000 against $168,000 on the same seeds (it was
+    $211,000), and $2.65M behind over six seasons, with the lender
+    ending 6% of its runs. Restless nights still fall by 27% or more
+    and tense nights by 42% or more. The balanced manager's own
+    numbers on easy did not move.
+    Hard: guests stay home 2.8 times as steeply for a price past what
+    the fair is worth, where it was 2.1. First season against the
+    manager's own price, run-down fair and today's: a tenth over loses
+    $8,000 and $26,000 (it gained $40,000 and $51,000), a quarter over
+    loses $248,000 and $260,000, half over loses $881,000 and $1.47M.
+    One 50 cent step over the worth still gains. 2.7 would have left a
+    tenth over at a loss of $1,000 at the run-down fair.
+    Standard did not move: 3,600 of 3,600 runs are the same.
+    Seen. At today's fair on hard the lender now ends 66.3% of the
+    balanced manager's runs (64.1% that morning), because the manager's
+    $13.50 there is 20 cents past the grace. On easy at the run-down
+    fair, half the night officers still earns $55,000 more in the first
+    season than the manager's own number.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
