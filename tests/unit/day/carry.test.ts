@@ -6,6 +6,7 @@ import { beginSeason, closeDay, finishSeason, openDay } from '@sim/core/season.t
 import { faultBoard } from '@sim/core/shakedown.ts';
 import type { DayResult, FaultBoard, Policy, SeasonResult } from '@sim/core/types.ts';
 import { dayAddress, followDay, readDay, readOrders, seasonAddress, writeOrders } from '../../../src/day/address.ts';
+import { beforeMorning } from '../../../src/day-report.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import type { KeptOrder } from '../../../src/day/faults.ts';
 import { standing } from '../../../src/day/orders.ts';
@@ -84,11 +85,11 @@ describe('the match test for every kind of order', () => {
     const orders = EVERY.filter((o) => s.start === 'rundown' || o.order.kind !== 'crew'), { c, hours, faults } = byHand(s, orders), sim = headless(s, orders, faults);
     expect(faults.size).toBeGreaterThan(0);
     for (let d = 0; d < 12; d++) for (let h = 0; h < 14; h++) expect(hours[d]![h]!.now, `day ${d} hour ${h}`).toEqual(sim.hours[d]![h]!.now);
-    expect(c.report!.result).toStrictEqual(sim.season.days[11]);
+    expect(c.report!.result).toStrictEqual(beforeMorning(sim.season.days[11]!));
     // From the address alone, on a page opened afresh.
     const asked = readDay(dayAddress(s, 4, c.orders).split('?')[1]!);
     expect(asked.orders).toEqual(c.orders);
-    for (const d of [4, 1, 0]) { const again = new DayController(asked.settings, undefined, { orders: asked.orders }); again.open(d, true); again.goTo(14); expect(again.report!.result, `day ${d}`).toStrictEqual(sim.season.days[d]); expect(again.orders).toEqual(c.orders); }
+    for (const d of [4, 1, 0]) { const again = new DayController(asked.settings, undefined, { orders: asked.orders }); again.open(d, true); again.goTo(14); expect(again.report!.result, `day ${d}`).toStrictEqual(beforeMorning(sim.season.days[d]!)); expect(again.orders).toEqual(c.orders); }
     // And the season page.
     const days: DayResult[] = [], run = await playSeason(s, { onDay: (p) => days.push(p.result) }, undefined, c.orders);
     expect(days).toStrictEqual(sim.season.days);
@@ -211,7 +212,7 @@ describe('the address with every kind of order', () => {
     });
   });
   it('leaves out what makes no sense', () => {
-    for (const bad of ['109b', '109b9', '1309b1', '009b1', '109p7', '109p71', '109p1', '109mgg5', '109mgr0', '109mgx5', '109l31', '109l16', '109z0', '109z7', '109k', '113e10', '109e23', '109e08', '1209s1', '109q1']) expect(readOrders(bad), bad).toEqual([]);
+    for (const bad of ['109b', '109b9', '1309b1', '009b1', '109p7', '109p71', '109p1', '109mgg5', '109mgr0', '109mgx5', '109l31', '109l16', '109z0', '109z7', '109k', '113e10', '109e23', '109e08', '1209c1', '109q1']) expect(readOrders(bad), bad).toEqual([]);
   });
   it('goes from one page to the other and back', () => {
     const s = settings({ seed: 4 }), link = seasonAddress(s, all);
@@ -243,7 +244,7 @@ describe('the season page', () => {
       const s = settings({ seed: 10, manager }), mine: DayResult[] = [], c = new DayController(s, undefined, { orders: EVERY });
       for (let d = 0; d < 12; d++) { c.open(d, true); c.goTo(14); mine.push(c.report!.result); }
       const run = await playSeason(s, {}, undefined, EVERY);
-      expect(run.season.days, manager).toStrictEqual(mine);
+      expect(run.season.days.map(beforeMorning), manager).toStrictEqual(mine);
       nets.add(run.season.net);
       // Every manager has prices of its own, from the first day on.
       const gate = BOTS[manager].policy(openFair(s), null).gatePrice;
@@ -266,5 +267,5 @@ describe('the season page', () => {
   });
 });
 
-/** Visitors, net and cash of seasons with nobody at the grounds, as they were before orders were carried. */
-const PINS = { one: [622_059, 560_358, 659_445], ten: [521_695, -441_265, 0], greedy: [524_261, 1_365_574, 1_464_661], today: [946_057, 139_469, 238_556] };
+/** Visitors, net and cash of seasons with nobody at the grounds. In the two balanced seasons of the run-down fair no night found anything. The greedy manager has no officers, and eleven of his nights did. */
+const PINS = { one: [622_059, 560_358, 659_445], ten: [521_695, -441_265, 0], greedy: [524_261, 1_193_639, 1_292_726], today: [946_057, 93_020, 192_107] };

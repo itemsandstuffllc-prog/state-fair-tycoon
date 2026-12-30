@@ -10,7 +10,7 @@ import { dayAddress, planAddress, readDay, seasonAddress } from '../../../src/da
 import { DayController } from '../../../src/day/controller.ts';
 import { standing } from '../../../src/day/orders.ts';
 import { INCIDENT_LABELS, PLAN_LABELS, STAFF_LABELS, crewIdeaText, crewText, daysNote, fewText, figureText, forecastLines, openingText, payrollLines, planLine, staffLines, staffNote, wearText, whoseCrew, yearsLines } from '../../../src/labels.ts';
-import { crewIdeas, crewSeason, crewSize, litterOn, markOf, payrollOf, repairCrews, stillOn, waitOn, wearFrom } from '../../../src/plan/crews.ts';
+import { crewIdeas, crewSeason, crewSize, markOf, payrollOf, repairCrews, stillOn, waitOn, wearFrom } from '../../../src/plan/crews.ts';
 import type { CrewSeason } from '../../../src/plan/crews.ts';
 import { averageOf, forecastSeeds, inSlices, playForecast } from '../../../src/plan/forecast.ts';
 import type { Forecast } from '../../../src/plan/forecast.ts';
@@ -143,7 +143,7 @@ describe('the head counts and the pay', () => {
 
 describe('what a day says of the crews', () => {
   /** The days of a season, each with its state at closing time and its report. */
-  function days(s: Settings): { opening: FairState; list: { result: SeasonRun['season']['days'][number]; gateQueue: number; litter: number }[] } {
+  function days(s: Settings): { opening: FairState; list: { result: SeasonRun['season']['days'][number]; gateQueue: number; litter: number; told: number }[] } {
     const opening = openFair(s), policy = policyFor(s, opening), list = [];
     let progress = beginSeason(opening, policy);
     while (progress.days.length < T.calendar.seasonDays) {
@@ -151,15 +151,20 @@ describe('what a day says of the crews', () => {
       while (!dayOver(day)) day = advanceHour(day);
       const booked = bookDay(progress, day);
       progress = booked.progress;
-      list.push({ result: booked.played.result, gateQueue: day.now.gateQueue, litter: day.now.litterPain / day.now.guestHours });
+      list.push({ result: booked.played.result, gateQueue: day.now.gateQueue, litter: day.now.litterPain / day.now.guestHours, told: booked.played.litter });
     }
     return { opening, list };
   }
   for (const start of STARTS) it(`is the simulation's own wait and litter: ${start}`, () => {
-    for (const staff of [{}, { gate: 'lean', sanitation: 'lean' }] as Crews[]) for (const seed of [1, 12, ...forecastSeeds(1)]) for (const { result, gateQueue, litter } of days(settings({ start, seed, plan: { staff } })).list) {
+    for (const staff of [{}, { gate: 'lean', sanitation: 'lean' }] as Crews[]) for (const seed of [1, 12, ...forecastSeeds(1)]) for (const { result, gateQueue, litter, told } of days(settings({ start, seed, plan: { staff } })).list) {
       expect(waitOn(result)).toBeCloseTo((60 * gateQueue) / result.visitors, 8);
-      expect(litterOn(result)).toBeCloseTo(litter, 8);
+      expect(told).toBeCloseTo(litter, 8);
     }
+  });
+  it('does not count the points for a mess that a night left as litter of the crew', () => {
+    const messy = days(settings({ start: 'today', plan: { security: { night: [0, 0, 0, 0, 0, 0] } } })).list.filter((_, d, list) => list[d - 1]?.result.overnight!.finds.some((f) => f.kind === 'mess'));
+    expect(messy.length).toBeGreaterThan(0);
+    for (const { result, told } of messy) expect(-result.satisfactionLines.litter).toBeGreaterThan(told * T.satisfaction.litter[0] + 0.1);
   });
   it('stops at the longest wait the simulation takes points for', () => {
     const past = days(settings({ start: 'today', plan: { gatePrice: 1, staff: { gate: 'lean' } } })).list.filter(({ result }) => -result.satisfactionLines.gateQueue >= T.satisfaction.gateQueue[1]);
@@ -190,7 +195,7 @@ describe('the marks of the twelve days', () => {
       expect(crews.days).toHaveLength(T.calendar.seasonDays);
       crews.days.forEach((day, d) => {
         expect(day.gate).toBeCloseTo(mean(runs.map((r) => waitOn(r.season.days[d]!))), 9);
-        expect(day.sanitation).toBeCloseTo(mean(runs.map((r) => litterOn(r.season.days[d]!))), 9);
+        expect(day.sanitation).toBeCloseTo(mean(runs.map((r) => r.litter[d]!)), 9);
         if (start === 'today') expect(day.maintenance).toBeNull(); else expect(day.maintenance).toBeCloseTo(mean(runs.map((r) => stillOn(r.season.days[d]!, r.opening)!)), 9);
       });
     }
@@ -324,7 +329,7 @@ describe('the words of the Staff tab', () => {
   it('close with the years, against the manager\'s sizes', async () => {
     const theirs = await told('rundown', {}), mine = await told('rundown', { gate: 'lean' });
     expect(yearsLines(mine.years, theirs.years, true, PLAN_LABELS.theirSizes, STAFF_LABELS.these).slice(0, 2)).toEqual([
-      expect.stringMatching(/^After six seasons with these crews: the fair's name about 90%/), expect.stringMatching(/^With the manager's sizes: the fair's name about 92%/),
+      expect.stringMatching(/^After six seasons with these crews: the fair's name about 90%/), expect.stringMatching(/^With the manager's sizes: the fair's name about 91%, about 840,000 visitors in season six, and about \$6,600,000 in all/),
     ]);
   });
   it('call the whole plan by its name on the Prices tab once the crews are in it', async () => {

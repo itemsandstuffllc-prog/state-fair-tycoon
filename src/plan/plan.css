@@ -161,7 +161,13 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
 .rule h3 { margin: 0; font-size: 16px; }
 .rule p { font-size: 14px; line-height: 1.35; }
 .rule .cost { grid-row: 2; font-weight: 700; font-variant-numeric: tabular-nums; }
-.rule button { grid-area: 1 / 2 / 3 / 3; min-width: 72px; }
+.rule > button { grid-area: 1 / 2 / 3 / 3; min-width: 72px; }
+.rule .hours { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.rule .hours[hidden] { display: none; }
+.rule .hours button { min-width: 0; padding: 0 4px; }
+.rule .hours, #both-rules:not(:empty) { margin-top: 4px; }
+#both-rules { grid-column: 1 / -1; }
+#both-rules:not(:empty) { padding-left: 10px; border-left: 3px solid var(--trim); }
 .rule .soft { grid-column: 1 / -1; }
 .rule [aria-checked="true"] { background: var(--trim); border-color: var(--trim); color: #1d1d1d; }
 #guard-idea-list { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; }

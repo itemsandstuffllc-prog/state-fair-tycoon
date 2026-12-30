@@ -1,11 +1,11 @@
-import { NIGHT_LABELS, PLAN_LABELS as W, SECURITY_LABELS as S, ZONE_LABELS, coverText, dayPatrolNote, forecastSpoken, nightRuleText, securityBill, securityIdeaText, securityLines, securityNote, warningSteps, weightName, weightNote, whoseNight, whosePatrol, yearsLines } from '../labels.ts';
+import { NIGHT_LABELS, PLAN_LABELS as W, SECURITY_LABELS as S, ZONE_LABELS, atHour, bothRulesText, coverText, curfewText, dayPatrolNote, forecastSpoken, nightRuleText, securityBill, securityIdeaText, securityLines, securityNote, warningSteps, weightName, weightNote, whoseNight, whosePatrol, yearsLines } from '../labels.ts';
 import type { SecurityOutlook } from '../labels.ts';
 import { formatCount, formatMoney, formatPercent } from '../format.ts';
 import { el } from '../page.ts';
 import type { Policy } from '@sim/core/types.ts';
 import type { ManagerId } from '../settings.ts';
 import { KINDS, coverMark, nightPlan, securityIdeas } from './nights.ts';
-import { PLAN, RULES, ownSecurity, stepDay, stepNight, waysFor, withPlan } from './plan.ts';
+import { PLAN, RULES, TEEN_HOURS, ownSecurity, stepDay, stepNight, waysFor, withPlan } from './plan.ts';
 import type { FullSecurity } from './plan.ts';
 import { lineRows } from './vendors.ts';
 import type { Years } from './years.ts';
@@ -84,11 +84,18 @@ export function securityTab({ policy, manager, managers, set, orders, look, year
   get('night-notes').append(...S.tableNote.map((line) => el('li', {}, line)));
 
   const switches = RULES.map((rule) => {
-    const { name, price, text } = nightRuleText(rule), b = el('button', { type: 'button', role: 'switch', 'aria-labelledby': `rule-${rule}`, 'aria-describedby': `rule-${rule}-text` });
+    const name = el('h3', { id: `rule-${rule}` }), price = el('p', { class: 'cost' }), text = el('p', { id: `rule-${rule}-text`, class: 'soft' }), b = el('button', { type: 'button', role: 'switch', 'aria-labelledby': `rule-${rule}`, 'aria-describedby': `rule-${rule}-text` });
     b.addEventListener('click', () => set({ ...now, rules: { ...now.rules, [rule]: !now.rules[rule] } }));
-    get('rule-list').append(el('div', { class: 'rule', 'data-rule': rule }, el('h3', { id: `rule-${rule}` }, name), el('p', { class: 'cost' }, price), b, el('p', { id: `rule-${rule}-text`, class: 'soft' }, text)));
-    return { rule, b };
+    get('rule-list').append(el('div', { class: 'rule', 'data-rule': rule }, name, price, b, text));
+    return { rule, b, name, price, text };
   });
+  // The two rules about teens can start at three hours. The chaperone rule shows its hours while it is on, and the curfew is off or has one.
+  const hourButton = (hour: number | null, pick: () => void): { hour: number | null; b: HTMLButtonElement } => { const b = el('button', { type: 'button' }, hour === null ? S.off : atHour(hour)); b.addEventListener('click', pick); return { hour, b }; };
+  const from = TEEN_HOURS.map((hour) => hourButton(hour, () => { if (now.chaperoneHour !== hour) set({ ...now, chaperoneHour: hour }); }));
+  const home = [null, ...TEEN_HOURS].map((hour) => hourButton(hour, () => { if (now.curfew !== hour) set({ ...now, curfew: hour }); }));
+  const fromRow = el('div', { class: 'hours', role: 'group', 'aria-label': S.chaperoneAt }, ...from.map((h) => h.b)), curfewName = el('h3', {}), curfewPrice = el('p', { class: 'cost' }), curfewLine = el('p', { class: 'soft' }), both = el('p', { id: 'both-rules', role: 'status' });
+  switches.find(({ rule }) => rule === 'chaperone')!.text.after(fromRow);
+  get('rule-list').querySelector('[data-rule="chaperone"]')!.after(el('div', { class: 'rule', 'data-rule': 'curfew' }, curfewName, curfewPrice, el('div', { class: 'hours', role: 'group', 'aria-label': S.curfewAt }, ...home.map((h) => h.b)), curfewLine, both));
 
   for (const [id, text] of [['night-title', S.night], ['rules-title', S.rules], ['rules-note', S.rulesNote], ['guard-expect-title', W.expect], ['guard-bill-title', S.bill], ['wrong-title', S.wrong], ['wrong-note', S.wrongNote], ['wrong-can', S.can], ['guard-ideas-title', W.ideas], ['guard-ideas-note', S.ideasNote], ['guard-open', S.open], ['guard-run-link', W.run], ['guard-reset', S.reset], ['patrol-few', S.dayFew]] as const) get(id).textContent = text;
   get('warnings').append(...warningSteps().map((line) => el('li', {}, line)));
@@ -116,7 +123,17 @@ export function securityTab({ policy, manager, managers, set, orders, look, year
         cells.forEach(({ count }, kind) => { count.textContent = formatCount(kinds[kind]!.officers[zone]!); });
       });
       for (const { of, cells } of sums) cells.forEach((cell, kind) => { cell.textContent = of === 'all' ? formatCount(kinds[kind]!.all) : formatMoney(kinds[kind]!.cost); });
-      for (const { rule, b } of switches) { b.setAttribute('aria-checked', String(now.rules[rule])); b.textContent = now.rules[rule] ? S.on : S.off; }
+      for (const { rule, b, name, price, text } of switches) {
+        const said = nightRuleText(rule, now);
+        b.setAttribute('aria-checked', String(now.rules[rule]));
+        b.textContent = now.rules[rule] ? S.on : S.off;
+        name.textContent = said.name; price.textContent = said.price; text.textContent = said.text;
+      }
+      fromRow.hidden = !now.rules.chaperone;
+      for (const [list, hour] of [[from, now.chaperoneHour], [home, now.curfew]] as const) for (const h of list) h.b.setAttribute('aria-pressed', String(h.hour === hour));
+      const curfew = curfewText(now);
+      curfewName.textContent = curfew.name; curfewPrice.textContent = curfew.price; curfewLine.textContent = curfew.text;
+      both.textContent = bothRulesText(now);
       get('guard-reset').setAttribute('aria-disabled', String(!own(now)));
     },
     busy(say) {

@@ -1,7 +1,7 @@
 import { dayAddress } from './day/address.ts';
-import { dayCosts, dayIncome, nightNotes, openingLine, satisfactionItems, total, weatherText } from './day-report.ts';
+import { dayCosts, dayIncome, nightNotes, openingLine, satisfactionItems, seasonCosts, total, weatherText } from './day-report.ts';
 import { formatCount, formatDay, formatMoney, formatPercent, formatPoints } from './format.ts';
-import { COST_LABELS, REVENUE_LABELS, ruleLine, stormClauseLines } from './labels.ts';
+import { REVENUE_LABELS, ruleLine, stormClauseLines } from './labels.ts';
 import type { KeptOrder } from './day/faults.ts';
 import type { MoneyLine } from './day-report.ts';
 import type { PlayedDay, SeasonRun } from './season-run.ts';
@@ -91,11 +91,10 @@ export function seasonSummary(run: SeasonRun): HTMLElement {
     { label: 'Satisfaction', text: season.satisfaction.toFixed(1), note: 'Out of 100' },
   ];
   const revenue = Object.entries(season.revenue).map(([k, amount]) => ({ label: REVENUE_LABELS[k as keyof typeof REVENUE_LABELS], amount }));
-  const costs = Object.entries(season.costs).map(([k, amount]) => ({ label: COST_LABELS[k as keyof typeof COST_LABELS], amount }));
   return el('div', {},
     el('dl', { class: 'figures' }, ...figures.map((f) => el('div', {}, el('dt', {}, f.label), el('dd', {}, f.text), ...(f.note ? [el('dd', { class: 'note' }, f.note)] : [])))),
     ...(storm.length > 1 ? [el('p', { class: 'note' }, storm.slice(1).join(' '))] : []),
     ...(season.shakedown ? [el('p', { class: 'note', id: 'opening-week' }, openingLine(season.shakedown))] : []),
     el('p', { class: 'note' }, ruleLine(opening.balance)),
-    el('details', {}, el('summary', {}, 'All income and costs for the season'), el('div', { class: 'lists' }, moneyList('Income', revenue), moneyList('Costs', costs))));
+    el('details', {}, el('summary', {}, 'All income and costs for the season'), el('div', { class: 'lists' }, moneyList('Income', revenue), moneyList('Costs', seasonCosts(season)))));
 }

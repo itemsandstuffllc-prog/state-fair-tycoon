@@ -35,9 +35,10 @@ const mean = (n: number, f: (seed: number) => number): number => total(seeds(n).
 
 // --- The switch ---
 
-test('the switch is off by default, is no rule of the game yet, and leaves no trace while it is off', () => {
+test('the switch is a rule of the game, is off by default in the simulation, and leaves no trace while it is off', () => {
   assert.deepEqual([...ALL_SWITCHES], [...SWITCHES, 'shakedown', 'overcharge', 'nights']);
-  for (const list of [T.balance.on, SWITCHES, GAME_RULES, RULES_BEFORE_NIGHTS]) assert.ok(!(list as readonly string[]).includes('nights'));
+  assert.deepEqual([...GAME_RULES], [...ON]);
+  for (const list of [T.balance.on, SWITCHES, RULES_BEFORE_NIGHTS]) assert.ok(!(list as readonly string[]).includes('nights'));
   assert.deepEqual([...RULES_BEFORE_NIGHTS], ['costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'shakedown', 'overcharge']);
   assert.ok(!('nights' in someSwitches(true)) && !('nights' in newFair(1).balance)); assert.equal(fair(true).balance.nights, true);
   const s = fair(false), p = plan(s, 0), d = openDay(s, p, beginSeason(s, p)), r = simulateSeason(s, p);

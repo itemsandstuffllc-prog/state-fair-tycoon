@@ -55,7 +55,7 @@ A tenth switch, `shakedown`, comes from Addendum 9. It is off by default as well
 
 An eleventh, `overcharge`, comes from Addendum 10: a ticket priced over what the fair is worth keeps more guests at home the same season, and at a fair whose name cannot fall any further it leaves a grudge for some seasons after. It is off by default as well, and on in the game since December 29, 2026. It has to be named, like `shakedown`. The tables of Addendum 10 play it off and on over `RULES_BEFORE_OVERCHARGE`, the game's rules as they were before. The rule is in `src/core/overcharge.ts` and section K of `SPEC.md`, the results in Part 10 of the report.
 
-A twelfth, `nights`, comes from Addendum 11: theft and damage after closing where a zone had too few officers, an hour to choose for the chaperone rule (`Policy.chaperoneHour`) and a teen curfew (`Policy.curfew`). It is off by default and not yet a rule of the game. It has to be named as well. Its tables play it off and on over `RULES_BEFORE_NIGHTS`. The rules are in `src/core/nights.ts` and section L of `SPEC.md`, the results in Part 11 of the report.
+A twelfth, `nights`, comes from Addendum 11: theft and damage after closing where a zone had too few officers, an hour to choose for the chaperone rule (`Policy.chaperoneHour`) and a teen curfew (`Policy.curfew`). It is off by default, and on in the game since December 29, 2026. It has to be named as well. Its tables play it off and on over `RULES_BEFORE_NIGHTS`. The rules are in `src/core/nights.ts` and section L of `SPEC.md`, the results in Part 11 of the report.
 
 ## Opening week
 

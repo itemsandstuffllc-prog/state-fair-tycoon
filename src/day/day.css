@@ -171,3 +171,6 @@ body[data-phase="running"] header .pair { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
 #day-hour .tiles + .soft { margin: 8px 0 0; }
+
+/* What the night before left stands on its own above the story of the hour. */
+#day-hour .found { margin-bottom: 6px; }

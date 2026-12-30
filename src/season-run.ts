@@ -9,8 +9,11 @@ import type { DayState } from '@sim/core/day.ts';
 import type { SeasonState } from '@sim/core/season.ts';
 import type { KeptOrder } from './day/faults.ts';
 import { withPlan } from './plan/plan.ts';
-import type { BalanceSwitch, DayContext, DayResult, FairState, Policy, SeasonResult } from '@sim/core/types.ts';
+import type { BalanceSwitch, DayContext, DayResult, FairState, NightFind, Policy, SeasonResult } from '@sim/core/types.ts';
 import type { Settings } from './settings.ts';
+
+/** One thing that the morning after a day found. `shut` says that it is closed and on the To fix list until a crew has fixed it. */
+export type Found = NightFind & { shut: boolean };
 
 /** One finished day, with the weather it was dealt. */
 export interface PlayedDay {
@@ -18,6 +21,10 @@ export interface PlayedDay {
   context: DayContext;
   /** Whether the season's rare serious ride accident happened today or yesterday. */
   accident: 'none' | 'today' | 'yesterday';
+  /** What was found the next morning. Empty after a quiet night. */
+  found: Found[];
+  /** The litter that guests met on the day, from 0 for none to 1 for the most there can be. */
+  litter: number;
 }
 
 /** What the storm clause did to a loan payment, as the simulation settled it. */
@@ -38,6 +45,8 @@ export interface SeasonRun {
   /** The fair as it opened. */
   opening: FairState;
   season: SeasonResult;
+  /** The litter that guests met on each day. */
+  litter: number[];
   loan: { paid: number; missed: boolean; /** Still owed. */ balance: number; /** True when the lender ends the run. */ ended: boolean };
   /** Set when the storm clause moved part of the payment, or all of it. */
   delay: LoanDelay | null;
@@ -75,10 +84,16 @@ export function policyFor(settings: Settings, opening: FairState): Policy {
   return settings.inspection && opening.balance.shakedown ? { ...policy, shakedown: { ...policy.shakedown, inspection: true } } : policy;
 }
 
+/** What the morning after the last day of a season so far found. By the simulation's own rule, damage waits for a crew when it is a ride or in a zone with an open restroom, and there is a next day. */
+export function foundAfter({ days, nights, shake, contexts }: SeasonState): Found[] {
+  const waits = shake !== undefined && days.length < contexts.length;
+  return (days.at(-1)?.overnight?.finds ?? []).map((f) => ({ ...f, shut: waits && f.kind === 'damage' && (f.what === 'ride' || nights!.restrooms[f.zone]! > 0) }));
+}
+
 /** Books a day whose hours have all been played, and gives the season a day later with the day's report. */
 export function bookDay(progress: SeasonState, day: DayState): { progress: SeasonState; played: PlayedDay } {
   const next = closeDay(progress, day), result = next.days.at(-1)!, since = next.accident ? result.day - next.accidentDay : -1;
-  return { progress: next, played: { result, context: next.contexts[result.day]!, accident: since === 0 ? 'today' : since === 1 ? 'yesterday' : 'none' } };
+  return { progress: next, played: { result, context: next.contexts[result.day]!, accident: since === 0 ? 'today' : since === 1 ? 'yesterday' : 'none', found: foundAfter(next), litter: day.now.litterPain / Math.max(1, day.now.guestHours) } };
 }
 
 /** What the storm clause moved when the loan was settled, or null when it moved nothing. The simulation marks the loan when it uses the clause. */
@@ -100,6 +115,7 @@ export async function playSeason(settings: Settings, hooks: RunHooks = {}, rules
   const carry = orders.length > 0 ? await import('./day/carry.ts') : null;
   let stand = carry?.AS_PLANNED;
 
+  const litter: number[] = [];
   let progress = beginSeason(opening, policy);
   for (let left = progress.contexts.length; left > 0; left--) {
     let day: DayState;
@@ -107,6 +123,7 @@ export async function playSeason(settings: Settings, hooks: RunHooks = {}, rules
     else for (day = openDay(opening, policy, progress); !dayOver(day);) day = advanceHour(day);
     const booked = bookDay(progress, day);
     progress = booked.progress;
+    litter.push(booked.played.litter);
     hooks.onDay?.(booked.played);
     await hooks.pause?.();
   }
@@ -116,7 +133,7 @@ export async function playSeason(settings: Settings, hooks: RunHooks = {}, rules
   // Reputation settles in winter. The rest of what winter does belongs to season two and is dropped here.
   const next = state.fired ? state : winter(state, season, bot.policy(state, season), bot.buy(state, season), bot.works?.(state, season)).state;
   return {
-    settings, opening, season,
+    settings, opening, season, litter,
     loan: { paid, missed, balance: state.loan.balance, ended: state.fired },
     delay: delayOf(opening, state, paid, season),
     cashAfter: state.cash,

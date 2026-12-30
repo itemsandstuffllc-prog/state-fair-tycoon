@@ -12,11 +12,12 @@ export const TOP_FIVE: readonly BalanceSwitch[] = SWITCHES.slice(0, 5);
 /**
  * The rules the game is played by: the five fixes, switched on by the designer on December 28, 2026, and the shakedown day of Addendum 9, which he
  * decided the same day to switch on once the opening Wednesday screen existed. It does now. On December 29, 2026 the designer decided that a price over
- * what the fair is worth "should hurt more", which added the overcharging rule of Addendum 10. The game hands this to `newFair`, and it
+ * what the fair is worth "should hurt more", which added the overcharging rule of Addendum 10, and approved
+ * the nights after closing and the two rules about teens of Addendum 11. The game hands this to `newFair`, and it
  * is the one place to change when another switch joins them. It is no default of the simulation: `balance.on` in the tunables stays empty, so
  * that the tables which compare the switches keep their meaning.
  */
-export const GAME_RULES: readonly BalanceSwitch[] = [...TOP_FIVE, 'shakedown', 'overcharge'];
+export const GAME_RULES: readonly BalanceSwitch[] = [...TOP_FIVE, 'shakedown', 'overcharge', 'nights'];
 /**
  * The game's rules as they were when Addendum 10 was measured, before the overcharging rule joined them. The tables and tests of that addendum play
  * the rule off and on on top of these, so this list never changes, whatever joins `GAME_RULES`.

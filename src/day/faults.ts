@@ -58,15 +58,18 @@ const money = (dollars: number, exact: boolean): string => formatMoney(exact ? d
 /** Dollars that the list cost in the last hour played. */
 const lately = (b: FaultBoard): number => b.faults.reduce((n, f) => n + f.lately, 0);
 
-/** Whether the list matters on a board's day: from opening day to the check on Friday, and over the weekend while something is still open. */
-export const matters = (b: FaultBoard): boolean => b.day <= FRIDAY || (b.day < MONDAY && b.faults.some(open));
+/** Whether something is damage of a night that is open, or that a crew has fixed in the course of this day. */
+const nightWork = (f: FaultView, day: number): boolean => f.overnight === true && (open(f) || (f.done.day === day && f.done.hour > 0));
+
+/** Whether the list matters on a board's day: from opening day to the check on Friday, over the weekend while something is still open, and after it on a day with damage found overnight. */
+export const matters = (b: FaultBoard): boolean => b.day <= FRIDAY || (b.day < MONDAY ? b.faults.some(open) : b.faults.some((f) => nightWork(f, b.day)));
 
 /**
  * What came of the check on Friday morning, or null before it. The simulation counts everything, also what nobody has met yet. Should such a thing ever
- * be the only one left, this says nothing until it has turned up.
+ * be the only one left, this says nothing until it has turned up. Damage found overnight is not in that count, so it does not speak here either.
  */
 export function verdictOf(b: FaultBoard): 'clean' | 'left' | null {
-  return b.clean ? 'clean' : b.clean === false && b.faults.some((f) => open(f) || f.done.day >= FRIDAY) ? 'left' : null;
+  return b.clean ? 'clean' : b.clean === false && b.faults.some((f) => !f.overnight && (open(f) || f.done.day >= FRIDAY)) ? 'left' : null;
 }
 
 /** Whether an order can do something as the board stands. */
@@ -140,12 +143,16 @@ export interface FixList {
   verdict: string | null;
 }
 
+/** The words for a thing on the list. A ride or a restroom that was damaged overnight has some of its own. */
+const wordsOf = (f: FaultView): (typeof words.kinds)[FaultView['kind']] => ({ ...words.kinds[f.kind], ...(f.overnight && f.kind in words.overnight ? words.overnight[f.kind as keyof typeof words.overnight] : {}) });
+
 function stateText(f: FaultView, b: FaultBoard): string {
-  const K = words.kinds[f.kind], done = timeText(f.done, b.day), by = fill(W.doneBy, { time: done });
+  const K = wordsOf(f), done = timeText(f.done, b.day), by = fill(W.doneBy, { time: done });
   if (f.state === 'done') return fill(W.done, { end: K.end, time: timeText(f.done, b.day, 'at ') });
   if (f.state === 'called') return fill(W.called, { time: done });
   if (f.state === 'alone' || f.trade === null) return fill(K.still, { time: done });
-  if (b.weekend || f.done.day >= MONDAY) return `${K.still} ${W.monday}`;
+  if (f.done.day >= T.calendar.seasonDays) return `${K.still} ${W.never}`;
+  if (b.weekend || (b.day < MONDAY && f.done.day >= MONDAY)) return `${K.still} ${W.monday}`;
   return `${b.hour >= FAIR_HOURS ? K.still : f.state === 'working' ? words.on[f.trade] : words.line[f.trade]} ${by}`;
 }
 
@@ -159,11 +166,11 @@ function costText(f: FaultView): string {
 const isNext = (f: FaultView, b: FaultBoard): boolean => !b.faults.some((x) => x !== f && x.state === 'waiting' && x.trade === f.trade && (x.done.day - f.done.day || x.done.hour - f.done.hour) < 0);
 
 function itemOf(f: FaultView, place: number, b: FaultBoard): FixItem {
-  const K = words.kinds[f.kind], at = f.kind === 'noshow' ? DEPARTMENT_LABELS[f.dept ?? 'gate'] : `${fill('{Place}', { place: placeOf(f) })}${f.zone === null ? '' : `, ${ZONE_LABELS[f.zone]}`}`;
+  const K = wordsOf(f), at = f.kind === 'noshow' ? DEPARTMENT_LABELS[f.dept ?? 'gate'] : `${fill('{Place}', { place: placeOf(f) })}${f.zone === null ? '' : `, ${ZONE_LABELS[f.zone]}`}`;
   const numbers = { share: formatPercent(S.short), cover: formatMoney(S.cover), portables: formatMoney(S.portables), unpaid: formatCount(S.unpaid), row: formatPercent(S.row) };
   return {
     place, open: open(f), title: K.title, where: at,
-    met: f.showed ? fill(W.met, { time: timeText(f.showed, b.day, 'at ') }) : W.early, does: fill(K.does, numbers), state: stateText(f, b), cost: costText(f),
+    met: f.overnight && f.showed ? fill(W.found, { time: f.showed.day === b.day ? W.thisMorning : fill(W.morning, { day: dayName(f.showed.day) }) }) : f.showed ? fill(W.met, { time: timeText(f.showed, b.day, 'at ') }) : W.early, does: fill(K.does, numbers), state: stateText(f, b), cost: costText(f),
     actions: (['now', 'next', 'callIn'] as const).filter((how) => how !== 'next' || !isNext(f, b)).map((how) => ({ order: { kind: 'fix', how, place } as FaultOrder, label: words.actions[wordFor(how, f)] })).filter((a) => canOrder(a.order, b)),
   };
 }
@@ -184,8 +191,9 @@ function spentOf(b: FaultBoard): FixList['spent'] {
 
 /** The list in words, from what the simulation says the player may know. What is open stands first. */
 export function listOf(b: FaultBoard): FixList {
-  const items = b.faults.map((f, place) => itemOf(f, place, b)), count = items.filter((i) => i.open).length, over = b.hour >= FAIR_HOURS, { booked, hours, price } = b.overtime, numbers = { hours: formatCount(hours), price: formatMoney(price) };
-  const order: FaultOrder = { kind: 'overtime', on: !booked }, verdict = verdictOf(b);
+  // The first days are over by Monday, and then only what the nights have damaged is left. Each thing keeps its place, which the orders go by.
+  const items = b.faults.flatMap((f, place) => (b.day < MONDAY || nightWork(f, b.day) ? [itemOf(f, place, b)] : [])), count = items.filter((i) => i.open).length, over = b.hour >= FAIR_HOURS, { booked, hours, price } = b.overtime, numbers = { hours: formatCount(hours), price: formatMoney(price) };
+  const order: FaultOrder = { kind: 'overtime', on: !booked }, verdict = b.day < MONDAY ? verdictOf(b) : null;
   return {
     empty: items.length === 0 ? W.empty : null, count,
     note: count === 0 ? null : b.weekend ? W.weekend : b.day < FRIDAY ? fill(W.friday, { time: hourText(0) }) : null,
@@ -235,10 +243,10 @@ export function offersOf(state: DayState, booked: boolean): Offers | null {
   };
 }
 
-/** What to tell of an hour: what guests met and what was fixed, and what the list cost. Null for either with nothing to tell. */
+/** What to tell of an hour: what guests met and what was fixed, and what the list cost. The morning has told of damage found overnight already. Null for either with nothing to tell. */
 export function newsOf(before: FaultBoard, after: FaultBoard): { said: string | null; cost: string | null } {
-  const story = words.story, met = after.faults.filter((f) => !before.faults.some((x) => x.id === f.id)), done = after.faults.filter((f) => !open(f) && before.faults.some((x) => x.id === f.id && open(x)));
-  const say = (f: FaultView, key: 'news' | 'fixed'): string => fill(words.kinds[f.kind][key], { place: placeOf(f) }), cost = Math.round(lately(after) / STEP) * STEP;
+  const story = words.story, met = after.faults.filter((f) => !f.overnight && !before.faults.some((x) => x.id === f.id)), done = after.faults.filter((f) => !open(f) && before.faults.some((x) => x.id === f.id && open(x)));
+  const say = (f: FaultView, key: 'news' | 'fixed'): string => fill(wordsOf(f)[key], { place: placeOf(f) }), cost = Math.round(lately(after) / STEP) * STEP;
   const said = [
     met.length > 0 && fill(met.length > 1 ? story.many : story.one, { count: formatCount(met.length), news: say(met[0]!, 'news') }),
     done.length > 0 && (done.length > 1 ? fill(story.fixed, { count: formatCount(done.length) }) : say(done[0]!, 'fixed')),

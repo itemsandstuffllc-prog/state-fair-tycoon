@@ -3,7 +3,7 @@ import type { DayState } from '@sim/core/day.ts';
 import type { SeasonState } from '@sim/core/season.ts';
 import type { DayResult } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
-import { dayCosts, dayIncome, total } from '../day-report.ts';
+import { beforeMorning, dayCosts, dayIncome, total } from '../day-report.ts';
 import { FOOD_LINE_LABELS, OTHER_LINE_LABELS, RIDE_LINE_LABELS, ZONE_LABELS } from '../labels.ts';
 import { bookDay } from '../season-run.ts';
 import { DAY } from './settings.ts';
@@ -37,10 +37,11 @@ const cameIn = (day: DayState): number => sum(day.now.bySegment);
 /**
  * The day's books as they stand after some hours. The simulation only closes the books at 23:00, so this closes them early and then takes
  * back what has not been earned or spent yet: buses, cooling and attendants are paid by the hour, officers as they stand their shift, the
- * concert when its doors open and the closing show when it starts. Overtime for the crews is worked and paid after closing time.
+ * concert when its doors open and the closing show when it starts. Overtime for the crews is worked and paid after closing time. What the next morning
+ * will find is left out at every hour.
  */
 export function booksSoFar(states: readonly DayState[], season: SeasonState): DayResult {
-  const day = states.at(-1)!, r = bookDay(season, dayOver(day) ? day : { inputs: day.inputs, now: { ...day.now, hour: H } }).played.result;
+  const day = states.at(-1)!, r = beforeMorning(bookDay(season, dayOver(day) ? day : { inputs: day.inputs, now: { ...day.now, hour: H } }).played.result);
   if (dayOver(day)) return r;
   const { inputs: { policy: p, parcels, market, ctx }, now } = day, h = now.hour, share = h / H, played = states.slice(1), later = 1 - share;
   // What each hour played so far ran with. A change shows in the hour it took hold.

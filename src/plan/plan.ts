@@ -1,4 +1,5 @@
 import { BOTS } from '@sim/bots.ts';
+import { ruleCosts, teenHours } from '@sim/core/nights.ts';
 import { newFair } from '@sim/core/offseason.ts';
 import { defaultPolicy } from '@sim/core/policy.ts';
 import type { Policy, StaffDepartment } from '@sim/core/types.ts';
@@ -45,10 +46,20 @@ export interface Security {
   weight?: Weighting;
   /** Rules switched on or off. */
   rules?: Partial<Record<NightRule, boolean>>;
+  /** The hour from which the chaperone rule holds while it is on, counted from opening. */
+  chaperoneHour?: number;
+  /** The hour of the teen curfew, or null for none. */
+  curfew?: number | null;
 }
 
+/** The hours at which the two rules about teens can start, counted from opening. They are the simulation's own. */
+export const TEEN_HOURS: readonly number[] = T.nights.hours;
+
+/** When the two rules about teens start, for a chaperone rule that is on. */
+export type TeenRules = Pick<FullSecurity, 'chaperoneHour' | 'curfew'>;
+
 /** Security with nothing left to the manager. */
-export interface FullSecurity { day: number; night: readonly number[]; weight: Weighting; rules: Readonly<Record<NightRule, boolean>> }
+export interface FullSecurity { day: number; night: readonly number[]; weight: Weighting; rules: Readonly<Record<NightRule, boolean>>; chaperoneHour: number; curfew: number | null }
 
 /** What the player has set before opening. A part that is left out is the manager's own choice. */
 export interface Plan {
@@ -74,8 +85,10 @@ export type PricePart = keyof typeof PLAN.steps;
 const PRICE_PARTS = Object.keys(PLAN.steps) as PricePart[];
 const DAYS = T.calendar.seasonDays;
 const LETTERS: Record<PricePart | 'parkAndRide' | 'commission' | 'staff', string> = { gatePrice: 'g', parkingPrice: 'p', wristband: 'w', parkAndRide: 'b', commission: 'c', staff: 's' };
-/** The parts of security in an address: the day patrol, the night officers by zone, the weighting and the rules, one sign for each. */
-const GUARD_LETTERS = { day: 'd', night: 'n', weight: 'k', rules: 'r' } as const, WEIGHT_LETTERS = { even: 'e', busy: 'b', heavy: 'h' } as const, LEFT = 'x';
+/** The parts of security in an address: the day patrol, the night officers by zone, the weighting, the rules, one sign for each, and the hours of the two rules about teens. */
+const GUARD_LETTERS = { day: 'd', night: 'n', weight: 'k', rules: 'r', chaperoneHour: 'h', curfew: 't' } as const, WEIGHT_LETTERS = { even: 'e', busy: 'b', heavy: 'h' } as const, LEFT = 'x', NO_CURFEW = '0';
+/** An hour counted from opening on the 24 hour clock of an address, and back. */
+const toClock = (hour: number): number => T.calendar.firstHour + hour, fromClock = (text: string): number | undefined => TEEN_HOURS.find((hour) => String(toClock(hour)) === text);
 const SIZE_LETTERS: Record<Size, string> = { lean: 'l', normal: 'n', full: 'f' };
 
 /** Holds a price to the range and the step it can be set in. */
@@ -127,9 +140,18 @@ const ownCrews = (staff: Crews | undefined): Crews => Object.fromEntries(CREWS.f
 /** The crews with one of them at another size. */
 export const withCrew = (staff: Crews, crew: Crew, size: Size): Crews => ownCrews({ ...staff, [crew]: size });
 
-/** What a rule costs the season, as the simulation books it. The two early hours are free to set. */
-export function ruleCost(rule: NightRule): number {
-  const { lightsCost, cameraCost, activityCostPerNight, bagCheckCost, chaperoneGateCost } = T.policies;
+/** The chaperone rule from the hour it always had, and no curfew. */
+export const USUAL_TEENS: TeenRules = { chaperoneHour: T.calendar.nightStart, curfew: null };
+
+/** What the teen curfew costs the season, as the simulation books it. */
+export const curfewCost = ({ curfew }: Pick<TeenRules, 'curfew'>): number => ruleCosts({ chaperone: false, curfew });
+
+/** The hours from which the chaperone rule, if it is on, and the curfew really hold. A curfew at the same hour or before takes the chaperone rule's place. */
+export const heldHours = (teens: TeenRules, chaperone = true): ReturnType<typeof teenHours> => teenHours({ chaperone, ...teens });
+
+/** What a rule costs the season, as the simulation books it. The two early hours are free to set. The chaperone rule is paid for as long as it holds, which a curfew cuts short. */
+export function ruleCost(rule: NightRule, teens: TeenRules = USUAL_TEENS): number {
+  const { lightsCost, cameraCost, activityCostPerNight, bagCheckCost } = T.policies, chaperoneGateCost = ruleCosts({ chaperone: true, ...teens }) - curfewCost(teens);
   return { lights: lightsCost, cameras: cameraCost, lateActivity: activityCostPerNight * DAYS, beerCutoff: 0, bagChecks: bagCheckCost, chaperone: chaperoneGateCost, closeHour: 0 }[rule];
 }
 
@@ -153,14 +175,17 @@ export function securityOf(policy: Policy): FullSecurity {
   return {
     day: dayOfficers, night: [...night], weight: sameNumbers(byDay, EVEN) ? 'even' : sameNumbers(byDay, busyWeights()) ? 'busy' : 'own',
     rules: Object.fromEntries(RULES.map((rule) => [rule, isHour(rule) ? policy[rule] < USUAL[rule] : policy[rule]])) as Record<NightRule, boolean>,
+    chaperoneHour: policy.chaperoneHour ?? USUAL_TEENS.chaperoneHour, curfew: policy.curfew ?? null,
   };
 }
 
 /** The manager's security with the player's over it, in the simulation's own fields. */
-function guarded(policy: Policy, { day, night, weight, rules }: Security): Partial<Policy> {
-  const { security } = policy, set = RULES.filter((rule) => rules?.[rule] !== undefined);
+function guarded(policy: Policy, { day, night, weight, rules, chaperoneHour, curfew }: Security): Partial<Policy> {
+  const { security } = policy, theirs = securityOf(policy), set = RULES.filter((rule) => rules?.[rule] !== undefined);
   return {
     ...Object.fromEntries(set.map((rule) => [rule, isHour(rule) ? (rules![rule] ? PLAN.security.early[rule] : USUAL[rule]) : rules![rule]])),
+    // An hour that is the manager's anyway is left as he has it.
+    ...(chaperoneHour === undefined || chaperoneHour === theirs.chaperoneHour ? {} : { chaperoneHour }), ...(curfew === undefined || curfew === theirs.curfew ? {} : { curfew }),
     security: {
       dayOfficers: day ?? security.dayOfficers, night: security.night.map((n, zone) => night?.[zone] ?? n),
       byDay: weight === undefined || weight === 'own' ? security.byDay : [...{ even: EVEN, busy: busyWeights(), heavy: heavyWeights() }[weight]] as typeof EVEN,
@@ -171,7 +196,7 @@ function guarded(policy: Policy, { day, night, weight, rules }: Security): Parti
 /** What a player has set of security with the manager's in the gaps. */
 export const fullSecurity = (own: Security | undefined, managers: FullSecurity): FullSecurity => ({
   day: own?.day ?? managers.day, night: managers.night.map((n, zone) => own?.night?.[zone] ?? n), weight: own?.weight && own.weight !== 'own' ? own.weight : managers.weight,
-  rules: { ...managers.rules, ...own?.rules },
+  rules: { ...managers.rules, ...own?.rules }, chaperoneHour: own?.chaperoneHour ?? managers.chaperoneHour, curfew: own?.curfew === undefined ? managers.curfew : own.curfew,
 });
 
 /** The parts of some security that are not the manager's own, zone by zone and rule by rule, or nothing when they all are. */
@@ -181,6 +206,9 @@ export function ownSecurity(security: FullSecurity, managers: FullSecurity): Sec
   if (!sameNumbers(security.night, managers.night)) own.night = security.night.map((n, zone) => (n === managers.night[zone] ? null : n));
   if (security.weight !== managers.weight) own.weight = security.weight;
   if (rules.length > 0) own.rules = Object.fromEntries(rules.map((rule) => [rule, security.rules[rule]]));
+  // The hour of a rule that is off changes nothing.
+  if (security.rules.chaperone && security.chaperoneHour !== managers.chaperoneHour) own.chaperoneHour = security.chaperoneHour;
+  if (security.curfew !== managers.curfew) own.curfew = security.curfew;
   return Object.keys(own).length > 0 ? own : undefined;
 }
 
@@ -224,18 +252,19 @@ export function ownParts(prices: Prices, managers: Prices): Plan | undefined {
 /** Whether two plans come to the same prices under a manager. */
 export const samePlan = (a: Plan | undefined, b: Plan | undefined, managers: Prices): boolean => ownParts(filled(a, managers), filled(b, managers)) === undefined;
 
-/** Writes a plan for a page's address: a letter and a number for each part, such as g11-p12-w38-b000200000020-c12.5, and s with a letter for the size of each crew, such as slnf. Security follows in up to four parts: d14 for the day patrol, n3.x.20.x.x.0 for the night officers by zone, ke, kb or kh for an even weighting, the balanced manager's or the heavier one and rxx1xxx0 for the rules, 1 for on and 0 for off, with an x wherever the manager decides. Empty when there is none. */
+/** Writes a plan for a page's address: a letter and a number for each part, such as g11-p12-w38-b000200000020-c12.5, and s with a letter for the size of each crew, such as slnf. Security follows in up to four parts: d14 for the day patrol, n3.x.20.x.x.0 for the night officers by zone, ke, kb or kh for an even weighting, the balanced manager's or the heavier one and rxx1xxx0 for the rules, 1 for on and 0 for off, with an x wherever the manager decides. h20 has the chaperone rule start at 20:00, and t21 is a teen curfew from 21:00, with t0 for none. Without them the chaperone rule starts at 18:00 and there is no curfew. Empty when there is none. */
 export function writePlan(plan: Plan | undefined): string {
   if (!plan) return '';
   const parts = PRICE_PARTS.flatMap((part) => (plan[part] === undefined ? [] : [`${LETTERS[part]}${plan[part]}`]));
   return [...parts, ...(plan.parkAndRide ? [`${LETTERS.parkAndRide}${plan.parkAndRide.join('')}`] : []), ...(plan.commission === undefined ? [] : [`${LETTERS.commission}${pointsOf(plan.commission)}`]), ...(Object.keys(ownCrews(plan.staff)).length === 0 ? [] : [`${LETTERS.staff}${CREWS.map((crew) => SIZE_LETTERS[sizeOf(plan.staff, crew)]).join('')}`]), ...writeSecurity(plan.security)].join('-');
 }
 
-function writeSecurity({ day, night, weight, rules }: Security = {}): string[] {
+function writeSecurity({ day, night, weight, rules, chaperoneHour, curfew }: Security = {}): string[] {
   return [
     ...(day === undefined ? [] : [`${GUARD_LETTERS.day}${day}`]), ...(night?.some((n) => n !== null) ? [`${GUARD_LETTERS.night}${night.map((n) => n ?? LEFT).join('.')}`] : []),
     ...(weight === undefined || weight === 'own' ? [] : [`${GUARD_LETTERS.weight}${WEIGHT_LETTERS[weight]}`]),
     ...(RULES.some((rule) => rules?.[rule] !== undefined) ? [`${GUARD_LETTERS.rules}${RULES.map((rule) => (rules![rule] === undefined ? LEFT : Number(rules![rule]))).join('')}`] : []),
+    ...(chaperoneHour === undefined ? [] : [`${GUARD_LETTERS.chaperoneHour}${toClock(chaperoneHour)}`]), ...(curfew === undefined ? [] : [`${GUARD_LETTERS.curfew}${curfew === null ? NO_CURFEW : toClock(curfew)}`]),
   ];
 }
 
@@ -251,6 +280,12 @@ function readSecurity(security: Security, letter: string | undefined, rest: stri
     if (weight) security.weight = weight;
   } else if (letter === GUARD_LETTERS.rules && !security.rules && rest.length === RULES.length && /^[01x]+$/.test(rest) && /[01]/.test(rest)) {
     security.rules = Object.fromEntries(RULES.flatMap((rule, i) => (rest[i] === LEFT ? [] : [[rule, rest[i] === '1']])));
+  } else if (letter === GUARD_LETTERS.chaperoneHour && security.chaperoneHour === undefined) {
+    const hour = fromClock(rest);
+    if (hour !== undefined) security.chaperoneHour = hour;
+  } else if (letter === GUARD_LETTERS.curfew && security.curfew === undefined) {
+    const hour = rest === NO_CURFEW ? null : fromClock(rest);
+    if (hour !== undefined) security.curfew = hour;
   }
 }
 

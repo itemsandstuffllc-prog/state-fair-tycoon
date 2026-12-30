@@ -38,17 +38,14 @@ export function repairCrews(opening: FairState, policy: Policy): { people: numbe
 /** How much a year with this maintenance crew adds to the wear of the rides, as a share of all the wear there can be. Below zero it takes some off. */
 export const wearFrom = (policy: Policy): number => T.midway.wearPerSeason - T.midway.inspectionRestore * policy.staff.maintenance;
 
-// A day's report has the points that guests take off for the line at the gate and for litter, and not the minutes or the litter. Both follow from the points,
-// since the simulation takes so many for each. It stops at a most, and past that a line only shows as this long or longer.
+// A day's report has the points that guests take off for the line at the gate, and not the minutes. They follow from the points, since the simulation takes so
+// many for each. It stops at a most, and past that a line only shows as this long or longer. Litter is read from the day itself, because its points also hold a mess that a night left.
 
 /** The average wait to get in on a day, in minutes. */
 export function waitOn(day: DayResult): number {
   const { queueWeight } = T.segments, impatience = day.bySegment.reduce((sum, n, s) => sum + n * queueWeight[s as 0], 0) / Math.max(1, day.visitors);
   return impatience > 0 ? (60 * Math.abs(day.satisfactionLines.gateQueue)) / T.satisfaction.gateQueue[0] / impatience : 0;
 }
-
-/** The litter that guests met on a day, from 0 for none to 1 for the most there can be. */
-export const litterOn = (day: DayResult): number => Math.abs(day.satisfactionLines.litter) / T.satisfaction.litter[0];
 
 /** The share of the ride hours of a day that were lost to breakdowns. Null at a fair where the simulation does not run the rides one by one. */
 export const stillOn = (day: DayResult, opening: FairState): number | null => (opening.live && opening.rides.length > 0 ? day.rideOutages / (opening.rides.length * T.calendar.hours) : null);
@@ -67,14 +64,14 @@ export interface CrewSeason {
 
 /** Averages what the days and the books of some seasons say of the crews. */
 export function crewSeason(runs: readonly SeasonRun[]): CrewSeason {
-  const over = (of: (day: DayResult) => number, weight: (day: DayResult) => number): number => mean(runs.map(({ season: { days } }) => days.reduce((sum, d) => sum + of(d) * weight(d), 0) / Math.max(1, days.reduce((sum, d) => sum + weight(d), 0))));
+  const over = (of: (day: DayResult, litter: number) => number, weight: (day: DayResult) => number): number => mean(runs.map(({ season: { days }, litter }) => days.reduce((sum, d, i) => sum + of(d, litter[i]!) * weight(d), 0) / Math.max(1, days.reduce((sum, d) => sum + weight(d), 0))));
   const pays = runs.map((r) => payrollOf(r.opening, policyFor(r.settings, r.opening))), pay = Object.fromEntries((Object.keys(pays[0]!) as (keyof Payroll)[]).map((k) => [k, mean(pays.map((p) => p[k]))])) as unknown as Payroll;
   const byDay = Array.from({ length: DAYS }, (_, d) => {
     const still = runs.map((r) => stillOn(r.season.days[d]!, r.opening));
-    return { gate: mean(runs.map((r) => waitOn(r.season.days[d]!))), sanitation: mean(runs.map((r) => litterOn(r.season.days[d]!))), maintenance: still.every((x) => x !== null) ? mean(still) : null };
+    return { gate: mean(runs.map((r) => waitOn(r.season.days[d]!))), sanitation: mean(runs.map((r) => r.litter[d]!)), maintenance: still.every((x) => x !== null) ? mean(still) : null };
   });
   const kept = byDay.map((d) => d.maintenance).filter((x) => x !== null);
-  return { days: byDay, wait: over(waitOn, (d) => d.visitors), litter: over(litterOn, (d) => d.guestHours), still: kept.length > 0 ? mean(kept) : over(downOn, () => 1), pay };
+  return { days: byDay, wait: over(waitOn, (d) => d.visitors), litter: over((_, litter) => litter, (d) => d.guestHours), still: kept.length > 0 ? mean(kept) : over(downOn, () => 1), pay };
 }
 
 /** How a crew does on a day against what is expected of it. */

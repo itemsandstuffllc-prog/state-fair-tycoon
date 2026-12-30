@@ -4,10 +4,11 @@ import { beginSeason } from '@sim/core/season.ts';
 import type { SeasonState } from '@sim/core/season.ts';
 import { GAME_RULES } from '@sim/core/balance.ts';
 import type { BalanceSwitch, DayContext, DayResult, FairState, FaultBoard, Policy } from '@sim/core/types.ts';
-import { TUNABLES } from '@sim/tunables.ts';
 import { crowdIn } from '../crowd/numbers.ts';
 import type { HourCrowd } from '../crowd/numbers.ts';
-import { bookDay, openFair, policyFor } from '../season-run.ts';
+import { beforeMorning } from '../day-report.ts';
+import { foundText } from '../labels.ts';
+import { bookDay, foundAfter, openFair, policyFor } from '../season-run.ts';
 import type { PlayedDay } from '../season-run.ts';
 import type { Settings } from '../settings.ts';
 import { writeOrders } from './address.ts';
@@ -53,7 +54,7 @@ export class DayController {
   done: Given[] = [];
   /** Goes up whenever the day, its hour or its orders change. */
   version = 0;
-  /** The finished day, as the season page reports it. Null until 23:00. */
+  /** The finished day, as the season page reports it but for what the next morning finds: nobody knows that yet. Null until 23:00. */
   report: PlayedDay | null = null;
   private asked: Settings;
   private readonly opening: FairState;
@@ -115,7 +116,13 @@ export class DayController {
   private waiting(): FaultOrder[] { return faultsIn(this.queue); }
 
   /** The list as the player may see it, in words, with the waiting orders counted in. Null on days when it does not matter. */
-  get list(): FixList | null { const b = this.planned; return b && matters(b) ? listOf(b) : null; }
+  get list(): FixList | null { const b = this.planned; return b && matters(b) ? listOf(this.placed(b)) : null; }
+
+  /** A board with the zone of every restroom that was damaged overnight, as its morning told it. The simulation leaves the zone out at a fair whose restrooms it does not run one by one. */
+  private placed(b: FaultBoard): FaultBoard {
+    const zones = (day: number): number[] => foundAfter(this.before[day]!).filter((f) => f.shut && f.what === 'building').map((f) => f.zone), nights = b.faults.filter((f) => f.overnight && f.kind === 'water');
+    return { ...b, faults: b.faults.map((f) => (nights.includes(f) && f.zone === null ? { ...f, zone: zones(f.showed!.day)[nights.filter((x) => x.showed!.day === f.showed!.day).indexOf(f)] ?? null } : f)) };
+  }
 
   /** What an order about the list would change, on top of those that are waiting. Nothing is ordered. */
   preview(order: FaultOrder): Preview { return previewOf(this.state, this.waiting(), order); }
@@ -125,6 +132,9 @@ export class DayController {
 
   /** What still holds this morning of the days before, in a line or two of plain words. Empty when nothing does. */
   get carried(): string[] { return carriedWords(this.stands[this.day]!, this.states[0]!, this.kept.filter((o) => o.day === this.day - 1).map((o) => o.order)); }
+
+  /** What the night before left, in a sentence for each thing, at 9:00 and through the first hour. Empty after a quiet night and later in the day. */
+  get found(): string[] { return this.readings.length > 1 ? [] : foundAfter(this.before[this.day]!).map(foundText); }
 
   /** Every order up to now, with its day and hour, the waiting ones too, and those of the address for later. This is what the page's address carries. */
   get orders(): KeptOrder[] { return inOrder([...this.kept, ...this.queue.map(({ order }) => ({ day: this.day, hour: this.state.now.hour, order }))]); }
@@ -257,10 +267,10 @@ export class DayController {
       this.stories.push(storyOf({
         reading, before: this.readings.at(-2) ?? null, weather: this.context, concert: inputs.hallGuests, show: now.show, closeHour: now.closeHour,
         changes: orders, incidents: now.incidents.filter((i) => i.hour === reading.hour), effects: effectsOf(was, this.state, crowd, change),
-        news: now.shake && this.day < TUNABLES.shakedown.monday ? newsOf(boardOf(was)!, boardOf(this.state)!) : null,
+        news: now.shake ? newsOf(boardOf(was)!, boardOf(this.state)!) : null,
       }));
     }
-    if (dayOver(this.state) && !this.report) this.report = bookDay(this.before[this.day]!, this.state).played;
+    if (dayOver(this.state) && !this.report) { const { played } = bookDay(this.before[this.day]!, this.state); this.report = { ...played, result: beforeMorning(played.result), found: [] }; }
     return due > from;
   }
 }

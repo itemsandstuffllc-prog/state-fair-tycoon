@@ -1,6 +1,6 @@
 # Addendum 11: the nights after closing, and the rules about teens
 
-Status: built into the balance simulation on December 29, 2026, and measured. It sits behind one switch, `nights`, that is off. The game does not play by it yet. The tables are in Part 11 of `sim/results/REPORT.md`, and the formulas are in the last section of `sim/SPEC.md`.
+Status: built into the balance simulation on December 29, 2026, and measured. It sits behind one switch, `nights`, that is off by default in the simulation. The game plays by it since the evening of December 29, 2026, when its screens were built: the two hours on the Security tab, the mornings on the season page and on the grounds, and overnight damage on the To fix list. The tables are in Part 11 of `sim/results/REPORT.md`, and the formulas are in the last section of `sim/SPEC.md`.
 
 ## Where it comes from
 

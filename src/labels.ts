@@ -1,5 +1,6 @@
 import type { Department } from '@sim/core/day.ts';
 import type { BalanceSwitch, BalanceSwitches, CostLines, FaultLine, IncidentKind, RestroomLine, RevenueLines, SatisfactionLine, Weather } from '@sim/core/types.ts';
+import { ruleComplaints } from '@sim/core/nights.ts';
 import { TUNABLES } from '@sim/tunables.ts';
 import type { KeptOrder } from './day/faults.ts';
 import { formatCount, formatDay, formatHour, formatMoney, formatPercent } from './format.ts';
@@ -7,11 +8,11 @@ import type { CrewIdea, CrewSeason, Mark, Payroll } from './plan/crews.ts';
 import type { Deal, Scale } from './plan/facts.ts';
 import type { Forecast, Idea } from './plan/forecast.ts';
 import type { NightSeason, Packed, SecurityBill, SecurityIdea } from './plan/nights.ts';
-import { CREWS, PLAN, RULES, USUAL, pointsOf, ruleCost, sizeOf } from './plan/plan.ts';
-import type { Crew, FullSecurity, NightRule, Plan, PricePart, Security, Size, Weighting } from './plan/plan.ts';
+import { CREWS, PLAN, RULES, TEEN_HOURS, USUAL, USUAL_TEENS, curfewCost, heldHours, pointsOf, ruleCost, sizeOf } from './plan/plan.ts';
+import type { Crew, FullSecurity, NightRule, Plan, PricePart, Security, Size, TeenRules, Weighting } from './plan/plan.ts';
 import type { FoodRow, GradeList, RateRules, StandSeason } from './plan/stands.ts';
 import type { Years } from './plan/years.ts';
-import type { LoanDelay } from './season-run.ts';
+import type { Found, LoanDelay } from './season-run.ts';
 import { MANAGERS } from './settings.ts';
 import type { ManagerId } from './settings.ts';
 
@@ -29,6 +30,21 @@ export const TROUBLE_LABELS: Record<IncidentKind, string> = { vandalism: 'Someth
 /** The simulation's six zones, in its order. Plain descriptions, since its own names are placeholders. */
 export const ZONE_LABELS: readonly string[] = ['Gate Plaza', 'Food Row', 'Midway', "Kids' Rides and Park", 'Barns and Exhibits', 'Concert Hall'];
 
+/** The zones as they read in a sentence, and with the word that says something is there. */
+const ZONE_NAMES: readonly { the: string; in: string }[] = ['the Gate Plaza, at', 'Food Row, on', 'the Midway, on', "Kids' Rides and Park, in", 'Barns and Exhibits, in', 'the Concert Hall, in'].map((said) => { const [the, word] = said.split(', '); return { the: the!, in: `${word} ${the}` }; });
+
+/** The bills for what is found in the mornings, as a line of the books. */
+export const NIGHT_COST_LABEL = 'Theft and damage after closing';
+
+/** What one morning found, in the order of the simulation's three kinds: what happened, where, and what it costs. It tells nothing of who did it, because nobody knows. */
+export function foundText({ kind, zone, cost, what, shut }: Found): string {
+  const { the, in: at } = ZONE_NAMES[zone]!, bill = formatMoney(cost);
+  if (kind === 'stand') return `Overnight a stand ${at} was broken into. The fair pays ${bill} of the loss, and its owner is less sure to come back.`;
+  if (kind === 'mess') return `Overnight ${the} was left in a mess. Cleaners are on it, and it costs ${bill}.`;
+  // A zone may have no restroom, and nothing waits for a crew once the fair is over. Then there is only the bill.
+  return `Overnight a ${what === 'ride' ? 'ride' : shut ? 'restroom' : 'building'} ${at} was damaged. Repairs cost ${bill}${shut ? ', and it stays closed until a crew has fixed it' : ''}.`;
+}
+
 /** Names for the lines of the satisfaction score. */
 export const SATISFACTION_LABELS: Record<SatisfactionLine | RestroomLine | FaultLine, string> = {
   start: 'Starting score', landmarks: 'Landmarks', shows: 'Concerts', food: 'Food on offer', clean: 'Clean grounds', fineDay: 'Fine weather',
@@ -37,7 +53,7 @@ export const SATISFACTION_LABELS: Record<SatisfactionLine | RestroomLine | Fault
   patrols: 'Too few day patrols', incidents: 'Trouble', busRide: 'Bus ride in', complaints: 'Complaints', shabby: 'Shabby grounds',
   halls: 'Exhibit halls', ownStands: "The fair's own stands", familyRides: 'Too few family rides', dealDay: 'Food deal day',
   show: 'Closing show', exitQueue: 'Traffic going home', rideQueue: 'Ride lines', restroomLines: 'Restroom lines',
-  restroomCondition: 'Restroom condition', faults: 'Opening week faults',
+  restroomCondition: 'Restroom condition', faults: 'What is on the To fix list',
 };
 
 /** Names for the season's income lines. */
@@ -53,7 +69,7 @@ export const COST_LABELS: Record<keyof CostLines, string> = {
   marketing: 'Marketing', insurance: 'Insurance', overhead: 'Overhead', premiums: 'Livestock prizes', cooling: 'Cooling stations', policies: 'Safety rules',
   incidents: 'Trouble and heat illness', parcelUpkeep: 'Land upkeep', ownStands: "The fair's own stands", show: 'Closing shows', themes: 'Theme days',
   restrooms: 'Restrooms', chairlift: 'Chairlift crew', butter: 'Butter display', dairy: 'Dairy counter',
-  carnival: 'Carnival guarantee', extras: 'Projects, pledges and parade', shakedown: 'Opening week repairs and checks',
+  carnival: 'Carnival guarantee', extras: 'Projects, pledges and parade', shakedown: 'Repairs and checks from the To fix list',
 };
 
 /** The balance switches as house rules, as they read in the middle of a sentence. */
@@ -61,7 +77,7 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
   costCurve: 'running costs follow the crowd', signatureLimit: 'a limit on signature stands', stormClause: 'a storm clause on the loan',
   chaperoneNeedsOfficers: 'chaperones need officers', rentVacancy: 'high booth rent leaves booths empty', readouts: 'security coverage is recorded',
   hallsByCrowd: 'the best booths depend on the crowd', carnivalGuarantee: 'the bigger carnivals want a guarantee', coolingCapacity: 'cooling stations have a limit',
-  shakedown: 'opening Wednesday is a small day with things to fix', overcharge: 'overcharging keeps guests away', nights: 'too few night officers means theft and damage after closing',
+  shakedown: 'opening Wednesday is a small day with things to fix', overcharge: 'overcharging keeps guests away', nights: 'too few night officers can mean theft and damage after closing',
 };
 
 /** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */
@@ -587,7 +603,7 @@ export const NIGHT_LABELS: readonly { short: string; long: string }[] = [{ short
 const { nightStart: NIGHT, firstHour: FIRST, seasonDays: NIGHTS } = TUNABLES.calendar, LEVELS = TUNABLES.tension;
 const EVENING = formatHour(FIRST + NIGHT);
 
-/** The words on the Security tab. Trouble at night is told as groups with nobody to supervise them that gather in a crowd, and by place and time. It is never told as anything about who people are. Only the two rules that are about age, the teen event and the chaperone rule, name one, in their own name and line. Officers are the fair's own staff who stand, walk and are seen. */
+/** The words on the Security tab. Trouble at night is told as groups with nobody to supervise them that gather in a crowd, and by place and time. It is never told as anything about who people are. Only the rules that are about age, the teen event, the chaperone rule and the teen curfew, name one, in their own name and line. Officers are the fair's own staff who stand, walk and are seen. */
 export const SECURITY_LABELS = {
   day: 'Day patrol', dayNote: `Officers on the grounds from ${formatHour(FIRST)} to ${EVENING}, every day.`, daySpoken: 'Officers on the day patrol', dayLess: 'Fewer officers on the day patrol', dayMore: 'More officers on the day patrol',
   dayFew: 'Too few: guests take points off for it, and the nights start tenser.',
@@ -597,11 +613,12 @@ export const SECURITY_LABELS = {
   tableNote: [
     'Your number for a zone is 100%. The weighting puts more or fewer of them on each kind of night. The simulation counts parts of a shift, so a column can be an officer off its sum.',
     `The marks are from the forecast seasons, with your whole plan. A zone has the mark that at least half of those nights reach: ${MOOD_LABELS.restless.toLowerCase()} from a tension of ${LEVELS.amber}, ${MOOD_LABELS.tense.toLowerCase()} from ${LEVELS.red}.`,
-    'A packed Saturday is the fuller one of each season. With full cover nothing goes wrong in a zone, however tense it gets.',
+    'A packed Saturday is the fuller one of each season. With full cover nothing goes wrong in a zone while the fair is open, however tense it gets.',
+    'After closing, a zone that had too few officers that evening can be broken into, damaged or left in a mess.',
   ],
-  rules: 'Night rules', rulesNote: `Set before the season. They hold for all ${NIGHTS} days and cannot be changed on the grounds.`, on: 'On', off: 'Off', free: 'No charge',
+  rules: 'Night rules', rulesNote: `Set before the season. They hold for all ${NIGHTS} days and cannot be changed on the grounds.`, on: 'On', off: 'Off', free: 'No charge', curfew: 'Teen curfew', chaperoneAt: 'The chaperone rule starts at', curfewAt: 'The curfew starts at',
   bill: 'Security this season', fixed: 'Command post, medics and radios', fixedNote: 'Fixed. The fair pays it even with no officers at all.', total: 'All security',
-  top: 'Highest tension', restless: 'Nights a zone gets restless', tense: 'Nights a zone gets tense', zoneClosed: 'A zone had to close', groundsClosed: 'The grounds had to close',
+  top: 'Highest tension', restless: 'Nights a zone gets restless', tense: 'Nights a zone gets tense', found: 'Nights with something found', foundNote: 'Theft, damage or a mess after closing.', zoneClosed: 'A zone had to close', groundsClosed: 'The grounds had to close',
   wrong: 'How a night goes wrong', wrongNote: `Every zone has a tension from 0 to 100, counted from ${EVENING}. It rises where unsupervised groups gather in a crowd, and with crowding, litter, long food lines, poor light, late beer, a hot day and too small a day patrol. Officers in the zone bring it down. It goes in this order.`,
   can: 'What you can still do that night, on the grounds', actions: [[CHANGE_LABELS.officers, 'More officers calm a tense zone. A change also holds for the days after.'], [CHANGE_LABELS.zones, CHANGE_LABELS.zonesNote], [CHANGE_LABELS.grounds, CHANGE_LABELS.groundsNote]],
   ideasNote: 'This season only. What you choose is followed over the years under What to expect.', these: 'with this security', reset: "Use the manager's security", open: 'Open the gates on Wednesday',
@@ -626,35 +643,56 @@ export const weightNote = (weight: Weighting): string => ({ own: 'Fewer on quiet
 /** How big the day patrol has to be on the fullest day, by the simulation's own measure. */
 export const dayPatrolNote = ({ dayNeed }: Pick<NightSeason, 'dayNeed'>): string => `On the fullest day of a season about ${formatCount(dayNeed)} are enough. More officers than that do nothing more.`;
 
+/** An hour counted from opening, as people say it. */
+export const atHour = (hour: number): string => formatHour(FIRST + hour);
+
 const complaintsText = (per: number): string => `about ${formatCount(per)} complaints for every 10,000 guests in the evening`;
 
 /** One rule for the night: its name, its price, and what it does and what guests think of it, in the simulation's own numbers. */
-export function nightRuleText(rule: NightRule): { name: string; price: string; text: string } {
-  const P = TUNABLES.policies, cost = ruleCost(rule), { early } = PLAN.security, at = (hour: number): string => formatHour(FIRST + hour);
+export function nightRuleText(rule: NightRule, teens: TeenRules = USUAL_TEENS): { name: string; price: string; text: string } {
+  const P = TUNABLES.policies, cost = ruleCost(rule, teens), { early } = PLAN.security, at = atHour, { chaperoneHour, curfew } = teens, after = TUNABLES.nights;
   const price = rule === 'lateActivity' ? `${formatMoney(P.activityCostPerNight)} a night, ${formatMoney(cost)} in all` : cost === 0 ? SECURITY_LABELS.free : formatMoney(cost);
   const [name, text] = ({
     // The simulation has it dark from its hour 12 on.
-    lights: ['Better lighting', `The zones are brighter, so tension rises less from ${at(12)} on.`],
-    cameras: ['Cameras', `They take ${LEVELS.cameras} points off the tension in every zone, every hour of the night.`],
-    lateActivity: ['Teen evening event', `The fair runs a staffed evening event for teens. It draws about ${hundred(LEVELS.activityTeens)}% of the unsupervised groups out of the crowd, and turns nobody away.`],
+    lights: ['Better lighting', `The zones are brighter, so tension rises less from ${at(12)} on. The light also takes up to ${hundred(after.lights)}% off the chance of theft and damage after closing.`],
+    cameras: ['Cameras', `They take ${LEVELS.cameras} points off the tension in every zone, every hour of the night, and up to ${hundred(after.cameras)}% off the chance of theft and damage after closing.`],
+    lateActivity: ['Teen evening event', `The fair runs a staffed evening event for teens. It draws about ${hundred(LEVELS.activityTeens)}% of the unsupervised groups out of the crowd, and turns nobody away.${curfew === null ? '' : ` Once the curfew starts at ${at(curfew)} it does nothing more, and it is still paid for.`}`],
     beerCutoff: [`Beer sales stop at ${at(early.beerCutoff)}`, `Beer usually stops at ${at(USUAL.beerCutoff)}. The late hours are a little calmer, and the stands sell fewer drinks.`],
     bagChecks: ['Bag checks at the gates', `The gates let guests in ${hundred(TUNABLES.staff.bagCheckSlowdown)}% slower, and there are ${complaintsText(P.complaints.bagChecks)}. The checks do not lower the tension. A zone or the grounds have to close ${hundred(1 - TUNABLES.incidents.bagCheckSerious)}% less often when something does go wrong.`],
-    chaperone: [`Chaperone rule after ${EVENING}`, `After ${EVENING}, teens need an adult with them. That takes up to ${hundred(P.chaperoneCut)}% of the unsupervised groups out of the crowd. It works in full with ${TUNABLES.balance.chaperoneOfficers} officers on duty for every 100,000 guests of the day, and less with fewer. Some guests stay away, and there are ${complaintsText(P.complaints.chaperone)}, the most of any rule.`],
+    chaperone: [`Chaperone rule after ${at(chaperoneHour)}`, heldHours(teens).chaperone === null ? 'The curfew takes its place.' : `After ${at(chaperoneHour)}, teens need an adult with them. That takes up to ${hundred(P.chaperoneCut)}% of the unsupervised groups out of the crowd. It works in full with ${TUNABLES.balance.chaperoneOfficers} officers on duty for every 100,000 guests of the day, less with fewer, and not at all with none. Some guests may stay away, and there are ${complaintsText(ruleComplaints({ chaperone: true, ...teens }) - ruleComplaints({ chaperone: false, curfew }))}. A later hour has a lower price and calms less.`],
     closeHour: [`Close at ${at(early.closeHour)}`, `An hour earlier than ${at(USUAL.closeHour)}. Officers are paid for an hour less, sales stop an hour sooner, and there are ${complaintsText(P.complaints.earlyClose)}.`],
   } satisfies Record<NightRule, [string, string]>)[rule];
   return { name, price, text };
+}
+
+/** The teen curfew: its price, and what it does and what guests think of it, for its hour or for any while there is none. */
+export function curfewText({ curfew }: Pick<TeenRules, 'curfew'>): { name: string; price: string; text: string } {
+  const costs = TEEN_HOURS.map((hour) => curfewCost({ curfew: hour })), complaints = complaintsText(ruleComplaints({ chaperone: false, curfew: curfew ?? TEEN_HOURS[0]! }));
+  return {
+    name: SECURITY_LABELS.curfew, price: curfew === null ? `${formatMoney(Math.min(...costs))} to ${formatMoney(Math.max(...costs))}` : formatMoney(curfewCost({ curfew })),
+    text: `From ${curfew === null ? 'the hour you pick' : atHour(curfew)}, teens go home. The evenings can get calmer, but some families leave too, sales fall and there are ${curfew === null ? 'up to ' : ''}${complaints}. It needs as many officers as the chaperone rule. A later hour has a lower price and calms less.`,
+  };
+}
+
+/** How the chaperone rule and the curfew go together, from the hours that the simulation has them hold. Empty unless both are on. */
+export function bothRulesText({ rules, chaperoneHour, curfew }: Pick<FullSecurity, 'rules' | 'chaperoneHour' | 'curfew'>): string {
+  if (!rules.chaperone || curfew === null) return '';
+  const held = heldHours({ chaperoneHour, curfew });
+  if (held.chaperone === null) return `Only the curfew counts, because it starts ${curfew < chaperoneHour ? 'first' : 'at the same hour'}. The chaperone rule does nothing and costs nothing.`;
+  return `Both rules hold, each for its own part of the evening: teens need an adult from ${atHour(held.chaperone)} and go home at ${atHour(curfew)}. The chaperone rule costs less, because it ends when the curfew starts.`;
 }
 
 /** A name as it reads in the middle of a sentence. */
 const inside = (text: string): string => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 
 /** What the player set of security, for the line on the season page. */
-function securityChoices({ day, night, weight, rules }: Security = {}): string[] {
+function securityChoices({ day, night, weight, rules, chaperoneHour, curfew }: Security = {}): string[] {
   const zones = night?.filter((n) => n !== null).length ?? 0;
   const said = [
     ...(day === undefined ? [] : [`${formatCount(day)} on day patrol`]), ...(zones === 0 ? [] : [`night officers in ${zones} ${zones === 1 ? 'zone' : 'zones'}`]),
     ...(weight === undefined || weight === 'own' ? [] : [{ even: 'even on every night', busy: "weighted like the balanced manager's", heavy: 'weighted to busy nights' }[weight]]),
-    ...RULES.flatMap((rule) => { const on = rules?.[rule], name = inside(rule === 'chaperone' ? 'Chaperone rule' : nightRuleText(rule).name); return on === undefined ? [] : [on ? name : `no ${name}`]; }),
+    ...RULES.flatMap((rule) => { const on = rules?.[rule], name = inside(rule !== 'chaperone' ? nightRuleText(rule).name : on && chaperoneHour !== undefined ? nightRuleText(rule, { chaperoneHour, curfew: null }).name : 'Chaperone rule'); return on === undefined ? [] : [on ? name : `no ${name}`]; }),
+    ...(curfew === undefined ? [] : [curfew === null ? `no ${inside(SECURITY_LABELS.curfew)}` : `${inside(SECURITY_LABELS.curfew)} from ${atHour(curfew)}`]),
   ];
   return said.length === 0 ? [] : [`security (${said.join(', ')})`];
 }
@@ -686,7 +724,7 @@ export function securityLines(mine: SecurityOutlook, theirs: SecurityOutlook, ow
   const line = (label: string, of: (nights: NightSeason) => string, ...notes: string[]): Line => ({ label, text: of(a), note: joined(...notes, against(of(a), of(b))) }), closes = (label: string, of: (nights: NightSeason) => number): Line => { const said = (n: NightSeason): string => seasonsText(of(n), n.seasons); return { ...line(label, said), ...(of(a) + of(b) === 0 ? { note: '' } : {}) }; };
   return [
     { label: S.top, text: outOf100(a.top), note: joined(`In the ${ZONE_LABELS[a.where]!}. In the worst of the ${a.seasons} seasons: ${formatCount(a.worst)}.`, against(outOf100(a.top), outOf100(b.top)).replace(' of 100.', '.')) },
-    line(S.restless, (n) => fullDaysText(n.restless), `Tension of ${LEVELS.amber} or more.`), line(S.tense, (n) => fullDaysText(n.tense), `Tension of ${LEVELS.red} or more.`),
+    line(S.restless, (n) => fullDaysText(n.restless), `Tension of ${LEVELS.amber} or more.`), line(S.tense, (n) => fullDaysText(n.tense), `Tension of ${LEVELS.red} or more.`), line(S.found, (n) => fullDaysText(n.found), S.foundNote),
     closes(S.zoneClosed, (n) => n.zoneClosed), closes(S.groundsClosed, (n) => n.groundsClosed),
     ...[PLAN_LABELS.satisfaction, PLAN_LABELS.money].map((label) => shared.find((l) => l.label === label)!),
   ];
@@ -696,12 +734,13 @@ export function securityLines(mine: SecurityOutlook, theirs: SecurityOutlook, ow
 export const securityNote = (season: Forecast, manager: ManagerId, orders = false): string => `${forecastNote(season, manager, orders)} Over the years a number you set stays as it is. The manager's follow the size of the crowd.`;
 
 /** What security costs the season, line by line, to the dollar as the books of the forecast seasons have it. */
-export function securityBill(mine: SecurityBill, theirs: SecurityBill, now: Pick<FullSecurity, 'rules'>, own: boolean): Line[] {
+export function securityBill(mine: SecurityBill, theirs: SecurityBill, now: Pick<FullSecurity, 'rules' | 'chaperoneHour' | 'curfew'>, own: boolean): Line[] {
   const S = SECURITY_LABELS, note = (a: number, b: number): string => { const by = Math.round(a - b); return !own || by === 0 ? '' : `${formatMoney(Math.abs(by))} ${by > 0 ? 'more' : 'less'} than ${PLAN_LABELS.theirSecurity}.`; };
   return [
     { label: S.day, text: formatMoney(mine.day), note: note(mine.day, theirs.day) }, { label: 'Night officers', text: formatMoney(mine.night), note: note(mine.night, theirs.night) },
     { label: S.fixed, text: formatMoney(mine.fixed), note: S.fixedNote },
-    ...RULES.filter((rule) => now.rules[rule]).map((rule) => ({ label: nightRuleText(rule).name, text: ruleCost(rule) === 0 ? S.free : formatMoney(mine.rules[rule]), note: '' })),
+    ...RULES.filter((rule) => now.rules[rule]).map((rule) => ({ label: nightRuleText(rule, now).name, text: ruleCost(rule, now) === 0 ? S.free : formatMoney(mine.rules[rule]), note: '' })),
+    ...(now.curfew === null ? [] : [{ label: `${S.curfew} from ${atHour(now.curfew)}`, text: formatMoney(mine.curfew), note: '' }]),
     { label: S.total, text: formatMoney(mine.all), note: note(mine.all, theirs.all) },
   ];
 }
@@ -709,7 +748,7 @@ export function securityBill(mine: SecurityBill, theirs: SecurityBill, now: Pick
 /** What one change to security would do this season, against the plan as it stands: the money and the score, and then the nights. */
 export function securityIdeaText({ id, security, zone }: SecurityIdea, changed: SecurityOutlook, now: SecurityOutlook): { title: string; lines: string[] } {
   const S = SECURITY_LABELS, a = changed.nights, b = now.nights, money = changeText(changed.season.money - now.season.money, 'money'), points = inPoints(changed.season.satisfaction, now.season.satisfaction);
-  const title = { day: `${S.day} of ${formatCount(security.day)}, half of now.`, zone: `${officersText(security.night[zone]!)} in the ${ZONE_LABELS[zone]!}.`, rule: `${nightRuleText('chaperone').name}, ${(security.rules.chaperone ? S.on : S.off).toLowerCase()}.` }[id];
+  const title = { day: `${S.day} of ${formatCount(security.day)}, half of now.`, zone: `${officersText(security.night[zone]!)} in the ${ZONE_LABELS[zone]!}.`, rule: `${nightRuleText('chaperone', security).name}, ${(security.rules.chaperone ? S.on : S.off).toLowerCase()}.` }[id];
   const goes = (from: string, to: string): string => (from === to ? `${to}, as now` : `from ${from} to ${to}`)
   const closed = ([[S.zoneClosed, 'zoneClosed'], [S.groundsClosed, 'groundsClosed']] as const).filter(([, k]) => a[k] !== b[k]).map(([label, k]) => `${label}: from ${b[k] === 0 ? 'none' : `${b[k]} of ${b.seasons} seasons`} to ${a[k] === 0 ? 'none' : `${a[k]} of ${a.seasons} seasons`}.`);
   return {

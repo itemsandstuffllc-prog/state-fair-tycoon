@@ -4,6 +4,7 @@ import type { HourChange } from '@sim/core/day.ts';
 import { beginSeason, closeDay, finishSeason, openDay } from '@sim/core/season.ts';
 import type { DayResult, SeasonResult } from '@sim/core/types.ts';
 import { dayAddress, followDay, planAddress, readDay, seasonAddress } from '../../../src/day/address.ts';
+import { beforeMorning } from '../../../src/day-report.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import type { KeptOrder } from '../../../src/day/faults.ts';
 import { HAND_LABELS, handLine } from '../../../src/labels.ts';
@@ -49,7 +50,7 @@ describe('a season under another manager', () => {
     const s = settings({ seed: 10, manager }), sim = headless(s, orders), days: DayResult[] = [];
     const asked = readDay(query(dayAddress(s, 0, orders))), c = new DayController(asked.settings, undefined, { orders: asked.orders ?? [] });
     for (let d = 0; d < 12; d++) { c.open(d, true); c.goTo(14); days.push(c.report!.result); }
-    expect(days).toStrictEqual(sim.days);
+    expect(days).toStrictEqual(sim.days.map(beforeMorning));
     const back = readDay(query(seasonAddress(c.settings, c.orders)));
     expect((await playSeason(back.settings, {}, undefined, back.orders)).season).toStrictEqual(sim);
     // It is not the usual manager's.

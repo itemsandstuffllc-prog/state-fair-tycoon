@@ -4,6 +4,7 @@ import type { Settings } from '../settings.ts';
 import { FAIR_HOURS, FIRST_HOUR } from './clock.ts';
 import type { KeptOrder } from './faults.ts';
 import type { Order } from './orders.ts';
+import { PLAN, heavyWeights } from '../plan/plan.ts';
 import { DAY } from './settings.ts';
 
 /** What the page's address asks of a day: `seed` and `start` as the season page has them, `day` from 1 to 12, `clock` on the 24 hour clock, where the day is held, `manager` for anyone but the usual one, `inspection` for the ride inspection, `plan` for what the player set before opening and `fix` for every order given on the grounds, which began with those about the list of opening week. */
@@ -54,8 +55,11 @@ export const planAddress = (settings: Settings, orders: readonly KeptOrder[] = [
 const LETTERS = { s: 'now', n: 'next', c: 'callIn' } as const;
 const DEPARTMENTS = { g: 'gate', r: 'maintenance', c: 'sanitation' } as const;
 const keyFor = <K extends string>(table: Record<K, string>, value: string): K => (Object.keys(table) as K[]).find((k) => table[k] === value)!;
-/** The most lots and officers in a zone that an address can ask for, as many as the panel lets a player set. */
-const MOST = DAY.steps;
+/**
+ * The most lots and officers in a zone that an address can ask for, as many as the panel lets a player set. The panel stops at its own number of officers, or at
+ * those who stand there already. That can be more: officers added on the quietest night stay on top of the plan of the busiest one.
+ */
+const MOST = { lots: DAY.steps.lots, officers: DAY.steps.officers + Math.ceil(PLAN.security.night.most * (Math.max(...heavyWeights()) - Math.min(...heavyWeights()))) };
 
 function writeOrder(o: Order): string {
   switch (o.kind) {
@@ -74,9 +78,9 @@ function writeOrder(o: Order): string {
 /** Reads what stands behind the day and the hour. Null for anything the panels could not have ordered. */
 function readOrder(text: string, day: number, hour: number): Order | null {
   const letter = text[0]!, rest = text.slice(1), number = (from: number): number => (/^(0|[1-9]\d{0,2})$/.test(rest.slice(from)) ? Number(rest.slice(from)) : NaN), n = number(0);
-  // The list of opening week is done with after the first weekend.
+  // The overtime and the call-in bonus of opening week are done with after the first weekend. Damage found overnight can be on the list on any day.
   if ('ox'.includes(letter)) return rest === '' && day < T.shakedown.monday ? { kind: 'overtime', on: letter === 'o' } : null;
-  if (letter in LETTERS) return n >= 1 && n <= 99 && day < T.shakedown.monday ? { kind: 'fix', how: LETTERS[letter as keyof typeof LETTERS], place: n - 1 } : null;
+  if (letter in LETTERS) return n >= 1 && n <= 99 && (letter !== 'c' || day < T.shakedown.monday) ? { kind: 'fix', how: LETTERS[letter as keyof typeof LETTERS], place: n - 1 } : null;
   const first = Number(rest[0]) - 1, second = number(1), zone = first >= 0 && first < T.zones.names.length;
   switch (letter) {
     case 'p': return zone && second <= MOST.officers ? { kind: 'officers', zone: first, to: second } : null;

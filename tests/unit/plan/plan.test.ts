@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOTS } from '@sim/bots.ts';
 import { dayAddress, followDay, planAddress, readDay, seasonAddress, writeOrders } from '../../../src/day/address.ts';
+import { beforeMorning } from '../../../src/day-report.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import type { KeptOrder } from '../../../src/day/faults.ts';
 import { DAY } from '../../../src/day/settings.ts';
@@ -24,8 +25,8 @@ describe('a season without a plan', () => {
   it('has the numbers it always had', async () => {
     expect(await totals(settings())).toEqual([622_059, 560_358, 659_445]);
     expect(await totals(settings({ seed: 10 }))).toEqual([521_695, -441_265, 0]);
-    expect(await totals(settings({ manager: 'greedy' }))).toEqual([524_261, 1_365_574, 1_464_661]);
-    expect(await totals(settings({ seed: 12, start: 'today' }))).toEqual([946_057, 139_469, 238_556]);
+    expect(await totals(settings({ manager: 'greedy' }))).toEqual([524_261, 1_193_639, 1_292_726]);
+    expect(await totals(settings({ seed: 12, start: 'today' }))).toEqual([946_057, 93_020, 192_107]);
   });
   it('is the same season as one with the manager\'s own prices set by hand', async () => {
     const s = settings({ seed: 12, start: 'today' }), plan = pricesOf(policyFor(s, openFair(s)));
@@ -161,7 +162,7 @@ describe('a day on the grounds', () => {
     const day = new DayController(asked.settings);
     day.open(asked.day, true);
     day.goTo(14);
-    expect(day.report!.result).toStrictEqual(season.days[3]);
+    expect(day.report!.result).toStrictEqual(beforeMorning(season.days[3]!));
     expect(season.days[3]!.busCost).toBeGreaterThan(0);
   });
 });

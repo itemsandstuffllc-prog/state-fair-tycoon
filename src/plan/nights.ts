@@ -5,7 +5,7 @@ import { moodOf } from '../day/readings.ts';
 import type { Mood } from '../day/readings.ts';
 import { policyFor } from '../season-run.ts';
 import type { SeasonRun } from '../season-run.ts';
-import { PLAN, RULES, ruleCost } from './plan.ts';
+import { PLAN, RULES, curfewCost, heldHours, ruleCost, securityOf } from './plan.ts';
 import type { FullSecurity, NightRule } from './plan.ts';
 
 const { hourlyRate } = T.security, NIGHT = T.calendar.nightStart, DAYS = T.calendar.seasonDays, SATURDAY = 2, ZONES = T.zones.names.map((_, zone) => zone);
@@ -32,6 +32,8 @@ export interface SecurityBill {
   /** Paid whatever the player sets. */
   fixed: number;
   rules: Record<NightRule, number>;
+  /** The teen curfew, 0 without one. */
+  curfew: number;
   all: number;
 }
 
@@ -52,6 +54,8 @@ export interface NightSeason {
   top: number; worst: number; where: number;
   /** On how many nights of a season some zone reaches the first and the second level. */
   restless: number; tense: number;
+  /** On how many nights of a season something is found the next morning. */
+  found: number;
   /** In how many of the seasons a zone had to close, and in how many the grounds. */
   zoneClosed: number; groundsClosed: number;
   /** For each kind of night and each zone, the tension that at least half of those nights reach. */
@@ -73,9 +77,9 @@ function billOf(runs: readonly SeasonRun[]): SecurityBill {
     const policy = policyFor(settings, opening), day = nightPlan(policy).dayCost * DAYS, daily = sum(season.days.map((d) => d.securityCost));
     return { day, night: daily - day, fixed: season.costs.security - daily, policies: policy, rest: season.costs };
   });
-  const rules = Object.fromEntries(RULES.map((rule) => [rule, mean(bills.map(({ policies: p }) => { const set = p[rule]; return set === true ? ruleCost(rule) : 0; }))])) as Record<NightRule, number>;
+  const rules = Object.fromEntries(RULES.map((rule) => [rule, mean(bills.map(({ policies: p }) => { const set = p[rule]; return set === true ? ruleCost(rule, securityOf(p)) : 0; }))])) as Record<NightRule, number>;
   const part = (k: 'day' | 'night' | 'fixed'): number => mean(bills.map((b) => b[k]));
-  return { day: part('day'), night: part('night'), fixed: part('fixed'), rules, all: mean(bills.map(({ rest }) => rest.security + rest.policies)) };
+  return { day: part('day'), night: part('night'), fixed: part('fixed'), rules, curfew: mean(bills.map(({ policies: p }) => curfewCost(securityOf(p)))), all: mean(bills.map(({ rest }) => rest.security + rest.policies)) };
 }
 
 /** Reads the nights of some seasons that were played with the simulation's record of who stood where. */
@@ -90,7 +94,7 @@ export function nightSeason(runs: readonly SeasonRun[]): NightSeason {
   });
   return {
     seasons: runs.length, top: mean(tops.map((t) => Math.max(...t))), worst: Math.max(...tops.flat()), where: byZone.indexOf(Math.max(...byZone)),
-    restless: nightsAt(T.tension.amber), tense: nightsAt(T.tension.red), zoneClosed: closed('brawl'), groundsClosed: closed('panic'),
+    restless: nightsAt(T.tension.amber), tense: nightsAt(T.tension.red), found: mean(days.map((list) => list.filter((d) => (d.overnight?.finds.length ?? 0) > 0).length)), zoneClosed: closed('brawl'), groundsClosed: closed('panic'),
     kinds: KINDS.map((_, kind) => ZONES.map((zone) => halfReach(peaks(days.flat().filter((d) => dayGroup(d.dow) === kind), zone)))),
     packed, busiest: packed.reduce((most, p, zone) => (p.need > packed[most]!.need ? zone : most), 0),
     dayNeed: mean(days.map((list) => Math.max(...list.map((d) => d.coverage!.day.useful)))), bill: billOf(runs),
@@ -111,5 +115,7 @@ export function securityIdeas(now: FullSecurity, busiest: number): SecurityIdea[
   const { thinner } = PLAN.security, ideas: SecurityIdea[] = [];
   if (now.day > 0) ideas.push({ id: 'day', zone: busiest, security: { ...now, day: Math.floor(now.day / 2) } });
   if (now.night[busiest]! > 0) ideas.push({ id: 'zone', zone: busiest, security: { ...now, night: now.night.map((n, zone) => (zone === busiest ? Math.max(0, n - thinner) : n)) } });
+  // A curfew that starts no later leaves the chaperone rule nothing to do, on or off.
+  if (heldHours(now).chaperone === null) return ideas;
   return [...ideas, { id: 'rule', zone: busiest, security: { ...now, rules: { ...now.rules, [STRONGEST]: !now.rules[STRONGEST] } } }];
 }

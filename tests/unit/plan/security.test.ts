@@ -12,12 +12,13 @@ import { dayCosts } from '../../../src/day-report.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import { standing } from '../../../src/day/orders.ts';
 import { DAY } from '../../../src/day/settings.ts';
-import { PLAN_LABELS, SECURITY_LABELS, ZONE_LABELS, coverText, dayPatrolNote, nightRuleText, planLine, securityIdeaText, securityLines, securityNote, securityBill, warningSteps, weightName, weightNote, whoseNight, whosePatrol, yearsLines } from '../../../src/labels.ts';
+import faultWords from '../../../src/day/faults.json';
+import { NIGHT_COST_LABEL, PLAN_LABELS, RULE_LABELS, SECURITY_LABELS, ZONE_LABELS, bothRulesText, coverText, curfewText, foundText, dayPatrolNote, nightRuleText, planLine, securityIdeaText, securityLines, securityNote, securityBill, warningSteps, weightName, weightNote, whoseNight, whosePatrol, yearsLines } from '../../../src/labels.ts';
 import { averageOf, forecastSeeds, inSlices, playForecast } from '../../../src/plan/forecast.ts';
 import type { Forecast } from '../../../src/plan/forecast.ts';
 import { KINDS, STRONGEST, coverMark, nightPlan, nightSeason, securityIdeas } from '../../../src/plan/nights.ts';
 import type { NightSeason } from '../../../src/plan/nights.ts';
-import { PLAN, RULES, WEIGHTINGS, busyWeights, heavyWeights, waysFor, filled, ownParts, ownSecurity, pricesOf, readPlan, ruleCost, samePlan, securityOf, stepDay, stepNight, withPlan, writePlan } from '../../../src/plan/plan.ts';
+import { PLAN, RULES, TEEN_HOURS, USUAL_TEENS, WEIGHTINGS, busyWeights, heavyWeights, waysFor, filled, ownParts, ownSecurity, pricesOf, readPlan, ruleCost, samePlan, securityOf, stepDay, stepNight, withPlan, writePlan } from '../../../src/plan/plan.ts';
 import type { FullSecurity, NightRule, Plan, Prices, Security } from '../../../src/plan/plan.ts';
 import { tabIn, withTab } from '../../../src/plan/tabs.ts';
 import { forecastYears } from '../../../src/plan/years.ts';
@@ -34,6 +35,8 @@ const STARTS = ['rundown', 'today'] as const;
 const MANAGER_IDS = Object.keys(MANAGERS) as ManagerId[];
 const OTHERS: Plan = { gatePrice: 11.5, parkingPrice: 7, wristband: 41, parkAndRide: [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0], commission: 0.225 };
 const MIXED: Security = { day: 14, night: [3, null, 20, null, null, 0], weight: 'even', rules: { lateActivity: true, closeHour: true } };
+/** The two rules about teens together, in both of the ways they go: each for its own part of the evening, and the curfew alone. */
+const TEENS: Security[] = [{ rules: { chaperone: true, lateActivity: true }, chaperoneHour: TEEN_HOURS[0]!, curfew: TEEN_HOURS[2]! }, { rules: { chaperone: true }, chaperoneHour: TEEN_HOURS[2]!, curfew: TEEN_HOURS[1]! }];
 /** Words that the tab never uses of a night: ages, which only the two rules about age may name, and everything else that would say who people are, or make officers more than the fair's own staff. */
 const AGES = ['teen', 'youth', 'young', 'kid', 'child', 'minor', 'juvenile', 'adolescen', 'adult'], OTHERS_FORBIDDEN = ['boy', 'girl', 'men', 'women', 'male', 'student', 'school', 'college', 'race', 'racial', 'ethnic', 'black', 'white', 'immigrant', 'gang', 'thug', 'neighbo', 'inner city', 'urban', 'cloth', 'hood', 'wearing', 'dress', 'look like', 'police', 'sheriff', 'deput', 'trooper', 'marshal', 'military', 'army', 'soldier', 'badge', 'chief', 'captain', 'sergeant', 'patrolman', 'weapon', 'gun', 'knife', 'armed', 'taser', 'baton', 'force', 'arrest', 'detain', 'search', 'frisk', 'eject', 'metal detector', 'cuff', 'blood', 'injur', 'hurt', 'attack', 'assault', 'stab', 'shoot', 'dead', 'kill'];
 const NONE = [0, 0, 0, 0, 0, 0], SATURDAY = 2, MIDWAY = 2;
@@ -350,23 +353,38 @@ describe('the words of the Security tab', () => {
   async function said(security: Security, seed = 1, start: StartKind = 'rundown'): Promise<string> {
     const s = settings({ seed, start }), opening = openFair(s), managers = pricesFor(s).security, now = filled({ security }, pricesFor(s)).security, theirs = await told(start, {}), mine = await told(start, security), years = [await mine.years(), await theirs.years()] as const;
     const deep = (x: unknown): string[] => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(deep) : []);
-    return [...deep(SECURITY_LABELS), ...RULES.flatMap((r) => deep(nightRuleText(r))), whosePatrol(now.day, managers.day, 'balanced'), whoseNight(now, managers, 'balanced'), dayPatrolNote(mine.nights), ...WEIGHTINGS.flatMap((w) => [weightNote(w), weightName(w, 'busy'), weightName(w, 'own')]), ...warningSteps(),
+    return [...deep(SECURITY_LABELS), ...RULES.flatMap((r) => deep(nightRuleText(r, now))), ...deep(curfewText(now)), bothRulesText(now), whosePatrol(now.day, managers.day, 'balanced'), whoseNight(now, managers, 'balanced'), dayPatrolNote(mine.nights), ...WEIGHTINGS.flatMap((w) => [weightNote(w), weightName(w, 'busy'), weightName(w, 'own')]), ...warningSteps(),
       ...mine.nights.packed.map((p, z) => coverText(p, nightPlan(policyFor({ ...s, plan: { security } }, opening)).kinds[SATURDAY]!.officers[z]!)),
       ...[...securityLines(mine, theirs, true), ...securityBill(mine.nights.bill, theirs.nights.bill, now, true)].flatMap(deep), securityNote(mine.season, 'balanced', true), ...yearsLines(...years, true, PLAN_LABELS.theirSecurity, SECURITY_LABELS.these),
       ...(await Promise.all(securityIdeas(now, mine.nights.busiest).map(async (i) => deep(securityIdeaText(i, await told(start, ownSecurity(i.security, managers) ?? {}), mine))))).flat()].join('\n');
   }
   it('keep to the rule on how night trouble is told', async () => {
-    const all = `${await said({})}\n${await said(MIXED)}\n${await said({ night: NONE, rules: { chaperone: true, bagChecks: true } }, 12, 'today')}\n${planLine({ security: MIXED }, 'balanced')}`;
-    // The name of a zone has leave. So do the name and the line of the two rules that are about age, and nothing else: not in what a night does, nor in any other rule.
-    const names = (['lateActivity', 'chaperone'] as const).flatMap((rule) => { const { name, text } = nightRuleText(rule); return [text, name]; }), left = [...ZONE_LABELS, ...names].reduce((t, name) => t.replaceAll(name, ''), all);
-    const rest = left.toLowerCase().replaceAll('teen evening event', '').replaceAll('chaperone rule', ''), text = ZONE_LABELS.reduce((t, name) => t.replaceAll(name, ''), all).toLowerCase();
-    expect(all).toContain('Teen evening event'); expect(all).toContain('teens need an adult with them');
-    // Inside those two, an age is all that is named.
+    const all = `${await said({})}\n${await said(MIXED)}\n${await said({ night: NONE, rules: { chaperone: true, bagChecks: true } }, 12, 'today')}\n${(await Promise.all(TEENS.map((security) => said(security)))).join('\n')}\n${[MIXED, ...TEENS].map((security) => planLine({ security }, 'balanced')).join('\n')}`;
+    // The name of a zone has leave. So do the name and the line of the three rules that are about age, and nothing else: not in what a night does, nor in any other rule.
+    const names = [USUAL_TEENS, ...TEENS.map((t) => ({ ...USUAL_TEENS, ...t }))].flatMap((t) => [...(['lateActivity', 'chaperone'] as const).map((rule) => nightRuleText(rule, t)), curfewText(t)].flatMap(({ name, text }) => [text, name])).sort((a, b) => b.length - a.length), left = [...ZONE_LABELS, ...names].reduce((t, name) => t.replaceAll(name, ''), all);
+    const rest = left.toLowerCase().replaceAll('teen evening event', '').replaceAll('chaperone rule', '').replaceAll('teen curfew', ''), text = ZONE_LABELS.reduce((t, name) => t.replaceAll(name, ''), all).toLowerCase();
+    expect(all).toContain('Teen evening event'); expect(all).toContain('teens need an adult with them'); expect(all).toContain('teens go home'); expect(all).toContain('Both rules hold'); expect(all).toContain('Only the curfew counts');
+    // How the two go together names them once more, in one sentence of its own and nowhere else.
+    expect(rest.match(/teens need an adult from \d+ pm and go home at \d+ pm/g)).not.toBeNull();
+    // Inside those three, an age is all that is named.
     for (const word of OTHERS_FORBIDDEN) expect(text, word).not.toMatch(new RegExp(`\\b${word}`));
-    for (const word of [...AGES, ...OTHERS_FORBIDDEN]) expect(rest, word).not.toMatch(new RegExp(`\\b${word}`));
+    for (const word of [...AGES, ...OTHERS_FORBIDDEN]) expect(rest.replace(/teens need an adult from \d+ pm and go home at \d+ pm/g, ''), word).not.toMatch(new RegExp(`\\b${word}`));
     expect(text).toContain('unsupervised groups');
     expect(text).not.toMatch(/unsupervised (?!groups)/);
     expect(all).not.toContain('\u2014');
+  }, 60_000);
+  it('keep to the same rule on the season page and on the grounds, in every sentence about a night', () => {
+    const deep = (x: unknown): string[] => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(deep) : []), said: string[] = [NIGHT_COST_LABEL, RULE_LABELS.nights, ...deep(faultWords.overnight), faultWords.labels.found, faultWords.labels.thisMorning, faultWords.labels.never];
+    ZONE_LABELS.forEach((_, zone) => { for (const kind of ['stand', 'damage', 'mess'] as const) for (const what of ['ride', 'building'] as const) for (const shut of [false, true]) said.push(foundText({ zone, kind, what, shut, cost: 12_345 })); });
+    // And as the two pages have them, over a season with no night officers.
+    const s = settings({ plan: { security: { night: NONE } } }), c = new DayController(s);
+    let told = 0;
+    for (let d = 1; d < T.calendar.seasonDays; d++) { c.open(d); told += c.found.length; said.push(...c.found); c.goTo(1); if (d >= T.shakedown.monday) said.push(...deep(c.list)); }
+    expect(told).toBeGreaterThan(8);
+    const text = ZONE_LABELS.reduce((t, name) => t.replaceAll(name, ''), said.join('\n')).toLowerCase();
+    for (const word of [...AGES, ...OTHERS_FORBIDDEN]) expect(text, word).not.toMatch(new RegExp(`\\b${word}`));
+    // It is told by what happened, never by anybody who did it.
+    expect(text).not.toMatch(/\b(thie(f|ves)|vandals?|robbers?|burglars?|culprits?|suspects?|somebody|someone|who|they|them|people)\b/); expect(text).not.toMatch(/[\u2013\u2014]/);
   });
   it('are the same rule in the page itself', () => { expect(page.slice(page.indexOf('id="security"')).toLowerCase()).not.toMatch(/teen|youth|police|arrest|weapon/); });
   it('name no fault, and are the same for two fairs with the same plan', async () => {
@@ -384,6 +402,8 @@ describe('the words of the Security tab', () => {
     expect(nightRuleText('lateActivity')).toMatchObject({ name: 'Teen evening event', text: 'The fair runs a staffed evening event for teens. It draws about 22% of the unsupervised groups out of the crowd, and turns nobody away.' });
     expect(nightRuleText('chaperone')).toMatchObject({ name: 'Chaperone rule after 6 PM', text: expect.stringMatching(/^After 6 PM, teens need an adult with them\. That takes up to 60% of the unsupervised groups out of the crowd\./) });
     expect(nightRuleText('cameras').text).toContain('2.5');
+    // What the two do for the hours after closing is the most they can: a chance that is high already falls by a little less.
+    expect(nightRuleText('lights').text).toMatch(/up to 40% off the chance of theft and damage after closing\.$/); expect(nightRuleText('cameras').text).toMatch(/up to 65% off the chance of theft and damage after closing\.$/);
   });
   it('mark a packed Saturday with a word, how often it gets tense, and the officers of full cover when there are fewer', () => {
     expect(coverText({ tension: 12, restless: 0, tense: 0, need: 18.2 }, 14)).toBe('');
@@ -400,13 +420,13 @@ describe('the words of the Security tab', () => {
   });
   it('hold what to expect against the manager\'s security, with the money and the score from the same lines as the other tabs', async () => {
     const theirs = await told('rundown', {}), mine = await told('rundown', { night: NONE }), lines = securityLines(mine, theirs, true);
-    expect(lines.map((l) => l.label)).toEqual(['Highest tension', 'Nights a zone gets restless', 'Nights a zone gets tense', 'A zone had to close', 'The grounds had to close', PLAN_LABELS.satisfaction, PLAN_LABELS.money]);
+    expect(lines.map((l) => l.label)).toEqual(['Highest tension', 'Nights a zone gets restless', 'Nights a zone gets tense', 'Nights with something found', 'A zone had to close', 'The grounds had to close', PLAN_LABELS.satisfaction, PLAN_LABELS.money]);
     expect(lines[0]).toEqual({ label: 'Highest tension', text: 'about 95 of 100', note: "In the Midway. In the worst of the 12 seasons: 100. With the manager's security: about 33." });
     expect(lines[2]).toEqual({ label: 'Nights a zone gets tense', text: 'about 4 of 12', note: "Tension of 70 or more. With the manager's security: hardly ever." });
-    expect(lines[3]).toEqual({ label: 'A zone had to close', text: 'in 7 of 12 seasons', note: "With the manager's security: in none." });
+    expect(lines[4]).toEqual({ label: 'A zone had to close', text: 'in 7 of 12 seasons', note: "With the manager's security: in none." });
     expect(securityLines(theirs, theirs, false).map((l) => l.note).join(' ')).not.toContain('manager');
     // Nothing closed with either, so there is nothing to compare.
-    expect(securityLines(theirs, theirs, true).slice(3, 5).map((l) => l.note)).toEqual(['', '']);
+    expect(securityLines(theirs, theirs, true).slice(4, 6).map((l) => l.note)).toEqual(['', '']);
   });
   it('say what a change would do in plain sentences, and what had to close only where that changes', async () => {
     const at = async (start: StartKind, i: number) => { const now = pricesFor(settings({ start })).security, mine = await told(start, {}), idea = securityIdeas(now, mine.nights.busiest)[i]!; return securityIdeaText(idea, await told(start, ownSecurity(idea.security, now)!), mine); };

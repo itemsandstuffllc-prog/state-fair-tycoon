@@ -332,7 +332,8 @@ describe('nothing hidden is ever shown', () => {
         for (let k = 0; k < hidden.length; k++) expect(c.order({ kind: 'fix', how: 'now', place: faultBoard(c.state)!.faults.length + k })).toBe(false);
         const text = JSON.stringify([list, previews, c.stories, c.queue, c.done, c.orders]);
         expect(text).not.toMatch(/"id"|hidden|"clean"/);
-        if (list) expect(list.items).toHaveLength(c.state.now.shake!.faults.length - hidden.length);
+        // From Monday on only what a night has damaged is still a matter for the list.
+        if (list) expect(list.items).toHaveLength(c.state.now.shake!.faults.filter((f) => (d < 5 || f.overnight) && !hidden.includes(f)).length);
         if (d === 0 && h === 0 && !more.inspection) expect(list!.items).toEqual([]);
         if (orders[0] && h % 4 === 1 && d < 2) c.order(orders[0]);
       }
