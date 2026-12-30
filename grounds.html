@@ -24,13 +24,17 @@
     <button id="day" type="button" aria-pressed="true">Day</button>
     <button id="night" type="button" aria-pressed="false">Night</button>
   </div>
-  <button id="motion" type="button" aria-pressed="true" title="Turn the moving rides and animals on or off">Motion</button>
 </header>
 <aside>
   <details id="legend" class="card"><summary>Zones</summary><ul id="zones"></ul></details>
   <div id="graphics" class="card">
     <button id="graphics-open" type="button" aria-expanded="false" aria-controls="graphics-choices">Settings</button>
     <div id="graphics-choices" hidden>
+      <div role="group" aria-labelledby="motion-title" title="Turn the moving rides and animals on or off">
+        <span id="motion-title">Motion</span>
+        <button id="motion-on" type="button" aria-pressed="true">On</button>
+        <button id="motion-off" type="button" aria-pressed="false">Off</button>
+      </div>
       <div role="group" aria-labelledby="animals-title">
         <span id="animals-title">Animals</span>
         <button id="animals-realistic" type="button" aria-pressed="true">Realistic</button>

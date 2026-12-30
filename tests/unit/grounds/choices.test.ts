@@ -15,7 +15,7 @@ const DESKTOP: Device = { touch: false, calm: false }, PHONE: Device = { touch: 
 const FAIR = '?seed=8231&start=rundown&level=hard&manager=gambler&inspection=1&plan=n4.5.8.3.3.4&day=9&clock=14&fix=111s2.112p314';
 /** Each choice with every word that can be kept for it, how the address asks for that word, and what the page then starts with. */
 const WORDS: Record<Choice, { word: string; ask: string; start: unknown }[]> = {
-  motion: [{ word: 'on', ask: 'motion=1', start: true }, { word: 'off', ask: 'motion=0', start: false }],
+  motion: CHOICES.motion.map((word) => ({ word, ask: `motion=${word === 'on' ? 1 : 0}`, start: word === 'on' })),
   animals: CHOICES.animals.map((word) => ({ word, ask: `animals=${word}`, start: word })),
   guests: CHOICES.guests.map((word) => ({ word, ask: `guests=${word}`, start: word })),
   crowd: CHOICES.crowd.map((word) => ({ word, ask: `people=${word}`, start: word })),
@@ -32,12 +32,12 @@ function keepers(held: Partial<Record<Choice, string | null>> = {}): Record<Choi
 }
 /** Opens the page at an address, as main.ts does: the buttons of the four choices, and a page that follows each press. */
 function visit(search: string, kept?: Keepers, device: Device = DESKTOP) {
-  const page = new LivePage(device.touch), buttons = ['motion', ...Object.entries(CHOICES).flatMap(([group, names]) => names.map((n) => `${group}-${n}`))];
+  const page = new LivePage(device.touch), buttons = Object.entries(CHOICES).flatMap(([group, names]) => names.map((n) => `${group}-${n}`));
   for (const id of buttons) { const e = new (page.body.constructor as new (tag: string, page: LivePage) => Live)('button', page); e.setAttribute('id', id); page.body.append(e); }
   const { start, listen } = kept ? openChoices(search, device, kept) : openChoices(search, device), now: Choices = { ...start };
-  listen({ moving: () => now.motion, motion: (on) => { now.motion = on; }, animals: (to) => { now.animals = to; }, guests: (to) => { now.guests = to; }, crowd: (to) => { now.crowd = to; } });
-  /** Presses the button of a word once. Motion has one button for both of its words, which turns it the other way. */
-  const press = (choice: Choice, word: string): void => page.get(choice === 'motion' ? 'motion' : `${choice}-${word}`).press();
+  listen({ motion: (on) => { now.motion = on; }, animals: (to) => { now.animals = to; }, guests: (to) => { now.guests = to; }, crowd: (to) => { now.crowd = to; } });
+  /** Presses the button of a word once. */
+  const press = (choice: Choice, word: string): void => page.get(`${choice}-${word}`).press();
   return { start, now, press };
 }
 const written = (k: Record<Choice, Held>): Record<Choice, string[]> => ({ motion: k.motion.writes, animals: k.animals.writes, guests: k.guests.writes, crowd: k.crowd.writes });
@@ -74,7 +74,7 @@ describe('what the page starts with', () => {
       for (const word of ['', 'x', '1', '0', 'true', 'none', 'ON', 'Low', 'constructor', 'toString', '["low"]']) for (const device of [DESKTOP, PHONE, CALM]) expect(visit('', keepers({ [choice]: word }), device).start, word).toEqual(today(device));
     });
     it('remembers a press for the next visit, and writes nothing but the word of that press', () => {
-      const k = keepers(), words = WORDS[choice], order = choice === 'motion' ? ['off', 'on', 'off'] : [...words.map((w) => w.word).reverse(), words[0]!.word];
+      const k = keepers(), words = WORDS[choice], order = [...words.map((w) => w.word).reverse(), words[0]!.word];
       const v = visit(FAIR, k); expect(written(k)).toEqual(NOTHING);
       order.forEach((word, i) => {
         v.press(choice, word);
@@ -91,7 +91,7 @@ describe('what the page starts with', () => {
     });
   });
   it('remembers a press on the choice that the address had already made', () => {
-    for (const choice of ['animals', 'guests', 'crowd'] as const) {
+    for (const choice of EACH) {
       const [first, second] = WORDS[choice], k = keepers({ [choice]: first!.word }), v = visit(`?${second!.ask}`, k);
       v.press(choice, second!.word); expect(k[choice].writes).toEqual([second!.word]); expect(visit('', k).start[choice]).toBe(second!.start);
     }
@@ -128,7 +128,7 @@ describe('what is kept in the browser', () => {
   it('is written by a module that is handed nothing of a fair', () => {
     const code = source('/src/grounds/choices.ts');
     expect(code).not.toMatch(/@sim\/|\/day\/|\/plan\/|settings\.ts|state-fair-tycoon\./);
-    expect(code.match(/\.write\(/g)).toHaveLength(2);
+    expect(code.match(/\.write\(/g)).toHaveLength(1);
   });
   it('is nothing where the browser refuses or has no such place, and the page works as it always did', () => {
     const refuse = (): never => { throw new Error('refused'); };
@@ -149,6 +149,23 @@ describe('the page', () => {
     const read = [...page.replace(/<(style|script)[\s\S]*?<\/\1>/g, '').matchAll(/>([^<]+)<|(?:aria-label|title|placeholder)="([^"]*)"/g)].map((m) => m[1] ?? m[2]!);
     expect(read.filter((text) => /graphics/i.test(text))).toEqual([]);
     for (const path of ['/src/grounds/main.ts', '/src/crowd/address.ts', '/src/labels.ts', '/src/day/view.ts', '/index.html', '/plan.html']) expect(source(path), path).not.toMatch(/Graphics panel|>Graphics</);
+  });
+  it('has Motion as a choice in the Settings panel with the words On and Off, and no Motion button in the header', () => {
+    const header = page.slice(page.indexOf('<header'), page.indexOf('</header>')), panel = page.slice(page.indexOf('id="graphics-choices"'), page.indexOf('id="foot"'));
+    expect(header).not.toMatch(/motion/i); expect(page).not.toMatch(/id="motion"/);
+    const group = panel.match(/<div role="group" aria-labelledby="motion-title"[^>]*>([\s\S]*?)<\/div>/)![1]!;
+    expect(group).toMatch(/<span id="motion-title">Motion<\/span>/);
+    expect([...group.matchAll(/<button id="([^"]+)" type="button" aria-pressed="(?:true|false)">([^<]+)<\/button>/g)].map((m) => [m[1], m[2]])).toEqual([['motion-on', 'On'], ['motion-off', 'Off']]);
+    expect([...CHOICES.motion]).toEqual(['on', 'off']); expect(KEPT.motion).toBe('state-fair-tycoon.motion');
+  });
+  it('shows on both words which one is taken whenever motion is set, and keeps telling the styles and the drawing', () => {
+    const set = main.match(/function setMotion\(on: boolean\): void \{([\s\S]*?)\n\}/)![1]!;
+    expect(set).toMatch(/moving = on;/); expect(set).toMatch(/mark\('motion', on \? 'on' : 'off'\)/); expect(set).toMatch(/document\.body\.dataset\.motion = on \? 'on' : 'off'/); expect(set).toMatch(/stale = true/);
+    expect(main).toMatch(/motion: setMotion/); expect(main).not.toMatch(/get\('motion'\)/);
+  });
+  it('keeps every button of the panel at least 30 pixels high, on every kind of screen', () => {
+    const heights = [...source('/src/grounds/grounds.css').matchAll(/#graphics-choices button \{([^}]*)\}/g)].flatMap((m) => [...m[1]!.matchAll(/min-height: (\d+)px/g)].map((n) => Number(n[1])));
+    expect(heights.length).toBeGreaterThan(0); for (const high of heights) expect(high).toBeGreaterThanOrEqual(30);
   });
   it('starts with these choices before the grounds are built, and leaves every press on them to the one module', () => {
     expect(main).toMatch(/choices = openChoices\(location\.search, \{ touch, calm \}\)/);

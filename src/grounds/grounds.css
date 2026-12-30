@@ -32,7 +32,7 @@ header a { color: var(--trim); padding: 10px 0; white-space: nowrap; }
 aside { position: fixed; left: var(--l); bottom: var(--b); display: grid; gap: 8px; justify-items: start; pointer-events: none; }
 aside > * { pointer-events: auto; }
 summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
-/* On a low screen the list scrolls, so it never reaches the header. */
+/* On a low screen the list scrolls, so it never reaches the header. The 600 pixels are the open panel with its five rows, the numbers under it and the header. */
 #zones { padding: 0 6px 6px; max-height: max(44px, calc(100vh - 600px)); overflow: auto; }
 aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
 #zones button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; text-align: left; background: none; border-color: transparent; font-weight: 500; }
@@ -44,10 +44,11 @@ aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
 #graphics-open::before { content: "\25B6"; display: inline-block; width: 1.6em; font-size: 11px; vertical-align: 1px; }
 #graphics-open[aria-expanded="true"]::before { content: "\25BC"; }
 #graphics-choices { padding: 0 8px 8px; }
-#graphics-choices > div { display: flex; flex-wrap: wrap; gap: 4px; }
-#graphics-choices > div + div { margin-top: 8px; }
+/* The rows are low, so that the zone list above keeps its room. A finger still finds a button of 34 pixels. */
+#graphics-choices > div { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+#graphics-choices > div + div { margin-top: 7px; }
 #graphics-choices span { flex-basis: 100%; padding-left: 6px; font-size: 13px; line-height: 1.2; color: var(--soft); }
-#graphics-choices button { padding: 0 10px; font-size: 14px; }
+#graphics-choices button { min-height: 34px; padding: 0 10px; font-size: 14px; }
 #foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #credits-open { background: var(--body); color: var(--trim); text-decoration: underline; }
 #credits { width: min(34rem, 100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; overflow-wrap: anywhere; color: var(--ink); border: 0; border-top: 3px solid var(--trim); padding: 18px; }
@@ -74,7 +75,7 @@ aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
   header { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 8px; padding: 4px 8px 8px 12px; }
   h1 { font-size: 17px; }
   header a { font-size: 14px; justify-self: end; grid-column: span 2; }
-  .pair button, #motion { padding: 0 9px; }
+  .pair button { padding: 0 9px; }
   #search { width: auto; margin: 0; }
   #controls { grid-template-columns: repeat(3, 46px); padding: 6px; }
   #labels span { font-size: 11px; padding: 2px 6px; }
@@ -93,6 +94,8 @@ aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
 @media (max-width: 900px), (max-height: 620px) {
   aside:has(#graphics-choices:not([hidden])) :is(#legend, #foot) { display: none; }
   #graphics-choices { max-height: calc(100vh - var(--head, 63px) - 262px); overflow: auto; }
+  #graphics-choices button { min-height: 36px; }
+  #graphics-choices > div { gap: 4px; }
 }
 @media (max-height: 460px) { #graphics-choices { max-height: calc(100vh - var(--head, 63px) - 152px); } }
 

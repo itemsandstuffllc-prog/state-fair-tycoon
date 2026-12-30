@@ -22,13 +22,13 @@ export function peopleSetting(query: string): Level | 'none' | null {
   return asked === 'none' ? 'none' : asked && Object.hasOwn(CROWD.levels, asked) ? (asked as Level) : null;
 }
 
-/** What the Settings panel offers of the grounds: how the animals and the guests are drawn, and how many guests at most. */
-export const CHOICES = graphics.choices as { animals: readonly AnimalSetting[]; guests: readonly GuestSetting[]; crowd: readonly Level[] };
+/** What the Settings panel offers of the grounds: whether things move, how the animals and the guests are drawn, and how many guests at most. */
+export const CHOICES = graphics.choices as { motion: readonly ('on' | 'off')[]; animals: readonly AnimalSetting[]; guests: readonly GuestSetting[]; crowd: readonly Level[] };
 
 /** The names under which the browser keeps the player's choice of motion, animals, guests and crowd between visits. */
 export const KEPT = graphics.kept;
 
-/** What the Settings panel shows of them. Nobody at all can only be asked for by the address. */
+/** What the Settings panel shows of the animals and the guests. Nobody at all can only be asked for by the address. */
 export interface Graphics { animals: AnimalSetting; guests: GuestSetting; crowd: Level | 'none' }
 
 /** What the page starts with: what its address asks for, or else what the player chose on an earlier visit (`kept`), and for the rest what suits the device. */

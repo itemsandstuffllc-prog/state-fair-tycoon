@@ -2,6 +2,7 @@ import { setUpCredits } from '../credits.ts';
 import { followDay, keepAddress, planAddress, readDay, seasonAddress } from '../day/address.ts';
 import { DayController } from '../day/controller.ts';
 import { setUpNews } from '../day/news.ts';
+import { openSpeed } from '../day/speed.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
 import { onLevel } from '../labels.ts';
@@ -21,6 +22,7 @@ import { Walks, zoneIndex } from '../crowd/walk.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
 import { openChoices } from './choices.ts';
+import type { Choice } from './choices.ts';
 import { wayOut, withPlots } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
@@ -95,13 +97,13 @@ function setNight(on: boolean): void {
 /** Starts or stops everything that moves. Stopped, the page draws only when something changes. */
 function setMotion(on: boolean): void {
   moving = on;
-  get('motion').setAttribute('aria-pressed', String(on));
+  mark('motion', on ? 'on' : 'off');
   document.body.dataset.motion = on ? 'on' : 'off';
   stale = true;
 }
 
 /** Shows on the buttons of the Settings panel which choice of a group is taken. */
-function mark(group: keyof Graphics, taken: string): void { for (const name of CHOICES[group]) get(`${group}-${name}`).setAttribute('aria-pressed', String(name === taken)); }
+function mark(group: Choice, taken: string): void { for (const name of CHOICES[group]) get(`${group}-${name}`).setAttribute('aria-pressed', String(name === taken)); }
 
 /** Opens or closes the Settings panel. On a wide screen it shares the left side with the changes panel, so opening one puts the other away. */
 function openGraphics(on: boolean): void {
@@ -198,7 +200,7 @@ get('controls').addEventListener('click', (e) => { const name = (e.target as HTM
 get('day').addEventListener('click', () => setNight(false));
 get('night').addEventListener('click', () => setNight(true));
 choices.listen({
-  moving: () => moving, motion: setMotion, animals: setAnimals,
+  motion: setMotion, animals: setAnimals,
   guests: (to) => { if (guests !== to) void setGuests(to); },
   crowd: (to) => { if (crowd !== to) setCrowd(to); },
 });
@@ -208,7 +210,9 @@ setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 const look = weatherAsked(location.search), asked = readDay(location.search), day = new DayController(asked.settings, undefined, { orders: asked.orders });
 day.open(asked.day, true);
 if (asked.hour) day.goTo(asked.hour);
-const news = setUpNews(location.search);
+const news = setUpNews(location.search), pace = openSpeed();
+// The clock is as quick as the player left it, and still waits for Play.
+day.speed(pace.start);
 // The hour panel may open as the day arrives, so the page knows by then whether it may slide.
 setMotion(moving);
 // The buttons say what is taken while the grounds are still being built.
@@ -218,6 +222,7 @@ const panels = new DayView(get('fair-day'), day, {
   places: DAY.zones.map((id) => map.zones.find((z) => z.id === id)?.name ?? ''),
   onAddress: () => { keepAddress(followDay(location.search, day.settings, day.day, day.orders)); linkSeason(); },
   newsOpens: () => news.opens,
+  onSpeed: pace.remember,
   onPhase: (phase) => {
     clockGoal = phase === 'running' ? 1 : 0;
     // The buttons come back with the light the day left behind.

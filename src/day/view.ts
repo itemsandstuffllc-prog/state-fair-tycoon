@@ -27,6 +27,8 @@ export interface DayHooks {
   onAddress?(): void;
   /** Whether the hour panel opens by itself on a morning when something was found after closing. It does when this is left out. */
   newsOpens?(): boolean;
+  /** The player has pressed a speed of the clock. */
+  onSpeed?(times: number): void;
   /** The day has left 9:00, ended or gone back to 9:00. */
   onPhase(phase: Phase): void;
 }
@@ -102,7 +104,7 @@ export class DayView {
     this.zoneShut.addEventListener('click', () => this.showZone(null));
     this.zoneSheet.panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.showZone(null); });
     this.go.addEventListener('click', () => this.toggle());
-    for (const b of this.speeds) b.addEventListener('click', () => { day.speed(Number(b.dataset.speed)); this.refresh(); });
+    for (const b of this.speeds) b.addEventListener('click', () => { const times = Number(b.dataset.speed); day.speed(times); this.refresh(); hooks.onSpeed?.(times); });
     this.pick.addEventListener('click', () => this.showList(!!this.list.hidden));
     again.addEventListener('click', () => { this.again(); this.showList(false); this.changed(); });
     this.list.addEventListener('click', (e) => {
