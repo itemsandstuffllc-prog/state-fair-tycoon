@@ -2380,6 +2380,38 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     manager's plan, a welcome choice? Should a curfew ever pay? Next: the
     game's screens (an hour for each rule on the Security tab, the
     morning's list on the grounds), and then the switch.
+117. **The night rules in the game,** built the evening of December 29.
+    `nights` is among the game's rules, and the house rules line ends
+    "too few night officers can mean theft and damage after closing".
+    The season page tells under Night what the next morning found, with
+    the zone and the amount, and has a cost line "Theft and damage after
+    closing". The Security tab has an hour for the chaperone rule (6, 8
+    or 9 PM), a teen curfew (off, 6, 8 or 9 PM), a sentence on how the
+    two combine, and "Nights with something found" in its forecast. The
+    plan's address carries the hours (`h18`, `h20`, `h21`; `t18`, `t20`,
+    `t21`, `t0`); older addresses mean what they did. On the grounds the
+    first hour of a morning tells what was found, overnight damage is on
+    the To fix list on any day with its crew and its finish time, and an
+    evening shows nothing of the morning to come. The drawn crowd follows
+    both rules by head count only. An officer change above 60 in a zone
+    now stays in the address (up to 104). Of the pinned seasons the
+    greedy manager's moved (eleven nights with finds, $168,725) and
+    today's fair, seed 12 (damage after day 2, a mess after day 9); the
+    two balanced run-down seasons had no finds. The forecast for the
+    run-down fair, twelve other seasons: the manager's own security
+    about $79,000 this season, 1.3 nights with a find, $6.6M over six;
+    half the night officers about $105,000, 3.5 nights, $6.5M; none
+    about -$212,000, 9.7 nights, $0.7M, and the lender ends 8 of 12.
+    A calm evening whose morning found something reads "No trouble
+    before closing." Rough spots: the bills of a night are in no day
+    report on the grounds, only in the morning's sentence, so the days
+    there add up to more than the season page; damage joins the To fix
+    list after the first hour and not at 9:00; at today's fair the list
+    says "One restroom" with its zone and not which one; two finds push
+    the Play button below the fold on a phone, and the Security tab is
+    about 370 pixels longer there; the season page does not say why a
+    stand left. Open: should a morning with nothing found say "A quiet
+    night"? Should it name the zones that were short of officers?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
