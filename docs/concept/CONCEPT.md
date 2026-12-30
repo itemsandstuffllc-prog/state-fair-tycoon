@@ -2492,6 +2492,33 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     a fair with a good name (a quarter over still gains $233,000 there,
     against $488,000 on standard)? Is 85% off the finds too much for one
     rule (cameras take 65%)?
+121. **Difficulty levels in the game, and the morning's line on officers
+    (built December 30).** The season page has a Level picker: Easy,
+    Standard, Hard, with a sentence under it that says what the level
+    changes. The level rides in the address (`level=easy`,
+    `level=hard`). Standard writes nothing, so every older address plays
+    as it did. The level reaches the season, the grounds, the planning
+    forecasts and the six-season follow, and the sentences about the
+    loan, about overcharging and about the curfew follow it. The game's
+    own forecast for the run-down fair with the manager's plan, 12
+    seasons, easy / standard / hard: this season $90,000 / $80,000 /
+    $30,000; six seasons $7.7M / $6.6M / $4.4M; the lender ends 0 / 2 /
+    3 of the 12.
+    The morning on the grounds names the zones that were short of
+    officers the evening before, under what was found or under the
+    quiet-night line. A zone where something was found comes first and
+    is named from 30% of its officers missing. Any other zone is named
+    from 60% missing. Two are named and the rest are counted. Measured
+    over 12 seasons: with the manager's own officers the line comes on
+    about one morning in ten, with half the officers on 57% of mornings
+    at the run-down fair and 96% at today's. At 30% for every zone it
+    came on 56% of mornings with the manager's own officers, which told
+    a player with a sound plan that they were short on most days. And
+    with the two shortest zones named, 30 of 47 finds at the run-down
+    fair with half the officers were in a zone the line left out.
+    The report of the last day says that what is found after that night
+    is on the season page, in the same words whatever is found.
+    Open: are 60% and 30% the right points for the line?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
