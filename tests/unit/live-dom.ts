@@ -24,6 +24,7 @@ export class Live extends Fake {
     if (name === 'class') for (const n of value.split(' ')) this.classes.add(n);
     if (name.startsWith('data-')) this.dataset[name.slice(5)] = value;
   }
+  removeAttribute(name: string): void { this.attributes.delete(name); if (name.startsWith('data-')) delete this.dataset[name.slice(5)]; }
   private take(more: (Fake | string)[]): void { for (const c of more) if (c instanceof Live) c.parent = this; }
   override append(...more: (Fake | string)[]): void { super.append(...more); this.take(more); }
   override replaceChildren(...now: (Fake | string)[]): void { super.replaceChildren(...now); this.take(now); }

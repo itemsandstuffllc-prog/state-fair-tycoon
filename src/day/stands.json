@@ -19,6 +19,15 @@
     "broken": "Enough officers in the evening, set under Changes, make another break-in less likely."
   },
   "orders": { "name": "By name", "food": "By what they sell", "mood": "Lowest mood first", "sales": "Most sold today" },
+  "season": {
+    "food": "What it sells", "lot": "Its lot",
+    "note": "Every figure is for the whole season, as it was settled with each stand. The difference is what a stand takes home, less what it needs to come back. The winter is still to come, so nobody knows yet which stands will be here next season, only how likely each is. Press a stand for its statement.",
+    "own": "The fair runs {count} more of its own. The books count those all together: {sales} this season.", "ownNone": "The fair ran no stands of its own this season.",
+    "nothing": "Nothing weighs on it.",
+    "night": "{day}, after closing.", "after": "the morning after the last day",
+    "moodNote": "Worked out from the whole season.", "backNote": "On this season's terms. The winter decides.",
+    "link": "See it on the grounds"
+  },
   "labels": {
     "title": "Stands", "all": "All stands", "order": "Order", "grade": "grade {grade} of 4", "owner": "Its owner runs it, not the fair.",
     "intro": "Every food stand of the fair. Pick one here, or press it on the map.",

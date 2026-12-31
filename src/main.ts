@@ -74,7 +74,7 @@ async function runSeason(settings: Settings): Promise<void> {
     onDay: (day) => { table.add(day); status.textContent = `Day ${day.result.day + 1} is done.`; },
     pause: nextTask,
   }, undefined, orders);
-  get('summary').replaceChildren(seasonSummary(season));
+  get('summary').replaceChildren(seasonSummary(season, orders));
   status.textContent = `Season done in ${((performance.now() - began) / 1000).toFixed(1)} seconds.`;
 }
 

@@ -73,8 +73,11 @@ export const COLUMNS = {
 /** A column that the books can be sorted by. */
 export type Column = keyof typeof COLUMNS;
 
-/** The rows sorted by a column, the largest first when it goes down. Rows that are level there stay in the order of their names. */
-export function sortBooks<R extends BookRow>(rows: readonly R[], column: Column, down: boolean): R[] {
-  const of = COLUMNS[column], named = (a: R, b: R): number => a.name.localeCompare(b.name, 'en', { numeric: true });
-  return [...rows].sort((a, b) => { const x = of(a), y = of(b); return (typeof x === 'number' ? x - (y as number) : named(a, b)) * (down ? -1 : 1) || named(a, b); });
+/** Rows sorted by what `of` finds in them, the largest or the last in the alphabet first when it goes down. Rows that are level there stay in the order of their names. */
+export function sortRows<R extends { name: string }>(rows: readonly R[], of: (row: R) => string | number, down: boolean): R[] {
+  const order = (a: string, b: string): number => a.localeCompare(b, 'en', { numeric: true });
+  return [...rows].sort((a, b) => { const x = of(a), y = of(b); return (typeof x === 'number' ? x - (y as number) : order(x, y as string)) * (down ? -1 : 1) || order(a.name, b.name); });
 }
+
+/** The rows of the books sorted by one of their columns. */
+export const sortBooks = <R extends BookRow>(rows: readonly R[], column: Column, down: boolean): R[] => sortRows(rows, COLUMNS[column], down);

@@ -1,7 +1,7 @@
 import { dayAddress } from './day/address.ts';
 import { dayIncome, nightNotes, openingLine, reportCosts, reportNet, satisfactionItems, seasonCosts, total, weatherText } from './day-report.ts';
 import { formatCount, formatDay, formatMoney, formatPercent, formatPoints } from './format.ts';
-import { LAST_NIGHT, REVENUE_LABELS, dayCalendarLines, dayComfortLines, dayConcertLine, dayParadeLine, morningBillText, onText, ruleLine, seasonCalendarLine, seasonComfortLine, seasonConcertLine, seasonParadeLine, stormClauseLines } from './labels.ts';
+import { LAST_NIGHT, REVENUE_LABELS, SEASON_STANDS, dayCalendarLines, dayComfortLines, dayConcertLine, dayParadeLine, morningBillText, onText, ruleLine, seasonCalendarLine, seasonComfortLine, seasonConcertLine, seasonParadeLine, stormClauseLines } from './labels.ts';
 import { TUNABLES } from '@sim/tunables.ts';
 import type { KeptOrder } from './day/faults.ts';
 import type { MoneyLine } from './day-report.ts';
@@ -91,8 +91,21 @@ export function dayReport(day: PlayedDay): HTMLElement {
   return el('div', { class: 'scroll' }, table.element, ...(calendar.length > 0 ? [el('p', { class: 'soft', id: 'day-report-calendar' }, calendar.join(' '))] : []), ...(day.bill ? [el('p', { class: 'soft', id: 'day-report-morning' }, morningBillText(day.bill))] : []), ...(day.result.day === TUNABLES.calendar.seasonDays - 1 ? [el('p', { class: 'soft', id: 'day-report-last' }, LAST_NIGHT)] : []));
 }
 
-/** The season summary: the main figures, then the full books on demand. */
-export function seasonSummary(run: SeasonRun): HTMLElement {
+/** The books of every food stand, shut until the player opens them. Only then are they fetched and worked out, so that the page opens and runs a season as fast as without them. */
+function standBooks(run: SeasonRun, orders: readonly KeptOrder[]): HTMLElement {
+  const body = el('div'), part = el('details', { id: 'season-stands' }, el('summary', {}, SEASON_STANDS.title), body);
+  let asked = false;
+  part.addEventListener('toggle', () => {
+    if (!part.open || asked) return;
+    asked = true;
+    body.textContent = SEASON_STANDS.wait;
+    import('./season-stands.ts').then(({ standsPart }) => { body.replaceChildren(standsPart(run, orders)); }).catch((error: unknown) => { asked = false; body.textContent = SEASON_STANDS.failed; console.error(error); });
+  });
+  return part;
+}
+
+/** The season summary: the main figures, then the full books and those of the stands on demand. `orders` are those from the grounds that the season was played with. */
+export function seasonSummary(run: SeasonRun, orders: readonly KeptOrder[] = []): HTMLElement {
   const { season, loan, opening } = run;
   const loanText = loan.ended ? 'Missed. The lender ends the run.' : loan.missed ? `Missed. ${formatMoney(loan.paid)} paid.` : formatMoney(loan.paid);
   // Why the payment was smaller stands right under it. What that costs follows under all the figures.
@@ -115,5 +128,6 @@ export function seasonSummary(run: SeasonRun): HTMLElement {
     ...(parade ? [el('p', { class: 'note', id: 'season-parade' }, parade)] : []),
     el('p', { class: 'note', id: 'season-comfort' }, seasonComfortLine(season)),
     el('p', { class: 'note' }, ruleLine(opening.balance)),
-    el('details', {}, el('summary', {}, 'All income and costs for the season'), el('div', { class: 'lists' }, moneyList('Income', revenue), moneyList('Costs', seasonCosts(season)))));
+    el('details', {}, el('summary', {}, 'All income and costs for the season'), el('div', { class: 'lists' }, moneyList('Income', revenue), moneyList('Costs', seasonCosts(season)))),
+    standBooks(run, orders));
 }

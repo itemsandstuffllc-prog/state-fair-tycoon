@@ -108,6 +108,9 @@ export function shortText(short: readonly ShortZone[], quiet = false, found: rea
 /** Under the report of the last day on the grounds. That night has no morning there, so it says where the season has it. It says the same whatever will be found. */
 export const LAST_NIGHT = 'This was the last night of the fair. If anything is found after closing, the season page has it under this day.';
 
+/** The part of the season page with the books of every food stand: its name, what it says while they are worked out, and what it says when they cannot be fetched. */
+export const SEASON_STANDS = { title: 'The stands this season', wait: 'Working out the books.', failed: 'The books could not be fetched. Close this part and open it again to try once more.' };
+
 /** The same bills in the report of a day on the grounds, which has them on the morning they are found. */
 export const MORNING_COST_LABEL = 'Found this morning, from the night before';
 
