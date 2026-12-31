@@ -2726,6 +2726,45 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     zone shuts the grounds before 10 PM, the simulation still books the
     show as gone up. The grounds draw nothing then, and a test holds
     that, but the day report would still say it went up.
+131. **The Calendar tab, part two: the concert bill and the parade
+    (December 30, overnight).** The rest of the Calendar tab Alex asked
+    for at 20:04.
+    Concerts. The manager's nights show as the sizes they are (a small,
+    a mid-size or a big act, or a dark night) until the player presses
+    "Book the acts yourself". In the simulation a bill stands for all
+    twelve nights, so booking starts from the acts nearest the
+    manager's sizes, night for night, and the screen says so. Each
+    night then takes one of the roster's 24 acts and a ticket price,
+    in steps of $1, $2 or $5 by the act's level, down to free and up to
+    one and a half times the top of what its fans take as fair. For
+    each act the tab gives its tickets on that night, ticket income,
+    booking price, what it adds at the gate and inside the fair, and
+    what the night comes to against a dark hall, from the forecast's
+    other seasons. A ticket includes admission, and the hall has 10,200
+    seats.
+    Acts go by their parody names where they have one and by their
+    invented names where not, as Alex asked on December 27. One line of
+    src/plan/plan.json (`actNames`) switches to invented names only.
+    The parade. None, morning, afternoon (2 PM, the default) or dusk, on
+    the days picked, with up to six floats. A parade costs $9,000 a
+    day, and a sponsor pays $1,250 a parade day for each float.
+    Both ride in the address: `l` and the bill night by night, `o` and
+    the parade. `l0` is no concerts and `od04` a dusk parade on day 4.
+    Seen while building. In a first season every act is paid in full at
+    the fair. From the second season half the booking price is paid the
+    winter before, and an act the fair has no money for then is dropped
+    and its night is dark. The manager's sizes need no deposit. A
+    headliner loses money on its own night even with the hall full:
+    the top act on the second Saturday came to about $73,000 less than
+    a dark hall. Floats only bring money, so six are always best. A
+    dusk parade plays slightly busier in the evening, so the screen
+    says busier.
+    My calls, Alex can reverse: tickets step by the act's level;
+    picking a parade starts it on both Saturdays with six floats; the
+    Prices tab's "what the gate is worth" now follows the bill.
+    Open for Alex: whether a headliner should lose money when it fills
+    the hall, whether the manager's concerts should need deposits as a
+    player's do, and whether floats should cost something.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
