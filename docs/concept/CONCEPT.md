@@ -2765,6 +2765,81 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Open for Alex: whether a headliner should lose money when it fills
     the hall, whether the manager's concerts should need deposits as a
     player's do, and whether floats should cost something.
+132. **Every food stand on its own lot, with a statement for each
+    (December 30 and 31, overnight).** Alex's answer of 21:46 on
+    December 30, to "Should each stand get a real place on the map, so
+    you can press it?": "Yes, could we see sales of each vendor and
+    game booth - p and l statement."
+    The stands drawn on the grounds are now the fair's own. The map has
+    134 food lots in the three kinds the simulation uses: 40 on the
+    best rows, 80 in the back rows and 14 in the halls. Today's fair
+    fills them all. The run-down fair has 67 stands, and its other lots
+    are drawn empty. Each stand gets a lot of its kind, the look of its
+    grade, and a name and sign from the names file that sells what it
+    sells, all drawn from the fair's seed, with no two stands of the
+    same food side by side where that can be helped. Pressing a stand
+    opens its panel, a drag does not, and the picked stand has a still
+    outline. A hall lists the stands inside it.
+    The statement. A stand's panel has a profit and loss sheet by the
+    simulation's own rule: sales, the fair's share, what is left, food
+    and supplies, fixed costs, lodging or its hookup fee, what it takes
+    home, what it needs to come back, and the difference. Sales, the
+    share and supplies are counted by the hour. Fixed costs, lodging
+    and what it needs are for the whole season, and the simulation
+    takes them off in full from the first day, so the sheet has two
+    columns: so far, and the season at this pace. "The books" lists
+    every stand with totals that match the fair's own food sales and
+    share.
+    Seen while building. The names file runs short for some foods and
+    grades: 20 of the run-down fair's 67 stands and 35 of today's 134
+    keep a plain name such as Pizza 1 and a plain sign. The simulation
+    draws the zone of a break-in and the stand broken into separately,
+    so the zone on the season page can differ from the stand's lot. On
+    the grounds the morning news now names the stand and leaves the
+    zone out.
+    My calls, Alex can reverse: in "The books" a stand's take-home is
+    the one at this pace, since so far every stand has paid a season's
+    fixed costs out of a few days' sales and would read as a loss; the
+    panel says "grade 3 of 4" for a stand's grade.
+    Not done yet: game stalls have no books, because the simulation has
+    no games. They can be pressed and say so. Rules for them are the
+    next simulation job. The fair's own stands are not on the map.
+    Also here: every test now has thirty seconds, where it had five.
+    Many play whole days and seasons and ran just past five whenever
+    several jobs shared the machine.
+    Open for Alex: more names for the foods and grades that run short.
+133. **The Comfort tab: cooling stations and restrooms (December 30
+    and 31, overnight).** The second of the three parts Alex asked for
+    at 20:04. A sixth tab on the planning page.
+    Cooling stations are set by zone, up to two, to run on hot days
+    only or every day. A station costs $6,000 to set up for the season
+    and $2,000 for each day it runs. On a hot day it takes about 85% of
+    the heat off up to 7,000 guests in its zone, and the guests it
+    serves buy about 7% fewer drinks. On any other day it does nothing.
+    Portable restroom units are rented by zone for the season at $600,
+    or $950 for the accessible unit that at least one in twenty has to
+    be. The tab shows the buildings each zone has open and the waits
+    the forecast's seasons had there on weekdays and weekend days.
+    Restroom attendants are set for weekdays and for weekend days, at
+    $90 a day each.
+    The plan rides in the address: `i` stations by zone, `j` every day
+    or hot days only, `u` units by zone, `q` attendants.
+    Seen while building. The manager's own comfort plan is not empty:
+    at the run-down fair one station each on Food Row and the Midway on
+    hot days and 30 attendants, and at today's fair a station in every
+    zone but the Concert Hall. The simulation counts no restrooms and
+    no shade at today's fair, so the tab offers only cooling there and
+    says so. A second station in a zone does almost nothing.
+    My calls, Alex can reverse: up to two stations and sixty units a
+    zone, and thirty attendants more or fewer; on a phone the six tabs
+    wrap into two rows of three.
+    Left out: the trolley, which has no part in the simulation. Park
+    and ride stays on the Prices tab.
+    Left for later: the chairlift's crew and ticket prices, the dairy
+    counter, and in winter reopening restroom buildings and planting
+    shade trees.
+    Open for Alex: whether restrooms and shade should count at today's
+    fair too.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
