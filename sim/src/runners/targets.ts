@@ -453,6 +453,18 @@ export function checkCalendarTargets(m: Record<string, number>): Target[] {
   return out;
 }
 
+/** Targets 172 to 175, Addendum 14: the aims G1 to G4. G5, the older goals measured again, is a result table of its own (116) and no row here, so that the long test of the goals does not play them a third time. */
+export function checkGamesTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, pct, rule } = checker(m), v = (k: string) => m[k]!, k0 = (x: number) => usd(Math.round(x / 100) * 100, 0), places = [['rd', 'the run-down fair'], ['td', "today's fair"]] as const;
+  for (const [id, [p, fair], lo, hi] of [['172a', places[0], 10_000, 15_000], ['172b', places[1], 45_000, 60_000]] as const) rule(id, `G1. The fair's share of game sales in a first season, ${fair}, the balanced manager on standard`, `${k0(lo)} to ${k0(hi)}`, k0(v(`gm_${p}_share`)), v(`gm_${p}_share`) >= lo && v(`gm_${p}_share`) <= hi);
+  rule('172c', 'G1. The stall with the most sales, share of all game sales', 'at most a quarter at either fair', places.map(([p, fair]) => `${fair} ${pct(v(`gm_${p}_top`))}`).join('; '), places.every(([p]) => v(`gm_${p}_top`) <= 0.25));
+  rule('172d', 'G1. The stall that is full the most, share of its open hours', 'at most a third at either fair', places.map(([p, fair]) => `${fair} ${pct(v(`gm_${p}_full`))}`).join('; '), places.every(([p]) => v(`gm_${p}_full`) <= 1 / 3));
+  rule('173', "G2. The books of all stalls against the fair's line, by the hour, the day and the season, every manager and level at both fairs", 'the same to the cent', `${num(v('gs_seasons'))} seasons, ${v('gs_gap') < 0.005 ? 'no gap of half a cent' : `a gap of ${usd(v('gs_gap'))}`}`, v('gs_gap') < 0.005);
+  rule('174', 'G3. A first season with the game stalls and without them, every manager and level at both fairs', "nothing else moves, but for closing shows that are called off when the crowd was sent home before them", `${num(v('gs_same'))} of ${num(v('gs_first'))} the same in every other figure, ${num(v('gs_show'))} with such a show, ${num(v('gs_other'))} moved by anything else`, v('gs_other') === 0);
+  rule('175', 'G4. Three seasons without the rule against the code from before it, every manager and level at both fairs, five seeds each', 'nothing changes', `${num(v('gs_moved'))} of ${num(v('gs_prints'))} groups of runs changed`, v('gs_moved') === 0);
+  return out;
+}
+
 /** Every target, in order. */
 export function allTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
@@ -462,7 +474,7 @@ export function allTargets(m: Record<string, number>): Target[] {
   const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
   const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
   // Left out when only the earlier experiments were run.
-  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m))];
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m)), ...(m.gm_seeds === undefined ? [] : checkGamesTargets(m))];
 }
 
 /** Targets that gave way, by id, with the reason. An empty list means every target is met. */

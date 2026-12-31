@@ -960,3 +960,46 @@ Three things about the extra guests hold for every card while the rule is on:
 
 ### Extra targets
 135 to 138 are the brief's A1 to A4, 139 to 141 its B1 to B3, and 142 and 143 the two warnings of B4. 144 to 171 are targets 113 to 134 measured again with the rule on, one for each. The older rows stay.
+
+## Addendum 14: game stalls with books of their own (December 31)
+
+The designer's words, the measurements and the reasons are in `../design/balance/addendum-14-games.md`. This section says how the simulation does it. One switch, `balance.games`, off in the simulation and part of `GAME_RULES`. **With it off every earlier file must come out byte for byte the same,** and the tables of this addendum play it off and on over `RULES_BEFORE_GAMES`, the game's nine rules as they were. Its name is `GAMES_RULE` in `src/core/balance.ts` and is not in the type `BalanceSwitch` yet, for the reason that `calendar` was not. The code is in `src/core/games.ts` and the numbers are in `games` in `src/tunables.ts`. **Every number is a design choice, overseer's proposal of December 30.**
+
+### O1. The stalls
+`games.areas` has the stalls of the biggest carnival by ride area, in the order in which the page draws them. A carnival brings `max(1, round(rides / 55 x stalls in the list))` of each list, from the front.
+
+| Carnival | Rides | midway-main (zone 2) | midway-small (zone 2) | little-acorn-land (zone 3) | In all |
+|---|---|---|---|---|---|
+| budget | 26 | 3 | 1 | 2 | 6 |
+| regional | 40 | 4 | 2 | 3 | 9 |
+| major | 55 | 6 | 3 | 4 | 13 |
+
+A `GameStall` has its `kind`, its ride `area`, its `number` in that area from 1, the `zone`, and an `id` such as midway-main-1.
+
+### O2. Plays
+For each hour, stall and guest segment:
+
+    want = guests of the segment in the zone x rate[segment] x byHour[hour] x byWeather[weather]
+           x pull[kind][segment] / (the pulls of all of today's stalls in that zone, for that segment)
+
+- Guests who rest in the shade do not play, as they do not ride. In the hour of a closing show `want` is times `show.showSpend`, as for rides.
+- A stall takes at most `places x 60 / minutes` plays an hour. What is over is lost. There are no lines.
+- Nothing is played while a storm closes the grounds, in a closed zone, after the grounds close, or on the day after a ride accident, when the carnival stays shut.
+- With fewer stalls than today's fair has, guests play less in all. A stall that is missing does not send its players to the others.
+
+### O3. Money
+`sales = plays x price`, `prizes = sales x prizes[kind]`, `crew = hours staffed x crew[kind] x staff.wage`, `fairShare = sales x midway.fairShare`, and `keeps`, the carnival's, is what is left and may be below zero. A crew is paid for every hour in which its zone is open, a storm among them. Plays and dollars are not rounded.
+
+`revenue.games` is the sum of `fairShare`. It is new income: no ride, stand, guest, score or evening knows of the stalls.
+
+### O4. The books
+`DayResult.games` has a `StallDay` for every stall and `SeasonResult.games` a `StallSeason`, both in the order of `gameStalls(state)`. `stallsSoFar(day)` reads a day in progress, `stallHour(stall, hour)` one hour of a day, and `stallSeason(days)` any number of days.
+
+### O5. A show after the grounds have closed
+With the rule on, a closing show that is still booked is called off when the grounds close before its hour or every zone is closed, whatever did it. The day then says `cancelled` and pays `show.cancelShare` of the show and the whole traffic crew, as for rain. Without the rule only an earlier closing hour set by the player does that.
+
+### Extra experiments
+109 the kinds, 110 the stalls of each carnival, 111 all stalls in a first season, 112 by kind, 113 by stall, 114 by hour, 115 shows called off because the crowd was sent home, 116 the goals of Addenda 12 and 13 again with the rule on. `node src/runners/addendum14.ts` runs only these and puts them into `results/`. Run it after `addendum13.ts`, never before.
+
+### Extra targets
+172 to 175 are the brief's G1 to G4. G5 is table 116 and has no rows in `targets.csv`, so that the long test of the goals does not play them once more.

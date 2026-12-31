@@ -16,6 +16,7 @@ import { laterBooks } from './later.ts';
 import { addDamage, atNight, atOpening, maintenancePeople, openShakedown, openingDraw } from './shakedown.ts';
 import { STANDARD, levelOf } from './levels.ts';
 import { overCharge } from './overcharge.ts';
+import { gamesShare, stallSeason, stayShut } from './games.ts';
 import { afterClosing, coverOf, curfewName, curfewQuiet, nightChances, openNights, ruleCosts, shortZones } from './nights.ts';
 import type { FairNights } from './nights.ts';
 import { siteEffects } from './site.ts';
@@ -23,7 +24,7 @@ import type { SiteEffects } from './site.ts';
 import type { ParcelEffects } from './policy.ts';
 import type { FoodMarkets } from './vendors.ts';
 import { sponsorIncome } from './sponsors.ts';
-import type { CostLines, DayContext, DayResult, FairState, NightFind, Policy, RevenueLines, SeasonResult, Shakedown } from './types.ts';
+import type { CostLines, DayContext, DayResult, FairState, NightFind, Policy, SeasonResult, Shakedown } from './types.ts';
 
 /** A season under way. Plain data, like DayState, so a game can save between days. */
 export interface SeasonState {
@@ -98,6 +99,8 @@ export function closeDay(season: SeasonState, day: DayState, found?: (day: numbe
   const { accident, accidentDay } = season;
   let d = finishDay(day);
   if (accident && d.day === accidentDay + 1) d = { ...d, contribution: d.contribution - d.rides * T.midway.fairShare, rides: 0, rideUnits: 0, ridesHourly: d.ridesHourly.map(() => 0), rideAttempts: 0, rideLost: [0, 0, 0], rideWaits: d.rideWaits.map((r) => r.map(() => 0)), smallWaits: d.smallWaits.map(() => 0), satisfaction: d.satisfaction - d.satisfactionLines.rideQueue, satisfactionLines: { ...d.satisfactionLines, rideQueue: 0 } };
+  // The stalls are the carnival's too, and stay shut on the day its rides do.
+  if (accident && d.day === accidentDay + 1 && d.games) d = { ...d, contribution: d.contribution - gamesShare(d.games), games: stayShut(d.games) };
   let press = season.press * T.demand.pressDecay;
   for (const i of d.incidents) press += i.kind === 'brawl' ? T.incidents.brawlPress : i.kind === 'panic' ? T.incidents.panicPress : 0;
   if (accident && d.day === accidentDay) press += T.midway.accidentReputation;
@@ -143,7 +146,8 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
   const worth = fairGatePrice(state, p, market.offer), over = state.balance.overcharge ? overCharge(p.gatePrice, worth, levelOf(state)) : 0;
   const extras = laterBooks(state, p, days);
   const finds = days.flatMap((d) => (d.overnight?.finds ?? []).map((f) => ({ day: d.day, ...f }))), nights = season.nights ? { nights: new Set(finds.map((f) => f.day)).size, cost: sum(finds.map((f) => f.cost)), finds } : null;
-  const revenue: RevenueLines = {
+  const games = state.balance.games ? stallSeason(days) : null;
+  const revenue: SeasonResult['revenue'] = {
     gate: total((d) => d.gate),
     parking: total((d) => d.parking),
     foodCommission: sum(settlements.map((s) => s.commission)),
@@ -161,6 +165,7 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     chairlift: total((d) => d.grounds?.chairlift?.sales ?? 0),
     dairy: total((d) => d.grounds?.dairy?.sales ?? 0),
     ...(extras ? { extras: sum(Object.values(extras.income)) } : {}),
+    ...(games ? { games: gamesShare(games) } : {}),
   };
   const seasonHours = T.staff.wage * T.staff.hoursPerDay * T.calendar.seasonDays;
   const P = T.policies;
@@ -209,5 +214,6 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     ...(shake ? { shakedown: { faults: shake.faults, openFriday: shake.openFriday, clean: shake.clean === true, spent: shake.spent } } : {}),
     ...(over > 0 ? { overcharge: { price: p.gatePrice, worth, over } } : {}),
     ...(nights ? { nights } : {}),
+    ...(games ? { games } : {}),
   };
 }

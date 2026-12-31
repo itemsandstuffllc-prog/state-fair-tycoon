@@ -334,11 +334,11 @@ export interface ChairliftPlan { oneWay: number; roundTrip: number; crew: [numbe
 export type GroundsPart = 'restrooms' | 'chairlift' | 'butter' | 'dairy' | 'shade';
 export type GroundsParts = Record<GroundsPart, boolean>;
 
-/** The nine balance switches of Addendum 7, `shakedown` from Addendum 9, `overcharge` from Addendum 10, `nights` from Addendum 11 and `calendar` from Addendum 13. All off by default. The game has a label for each. */
+/** The nine balance switches of Addendum 7, `shakedown` from Addendum 9, `overcharge` from Addendum 10 and `nights` from Addendum 11. All off by default. The game has a label for each. */
 export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
   | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown' | 'overcharge' | 'nights' | 'calendar';
-/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, `overcharge`, from Addendum 10, `nights`, from Addendum 11, and `calendar`, from Addendum 13, are left out while they are off. */
-export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights' | 'calendar'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true; calendar?: true };
+/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, `overcharge`, from Addendum 10, `nights`, from Addendum 11, `calendar`, from Addendum 13, and `games`, from Addendum 14, are left out while they are off. */
+export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights' | 'calendar'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true; calendar?: true; games?: true };
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }
@@ -630,7 +630,28 @@ export interface DayResult {
   shakedown?: { shown: number; fixed: number; open: number; cost: number; /** What each fault cost today, by id, as an estimate for rides and stands. */ faults: { id: number; kind: FaultKind; cost: number }[] };
   /** Addendum 11: the night that followed, and what was found the next morning. Its cost is in this day's contribution. Only there with `balance.nights` on. */
   overnight?: Overnight;
+  /** Addendum 14: the books of every game stall for the day, in the order of `gameStalls`. Only there with `balance.games` on. */
+  games?: StallDay[];
 }
+
+/** Addendum 14: the kinds of game stall and the ride areas they stand in, by the names the page uses. */
+export type GameKind = 'water-race' | 'balloons' | 'bottles' | 'three-games' | 'duck-pond' | 'star-toss' | 'pony-dash' | 'prize-patch';
+export type RideAreaId = 'midway-main' | 'midway-small' | 'little-acorn-land';
+/** One game stall of a fair. `area` and `number` say which one the page draws: the first in its ride area is 1. `id` is the two together, as in midway-main-1. `zone` is the simulation's, 0 to 5. */
+export interface GameStall { id: string; kind: GameKind; area: RideAreaId; number: number; zone: number }
+/** A stall's books over any stretch of time, in plays and dollars: sales = prizes + crew + fairShare + keeps. `keeps` is the carnival's, and below zero when the stall did not earn its crew. */
+export interface StallBooks { plays: number; sales: number; prizes: number; crew: number; fairShare: number; keeps: number }
+/** How an hour went for a stall. open: it could be played. full: it took all the plays it can. storm: the grounds were closed for a storm, and the crew waited. shut: the grounds or its zone had closed, or the hour is still to come. */
+export type StallHourState = 'open' | 'full' | 'storm' | 'shut';
+export interface StallDay extends GameStall, StallBooks {
+  /** Plays guests wanted when the stall was full, and walked on. */
+  lost: number;
+  /** Hours it could be played, full ones among them, and hours it was full. */
+  openHours: number; fullHours: number;
+  /** The same day by the hour, 14 of each from 9:00. `stallHour` in core/games.ts gives the whole books of one hour. */
+  byHour: { plays: number[]; lost: number[]; state: StallHourState[] };
+}
+export interface StallSeason extends GameStall, StallBooks { lost: number; openHours: number; fullHours: number }
 
 /** Officers on duty against the most that can do any good. Nothing in the simulation reads it. */
 export interface Coverage {
@@ -674,7 +695,8 @@ export interface SeasonResult {
   satisfaction: number;
   foodSpend: number;
   rideSpend: number;
-  revenue: RevenueLines;
+  /** `games`, the fair's share of the sales of the game stalls, is only there with `balance.games` on. It is not in `RevenueLines` yet because the game has a label for every name in that. */
+  revenue: RevenueLines & { games?: number };
   costs: CostLines;
   totalRevenue: number;
   totalCost: number;
@@ -701,6 +723,8 @@ export interface SeasonResult {
   overcharge?: { price: number; worth: number; over: number };
   /** Addendum 11: nights with something found, everything that was, and what the fair paid for it, which is on the `incidents` cost line. Only with `balance.nights` on. */
   nights?: { nights: number; cost: number; finds: ({ day: number } & NightFind)[] };
+  /** Addendum 14: the books of every game stall for the season, in the order of each day's `games`. Their `fairShare` adds up to `revenue.games`. Only with `balance.games` on. */
+  games?: StallSeason[];
 }
 
 /** Why a vendor is unhappy. */

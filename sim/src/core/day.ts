@@ -22,6 +22,8 @@ import { STANDARD, levelOf } from './levels.ts';
 import { staysHome } from './overcharge.ts';
 import { curfewKeeps, ruleComplaints, teenRules } from './nights.ts';
 import type { TeenRules, Watch } from './nights.ts';
+import { gameStalls, gamesShare, openStalls, playStalls, stallDays } from './games.ts';
+import type { GamesNow } from './games.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
 import type { ShowState } from './events.ts';
@@ -158,6 +160,8 @@ export interface DayNow {
   shake?: Shakedown; shakeAt?: { spent: number; cost: number[] };
   /** Addendum 11: who watched the grounds this evening against who was needed, and the mess of last night: hours of work left, and points times guest-hours so far. Only with the `nights` switch on. */
   watch?: Watch; mess?: { left: number; felt: number };
+  /** Addendum 14: the plays at every game stall so far. Only with the `games` switch on. */
+  games?: GamesNow;
 }
 
 /** A day in progress. Plain data: it survives JSON, so a game can save between any two hours. */
@@ -328,6 +332,7 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
       grounds: site.grounds ? openGrounds(site.grounds, p, ctx.day) : null,
       ...(state.balance.readouts ? { coverage: { officers: nightTable(), full: nightTable(), useful: nightTable() } } : {}),
       ...(X ? { extras: { parade: false, routeFood: 0, otherFood: 0 } } : {}),
+      ...(state.balance.games ? { games: openStalls(gameStalls(state)) } : {}),
       ...(state.balance.nights ? { watch: { need: zeros(Z), have: zeros(Z) }, mess: { left: mess, felt: 0 } } : {}),
       // What was paid before the gates opened is no cost of the day.
       ...(shake ? { shake, shakeAt: { spent: sum(Object.values(shake.spent)), cost: shake.faults.map((f) => f.cost) } } : {}),
@@ -368,6 +373,15 @@ export function playThrough(day: DayState): DayState {
   const own: DayState = { inputs: day.inputs, now: structuredClone(day.now) };
   while (!dayOver(own)) playHour(own);
   return own;
+}
+
+/**
+ * Addendum 14: a show that was to go up after the grounds have closed is called off, whatever closed them. An earlier closing hour set by the player has
+ * always done so. The other ways do so with the `games` switch on, because older tables have such nights: a crowd that has to be sent home, and every zone
+ * closed, by the player, by fights or by the two together. Fights alone leave the grounds open, but with every zone closed there is nowhere to stand and watch.
+ */
+function callOff({ inputs, now }: DayState): void {
+  if (inputs.balance.games && now.show === 'on' && now.hour <= T.show.hour && (now.closeHour <= T.show.hour || now.closed.every(Boolean))) now.show = 'cancelled';
 }
 
 /** Carries out the player's orders at the top of an hour. */
@@ -416,6 +430,7 @@ function applyChange({ inputs, now }: DayState, c: HourChange): void {
   }
   if (c.faults && now.shake) orderFaults(now.shake, c.faults);
   if (now.shut.every(Boolean)) now.closeHour = h;
+  callOff({ inputs, now });
 }
 
 /** Plays the next hour in place. */
@@ -527,6 +542,8 @@ function playHour({ inputs, now }: DayState): void {
       needZone[z]! += n * T.restrooms.visitsPerHour[s as 0];
     }
   }
+  // Addendum 14: the same guests by [segment][zone], for the game stalls and for nothing else.
+  const who = now.games ? pref.map((row, s) => { const norm = 1 + row[5]! * (hallPull - 1) + row[4]! * (barnsOpen - 1); return row.map((x, z) => (crowd[s]! * x * (z === 5 ? hallPull : z === 4 ? barnsOpen : 1)) / norm); }) : [];
   let shift = stormNow ? 0.6 : W.indoorShift[weather];
   if (hot && !(h >= W.hotShiftHours[0] && h < W.hotShiftHours[1])) shift = 0;
   if (shift > 0) {
@@ -539,6 +556,7 @@ function playHour({ inputs, now }: DayState): void {
       zone[z]! -= moved; teenZone[z]! -= teens;
       zone[4]! += moved * barnShare; zone[5]! += moved * (1 - barnShare);
       teenZone[4]! += teens * barnShare; teenZone[5]! += teens * (1 - barnShare);
+      for (const w of who) { const m = w[z]! * shift; w[z]! -= m; w[4]! += m * barnShare; w[5]! += m * (1 - barnShare); }
     }
   }
 
@@ -547,7 +565,7 @@ function playHour({ inputs, now }: DayState): void {
     const [a, b] = SH.viewing;
     for (let z = 0; z < 4; z++) {
       if (z === a || z === b) continue;
-      for (const zs of [zone, teenZone, needZone]) {
+      for (const zs of [zone, teenZone, needZone, ...who]) {
         const moved = zs[z]! * SH.gather;
         zs[z]! -= moved;
         zs[a]! += moved / 2;
@@ -559,7 +577,7 @@ function playHour({ inputs, now }: DayState): void {
   const openGuests = now.shut.some(Boolean) ? sum(zone.filter((_, z) => !now.shut[z])) : 0;
   if (openGuests > 0) {
     const part = zone.map((n, z) => (now.shut[z] ? 0 : n / openGuests));
-    for (const zs of [zone, teenZone, needZone]) {
+    for (const zs of [zone, teenZone, needZone, ...who]) {
       const moved = sum(zs.filter((_, z) => now.shut[z]));
       for (let z = 0; z < Z; z++) zs[z] = now.shut[z] ? 0 : zs[z]! + moved * part[z]!;
     }
@@ -698,6 +716,12 @@ function playHour({ inputs, now }: DayState): void {
     now.rideLine = noLines();
   }
 
+  // The game stalls. Who rests in the shade does not play, and while a closing show is on people play as much less as they ride less.
+  if (now.games) {
+    const free = zone.map((n, z) => { const all = sum(who.map((w) => w[z]!)); return all > 0 ? (n - idle[z]!) / all : 0; });
+    playStalls(now.games, h, who.map((w) => w.map((n, z) => n * free[z]!)), closed, stormNow, weather, watching);
+  }
+
   // The chairlift, apart from the carnival and its wristband
   if (plan?.chairlift && extra?.chairlift && h < T.chairlift.lastHour) {
     const stopped = stormNow || T.chairlift.stations.some((z) => closed[z]);
@@ -782,7 +806,8 @@ function playHour({ inputs, now }: DayState): void {
           closed[z] = true;
           const gone = (zone[z]! * I.brawlLeave) / Math.max(1, total);
           for (let s = 0; s < S; s++) crowd[s]! *= 1 - gone;
-        } else if (kind === 'panic') now.closeHour = h + 1;
+          callOff({ inputs, now });
+        } else if (kind === 'panic') { now.closeHour = h + 1; callOff({ inputs, now }); }
       }
     }
   }
@@ -907,6 +932,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
       rideSales: X.rideSales * visitors, forgone,
     };
   }
+  const games = now.games && stallDays(now.games);
   // Some of what guests spend on the fair's own rides would have gone to the carnival.
   const rides = extras ? Math.max(0, now.rides - T.later.rides.taken * extras.rideSales) : now.rides;
   const rainGear = visitors * W.rainGearPerHead[weather];
@@ -984,7 +1010,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
   const contribution = gate + parking + foodCommission + rides * T.midway.fairShare + concertRevenue + rainGear * W.rainGearShare
     - concert.cost - busCost - securityCost - coolingCost - activityCost - variableCost - heatCost - incidentCost + ownSales - ownCost - nightShow - (card?.cost ?? 0)
     + (extra?.chairlift ? extra.chairlift.sales - extra.chairlift.crewCost : 0) + (plan?.dairy && extra?.dairy ? extra.dairy.sales - dairyDayCost(plan.dairy, extra.dairy.sales) : 0) - restroomPay
-    + (extras ? extras.hallCommission + extras.glassSales + extras.rideSales - extras.paradeCost - extras.air : 0) - calledIn;
+    + (extras ? extras.hallCommission + extras.glassSales + extras.rideSales - extras.paradeCost - extras.air : 0) - calledIn + (games ? gamesShare(games) : 0);
   const r = extra?.restrooms, l = extra?.chairlift, k = extra?.dairy, sh = extra?.shade;
   const grounds: GroundsDay | null = extra ? {
     heatExits: extra.heatExits,
@@ -1007,6 +1033,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
     contribution, foodCommission, ownSales, ownCost, indoorShare: indoorHours / gh, show, showCost: nightShow,
     ...(grounds ? { grounds } : {}),
     ...(extras ? { extras } : {}),
+    ...(games ? { games } : {}),
     ...(now.shake ? { shakedown: { shown: now.shake.faults.filter((f) => f.shown).length, fixed: now.shake.faults.filter((f) => f.fixed).length, open: openNow(now.shake), cost: calledIn, faults: now.shake.faults.filter((f) => f.shown).map((f) => ({ id: f.id, kind: f.kind, cost: f.cost - (now.shakeAt!.cost[now.shake!.faults.indexOf(f)] ?? 0) })) } } : {}),
     ...(now.coverage ? { coverage: { ...now.coverage, day: { officers: p.security.dayOfficers, useful: Math.ceil((now.dayPeak / 1000) * T.security.dayNeedPerThousand) } } } : {}),
   };

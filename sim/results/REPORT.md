@@ -2,7 +2,7 @@
 
 Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has thirteen parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 13 are Addenda 2 to 13, each with its own targets tables.
+The report has fourteen parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 14 are Addenda 2 to 14, each with its own targets tables.
 
 | part | targets | checks hit |
 |---|---|---|
@@ -19,6 +19,7 @@ The report has thirteen parts. Part 1 is the spec and Addendum 1, run in the `to
 | 11. The nights after closing, and the rules about teens | 104 to 112 | 17 of 17 |
 | 12. Three difficulty levels | 113 to 134 | 25 of 28 |
 | 13. Theme days that pay their way, and managers with a calendar | 135 to 171 | 35 of 41 |
+| 14. Game stalls with books of their own | 172 to 175 | 7 of 7 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -4456,3 +4457,207 @@ The balanced manager on hard, 1000 seeds. "Before" is hard without its number fo
 | today's fair | no security | 200 of 200 | 200 of 200 | -664,000 | -676,000 | -4.77 | -4.83 | 100 | 100 | 0 | 0 | 0 | 0 |
 
 Ten seasons, 1000 seeds for the balanced manager and 200 for the others. A run has changed when anything in any of its seasons differs in the last digit.
+
+# Part 14. Addendum 14: game stalls with books of their own
+
+One rule, `balance.games`, off in every older run and part of the game's rules. The carnival brings game stalls. Guests in their zones play, and each stall has books by the hour, the day and the season. The fair gets the share of their sales that its contract gives it for rides, on a line of its own, `revenue.games`. A stall does nothing else. The numbers are in `games` in `src/tunables.ts`, and every one is a design choice, overseer's proposal of December 30. The reasons are in `design/balance/addendum-14-games.md`.
+
+The same rule calls off a closing show when the crowd is sent home, or every zone is closed, before the show's hour. Until now it was booked as gone up, at the full price.
+
+### Targets 172 to 175
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 172a | G1. The fair's share of game sales in a first season, the run-down fair, the balanced manager on standard | $10,000 to $15,000 | $13,800 | hit |
+| 172b | G1. The fair's share of game sales in a first season, today's fair, the balanced manager on standard | $45,000 to $60,000 | $49,400 | hit |
+| 172c | G1. The stall with the most sales, share of all game sales | at most a quarter at either fair | the run-down fair 21.2%; today's fair 10.5% | hit |
+| 172d | G1. The stall that is full the most, share of its open hours | at most a third at either fair | the run-down fair 0.0%; today's fair 10.6% | hit |
+| 173 | G2. The books of all stalls against the fair's line, by the hour, the day and the season, every manager and level at both fairs | the same to the cent | 1,453 seasons, no gap of half a cent | hit |
+| 174 | G3. A first season with the game stalls and without them, every manager and level at both fairs | nothing else moves, but for closing shows that are called off when the crowd was sent home before them | 2,844 of 3,000 the same in every other figure, 156 with such a show, 0 moved by anything else | hit |
+| 175 | G4. Three seasons without the rule against the code from before it, every manager and level at both fairs, five seeds each | nothing changes | 0 of 30 groups of runs changed | hit |
+
+All 7 hit.
+
+### The stalls
+
+#### The kinds of game stall
+
+| kind | a play $ | at once | minutes a round | most plays an hour | prizes, % of sales | crew | pull: families | adults | seniors | teens |
+|---|---|---|---|---|---|---|---|---|---|---|
+| water-race | 5 | 10 | 4 | 150 | 18 | 2 | 1.3 | 0.9 | 0.6 | 1.2 |
+| balloons | 5 | 4 | 2 | 120 | 20 | 1 | 0.8 | 1.1 | 0.7 | 1.2 |
+| bottles | 5 | 3 | 5 | 36 | 35 | 1 | 0.6 | 1.1 | 0.6 | 1.1 |
+| three-games | 5 | 6 | 3 | 120 | 22 | 2 | 0.9 | 1 | 0.8 | 1.2 |
+| duck-pond | 4 | 8 | 3 | 160 | 35 | 1 | 1.6 | 0.2 | 0.7 | 0.1 |
+| star-toss | 2 | 6 | 1.5 | 240 | 12 | 1 | 1 | 1 | 1 | 1.2 |
+| pony-dash | 4 | 7 | 4 | 105 | 18 | 1 | 1.4 | 0.7 | 0.9 | 0.8 |
+| prize-patch | 5 | 4 | 1.5 | 160 | 40 | 1 | 1 | 0.5 | 0.9 | 0.5 |
+
+Every number is a design choice, overseer's proposal of December 30.
+
+#### The stalls each carnival brings, by ride area
+
+| carnival | rides | stalls | midway-main | midway-small | little-acorn-land |
+|---|---|---|---|---|---|
+| budget | 26 | 6 | water-race, balloons, bottles | pony-dash | duck-pond, star-toss |
+| regional | 40 | 9 | water-race, balloons, bottles, three-games | pony-dash, balloons | duck-pond, star-toss, bottles |
+| major | 55 | 13 | water-race, balloons, bottles, three-games, duck-pond, star-toss | pony-dash, balloons, prize-patch | duck-pond, star-toss, bottles, pony-dash |
+
+The run-down fair opens with the budget carnival and today's fair with the major one.
+
+### A first season
+
+#### All game stalls of a fair in its first season
+
+| fair | stalls | plays | sales $ | prizes $ | crews $ | the fair's share $ | lowest | highest | the carnival keeps $ | plays for every 100 guests | sales a guest $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | 6 | 9,548 | 39,420 | 9,480 | 13,280 | 13,800 | 4,830 | 17,300 | 2,850 | 1.6 | 0.07 |
+| today's fair | 13 | 33,814 | 141,120 | 34,630 | 28,430 | 49,390 | 17,300 | 61,470 | 28,670 | 3.2 | 0.14 |
+
+The balanced manager on standard, the mean of 1000 seeds. Lowest and highest are the fair's share in single seasons.
+
+#### A first season by kind of stall
+
+| fair | kind | stalls | plays | sales $ | % of all sales | prizes $ | crews $ | the fair's share $ | the carnival keeps $ | open hours it was full % |
+|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | water-race | 1 | 1,668 | 8,340 | 21.2 | 1,500 | 3,790 | 2,920 | 130 | 0 |
+| the run-down fair | balloons | 1 | 1,572 | 7,860 | 19.9 | 1,570 | 1,900 | 2,750 | 1,640 | 0 |
+| the run-down fair | bottles | 1 | 1,432 | 7,160 | 18.2 | 2,510 | 1,900 | 2,510 | 250 | 0 |
+| the run-down fair | duck-pond | 1 | 1,797 | 7,190 | 18.2 | 2,520 | 1,900 | 2,520 | 260 | 0 |
+| the run-down fair | star-toss | 1 | 1,724 | 3,450 | 8.7 | 410 | 1,900 | 1,210 | -70 | 0 |
+| the run-down fair | pony-dash | 1 | 1,354 | 5,420 | 13.7 | 980 | 1,900 | 1,900 | 650 | 0 |
+| today's fair | water-race | 1 | 2,965 | 14,820 | 10.5 | 2,670 | 3,790 | 5,190 | 3,180 | 0 |
+| today's fair | balloons | 2 | 5,585 | 27,920 | 19.8 | 5,580 | 3,790 | 9,770 | 8,780 | 0 |
+| today's fair | bottles | 2 | 4,654 | 23,270 | 16.5 | 8,150 | 3,790 | 8,150 | 3,190 | 5.3 |
+| today's fair | three-games | 1 | 2,783 | 13,910 | 9.9 | 3,060 | 3,790 | 4,870 | 2,190 | 0 |
+| today's fair | duck-pond | 2 | 4,491 | 17,960 | 12.7 | 6,290 | 3,790 | 6,290 | 1,600 | 0 |
+| today's fair | star-toss | 2 | 5,880 | 11,760 | 8.3 | 1,410 | 3,790 | 4,120 | 2,440 | 0 |
+| today's fair | pony-dash | 2 | 5,816 | 23,260 | 16.5 | 4,190 | 3,790 | 8,140 | 7,140 | 0 |
+| today's fair | prize-patch | 1 | 1,640 | 8,200 | 5.8 | 3,280 | 1,900 | 2,870 | 160 | 0 |
+
+#### A first season by stall, the busiest first
+
+| fair | stall | kind | plays | sales $ | % of all sales | the fair's share $ | the carnival keeps $ | plays lost | open hours | full hours |
+|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | midway-main-1 | water-race | 1,668 | 8,340 | 21.2 | 2,920 | 130 | 0 | 164.7 | 0 |
+| the run-down fair | midway-main-2 | balloons | 1,572 | 7,860 | 19.9 | 2,750 | 1,640 | 0 | 164.7 | 0 |
+| the run-down fair | little-acorn-land-1 | duck-pond | 1,797 | 7,190 | 18.2 | 2,520 | 260 | 0 | 164.7 | 0 |
+| the run-down fair | midway-main-3 | bottles | 1,432 | 7,160 | 18.2 | 2,510 | 250 | 0 | 164.7 | 0 |
+| the run-down fair | midway-small-1 | pony-dash | 1,354 | 5,420 | 13.7 | 1,900 | 650 | 0 | 164.7 | 0 |
+| the run-down fair | little-acorn-land-2 | star-toss | 1,724 | 3,450 | 8.7 | 1,210 | -70 | 0 | 164.7 | 0 |
+| today's fair | midway-main-1 | water-race | 2,965 | 14,820 | 10.5 | 5,190 | 3,180 | 0 | 164.5 | 0 |
+| today's fair | midway-main-2 | balloons | 2,792 | 13,960 | 9.9 | 4,890 | 4,390 | 0 | 164.5 | 0 |
+| today's fair | midway-small-2 | balloons | 2,792 | 13,960 | 9.9 | 4,890 | 4,390 | 0 | 164.5 | 0 |
+| today's fair | midway-main-4 | three-games | 2,783 | 13,910 | 9.9 | 4,870 | 2,190 | 0 | 164.5 | 0 |
+| today's fair | little-acorn-land-4 | pony-dash | 3,407 | 13,630 | 9.7 | 4,770 | 4,510 | 0 | 164.7 | 0 |
+| today's fair | little-acorn-land-1 | duck-pond | 3,163 | 12,650 | 9 | 4,430 | 1,900 | 0 | 164.7 | 0 |
+| today's fair | midway-main-3 | bottles | 2,391 | 11,950 | 8.5 | 4,180 | 1,690 | 151 | 164.5 | 17.4 |
+| today's fair | little-acorn-land-3 | bottles | 2,263 | 11,320 | 8 | 3,960 | 1,500 | 0 | 164.7 | 0 |
+| today's fair | midway-small-1 | pony-dash | 2,409 | 9,640 | 6.8 | 3,370 | 2,630 | 0 | 164.5 | 0 |
+| today's fair | midway-small-3 | prize-patch | 1,640 | 8,200 | 5.8 | 2,870 | 160 | 0 | 164.5 | 0 |
+| today's fair | little-acorn-land-2 | star-toss | 3,029 | 6,060 | 4.3 | 2,120 | 1,310 | 0 | 164.7 | 0 |
+| today's fair | midway-main-6 | star-toss | 2,851 | 5,700 | 4 | 2,000 | 1,130 | 0 | 164.5 | 0 |
+| today's fair | midway-main-5 | duck-pond | 1,328 | 5,310 | 3.8 | 1,860 | -300 | 0 | 164.5 | 0 |
+
+#### The stalls by the hour in a first season
+
+| fair | hour | plays on an average day, all stalls | full stall-hours in the season |
+|---|---|---|---|
+| the run-down fair | 9:00 | 5 | 0 |
+| the run-down fair | 10:00 | 16 | 0 |
+| the run-down fair | 11:00 | 30 | 0 |
+| the run-down fair | 12:00 | 38 | 0 |
+| the run-down fair | 13:00 | 43 | 0 |
+| the run-down fair | 14:00 | 46 | 0 |
+| the run-down fair | 15:00 | 48 | 0 |
+| the run-down fair | 16:00 | 50 | 0 |
+| the run-down fair | 17:00 | 59 | 0 |
+| the run-down fair | 18:00 | 97 | 0 |
+| the run-down fair | 19:00 | 106 | 0 |
+| the run-down fair | 20:00 | 103 | 0 |
+| the run-down fair | 21:00 | 97 | 0 |
+| the run-down fair | 22:00 | 58 | 0 |
+| today's fair | 9:00 | 17 | 0 |
+| today's fair | 10:00 | 55 | 0 |
+| today's fair | 11:00 | 104 | 0 |
+| today's fair | 12:00 | 133 | 0 |
+| today's fair | 13:00 | 152 | 0 |
+| today's fair | 14:00 | 163 | 0 |
+| today's fair | 15:00 | 170 | 0 |
+| today's fair | 16:00 | 181 | 0 |
+| today's fair | 17:00 | 214 | 0 |
+| today's fair | 18:00 | 344 | 3.9 |
+| today's fair | 19:00 | 375 | 5.1 |
+| today's fair | 20:00 | 363 | 4.7 |
+| today's fair | 21:00 | 340 | 3.7 |
+| today's fair | 22:00 | 207 | 0 |
+
+### Closing shows after the grounds have closed
+
+#### Evenings with a closing show booked whose crowd was sent home before it
+
+| fair | level | manager | first seasons | of them with such an evening | such evenings | counted as gone up without the rule | with it |
+|---|---|---|---|---|---|---|---|
+| the run-down fair | easy | no security | 100 | 15 | 16 | 16 | 0 |
+| the run-down fair | standard | no security | 100 | 17 | 18 | 18 | 0 |
+| the run-down fair | hard | no security | 100 | 24 | 27 | 27 | 0 |
+| today's fair | easy | balanced | 100 | 1 | 1 | 1 | 0 |
+| today's fair | easy | no security | 100 | 25 | 28 | 28 | 0 |
+| today's fair | standard | balanced | 100 | 2 | 2 | 2 | 0 |
+| today's fair | standard | no security | 100 | 31 | 37 | 37 | 0 |
+| today's fair | hard | balanced | 100 | 4 | 4 | 4 | 0 |
+| today's fair | hard | no security | 100 | 37 | 45 | 45 | 0 |
+
+Managers and levels with none are left out.
+
+### The older goals again
+
+#### The goals of Addenda 12 and 13 with the game stalls, beside what they were
+
+35 of 41 are hit, where 35 were. None went from hit to missed or the other way.
+
+| row it measures again | first measured as | goal | asked | before | now | before | now | moved by over a tenth of its value |
+|---|---|---|---|---|---|---|---|---|
+| 135 |  | A1. Easy and standard: each of the nine cards on the Monday, first season against no theme | at least level, within $2,000, for all nine at both fairs | 36 of 36, before 14. the run-down fair on easy: Sensory Friendly Morning -$1,600 to Family Discount Day $2,300; the run-down fair on standard: Sensory Friendly Morning -$1,600 to Family Discount Day $2,100; today's fair on easy: Sensory Friendly Morning -$400 to Kids Day $22,400; today's fair on standard: Sensory Friendly Morning -$400 to Kids Day $22,300 | 36 of 36, before 14. the run-down fair on easy: Sensory Friendly Morning -$1,600 to Family Discount Day $2,400; the run-down fair on standard: Sensory Friendly Morning -$1,600 to Family Discount Day $2,200; today's fair on easy: Sensory Friendly Morning -$400 to Kids Day $22,500; today's fair on standard: Sensory Friendly Morning -$400 to Kids Day $22,500 | hit | hit |  |
+| 136 |  | A2. Hard: two seasons with a full calendar of cards, with the calendar rule and without it | nothing changes, so a theme day there costs what it did | 0 of 80 runs changed. the run-down fair: Family Discount Day -$31,000 to Cause Day -$1,000; today's fair: Family Discount Day -$62,200 to Kids Day $15,700 | 0 of 80 runs changed. the run-down fair: Family Discount Day -$31,000 to Cause Day -$1,000; today's fair: Family Discount Day -$62,000 to Kids Day $15,800 | hit | hit |  |
+| 137a |  | A3. The same card on the second Saturday against the Monday, easy and standard, both fairs | earns less, for every card | 36 of 36 | 36 of 36 | hit | hit |  |
+| 137b |  | A3. The best twelve themed days found against the best six, standard | no more money in the first season | the run-down fair -$8,600 against $2,600; today's fair $47,000 against $59,000 | the run-down fair -$8,400 against $2,800; today's fair $51,400 against $61,900 | hit | hit |  |
+| 137c |  | A3. Extra guests of the second run of a card against a first run on the same day | fewer, for every card | 59.7% to 69.6% | 59.7% to 69.6% | hit | hit |  |
+| 137d |  | A3. The most that any card earns on the Monday, standard | at most $60,000 at either fair | the run-down fair: Family Discount Day $2,100; today's fair: Kids Day $22,300 | the run-down fair: Family Discount Day $2,200; today's fair: Kids Day $22,500 | hit | hit |  |
+| 138 |  | A4. Two seasons with deal days and shows and no theme, with the calendar rule and without it | nothing changes | 0 of 240 runs changed | 0 of 240 runs changed | hit | hit |  |
+| 139 |  | B1. The balanced manager with his calendar against none, first season, easy and standard | more money, and guests no less satisfied | the run-down fair on easy $179,000 against $146,000, satisfaction 59.6 against 58.3; the run-down fair on standard $158,000 against $128,000, satisfaction 58.7 against 57.5; today's fair on easy $1,304,000 against $1,109,000, satisfaction 73.1 against 71.8; today's fair on standard $1,225,000 against $1,055,000, satisfaction 72.3 against 71.0 | the run-down fair on easy $193,000 against $160,000, satisfaction 59.6 against 58.3; the run-down fair on standard $172,000 against $141,000, satisfaction 58.7 against 57.5; today's fair on easy $1,354,000 against $1,156,000, satisfaction 73.1 against 71.8; today's fair on standard $1,274,000 against $1,102,000, satisfaction 72.3 against 71.0 | hit | hit | $128,000 to $141,000 |
+| 140 |  | B2. The same over six seasons: money, the fair's name, visitors in season six, how often the lender ends the run | none of them worse | the run-down fair on easy $8.48M against $7.80M, name 94.7% against 91.8%, visitors 895,218 against 829,792, ended 0.2% against 0.4%; the run-down fair on standard $7.30M against $6.66M, name 92.4% against 89.7%, visitors 874,153 against 813,133, ended 7.0% against 10.0%; today's fair on easy $6.68M against $4.60M, name 101.3% against 99.5%, visitors 1,023,408 against 978,161, ended 5.0% against 9.1%; today's fair on standard $5.47M against $3.72M, name 100.2% against 98.8%, visitors 1,010,841 against 971,542, ended 13.3% against 23.3% | the run-down fair on easy $8.70M against $8.00M, name 94.8% against 92.0%, visitors 897,665 against 832,178, ended 0.2% against 0.4%; the run-down fair on standard $7.55M against $6.87M, name 92.6% against 89.9%, visitors 876,954 against 815,118, ended 6.5% against 9.0%; today's fair on easy $6.99M against $4.90M, name 101.3% against 99.6%, visitors 1,023,724 against 979,485, ended 4.5% against 8.4%; today's fair on standard $5.79M against $4.01M, name 100.3% against 98.8%, visitors 1,012,018 against 971,662, ended 11.7% against 21.0% | hit | hit | 13.3% to 11.7% |
+| 141 |  | B3. Six seasons of each manager with his calendar cleared, against the same manager without the calendar rule, every level, both fairs | nothing changes | 0 of 1,200 runs changed | 0 of 1,200 runs changed | hit | hit |  |
+| 142 |  | B4. With the calendars: how often the lender ends the balanced manager's run on hard, run-down fair, ten seasons | 20% to 30%, about one run in four | 22.8% | 20.4% | hit | hit | 22.8% to 20.4% |
+| 143a |  | B4. Easy: what his calendar adds to the balanced manager's first season, the run-down fair | moves it by at most $100,000 | $33,000 | $33,000 | hit | hit |  |
+| 143b |  | B4. Easy: what his calendar adds to the balanced manager's first season, today's fair | moves it by at most $100,000 | $196,000 | $197,000 | missed | missed |  |
+| 144 | 113 | L1. Standard named against no level said, both fairs, six seasons | nothing changes | 0 of 200 seeds changed | 0 of 200 seeds changed | hit | hit |  |
+| 145 | 114a | L2. Money over six seasons on easy, standard and hard, five managers at both fairs | falls from level to level for all ten | 7 of 10. Not for greedy at the run-down fair -$3.01M, -$2.15M, -$2.78M; greedy at today's fair -$17.46M, -$11.52M, -$13.69M; no security at today's fair -$4.63M, -$3.77M, -$4.83M | 7 of 10. Not for greedy at the run-down fair -$2.99M, -$2.13M, -$2.78M; greedy at today's fair -$17.36M, -$11.44M, -$13.62M; no security at today's fair -$4.52M, -$3.78M, -$4.83M | missed | missed |  |
+| 146 | 114b | L2. How often the lender ends the run within ten seasons, the same | does not fall from level to level for any of the ten | 10 of 10 | 10 of 10 | hit | hit |  |
+| 147 | 114c | L2. Money in the first season, which every run plays, the same | falls from level to level for all ten | 10 of 10 | 10 of 10 | hit | hit |  |
+| 148 | 115a | L3. Easy: how often the lender ends the run | at most half as often as on standard | 0.2% against 7.0% | 0.2% against 6.5% | hit | hit |  |
+| 149 | 115b | L3. The same for the default settings | at most two thirds as often | 19.0% against 52.0% | 17.0% against 46.5% | hit | hit | 19.0% to 17.0%; 52.0% to 46.5% |
+| 150 | 116 | L4. Easy is still a game: the greedy manager and the one with no security against the balanced one | both at least $1.0M worse over six seasons and ended more often, and most greedy runs are ended | -$3.01M and $4.31M against $8.48M; ended 100.0% and 10.0% against 0.2% | -$2.99M and $4.51M against $8.70M; ended 100.0% and 8.5% against 0.2% | hit | hit | 10.0% to 8.5% |
+| 151 | 117 | L5. Hard bites: how often the lender ends the run | two to four times as often as on standard, and in at most 35% of runs | 22.8% against 7.0%, 3.3 times | 20.4% against 6.5%, 3.1 times | hit | hit | 22.8% to 20.4% |
+| 152 | 118a | L6. Hard can be won: the loan is paid by season six | in at least 40% of runs | 72.9% | 75.9% | hit | hit |  |
+| 153 | 118b | L6. The next fair is reached within ten seasons | in at least a third as many runs as on standard | 58.8% against 91.0% | 62.4% against 91.9% | hit | hit |  |
+| 154 | 119 | L7. Each part of hard by itself: its share of the extra runs that the lender ends | none over half | interest 27.2%, unrest 5.7%, things that break 29.7%, after closing 5.1%, overcharging 0.0% | interest 23.7%, unrest 5.8%, things that break 30.2%, after closing 2.9%, overcharging 0.0% | hit | hit | 27.2% to 23.7%; 5.1% to 2.9% |
+| 155 | 120 | L8. The first season on hard: the loan payment is not missed | in at least 85% of runs | 79.3%, on standard 87.6%. The first season brings $96,000 against $158,000 | 80.3%, on standard 88.3%. The first season brings $110,000 against $172,000 | missed | missed | $96,000 to $110,000 |
+| 156 | 121 | L9. Today's fair on easy, standard and hard | no goal, so it always counts as hit | first season $1,304,000, $1,225,000, $977,000; six seasons $6.68M, $5.47M, $2.55M; ended 8.0%, 18.5%, 52.1%; loan paid by season six 93.0%, 87.8%, 61.2%; next fair 62.7%, 46.4%, 7.8% | first season $1,354,000, $1,274,000, $1,026,000; six seasons $6.99M, $5.79M, $2.83M; ended 7.3%, 16.9%, 48.3%; loan paid by season six 93.6%, 89.2%, 64.9%; next fair 66.2%, 51.1%, 9.4% | hit | hit | $2.55M to $2.83M; 46.4% to 51.1%; 7.8% to 9.4% |
+| 157 | 122a | E1. Easy: nights of 12 on which a zone turns restless and turns tense, first season, against standard | each at least a fifth fewer at both fairs, with his own officers and with half | the run-down fair, his own officers: restless 1.30 to 0.46, tense 0.24 to 0.09; the run-down fair, half: restless 3.95 to 2.34, tense 1.37 to 0.56; today's fair, his own officers: restless 5.63 to 3.98, tense 3.07 to 1.71; today's fair, half: restless 8.09 to 6.61, tense 5.05 to 3.64 | the run-down fair, his own officers: restless 1.30 to 0.46, tense 0.24 to 0.09; the run-down fair, half: restless 3.95 to 2.34, tense 1.37 to 0.56; today's fair, his own officers: restless 5.63 to 3.98, tense 3.07 to 1.71; today's fair, half: restless 8.09 to 6.61, tense 5.05 to 3.64 | missed | missed |  |
+| 158 | 122b | E1. Easy: how long rides are down, first season, against standard | about 25.0% less, in the points off for it at both fairs | 25.0% and 25.0% | 25.0% and 25.0% | hit | hit |  |
+| 159 | 122c | E1. The same in the hours that broken rides stand still, run-down fair | the same share, within 5 points | 13.8%, 355 hours to 306 | 13.8%, 355 hours to 306 | missed | missed |  |
+| 160 | 123 | E2. Easy is still a game with calmer evenings: how far the greedy manager and the one with no security end under the balanced one | goal 116 stays hit: at least $1.0M each over six seasons | $11.49M and $4.17M. In the first season alone no security brings $83,000 against $179,000 | $11.69M and $4.20M. In the first season alone no security brings $97,000 against $193,000 | hit | hit | $83,000 to $97,000 |
+| 161 | 124 | E3. Goals 114b, 114c, 115a and 115b, and the known miss 114a | the four stay hit, and 114a stays at 7 of 10 or better | 4 of 4 hit, 114a 7 of 10 | 4 of 4 hit, 114a 7 of 10 | hit | hit |  |
+| 162 | 125 | E4. Today's fair on easy, five managers | no goal, so it always counts as hit | balanced: first season $1,304,000, six seasons $6.68M, ended 8.0%, loan paid by season six 93.0%, next fair 62.7%; cautious: first season $541,000, six seasons $3.07M, ended 34.5%, loan paid by season six 62.5%, next fair 18.5%; default settings: first season $575,000, six seasons $2.92M, ended 33.5%, loan paid by season six 61.5%, next fair 22.5%; greedy: first season $2,417,000, six seasons -$17.46M, ended 100.0%, loan paid by season six 0.0%, next fair 0.0%; no security: first season $693,000, six seasons -$4.63M, ended 100.0%, loan paid by season six 1.5%, next fair 0.0% | balanced: first season $1,354,000, six seasons $6.99M, ended 7.3%, loan paid by season six 93.6%, next fair 66.2%; cautious: first season $589,000, six seasons $3.37M, ended 28.0%, loan paid by season six 65.5%, next fair 20.0%; default settings: first season $623,000, six seasons $3.20M, ended 31.5%, loan paid by season six 64.5%, next fair 30.0%; greedy: first season $2,459,000, six seasons -$17.36M, ended 100.0%, loan paid by season six 0.0%, next fair 0.0%; no security: first season $741,000, six seasons -$4.52M, ended 100.0%, loan paid by season six 1.5%, next fair 0.0% | hit | hit | 34.5% to 28.0%; 22.5% to 30.0% |
+| 163 | 126 | H1. Hard, today's fair, a price a quarter over the worth, first season against his own price | between $50,000 and $300,000 less | -$207,000, before $288,000. A quarter over his own price -$463,000, before $228,000 | -$213,000, before $283,000. A quarter over his own price -$472,000, before $221,000 | hit | hit |  |
+| 164 | 127 | H2. The same at the run-down fair | no gain | -$240,000, before $137,000 | -$243,000, before $135,000 | hit | hit |  |
+| 165 | 128 | H3. Hard: one 50 cent step over the worth, first season, run-down and today's fair | costs under $40,000 | it still earns $48,000 and $127,000 more than a price at the worth. The steeper number took $36,000 and $37,000 of that | it still earns $48,000 and $127,000 more than a price at the worth. The steeper number took $36,000 and $37,000 of that | hit | hit |  |
+| 166 | 129 | H4. Hard: 10%, a quarter and half over the worth, against his own price | each higher price ends worse than the lower one, in the first season and over six, at both fairs | first season $0, -$240,000, -$883,000 and $0, -$207,000, -$1,424,000; six seasons -$0.12M, -$3.47M, -$6.13M and -$1.66M, -$4.98M, -$8.96M | first season -$1,000, -$243,000, -$889,000 and -$2,000, -$213,000, -$1,439,000; six seasons -$0.24M, -$3.63M, -$6.42M and -$1.74M, -$5.22M, -$9.30M | hit | hit | $0 to -$1,000; $0 to -$2,000; -$0.12M to -$0.24M |
+| 167 | 130 | H5. The greedy manager on hard: first season, six seasons, how often the lender ends the run | no goal, so it always counts as hit | the run-down fair -$182,000, -$2.78M, 100.0%, before $172,000, -$2.48M, 100.0%; today's fair $411,000, -$13.69M, 100.0%, before $991,000, -$12.47M, 100.0% | the run-down fair -$172,000, -$2.78M, 100.0%, before $183,000, -$2.49M, 100.0%; today's fair $447,000, -$13.62M, 100.0%, before $1,030,000, -$12.43M, 100.0% | hit | hit |  |
+| 168 | 131 | H6. Hard: runs that changed for managers whose price never passes the grace | none, and the balanced manager at the run-down fair is one of them | balanced at the run-down fair 0 of 1,000; cautious at the run-down fair 0 of 200; default settings at the run-down fair 0 of 200; no security at the run-down fair 0 of 200. The balanced manager at today's fair does pass it: $977,000, $2.55M, 52.1%, before $1,013,000, $2.86M, 47.7% | balanced at the run-down fair 0 of 1,000; cautious at the run-down fair 0 of 200; default settings at the run-down fair 0 of 200; no security at the run-down fair 0 of 200. The balanced manager at today's fair does pass it: $1,026,000, $2.83M, 48.3%, before $1,063,000, $3.11M, 45.0% | hit | hit | $2.55M to $2.83M |
+| 169 | 132 | E5. Easy: the first season with no security against the balanced manager's, on the same seeds | at most $25,000 above it | $83,000 against $200,000 | $97,000 against $214,000 | hit | hit | $83,000 to $97,000 |
+| 170 | 133 | E6. The same over six seasons, and how often the lender ends the run | at least $2.0M under it, and ended more often | $4.21M under, ended 10.0% against 0.0% | $4.21M under, ended 8.5% against 0.0% | hit | hit | 10.0% to 8.5% |
+| 171 | 134 | H7. Hard: a price a tenth over the worth, first season against his own price, run-down and today's fair | at least $5,000 less at both | $0 and $0, before $124,000 and $194,000 | -$1,000 and -$2,000, before $123,000 and $193,000 | missed | missed | $0 to -$1,000; $0 to -$2,000 |
+
+The rows of targets.csv stay as they are.

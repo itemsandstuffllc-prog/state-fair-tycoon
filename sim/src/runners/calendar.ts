@@ -17,7 +17,8 @@ import type { Cell, Lab, Table } from './lab.ts';
 import { runLevelsLab } from './levels.ts';
 import { seeds, share } from './stats.ts';
 
-const ON: readonly BalanceSwitch[] = [...RULES_BEFORE_CALENDAR, CALENDAR_RULE];
+/** The game's own rules as they were when this part was written, with the calendar rule and without it. `runCalendarGoals` can play it by others, to measure the same goals again. */
+let ON: readonly BalanceSwitch[] = [...RULES_BEFORE_CALENDAR, CALENDAR_RULE], OFF: readonly BalanceSwitch[] = RULES_BEFORE_CALENDAR;
 type Calendar = Policy['calendar'];
 type Plan = Pick<Policy, 'calendar' | 'dealDays' | 'show' | 'showDays'>;
 interface Part { tables: Table[]; metrics: Record<string, number> }
@@ -55,7 +56,7 @@ function cardsLab(n: number): Part {
     numbers.push([cardOf(id).name, a[0], b[0], guests(a[1], c[1]), guests(b[1], d[1]), pc(a[2]), pc(b[2])]);
   }
   for (const [start, place, name] of PLACES) for (const level of LEVELS) {
-    const before = firstSeasons(n, start, level, RULES_BEFORE_CALENDAR), now = firstSeasons(n, start, level);
+    const before = firstSeasons(n, start, level, OFF), now = firstSeasons(n, start, level);
     for (const id of PICKS) {
       const k = `ca_${place}_${level}_${id}`, day = on([BEST_DAY, id]); M[`${k}_before`] = before(day); M[`${k}_now`] = now(day);
       money.push([name, level, cardOf(id).name, hundreds(M[`${k}_before`]!), hundreds(M[`${k}_now`]!)]);
@@ -116,7 +117,7 @@ function yearsLab(n: number): Part {
   for (const [start, place, name] of PLACES) {
     const play = (calendar: Calendar, rules: readonly BalanceSwitch[]) => seeds(n).map((k) => brief(runFair(k, withPlan(BOTS.balanced, { calendar }), YEARS, fair(k, start, 'standard', rules)))), none = play(NONE, ON);
     for (const id of PICKS) {
-      const [a, b] = [RULES_BEFORE_CALENDAR, ON].map((rules) => { const rs = play(on([BEST_DAY, id]), rules); return [avg(rs, (r) => r.six) - avg(none, (r) => r.six), avg(rs, (r) => r.name) - avg(none, (r) => r.name)] as const; }) as [readonly [number, number], readonly [number, number]];
+      const [a, b] = [OFF, ON].map((rules) => { const rs = play(on([BEST_DAY, id]), rules); return [avg(rs, (r) => r.six) - avg(none, (r) => r.six), avg(rs, (r) => r.name) - avg(none, (r) => r.name)] as const; }) as [readonly [number, number], readonly [number, number]];
       M[`cy_${place}_${id}_before`] = a[0]; M[`cy_${place}_${id}_now`] = b[0]; rows.push([name, cardOf(id).name, thousands(a[0]), thousands(b[0]), pc(a[1], 2), pc(b[1], 2)]);
     }
   }
@@ -134,9 +135,9 @@ const TRIED: readonly [string, string, Partial<Plan>][] = [
 ];
 
 /** 101. The balanced manager with parts of his calendar, all of it, and others. B1 and B2 are read from the first and the last row. */
-function calendarsLab(n: number): Part {
+function calendarsLab(n: number, tried = TRIED): Part {
   const M: Record<string, number> = { cb_seeds: n }, rows: Cell[][] = [];
-  for (const [start, place, name] of PLACES) for (const level of LEVELS) for (const [id, label, plan] of TRIED) {
+  for (const [start, place, name] of PLACES) for (const level of LEVELS) for (const [id, label, plan] of tried) {
     // The two that the goals rest on get all the seeds.
     const count = id === 'none' || id === 'own' ? n : Math.min(n, 200), rs = seeds(count).map((k) => brief(runFair(k, withPlan(BOTS.balanced, plan), YEARS, fair(k, start, level)))), k = `cb_${place}_${level}_${id}`;
     Object.assign(M, { [`${k}_net1`]: avg(rs, (r) => r.net1), [`${k}_happy1`]: avg(rs, (r) => r.happy1), [`${k}_six`]: avg(rs, (r) => r.six), [`${k}_name`]: avg(rs, (r) => r.name), [`${k}_guests6`]: guestsOf(rs), [`${k}_end6`]: share(rs.map((r) => r.end6)) });
@@ -151,10 +152,10 @@ function stillLab(n: number): Part {
   let cleared = 0, clearedOf = 0, hard = 0, hardOf = 0, deals = 0, dealsOf = 0; const every = PICKS.concat('family', 'kids', 'cause');
   for (const [start] of PLACES) for (const k of seeds(n)) {
     for (const level of LEVELS) {
-      for (const bot of Object.values(BOTS)) { clearedOf++; if (print(runFair(k, withPlan(bot, {}), YEARS, fair(k, start, level))) !== print(runFair(k, bot, YEARS, fair(k, start, level, RULES_BEFORE_CALENDAR)))) cleared++; }
-      const bot = withPlan(BOTS.balanced, { dealDays: [1, 8], show: 'fireworks', showDays: [2, 3, 9, 10] }); dealsOf++; if (print(runFair(k, bot, 2, fair(k, start, level))) !== print(runFair(k, bot, 2, fair(k, start, level, RULES_BEFORE_CALENDAR)))) deals++;
+      for (const bot of Object.values(BOTS)) { clearedOf++; if (print(runFair(k, withPlan(bot, {}), YEARS, fair(k, start, level))) !== print(runFair(k, bot, YEARS, fair(k, start, level, OFF)))) cleared++; }
+      const bot = withPlan(BOTS.balanced, { dealDays: [1, 8], show: 'fireworks', showDays: [2, 3, 9, 10] }); dealsOf++; if (print(runFair(k, bot, 2, fair(k, start, level))) !== print(runFair(k, bot, 2, fair(k, start, level, OFF)))) deals++;
     }
-    const bot = withPlan(BOTS.balanced, { calendar: every }); hardOf++; if (print(runFair(k, bot, 2, fair(k, start, 'hard'))) !== print(runFair(k, bot, 2, fair(k, start, 'hard', RULES_BEFORE_CALENDAR)))) hard++;
+    const bot = withPlan(BOTS.balanced, { calendar: every }); hardOf++; if (print(runFair(k, bot, 2, fair(k, start, 'hard'))) !== print(runFair(k, bot, 2, fair(k, start, 'hard', OFF)))) hard++;
   }
   return { tables: [], metrics: { cs_cleared: cleared, cs_cleared_of: clearedOf, cs_hard: hard, cs_hard_of: hardOf, cs_deals: deals, cs_deals_of: dealsOf } };
 }
@@ -169,4 +170,14 @@ export function runCalendarLab(n: number): Lab {
   const again = runLevelsLab(n, ON), parts: Part[] = [cardsLab(n), daysLab(Math.min(n, 300)), choiceLab(Math.min(n, 300)), yearsLab(Math.min(n, 200)), calendarsLab(n), stillLab(Math.min(n, 40)),
     { tables: again.tables.map((t) => ({ ...t, id: AGAIN[t.id]!, title: `${t.title}, with the calendar rule` })), metrics: Object.fromEntries(Object.entries(again.metrics).map(([k, v]) => [`${AGAIN_MARK}${k}`, v])) }];
   return { tables: parts.flatMap((p) => p.tables), metrics: Object.assign({}, ...parts.map((p) => p.metrics)) };
+}
+
+/** What the goals of Addenda 12 and 13 read, played by other rules, which have to hold the calendar rule. The tables stay as this addendum left them. */
+export function runCalendarGoals(n: number, rules: readonly BalanceSwitch[]): Record<string, number> {
+  const kept = [ON, OFF] as const;
+  [ON, OFF] = [rules, rules.filter((r) => r !== CALENDAR_RULE)];
+  try {
+    const again = runLevelsLab(n, ON), parts = [cardsLab(n), daysLab(Math.min(n, 300)), choiceLab(Math.min(n, 300)), calendarsLab(n, TRIED.filter(([id]) => id === 'none' || id === 'own')), stillLab(Math.min(n, 40))];
+    return Object.assign({}, ...parts.map((p) => p.metrics), Object.fromEntries(Object.entries(again.metrics).map(([k, v]) => [`${AGAIN_MARK}${k}`, v])));
+  } finally { [ON, OFF] = kept; }
 }

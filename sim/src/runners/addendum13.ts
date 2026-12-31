@@ -16,7 +16,7 @@ import { checkCalendarTargets } from './targets.ts';
 import type { Target } from './targets.ts';
 
 /** The rows of a CSV file that toCsv wrote. */
-function readCsv(text: string): string[][] {
+export function readCsv(text: string): string[][] {
   return text.trimEnd().split('\n').map((line) => [...line.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].slice(0, -1).map(([, cell]) => (cell!.startsWith('"') ? cell!.slice(1, -1).replaceAll('""', '"') : cell!)));
 }
 

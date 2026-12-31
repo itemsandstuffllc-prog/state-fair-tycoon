@@ -259,6 +259,37 @@ export const TUNABLES = {
     accidentCost: 350_000, // design choice
   },
 
+  // Addendum 14: the game stalls that the carnival brings along. Acts only with `balance.games` on. Every number here is a design choice, overseer's proposal of
+  // December 30, 2026, which the designer can change. The stalls at today's fair are the ones the page draws, in the order in which it draws them.
+  games: {
+    // Overseer's proposal: the stalls of the biggest carnival, by ride area, and the simulation's zone each area is in. A smaller carnival brings the first of each list
+    areas: [
+      { id: 'midway-main', zone: 2, stalls: ['water-race', 'balloons', 'bottles', 'three-games', 'duck-pond', 'star-toss'] },
+      { id: 'midway-small', zone: 2, stalls: ['pony-dash', 'balloons', 'prize-patch'] },
+      { id: 'little-acorn-land', zone: 3, stalls: ['duck-pond', 'star-toss', 'bottles', 'pony-dash'] },
+    ],
+    // Overseer's proposal, every number of every kind. `price` is dollars a play. `places` is how many play at once and `minutes` how long a round takes with the next
+    // players stepping up, so a stall takes places x 60 / minutes plays an hour at most. `prizes` is what the prizes cost as a share of sales. `crew` is people, paid
+    // the seasonal wage for every hour the stall is staffed. `pull` is how much of the wish to play it gets against the other stalls of its zone: families, adults,
+    // seniors, teens.
+    kinds: {
+      'water-race': { price: 5, places: 10, minutes: 4, prizes: 0.18, crew: 2, pull: [1.3, 0.9, 0.6, 1.2] }, // everybody starts together and one of them wins, so a full bench plays for one prize
+      balloons: { price: 5, places: 4, minutes: 2, prizes: 0.2, crew: 1, pull: [0.8, 1.1, 0.7, 1.2] },
+      bottles: { price: 5, places: 3, minutes: 5, prizes: 0.35, crew: 1, pull: [0.6, 1.1, 0.6, 1.1] }, // the slow game with the big prize: every shelf has to be set up again
+      'three-games': { price: 5, places: 6, minutes: 3, prizes: 0.22, crew: 2, pull: [0.9, 1, 0.8, 1.2] }, // three small games under one roof
+      'duck-pond': { price: 4, places: 8, minutes: 3, prizes: 0.35, crew: 1, pull: [1.6, 0.2, 0.7, 0.1] }, // small children play it, and there is a prize every time
+      'star-toss': { price: 2, places: 6, minutes: 1.5, prizes: 0.12, crew: 1, pull: [1, 1, 1, 1.2] }, // the quick cheap game
+      'pony-dash': { price: 4, places: 7, minutes: 4, prizes: 0.18, crew: 1, pull: [1.4, 0.7, 0.9, 0.8] },
+      'prize-patch': { price: 5, places: 4, minutes: 1.5, prizes: 0.4, crew: 1, pull: [1, 0.5, 0.9, 0.5] }, // a pulled peg says which prize, so nobody goes without one
+    },
+    // Overseer's proposal: plays a guest in the zone wants in an hour of the day with all of today's stalls there, by segment. Tuned to the sizes of Addendum 14
+    rate: [0.016, 0.016, 0.007, 0.03],
+    // Overseer's proposal: that wish by the hour from 9:00, the same shape for everybody. More in the evening
+    byHour: [0.6, 0.8, 1, 1, 1, 1, 1, 1, 1.1, 1.4, 1.6, 1.7, 1.7, 1.5],
+    // Overseer's proposal: and by the day's weather. A storm that closes the grounds stops all of it for as long as it lasts
+    byWeather: { fine: 1, normal: 1, hot: 1, rain: 0.5, storm: 0.7 },
+  },
+
   concerts: {
     seats: 10_200, // ANCHOR (Celeste Center)
     ownDraw: 0.7, // design choice: share of ticket holders who would not have come otherwise
