@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { TUNABLES as T } from '@sim/tunables.ts';
+import names from '../../../assets/data/ohio/names.json';
 import { readDay } from '../../../src/day/address.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import { DAY } from '../../../src/day/settings.ts';
@@ -92,6 +93,10 @@ describe('the panel of the stands', () => {
     expect(v.open()).toBe(false);
   });
   it('calls every stand by its name, with what it sells under it, in the list and in its panel', () => {
+    // The file names every stand of this fair, so the pizza names are taken out for this visit, to have stands without one.
+    const all = names.food_stands, kept = [...all];
+    all.splice(0, all.length, ...kept.filter((n) => n.item !== 'pizza'));
+    onTestFinished(() => { all.splice(0, all.length, ...kept); });
     const v = visit('seed=1&start=today&day=3&clock=13'); v.button.press();
     for (const s of v.day.lots.stands) { const row = v.rows().find((r) => r.dataset.stand === String(s.id))!; expect(row.textContent.startsWith(s.name)).toBe(true); expect(row.textContent.toLowerCase()).toContain(s.food); }
     for (const s of [v.day.lots.stands[3]!, v.day.lots.stands.find((x) => x.lot!.building)!, v.day.lots.stands.find((x) => !x.named)!]) {
