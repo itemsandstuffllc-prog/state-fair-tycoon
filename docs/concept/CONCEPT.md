@@ -2996,6 +2996,24 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     get a say over stalls, and whether guests should like them.
     Known and left: on a phone the season page is 7 pixels too wide
     from the food table.
+138. **More invented names for food stands (December 31).** Alex was
+    asked in the morning report whether he wanted more invented names
+    for the stands that still read "Pizza 1", and answered "Yes".
+    Counted over 80 seeds, both fairs and all three levels, 28 foods
+    and grades ran short in a first season, by 55 names in all. 111
+    names were written, the shortfall and two to spare for each: 32
+    for pop-ups, 33 for plain trailers, 34 for polished trailers and
+    12 for signature stands. The file has 290 now, and no stand of a
+    first season is called by its food and a number.
+    The names keep the file's own rules: invented, warm and short, no
+    real company, brand, school, team, band, show, character or
+    person, a sign of at most 16 characters, none twice. I read all
+    111 and replaced three that sat too near a real brand or real
+    restaurants. A name this plain can still be the name of a small
+    business somewhere: as with the first 179, none is cleared, and
+    all of them stay in one data file that can be swapped.
+    Each sign is tied to the picture of its food, and the map's list
+    of signs was made again.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
