@@ -465,14 +465,19 @@ export function checkGamesTargets(m: Record<string, number>): Target[] {
   return out;
 }
 
-/** Every target, in order. */
-export function allTargets(m: Record<string, number>): Target[] {
+/** Targets 1 to 70: the spec and Addenda 1 to 6. Some of them look at the ones before. */
+export function earlyTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
   const second = [...first, ...checkGrowthTargets(m, first)];
   const third = [...second, ...checkEventTargets(m, second)];
   const fourth = [...third, ...checkThemeTargets(m, third)];
   const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
-  const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
+  return [...fifth, ...checkGroundsTargets(m, fifth)];
+}
+
+/** Every target, in order. */
+export function allTargets(m: Record<string, number>): Target[] {
+  const sixth = earlyTargets(m);
   // Left out when only the earlier experiments were run.
   return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m)), ...(m.gm_seeds === undefined ? [] : checkGamesTargets(m))];
 }
