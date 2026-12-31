@@ -19,6 +19,8 @@ import { calendarSeason } from './events.ts';
 import type { CalendarSeason } from './events.ts';
 import { nightSeason } from './nights.ts';
 import type { NightSeason } from './nights.ts';
+import { eveningsOf, stageSeason } from './stage.ts';
+import type { StageSeason } from './stage.ts';
 import { securityTab } from './security.ts';
 import { staffTab } from './staff.ts';
 import { PLAN, filled, ownParts, pricesOf, samePlan, stepLots, stepPrice, withPlan } from './plan.ts';
@@ -34,10 +36,13 @@ const get = <T extends HTMLElement>(id: string): T => document.getElementById(id
 
 const asked = readDay(location.search), given = asked.orders ?? [], base = asked.settings;
 const { plan: _, ...unplanned } = base;
-const opening = openFair(base), policy = policyFor(unplanned, opening), managers = pricesOf(policy), worth = gateWorth(opening, policy), lot = busLot(opening);
+const opening = openFair(base), policy = policyFor(unplanned, opening), managers = pricesOf(policy), lot = busLot(opening);
 let prices = filled(base.plan, managers);
 const OPEN_TABS = ['prices', 'vendors', 'staff', 'security', 'calendar'];
 let tab = tabIn(location.search, OPEN_TABS);
+
+/** What guests think the gate is worth. Concerts are part of it, so a bill of the player's counts. The rest of his plan is as it was before opening. */
+const worthWith = ({ bill }: Prices['calendar']): number => gateWorth(opening, bill ? { ...policy, bill: [...bill] } : policy);
 
 /** The season with the prices as they stand. */
 const settings = (): Settings => { const plan = ownParts(prices, managers); return { ...unplanned, ...(plan ? { plan } : {}) }; };
@@ -67,6 +72,7 @@ const security = securityTab({
 const calendar = calendarTab({
   opening, manager: base.manager, managers: managers.calendar, policy: () => withPlan(policy, prices), set: (now) => set({ calendar: now }), orders: () => given.length > 0 && same(), shown,
   look: (now) => look({ ...prices, calendar: now }, work.signal), years: async (now) => (await ahead({ ...prices, calendar: now }, work.signal)).years,
+  concerts: policy.concerts, worth: () => ({ mine: worthWith(prices.calendar), theirs: worthWith(managers.calendar) }), evenings: () => eveningsOf(base, prices), pause: () => pause(), again: () => expectSoon(0),
 });
 
 /** The player's own prices, without the share of food sales, the crews, security and the calendar, which are the other tabs'. */
@@ -115,7 +121,7 @@ function show(): void {
   staff.show(prices.staff);
   security.show(prices.security);
   calendar.show(prices.calendar);
-  const scale = scaleOf(prices.gatePrice, worth, levelOf(opening)), bars = get('scale');
+  const worth = worthWith(prices.calendar), scale = scaleOf(prices.gatePrice, worth, levelOf(opening)), bars = get('scale');
   bars.style.setProperty('--at', String(scale.at));
   (bars.querySelector('[data-deal="good"]') as HTMLElement).style.width = `${scale.band[0] * 100}%`;
   (bars.querySelector('[data-deal="about"]') as HTMLElement).style.width = `${(scale.band[1] - scale.band[0]) * 100}%`;
@@ -136,7 +142,7 @@ function show(): void {
 }
 
 /** What has been worked out for one plan. The seasons that were played are kept only until they have been followed over the years. */
-interface Known { season: Forecast; stands: StandSeason; crews: CrewSeason; nights: NightSeason; calendar: CalendarSeason; runs: SeasonRun[] | null; years?: Years }
+interface Known { season: Forecast; stands: StandSeason; crews: CrewSeason; nights: NightSeason; calendar: CalendarSeason; stage: StageSeason; runs: SeasonRun[] | null; years?: Years }
 
 // By the prices of the plan. The seasons of a forecast are always the same, so it holds for as long as the page is open.
 const known = new Map<string, Known>();
@@ -146,7 +152,7 @@ let work = new AbortController(), waiting = 0, pause = inSlices(), first = true;
 async function look(at: Prices, signal: AbortSignal): Promise<Known> {
   const key = keyOf(at), had = known.get(key);
   if (had) return had;
-  const runs = await playForecast(base, at, pause, signal), found: Known = { season: averageOf(runs), stands: standSeason(runs), crews: crewSeason(runs), nights: nightSeason(runs), calendar: calendarSeason(runs), runs };
+  const runs = await playForecast(base, at, pause, signal), found: Known = { season: averageOf(runs), stands: standSeason(runs), crews: crewSeason(runs), nights: nightSeason(runs), calendar: calendarSeason(runs), stage: stageSeason(runs), runs };
   known.set(key, found);
   return found;
 }

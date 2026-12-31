@@ -22,6 +22,8 @@ export interface Course {
   /** The share of all stands that came back after the first winter, and of each grade. Null for a grade the fair did not have, and with no winter at all. */
   back: number | null;
   backByGrade: (number | null)[];
+  /** Acts that were not booked in the winters because there was no money for the deposit. */
+  dropped: number;
 }
 
 /** What the forecast fairs came to on average over the years. */
@@ -31,6 +33,8 @@ export interface Years {
   /** The share of stands that came back after the first winter, and of each grade. */
   back: number | null;
   backByGrade: (number | null)[];
+  /** In how many of the fairs an act was not booked for want of a deposit, and how many acts that were in all. */
+  dropped?: { fairs: number; acts: number };
   /** What all the seasons left before the loan payments, added up. A fair the lender ended adds nothing after that. */
   money: number;
   /** The last season, on average over the fairs that got through it. Null when none did. */
@@ -40,7 +44,7 @@ export interface Years {
 /** Follows one fair on from a season that has been played, with the simulation's own steps: the lender, the winter, the next season. `own` is held in every one. */
 export async function follow(first: SeasonRun, own: Plan | undefined, pause?: () => Promise<void>, signal?: AbortSignal, seasons = PLAN.years.seasons): Promise<Course> {
   const bot = BOTS[first.settings.manager], held = (state: FairState, last: SeasonResult): Policy => withPlan(bot.policy(state, last), own);
-  const course: Course = { seasons: [first.season], names: [], ended: false, back: null, backByGrade: TIERS.map(() => null) };
+  const course: Course = { seasons: [first.season], names: [], ended: false, back: null, backByGrade: TIERS.map(() => null), dropped: 0 };
   let state = first.opening, season = first.season, policy = policyFor(first.settings, state);
   for (;;) {
     ({ state } = collectLoan(state, season, policy));
@@ -50,6 +54,8 @@ export async function follow(first: SeasonRun, own: Plan | undefined, pause?: ()
       course.back = report.returned / Math.max(1, report.returned + report.left);
       course.backByGrade = report.returnByGrade.map((share, grade) => (season.grades[grade]! > 0 ? share : null));
     }
+    // A season after the last one that is shown is never played, so what was not booked for it says nothing.
+    if (course.seasons.length < seasons) course.dropped += report.actsDropped;
     state = next;
     course.names.push(state.reputation);
     if (course.seasons.length >= seasons) return course;
@@ -67,6 +73,7 @@ export function yearsOf(courses: readonly Course[]): Years {
   const through = courses.filter((c) => !c.ended), last = (of: (season: SeasonResult) => number): number => mean(through.map((c) => of(c.seasons.at(-1)!)))!;
   return {
     runs: courses.length, ended: courses.length - through.length, back: mean(some(courses.map((c) => c.back))), backByGrade: TIERS.map((_, grade) => mean(some(courses.map((c) => c.backByGrade[grade]!)))),
+    dropped: { fairs: courses.filter((c) => c.dropped > 0).length, acts: courses.reduce((sum, c) => sum + c.dropped, 0) },
     money: mean(courses.map((c) => c.seasons.reduce((sum, s) => sum + s.net, 0)))!,
     last: through.length === 0 ? null : {
       popups: last((s) => s.grades[0]!), signature: last((s) => s.grades[TIERS.length - 1]!), stands: last((s) => s.vendorCount), visitors: last((s) => s.visitors), name: mean(through.map((c) => c.names.at(-1)!))!,

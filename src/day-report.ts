@@ -41,6 +41,7 @@ export function dayCosts(day: DayResult): MoneyLine[] {
     { label: "The fair's own stands", amount: day.ownCost },
     { label: 'Closing show', amount: day.showCost },
     { label: 'Theme day', amount: day.themeCost },
+    { label: 'Parade', amount: day.extras?.paradeCost ?? 0 },
     { label: 'Restroom attendants', amount: day.grounds?.restrooms?.attendantCost ?? 0 },
     { label: 'Chairlift crew', amount: day.grounds?.chairlift?.crewCost ?? 0 },
     { label: 'Dairy counter', amount: day.grounds?.dairy?.cost ?? 0 },

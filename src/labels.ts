@@ -1,8 +1,11 @@
 import type { Department } from '@sim/core/day.ts';
-import type { BalanceSwitch, BalanceSwitches, CardId, CostLines, DayResult, FaultLine, IncidentKind, Level, Policy, RestroomLine, RevenueLines, SatisfactionLine, SeasonResult, ShortZone, ShowKind, Weather } from '@sim/core/types.ts';
+import { actOf } from '@sim/core/acts.ts';
+import type { ActLevel } from '@sim/data/acts.ts';
+import type { BalanceSwitch, BalanceSwitches, Booking, CardId, ConcertTier, CostLines, DayResult, FaultLine, IncidentKind, Level, ParadeTime, Policy, RestroomLine, RevenueLines, SatisfactionLine, SeasonResult, ShortZone, ShowKind, Weather } from '@sim/core/types.ts';
 import { ruleComplaints } from '@sim/core/nights.ts';
 import { TUNABLES } from '@sim/tunables.ts';
 import type { KeptOrder } from './day/faults.ts';
+import { actName } from './act-names.ts';
 import { DAY } from './day/settings.ts';
 import { formatCount, formatDay, formatHour, formatMoney, formatPercent } from './format.ts';
 import type { CrewIdea, CrewSeason, Mark, Payroll } from './plan/crews.ts';
@@ -10,7 +13,11 @@ import type { Deal, Scale } from './plan/facts.ts';
 import type { Forecast, Idea } from './plan/forecast.ts';
 import type { NightSeason, Packed, SecurityBill, SecurityIdea } from './plan/nights.ts';
 import { CREWS, PLAN, RULES, TEEN_HOURS, USUAL, USUAL_TEENS, curfewCost, heldHours, pointsOf, ruleCost, sizeOf } from './plan/plan.ts';
+import { MOST_FLOATS, billLike, writeBill } from './plan/bill.ts';
+import type { Bill, Parade } from './plan/bill.ts';
 import { SCHEDULE } from './plan/schedule.ts';
+import { sold, ticketFacts } from './plan/stage.ts';
+import type { Evening, StageIdea, StageSeason } from './plan/stage.ts';
 import type { Calendar, Card, FullCalendar, OnTheDay } from './plan/schedule.ts';
 import type { CalendarBill, CalendarIdea, CalendarSeason, CardFacts, DealFacts, ShowFacts } from './plan/events.ts';
 import type { Crew, FullSecurity, NightRule, Plan, PricePart, Security, Size, TeenRules, Weighting } from './plan/plan.ts';
@@ -115,7 +122,7 @@ export const SATISFACTION_LABELS: Record<SatisfactionLine | RestroomLine | Fault
 export const REVENUE_LABELS: Record<keyof RevenueLines, string> = {
   gate: 'Gate', parking: 'Parking', foodCommission: 'Food commission', boothRent: 'Booth rent', rainGear: 'Rain gear', midwayShare: 'Share of rides',
   concerts: 'Concert tickets', sponsorship: 'Sponsors', rentals: 'Rentals', camping: 'Camping', rvFees: 'Vendor RV fees', ownStands: "The fair's own stands",
-  chairlift: 'Chairlift', dairy: 'Dairy counter', extras: 'Projects, rides and rentals',
+  chairlift: 'Chairlift', dairy: 'Dairy counter', extras: 'Parade floats, projects and rentals',
 };
 
 /** Names for the season's cost lines. */
@@ -925,12 +932,14 @@ export const trafficLine = ({ exits }: ShowFacts): string =>
 /** Why no show runs, when the grounds close before it could start. Empty otherwise. */
 export const noShowText = (closes: boolean, booked: number): string => (closes && booked > 0 ? `No show runs, and none is paid for: "${nightRuleText('closeHour').name}" is on in the Security tab, and the show starts at ${atHour(SHOW.hour)}.` : '');
 
-/** What is on a day, as the marks under its name: the theme, the food deal and the show. What part of the calendar comes next has its place in this list. */
-export function dayMarks({ themes, dealDays, dealPrice, show }: FullCalendar, day: number, closes = false): { kind: 'theme' | 'deal' | 'show'; text: string }[] {
-  const card = themes[day];
+/** What is on a day, as the marks under its name: the theme, the food deal, the show, the concert and the parade. Without a bill of the player's the concert is one of the manager's sizes, from `concerts`. */
+export function dayMarks({ themes, dealDays, dealPrice, show, bill, parade }: FullCalendar, day: number, closes = false, concerts: readonly ConcertTier[] = []): { kind: 'theme' | 'deal' | 'show' | 'act' | 'parade'; text: string }[] {
+  const card = themes[day], act = bill?.[day], size = bill ? 'none' : concerts[day] ?? 'none';
   return [
     ...(card ? [{ kind: 'theme' as const, text: THEME_LABELS[card] }] : []), ...(dealDays.includes(day) ? [{ kind: 'deal' as const, text: `${dealText(dealPrice)} food` }] : []),
     ...(show.kind !== 'none' && show.days.includes(day) && !closes ? [{ kind: 'show' as const, text: SHOW_LABELS[show.kind] }] : []),
+    ...(act ? [{ kind: 'act' as const, text: actName(act.act) }] : size === 'none' ? [] : [{ kind: 'act' as const, text: SIZE_LABELS[size] }]),
+    ...(parade?.days.includes(day) ? [{ kind: 'parade' as const, text: `Parade, ${paradeTimeText(parade.time).at}` }] : []),
   ];
 }
 
@@ -940,21 +949,25 @@ export function dayGuests(guests: number, managers: number): { guests: string; c
   return { guests: formatCount(near(guests, size)), change: by === 0 ? '' : `${by > 0 ? '+' : '\u2212'}${formatCount(Math.abs(by))}` };
 }
 
-const nothingOn = ({ themes, dealDays, show }: FullCalendar): boolean => themes.every((card) => card === null) && dealDays.length === 0 && show.days.length === 0;
+const nothingOn = ({ themes, dealDays, show, bill, parade }: FullCalendar): boolean => themes.every((card) => card === null) && dealDays.length === 0 && show.days.length === 0 && !bill && !parade;
 
-/** Whose the calendar is, and that a manager's is empty when it is. */
-export const whoseCalendar = (own: boolean, managers: FullCalendar, manager: ManagerId): string =>
-  (own ? `Your calendar.${nothingOn(managers) ? " The manager's is empty." : ''}` : `${managerOf(manager)} calendar${nothingOn(managers) ? ' is empty: no theme, no food deal and no closing show.' : '.'}`);
+/** Whose the calendar is, and that a manager's is empty when it is, but for the concerts he has on so many nights. */
+export function whoseCalendar(own: boolean, managers: FullCalendar, manager: ManagerId, concerts = 0): string {
+  const but = concerts === 0 ? '' : ` but for concerts on ${times(concerts, 'night')}`;
+  if (own) return `Your calendar.${nothingOn(managers) ? ` The manager's is empty${but}.` : ''}`;
+  return `${managerOf(manager)} calendar${nothingOn(managers) ? ` is empty${but}: no theme, no food deal${but ? ', no closing show and no parade' : ' and no closing show'}.` : '.'}`;
+}
 
 const times = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** What the player set of the calendar, for the line on the season page. */
-function calendarChoices({ themes = {}, dealDays, dealPrice, show, crew }: Calendar = {}): string[] {
-  const price = dealPrice === undefined ? '' : `${dealText(dealPrice)} `, traffic = crew === undefined ? '' : crew === 0 ? 'no traffic crew' : crew === 1 ? 'the full traffic crew' : `${crew === 0.5 ? 'half' : formatPercent(crew)} the traffic crew`;
+function calendarChoices({ themes = {}, dealDays, dealPrice, show, crew, bill, parade }: Calendar = {}): string[] {
+  const price = dealPrice === undefined ? '' : `${dealText(dealPrice)} `, traffic = crew === undefined ? '' : crew === 0 ? 'no traffic crew' : crew === 1 ? 'the full traffic crew' : `${crew === 0.5 ? 'half' : formatPercent(crew)} the traffic crew`, booked = bill?.filter((b) => b !== null).length ?? 0;
   const said = [
     ...Object.entries(themes).map(([day, card]) => `${card === null ? 'no theme' : THEME_LABELS[card]} on ${dayText(Number(day)).short}`),
     ...(dealDays === undefined ? (price ? [`${price}food deal`] : []) : [dealDays.length === 0 ? 'no food deal' : `${price}food deal on ${times(dealDays.length, 'day')}`]),
     ...(show === undefined ? [] : [show.days.length === 0 ? 'no closing show' : `${inside(SHOW_LABELS[show.kind])} on ${times(show.days.length, 'night')}`]), ...(traffic ? [traffic] : []),
+    ...(bill ? [booked === 0 ? 'no concerts' : `your own acts on ${times(booked, 'night')}`] : []), ...(parade ? [parade.days.length === 0 ? 'no parade' : `${parade.time} parade on ${times(parade.days.length, 'day')}`] : []),
   ];
   return said.length === 0 ? [] : [`calendar (${said.join(', ')})`];
 }
@@ -975,14 +988,18 @@ export function calendarLines(mine: CalendarOutlook, theirs: CalendarOutlook, ow
 /** Where the Calendar tab's forecast comes from, and what happens to the calendar over the years. */
 export const calendarNote = (season: Forecast, manager: ManagerId, orders = false): string => `${forecastNote(season, manager, orders)} Over the years the calendar runs again every season.`;
 
-/** What the calendar costs the fair in a season, line by line, on average as the books of the forecast seasons have it. */
-export function calendarBill(mine: CalendarBill, theirs: CalendarBill, now: FullCalendar, own: boolean): Line[] {
-  const C = CALENDAR_LABELS, by = Math.round(mine.all - theirs.all);
+/** What the calendar costs the fair in a season, line by line, on average as the books of the forecast seasons have it. With `stage` the concerts and the parade have their lines, and their part of the sum. */
+export function calendarBill(mine: CalendarBill, theirs: CalendarBill, now: FullCalendar, own: boolean, stage?: { mine: StageSeason; theirs: StageSeason }): Line[] {
+  const C = CALENDAR_LABELS, S = STAGE_LABELS, costs = (s: StageSeason | undefined): number => (s ? s.booking + s.paradeCost : 0), all = mine.all + costs(stage?.mine), by = Math.round(all - theirs.all - costs(stage?.theirs));
   return [
     { label: C.themes, text: formatMoney(mine.themes), note: now.themes.some((card) => card !== null) ? C.themesNote : '' },
     { label: C.deals, text: now.dealDays.length === 0 ? PLAN_LABELS.none : C.free, note: now.dealDays.length === 0 ? '' : C.dealsNote },
     { label: C.shows, text: formatMoney(mine.shows), note: '' }, { label: C.crew, text: formatMoney(mine.crew), note: '' },
-    { label: C.all, text: formatMoney(mine.all), note: !own || by === 0 ? '' : `${formatMoney(Math.abs(by))} ${by > 0 ? 'more' : 'less'} than ${PLAN_LABELS.theirCalendar}.` },
+    ...(stage ? [
+      { label: S.booked, text: formatMoney(stage.mine.booking), note: stage.mine.booking === 0 ? '' : `${S.inFull} Tickets bring in ${aboutText(stage.mine.income, 'money')}.` },
+      { label: S.parade, text: stage.mine.parades === 0 ? PLAN_LABELS.none : formatMoney(stage.mine.paradeCost), note: stage.mine.floats === 0 ? '' : `The sponsors of the floats pay the fair ${formatMoney(stage.mine.floats)}.` },
+    ] : []),
+    { label: C.all, text: formatMoney(all), note: !own || by === 0 ? '' : `${formatMoney(Math.abs(by))} ${by > 0 ? 'more' : 'less'} than ${PLAN_LABELS.theirCalendar}.` },
   ];
 }
 
@@ -991,8 +1008,13 @@ export function calendarIdeaText({ id, calendar, day, card }: CalendarIdea, chan
   const title = {
     deal: `Food deals at ${dealText(calendar.dealPrice)} on both Thursdays.`, show: `${SHOW_LABELS[calendar.show.kind]} on both Saturdays.`, theme: card ? `${THEME_LABELS[card]} on ${dayText(day!).long}.` : '', crew: `${calendar.crew === 0 ? 'No' : 'A full'} traffic crew on show nights.`,
   }[id];
-  const visitors = changeText(changed.season.visitors - now.season.visitors, 'visitors') ?? 'about as many visitors', money = changeText(changed.season.money - now.season.money, 'money') ?? 'about the same money', points = inPoints(changed.season.satisfaction, now.season.satisfaction);
-  return { title, lines: [`${capital(visitors)} and ${money}. Satisfaction: ${points ?? 'about the same'}.`] };
+  return { title, lines: [seasonChange(changed.season, now.season)] };
+}
+
+/** What a change does to a season in one line: visitors, money and the guests' score. */
+function seasonChange(changed: Forecast, now: Forecast): string {
+  const visitors = changeText(changed.visitors - now.visitors, 'visitors') ?? 'about as many visitors', money = changeText(changed.money - now.money, 'money') ?? 'about the same money', points = inPoints(changed.satisfaction, now.satisfaction);
+  return `${capital(visitors)} and ${money}. Satisfaction: ${points ?? 'about the same'}.`;
 }
 
 /** What the report of a day says of its theme, its food deal and its closing show, from the day's own figures. */
@@ -1006,8 +1028,8 @@ export function dayCalendarLines(result: DayResult, on: OnTheDay = {}): string[]
   ];
 }
 
-/** What was on a day, in a few words under its name: the theme and the food deal. */
-export const onText = ({ theme, dealPrice }: OnTheDay): string => [...(theme ? [THEME_LABELS[theme.card]] : []), ...(dealPrice === undefined ? [] : [`${dealText(dealPrice)} food`])].join(', ');
+/** What was on a day, in a few words under its name: the theme, the food deal, the act of a bill and the parade. */
+export const onText = ({ theme, dealPrice, act, parade }: OnTheDay): string => [...(theme ? [THEME_LABELS[theme.card]] : []), ...(dealPrice === undefined ? [] : [`${dealText(dealPrice)} food`]), ...(act ? [actName(act.act)] : []), ...(parade ? ['parade'] : [])].join(', ');
 
 /** What a season's calendar came to, for the season page: how many theme days and what they cost to set up, the food deals, and how many of the shows went up. Null for a season with nothing on it. */
 export function seasonCalendarLine({ days, costs }: Pick<SeasonResult, 'days' | 'costs'>, { calendar, dealDays }: Pick<Policy, 'calendar' | 'dealDays'>): string | null {
@@ -1017,4 +1039,164 @@ export function seasonCalendarLine({ days, costs }: Pick<SeasonResult, 'days' | 
     ...(booked === 0 ? [] : [`${times(booked, 'closing show')} for ${formatMoney(costs.show)} (${held} went up)`]),
   ];
   return said.length === 0 ? null : `The calendar: ${listed(said)}.`;
+}
+
+const { concerts: HALL, acts: ACT_RULES, later: { parade: PARADE } } = TUNABLES;
+
+/** The manager's concerts, which are sizes and have no name. */
+export const SIZE_LABELS: Record<ConcertTier, string> = { none: 'No concert', local: 'Small act', mid: 'Mid-size act', top: 'Big act' };
+
+const ACT_LEVELS: Record<ActLevel, string> = { local: 'Local act', regional: 'Regional act', national: 'National act', headliner: 'Headliner' };
+
+/** The words for the concerts and the parade. An act is told by its name, its level, who buys its tickets and its numbers. What it does to an evening is told only by how many guests are there. */
+export const STAGE_LABELS = {
+  concerts: 'Concerts', concertsNote: 'One show a night in the concert hall. A ticket includes admission to the fair.',
+  start: 'Book the acts yourself', startNote: "It starts with the acts nearest the manager's sizes, night for night. From then on your bill stands for all twelve nights.", back: "Use the manager's concerts",
+  pick: 'Press a night to change its act or its ticket price.', price: 'Ticket price', priceSpoken: 'Ticket price', less: 'Lower ticket price', more: 'Higher ticket price', dark: 'No concert on this night', acts: 'Pick an act', actsNote: 'The figures are for this night at the usual price of each act, with the rest of your bill as it is.',
+  figures: 'Averages over the forecast seasons for this day alone. What it does to the other days is in the forecast.',
+  parade: 'Parade', none: 'No parade', noneNote: 'No charge', days: 'Parade days', on: 'Parade', off: 'Off', floats: 'Floats', floatsSpoken: 'Number of floats', fewer: 'One float fewer', another: 'One float more',
+  booked: 'Booking the acts', inFull: 'Paid in full at the fair in this first season.', sold: 'Concert tickets sold', left: 'Ticket income less booking prices', ran: 'Parades that go out',
+  sells: (tickets: number): string => `${capital(aboutTickets(tickets))} sold.`,
+};
+
+/** A ticket price, or that there is none to pay. */
+export const ticketText = (price: number): string => (price === 0 ? 'Free' : formatMoney(price));
+
+/** One of the older sizes of act as the manager books it: what it is, and its price. */
+export const sizeText = (size: ConcertTier): { name: string; price: string } => ({ name: SIZE_LABELS[size], price: size === 'none' ? '' : `${formatMoney(HALL.tiers[size].cost)} to book, tickets at ${formatMoney(HALL.tiers[size].price)}` });
+
+/** Whose the concerts are, and that a bill of the player's takes the place of all the manager's. It says so too while the bill is still the one it started as. */
+export function billWhose(bill: Bill | undefined, concerts: readonly ConcertTier[], manager: ManagerId): string {
+  const nights = (bill ?? concerts.map((size) => (size === 'none' ? null : size))).filter((b) => b !== null).length;
+  if (!bill) return `${managerOf(manager)} concerts, on ${times(nights, 'night')}. They are sizes of act without a name.`;
+  const start = writeBill(bill) === writeBill(billLike(concerts)) ? "Your bill. It starts with the acts nearest the manager's sizes, night for night, at their usual prices." : nights === 0 ? 'Your bill has no concert on it.' : `Your bill, with acts on ${times(nights, 'night')}.`;
+  return `${start} It stands for all twelve nights: none of the manager's concerts play, and a night without an act is dark.`;
+}
+
+const aboutMoney = (x: number): string => `about ${formatMoney(near(Math.abs(x), SCHEDULE.stage.money))}`;
+const aboutTickets = (n: number): string => `about ${formatCount(near(n, SCHEDULE.stage.tickets))}`;
+/** What a night comes to against a dark hall. */
+const comesTo = (all: number): string => (near(all, SCHEDULE.stage.money) === 0 ? 'about the same' : `${aboutMoney(all)} ${all > 0 ? 'more' : 'less'}`);
+
+/** An act as the list has it: its name, its level, who buys its tickets and its booking price, and, once they are worked out, its tickets and what its night comes to at the usual price. */
+export function actText(id: string, night?: Evening): { name: string; level: string; audience: string; booking: string; sells: string; comes: string } {
+  const { level, audience, booking, price } = actOf(id);
+  return {
+    name: actName(id), level: ACT_LEVELS[level], audience: `${capital(audience)} buy its tickets.`, booking: `${formatMoney(booking)} to book`,
+    sells: night ? `${capital(aboutTickets(night.tickets))} tickets at ${formatMoney(price)}.${night.full === night.seasons ? ' The hall is full.' : ''}` : '', comes: night ? `The night comes to ${comesTo(night.all)} ${near(night.all, SCHEDULE.stage.money) === 0 ? 'as' : 'than'} with a dark hall.` : '',
+  };
+}
+
+/** Whether a ticket price is under, inside or over what the act's fans take as fair, and what it does to how many of them want one. */
+export function actPriceLine(booking: Booking): string {
+  const { act: { band: [least, most], price: usual }, where, more } = ticketFacts(booking), by = hundred(Math.abs(more)), many = `${by}% ${more > 0 ? 'more' : 'fewer'}`;
+  if (booking.price === 0) return `Free with admission. It sells no tickets, and whoever comes for it pays at the gate like any other guest. About ${many} people want to see it than at the usual ${formatMoney(usual)}.`;
+  const at = `Its fans take ${formatMoney(least)} to ${formatMoney(most)} as fair. ${formatMoney(booking.price)} is ${where} that`;
+  if (booking.price === usual) return `${at}, and is the usual price.`;
+  return `${at}. ${by === 0 ? 'About as many' : `About ${many}`} of them want a ticket ${by === 0 ? 'as' : 'than'} at the usual ${formatMoney(usual)}.`;
+}
+
+/** What a booked night comes to, line by line: the tickets, what they bring in against the booking price, what the day takes in more at the gate and inside, and the sum. */
+export function nightLines({ price }: Booking, night: Evening): Line[] {
+  const { hall, tickets, income, booking, gate, inside, clean, all, late, full, seasons, points } = night, size = SCHEDULE.stage, guests = near(late, size.guests);
+  const signed = (x: number): string => (near(x, size.money) === 0 ? 'about the same' : `${aboutMoney(x)} ${x > 0 ? 'more' : 'less'}`), seats = `${formatCount(HALL.seats)} seats`;
+  return [
+    { label: price === 0 ? 'In the hall' : 'Tickets', text: price === 0 ? `${aboutTickets(hall)} people` : `${aboutTickets(tickets)} at ${formatMoney(price)}`, note: full === 0 ? `The hall does not fill. It has ${seats}.` : `The hall is full in ${full === seasons ? 'all' : `${full} of`} ${seasons} forecast seasons. It has ${seats}.` },
+    { label: 'Ticket income', text: price === 0 ? PLAN_LABELS.none : aboutMoney(income), note: near(income - booking, size.money) === 0 ? 'About the booking price.' : `${capital(aboutMoney(income - booking))} ${income > booking ? 'over' : 'short of'} the booking price.` },
+    { label: 'Booking price', text: formatMoney(booking), note: `${STAGE_LABELS.inFull} The act is paid whatever the weather.` },
+    { label: 'Gate and parking', text: signed(gate), note: gate < 0 ? 'People who come for the concert take parking spaces, so fewer guests who pay at the gate get in.' : price === 0 ? 'From those who come for the show, and the friends and family they bring.' : 'A ticket includes admission. This is from the friends and family who come along, and from parking.' },
+    { label: 'Inside the fair', text: signed(inside), note: "The fair's share of food, rides and the rest." },
+    { label: 'Cleaning and utilities', text: near(clean, size.money) === 0 ? 'about the same' : `${aboutMoney(clean)} ${clean > 0 ? 'more to pay' : 'less to pay'}`, note: '' },
+    { label: 'What the night comes to', text: comesTo(all), note: `Against a dark hall. ${guests === 0 ? `About as many guests are there at ${atHour(size.late)}` : `The evening is ${guests > 0 ? 'busier' : 'calmer'}, with about ${formatCount(Math.abs(guests))} ${guests > 0 ? 'more' : 'fewer'} guests at ${atHour(size.late)}`}, and the day's score gets ${pointsText(points)} for the show.` },
+  ];
+}
+
+/** How bookings, deposits, many concerts and big names go, in the simulation's own numbers. */
+export const concertNotes = (): string[] => [
+  `The hall has ${formatCount(HALL.seats)} seats. On a night that would sell more tickets than that, the rest find it full.`,
+  `This first season has no winter before it, so every act is paid in full at the fair. From the second season on ${ACT_RULES.deposit === 0.5 ? 'half' : formatPercent(ACT_RULES.deposit)} of each booking price is paid the winter before. An act that the fair has no money for then is not booked, and its night is dark. The manager's concerts need no deposit.`,
+  `With more than ${inWords(HALL.freshNights)} concerts in a season each one sells fewer tickets. With more than ${inWords(ACT_RULES.freshStars)} headliners, each headliner sells fewer too.`,
+  'National acts and headliners also bring a few more guests on every day of the season. The bigger the names on the bill, the more guests think the gate is worth.',
+];
+
+/** What a bill does to what guests think the gate is worth. Empty when it does nothing that shows. */
+export const worthOfBill = (mine: number, theirs: number): string => (formatPrice(mine) === formatPrice(theirs) ? '' : `With these concerts guests think an adult ticket is worth about ${formatPrice(mine)}. With the manager's it is about ${formatPrice(theirs)}. Your gate price does not follow by itself.`);
+
+/** What the forecast seasons say of the concerts and the parade. */
+export function stageLines(mine: StageSeason, theirs: StageSeason, own: boolean): Line[] {
+  const S = STAGE_LABELS, against = (a: string, b: string): string => (!own ? '' : a === b ? ` The same as ${PLAN_LABELS.theirCalendar}.` : ` ${capital(PLAN_LABELS.theirCalendar)}: ${b}.`), left = ({ income, booking }: StageSeason): string => { const by = near(income - booking, PLAN.forecast.round.money); return by === 0 ? 'about even' : `${aboutText(Math.abs(by), 'money')} ${by > 0 ? 'over' : 'short'}`; };
+  return [
+    { label: S.sold, text: aboutTickets(mine.tickets), note: `${mine.nights === 0 ? 'No concerts.' : `On ${times(mine.nights, 'night')}. The hall is full on ${mine.full === 0 ? 'none' : mine.full} of the ${mine.played} concerts in all the forecast seasons.`}${against(aboutTickets(mine.tickets), aboutTickets(theirs.tickets))}` },
+    { label: S.left, text: left(mine), note: `Without what the concerts bring at the gate and inside, which is in the money above.${against(left(mine), left(theirs))}` },
+    ...(mine.parades === 0 ? [] : [{ label: S.ran, text: `${mine.ran} of ${mine.parades}`, note: `Counted over the ${PLAN.forecast.played} forecast seasons.${mine.ran < mine.parades ? ' Storms called off the rest.' : ''}` }]),
+  ];
+}
+
+/** What the followed fairs could not book for want of a deposit. Empty when every act was booked. */
+export function droppedLine({ runs, dropped }: Pick<Years, 'runs' | 'dropped'>): string {
+  if (!dropped || dropped.fairs === 0) return '';
+  return `In ${dropped.fairs === runs ? 'all' : `${dropped.fairs} of the`} ${runs} fairs there was no money for a deposit in some winter. Together ${dropped.acts === 1 ? '1 act was not booked, and its night was dark' : `${formatCount(dropped.acts)} acts were not booked, and their nights were dark`}.`;
+}
+
+/** What one change to the concerts or the parade would do this season, against the plan as it stands. `own` says that the player has a bill already. */
+export function stageIdeaText({ id, act, day }: StageIdea, changed: { season: Forecast }, now: { season: Forecast }, own: boolean): { title: string; lines: string[] } {
+  const on = day === undefined ? '' : dayText(day).long, name = act ? actName(act) : '';
+  const title = {
+    start: "The acts nearest the manager's sizes, night for night.", bigger: `${own ? '' : 'The same acts, but with '}${name} on ${on}.`,
+    free: `${own ? 'A' : 'The same acts, and a'} free show by ${name} on ${on}.`, parade: 'A parade on both weekends.',
+  }[id];
+  return { title, lines: [seasonChange(changed.season, now.season)] };
+}
+
+const paradeCosts = (days: number): number => days * PARADE.cost, floatPay = (days: number, floats: number): number => (floats * PARADE.floatPay * days) / NIGHTS;
+
+/** One time of day for the parade: its name, its hour, and what it does there, in the simulation's own numbers. */
+export function paradeTimeText(time: ParadeTime): { name: string; at: string; text: string } {
+  const { hour, route, satisfaction, lingerFrom } = PARADE.times[time], stands = `Guests along the route buy about ${hundred(route)}% more food in the hour before and the hour after`, score = `The day's score gets ${pointsText(satisfaction)}.`;
+  const [name, text] = ({
+    morning: ['Morning', `Some families and older guests come before noon who would have come later. It brings no more guests in all. ${stands}. ${score}`],
+    afternoon: ['Afternoon', `${stands}, the most of the three. ${score}`],
+    dusk: ['Dusk', `From ${atHour(lingerFrom)} on families stay a little longer, and the evening is a little busier. ${stands}. ${score}`],
+  } satisfies Record<ParadeTime, [string, string]>)[time];
+  return { name, at: atHour(hour), text };
+}
+
+/** What a parade is, costs and does whatever its time, what floats bring, and what a storm does to it. */
+export const paradeLines = (): string[] => [
+  `Nothing has to be bought or built for it. It goes along ${ZONE_LABELS[PARADE.zone]!} and costs ${formatMoney(PARADE.cost)} a day.`,
+  `About ${inTen(PARADE.watchers)} guests go to watch. While it passes, guests everywhere else buy about ${hundred(PARADE.elsewhere)}% less food.`,
+  `A sponsor pays the fair ${formatMoney(floatPay(1, 1))} a parade day for each float, and there is room for ${inWords(MOST_FLOATS)}. Floats bring that money and change nothing else.`,
+  `A storm at its hour calls it off. The fair still pays the ${formatMoney(PARADE.cost)}, the sponsors still pay for their floats, and the day gets no points for it.`,
+];
+
+/** What the parades of a season cost, and what their floats bring in. */
+export function floatText({ days: { length: days }, floats }: Pick<Parade, 'days' | 'floats'>): string {
+  return `${times(days, 'parade')} ${days === 1 ? 'costs' : 'cost'} ${formatMoney(paradeCosts(days))}, and ${floats === 0 ? 'no float brings in money' : `the floats bring in ${formatMoney(floatPay(days, floats))}`}.`;
+}
+
+/** What the report of a day says of its concert, from the day's own figures. Null for a dark night. An act has its name only on a bill of the player's. */
+export function dayConcertLine(result: DayResult, on: OnTheDay = {}): string | null {
+  const { concertTickets: tickets, concertRevenue: income, concertCost: cost, hallGuests } = result, name = on.act ? actName(on.act.act) : 'The concert', full = sold(result) ? ' The hall was full.' : '';
+  if (cost === 0) return null;
+  const played = on.act?.price === 0 ? `played free with admission to ${formatCount(hallGuests)} people` : `sold ${formatCount(tickets)} tickets at ${formatMoney(tickets > 0 ? income / tickets : on.act?.price ?? 0)} and took in ${formatMoney(income)}`;
+  return `${name} ${played}.${full} Booking the act cost ${formatMoney(cost)}.`;
+}
+
+/** What the report of a day says of its parade. Null for a day without one. */
+export function dayParadeLine(result: DayResult, { parade }: OnTheDay = {}): string | null {
+  if (!parade || !result.extras) return null;
+  const { at } = paradeTimeText(parade), cost = formatMoney(result.extras.paradeCost);
+  return result.extras.parade ? `The parade went out at ${at}. It cost ${cost}, and the day's score got ${pointsText(PARADE.times[parade].satisfaction)} for it.` : `The parade at ${at} was called off. It still cost ${cost}.`;
+}
+
+/** What the concerts of a season came to, for the season page. Null for a season without one. */
+export function seasonConcertLine({ days }: Pick<SeasonResult, 'days'>): string | null {
+  const shows = days.filter((d) => d.concertCost > 0), all = (of: (d: DayResult) => number): number => shows.reduce((sum, d) => sum + of(d), 0);
+  return shows.length === 0 ? null : `Concerts on ${times(shows.length, 'night')}: ${formatCount(all((d) => d.concertTickets))} tickets took in ${formatMoney(all((d) => d.concertRevenue))}, and booking the acts cost ${formatMoney(all((d) => d.concertCost))}.`;
+}
+
+/** What the parades of a season came to, for the season page. Null for a season without one. */
+export function seasonParadeLine({ days, extras }: Pick<SeasonResult, 'days' | 'extras'>): string | null {
+  const booked = days.filter((d) => (d.extras?.paradeCost ?? 0) > 0), floats = extras?.income.floats ?? 0;
+  return booked.length === 0 ? null : `The parade went out on ${booked.filter((d) => d.extras!.parade).length} of ${times(booked.length, 'day')}. It cost ${formatMoney(extras!.costs.parade)}${floats === 0 ? '' : `, and the sponsors of its floats paid ${formatMoney(floats)}`}.`;
 }

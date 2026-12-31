@@ -1,6 +1,7 @@
 import { BOTS } from '@sim/bots.ts';
 import { GAME_RULES } from '@sim/core/balance.ts';
-import { advanceHour, dayOver } from '@sim/core/day.ts';
+import { advanceHour, dayOver, simulateDay } from '@sim/core/day.ts';
+import { isDealDay } from '@sim/core/events.ts';
 import { loanRate } from '@sim/core/levels.ts';
 import { collectLoan, newFair, winter } from '@sim/core/offseason.ts';
 import { beginSeason, closeDay, finishSeason, openDay } from '@sim/core/season.ts';
@@ -12,7 +13,7 @@ import type { KeptOrder } from './day/faults.ts';
 import { withPlan } from './plan/plan.ts';
 import { onTheDay } from './plan/schedule.ts';
 import type { OnTheDay } from './plan/schedule.ts';
-import type { BalanceSwitch, DayContext, DayResult, FairState, NightFind, Policy, SeasonResult } from '@sim/core/types.ts';
+import type { BalanceSwitch, Booking, DayContext, DayResult, FairState, NightFind, Policy, SeasonResult } from '@sim/core/types.ts';
 import type { Settings } from './settings.ts';
 
 /** One thing that the morning after a day found. `shut` says that it is closed and on the To fix list until a crew has fixed it. */
@@ -91,6 +92,15 @@ export const repairCrewsOf = (people: number): { crews: number; next: number } =
 export function policyFor(settings: Settings, opening: FairState): Policy {
   const policy = withPlan(BOTS[settings.manager].policy(opening, null), settings.plan);
   return settings.inspection && opening.balance.shakedown ? { ...policy, shakedown: { ...policy.shakedown, inspection: true } } : policy;
+}
+
+/**
+ * Gives what plays one day of a season by itself with other acts on the bill: the weather and the crowd of that day, without anything that is out of order and
+ * without news of the days before it. Only results of days come out and nothing of the opening list, so the planning page can use it without coming near the list.
+ */
+export function singleDays(settings: Settings): (day: number, bill: readonly (Booking | null)[]) => DayResult {
+  const opening = openFair(settings), policy = policyFor(settings, opening), { market, dealMarket, parcels, contexts, moved, site } = beginSeason(opening, policy);
+  return (day, bill) => simulateDay(opening, { ...policy, bill: [...bill] }, isDealDay(policy, day) ? dealMarket : market, parcels, { ...contexts[day]!, shifted: moved[day] ?? 0 }, site);
 }
 
 /** What the morning after the last day of a season so far found. By the simulation's own rule, damage waits for a crew when it is a ride or in a zone with an open restroom, and there is a next day. */

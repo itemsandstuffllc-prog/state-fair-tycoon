@@ -8,6 +8,7 @@ import { DAY } from '../day/settings.ts';
 import data from './plan.json';
 import { SCHEDULE, calendarOf, fullCalendar, ownCalendar, readCalendar, scheduled, writeCalendar } from './schedule.ts';
 import type { Calendar, FullCalendar } from './schedule.ts';
+import { stepped } from './step.ts';
 
 /** Every step, range and size of the planning page. The numbers live in plan.json: `steps` in dollars, `rate` in points of a food sale, `scale` as shares of what the gate is worth, `pause` and `slice` in milliseconds, `crews` as shares of the manager's own crew and as the figures from which a day is tight or short, `security` in officers, with `early` for the hours, counted from opening, at which beer and the fair stop when the player has them stop early. `lots`, the most bus lots on a day, is the limit of the changes panel on the grounds. The lowest rate is the simulation's own floor. `calendar` is told of in schedule.ts. */
 export const PLAN = { ...data, rate: { ...data.rate, least: T.balance.commissionFloor * 100 }, calendar: SCHEDULE, lots: DAY.steps.lots };
@@ -76,7 +77,7 @@ export interface Plan {
   /** The size of each seasonal crew. */
   staff?: Crews;
   security?: Security;
-  /** Theme days, food deal days and the closing show. */
+  /** Theme days, food deal days, the closing show, the concerts and the parade. */
   calendar?: Calendar;
 }
 
@@ -114,13 +115,6 @@ export function heldRate(rate: number): number {
 export function ratesWith(managers: number): number[] {
   const { by, least, most } = PLAN.rate, all = Array.from({ length: Math.round((most - least) / by) + 1 }, (_, i) => (least + i * by) / 100);
   return [...new Set([...all, managers])].sort((a, b) => a - b);
-}
-
-function stepped({ by, least, most }: { by: number; least: number; most: number }, value: number, way: -1 | 1, managers: number): number {
-  const at = value / by, next = way > 0 ? (Math.floor(at + 1e-9) + 1) * by : (Math.ceil(at - 1e-9) - 1) * by;
-  if ((way > 0 && value >= most) || (way < 0 && value <= least)) return value;
-  const crosses = way > 0 ? managers > value && managers < next : managers < value && managers > next;
-  return crosses ? managers : Math.min(most, Math.max(least, next));
 }
 
 /** The price one step down (-1) or up (1). It never passes over the manager's own price, which may lie between two steps, so a player can always step back to it. */

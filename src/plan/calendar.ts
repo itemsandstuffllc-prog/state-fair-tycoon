@@ -1,20 +1,27 @@
-import { CALENDAR_LABELS as C, PLAN_LABELS as W, SHOW_LABELS, calendarBill, calendarIdeaText, calendarLines, calendarNote, cardText, dayGuests, dayMarks, dayText, dealLines, dealText, forecastSpoken, noShowText, showLines, showPrice, trafficLine, trafficText, whoseCalendar, yearsLines } from '../labels.ts';
+import { CALENDAR_LABELS as C, PLAN_LABELS as W, SHOW_LABELS, calendarBill, calendarIdeaText, calendarLines, calendarNote, cardText, dayGuests, dayMarks, dayText, dealLines, dealText, forecastSpoken, noShowText, showLines, showPrice, trafficLine, trafficText, whoseCalendar, droppedLine, stageIdeaText, stageLines, yearsLines } from '../labels.ts';
 import type { CalendarOutlook } from '../labels.ts';
 import { el } from '../page.ts';
 import type { CardId, FairState, Policy, ShowKind } from '@sim/core/types.ts';
 import type { ManagerId } from '../settings.ts';
+import { concertPart, paradePart } from './concerts.ts';
+import type { ConcertHost } from './concerts.ts';
 import { calendarIdeas, cardFacts, closedBeforeShow, dealFacts, dealLeaving, showFacts } from './events.ts';
 import { PLAN, stepDeal } from './plan.ts';
 import { CARDS, SCHEDULE, ownCalendar, withDay } from './schedule.ts';
 import type { FullCalendar } from './schedule.ts';
+import { stageIdeas } from './stage.ts';
+import type { StageSeason } from './stage.ts';
 import { lineRows } from './vendors.ts';
 import type { Years } from './years.ts';
 
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const FORECASTS = ['cal-forecast', 'cal-years', 'cal-days', 'cal-bill-list', 'cal-idea-list'], KINDS: readonly ShowKind[] = ['none', 'fireworks', 'drones'];
 
+/** What the tab needs of a forecast. */
+export type StageOutlook = CalendarOutlook & { stage: StageSeason };
+
 /** What the page hands to the Calendar tab. */
-export interface CalendarHost {
+export interface CalendarHost extends Pick<ConcertHost, 'concerts' | 'worth' | 'evenings'> {
   opening: FairState; manager: ManagerId;
   /** The manager's own calendar. */
   managers: FullCalendar;
@@ -25,13 +32,17 @@ export interface CalendarHost {
   /** Whether orders given on the grounds are part of this season. The forecasts leave them out. */
   orders(): boolean;
   /** The forecast of this season with some calendar, with the rest of the plan as it stands, and the one over the years. They throw once they are no longer wanted. */
-  look(calendar: FullCalendar): Promise<CalendarOutlook>;
+  look(calendar: FullCalendar): Promise<StageOutlook>;
   years(calendar: FullCalendar): Promise<Years>;
+  /** Lets the page answer taps in the middle of the figures of a night. */
+  pause(): Promise<void>;
+  /** Asks for the forecasts again, which starts with the figures of the night that was opened. */
+  again(): void;
   /** Called with the lines of a new forecast as soon as they are shown. */
   shown(spoken: string): void;
 }
 
-/** The Calendar tab: the twelve days with what is on them, the themes, the food deals, the closing show, and what the forecasts say of them. */
+/** The Calendar tab: the twelve days with what is on them, the themes, the food deals, the closing show, the concerts, the parade, and what the forecasts say of them. */
 export interface CalendarTab {
   /** Shows a calendar, and all that follows from it at once. */
   show(calendar: FullCalendar): void;
@@ -42,7 +53,7 @@ export interface CalendarTab {
 }
 
 /** Builds the Calendar tab in its panel, and gives what brings it up to date. */
-export function calendarTab({ opening, manager, managers, policy, set, orders, look, years, shown }: CalendarHost): CalendarTab {
+export function calendarTab({ opening, manager, managers, policy, set, orders, look, years, shown, concerts, worth, evenings, pause, again }: CalendarHost): CalendarTab {
   let now = managers, picked: number | null = null;
   const own = (calendar: FullCalendar): boolean => ownCalendar(calendar, managers) !== undefined, press = (b: HTMLElement, on: boolean): void => { b.setAttribute('aria-pressed', String(on)); };
   const button = (pressed: () => void, ...inside: (Node | string)[]): HTMLButtonElement => { const b = el('button', { type: 'button' }, ...inside); b.addEventListener('click', pressed); return b; };
@@ -90,6 +101,10 @@ export function calendarTab({ opening, manager, managers, policy, set, orders, l
   const crews = SCHEDULE.crew.map((crew) => { const { name, price: pay } = trafficText(crew); return { crew, b: button(() => { if (crew !== now.crew) set({ ...now, crew }); }, name, el('small', {}, pay)) }; });
   get('show-crew').append(...crews.map(({ b }) => b));
 
+  // A part of the calendar without a bill or without a parade has none of its own.
+  const bill = concertPart({ manager, concerts, worth, evenings, set: (acts) => { const { bill: _, ...rest } = now; set(acts ? { ...rest, bill: acts } : rest); } }, again), nights = concerts.filter((size) => size !== 'none').length;
+  const showParade = paradePart((parade) => { const { parade: _, ...rest } = now; set(parade ? { ...rest, parade } : rest); });
+
   for (const [id, text] of [['cal-title', C.title], ['cal-note', C.note], ['deal-title', C.deal], ['deal-note', C.dealNote], ['show-title', C.show], ['show-nights-title', C.showNights], ['show-crew-title', C.crew], ['cal-ideas-title', W.ideas], ['cal-ideas-note', C.ideasNote], ['cal-expect-title', W.expect], ['cal-bill-title', C.bill], ['cal-reset', C.reset]] as const) get(id).textContent = text;
   const list = (id: string, lines: readonly string[]): void => { get(id).replaceChildren(...lines.map((line) => el('li', {}, line))); };
   list('cal-theme-notes', C.themeNotes);
@@ -101,9 +116,9 @@ export function calendarTab({ opening, manager, managers, policy, set, orders, l
     show(calendar) {
       now = calendar;
       const at = policy(), closes = closedBeforeShow(at), facts = showFacts(at), { least, most } = PLAN.calendar.deal, whose = get('cal-whose'), booked = now.show.days.length;
-      whose.textContent = whoseCalendar(own(now), managers, manager);
+      whose.textContent = whoseCalendar(own(now), managers, manager, nights);
       whose.classList.toggle('own', own(now));
-      days.forEach(({ marks }, day) => { marks.replaceChildren(...dayMarks(now, day, closes).map(({ kind, text }) => el('span', { 'data-mark': kind }, text))); });
+      days.forEach(({ marks }, day) => { marks.replaceChildren(...dayMarks(now, day, closes, concerts).map(({ kind, text }) => el('span', { 'data-mark': kind }, text))); });
       showPicked();
       showDealDays(now.dealDays);
       get('deal-price').hidden = now.dealDays.length === 0;
@@ -118,30 +133,33 @@ export function calendarTab({ opening, manager, managers, policy, set, orders, l
       get('no-show').textContent = noShowText(closes, booked);
       const [stays, ...rest] = showLines(facts, now.show.kind);
       list('show-lines', [stays!, trafficLine(facts), ...rest]);
+      bill.show(now);
+      showParade(now);
       get('cal-reset').setAttribute('aria-disabled', String(!own(now)));
     },
     busy(say) {
       for (const id of FORECASTS) get(id).setAttribute('aria-busy', 'true');
       get('cal-forecast-note').textContent = say;
+      bill.busy();
     },
     async expect(at, signal) {
+      await bill.figures(pause, signal);
       const changed = own(at), theirs = await look(managers), mine = await look(at);
       signal.throwIfAborted();
-      const lines = calendarLines(mine, theirs, changed);
+      const lines = [...calendarLines(mine, theirs, changed), ...stageLines(mine.stage, theirs.stage, changed)];
+      bill.sales(mine.stage);
       ready('cal-forecast', ...lineRows(lines));
-      ready('cal-bill-list', ...lineRows(calendarBill(mine.calendar.bill, theirs.calendar.bill, at, changed)));
+      ready('cal-bill-list', ...lineRows(calendarBill(mine.calendar.bill, theirs.calendar.bill, at, changed, { mine: mine.stage, theirs: theirs.stage })));
       days.forEach(({ guests }, day) => { const said = dayGuests(mine.calendar.days[day]!, theirs.calendar.days[day]!); guests.replaceChildren(`${said.guests} ${C.guests}`, ...(said.change ? [' ', el('b', {}, said.change)] : [])); });
       get('cal-days').setAttribute('aria-busy', 'false');
       get('cal-forecast-note').textContent = calendarNote(mine.season, manager, orders());
-      const later = yearsLines(await years(at), await years(managers), changed, W.theirCalendar, C.these);
+      const ahead = await years(at), later = [...yearsLines(ahead, await years(managers), changed, W.theirCalendar, C.these), droppedLine(ahead)].filter((line) => line !== '');
       signal.throwIfAborted();
       ready('cal-years', ...later.map((line) => el('p', {}, line)));
       shown(`${forecastSpoken(lines)} ${later.join(' ')}`);
-      const ideas: HTMLElement[] = [];
-      for (const idea of calendarIdeas(at)) {
-        const { title, lines: said } = calendarIdeaText(idea, await look(idea.calendar), mine);
-        ideas.push(el('div', {}, el('dt', {}, title), ...said.map((line) => el('dd', {}, line))));
-      }
+      const ideas: HTMLElement[] = [], tell = ({ title, lines: said }: { title: string; lines: string[] }): void => { ideas.push(el('div', {}, el('dt', {}, title), ...said.map((line) => el('dd', {}, line)))); };
+      for (const idea of calendarIdeas(at)) tell(calendarIdeaText(idea, await look(idea.calendar), mine));
+      for (const idea of stageIdeas(at, concerts)) tell(stageIdeaText(idea, await look(idea.calendar), mine, at.bill !== undefined));
       signal.throwIfAborted();
       ready('cal-idea-list', ...ideas);
     },
