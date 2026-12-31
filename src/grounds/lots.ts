@@ -4,7 +4,7 @@ import { stallsOf, standsOf } from './layout.ts';
 import type { GroundsMap } from './map.ts';
 import { signFace } from './signs.ts';
 import { plainGrade, standLook } from './stands.ts';
-import type { Grade } from './stands.ts';
+import type { GradeOf } from './stands.ts';
 import { STANDS } from './style.ts';
 
 /** A lot that a stand or a stall stands on: its number, the row or ride area it is in, where it is, and the spot of its card on the body, across, up and out, in metres. */
@@ -12,13 +12,16 @@ export interface Lot { number: number; row: string; x: number; z: number; turn: 
 
 /**
  * Every outdoor lot in the order of the map, counted from 1: the food rows first, one lot for each place in a row, then the game stalls of each ride area.
- * The number is the place's own number in the map's list of lots, so it is the same whatever stands there.
+ * The number is the place's own number in the map's list of lots, so it is the same whatever stands there. A lot that stands empty has nothing to hang a card on
+ * and is left out.
  */
-export function lotsOf(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade): Lot[] {
+export function lotsOf(map: GroundsMap, gradeOf: GradeOf = plainGrade): Lot[] {
   let number = 0;
-  const food = map.foodLots.flatMap((row) => standsOf(row, map).map((s): Lot => {
-    const k = STANDS.scale * (s.scale ?? 1), [x, y, z] = (STANDS.cards as unknown as Record<string, [number, number, number]>)[standLook(number, gradeOf(number)).type]!;
-    return { number: ++number, row: row.id, x: s.x, z: s.z, turn: s.turn, card: [x * k, y * k, z * k] };
+  const food = map.foodLots.flatMap((row) => standsOf(row, map).flatMap((s): Lot[] => {
+    const grade = gradeOf(number++);
+    if (grade === null) return [];
+    const k = STANDS.scale * (s.scale ?? 1), [x, y, z] = (STANDS.cards as unknown as Record<string, [number, number, number]>)[standLook(number - 1, grade).type]!;
+    return [{ number, row: row.id, x: s.x, z: s.z, turn: s.turn, card: [x * k, y * k, z * k] }];
   }));
   return [...food, ...stallsOf(map).map((s): Lot => ({ number: ++number, row: s.area, x: s.x, z: s.z, turn: s.turn, card: (GAMES.cards as unknown as Record<string, [number, number, number]>)[s.kind]! }))];
 }

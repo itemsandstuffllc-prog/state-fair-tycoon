@@ -4,6 +4,7 @@ import { TUNABLES as T } from '@sim/tunables.ts';
 import { formatCount, formatHour } from '../format.ts';
 import { DEPARTMENT_LABELS, ZONE_LABELS } from '../labels.ts';
 import { FAIR_HOURS, FIRST_HOUR } from './clock.ts';
+import { STANDS_IN } from './fault-places.ts';
 import { boardOf, canOrder, coreOrders, faultCost, faultKey, faultWords, isFaultOrder } from './faults.ts';
 import type { FaultOrder } from './faults.ts';
 
@@ -105,8 +106,8 @@ export function costOf(o: Order, state: DayState): number {
   }
 }
 
-/** An order in a few plain words. `was` is the number before it, for the orders that change one, and `board` the list, for those about it. */
-export function orderWords(o: Order, was: number | null, board: FaultBoard | null = null): string {
+/** An order in a few plain words. `was` is the number before it, for the orders that change one, and `board` the list, for those about it, with the food stands of the fair by zone. */
+export function orderWords(o: Order, was: number | null, board: FaultBoard | null = null, stands: Parameters<typeof faultWords>[2] = STANDS_IN): string {
   const before = was === null ? '' : `, was ${formatCount(was)}`;
   switch (o.kind) {
     case 'officers': return `${ZONE_LABELS[o.zone]}: ${formatCount(o.to)} ${o.to === 1 ? 'officer' : 'officers'}${before}`;
@@ -116,14 +117,14 @@ export function orderWords(o: Order, was: number | null, board: FaultBoard | nul
     case 'closeZone': return `${ZONE_LABELS[o.zone]} closed for the day`;
     case 'closeGrounds': return `Grounds close at ${formatHour(FIRST_HOUR + o.hour)}`;
     case 'crew': return `Chairlift crew at ${ZONE_LABELS[LIFT.stations[o.station]!]}: ${formatCount(o.to)}${before}`;
-    case 'fix': case 'overtime': return faultWords(o, board);
+    case 'fix': case 'overtime': return faultWords(o, board, stands);
   }
 }
 
 /** Turns an order into one that has been given, with its words, its cost and its hour. */
-export function give(order: Order, state: DayState): Given {
+export function give(order: Order, state: DayState, stands: Parameters<typeof faultWords>[2] = STANDS_IN): Given {
   const s = standing(state);
-  return { key: keyOf(order), order, words: orderWords(order, valueNow(order, s), s.board), cost: costOf(order, state), hour: holdsFrom(order, s) };
+  return { key: keyOf(order), order, words: orderWords(order, valueNow(order, s), s.board, stands), cost: costOf(order, state), hour: holdsFrom(order, s) };
 }
 
 /** The orders about the list among those that wait, but for the one with a key. */
@@ -133,7 +134,7 @@ export const faultsIn = (queue: readonly Given[], but = ''): FaultOrder[] => que
  * Puts an order among those that wait for the next hour and gives the new list, or null if it could do nothing. One for the same thing takes the old
  * one's place, and staff moved the same way add up. A day played by hand and one played again from its orders both come through here, so they cannot differ.
  */
-export function queued(queue: readonly Given[], order: Order, state: DayState): Given[] | null {
+export function queued(queue: readonly Given[], order: Order, state: DayState, stands: Parameters<typeof faultWords>[2] = STANDS_IN): Given[] | null {
   const old = queue.find((q) => q.key === keyOf(order)), now = standing(state), without = queue.filter((q) => q !== old);
   if (isFaultOrder(order)) {
     // Taking back what is waiting is all it needs to leave overtime as it stands.
@@ -149,7 +150,7 @@ export function queued(queue: readonly Given[], order: Order, state: DayState): 
     if (people <= 0) return null;
     next = { ...order, people };
   }
-  const given = give(next, state), was = valueNow(order, now);
+  const given = give(next, state, stands), was = valueNow(order, now);
   // Officers are planned in shares of a shift, so a number counts as unchanged when it reads the same.
   if (was !== null && 'to' in next && typeof next.to === 'number' && next.to === Math.round(was)) return without;
   // The orders about the list work on each other, so the newest comes last.

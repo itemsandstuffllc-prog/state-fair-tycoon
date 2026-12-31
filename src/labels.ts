@@ -66,10 +66,13 @@ const ZONE_NAMES: readonly { the: string; in: string }[] = ['the Gate Plaza, at'
 /** The bills for what is found in the mornings, as a line of the books. */
 export const NIGHT_COST_LABEL = 'Theft and damage after closing';
 
+/** What a morning says of a break-in at a stand. On the grounds it is told by the name of the stand alone: the simulation draws the zone and the stand of a break-in apart, so the stand may be on a lot in another zone. */
+export const brokenText = (stand: string, cost: number): string => `Overnight ${stand} was broken into. The fair pays ${formatMoney(cost)} of the loss, and its owner is less sure to come back.`;
+
 /** What one morning found, in the order of the simulation's three kinds: what happened, where, and what it costs. It tells nothing of who did it, because nobody knows. */
 export function foundText({ kind, zone, cost, what, shut }: Found): string {
   const { the, in: at } = ZONE_NAMES[zone]!, bill = formatMoney(cost);
-  if (kind === 'stand') return `Overnight a stand ${at} was broken into. The fair pays ${bill} of the loss, and its owner is less sure to come back.`;
+  if (kind === 'stand') return brokenText(`a stand ${at}`, cost);
   if (kind === 'mess') return `Overnight ${the} was left in a mess. Cleaners are on it, and it costs ${bill}.`;
   // A zone may have no restroom, and nothing waits for a crew once the fair is over. Then there is only the bill.
   return `Overnight a ${what === 'ride' ? 'ride' : shut ? 'restroom' : 'building'} ${at} was damaged. Repairs cost ${bill}${shut ? ', and it stays closed until a crew has fixed it' : ''}.`;

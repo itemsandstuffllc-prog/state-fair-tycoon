@@ -13,6 +13,7 @@ import { clockLight } from './light.ts';
 import type { Light, Rgb } from './light.ts';
 import { DAY } from './settings.ts';
 import { STANDS_TITLE, StandPanel } from './stand-panel.ts';
+import type { StandPick } from './stand-panel.ts';
 import { ZonePanel } from './zone-panel.ts';
 import type { ZoneChoice } from './zone-panel.ts';
 import { skyOf } from './weather.ts';
@@ -30,6 +31,8 @@ export interface DayHooks {
   newsOpens?(): boolean;
   /** The player has pressed a speed of the clock. */
   onSpeed?(times: number): void;
+  /** What the panel of the stands is on now: a stand, a hall or a game stall, or null when it is on none or shut. With `show` the player asks to see it on the map. */
+  onStand?(pick: StandPick | null, show: boolean): void;
   /** The day has left 9:00, ended or gone back to 9:00. */
   onPhase(phase: Phase): void;
 }
@@ -100,7 +103,7 @@ export class DayView {
     this.fix = new FixPanel(day, () => this.changed());
     this.fixSheet = this.addSheet('day-fix', FIX_TITLE, this.fix.body);
     this.fixSheet.button!.append(this.fixCount);
-    this.stands = new StandPanel(day);
+    this.stands = new StandPanel(day, (pick, show) => hooks.onStand?.(pick, show));
     this.standsSheet = this.addSheet('day-stands', STANDS_TITLE, this.stands.body);
     this.standsSheet.panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { this.openSheet(this.standsSheet, false); this.standsSheet.button!.focus({ preventScroll: true }); } });
 
@@ -190,6 +193,13 @@ export class DayView {
     if (focus) this.zoneShut.focus({ preventScroll: true });
   }
 
+  /** Opens the panel of the stands on a stand, on those in a hall or on a game stall. With focus the keyboard goes along to it. */
+  showStand(pick: StandPick, focus = false): void {
+    this.stands.show(pick);
+    if (!this.standsSheet.panel.classList.contains('open')) this.openSheet(this.standsSheet, true);
+    if (focus) this.stands.focus();
+  }
+
   /** Puts a panel away by its id. */
   closeSheet(id: string): void { const sheet = this.sheets.find((s) => s.panel.id === id); if (sheet) this.openSheet(sheet, false); }
 
@@ -252,7 +262,8 @@ export class DayView {
     if (open && LEFT.includes(panel.id)) for (const other of this.sheets) if (other.panel !== panel && LEFT.includes(other.panel.id) && other.panel.classList.contains('open')) this.openSheet(other, false);
     if (panel === this.hourSheet.panel) this.byItself = false;
     panel.classList.toggle('open', open);
-    if (open && panel === this.standsSheet.panel) this.stands.update();
+    // The mark on the map comes and goes with the panel.
+    if (panel === this.standsSheet.panel) { if (open) { this.stands.update(); this.stands.tell(); } else this.hooks.onStand?.(null, false); }
     button?.setAttribute('aria-pressed', String(open));
     document.body.classList.toggle('sheet-up', this.sheets.some((s) => s.panel.classList.contains('open')));
     panel.dispatchEvent(new CustomEvent('sheet', { bubbles: true, detail: { id: panel.id, open } }));

@@ -5,7 +5,7 @@ import { cornersOf } from '../grounds/pens.ts';
 import { SHOWCASE, showcasesOf } from '../grounds/showcase-plan.ts';
 import { closed, grow, inside, lengthOf, outward, pointAlong, turnTo } from '../grounds/shapes.ts';
 import { plainGrade, standLook } from '../grounds/stands.ts';
-import type { Grade } from '../grounds/stands.ts';
+import type { GradeOf } from '../grounds/stands.ts';
 import { STANDS, massOf } from '../grounds/style.ts';
 import { standsIn } from './ground.ts';
 import { CROWD } from './settings.ts';
@@ -27,15 +27,15 @@ const eaved = (map: GroundsMap): { id: string; ring: Point[]; over: number }[] =
 });
 
 /** The awnings that food stands hold out over their counters: the ground under each, and the stand's middle and turn. */
-const awnings = (map: GroundsMap, gradeOf: (index: number) => Grade): { id: string; x: number; z: number; turn: number; wide: number; from: number; to: number; dry: Point[] }[] => standsIn(map, gradeOf).flatMap((s) => {
-  const { type } = standLook(s.index, gradeOf(s.index));
+const awnings = (map: GroundsMap, gradeOf: GradeOf): { id: string; x: number; z: number; turn: number; wide: number; from: number; to: number; dry: Point[] }[] => standsIn(map, gradeOf).flatMap((s) => {
+  const { type } = standLook(s.index, s.grade);
   if (!C.awning.types.includes(type)) return [];
   const { slope } = (STANDS.types as unknown as Record<string, { slope: { x: number; wide: number; front: number[] } }>)[type]!, k = s.scale, wide = slope.wide * k, to = slope.front[1]! * k + C.awning.past, deep = to, m = to / 2;
   return [{ id: `${s.row}-${s.index + 1}`, x: s.x, z: s.z, turn: s.turn, wide, from: s.front, to, dry: cornersOf({ x: s.x + Math.sin(s.turn) * m, z: s.z + Math.cos(s.turn) * m, turn: s.turn, wide, deep }) }];
 });
 
 /** Every place on the grounds to wait out of the weather, and which ground stays dry in the rain. */
-export function coversOf(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade): Cover[] {
+export function coversOf(map: GroundsMap, gradeOf: GradeOf = plainGrade): Cover[] {
   const out: Cover[] = [], { eave, awning, stop, tree } = C;
   for (const { id, ring, over } of eaved(map)) {
     const dry = grow(ring, over), wall = closed(grow(ring, eave.off)), long = lengthOf(wall), n = Math.floor(long / eave.gap);

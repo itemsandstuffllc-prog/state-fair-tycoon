@@ -8,6 +8,7 @@ import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
 import { onLevel } from '../labels.ts';
 import { DayView, LEFT } from '../day/view.ts';
+import type { StandPick } from '../day/stand-panel.ts';
 import { cloudGlow, fallingAt, weatherAsked } from '../day/weather.ts';
 import { levelFor, panelOpen } from '../crowd/address.ts';
 import type { Graphics, GuestSetting } from '../crowd/address.ts';
@@ -26,20 +27,28 @@ import { mark, openChoices } from './choices.ts';
 import { wayOut, withPlots } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
-import { gradeSetting } from './stands.ts';
+import { stallName } from './games.ts';
+import { stallsOf } from './layout.ts';
+import { pressedAt, targetsOf } from './press.ts';
+import type { Target } from './press.ts';
+import { gradesOn } from './stands.ts';
 import type { AnimalSetting } from './pens.ts';
 import { placesOf, searchPlaces } from './places.ts';
 import type { Place } from './places.ts';
-import { centroid, inside } from './shapes.ts';
+import { boxOf, centroid, inside } from './shapes.ts';
 import { ClosingShow } from './show.ts';
-import { STYLE } from './style.ts';
+import { STANDS, STYLE } from './style.ts';
 import { World } from './world.ts';
 import type { Cost } from './world.ts';
 import data from './map.json';
 
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const canvas = get<HTMLCanvasElement>('view'), labels = get('labels'), tip = get('tip'), found = get('found'), find = get<HTMLInputElement>('find');
-const settings = STYLE.camera, map = withPlots(sceneMap(readMap(data))), { frame } = map.bounds, places = placesOf(map, gradeSetting(location.search));
+const settings = STYLE.camera, map = withPlots(sceneMap(readMap(data))), { frame } = map.bounds;
+// The day comes first, since it knows the fair: what stands on the food lots, and what each stand is called.
+const asked = readDay(location.search), day = new DayController(asked.settings, undefined, { orders: asked.orders }), { stands: fairStands, onLot } = day.lots;
+const gradeOf = gradesOn(onLot, location.search), places = placesOf(map, fairStands), stalls = stallsOf(map);
+const targets = targetsOf(map, gradeOf, [...new Set(map.foodLots.flatMap((row) => row.building ?? []))]);
 const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const screen: Screen = { width: innerWidth, height: innerHeight };
 const limits = (): Limits => ({ width: frame.width, height: frame.height, aspect: screen.width / screen.height });
@@ -61,6 +70,8 @@ const choices = openChoices(location.search, { touch, calm });
 let { motion: moving, animals, guests, crowd } = choices.start;
 let seconds = address.time ?? 0, labelled: View | null = null;
 let people: Guests | null = null, spent = 0;
+// The stand, the hall or the game stall that the panel of the stands is on. It has a mark on the map for as long as the panel is open.
+let picked: Target | null = null;
 const closing = new ClosingShow(), moment = { seed: 0, day: 0, share: 0, speed: 1, moving: false };
 let walks: Walks | null = null, wardrobe: Wardrobe | null = null;
 // How far the light has gone over from the Day and Night buttons to the clock of a running day.
@@ -131,7 +142,7 @@ async function setGuests(setting: GuestSetting): Promise<void> {
     if (guests !== setting) return;
   }
   const level = crowd, most = CROWD.levels[level], { seed } = asked.settings;
-  walks ??= new Walks(map, gradeSetting(location.search));
+  walks ??= new Walks(map, gradeOf, (i) => onLot[i]?.category ?? 0);
   people = setting === 'realistic' ? new RealPeople(new Crowd(walks, most, seed, () => folkMaker(seed)), level, wardrobe!, seed) : new People(new Crowd(walks, most, seed), level);
   world.setPeople(people);
   stale = true;
@@ -147,15 +158,23 @@ function setCrowd(level: Graphics['crowd']): void {
 
 function hideTip(): void { tip.hidden = true; }
 
-/** Shows the name of what is under a pixel: a marker first, then a building. */
+/** What a thing on the map is called when it is pointed at. */
+const targetName = ({ kind, key }: Target): string => (kind === 'stand' ? onLot[key as number]!.name : kind === 'empty' ? `Lot ${Number(key) + 1}, empty` : kind === 'stall' ? stallName(stalls[key as number]!.kind, map.signs?.games) : map.buildings.find((b) => b.id === key)!.name);
+
+/** The marker that is nearest to a pixel, when it is near enough. */
+function markerAt(at: Point, slack: number): { name: string; at: Point; spot: Point } | null {
+  const near = (world?.markers ?? []).map((m) => ({ m, at: pixelOf(view, [m.at[0], m.y + 1.5, m.at[1]], screen, settings) })).map((q) => ({ ...q, off: Math.hypot(q.at[0] - at[0], q.at[1] - at[1]) })).sort((a, b) => a.off - b.off)[0];
+  return near && near.off < slack ? { name: near.m.name, at: near.at, spot: near.m.at } : null;
+}
+
+/** Shows the name of what is under a pixel: a marker first, then a stand or a stall, then a building. */
 function point(at: Point, slack: number): void {
   if (!world) return;
-  const near = world.markers.map((m) => ({ m, at: pixelOf(view, [m.at[0], m.y + 1.5, m.at[1]], screen, settings) })).map((q) => ({ ...q, off: Math.hypot(q.at[0] - at[0], q.at[1] - at[1]) })).sort((a, b) => a.off - b.off)[0];
-  const ground = groundAt(view, at, screen, settings), name = near && near.off < slack ? near.m.name : map.buildings.find((b) => inside(ground, b.polygon))?.name;
+  const near = markerAt(at, slack), ground = groundAt(view, at, screen, settings), met = near ? null : pressedAt(targets, view, at, screen, settings), name = near?.name ?? (met && targetName(met)) ?? map.buildings.find((b) => inside(ground, b.polygon))?.name;
   if (!name) return hideTip();
   tip.textContent = name;
   tip.hidden = false;
-  const [x, y] = near && near.off < slack ? near.at : at, half = tip.offsetWidth / 2 + 6;
+  const [x, y] = near?.at ?? at, half = tip.offsetWidth / 2 + 6;
   tip.style.transform = `translate(${Math.min(screen.width - half, Math.max(half, x)) - half + 6}px, ${Math.max(6, y - 46)}px)`;
 }
 
@@ -180,8 +199,9 @@ for (const type of ['pointerup', 'pointercancel'] as const) canvas.addEventListe
   fingers.delete(e.pointerId);
   if (fingers.size === 0) canvas.classList.remove('dragging');
   if (type !== 'pointerup' || travelled >= 5) return;
-  point([e.clientX, e.clientY], 30);
-  tapZone([e.clientX, e.clientY]);
+  const at: Point = [e.clientX, e.clientY];
+  point(at, 30);
+  if (!pressThing(at, e.pointerType === 'mouse' ? 0 : STANDS.press.finger)) tapZone(at);
 });
 // A finger leaves as it lifts, so only a mouse takes the name away with it.
 canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideTip(); });
@@ -206,7 +226,7 @@ choices.listen({
 get('graphics-open').addEventListener('click', () => openGraphics(get('graphics-open').ariaExpanded !== 'true'));
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
-const look = weatherAsked(location.search), asked = readDay(location.search), day = new DayController(asked.settings, undefined, { orders: asked.orders });
+const look = weatherAsked(location.search);
 day.open(asked.day, true);
 if (asked.hour) day.goTo(asked.hour);
 const news = setUpNews(location.search), pace = openSpeed();
@@ -222,6 +242,7 @@ const panels = new DayView(get('fair-day'), day, {
   onAddress: () => { keepAddress(followDay(location.search, day.settings, day.day, day.orders)); linkSeason(); },
   newsOpens: () => news.opens,
   onSpeed: pace.remember,
+  onStand: (pick, show) => { const target = targetOf(pick); world?.mark(target, goal.height); picked = target; stale = true; if (target && show) showTarget(target); },
   onPhase: (phase) => {
     clockGoal = phase === 'running' ? 1 : 0;
     // The buttons come back with the light the day left behind.
@@ -247,6 +268,41 @@ if (panelOpen(innerWidth, innerHeight, touch)) openGraphics(true);
 else get('motion-quick').hidden = false;
 legend.addEventListener('toggle', () => { if (legend.open) panels.closeLeft(); });
 
+/** The thing on the map that the panel is on, or null for none and for a stand without a lot. A stand in a hall is shown by its hall. */
+function targetOf(pick: StandPick | null): Target | null {
+  const lot = pick?.kind === 'stand' ? fairStands.find((s) => s.id === pick.id)?.lot : null;
+  const is = (kind: Target['kind'], key: number | string | null | undefined): Target | null => targets.find((t) => t.kind === kind && t.key === key) ?? null;
+  return !pick ? null : pick.kind === 'stall' ? is('stall', pick.stall) : pick.kind === 'hall' ? is('hall', pick.building) : lot?.index != null ? is('stand', lot.index) : is('hall', lot?.building);
+}
+
+/** The middle of the part of the screen that the open panel of the stands leaves free, and whether a pixel is behind the panel. */
+function clearOf(): { middle: Point; covers(at: Point): boolean } {
+  const box = get('day-stands').getBoundingClientRect(), up = box.left < 24 && box.right > screen.width - 24, low = get('day-pick').getBoundingClientRect().bottom, half = up && box.top > low ? (low + box.top) / 2 : screen.height / 2;
+  return { middle: [up ? screen.width / 2 : (box.right + screen.width) / 2, half], covers: ([x, y]) => x > box.left - 20 && x < box.right + 20 && y > box.top - 20 && y < box.bottom + 20 };
+}
+
+/** Flies to a thing so that it stands in the part of the screen that the panel leaves free. A view that is close enough keeps its height, but a hall is shown whole. */
+function showTarget(t: Target): void {
+  const wide = Math.max(1, 1 / limits().aspect), box = boxOf(t.ring), { middle } = clearOf(), there = { ...goal, x: t.x, z: t.z, height: t.kind === 'hall' ? Math.min(STANDS.press.far, Math.max(box.length, box.width) * STANDS.press.hall * wide) : Math.min(goal.height, STANDS.press.near * wide) };
+  go(panView(there, middle[0] - screen.width / 2, middle[1] - screen.height / 2, screen, settings));
+}
+
+/** Opens the panel of the stands on what is pressed: a stand, a game stall, or a hall with stands in it by its roof, its walls or its marker. True when there was something to press. An empty lot only tells what it is. */
+function pressThing(at: Point, slack: number): boolean {
+  // A marker right under the pointer comes first, then what stands there, and then what is only near.
+  const close = view.height > STANDS.press.far ? null : markerAt(at, 30), on = close && Math.hypot(close.at[0] - at[0], close.at[1] - at[1]) < 14, hall = close && targets.find((t) => t.kind === 'hall' && inside(close.spot, t.ring));
+  const t = on ? hall : pressedAt(targets, view, at, screen, settings) ?? hall ?? (close ? null : pressedAt(targets, view, at, screen, settings, slack));
+  if (!t) return false;
+  if (t.kind === 'empty') return true;
+  // The mark and the panel say what it is from here on.
+  hideTip();
+  if (zoneOpen >= 0) panels.showZone(null);
+  panels.showStand(t.kind === 'stand' ? { kind: 'stand', id: onLot[t.key as number]!.id } : t.kind === 'hall' ? { kind: 'hall', building: t.key as string } : { kind: 'stall', stall: t.key as number, name: targetName(t) });
+  // What was pressed may be behind the panel now.
+  if (clearOf().covers(pixelOf(goal, [t.x, 2, t.z], screen, settings))) showTarget(t);
+  return true;
+}
+
 /** Fills the list under the search box. */
 function showFound(): Place[] {
   const list = searchPlaces(places, find.value, 30), typed = find.value.trim() !== '';
@@ -255,7 +311,7 @@ function showFound(): Place[] {
     button.type = 'button';
     kind.textContent = p.kind;
     button.append(p.name, kind);
-    button.addEventListener('click', () => choose(p));
+    button.addEventListener('click', (e) => choose(p, e.detail === 0));
     item.append(button);
     return item;
   }));
@@ -265,15 +321,24 @@ function showFound(): Place[] {
   return list;
 }
 
-function choose(p: Place): void {
+/** Flies to a place that was found. A food stand opens its panel too, and the keyboard goes there when it made the choice. */
+function choose(p: Place, keys: boolean): void {
   find.value = p.name;
   found.hidden = true;
+  if (p.stand !== undefined) {
+    const pick: StandPick = { kind: 'stand', id: p.stand }, target = targetOf(pick);
+    if (zoneOpen >= 0) panels.showZone(null);
+    panels.showStand(pick, keys);
+    if (target) showTarget(target);
+    if (!keys) canvas.focus({ preventScroll: true });
+    return;
+  }
   flyTo(p);
   canvas.focus({ preventScroll: true });
 }
 find.addEventListener('input', showFound);
 find.addEventListener('focus', () => { find.select(); });
-get('search').addEventListener('submit', (e) => { e.preventDefault(); const first = showFound()[0]; if (first) choose(first); });
+get('search').addEventListener('submit', (e) => { e.preventDefault(); const first = showFound()[0]; if (first) choose(first, true); });
 get('search').addEventListener('keydown', (e) => { if (e.key === 'Escape') { found.hidden = true; find.focus(); } });
 document.addEventListener('pointerdown', (e) => { if (!get('search').contains(e.target as Node)) found.hidden = true; });
 
@@ -400,13 +465,14 @@ function fail(text: string): void { get('notice').textContent = text; get('notic
 /** Builds the fair once the page has had a chance to draw. */
 function open(): void {
   try {
-    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeSetting(location.search));
+    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeOf, onLot);
   } catch (error) {
     console.error(error);
     return fail('This browser cannot show the 3D view. WebGL may be turned off.');
   }
   world.onChange = () => { stale = true; };
   world.resize(screen);
+  world.mark(picked, goal.height);
   setCrowd(crowd);
   get('notice').hidden = true;
   setNight(nightGoal === 1);

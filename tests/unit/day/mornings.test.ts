@@ -27,6 +27,8 @@ const FAIRS = [fair(2, HALF), fair(1, NONE), fair(3, NONE), fair(17, NONE), fair
 const ORDERS: KeptOrder[] = [{ day: 0, hour: 3, order: { kind: 'officers', zone: 2, to: 0 } }, { day: 3, hour: 2, order: { kind: 'staff', from: 'gate', to: 'maintenance', people: 10 } }, { day: 6, hour: 8, order: { kind: 'closeGrounds', hour: 12 } }];
 const nameOf = (s: Settings): string => `seed ${s.seed}, ${s.start}, ${s.manager}, ${s.plan ? 'thin' : 'his own'}`;
 const days = async (s: Settings, orders: KeptOrder[] = []): Promise<PlayedDay[]> => { const list: PlayedDay[] = []; await playSeason(s, { onDay: (d) => list.push(d) }, undefined, orders); return list; };
+/** What the grounds say of the things a night left: the words of the season page, but for a stand, which has a name there. */
+const tellAt = (c: DayController, found: PlayedDay['found']): string[] => found.map((f) => { if (f.kind !== 'stand') return foundText(f); const { name } = c.lots.stands.find((s) => s.id === f.stand)!; return foundText(f).replace(/ a stand .* was broken into/, ` ${name} was broken into`); });
 const billOf = (d: PlayedDay): number => d.found.reduce((sum, f) => sum + f.cost, 0);
 
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -40,7 +42,7 @@ describe('a quiet night', () => {
       const played = await days(s), c = new DayController(s);
       for (let d = 1; d <= LAST; d++) {
         // An evening with trouble was no quiet night, even when nothing was found after closing: the morning says only that.
-        const finds = played[d - 1]!.found.map(foundText), trouble = played[d - 1]!.result.incidents.length > 0, short = shortText(played[d - 1]!.result.overnight!.short, finds.length === 0, played[d - 1]!.found.map((f) => f.zone)), wanted = [...(finds.length > 0 ? finds : [trouble ? NOTHING : QUIET]), ...(short ? [short] : [])];
+        const finds = tellAt(c, played[d - 1]!.found), trouble = played[d - 1]!.result.incidents.length > 0, short = shortText(played[d - 1]!.result.overnight!.short, finds.length === 0, played[d - 1]!.found.map((f) => f.zone)), wanted = [...(finds.length > 0 ? finds : [trouble ? NOTHING : QUIET]), ...(short ? [short] : [])];
         if (finds.length > 0) found++; else if (trouble) afterTrouble++; else quiet++;
         c.open(d); expect(c.morning, `${nameOf(s)}, day ${d + 1}`).toEqual(wanted); expect(told(c).slice(0, -1)).toEqual(wanted);
         c.goTo(1); expect(c.morning).toEqual(wanted); expect(told(c).slice(0, -1)).toEqual(wanted);

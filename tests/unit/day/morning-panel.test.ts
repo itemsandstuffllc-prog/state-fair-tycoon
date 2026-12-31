@@ -55,7 +55,8 @@ describe('a day that arrives with something found after closing', () => {
     const expectNews = (v: Visit): void => { expect(v.isOpen()).toBe(true); expect(v.page.get('day-hour-open').attributes.get('aria-pressed')).toBe('true'); expect(v.says()).toMatch(/^Overnight /); expect(v.panel.below.some((e) => e.dataset.first === 'story')).toBe(true); };
     it('opens the panel when the address brings it, with or without its first hour named', () => {
       for (const q of [`${SEED2}&day=9`, `${SEED1}&day=3`, `${SEED1}&day=3&clock=9`]) expectNews(visit(q, { phone }));
-      expect(visit(`${SEED1}&day=3`, { phone }).says()).toContain('a stand on the Midway was broken into');
+      const v = visit(`${SEED1}&day=3`, { phone }), hit = v.day.foodStands.stands.find((s) => s.found.includes(2))!;
+      expect(v.says()).toContain(`${hit.name} was broken into`);
     });
     it('opens it when a link of the season page brings it', () => {
       const { settings } = readDay(SEED2);
@@ -261,7 +262,7 @@ describe('the evening before', () => {
       const none = evening(search, d, [], phone), some = evening(search, d, [FIND, MESS], phone);
       expect(some.pages).toEqual(none.pages);
       expect(none.v.day.day).toBe(d);
-      Object.assign(night, { day: d, finds: [FIND, MESS] }); some.v.pick(d + 1); expect(some.v.isOpen()).toBe(true); expect(some.v.says()).toContain('Overnight a stand on the Midway was broken into');
+      Object.assign(night, { day: d, finds: [FIND, MESS] }); some.v.pick(d + 1); expect(some.v.isOpen()).toBe(true); expect(some.v.says()).toContain(`Overnight ${some.v.day.lots.stands.find((s) => s.id === FIND.stand)!.name} was broken into`);
       Object.assign(night, { day: d, finds: [] }); if (none.v.isOpen()) none.v.shut(); none.v.pick(d + 1); expect(none.v.isOpen()).toBe(false);
     }
   }, 30_000);

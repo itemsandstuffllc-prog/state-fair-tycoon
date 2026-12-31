@@ -7,7 +7,7 @@ import type { BalanceSwitch, DayContext, DayResult, FairState, FaultBoard, Polic
 import { crowdIn } from '../crowd/numbers.ts';
 import type { HourCrowd } from '../crowd/numbers.ts';
 import { beforeMorning, morningBill } from '../day-report.ts';
-import { NOTHING_FOUND, QUIET_NIGHT, foundText, shortText } from '../labels.ts';
+import { NOTHING_FOUND, QUIET_NIGHT, brokenText, foundText, shortText } from '../labels.ts';
 import { bookDay, foundAfter, openFair, policyFor } from '../season-run.ts';
 import type { PlayedDay } from '../season-run.ts';
 import type { Settings } from '../settings.ts';
@@ -23,6 +23,9 @@ import type { Given, Order } from './orders.ts';
 import { booksSoFar, easeReading, readHour } from './readings.ts';
 import type { Reading } from './readings.ts';
 import { calledOff } from './show.ts';
+import { standsInZones } from './fault-places.ts';
+import { placeStands } from './stand-lots.ts';
+import type { PlacedStand, StandLots } from './stand-lots.ts';
 import { standBook } from './stands.ts';
 import type { StandBook } from './stands.ts';
 import { storyOf } from './story.ts';
@@ -59,6 +62,10 @@ export class DayController {
   version = 0;
   /** The finished day, as the season page reports it but for what the next morning finds: nobody knows that yet. What its own morning found is with it as a bill. Null until 23:00. */
   report: PlayedDay | null = null;
+  /** Where every food stand of the fair stands and what it is called. */
+  readonly lots: StandLots;
+  /** The outdoor ones by the simulation's zone, for the names on the To fix list. */
+  readonly standZones: readonly (readonly PlacedStand[])[];
   private asked: Settings;
   private readonly opening: FairState;
   private policy: Policy;
@@ -86,6 +93,8 @@ export class DayController {
     this.asked = settings;
     this.kept = [...orders];
     this.opening = openFair(settings, rules);
+    this.lots = placeStands(this.opening);
+    this.standZones = standsInZones(this.lots);
     this.policy = policyFor(settings, this.opening);
     this.before = [beginSeason(this.opening, this.policy)];
     this.contexts = this.before[0]!.contexts;
@@ -119,7 +128,7 @@ export class DayController {
   /** Every food stand as the player may know it after the last hour played. It is worked out when somebody asks, and stays the same until the next hour, or the end of the day. A night is in it from the morning after. */
   get foodStands(): StandBook {
     const { over } = this;
-    if (this.standsNow?.over !== over) this.standsNow = { over, book: standBook({ opening: this.opening, policy: this.policy, days: this.before[this.day]!.days, books: this.books, was: this.booksWere, crowd: this.crowds.at(-1) ?? null, over, board: boardOf(this.state) }) };
+    if (this.standsNow?.over !== over) this.standsNow = { over, book: standBook({ opening: this.opening, policy: this.policy, days: this.before[this.day]!.days, books: this.books, was: this.booksWere, crowd: this.crowds.at(-1) ?? null, over, board: boardOf(this.state), lots: this.lots }) };
     return this.standsNow.book;
   }
 
@@ -130,7 +139,7 @@ export class DayController {
   private waiting(): FaultOrder[] { return faultsIn(this.queue); }
 
   /** The list as the player may see it, in words, with the waiting orders counted in. Null on days when it does not matter. */
-  get list(): FixList | null { const b = this.planned; return b && matters(b) ? listOf(this.placed(b)) : null; }
+  get list(): FixList | null { const b = this.planned; return b && matters(b) ? listOf(this.placed(b), this.standZones) : null; }
 
   /** A board with the zone of every restroom that was damaged overnight, as its morning told it. The simulation leaves the zone out at a fair whose restrooms it does not run one by one. */
   private placed(b: FaultBoard): FaultBoard {
@@ -139,7 +148,7 @@ export class DayController {
   }
 
   /** What an order about the list would change, on top of those that are waiting. Nothing is ordered. */
-  preview(order: FaultOrder): Preview { return previewOf(this.state, this.waiting(), order); }
+  preview(order: FaultOrder): Preview { return previewOf(this.state, this.waiting(), order, this.standZones); }
 
   /** The list as it stood after an hour of today, or null when the rules have none. */
   boardAfter(hour: number): FaultBoard | null { const s = this.states[hour + 1]; return s ? boardOf(s) : null; }
@@ -148,7 +157,7 @@ export class DayController {
   get carried(): string[] { return carriedWords(this.stands[this.day]!, this.states[0]!, this.kept.filter((o) => o.day === this.day - 1).map((o) => o.order)); }
 
   /** What the night before left, in a sentence for each thing, at 9:00 and through the first hour. Empty after a quiet night and later in the day. */
-  get found(): string[] { return this.readings.length > 1 ? [] : foundAfter(this.before[this.day]!).map(foundText); }
+  get found(): string[] { return this.readings.length > 1 ? [] : foundAfter(this.before[this.day]!).map((f) => { const stand = f.kind === 'stand' && this.lots.stands.find((s) => s.id === f.stand); return stand ? brokenText(stand.name, f.cost) : foundText(f); }); }
 
   /** What the morning tells of the night before, at 9:00 and through the first hour: what was found, or that nothing was. After an evening with trouble it does not call the night quiet. Last come the zones that were short of officers that evening, those in which something was found first. Empty on day one, later in the day and where the rules have no nights. */
   get morning(): string[] {
@@ -259,7 +268,7 @@ export class DayController {
 
   /** Puts an order among those that wait for the next hour. */
   private wait(order: Order): boolean {
-    const queue = queued(this.queue, order, this.state);
+    const queue = queued(this.queue, order, this.state, this.standZones);
     if (!queue) return false;
     this.queue = queue;
     this.version++;
@@ -292,7 +301,7 @@ export class DayController {
       this.stories.push(storyOf({
         reading, before: this.readings.at(-2) ?? null, weather: this.context, concert: inputs.hallGuests, show: now.show, kind: inputs.policy.show, off: calledOff(this.state), closeHour: now.closeHour,
         changes: orders, incidents: now.incidents.filter((i) => i.hour === reading.hour), effects: effectsOf(was, this.state, crowd, change),
-        news: now.shake ? newsOf(boardOf(was)!, boardOf(this.state)!) : null,
+        news: now.shake ? newsOf(boardOf(was)!, boardOf(this.state)!, this.standZones) : null,
       }));
     }
     if (dayOver(this.state) && !this.report) {

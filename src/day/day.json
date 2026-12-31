@@ -24,5 +24,6 @@
     ]
   },
   "steps": { "staff": 5, "lots": 3, "officers": 60 },
+  "lots": { "order": 7919, "names": 104729 },
   "zones": ["gate-plaza", "food-row", "midway", "painted-pony-district", "barns-and-exhibits", "concert-hall"]
 }

@@ -6,17 +6,24 @@ import { TIERS, rateFor, settle, side } from '@sim/core/vendors.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import type { HourCrowd } from '../crowd/numbers.ts';
 import { FOOD_LINE_LABELS } from '../labels.ts';
+import { standFor, standsInZones } from './fault-places.ts';
+import { paceOf, termsOf } from './stand-books.ts';
+import type { StandSold, StandTerms } from './stand-books.ts';
+import { placeStands } from './stand-lots.ts';
+import type { StandLot, StandLots } from './stand-lots.ts';
 import data from './stands.json';
 
 // What the simulation has on one food stand. It counts food by the hour for all stands of a kind on one side of the hall doors, and has one rule that splits such a total
 // over the stands. The same rule splits each hour here, so the stands always add up to what the fair sold, and at the end to the books of the season.
-// The mood belongs to whole days. A stand has a kind of lot and no spot on the map, so nothing here says where one stands.
+// The mood belongs to whole days. Which lot a stand has and what it is called comes from stand-lots.ts.
 
 /** Who a stand is. Nothing of it changes during a season. */
 export interface StandInfo {
   id: number;
-  /** What it sells, with a number when others sell the same. The simulation has no name for it. */
-  name: string; food: string;
+  /** What it is called, the words on its sign, and what it sells. */
+  name: string; sign: string; food: string;
+  /** Where it stands, or null when the map has no lot for it. */
+  at: StandLot | null;
   /** 0 for pop-ups up to 3 for signature stands. */
   grade: number;
   lot: LotKind;
@@ -24,10 +31,12 @@ export interface StandInfo {
   side: number; category: number; kind: string;
   /** The fair's share of what it sells, and what that would be at the usual rate. */
   rate: number; usual: number;
+  /** What it owes and needs for the whole season. */
+  terms: StandTerms;
 }
 
-/** Dollars that a stand sold and what the fair kept of them. */
-export interface StandMoney { sales: number; share: number }
+/** Dollars that a stand sold, what the fair kept of them, and what deal portions cost the stand on top, where that is counted. */
+export type StandMoney = StandSold;
 /** The money of a stand for the last hour played, for the day and for the season so far. */
 export interface StandSums { hour: StandMoney; today: StandMoney; season: StandMoney }
 
@@ -44,6 +53,10 @@ export interface StandNow extends StandInfo, StandSums {
   causes: StandCause[];
   /** The days on whose mornings it was found broken into. */
   found: number[];
+  /** The whole season as the days so far point to, or null until a day has been played. */
+  pace: StandMoney | null;
+  /** True while the To fix list names it as shut. */
+  listed: boolean;
 }
 
 /** Every food stand at one moment, with what is only known of all of them. */
@@ -69,19 +82,18 @@ export interface StandSource {
   /** True once the clock has come to the end of the day. The last hour is played as it begins, and until it has gone by nobody has added up the day. */
   over: boolean;
   board: FaultBoard | null;
+  /** Where the stands are, when that has been worked out already. */
+  lots?: StandLots;
 }
 
-const capital = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-
-/** Every food stand of a fair, in the simulation's order. Those that sell the same are numbered in that order. */
-export function standsIn(opening: FairState, policy: Policy): StandInfo[] {
-  const p = houseRules(opening, policy), usual = { ...p, commission: T.vendors.defaultCommission, primeOffset: T.vendors.primeOffset }, seen = new Map<number, number>();
-  return opening.vendors.map((v) => {
-    const food = T.items.list[v.item]![0] as string, number = (seen.get(v.item) ?? 0) + 1, many = opening.vendors.filter((w) => w.item === v.item).length;
-    seen.set(v.item, number);
+/** Every food stand of a fair, in the simulation's order, with its name and its lot. */
+export function standsIn(opening: FairState, policy: Policy, { stands }: StandLots = placeStands(opening)): StandInfo[] {
+  const p = houseRules(opening, policy), usual = { ...p, commission: T.vendors.defaultCommission, primeOffset: T.vendors.primeOffset };
+  return opening.vendors.map((v, i) => {
+    const { name, sign, food, lot } = stands[i]!;
     return {
-      id: v.id, name: many > 1 ? `${capital(food)} ${number}` : capital(food), food, grade: TIERS.indexOf(v.tier), lot: v.lot, side: side(v), category: v.category, kind: FOOD_LINE_LABELS[side(v)]![v.category]!,
-      rate: rateFor(v, p), usual: rateFor(v, usual),
+      id: v.id, name, sign, food, at: lot, grade: TIERS.indexOf(v.tier), lot: v.lot, side: side(v), category: v.category, kind: FOOD_LINE_LABELS[side(v)]![v.category]!,
+      rate: rateFor(v, p), usual: rateFor(v, usual), terms: termsOf(v, p),
     };
   });
 }
@@ -92,18 +104,19 @@ export function causesOf({ causes, broken = 0 }: VendorMood): StandCause[] {
 }
 
 /** The stands as they are after the last hour played. */
-export function standBook({ opening, policy, days, books, was, crowd, over, board }: StandSource): StandBook {
+export function standBook({ opening, policy, days, books, was, crowd, over, board, lots = placeStands(opening) }: StandSource): StandBook {
   // A night is known from the morning after it. The books of today never have one, and this makes sure of it.
   const told = (d: DayResult): DayResult => { const { overnight: _, ...rest } = d; return rest; }, now = books && told(books);
-  const sums = (list: readonly DayResult[]): StandMoney[] => settle(opening, policy, [...list]).map((s) => ({ sales: s.gross, share: s.commission }));
+  const sums = (list: readonly DayResult[]): StandMoney[] => settle(opening, policy, [...list]).map((s) => ({ sales: s.gross, share: s.commission, deals: s.dealCost }));
   const season = sums(now ? [...days, now] : days), today = sums(now ? [now] : []), before = sums(was ? [told(was)] : []);
-  const judged = over && now ? [...days, now] : days, moods = judged.length > 0 ? vendorMoods(opening, policy, judged) : null;
-  const open = board?.faults.filter((f) => (f.kind === 'late' || f.kind === 'check') && f.state !== 'done') ?? [];
+  const judged = over && now ? [...days, now] : days, moods = judged.length > 0 ? vendorMoods(opening, policy, judged) : null, pace = paceOf(opening, policy, judged);
+  const open = board?.faults.filter((f) => (f.kind === 'late' || f.kind === 'check') && f.state !== 'done') ?? [], zones = standsInZones(lots), listed = new Set(open.map((f) => standFor(f, zones)?.id));
   return {
-    stands: standsIn(opening, policy).map((s, i): StandNow => ({
-      ...s, season: season[i]!, today: today[i]!, hour: { sales: today[i]!.sales - before[i]!.sales, share: today[i]!.share - before[i]!.share },
+    stands: standsIn(opening, policy, lots).map((s, i): StandNow => ({
+      ...s, season: season[i]!, today: today[i]!, hour: { sales: today[i]!.sales - before[i]!.sales, share: today[i]!.share - before[i]!.share, deals: today[i]!.deals! - before[i]!.deals! },
       line: crowd ? crowd.waits.food[s.side]![s.category]! : null, mood: moods?.[i]!.mood ?? null, causes: moods ? causesOf(moods[i]!) : [],
       found: days.filter((d) => d.overnight?.finds.some((f) => f.kind === 'stand' && f.stand === s.id)).map((d) => d.day + 1),
+      pace: pace?.[i] ?? null, listed: listed.has(s.id),
     })),
     own: { count: ownStandCount(policy), today: now?.ownSales ?? 0 },
     shut: open.length, checks: open.filter((f) => f.kind === 'check').length, storm: crowd?.storm ?? false, moodDay: judged.at(-1)?.day ?? null,
@@ -112,6 +125,6 @@ export function standBook({ opening, policy, days, books, was, crowd, over, boar
 
 /** The money of a stand part of the way through the hour, as the panel of a zone counts its own: as much of the hour as has gone by. */
 export function easeMoney({ hour, today, season }: StandSums, share: number): StandSums {
-  const less = (m: StandMoney): StandMoney => ({ sales: m.sales - hour.sales * (1 - share), share: m.share - hour.share * (1 - share) });
+  const less = (m: StandMoney): StandMoney => ({ sales: m.sales - hour.sales * (1 - share), share: m.share - hour.share * (1 - share), ...(m.deals === undefined ? {} : { deals: m.deals - (hour.deals ?? 0) * (1 - share) }) });
   return { hour: { sales: hour.sales * share, share: hour.share * share }, today: less(today), season: less(season) };
 }

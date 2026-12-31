@@ -325,9 +325,9 @@ describe('nothing hidden is ever shown', () => {
         c.goTo(h);
         const hidden = c.state.now.shake!.faults.filter((f) => !f.shown && !f.known), list = c.list;
         const orders: FaultOrder[] = (faultBoard(c.state)!.faults).flatMap((_, p) => (['now', 'next', 'callIn'] as const).map((how): FaultOrder => ({ kind: 'fix', how, place: p }))).concat([{ kind: 'overtime', on: true }]).filter((o) => canOrder(o, faultBoard(c.state)));
-        const previews = orders.map((o) => previewOf(c.state, [], o)), clear = known(c.state);
-        expect(list).toEqual(matters(faultBoard(clear)!) ? listOf(faultBoard(clear)!) : null);
-        expect(previews).toEqual(orders.map((o) => previewOf(clear, [], o)));
+        const previews = orders.map((o) => previewOf(c.state, [], o, c.standZones)), clear = known(c.state);
+        expect(list).toEqual(matters(faultBoard(clear)!) ? listOf(faultBoard(clear)!, c.standZones) : null);
+        expect(previews).toEqual(orders.map((o) => previewOf(clear, [], o, c.standZones)));
         // A place past the end of the list is refused, so nobody can sound out what is there.
         for (let k = 0; k < hidden.length; k++) expect(c.order({ kind: 'fix', how: 'now', place: faultBoard(c.state)!.faults.length + k })).toBe(false);
         const text = JSON.stringify([list, previews, c.stories, c.queue, c.done, c.orders]);

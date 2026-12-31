@@ -18,13 +18,18 @@
     "longLines": "A stand that failed its health check is still shut. A crew can put it right from the To fix list.",
     "broken": "Enough officers in the evening, set under Changes, make another break-in less likely."
   },
-  "orders": { "name": "By name", "mood": "Lowest mood first", "sales": "Most sold today" },
+  "orders": { "name": "By name", "food": "By what they sell", "mood": "Lowest mood first", "sales": "Most sold today" },
   "labels": {
     "title": "Stands", "all": "All stands", "order": "Order", "grade": "grade {grade} of 4", "owner": "Its owner runs it, not the fair.",
-    "tie": "The food stands, by what they sell. The books do not say which sign on the map is whose.",
+    "intro": "Every food stand of the fair. Pick one here, or press it on the map.",
+    "games": "The game stalls are run by the carnival and have no books of their own yet.",
+    "views": "What to show", "view": { "list": "The list", "books": "The books" },
+    "at": "Lot {number}, {row}.", "inside": "In {building}, {row}.", "nowhere": "The map has no lot left for it.", "sign": "Its sign reads {sign}.",
+    "show": "Show on the map", "hall": "In {building}", "nobody": "No food stand is in here this season.", "stall": "A game stall.",
+    "listed": "The To fix list names this one as shut. The books do not tell which stand is shut, so it still has its part of the sales here.",
     "own": "The fair runs {count} more of its own. The books count those all together: {sales} today.",
     "brokenNow": "broken into overnight",
-    "sales": "Sales", "share": "The fair's {rate}", "hour": "This hour", "today": "Today", "season": "Season so far",
+    "sales": "Sales", "share": "The fair's {rate}", "hour": "This hour", "today": "Today",
     "split": "The fair counts all sales of one kind together ({kind}). Each stand's part is worked out by how well it draws.",
     "shut": "{count} shut on the To fix list. What that loses is spread over all of them.", "shutOne": "1 stand is", "shutMany": "{count} stands are",
     "line": "Line", "noLine": "No long line", "minutes": "min", "lineNote": "for all stands of that kind",
@@ -32,6 +37,15 @@
     "mood": "Mood", "noMood": "Nobody knows yet. The first mood is worked out when the first day is over.", "from": "Worked out at the end of {day}. A new one comes when the day is over.", "fromFound": "Worked out at the end of {day}, and again with what this morning found.", "fromToday": "Worked out just now, at the end of the day.",
     "weighs": "What weighs on it", "point": "point", "points": "points", "apart": "Each is what it takes away on its own, so they need not add up.",
     "nothing": "Nothing weighs on it. About {always} in 100 stands leave every winter whatever the fair does.", "rest": "The rest comes down to what it takes home against what it needs.", "books": "It comes down to what the stand takes home against what it needs.",
+    "statement": "Profit and loss", "soFar": "So far", "pace": "At this pace", "left": "What is left", "supplies": "Food and supplies", "deals": "Extra cost of deal days",
+    "fixed": "Fixed costs", "whole": "whole season", "stay": { "hookup": "Hookup fee, paid to the fair", "off": "Lodging off the grounds", "none": "Lodging or hookup" },
+    "takes": "What it takes home", "needs": "What it needs to come back", "gap": "Difference",
+    "fair": "What the fair has from it", "shareLine": "Its share of the sales", "fee": "Hookup fee", "both": "Together",
+    "grain": "Sales, the fair's share and supplies are counted by the hour. Fixed costs, lodging and what it needs are for the whole season, and the season's costs are taken off in full from the first day.",
+    "paceNote": "The pace goes by the whole days so far. Early on, for a stand that sells less than in its usual year, it goes partly by that year.", "noPace": "The pace is known once the first day is over.",
+    "weigh": "Its mood counts this season for {now} in 100 and the years before for the rest.",
+    "columns": { "name": "Stand", "grade": "Grade", "today": "Today", "season": "Season", "share": "The fair's share", "takes": "Takes home at this pace", "needs": "Needs" },
+    "total": "All {count} stands", "booksNote": "Sales and the fair's share are so far this season. Takes home is what a stand would have left of the whole season at this pace, after all its costs, and is known once the first day is over. Needs is the take-home it needs from the whole season to come back.",
     "back": "Back next season", "backNote": "Going by the days so far, on this season's terms.", "in100": "about {count} in 100"
   }
 }

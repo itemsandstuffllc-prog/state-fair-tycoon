@@ -12,18 +12,29 @@ import { STANDS } from './style.ts';
 export type Grade = 1 | 2 | 3 | 4;
 export const GRADES: readonly Grade[] = [1, 2, 3, 4];
 
+/** The grade of the stand on a lot, by the lot's place in the count, or null for a lot that stands empty. The market booths are counted after the last lot. */
+export type GradeOf = (index: number) => Grade | null;
+/** What stands on a lot of a fair: its grade and the words on its sign. Null for an empty lot. */
+export type OnLot = readonly ({ grade: Grade; sign: string } | null)[];
+
 /** Everything that decides what a stand looks like. The family is what it is, such as a truck, and the type is its body. The index is its place in the count of all stands. Colours are #rrggbb and already faded by the grade. */
 export interface StandLook { family: string; type: string; sign: string; main: string; second: string; body: string; grade: Grade; index: number }
 
 const pick = <T>(list: readonly T[], i: number): T => list[i % list.length]!;
 
-/** Until the game supplies grades, every stand has the one from stands.json. */
+/** The grade from stands.json, for whatever the game gives none: the market booths, and every stand on a page without a fair. */
 export const plainGrade = (): Grade => STANDS.grade as Grade;
 
 /** The grades that the page's address asks for, one for all stands, such as stands=4. Without it, or with one that makes no sense, they have their own. */
 export function gradeSetting(query: string): (index: number) => Grade {
   const asked = Number(new URLSearchParams(query).get('stands'));
   return GRADES.includes(asked as Grade) ? () => asked as Grade : plainGrade;
+}
+
+/** The grades of a fair's stands on their lots. An address that asks for one grade for all changes how good they look, and leaves an empty lot empty. */
+export function gradesOn(onLot: OnLot, query = ''): GradeOf {
+  const asked = gradeSetting(query);
+  return (index) => (index >= onLot.length ? asked(index) : onLot[index] ? (asked === plainGrade ? onLot[index]!.grade : asked(index)) : null);
 }
 
 /** The body of a stand of a family, from its place in the count, its grade and a seed. How often each body turns up at each grade is in stands.json. */
@@ -136,7 +147,18 @@ export function drawStand(p: Parts, look: StandLook, size = 1, words = ''): void
   }, STANDS.scale * size);
 }
 
-/** Draws all the stands. Their number in the list picks their looks and their names. Until the game supplies grades, all have the one from stands.json. */
-export function drawStands(p: Parts, stands: readonly Copy[], names: readonly { sign: string; grade: number }[] = [], gradeOf: (index: number) => Grade = plainGrade): void {
-  stands.forEach((s, i) => place(p, s.x, 0, s.z, s.turn, () => drawStand(p, standLook(i, gradeOf(i)), s.scale, standName(i, gradeOf(i), names))));
+/** Marks out a lot that nobody has taken: worn ground with a line round it and a peg at each corner. */
+export function drawEmptyLot(p: Pick<Parts, 'solid'>, size = 1): void {
+  const { wide, deep, line, peg, high, ground, ink, wood } = STANDS.empty, w = (wide * size) / 2, d = (deep * size) / 2, m = p.solid;
+  m.sheet([[-w, -d], [w, -d], [w, d], [-w, d]], high, ground);
+  for (const s of [-1, 1]) { m.sheet([[-w, s * d - line], [w, s * d - line], [w, s * d + line], [-w, s * d + line]], high * 1.5, ink); m.sheet([[s * w - line, -d], [s * w + line, -d], [s * w + line, d], [s * w - line, d]], high * 1.5, ink); }
+  for (const x of [-w, w]) for (const z of [-d, d]) m.box(peg, peg * 4, peg, x, 0, z, wood);
+}
+
+/** Draws all the stands. Their number in the list picks their looks, and their names where `signs` gives none. A lot without a grade stands empty. */
+export function drawStands(p: Parts, stands: readonly Copy[], names: readonly { sign: string; grade: number }[] = [], gradeOf: GradeOf = plainGrade, signs?: OnLot): void {
+  stands.forEach((s, i) => {
+    const grade = gradeOf(i);
+    place(p, s.x, 0, s.z, s.turn, () => { if (grade === null) drawEmptyLot(p, s.scale); else drawStand(p, standLook(i, grade), s.scale, signs ? signs[i]?.sign : standName(i, grade, names)); });
+  });
 }

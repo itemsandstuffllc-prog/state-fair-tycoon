@@ -20,15 +20,15 @@ const fair = (more: Partial<Settings>): Settings => ({ ...DEFAULT_SETTINGS, seed
 const total = (book: StandBook, when: 'hour' | 'today' | 'season', what: 'sales' | 'share'): number => sum(book.stands.map((s) => s[when][what]));
 
 describe('who the stands are', () => {
-  for (const start of FAIRS) it(`lists every stand of the ${start} fair once, by what it sells`, () => {
+  for (const start of FAIRS) it(`lists every stand of the ${start} fair once, with its name and its lot`, () => {
     const settings = fair({ start }), opening = openFair(settings), list = standsIn(opening, policyFor(settings, opening));
     expect(list.map((s) => s.id)).toEqual(opening.vendors.map((v) => v.id));
     expect(new Set(list.map((s) => s.name)).size).toBe(list.length);
-    list.forEach((s, i) => { const v = opening.vendors[i]!, food = T.items.list[v.item]![0]; expect(s.name.toLowerCase().startsWith(food)).toBe(true); expect(s.lot).toBe(v.lot); expect(['popup', 'local', 'established', 'iconic'][s.grade]).toBe(v.tier); });
+    list.forEach((s, i) => { const v = opening.vendors[i]!, food = T.items.list[v.item]![0]; expect(s.food).toBe(food); expect(s.at).not.toBeNull(); expect(s.lot).toBe(v.lot); expect(['popup', 'local', 'established', 'iconic'][s.grade]).toBe(v.tier); });
   });
-  it('never calls one by a sign on the map, since the simulation does not say whose is whose', () => {
-    const signs = new Set(map.signs.stands.map((s) => s.sign.toLowerCase())), day = at('seed=1&start=today');
-    for (const s of day.foodStands.stands) expect(signs.has(s.name.toLowerCase()), s.name).toBe(false);
+  it('calls each by the name that goes with the sign on its lot', () => {
+    const signs = new Set([...map.signs.stands.map((s) => s.sign), ...T.items.list.map(([food]) => String(food).toUpperCase())]), day = at('seed=1&start=today');
+    day.foodStands.stands.forEach((s, i) => { const placed = day.lots.stands[i]!; expect(signs.has(s.sign), s.sign).toBe(true); expect([s.name, s.sign, s.at]).toEqual([placed.name, placed.sign, placed.lot]); });
   });
   it('has the rate each pays, with more in the halls', () => {
     const { stands } = at('seed=1&start=today&plan=c20').foodStands;
@@ -130,8 +130,10 @@ describe('a stand that is broken into', () => {
     for (let h = 0; h <= T.calendar.hours; h++) { day.goTo(h); expect(broken(day), `hour ${h}`).toEqual([]); }
     const evening = at(`${BROKEN}&day=2&clock=23`);
     day.open(2);
-    expect(day.morning[0]).toMatch(/a stand .* was broken into/);
     const [hit, ...more] = broken(day);
+    // The morning tells it by the stand's name, which nobody knew the evening before.
+    expect(day.morning[0]).toContain(`Overnight ${hit!.name} was broken into.`);
+    expect([...evening.morning, ...evening.found].join()).not.toContain('broken into');
     expect(more).toEqual([]);
     expect(hit!.found).toEqual([2]);
     // The points are what the mood lost overnight, for this stand and for nobody else.

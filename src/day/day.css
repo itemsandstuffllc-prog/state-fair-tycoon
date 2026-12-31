@@ -207,6 +207,30 @@ body[data-motion="off"] #day-hour { transition: none; }
 #day-stands tbody td { font-weight: 700; text-align: right; }
 #day-stands tr > * { padding: 3px 0; }
 #day-stands tbody tr { border-top: 1px solid var(--line); }
+#day-stands .show { min-height: 40px; margin-top: 6px; font-size: 14px; }
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+/* The statement of a stand: the sums stand out, and the season's own amounts say so under their names. */
+.statement tr > :first-child { padding-right: 8px; }
+.statement td, .statement thead th { padding-left: 10px !important; white-space: nowrap; }
+.statement .sum th, .statement .sum td { font-weight: 800; color: var(--trim); }
+.statement .sum { border-top-color: var(--soft) !important; }
+#day-stands .statement .head { padding-top: 14px; font-weight: 700; color: var(--ink); }
+/* The books of all stands need more room than the list. */
+@media (min-width: 901px) { #day-stands:has(.books) { width: min(720px, 100vw - 384px); } }
+#day-stands .book { font-size: 13px; }
+#day-stands .book button { width: 100%; min-height: 32px; padding: 2px 4px; font-size: 13px; line-height: 1.2; text-align: left; background: none; border-color: transparent; }
+#day-stands .book thead button { min-height: 40px; font-size: 12px; font-weight: 700; text-align: right; }
+#day-stands .book thead th:first-child button { text-align: left; }
+#day-stands .book tr > * { padding: 1px 4px; }
+#day-stands .book tbody button:hover, #day-stands .book thead button:hover { background: #3f434d; }
+#day-stands .book thead th { position: sticky; top: 0; z-index: 1; background: var(--body); }
+#day-stands .book tfoot tr > * { position: sticky; bottom: -12px; padding: 8px 4px; background: var(--body); border-top: 1px solid var(--soft); font-weight: 800; }
+#day-stands .book tfoot th { padding-left: 9px; }
+#day-stands .book tfoot td { text-align: right; }
+.book [aria-sort="ascending"] button::after { content: " \2191"; }
+.book [aria-sort="descending"] button::after { content: " \2193"; }
+/* A phone has room for four columns. */
+@media (max-width: 900px) { .book [data-column="grade"], .book [data-column="today"], .book [data-column="needs"] { display: none; } }
 .causes li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; line-height: 1.3; }
 .causes li + li { border-top: 1px solid var(--line); }
 .causes b { flex: none; }

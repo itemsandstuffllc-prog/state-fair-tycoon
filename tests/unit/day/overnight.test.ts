@@ -19,6 +19,8 @@ const fair = (seed: number, night: number[], more: Partial<Settings> = {}): Sett
 const HALF = [4, 5, 8, 3, 3, 4], NONE = [0, 0, 0, 0, 0, 0];
 const days = async (s: Settings, orders: KeptOrder[] = []): Promise<PlayedDay[]> => { const list: PlayedDay[] = []; await playSeason(s, { onDay: (d) => list.push(d) }, undefined, orders); return list; };
 const at = (s: Settings, day: number, hour: number): DayController => { const c = new DayController(s); c.open(day); c.goTo(hour); return c; };
+/** What the grounds say of the things a night left: the words of the season page, but for a stand, which has a name there. */
+const tellAt = (c: DayController, found: PlayedDay['found']): string[] => found.map((f) => { if (f.kind !== 'stand') return foundText(f); const { name } = c.lots.stands.find((s) => s.id === f.stand)!; return foundText(f).replace(/ a stand .* was broken into/, ` ${name} was broken into`); });
 const FAIRS = [fair(2, HALF), fair(1, NONE), fair(3, NONE), fair(5, NONE, { start: 'today' }), fair(1, NONE, { start: 'today' }), { ...DEFAULT_SETTINGS }];
 
 describe('the morning after a night', () => {
@@ -27,7 +29,7 @@ describe('the morning after a night', () => {
     expect(c.found).toEqual([]);
     for (let d = 1; d <= LAST; d++) {
       c.open(d);
-      const told = played[d - 1]!.found.map(foundText);
+      const told = tellAt(c, played[d - 1]!.found);
       expect(c.found, `day ${d + 1}`).toEqual(told);
       c.goTo(1); expect(c.found).toEqual(told);
       c.goTo(2); expect(c.found).toEqual([]);

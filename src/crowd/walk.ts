@@ -10,7 +10,7 @@ import { LANDMARK_CAROUSEL } from '../grounds/rides.ts';
 import { boxOf, centroid, closed, inside, intoBox, lengthOf, nearestOn, pointAlong, random, turnTo } from '../grounds/shapes.ts';
 import { glasshousesOf } from '../grounds/glasshouse-plan.ts';
 import { plainGrade } from '../grounds/stands.ts';
-import type { Grade } from '../grounds/stands.ts';
+import type { GradeOf } from '../grounds/stands.ts';
 import { SHOWCASE, inFront, plainBricksOf, showcasesOf } from '../grounds/showcase-plan.ts';
 import type { Standing } from '../grounds/showcase-plan.ts';
 import { STYLE } from '../grounds/style.ts';
@@ -62,7 +62,9 @@ export class Walks {
   /** How many knots there are without those that only lead to a cover, which come last. Nobody strolls to these. */
   readonly own: number;
   private readonly map: GroundsMap;
-  private readonly gradeOf: (index: number) => Grade;
+  private readonly gradeOf: GradeOf;
+  /** Whether the stand on a lot sells drinks, meals or snacks: 0, 1 or 2. */
+  private readonly foodOn: (index: number) => number;
   private readonly zoneOf: (id: string | null | undefined) => number;
   private readonly bins = new Map<number, number[]>();
   private readonly near: Int32Array;
@@ -75,9 +77,11 @@ export class Walks {
   private readonly ways = new Map<number, Int16Array>();
   private readonly far = new Map<number, Float32Array>();
 
-  constructor(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade) {
+  /** Lays the network over a map with the stands of a fair on their lots. `foodOn` is what each sells, so that the line before it is as long as the fair's lines for that kind. */
+  constructor(map: GroundsMap, gradeOf: GradeOf = plainGrade, foodOn: (index: number) => number = (i) => CROWD.food[i % CROWD.food.length]!) {
     this.map = map;
     this.gradeOf = gradeOf;
+    this.foodOn = foodOn;
     this.zoneOf = zoneIndex(map);
     this.ground = new Ground(map, solidsOf(map, gradeOf));
     const cells = this.ground.room.length;
@@ -382,7 +386,7 @@ export class Walks {
     const nearest = (p: Point): Point => { const k = this.knots[this.about(p[0], p[1], 90)[0] ?? 0]!; return [k.x, k.z]; }, stand = G.body + 0.3;
     // Heads of lines are set before any line is laid, so that no line stands in another's way.
     const lines: (() => void)[] = [], line = (kind: PlaceKind, id: string, zone: number, head: Slot, count: number, sort = 0, inside = false): void => { if (zone < 0) return; taken.push([head.x, head.z]); lines.push(() => { taken.splice(taken.findIndex((q) => q[0] === head.x && q[1] === head.z), 1); this.add(kind, id, zone, head, this.lineFrom(head, count, taken), { line: true, sort, inside }); }); };
-    for (const s of standsIn(map, this.gradeOf)) line('stand', `${s.row}-${s.index + 1}`, zoneOf(s.zone), ahead(s.x, s.z, s.turn, s.front + stand), P.stand, CROWD.food[s.index % CROWD.food.length]!);
+    for (const s of standsIn(map, this.gradeOf)) line('stand', `${s.row}-${s.index + 1}`, zoneOf(s.zone), ahead(s.x, s.z, s.turn, s.front + stand), P.stand, this.foodOn(s.index));
     const rides = furnitureOf(map).rides, room = STYLE.rideRoom as Record<string, number>, sorts = CROWD.rides as Record<string, number>;
     const toRide = (kind: string, id: string, at: Point, r: number, zone: number): void => { const to = nearest(at), turn = turnTo([to[0] - at[0], to[1] - at[1]]), spot = [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2, 3].map((a) => ahead(at[0], at[1], turn + a, r + stand)).find((p) => this.ground.roomAt(p.x, p.z) >= G.body); if (spot) line('ride', id, zone, spot, P.ride, sorts[kind] ?? 1); };
     rides.forEach((r, i) => {
