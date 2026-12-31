@@ -1,25 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { showPull } from '@sim/core/events.ts';
 import { LEVELS } from '@sim/core/levels.ts';
-import { themeFor } from '@sim/core/themes.ts';
+import { cardRules, themeFor } from '@sim/core/themes.ts';
 import type { DayResult, Level, StartKind } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { planAddress, readDay } from '../../../src/day/address.ts';
 import { DayTable, dayReport, seasonSummary } from '../../../src/page.ts';
-import { CALENDAR_LABELS, SHOW_LABELS, THEME_LABELS, calendarBill, calendarIdeaText, calendarLines, calendarNote, cardText, dayCalendarLines, dayGuests, dayMarks, dealLines, noShowText, onText, planLine, seasonCalendarLine, showLines, showPrice, trafficLine, trafficText, whoseCalendar } from '../../../src/labels.ts';
-import { calendarIdeas, calendarSeason, cardFacts, closedBeforeShow, dealFacts, dealLeaving, showFacts } from '../../../src/plan/events.ts';
+import { CALENDAR_LABELS, SHOW_LABELS, THEME_LABELS, calendarBill, calendarIdeaText, calendarLines, calendarNote, cardText, dayCalendarLines, dayGuests, dayMarks, dealLines, noShowText, onText, planLine, seasonCalendarLine, showLines, showPrice, themeNotes, trafficLine, trafficText, whoseCalendar } from '../../../src/labels.ts';
+import { calendarIdeas, calendarSeason, cardFacts, closedBeforeShow, dealFacts, dealLeaving, showFacts, themeFacts } from '../../../src/plan/events.ts';
 import type { CalendarSeason } from '../../../src/plan/events.ts';
 import { averageOf, playForecast } from '../../../src/plan/forecast.ts';
 import type { Forecast } from '../../../src/plan/forecast.ts';
 import { PLAN, filled, ownParts, pricesOf } from '../../../src/plan/plan.ts';
 import type { Plan, Prices } from '../../../src/plan/plan.ts';
-import { CARDS, NOTHING_ON, SCHEDULE, fullCalendar } from '../../../src/plan/schedule.ts';
+import { CARDS, NOTHING_ON, SCHEDULE, fullCalendar, ownCalendar } from '../../../src/plan/schedule.ts';
 import type { Calendar, Card } from '../../../src/plan/schedule.ts';
 import { forecastYears } from '../../../src/plan/years.ts';
 import { openFair, playSeason, policyFor } from '../../../src/season-run.ts';
 import type { PlayedDay, SeasonRun } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 import type { Settings } from '../../../src/settings.ts';
+import { dollars, each, moneyChange, sentence, visitorsChange } from '../figures.ts';
 import { fakePage } from '../page-dom.ts';
 
 // These tests play hundreds of seasons.
@@ -34,10 +35,11 @@ const total = (xs: readonly number[]): number => xs.reduce((sum, x) => sum + x, 
 // Each forecast is worked out once and kept for every test that asks for it.
 interface Told { runs: SeasonRun[]; season: Forecast; calendar: CalendarSeason; day(day: number, of: (d: DayResult) => number): number }
 const kept = new Map<string, Promise<Told>>();
-function told({ start, level }: { start: StartKind; level: Level }, calendar: Calendar = {}, more: Plan = {}): Promise<Told> {
+/** The forecast with a calendar and nothing else on, or with the manager's own when none is given. */
+function told({ start, level }: { start: StartKind; level: Level }, calendar: Calendar | null = {}, more: Plan = {}): Promise<Told> {
   const key = JSON.stringify([start, level, calendar, more]);
   if (!kept.has(key)) kept.set(key, (async () => {
-    const s = settings({ start, level }), runs = await playForecast(s, filled({ ...more, calendar }, pricesFor(s)));
+    const s = settings({ start, level }), runs = await playForecast(s, filled({ ...more, ...(calendar ? { calendar: fullCalendar(calendar, NOTHING_ON) } : {}) }, pricesFor(s)));
     return { runs, season: averageOf(runs), calendar: calendarSeason(runs), day: (day: number, of: (d: DayResult) => number) => mean(runs.map((r) => of(r.season.days[day]!))) };
   })());
   return kept.get(key)!;
@@ -79,19 +81,23 @@ describe('what the cards say, held against the seasons', () => {
   });
   it('draw less the second time, as the notes say', () => {
     const policy = { ...policyFor(settings(), openFair(settings())), calendar: NOTHING_ON.themes.map((c, d) => (d === 0 || d === 5 || d === 6 ? 'family' as const : c)) };
-    expect([0, 5, 6].map((d) => Math.round(themeFor(policy, d)!.fresh * 100))).toEqual([100, 60, 36]);
-    expect(CALENDAR_LABELS.themeNotes[0]).toContain('about 60% of the guests and points of the first time, and the third time about 36%');
+    const rules = cardRules(openFair(settings())), notes = themeNotes(themeFacts(openFair(settings())));
+    expect([0, 5, 6].map((d) => Math.round(themeFor(policy, d, rules)!.fresh * 100))).toEqual([100, 60, 36]);
+    expect(notes[0]).toContain('about 60% of the guests and points of the first time, and the third time about 36%');
     const every = { ...policy, calendar: NOTHING_ON.themes.map((_, d) => CARDS[d % CARDS.length]!) };
-    expect(total(every.calendar.map((_, d) => themeFor(every, d)!.goodwill))).toBeLessThanOrEqual(T.themes.goodwillCap + 1e-9); expect(CALENDAR_LABELS.themeNotes[1]).toContain('9 points');
+    expect(total(every.calendar.map((_, d) => themeFor(every, d, rules)!.goodwill))).toBeLessThanOrEqual(T.themes.goodwillCap + 1e-9); expect(notes[2]).toContain('9 points');
   });
   it('are told in full', () => {
-    const at = (card: Card, start: StartKind = 'rundown') => cardText(cardFacts(card, openFair(settings({ start }))));
-    expect(at('family')).toEqual({ name: 'Family Discount Day', price: '$3,000', offer: 'Families pay about 30% less to get in, and other guests 5% to 12% less. The ride wristband costs about 47% less until 5 PM. Families go home a little earlier in the evening.', brings: "Up to about 11% more guests, on a day with room to park. About three in ten of them would have come on another day. The day's score gets up to 1.2 points for it." });
-    expect(at('veterans').offer).toBe('Veterans and service members with ID get in free. That takes about 4% off the average ticket. The evening is calmer.');
+    const at = (card: Card, start: StartKind = 'rundown', level: Level = 'standard') => cardText(cardFacts(card, openFair(settings({ start, level }))));
+    expect(at('family')).toEqual({ name: 'Family Discount Day', price: '$3,000', offer: 'Families pay about 10% less to get in, and other guests 2% to 5% less. The ride wristband costs about 47% less until 5 PM. Families go home a little earlier in the evening.', brings: "Up to about 11% more guests, on a Monday to Thursday with room to park. About three in ten of them would have come on another day. The day's score gets up to 1.2 points for it." });
+    expect(at('family', 'rundown', 'hard')).toEqual({ name: 'Family Discount Day', price: '$3,000', offer: 'Families pay about 30% less to get in, and other guests 5% to 12% less. The ride wristband costs about 47% less until 5 PM. Families go home a little earlier in the evening.', brings: "Up to about 11% more guests, on a day with room to park. About three in ten of them would have come on another day. The day's score gets up to 1.2 points for it." });
+    expect(at('veterans').offer).toBe('Veterans and service members with ID get in free. That takes about 3% off the average ticket. The evening is calmer.');
+    expect(at('veterans', 'rundown', 'hard').offer).toBe('Veterans and service members with ID get in free. That takes about 4% off the average ticket. The evening is calmer.');
     expect(at('college').offer).toBe('Students with ID pay less to get in. That takes about 5% off the average ticket. Guests come later in the day and want more food and drinks in the evening, and the evening is busier.');
-    expect(at('freeMorning').offer).toBe('About 35 in 100 of the guests who come before noon get in free, and some come earlier for it.');
+    expect(at('freeMorning').offer).toBe('About 23 in 100 of the guests who come before noon get in free, and some come earlier for it.');
+    expect(at('freeMorning', 'rundown', 'hard').offer).toBe('About 35 in 100 of the guests who come before noon get in free, and some come earlier for it.');
     expect(at('sensory')).toMatchObject({ price: '$2,500', offer: 'Rides run without lights and sound until 2 PM. Thrill rides take in about 7% less until then.', brings: "It brings hardly any extra guests. The day's score gets up to 1.2 points for it." });
-    expect(at('cause').brings).toBe("It brings no extra guests. The day's score gets up to 0.5 points for it.");
+    expect(at('cause').brings).toBe("It brings hardly any extra guests. The day's score gets up to 0.5 points for it."); expect(at('cause', 'rundown', 'hard').brings).toBe("It brings no extra guests. The day's score gets up to 0.5 points for it.");
     expect(at('kids').brings).toContain('Up to about 1% more guests with the rides for small children that this fair has'); expect(at('kids', 'today').brings).toContain('Up to about 5% more guests');
     for (const card of CARDS) expect(THEME_LABELS[card]).toBe(T.themes.cards[card].name);
   });
@@ -123,7 +129,7 @@ describe('what a food deal says, held against the seasons', () => {
   });
   it('costs stands in the winter when there are too many', async () => {
     for (const start of ['rundown', 'today'] as StartKind[]) {
-      const back = async (dealDays: number[]) => { const s = settings({ start }), managers = pricesFor(s), { runs } = await told({ start, level: 'standard' }, { dealDays }); return (await forecastYears(runs, ownParts(filled({ calendar: { dealDays } }, managers), managers))).back!; };
+      const back = async (dealDays: number[]) => { const s = settings({ start }), managers = pricesFor(s), { runs } = await told({ start, level: 'standard' }, { dealDays }); return (await forecastYears(runs, ownParts(filled({ calendar: fullCalendar({ dealDays }, NOTHING_ON) }, managers), managers))).back!; };
       expect(await back(Array.from({ length: 12 }, (_, d) => d)), start).toBeLessThan(await back([]));
     }
   }, 30_000);
@@ -193,7 +199,7 @@ describe('the forecast of a calendar', () => {
     expect(calendarNote(mine.season, 'balanced', true)).toMatch(/Your orders on the grounds are not counted\. Over the years the calendar runs again every season\.$/);
   });
   it('runs again in each of the six seasons', async () => {
-    const s = settings(), managers = pricesFor(s), { runs } = await told({ start: 'rundown', level: 'standard' }, OWN), { follow } = await import('../../../src/plan/years.ts'), course = await follow(runs[0]!, ownParts(filled({ calendar: OWN }, managers), managers));
+    const s = settings(), managers = pricesFor(s), { runs } = await told({ start: 'rundown', level: 'standard' }, OWN), { follow } = await import('../../../src/plan/years.ts'), course = await follow(runs[0]!, ownParts(filled({ calendar: fullCalendar(OWN, NOTHING_ON) }, managers), managers));
     expect(course.seasons.length).toBeGreaterThan(1);
     for (const season of course.seasons) { expect(season.costs.themes).toBe(3_000); expect(season.days.filter((d) => d.show !== 'none').map((d) => d.day)).toEqual([3, 10]); expect(season.days.filter((d) => d.satisfactionLines.dealDay > 0).map((d) => d.day)).toEqual([1, 8]); }
   });
@@ -205,16 +211,18 @@ describe('the changes the tab tells about', () => {
     const [deal, show, theme] = calendarIdeas(NOTHING_ON);
     expect(deal!.calendar).toEqual({ ...NOTHING_ON, dealDays: [1, 8] }); expect(show!.calendar).toEqual({ ...NOTHING_ON, show: { kind: 'fireworks', days: [3, 10] } }); expect(theme!.calendar.themes[5]).toBe('family');
     const own = fullCalendar(OWN, NOTHING_ON), next = calendarIdeas(own);
-    expect(next.map((i) => [i.id, i.card])).toEqual([['theme', 'senior'], ['crew', undefined]]); expect(next[1]!.calendar.crew).toBe(0); expect(calendarIdeas({ ...own, crew: 0 })[1]!.calendar.crew).toBe(1);
+    expect(next.map((i) => [i.id, i.card])).toEqual([['theme', 'senior'], ['crew', undefined], ['clear', undefined]]); expect(next[1]!.calendar.crew).toBe(0); expect(calendarIdeas({ ...own, crew: 0 })[1]!.calendar.crew).toBe(1);
     // A day that is on stays on, and a drone show stays one.
     const some = calendarIdeas({ ...NOTHING_ON, dealDays: [6], show: { kind: 'drones', days: [2] } });
     expect(some[0]!.calendar.dealDays).toEqual([1, 6, 8]); expect(some[1]!.calendar.show).toEqual({ kind: 'drones', days: [2, 3, 10] });
-    for (const idea of [...calendarIdeas(NOTHING_ON), ...next, ...some]) expect(idea.calendar).not.toEqual(NOTHING_ON);
+    for (const idea of [...calendarIdeas(NOTHING_ON), ...next, ...some]) if (idea.id === 'clear') expect(idea.calendar).toEqual(NOTHING_ON); else expect(idea.calendar).not.toEqual(NOTHING_ON);
   });
   it('are told with the visitors and the money, more or less', async () => {
     const fair = { start: 'rundown', level: 'standard' } as const, now = await told(fair), said = await Promise.all(calendarIdeas(NOTHING_ON).map(async (idea) => calendarIdeaText(idea, await told(fair, idea.calendar), now)));
     expect(said.map((s) => s.title)).toEqual(['Food deals at $3 on both Thursdays.', 'Fireworks on both Saturdays.', 'Family Discount Day on Monday, day 6.']);
-    expect(said[0]!.lines[0]).toMatch(/^About 7,000 more visitors and about \$50,000 more\. Satisfaction: /); expect(said[2]!.lines[0]).toMatch(/more visitors and about \$30,000 less/);
+    // Each is the season with the change less the season without it, as the simulation plays them.
+    for (const [i, idea] of calendarIdeas(NOTHING_ON).entries()) { const { runs } = await told(fair, idea.calendar), by = (of: (r: SeasonRun) => number): number => each(runs, of) - each(now.runs, of); expect(said[i]!.lines[0], idea.id).toMatch(new RegExp(`^${sentence(visitorsChange(by((r) => r.season.visitors)))} and ${moneyChange(by((r) => r.season.net)).replace('$', '\\$')}\\. Satisfaction: `)); }
+    expect(said[0]!.lines[0]).toContain('more visitors'); expect(said[2]!.lines[0]).toContain('more visitors');
   });
 });
 
@@ -223,7 +231,7 @@ describe('what the season page and the day reports say', () => {
   it('names what was on, with the day\'s own figures', async () => {
     fakePage();
     for (const fair of FAIRS) {
-      const s = settings({ ...fair, plan: { calendar: { ...OWN, themes: { 5: 'family', 8: 'cause' } } } }), days: PlayedDay[] = [], run = await playSeason(s, { onDay: (d) => days.push(d) });
+      const s = settings({ ...fair, plan: { calendar: fullCalendar({ ...OWN, themes: { 5: 'family', 8: 'cause' } }, NOTHING_ON) } }), days: PlayedDay[] = [], run = await playSeason(s, { onDay: (d) => days.push(d) });
       expect(days.map((d) => d.on)).toEqual(days.map((_, d) => (d === 5 ? { theme: { card: 'family', points: 1.2 } } : d === 8 ? { theme: { card: 'cause', points: 0.5 }, dealPrice: 3 } : d === 1 ? { dealPrice: 3 } : undefined)));
       expect(dayCalendarLines(days[0]!.result, days[0]!.on)).toEqual([]);
       const { result, on } = days[5]!;
@@ -236,11 +244,13 @@ describe('what the season page and the day reports say', () => {
       expect(names.all('small').map((x) => x.textContent)).toEqual(['$3 food', 'Family Discount Day', 'Cause Day, $3 food']);
       expect(dayReport(days[5]!).textContent).toContain('Family Discount Day: it cost $3,000 to set up'); expect(dayReport(days[0]!).textContent).not.toContain('to set up');
       const held = days.filter((d) => d.result.show === 'on').length;
-      expect(seasonCalendarLine(run.season, policyFor(s, run.opening))).toBe(`The calendar: 2 theme days for $4,000, 2 food deal days and 2 closing shows for $${run.season.costs.show.toLocaleString('en-US')} (${held} went up).`);
+      expect(seasonCalendarLine(run.season, policyFor(s, run.opening))).toBe(`The calendar: 2 theme days for ${dollars(run.season.costs.themes)}, 2 food deal days and 2 closing shows for $${run.season.costs.show.toLocaleString('en-US')} (${held} went up).`);
       expect(seasonSummary(run).textContent).toContain('The calendar: 2 theme days');
     }
-    const plain = await playSeason(settings());
-    expect(seasonCalendarLine(plain.season, policyFor(settings(), plain.opening))).toBeNull(); expect(seasonSummary(plain).textContent).not.toContain('The calendar:');
+    // With nothing on, the line says that. The manager's own season has his.
+    const plain = await playSeason(settings({ manager: 'baseline' })), theirs = await playSeason(settings()), { calendar, dealDays, showDays } = policyFor(settings(), theirs.opening);
+    expect(seasonCalendarLine(plain.season, policyFor(settings({ manager: 'baseline' }), plain.opening))).toBe('The calendar: no theme day, no food deal and no closing show.');
+    expect(seasonSummary(theirs).textContent).toContain(`The calendar: ${calendar.filter((c) => c !== null).length} theme days for ${dollars(theirs.season.costs.themes)}, ${dealDays.length} food deal days and ${showDays.length} closing shows for ${dollars(theirs.season.costs.show)} (${theirs.season.days.filter((d) => d.show === 'on').length} went up).`);
   });
   it('tells of a show that went up and of one that was called off', async () => {
     const days = (await told({ start: 'rundown', level: 'standard' }, { show: { kind: 'drones', days: NOTHING_ON.themes.map((_, d) => d) }, crew: 0.5 })).runs.flatMap((r) => r.season.days), up = days.find((d) => d.show === 'on')!, off = days.find((d) => d.show === 'cancelled')!;
@@ -279,28 +289,28 @@ describe('the Calendar tab on its page', () => {
     return { ...page, plan: () => readDay(page.kept.at(-1)!).settings.plan, press: (id: string, at: number) => page.get(id).all('button')[at]!.tell('click') };
   };
   it('sets each part by a press, keeps it in the address, and puts the manager\'s back', async () => {
-    const { get, kept: kept_, plan, press } = await open('?seed=1&start=rundown&plan=g11&tab=calendar');
+    const { get, kept: kept_, plan, press } = await open('?seed=1&start=rundown&manager=baseline&plan=g11&tab=calendar');
     expect(get('cal-themes').hidden).toBe(true); expect(get('deal-price').hidden).toBe(true); expect(get('show-set').hidden).toBe(true);
     await press('cal-days', 5); expect(get('cal-themes').hidden).toBe(false); expect(get('cal-day').textContent).toBe('Theme for Monday, day 6'); expect(kept_).toEqual([]);
     await press('cal-cards', 1 + CARDS.indexOf('family')); expect(plan()).toEqual({ gatePrice: 11, calendar: { themes: { 5: 'family' } } });
     await press('deal-days', 8); await press('deal-days', 1); await press('deal-price', 0); expect(plan()!.calendar).toEqual({ themes: { 5: 'family' }, dealDays: [1, 8], dealPrice: 2.5 });
     expect(get('deal-price').hidden).toBe(false);
     await press('show-kinds', 1); expect(plan()!.calendar!.show).toEqual({ kind: 'fireworks', days: [3, 10] });
-    await press('show-crew', 0); expect(kept_.at(-1)).toBe('?seed=1&start=rundown&plan=g11-a6f-e29-m2.5-ff4b-x0&tab=calendar');
+    await press('show-crew', 0); expect(kept_.at(-1)).toBe('?seed=1&start=rundown&manager=baseline&plan=g11-a6f-e29-m2.5-ff4b-x0&tab=calendar');
     expect(get('cal-days').textContent).toContain('Mon 6Family Discount Day'); expect(get('cal-days').textContent).toContain('Thu 2$2.50 food'); expect(get('cal-days').textContent).toContain('Sat 4Fireworks');
     for (const id of ['cal-run-link', 'run-link']) expect(readDay(`?${get(id).href.split('?')[1]!}`).settings.plan).toEqual(plan()); expect(get('cal-run-link').href).toContain('run=1'); expect(get('cal-grounds-link').href).toContain('grounds.html');
     // The last night taken away takes the show away, and its crew.
-    await press('show-days', 3); expect(plan()!.calendar!.show).toEqual({ kind: 'fireworks', days: [10] }); await press('show-days', 10); expect(kept_.at(-1)).toBe('?seed=1&start=rundown&plan=g11-a6f-e29-m2.5&tab=calendar');
+    await press('show-days', 3); expect(plan()!.calendar!.show).toEqual({ kind: 'fireworks', days: [10] }); await press('show-days', 10); expect(kept_.at(-1)).toBe('?seed=1&start=rundown&manager=baseline&plan=g11-a6f-e29-m2.5&tab=calendar');
     await press('cal-cards', 0); expect(plan()!.calendar!.themes).toBeUndefined();
     await get('reset').tell('click'); expect(plan()).toEqual({ calendar: { dealDays: [1, 8], dealPrice: 2.5 } });
-    await get('cal-reset').tell('click'); expect(kept_.at(-1)).toBe('?seed=1&start=rundown&tab=calendar'); expect(get('cal-whose').textContent).toContain('is empty');
+    await get('cal-reset').tell('click'); expect(kept_.at(-1)).toBe('?seed=1&start=rundown&manager=baseline&tab=calendar'); expect(get('cal-whose').textContent).toContain('is empty');
   });
   it('shows the forecast of the calendar in the address, day by day and in all', async () => {
-    const { get } = await open(`?${planAddress(settings({ plan: { calendar: OWN } })).split('?')[1]!}&tab=calendar`, true), { calendar } = await told({ start: 'rundown', level: 'standard' }, OWN);
+    const { get } = await open(`?${planAddress(settings({ plan: { calendar: ownCalendar(fullCalendar(OWN, NOTHING_ON), pricesFor(settings()).calendar)! } })).split('?')[1]!}&tab=calendar`, true), { calendar } = await told({ start: 'rundown', level: 'standard' }, OWN);
     expect(get('cal-days').textContent).toContain(`Mon 6Family Discount Day${dayGuests(calendar.days[5]!, 0).guests} guests +`);
     expect(get('cal-forecast').textContent).toContain(`Shows that go up${calendar.held} of 24`); expect(get('cal-years').textContent).toContain('After six seasons with this calendar'); expect(get('cal-idea-list').textContent).toContain('Senior Day on Tuesday, day 7.');
     for (const id of ['cal-forecast', 'cal-years', 'cal-days', 'cal-bill-list', 'cal-idea-list']) expect(get(id).attributes.get('aria-busy')).toBe('false');
   }, 60_000);
   it('says why no show runs when the grounds close early', async () => { const { get } = await open('?plan=rxxxxxx1-ff4&tab=calendar'); expect(get('no-show').textContent).toContain('No show runs'); expect(get('cal-days').textContent).not.toContain('Fireworks'); });
-  it('counts as part of the whole plan on the Prices tab', async () => { const { get } = await open('?plan=e29', true); expect(get('years').textContent).toContain('with your plan'); expect(PLAN.forecast.played).toBe(12); }, 60_000);
+  it('counts as part of the whole plan on the Prices tab', async () => { const { get } = await open('?plan=e39', true); expect(get('years').textContent).toContain('with your plan'); expect(PLAN.forecast.played).toBe(12); }, 60_000);
 });

@@ -45,7 +45,7 @@ describe('when the closing show is in the sky', () => {
     expect(showNow({ clock: c.clock, readings: c.readings, state: { ...c.state, now: { ...c.state.now, closeHour: HOUR + 1 } } })).toBe('fireworks');
   });
   it('is not there on a night without one, booked for another night or not at all', () => {
-    for (const [query, day] of [['seed=2&plan=ff4b', 5], ['seed=2', 4]] as const) { const c = fair(query, day); for (let hour = 0; hour <= 14; hour += 0.5) { c.goTo(hour); expect(showNow(c)).toBeNull(); } expect(told(c)).not.toMatch(SPEAKS); }
+    for (const [query, day] of [['seed=2&plan=ff4b', 5], ['seed=2&plan=f0', 4], ['seed=2', 5]] as const) { const c = fair(query, day); for (let hour = 0; hour <= 14; hour += 0.5) { c.goTo(hour); expect(showNow(c)).toBeNull(); } expect(told(c)).not.toMatch(SPEAKS); }
   });
   it('is not there once the grounds are closed', () => {
     const c = fair('seed=2&plan=ff4b', 4);

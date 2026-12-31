@@ -29,7 +29,7 @@ export interface PlayedDay {
   found: Found[];
   /** The litter that guests met on the day, from 0 for none to 1 for the most there can be. */
   litter: number;
-  /** The theme and the food deal of the day. Left out on a day with neither. */
+  /** The theme, the food deal, the act of a bill and the parade of the day, from the calendar it was played with. Left out on a day with none of them. */
   on?: OnTheDay;
   /** Only on the grounds, and only when there is one: what the fair paid on this day's morning for what the night before left. The season page has it under the day before. */
   bill?: number;
@@ -111,7 +111,7 @@ export function foundAfter({ days, nights, shake, contexts }: SeasonState): Foun
 
 /** Books a day whose hours have all been played, and gives the season a day later with the day's report. */
 export function bookDay(progress: SeasonState, day: DayState): { progress: SeasonState; played: PlayedDay } {
-  const next = closeDay(progress, day), result = next.days.at(-1)!, since = next.accident ? result.day - next.accidentDay : -1, on = onTheDay(day.inputs.policy, result.day);
+  const next = closeDay(progress, day), result = next.days.at(-1)!, since = next.accident ? result.day - next.accidentDay : -1, on = onTheDay(day.inputs.policy, result.day, day.inputs);
   return { progress: next, played: { result, context: next.contexts[result.day]!, accident: since === 0 ? 'today' : since === 1 ? 'yesterday' : 'none', found: foundAfter(next), litter: day.now.litterPain / Math.max(1, day.now.guestHours), ...(on ? { on } : {}) } };
 }
 

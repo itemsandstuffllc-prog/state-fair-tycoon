@@ -1345,6 +1345,12 @@ export class Crowd {
   /** How far it is from the place in a line that somebody comes to next to the one they leave. Over a gap it is further. */
   private apartAt(slots: readonly Slot[], at: number): number { const i = Math.min(slots.length - 1, Math.max(1, Math.ceil(at - 1e-6))), a = slots[i], b = slots[i - 1]; return a && b && at <= slots.length - 1 ? Math.max(GAP * 0.5, Math.hypot(a.x - b.x, a.z - b.z)) : GAP; }
 
+  /**
+   * The place in a line that somebody can take now: their own, or right behind whoever is ahead for as long as those have not moved up. Whoever is out of view
+   * counts as moved up as far as those ahead of them let them. For a still picture (`moved`) everybody has moved up.
+   */
+  private behind(f: number, moved = false): number { const a = this.ahead[f]!; return a < 0 ? this.goes[f]! : Math.max(this.goes[f]!, (!moved && this.shown[a] && this.lined[a] ? this.spot[a]! : this.behind(a, moved)) + 1); }
+
   /** Everybody in a line moves up, one after another: each sets off a little after whoever is ahead. */
   private closeUp(q: Queue): void {
     const { wait } = this.stepOf(q.place), folk = q.line.reduce((n, p) => n + p.folk.length, 0);
@@ -1456,7 +1462,7 @@ export class Crowd {
         let lined = 0, turnTo = this.th[f]!;
         if (line && slots && this.lined[f]) {
           // In a line everybody keeps behind whoever is ahead, and goes no further than their own place.
-          const a = this.ahead[f]!, goes = a < 0 ? this.goes[f]! : Math.max(this.goes[f]!, (this.shown[a] && this.lined[a] && !fresh ? this.spot[a]! : this.goes[a]!) + 1);
+          const goes = this.behind(f, still);
           // Whoever still walks up takes the place in mind that will be theirs, for those behind.
           if (this.lined[f] === 1) this.spot[f] = goes;
           if (fresh) { this.spot[f] = goes; this.lined[f] = 2; this.wake[f] = 0; } else if (this.lined[f] === 2 && this.spot[f]! > goes && now >= this.wake[f]!) this.spot[f] = Math.max(goes, this.spot[f]! - (Math.min(line.pace, p.pace) * dt) / this.apartAt(slots, this.spot[f]!));

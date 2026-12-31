@@ -23,7 +23,7 @@ const { friday: FRIDAY, monday: MONDAY } = T.shakedown, LAST = T.calendar.season
 const fair = (seed: number, night: number[], more: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, seed, plan: { security: { night } }, ...more });
 /** Half the balanced manager's night officers at the run-down fair, and none. */
 const HALF = [4, 5, 8, 3, 3, 4], NONE = [0, 0, 0, 0, 0, 0];
-const FAIRS = [fair(2, HALF), fair(1, NONE), fair(3, NONE), fair(17, NONE), fair(1, NONE, { start: 'today' }), { ...DEFAULT_SETTINGS }, { ...DEFAULT_SETTINGS, manager: 'greedy' as const }, fair(2, HALF, { start: 'today' })];
+const FAIRS = [fair(2, HALF), fair(1, NONE), fair(3, NONE), fair(17, NONE), fair(1, NONE, { start: 'today' }), { ...DEFAULT_SETTINGS }, { ...DEFAULT_SETTINGS, manager: 'greedy' as const }, fair(2, HALF, { start: 'today' }), fair(4, HALF), fair(19, HALF, { start: 'today' })];
 const ORDERS: KeptOrder[] = [{ day: 0, hour: 3, order: { kind: 'officers', zone: 2, to: 0 } }, { day: 3, hour: 2, order: { kind: 'staff', from: 'gate', to: 'maintenance', people: 10 } }, { day: 6, hour: 8, order: { kind: 'closeGrounds', hour: 12 } }];
 const nameOf = (s: Settings): string => `seed ${s.seed}, ${s.start}, ${s.manager}, ${s.plan ? 'thin' : 'his own'}`;
 const days = async (s: Settings, orders: KeptOrder[] = []): Promise<PlayedDay[]> => { const list: PlayedDay[] = []; await playSeason(s, { onDay: (d) => list.push(d) }, undefined, orders); return list; };

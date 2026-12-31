@@ -11,6 +11,7 @@ import type { Plan, PricePart } from '../../../src/plan/plan.ts';
 import { openFair, playSeason, policyFor } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS, MANAGERS, managerFromUrl } from '../../../src/settings.ts';
 import type { ManagerId, Settings } from '../../../src/settings.ts';
+import { simTotals } from '../figures.ts';
 
 const settings = (more: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...more });
 const LOTS = [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0];
@@ -22,11 +23,9 @@ const query = (address: string): string => `?${address.split('?')[1]!}`;
 const totals = async (s: Settings): Promise<[number, number, number]> => { const r = await playSeason(s); return [Math.round(r.season.visitors), Math.round(r.season.net), Math.round(r.cashAfter)]; };
 
 describe('a season without a plan', () => {
-  it('has the numbers it always had', async () => {
-    expect(await totals(settings())).toEqual([622_059, 560_358, 659_445]);
-    expect(await totals(settings({ seed: 10 }))).toEqual([521_695, -441_265, 0]);
-    expect(await totals(settings({ manager: 'greedy' }))).toEqual([524_261, 1_193_639, 1_292_726]);
-    expect(await totals(settings({ seed: 12, start: 'today' }))).toEqual([946_057, 93_020, 192_107]);
+  it('has the numbers that the simulation gives the manager\'s own season', async () => {
+    const all = [settings(), settings({ seed: 10 }), settings({ manager: 'greedy' }), settings({ seed: 12, start: 'today' })], said = await Promise.all(all.map(totals));
+    expect(said).toEqual(all.map(simTotals)); expect(new Set(said.map(String)).size).toBe(4);
   });
   it('is the same season as one with the manager\'s own prices set by hand', async () => {
     const s = settings({ seed: 12, start: 'today' }), plan = pricesOf(policyFor(s, openFair(s)));

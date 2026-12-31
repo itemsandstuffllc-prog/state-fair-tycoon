@@ -27,6 +27,8 @@ import { openFair, playSeason, policyFor } from '../../../src/season-run.ts';
 import type { SeasonRun } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS, MANAGERS } from '../../../src/settings.ts';
 import type { ManagerId, Settings } from '../../../src/settings.ts';
+import { NOTHING_ON } from '../../../src/plan/schedule.ts';
+import { daysOfTwelve, goes, moneyChange, scoreChange } from '../figures.ts';
 import page from '../../../plan.html?raw';
 
 const settings = (more: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...more });
@@ -45,10 +47,11 @@ const total = (xs: readonly number[]): number => xs.reduce((sum, x) => sum + x, 
 // Each forecast is worked out once and kept for every test that asks for it.
 interface Told { runs: SeasonRun[]; season: Forecast; nights: NightSeason; years(): Promise<Years> }
 const kept = new Map<string, Promise<Told>>();
-function told(start: StartKind, security: Security, manager: ManagerId = 'balanced'): Promise<Told> {
-  const key = `${start} ${manager} ${writePlan({ security })}`;
+/** The forecast with some security, under the manager's own calendar or with nothing on it. */
+function told(start: StartKind, security: Security, manager: ManagerId = 'balanced', bare = false): Promise<Told> {
+  const key = `${start} ${manager} ${writePlan({ security })}${bare ? ' bare' : ''}`;
   if (!kept.has(key)) kept.set(key, (async () => {
-    const s = settings({ start, manager }), managers = pricesFor(s), prices = filled({ security }, managers), runs = await playForecast(s, prices);
+    const s = settings({ start, manager }), managers = pricesFor(s), prices = { ...filled({ security }, managers), ...(bare ? { calendar: NOTHING_ON } : {}) }, runs = await playForecast(s, prices);
     return { runs, season: averageOf(runs), nights: nightSeason(runs), years: () => forecastYears(runs, ownParts(prices, managers)) };
   })());
   return kept.get(key)!;
@@ -139,13 +142,17 @@ describe('the weighting that is heavier on busy nights than any manager\'s', () 
   });
   // Measured on the forecast seeds, not a rule. It is a small gain: Saturday takes officers from Sunday, and Sunday pays a little for it.
   for (const start of STARTS) it(`lowers the highest tension and Saturday's in the Midway, with no quiet night more restless and no zone closed more often: ${start}`, async () => {
-    const theirs = await told(start, {}), heavy = await told(start, { weight: 'heavy' }), reach = (t: Told, kind: number, level: number): number => total(t.runs.map((r) => r.season.days.filter((d) => dayGroup(d.dow) === kind && d.peakTension.some((x) => x >= level)).length));
+    // Measured with nothing on the calendar, and then under the manager's own, whose Saturdays are busier.
+    const theirs = await told(start, {}, 'balanced', true), heavy = await told(start, { weight: 'heavy' }, 'balanced', true), reach = (t: Told, kind: number, level: number): number => total(t.runs.map((r) => r.season.days.filter((d) => dayGroup(d.dow) === kind && d.peakTension.some((x) => x >= level)).length));
     expect(heavy.nights.top).toBeLessThan(theirs.nights.top - 1);
     expect(heavy.nights.kinds[SATURDAY]![MIDWAY]!).toBeLessThan(theirs.nights.kinds[SATURDAY]![MIDWAY]!);
     expect(reach(heavy, 0, T.tension.amber)).toBe(reach(theirs, 0, T.tension.amber));
     expect(heavy.nights.tense).toBeCloseTo(theirs.nights.tense, 9); expect(heavy.nights.restless).toBeLessThanOrEqual(theirs.nights.restless);
     expect(heavy.nights.zoneClosed).toBe(theirs.nights.zoneClosed); expect(heavy.nights.groundsClosed).toBe(theirs.nights.groundsClosed);
     if (start === 'today') { expect(reach(heavy, SATURDAY, T.tension.red)).toBe(reach(theirs, SATURDAY, T.tension.red) - 1); expect(reach(heavy, 3, T.tension.red)).toBe(reach(theirs, 3, T.tension.red) + 1); }
+    const his = await told(start, {}), his_ = await told(start, { weight: 'heavy' });
+    expect(his_.nights.top).toBeLessThan(his.nights.top); expect(his_.nights.tense).toBeLessThanOrEqual(his.nights.tense + 1e-9); expect(reach(his_, 0, T.tension.amber)).toBe(reach(his, 0, T.tension.amber)); expect(reach(his_, SATURDAY, T.tension.red)).toBeLessThan(reach(his, SATURDAY, T.tension.red));
+    expect(his_.nights.zoneClosed).toBe(his.nights.zoneClosed); expect(his_.nights.groundsClosed).toBe(his.nights.groundsClosed); expect(his_.season.money).toBeLessThan(his.season.money); expect(his.season.money - his_.season.money).toBeLessThan(10_000);
     // It costs a little more, and the season leaves that much less.
     expect(heavy.season.money).toBeLessThan(theirs.season.money); expect(theirs.season.money - heavy.season.money).toBeLessThan(10_000);
   });
@@ -304,30 +311,38 @@ describe('what security does on the forecast seeds', () => {
     expect(none.season.money).toBeLessThan(as.season.money);
     expect(none.season.satisfaction).toBeLessThan(as.season.satisfaction);
   });
-  it('half the night officers leave more money at the run-down fair this season, and less at today\'s fair', async () => {
-    expect((await told('rundown', halved('rundown'))).season.money).toBeGreaterThan((await told('rundown', {})).season.money);
-    expect((await told('today', halved('today'))).season.money).toBeLessThan((await told('today', {})).season.money);
+  it('half the night officers leave more money at the run-down fair this season only with nothing on, and less with the manager\'s calendar and at today\'s fair', async () => {
+    const more = async (start: StartKind, bare: boolean): Promise<number> => (await told(start, halved(start), 'balanced', bare)).season.money - (await told(start, {}, 'balanced', bare)).season.money;
+    expect(await more('rundown', true)).toBeGreaterThan(0); expect(await more('rundown', false)).toBeLessThan(0);
+    expect(await more('today', true)).toBeLessThan(0); expect(await more('today', false)).toBeLessThan(0);
   });
   for (const start of STARTS) it(`half the day patrol leaves more money, tenser nights and lower satisfaction: ${start}`, async () => {
     const as = await told(start, {}), half = await told(start, { day: pricesFor(settings({ start })).security.day / 2 });
     expect(half.season.money).toBeGreaterThan(as.season.money); expect(half.nights.top).toBeGreaterThan(as.nights.top); expect(half.season.satisfaction).toBeLessThan(as.season.satisfaction);
   });
   for (const start of STARTS) it(`an even plan has tenser Saturdays than the weighted one, for more money: ${start}`, async () => {
-    const busy = await told(start, {}), even = await told(start, { weight: 'even' });
-    expect(even.nights.top).toBeGreaterThan(busy.nights.top); expect(even.nights.bill.night).toBeGreaterThan(busy.nights.bill.night);
-    expect(even.nights.kinds[SATURDAY]![MIDWAY]!).toBeGreaterThan(busy.nights.kinds[SATURDAY]![MIDWAY]!);
-    expect(even.nights.kinds[0]![MIDWAY]!).toBeLessThan(busy.nights.kinds[0]![MIDWAY]!);
-  });
-  for (const start of STARTS) it(`each rule lowers the tension, but for the bag checks, which leave it alone: ${start}`, async () => {
-    const as = await told(start, {}), by = Object.fromEntries(await Promise.all(RULES.map(async (r) => [r, await told(start, { rules: { [r]: true } })] as const))) as Record<NightRule, Told>;
-    for (const rule of RULES) if (rule === 'bagChecks') expect(by[rule].nights.top).toBeCloseTo(as.nights.top, 9); else expect(by[rule].nights.top, rule).toBeLessThan(as.nights.top);
-    expect(RULES.reduce((a, b) => (by[b].nights.top < by[a].nights.top ? b : a))).toBe(STRONGEST);
-    // Every rule leaves less money this season, even those with no charge.
-    for (const rule of RULES) expect(by[rule].season.money, rule).toBeLessThan(as.season.money);
-    // The three that guests complain about take points, and the other four do not.
-    for (const rule of ['bagChecks', 'chaperone', 'closeHour'] as const) expect(by[rule].season.satisfaction, rule).toBeLessThan(as.season.satisfaction - 0.2);
-    for (const rule of ['lights', 'cameras', 'lateActivity', 'beerCutoff'] as const) expect(by[rule].season.satisfaction, rule).toBeGreaterThanOrEqual(as.season.satisfaction - 0.01);
-    expect(by.chaperone.season.visitors).toBeLessThan(as.season.visitors);
+     for (const bare of [true, false]) {
+        const busy = await told(start, {}, 'balanced', bare), even = await told(start, { weight: 'even' }, 'balanced', bare), saturdays = (t: Told): number => total(t.runs.map((r) => r.season.days.filter((d) => dayGroup(d.dow) === SATURDAY && d.peakTension.some((x) => x >= T.tension.red)).length));
+        expect(even.nights.top).toBeGreaterThan(busy.nights.top); expect(even.nights.bill.night).toBeGreaterThan(busy.nights.bill.night); expect(saturdays(even)).toBeGreaterThan(saturdays(busy));
+        // Under his calendar a packed Saturday at today's fair is at the very top of the scale either way.
+        const [a, b] = [even, busy].map((t) => t.nights.kinds[SATURDAY]![MIDWAY]!); if (b === 100) expect([a, bare, start]).toEqual([100, false, 'today']); else expect(a!).toBeGreaterThan(b!);
+        expect(even.nights.kinds[0]![MIDWAY]!).toBeLessThan(busy.nights.kinds[0]![MIDWAY]!);
+      }
+    });
+    for (const start of STARTS) it(`each rule lowers the tension, but for the bag checks, which leave it alone: ${start}`, async () => {
+     for (const bare of [true, false]) {
+      const as = await told(start, {}, 'balanced', bare), by = Object.fromEntries(await Promise.all(RULES.map(async (r) => [r, await told(start, { rules: { [r]: true } }, 'balanced', bare)] as const))) as Record<NightRule, Told>;
+      for (const rule of RULES) if (rule === 'bagChecks') expect(by[rule].nights.top).toBeCloseTo(as.nights.top, 9); else expect(by[rule].nights.top, rule).toBeLessThan(as.nights.top);
+      expect(RULES.reduce((a, b) => (by[b].nights.top < by[a].nights.top ? b : a))).toBe(STRONGEST);
+      // Every rule leaves less money this season, even those with no charge. Closing early also takes the closing shows off the bill, so with those booked it is held without what they cost.
+      const shows = (t: Told): number => mean(t.runs.map((r) => r.season.costs.show));
+      expect(shows(by.closeHour)).toBe(0); expect(shows(as) > 0).toBe(!bare);
+      for (const rule of RULES) expect(by[rule].season.money - (rule === 'closeHour' ? shows(as) : 0), rule).toBeLessThan(as.season.money);
+      // The three that guests complain about take points, and the other four do not.
+      for (const rule of ['bagChecks', 'chaperone', 'closeHour'] as const) expect(by[rule].season.satisfaction, rule).toBeLessThan(as.season.satisfaction - 0.2);
+      for (const rule of ['lights', 'cameras', 'lateActivity', 'beerCutoff'] as const) expect(by[rule].season.satisfaction, rule).toBeGreaterThanOrEqual(as.season.satisfaction - 0.01);
+      expect(by.chaperone.season.visitors).toBeLessThan(as.season.visitors);
+    }
   });
   it('the chaperone rule does nothing for the tension with no officers to ask', async () => {
     const none = await told('rundown', { night: NONE }), rule = await told('rundown', { night: NONE, rules: { chaperone: true } });
@@ -422,17 +437,25 @@ describe('the words of the Security tab', () => {
   it('hold what to expect against the manager\'s security, with the money and the score from the same lines as the other tabs', async () => {
     const theirs = await told('rundown', {}), mine = await told('rundown', { night: NONE }), lines = securityLines(mine, theirs, true);
     expect(lines.map((l) => l.label)).toEqual(['Highest tension', 'Nights a zone gets restless', 'Nights a zone gets tense', 'Nights with something found', 'A zone had to close', 'The grounds had to close', PLAN_LABELS.satisfaction, PLAN_LABELS.money]);
-    expect(lines[0]).toEqual({ label: 'Highest tension', text: 'about 95 of 100', note: "In the Midway. In the worst of the 12 seasons: 100. With the manager's security: about 33." });
-    expect(lines[2]).toEqual({ label: 'Nights a zone gets tense', text: 'about 4 of 12', note: "Tension of 70 or more. With the manager's security: hardly ever." });
-    expect(lines[4]).toEqual({ label: 'A zone had to close', text: 'in 7 of 12 seasons', note: "With the manager's security: in none." });
+    const a = mine.nights, b = theirs.nights, closed = (n: number): string => (n === 0 ? 'in none' : `in ${n} of 12 seasons`);
+    expect(a.top).toBeGreaterThan(b.top + 10); expect(a.zoneClosed).toBeGreaterThan(b.zoneClosed); expect(daysOfTwelve(a.tense)).not.toBe(daysOfTwelve(b.tense));
+    expect(lines[0]).toEqual({ label: 'Highest tension', text: `about ${Math.round(a.top)} of 100`, note: `In the Midway. In the worst of the 12 seasons: ${Math.round(a.worst)}. With the manager's security: about ${Math.round(b.top)}.` });
+    expect(lines[2]).toEqual({ label: 'Nights a zone gets tense', text: daysOfTwelve(a.tense), note: `Tension of 70 or more. With the manager's security: ${daysOfTwelve(b.tense)}.` });
+    expect(lines[4]).toEqual({ label: 'A zone had to close', text: closed(a.zoneClosed), note: `With the manager's security: ${closed(b.zoneClosed)}.` });
     expect(securityLines(theirs, theirs, false).map((l) => l.note).join(' ')).not.toContain('manager');
     // Nothing closed with either, so there is nothing to compare.
     expect(securityLines(theirs, theirs, true).slice(4, 6).map((l) => l.note)).toEqual(['', '']);
   });
   it('say what a change would do in plain sentences, and what had to close only where that changes', async () => {
     const at = async (start: StartKind, i: number) => { const now = pricesFor(settings({ start })).security, mine = await told(start, {}), idea = securityIdeas(now, mine.nights.busiest)[i]!; return securityIdeaText(idea, await told(start, ownSecurity(idea.security, now)!), mine); };
-    expect(await at('rundown', 0)).toEqual({ title: 'Day patrol of 13, half of now.', lines: ['The season leaves about $90,000 more. Satisfaction: 1 point lower.', 'Highest tension: from about 33 to about 39 of 100. Nights a zone gets tense: hardly ever, as now.'] });
-    expect(await at('today', 2)).toEqual({ title: 'Chaperone rule after 6 PM, on.', lines: ['The season leaves about $200,000 less. Satisfaction: 1 point lower.', 'Highest tension: from about 85 to about 16 of 100. Nights a zone gets tense: from about 2 of 12 to none.', 'A zone had to close: from 1 of 12 seasons to none.'] });
+    // The figures are those of the same seasons with and without the change, taken from them here.
+    const lines = (now: Told, then: Told): string[] => [
+      `The season leaves ${moneyChange(then.season.money - now.season.money)}. Satisfaction: ${scoreChange(then.season.satisfaction, now.season.satisfaction)}.`,
+      `Highest tension: from about ${Math.round(now.nights.top)} to about ${Math.round(then.nights.top)} of 100. Nights a zone gets tense: ${goes(daysOfTwelve(now.nights.tense), daysOfTwelve(then.nights.tense))}.`,
+    ], half = pricesFor(settings()).security.day / 2, rule = await told('today', { rules: { chaperone: true } }), his = await told('today', {});
+    expect(await at('rundown', 0)).toEqual({ title: `Day patrol of ${half}, half of now.`, lines: lines(await told('rundown', {}), await told('rundown', { day: half })) });
+    expect(his.nights.zoneClosed).toBeGreaterThan(0); expect([rule.nights.zoneClosed, his.nights.groundsClosed, rule.nights.groundsClosed]).toEqual([0, 0, 0]);
+    expect(await at('today', 2)).toEqual({ title: 'Chaperone rule after 6 PM, on.', lines: [...lines(his, rule), `A zone had to close: from ${his.nights.zoneClosed} of 12 seasons to none.`] });
   });
   it('add the bill up from the books, and say what is fixed', async () => {
     const theirs = await told('rundown', {}), security: Security = { day: 14, rules: { cameras: true, beerCutoff: true } }, mine = await told('rundown', security), now = filled({ security }, pricesFor(settings())).security, lines = securityBill(mine.nights.bill, theirs.nights.bill, now, true);

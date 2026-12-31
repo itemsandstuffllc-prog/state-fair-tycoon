@@ -1,13 +1,13 @@
-import { CALENDAR_LABELS as C, PLAN_LABELS as W, SHOW_LABELS, calendarBill, calendarIdeaText, calendarLines, calendarNote, cardText, dayGuests, dayMarks, dayText, dealLines, dealText, forecastSpoken, noShowText, showLines, showPrice, trafficLine, trafficText, whoseCalendar, droppedLine, stageIdeaText, stageLines, yearsLines } from '../labels.ts';
+import { CALENDAR_LABELS as C, PLAN_LABELS as W, SHOW_LABELS, calendarBill, calendarIdeaText, calendarLines, calendarNote, cardText, dayGuests, dayMarks, dayText, dealLines, dealText, forecastSpoken, noShowText, showLines, showPrice, trafficLine, trafficText, whoseCalendar, droppedLine, stageIdeaText, stageLines, themeNotes, yearsLines } from '../labels.ts';
 import type { CalendarOutlook } from '../labels.ts';
 import { el } from '../page.ts';
 import type { CardId, FairState, Policy, ShowKind } from '@sim/core/types.ts';
 import type { ManagerId } from '../settings.ts';
 import { concertPart, paradePart } from './concerts.ts';
 import type { ConcertHost } from './concerts.ts';
-import { calendarIdeas, cardFacts, closedBeforeShow, dealFacts, dealLeaving, showFacts } from './events.ts';
+import { calendarIdeas, cardFacts, closedBeforeShow, dealFacts, dealLeaving, showFacts, themeFacts } from './events.ts';
 import { PLAN, stepDeal } from './plan.ts';
-import { CARDS, SCHEDULE, ownCalendar, withDay } from './schedule.ts';
+import { CARDS, SCHEDULE, cleared, nothingRuns, ownCalendar, withDay } from './schedule.ts';
 import type { FullCalendar } from './schedule.ts';
 import { stageIdeas } from './stage.ts';
 import type { StageSeason } from './stage.ts';
@@ -105,10 +105,11 @@ export function calendarTab({ opening, manager, managers, policy, set, orders, l
   const bill = concertPart({ manager, concerts, worth, evenings, set: (acts) => { const { bill: _, ...rest } = now; set(acts ? { ...rest, bill: acts } : rest); } }, again), nights = concerts.filter((size) => size !== 'none').length;
   const showParade = paradePart((parade) => { const { parade: _, ...rest } = now; set(parade ? { ...rest, parade } : rest); });
 
-  for (const [id, text] of [['cal-title', C.title], ['cal-note', C.note], ['deal-title', C.deal], ['deal-note', C.dealNote], ['show-title', C.show], ['show-nights-title', C.showNights], ['show-crew-title', C.crew], ['cal-ideas-title', W.ideas], ['cal-ideas-note', C.ideasNote], ['cal-expect-title', W.expect], ['cal-bill-title', C.bill], ['cal-reset', C.reset]] as const) get(id).textContent = text;
+  for (const [id, text] of [['cal-title', C.title], ['cal-note', C.note], ['deal-title', C.deal], ['deal-note', C.dealNote], ['show-title', C.show], ['show-nights-title', C.showNights], ['show-crew-title', C.crew], ['cal-ideas-title', W.ideas], ['cal-ideas-note', C.ideasNote], ['cal-expect-title', W.expect], ['cal-bill-title', C.bill], ['cal-reset', C.reset], ['cal-clear', C.clear]] as const) get(id).textContent = text;
   const list = (id: string, lines: readonly string[]): void => { get(id).replaceChildren(...lines.map((line) => el('li', {}, line))); };
-  list('cal-theme-notes', C.themeNotes);
+  list('cal-theme-notes', themeNotes(themeFacts(opening)));
   get('cal-reset').addEventListener('click', () => { if (own(now)) set(managers); });
+  get('cal-clear').addEventListener('click', () => { if (!nothingRuns(now)) set(cleared(now)); });
 
   const ready = (id: string, ...children: HTMLElement[]): void => { get(id).replaceChildren(...children); get(id).setAttribute('aria-busy', 'false'); };
 
@@ -116,7 +117,7 @@ export function calendarTab({ opening, manager, managers, policy, set, orders, l
     show(calendar) {
       now = calendar;
       const at = policy(), closes = closedBeforeShow(at), facts = showFacts(at), { least, most } = PLAN.calendar.deal, whose = get('cal-whose'), booked = now.show.days.length;
-      whose.textContent = whoseCalendar(own(now), managers, manager, nights);
+      whose.textContent = whoseCalendar(own(now), managers, manager, nights, now);
       whose.classList.toggle('own', own(now));
       days.forEach(({ marks }, day) => { marks.replaceChildren(...dayMarks(now, day, closes, concerts).map(({ kind, text }) => el('span', { 'data-mark': kind }, text))); });
       showPicked();
@@ -136,6 +137,7 @@ export function calendarTab({ opening, manager, managers, policy, set, orders, l
       bill.show(now);
       showParade(now);
       get('cal-reset').setAttribute('aria-disabled', String(!own(now)));
+      get('cal-clear').setAttribute('aria-disabled', String(nothingRuns(now)));
     },
     busy(say) {
       for (const id of FORECASTS) get(id).setAttribute('aria-busy', 'true');

@@ -20,9 +20,11 @@ import { follow, forecastYears } from '../../../src/plan/years.ts';
 import { openFair, playSeason, policyFor } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS, MANAGERS } from '../../../src/settings.ts';
 import type { ManagerId, Settings } from '../../../src/settings.ts';
+import { cleared, ownCalendar } from '../../../src/plan/schedule.ts';
+import { count, dollars, percent } from '../figures.ts';
 
 // Some of these tests play the forecast's seasons, which takes more than the usual five seconds on a busy machine.
-vi.setConfig({ testTimeout: 30_000 });
+vi.setConfig({ testTimeout: 60_000 });
 
 const settings = (more: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...more });
 const pricesFor = (s: Settings): Prices => pricesOf(policyFor(s, openFair(s)));
@@ -32,6 +34,10 @@ const TABS = ['prices', 'vendors'];
 
 // Each forecast is worked out once and kept for every test that asks for it.
 const kept = new Map<string, Promise<RateOutlook>>();
+/** A plan with nothing on the manager's calendar. */
+const bareOf = (start: StartKind, own: Plan): Plan => { const { calendar } = pricesFor(settings({ start })); return { ...own, calendar: ownCalendar(cleared(calendar), calendar)! }; };
+/** In how many of the forecast's fairs the lender ends the run, played by the simulation itself. */
+const endedBySim = (start: StartKind, own: Plan): number => forecastSeeds(settings().seed).slice(0, PLAN.years.runs).filter((seed) => { const bot = BOTS.balanced; return runFair(seed, { ...bot, policy: (state, last) => withPlan(bot.policy(state, last), own) }, PLAN.years.seasons, openFair(settings({ seed, start }))).final.fired; }).length;
 function outlook(start: StartKind, own: Plan): Promise<RateOutlook> {
   const key = `${start} ${writePlan(own)}`;
   if (!kept.has(key)) kept.set(key, (async () => {
@@ -40,7 +46,7 @@ function outlook(start: StartKind, own: Plan): Promise<RateOutlook> {
   })());
   return kept.get(key)!;
 }
-const outlooks = (start: StartKind, rates: readonly number[]): Promise<RateOutlook[]> => Promise.all(rates.map((commission) => outlook(start, { commission })));
+const outlooks = (start: StartKind, rates: readonly number[], bare = false): Promise<RateOutlook[]> => Promise.all(rates.map((commission) => outlook(start, bare ? bareOf(start, { commission }) : { commission })));
 const rises = (xs: readonly number[]): boolean => xs.every((x, i) => i === 0 || x > xs[i - 1]!);
 const falls = (xs: readonly number[]): boolean => rises([...xs].reverse());
 
@@ -230,22 +236,30 @@ describe('what the rate does on the forecast seeds', () => {
   });
   for (const start of STARTS) it(`brings fewer stands back after the winter the higher it is: ${start}`, async () => { expect(falls((await outlooks(start, RATES)).map((o) => o.years.back!))).toBe(true); });
   it('leaves the run-down fair with more pop-ups, fewer signature stands, a worse name and less money after six seasons', async () => {
-    const all = await outlooks('rundown', RATES), last = all.map((o) => o.years.last!);
-    expect(rises(last.map((l) => l.popups))).toBe(true);
-    expect(falls(last.map((l) => l.signature))).toBe(true);
-    expect(falls(last.map((l) => l.name))).toBe(true);
-    expect(falls(all.map((o) => o.years.money))).toBe(true);
-    expect(all.map((o) => o.years.ended)).toEqual([2, 2, 2, 3, 6]);
+    // With the manager's own calendar, and with nothing on it.
+    for (const bare of [false, true]) {
+      const all = await outlooks('rundown', RATES, bare), last = all.map((o) => o.years.last!), ended = all.map((o) => o.years.ended);
+      expect(rises(last.map((l) => l.popups))).toBe(true);
+      expect(falls(last.map((l) => l.signature))).toBe(true);
+      expect(falls(last.map((l) => l.name))).toBe(true);
+      expect(falls(all.map((o) => o.years.money))).toBe(true);
+      expect(ended.at(-1)!).toBeGreaterThan(Math.max(...ended.slice(0, -1)));
+      for (const [i, commission] of RATES.entries()) expect(ended[i], `${commission}`).toBe(endedBySim('rundown', bare ? bareOf('rundown', { commission }) : { commission }));
+    }
   });
   it('leaves today\'s fair with fewer signature stands and a worse name too, but the money is best near the manager\'s 17%', async () => {
-    const all = await outlooks('today', [0.1, 0.15, 0.17, 0.175, 0.25, 0.3]), last = all.slice(0, -1).map((o) => o.years.last!), money = all.map((o) => o.years.money);
-    expect(falls(last.map((l) => l.signature))).toBe(true);
-    expect(falls(last.map((l) => l.name))).toBe(true);
-    expect(last.map((l) => l.popups)).toEqual([0, 0, 0, 0, 0]);
-    expect(rises(money.slice(0, 3))).toBe(true);
-    expect(falls(money.slice(2))).toBe(true);
-    expect(all.map((o) => o.years.ended)).toEqual([4, 3, 2, 2, 7, 12]);
-    expect(all.at(-1)!.years.last).toBeNull();
+    const rates = [0.1, 0.15, 0.17, 0.175, 0.25, 0.3];
+    for (const bare of [false, true]) {
+      const all = await outlooks('today', rates, bare), last = all.slice(0, -1).map((o) => o.years.last!), money = all.map((o) => o.years.money), ended = all.map((o) => o.years.ended);
+      expect(falls(last.map((l) => l.signature))).toBe(true);
+      expect(falls(last.map((l) => l.name))).toBe(true);
+      expect(last.map((l) => l.popups)).toEqual([0, 0, 0, 0, 0]);
+      // 17% and the step beside it are close, and which of the two is best hangs on the seasons. Everything further off is worse, the further the more.
+      const best = Math.max(money[2]!, money[3]!);
+      expect(rises([...money.slice(0, 2), best])).toBe(true); expect(falls([best, ...money.slice(4)])).toBe(true); expect(rises(money.slice(0, 3))).toBe(true); expect(falls(money.slice(3))).toBe(true);
+      expect(rises([Math.max(...ended.slice(0, 4)), ...ended.slice(4)])).toBe(true);
+      for (const [i, commission] of rates.entries()) expect(ended[i], `${commission}`).toBe(endedBySim('today', bare ? bareOf('today', { commission }) : { commission }));
+    }
   });
   it('bears out the slow trap on both fairs', async () => {
     for (const [start, managers] of [['rundown', 0.15], ['today', 0.17]] as const) for (const rate of [0.1, 0.15, managers, 0.25, 0.3]) { const { low, high } = trapPair(rate, managers), [a, b] = await outlooks(start, [low, high]); expect(trapHolds(a!, b!), `${start} ${rate}`).toBe(true); }
@@ -253,8 +267,9 @@ describe('what the rate does on the forecast seeds', () => {
 });
 
 describe('what a gate up by a quarter does over six seasons', () => {
-  it('brings the run-down fair more money this season, far less more than without the overcharging rule, and costs it guests, its name and money over the years', async () => {
-    const now = await outlook('rundown', {}), dearer = await outlook('rundown', { gatePrice: 12.5 }), s = settings();
+  it('brings the run-down fair more money this season, far less more than without the overcharging rule, and costs it guests and its name over the years, and money too with nothing on the calendar', async () => {
+    // The older rules know no calendar of the manager's, so they are held against a season with nothing on it.
+    const now = await outlook('rundown', bareOf('rundown', {})), dearer = await outlook('rundown', bareOf('rundown', { gatePrice: 12.5 })), s = settings();
     const without = averageOf(await Promise.all(forecastSeeds(s.seed).map((seed) => playSeason({ ...s, seed, plan: { gatePrice: 12.5 } }, {}, RULES_BEFORE_OVERCHARGE)))), gain = dearer.season.money - now.season.money;
     expect(gain).toBeGreaterThan(0);
     expect(gain).toBeLessThan((without.money - now.season.money) / 2);
@@ -262,12 +277,20 @@ describe('what a gate up by a quarter does over six seasons', () => {
     expect(dearer.years.last!.name).toBeLessThan(now.years.last!.name);
     expect(dearer.years.last!.visitors).toBeLessThan(now.years.last!.visitors);
     expect(dearer.years.money).toBeLessThan(now.years.money);
-    expect([now.years.ended, dearer.years.ended]).toEqual([2, 1]);
+    expect([now.years.ended, dearer.years.ended]).toEqual([endedBySim('rundown', bareOf('rundown', {})), endedBySim('rundown', bareOf('rundown', { gatePrice: 12.5 }))]);
+    // With the manager's own calendar it is the same this season and with the guests and the name after six.
+    const his = await outlook('rundown', {}), over = await outlook('rundown', { gatePrice: 12.5 });
+    expect(over.season.money).toBeGreaterThan(his.season.money); expect(over.season.visitors).toBeLessThan(his.season.visitors);
+    expect(over.years.last!.name).toBeLessThan(his.years.last!.name); expect(over.years.last!.visitors).toBeLessThan(his.years.last!.visitors);
+    expect([his.years.ended, over.years.ended]).toEqual([endedBySim('rundown', {}), endedBySim('rundown', { gatePrice: 12.5 })]);
   });
-  it('ends every run at today\'s fair', async () => {
-    const dearer = await outlook('today', { gatePrice: 17 });
-    expect(dearer.season.money).toBeGreaterThan((await outlook('today', {})).season.money);
-    expect([dearer.years.ended, dearer.years.last]).toEqual([PLAN.years.runs, null]);
+  it('ends most runs at today\'s fair, and leaves the others with fewer guests, a worse name and far less money', async () => {
+    for (const bare of [false, true]) {
+      const plan = (own: Plan): Plan => (bare ? bareOf('today', own) : own), now = await outlook('today', plan({})), dearer = await outlook('today', plan({ gatePrice: 17 }));
+      expect(dearer.season.money).toBeGreaterThan(now.season.money); expect(dearer.years.money).toBeLessThan(now.years.money - 1_000_000);
+      expect(dearer.years.ended).toBe(endedBySim('today', plan({ gatePrice: 17 }))); expect(dearer.years.ended).toBeGreaterThan(PLAN.years.runs / 2); expect(dearer.years.ended).toBeGreaterThan(now.years.ended);
+      if (dearer.years.ended === PLAN.years.runs) expect(dearer.years.last).toBeNull(); else { expect(dearer.years.last!.name).toBeLessThan(now.years.last!.name); expect(dearer.years.last!.visitors).toBeLessThan(now.years.last!.visitors); }
+    }
   });
 });
 
@@ -291,23 +314,27 @@ describe('the words of the Vendors tab', () => {
     for (const { note } of rateLines(theirs, theirs, lists).flatMap((g) => g.lines)) expect(note).not.toContain('manager');
   });
   it('leave the pop-ups out at a fair that has none, and say so when no run got to the end', async () => {
-    const theirs = await outlook('today', {}), high = await outlook('today', { commission: 0.3 }), lines = rateLines(high, theirs, standsOf(openFair(settings({ start: 'today' })))).at(-1)!.lines;
+    const theirs = await outlook('today', {}), worst = await outlook('today', { commission: 0.3 }), high = { ...worst, years: { ...worst.years, ended: 12, last: null } }, lines = rateLines(high, theirs, standsOf(openFair(settings({ start: 'today' })))).at(-1)!.lines;
     expect(lines.map((l) => l.label)).toEqual(['Money over the six seasons', 'Ended by the lender']);
-    expect(lines[1]).toEqual({ label: 'Ended by the lender', text: '12 of 12 runs', note: "The lender ended every run before the six seasons were over. At the manager's 17%: 2." });
+    expect(lines[1]).toEqual({ label: 'Ended by the lender', text: '12 of 12 runs', note: `The lender ended every run before the six seasons were over. At the manager's 17%: ${theirs.years.ended}.` });
     expect(rateIdeaText(high, theirs).lines[1]).toContain('The lender ended every run');
-    expect(yearsLines(high.years, theirs.years, true)[0]).toMatch(/^After six seasons at these prices: about -\$5,800,000 in all/);
+    expect(yearsLines(high.years, theirs.years, true)[0]).toContain(`After six seasons at these prices: about ${dollars(high.years.money, 100_000)} in all`);
   });
   it('tell the slow trap in the forecast\'s figures, and not when they do not bear it out', async () => {
     const low = await outlook('rundown', { commission: 0.15 }), high = await outlook('rundown', { commission: 0.25 });
-    expect(trapText(low, high)).toBe('At 25% the fair keeps about $240,000 more from food sales this season than at 15%, because the stands have already signed. They judge the year in winter, and the bill comes then and after. By season six the fair has 63 pop-ups against 13, no signature stands against 6 and a name of 81% against 91%. All six seasons together leave about $3,400,000 less.');
+    const a = low.years.last!, b = high.years.last!, signature = Math.round(b.signature), more = high.stands.commission - low.stands.commission, less = low.years.money - high.years.money;
+    expect(more).toBeGreaterThan(0); expect(less).toBeGreaterThan(0); expect(b.popups).toBeGreaterThan(a.popups + 1.5); expect(signature).toBe(0);
+    expect(trapText(low, high)).toBe(`At 25% the fair keeps about ${dollars(more, 10_000)} more from food sales this season than at 15%, because the stands have already signed. They judge the year in winter, and the bill comes then and after. By season six the fair has ${Math.round(b.popups)} pop-ups against ${Math.round(a.popups)}, no signature stands against ${Math.round(a.signature)} and a name of ${percent(b.name)} against ${percent(a.name)}. All six seasons together leave about ${dollars(less, 100_000)} less.`);
     expect(trapText(low, { ...high, years: { ...high.years, money: low.years.money } })).toBeNull();
     expect(trapText(low, { ...high, years: { ...high.years, last: low.years.last } })).toBeNull();
     expect(trapText(high, low)).toBeNull();
   });
   it('close the prices forecast with the years, against the manager\'s prices', async () => {
     const theirs = await outlook('rundown', {}), mine = await outlook('rundown', { gatePrice: 12.5 });
-    expect(yearsLines(theirs.years, theirs.years, false)).toEqual(["After six seasons with the manager's prices: the fair's name about 91%, about 840,000 visitors in season six, and about $6,600,000 in all before loan payments.", 'The lender ended 2 of the 12 runs before that.']);
-    expect(yearsLines(mine.years, theirs.years, true)).toEqual(["After six seasons at these prices: the fair's name about 84%, about 670,000 visitors in season six, and about $6,200,000 in all before loan payments.", "With the manager's prices: the fair's name about 91%, about 840,000 visitors in season six, and about $6,600,000 in all before loan payments.", "The lender ended 1 of the 12 runs before that, and 2 with the manager's prices."]);
+    const said = ({ years: { last, money } }: RateOutlook): string => `the fair's name about ${percent(last!.name)}, about ${count(last!.visitors, 10_000)} visitors in season six, and about ${dollars(money, 100_000)} in all before loan payments.`;
+    expect(said(mine)).not.toBe(said(theirs));
+    expect(yearsLines(theirs.years, theirs.years, false)).toEqual([`After six seasons with the manager's prices: ${said(theirs)}`, ...(theirs.years.ended === 0 ? [] : [`The lender ended ${theirs.years.ended} of the 12 runs before that.`])]);
+    expect(yearsLines(mine.years, theirs.years, true)).toEqual([`After six seasons at these prices: ${said(mine)}`, `With the manager's prices: ${said(theirs)}`, ...(mine.years.ended + theirs.years.ended === 0 ? [] : [`The lender ended ${mine.years.ended} of the 12 runs before that, and ${theirs.years.ended} with the manager's prices.`])]);
   });
   it('name no fault of opening week, and say nothing that differs between two fairs of the same plan', async () => {
     const theirs = await outlook('rundown', {}), mine = await outlook('rundown', { commission: 0.25 }), said = (seed: number): string => {

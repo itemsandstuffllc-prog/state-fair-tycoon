@@ -15,6 +15,7 @@ import { handLine } from '../../../src/labels.ts';
 import { openFair, playSeason, policyFor } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 import type { ManagerId, Settings } from '../../../src/settings.ts';
+import { simTotals } from '../figures.ts';
 
 const settings = (more: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...more });
 const at = (day: number, hour: number, order: Order): KeptOrder => ({ day, hour, order });
@@ -233,10 +234,8 @@ describe('the address with every kind of order', () => {
 describe('the season page', () => {
   const net = async (s: Settings, orders: readonly KeptOrder[] = []): Promise<[number, number, number]> => { const r = await playSeason(s, {}, undefined, orders); return [Math.round(r.season.visitors), Math.round(r.season.net), Math.round(r.cashAfter)]; };
   it('plays today\'s numbers when nobody gave an order', async () => {
-    expect(await net(settings())).toEqual(PINS.one);
-    expect(await net(settings({ seed: 10 }))).toEqual(PINS.ten);
-    expect(await net(settings({ seed: 1, manager: 'greedy' }))).toEqual(PINS.greedy);
-    expect(await net(settings({ seed: 12, start: 'today' }))).toEqual(PINS.today);
+    const all = [settings(), settings({ seed: 10 }), settings({ seed: 1, manager: 'greedy' }), settings({ seed: 12, start: 'today' })], said = await Promise.all(all.map((s) => net(s)));
+    expect(said).toEqual(all.map(simTotals)); expect(new Set(said.map(String)).size).toBe(4);
   });
   it('plays the days of the orders as they were played on the grounds, with one manager for the whole season', async () => {
     const nets = new Set<number>();
@@ -266,6 +265,3 @@ describe('the season page', () => {
     expect(handLine([at(11, 0, { kind: 'lots', to: 1 })], 'balanced')).not.toContain('From day');
   });
 });
-
-/** Visitors, net and cash of seasons with nobody at the grounds. In the two balanced seasons of the run-down fair no night found anything. The greedy manager has no officers, and eleven of his nights did. */
-const PINS = { one: [622_059, 560_358, 659_445], ten: [521_695, -441_265, 0], greedy: [524_261, 1_193_639, 1_292_726], today: [946_057, 93_020, 192_107] };

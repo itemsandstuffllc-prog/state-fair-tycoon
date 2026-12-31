@@ -1,5 +1,6 @@
 import { isDealDay } from '@sim/core/events.ts';
 import { themeFor } from '@sim/core/themes.ts';
+import type { CardRules } from '@sim/core/themes.ts';
 import type { Booking, CardId, ParadeTime, Policy, ShowKind } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { NO_PARADE, readBill, readParade, writeBill, writeParade } from './bill.ts';
@@ -39,6 +40,12 @@ export const SCHEDULE = { ...data.calendar, deal: { ...data.calendar.deal, least
 
 /** An empty calendar: no theme, no food deal, no closing show and no parade, with the manager's concerts. */
 export const NOTHING_ON: FullCalendar = { themes: Array<null>(DAYS).fill(null), dealDays: [], dealPrice: T.dealDay.defaultPrice, show: { kind: 'none', days: [] }, crew: 1 };
+
+/** A calendar with every theme, food deal and closing show taken off. Its concerts, its parade, the price of a deal and the crew of a show stay as they are. */
+export const cleared = (calendar: FullCalendar): FullCalendar => ({ ...calendar, themes: NOTHING_ON.themes, dealDays: [], show: NOTHING_ON.show });
+
+/** Whether a calendar has no theme, no food deal and no closing show. It can still have concerts and a parade. */
+export const nothingRuns = ({ themes, dealDays, show }: FullCalendar): boolean => themes.every((card) => card === null) && dealDays.length === 0 && show.days.length === 0;
 
 /** A letter for each card, in the order the page shows them: the ones that cut a price first. */
 const CARD_LETTERS: Record<Card, string> = { family: 'f', senior: 's', kids: 'k', college: 'c', veterans: 'v', charity: 'h', freeMorning: 'm', sensory: 'q', cause: 'w' };
@@ -99,9 +106,9 @@ export function scheduled(policy: Policy, { themes, dealDays, dealPrice, show, c
 /** What a season's calendar had on one of its days: the theme with the points that guests gave for it, the price of a food deal, the act of a bill and the time of a parade. The show is in the day's own result, and so are the manager's concerts, which have no names. */
 export interface OnTheDay { theme?: { card: CardId; points: number }; dealPrice?: number; act?: Booking; parade?: ParadeTime }
 
-/** Reads what a policy has on a day, or nothing for a day without any of it. */
-export function onTheDay(policy: Policy, day: number): OnTheDay | undefined {
-  const card = policy.calendar[day], theme = themeFor(policy, day), act = policy.bill?.[day], parade = policy.extras?.parade;
+/** Reads what a policy has on a day at a fair with these rules, or nothing for a day without any of it. */
+export function onTheDay(policy: Policy, day: number, rules: CardRules): OnTheDay | undefined {
+  const card = policy.calendar[day], theme = themeFor(policy, day, rules), act = policy.bill?.[day], parade = policy.extras?.parade;
   const on: OnTheDay = { ...(card && theme ? { theme: { card, points: theme.goodwill } } : {}), ...(isDealDay(policy, day) ? { dealPrice: policy.dealPrice } : {}), ...(act ? { act } : {}), ...(parade?.days.includes(day) ? { parade: parade.time } : {}) };
   return Object.keys(on).length > 0 ? on : undefined;
 }
@@ -118,7 +125,8 @@ function readDays(text: string): number[] | null {
 /**
  * Writes a calendar for a page's address in up to seven parts. Days are 1 to 9 and then a, b and c. a6f7s is a theme on day 6 and one on day 7, with a letter for
  * each card and 0 for none. e29 is food deals on days 2 and 9, and m2.5 their price. ff4b is fireworks on days 4 and 11, fd4 drones on day 4, and f0 no show.
- * x50 is half the traffic crew. lzzzlze0zzzzw60 is a bill, with an act on days 4, 6 and 11, and o64b a parade with six floats on days 4 and 11, both as bill.ts has them.
+ * x50 is half the traffic crew. Whatever is left out is the manager's, so a calendar with all of the balanced manager's taken off is a2060708090-e0-f0.
+ * lzzzlze0zzzzw60 is a bill, with an act on days 4, 6 and 11, and o64b a parade with six floats on days 4 and 11, both as bill.ts has them.
  */
 export function writeCalendar({ themes = {}, dealDays, dealPrice, show, crew, bill, parade }: Calendar = {}): string[] {
   const cards = Object.entries(themes).map(([day, card]) => `${DAY_SIGNS[Number(day)]}${card === null ? NONE : CARD_LETTERS[card as Card]}`);

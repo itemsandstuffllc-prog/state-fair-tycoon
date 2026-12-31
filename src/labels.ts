@@ -15,7 +15,7 @@ import type { NightSeason, Packed, SecurityBill, SecurityIdea } from './plan/nig
 import { CREWS, PLAN, RULES, TEEN_HOURS, USUAL, USUAL_TEENS, curfewCost, heldHours, pointsOf, ruleCost, sizeOf } from './plan/plan.ts';
 import { MOST_FLOATS, billLike, writeBill } from './plan/bill.ts';
 import type { Bill, Parade } from './plan/bill.ts';
-import { SCHEDULE } from './plan/schedule.ts';
+import { SCHEDULE, nothingRuns } from './plan/schedule.ts';
 import { sold, ticketFacts } from './plan/stage.ts';
 import type { Evening, StageIdea, StageSeason } from './plan/stage.ts';
 import type { Calendar, Card, FullCalendar, OnTheDay } from './plan/schedule.ts';
@@ -23,7 +23,7 @@ import { RELIEF } from './plan/relief.ts';
 import type { Comfort, DayKind, FullComfort } from './plan/relief.ts';
 import { waitMark } from './plan/care.ts';
 import type { ComfortBill, ComfortFacts, ComfortIdea, ComfortSeason, ZoneWait } from './plan/care.ts';
-import type { CalendarBill, CalendarIdea, CalendarSeason, CardFacts, DealFacts, ShowFacts } from './plan/events.ts';
+import type { CalendarBill, CalendarIdea, CalendarSeason, CardFacts, DealFacts, ShowFacts, ThemeFacts } from './plan/events.ts';
 import type { Crew, FullSecurity, NightRule, Plan, PricePart, Security, Size, TeenRules, Weighting } from './plan/plan.ts';
 import type { FoodRow, GradeList, RateRules, StandSeason } from './plan/stands.ts';
 import type { Years } from './plan/years.ts';
@@ -37,7 +37,7 @@ import type { ManagerId, Settings } from './settings.ts';
 export const LEVEL_LINES: Record<Level, string> = {
   easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',
   standard: 'The fair as it was meant to be played.',
-  hard: 'The loan costs more, evenings get tense faster, rides break down more often and repairs take longer. Thin security costs more, and a price well over what the fair is worth loses money that season.',
+  hard: 'The loan costs more, evenings get tense faster, rides break down more often and repairs take longer. Thin security and most theme days cost more, and a price well over what the fair is worth loses money that season.',
 };
 
 /** The line under the choice of a level: its name and what it means. */
@@ -150,6 +150,7 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
   chaperoneNeedsOfficers: 'chaperones need officers', rentVacancy: 'high booth rent leaves booths empty', readouts: 'security coverage is recorded',
   hallsByCrowd: 'the best booths depend on the crowd', carnivalGuarantee: 'the bigger carnivals want a guarantee', coolingCapacity: 'cooling stations have a limit',
   shakedown: 'opening Wednesday is a small day with things to fix', overcharge: 'overcharging keeps guests away', nights: 'too few night officers can mean theft and damage after closing',
+  calendar: 'most theme days cost more on hard and most managers run a calendar of their own',
 };
 
 /** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */
@@ -861,17 +862,24 @@ const { themes: THEMES, dealDay: DEAL, show: SHOW } = TUNABLES;
 export const CALENDAR_LABELS = {
   title: `The ${NIGHTS} days`, note: 'Press a day to give it a theme. The guests under each day are about how many the forecast seasons had, with your whole plan. A number with a plus or a minus is the change from the manager\'s calendar.', guests: 'guests',
   none: 'No theme', noneNote: 'A day like any other.', themeFor: 'Theme for',
-  themeNotes: [
-    `A day has room for one theme. The second time the same one runs in a season it brings about ${hundred(THEMES.repeat)}% of the guests and points of the first time, and the third time about ${hundred(THEMES.repeat ** 2)}%.`,
-    `All the themes of a season together add no more than ${THEMES.goodwillCap} points, counted over their days.`,
-    'On a day when the parking lots fill anyway, a theme brings few extra guests, and cheaper tickets mostly go to people who would have come at the usual price. More guests can also mean longer lines, which take points off.',
-  ],
   deal: 'Food deal days', dealNote: 'Press the days on which every food stand sells a small portion at a low price.', dealPrice: 'Deal price', dealPriceNote: 'For the small portion, at every stand', dealSpoken: 'Deal price', dealLess: 'Lower deal price', dealMore: 'Higher deal price', dealOn: 'Deal', off: 'Off',
   show: `Closing show, at ${atHour(SHOW.hour)}`, showKind: 'Kind of show', showNights: 'Show nights', showOn: 'Show', crew: 'Traffic crew on show nights', crews: { none: 'None', half: 'Half', full: 'Full' },
-  bill: 'The calendar this season', reset: "Use the manager's calendar", these: 'with this calendar', ideasNote: 'This season only. What you choose is followed over the years under What to expect.',
+  bill: 'The calendar this season', reset: "Use the manager's calendar", clear: 'Clear themes, deals and shows', these: 'with this calendar', ideasNote: 'This season only. What you choose is followed over the years under What to expect.',
   themes: 'Setting up the themes', themesNote: 'What cheaper tickets cost the gate is in the money above.', shows: 'Closing shows', deals: 'Food deal days', dealsNote: 'The fair pays nothing for them. The stands carry the cost.', all: 'The whole calendar', free: 'No charge',
   held: 'Shows that go up', crowd: 'Guests at the show',
 };
+
+/** What holds for all the theme days of a fair, in the simulation's own numbers and on its level. */
+export function themeNotes({ level, older, freshDays, days, fewer, costlier }: ThemeFacts): string[] {
+  const on = onLevel(level);
+  return [
+    ...(costlier.length > 0 ? [`Theme days cost more ${on}. With ${inWords(costlier.length)} of the ${inWords(Object.keys(THEME_LABELS).length - 1)} the fair is left with less than on the other levels: they cost more to set up, cut the ticket price by more, or bring fewer guests who pay.`] : []),
+    `A day has room for one theme. The second time the same one runs in a season it brings about ${hundred(THEMES.repeat)}% of the guests and points of the first time, and the third time about ${hundred(THEMES.repeat ** 2)}%.${older ? ` A ${THEME_LABELS.freeMorning} brings as many guests every time.` : ''}`,
+    ...(older ? [] : [`On a Friday to Sunday about as many extra guests come, which is a smaller share of the bigger crowd. With more than ${inWords(freshDays)} theme days in a season each one brings a few fewer: about ${hundred(fewer)}% fewer with ${days}.`]),
+    `All the themes of a season together add no more than ${THEMES.goodwillCap} points, counted over their days.`,
+    'On a day when the parking lots fill anyway, a theme brings few extra guests, and cheaper tickets mostly go to people who would have come at the usual price. More guests can also mean longer lines, which take points off.',
+  ];
+}
 
 /** The price of a food deal: whole dollars, or with its cents. */
 export const dealText = (price: number): string => (Number.isInteger(price) ? formatMoney(price) : formatPrice(price));
@@ -880,27 +888,33 @@ const inTen = (share: number): string => `${inWords(Math.round(share * 10))} in 
 const pointsText = (points: number): string => `${points.toFixed(1)} ${points.toFixed(1) === '1.0' ? 'point' : 'points'}`;
 const off = (pays: number): number => hundred(1 - pays);
 
-/** What a theme offers and to whom, and what else it changes, in the simulation's own numbers. */
-function offerText(card: Card, ticket: number): string {
-  const { family, senior, kids, sensory } = THEMES.cards, others = family.pays.slice(1).map(off).sort((a, b) => a - b), average = `That takes about ${hundred(ticket)}% off the average ticket.`, noon = TUNABLES.promotions;
+/** How many paying guests come along, in whole people: about three for every two, for example. */
+function companyText(each: number): string {
+  const seniors = Array.from({ length: 10 }, (_, i) => i + 1).find((n) => Math.abs(each * n - Math.round(each * n)) < 1e-6 && each * n > 0.5) ?? 10, along = Math.round(each * seniors);
+  return `For every ${seniors === 1 ? 'one' : inWords(seniors)} who ${seniors === 1 ? 'comes' : 'come'} for it, about ${inWords(along)} paying ${along === 1 ? 'guest comes' : 'guests come'} along.`;
+}
+
+/** What a theme offers and to whom, and what else it changes, in the numbers this fair plays the card by. */
+function offerText({ card, rules, ticket, free }: CardFacts): string {
+  const { rides, bring, heatRisk = 1, quietRides, pays } = rules, others = pays.slice(1).map(off).sort((a, b) => a - b), average = `That takes about ${hundred(ticket)}% off the average ticket.`, noon = TUNABLES.promotions;
   return ({
-    family: `Families pay about ${off(family.pays[0]!)}% less to get in, and other guests ${others[0]}% to ${others.at(-1)}% less. The ride wristband costs about ${off(family.rides.price)}% less until ${atHour(family.rides.to)}. Families go home a little earlier in the evening.`,
-    senior: `Seniors get in free, and some bring a paying guest along. On a hot day the risk of heat illness is about ${hundred(senior.heatRisk - 1)}% higher.`,
-    kids: `Rides cost families about ${off(kids.rides.price)}% less from ${atHour(kids.rides.from)} to ${atHour(kids.rides.to)}.`,
+    family: `Families pay about ${off(pays[0]!)}% less to get in, and other guests ${others[0]}% to ${others.at(-1)}% less. The ride wristband costs about ${off(rides?.price ?? 1)}% less until ${atHour(rides?.to ?? 0)}. Families go home a little earlier in the evening.`,
+    senior: `Seniors get in free. ${companyText(bring?.per ?? 0)} On a hot day the risk of heat illness is about ${hundred(heatRisk - 1)}% higher.`,
+    kids: `Rides cost families about ${off(rides?.price ?? 1)}% less from ${atHour(rides?.from ?? 0)} to ${atHour(rides?.to ?? 0)}.`,
     college: `Students with ID pay less to get in. ${average} Guests come later in the day and want more food and drinks in the evening, and the evening is busier.`,
     veterans: `Veterans and service members with ID get in free. ${average} The evening is calmer.`,
     charity: `A donation at the gate makes the second ticket free. ${average}`,
-    freeMorning: `About ${hundred(noon.freeMorningEligible)} in 100 of the guests who come before ${formatHour(FIRST + noon.freeMorningHours).replace('12 PM', 'noon')} get in free, and some come earlier for it.`,
-    sensory: `Rides run without lights and sound until ${atHour(sensory.quietRides.to)}. Thrill rides take in about ${off(sensory.quietRides.spend)}% less until then.`,
+    freeMorning: `About ${hundred(free)} in 100 of the guests who come before ${formatHour(FIRST + noon.freeMorningHours).replace('12 PM', 'noon')} get in free, and some come earlier for it.`,
+    sensory: `Rides run without lights and sound until ${atHour(quietRides?.to ?? 0)}. Thrill rides take in about ${off(quietRides?.spend ?? 1)}% less until then.`,
     cause: 'Booths for a good cause. Every ticket keeps its usual price.',
   } satisfies Record<Card, string>)[card];
 }
 
 /** A theme card as the list has it: its name, its price, the offer, and what it brings. */
-export function cardText({ card, cost, guests, ticket, points, moves }: CardFacts): { name: string; price: string; offer: string; brings: string } {
-  const more = hundred(guests), rides = card === 'kids' ? ' with the rides for small children that this fair has' : '';
-  const come = guests === 0 ? 'It brings no extra guests.' : more === 0 ? 'It brings hardly any extra guests.' : `Up to about ${more}% more guests${rides}, on a day with room to park.${moves ? ` About ${inTen(THEMES.shifted)} of them would have come on another day.` : ''}`;
-  return { name: THEME_LABELS[card], price: cost === 0 ? CALENDAR_LABELS.free : formatMoney(cost), offer: offerText(card, ticket), brings: `${come} The day's score gets up to ${pointsText(points)} for it.` };
+export function cardText(facts: CardFacts): { name: string; price: string; offer: string; brings: string } {
+  const { card, cost, guests, weekday, points, moves } = facts, more = hundred(guests), rides = card === 'kids' ? ' with the rides for small children that this fair has' : '';
+  const come = guests === 0 ? 'It brings no extra guests.' : more === 0 ? 'It brings hardly any extra guests.' : `Up to about ${more}% more guests${rides}, on a ${weekday ? 'Monday to Thursday' : 'day'} with room to park.${moves ? ` About ${inTen(THEMES.shifted)} of them would have come on another day.` : ''}`;
+  return { name: THEME_LABELS[card], price: cost === 0 ? CALENDAR_LABELS.free : formatMoney(cost), offer: offerText(facts), brings: `${come} The day's score gets up to ${pointsText(points)} for it.` };
 }
 
 /** What a food deal day does at its price, in the simulation's own numbers: the guests, what they buy, the stands, and what too many of them do. `leaving` is how many more of each grade leave for one deal day too many. */
@@ -961,20 +975,34 @@ export function dayGuests(guests: number, managers: number): { guests: string; c
 
 const nothingOn = ({ themes, dealDays, show, bill, parade }: FullCalendar): boolean => themes.every((card) => card === null) && dealDays.length === 0 && show.days.length === 0 && !bill && !parade;
 
-/** Whose the calendar is, and that a manager's is empty when it is, but for the concerts he has on so many nights. */
-export function whoseCalendar(own: boolean, managers: FullCalendar, manager: ManagerId, concerts = 0): string {
-  const but = concerts === 0 ? '' : ` but for concerts on ${times(concerts, 'night')}`;
-  if (own) return `Your calendar.${nothingOn(managers) ? ` The manager's is empty${but}.` : ''}`;
-  return `${managerOf(manager)} calendar${nothingOn(managers) ? ` is empty${but}: no theme, no food deal${but ? ', no closing show and no parade' : ' and no closing show'}.` : '.'}`;
+/** What a calendar has on, in a few words, with the nights of the manager's concerts. */
+const calendarSays = ({ themes, dealDays, show }: FullCalendar, concerts: number): string => {
+  const on = themes.filter((card) => card !== null).length;
+  return listed([
+    ...(on === 0 ? [] : [times(on, 'theme day')]), ...(dealDays.length === 0 ? [] : [`food deals on ${times(dealDays.length, 'day')}`]),
+    ...(show.days.length === 0 ? [] : [`${inside(SHOW_LABELS[show.kind])} on ${times(show.days.length, 'night')}`]), ...(concerts === 0 ? [] : [`concerts on ${times(concerts, 'night')}`]),
+  ]);
+};
+
+/** Whose the calendar is, what a manager's has on, and that it is empty when it is, but for the concerts he has on so many nights. `now` is the calendar as it stands, for one of the player's with no theme, food deal or show left. */
+export function whoseCalendar(own: boolean, managers: FullCalendar, manager: ManagerId, concerts = 0, now: FullCalendar = managers): string {
+  const but = concerts === 0 ? '' : ` but for concerts on ${times(concerts, 'night')}`, empty = nothingOn(managers);
+  if (own) return `Your calendar${nothingRuns(now) && !empty ? `: ${NOTHING_RUNS}` : ''}. The manager's ${empty ? `is empty${but}` : `has ${calendarSays(managers, concerts)}`}.`;
+  return `${managerOf(manager)} calendar${empty ? ` is empty${but}: no theme, no food deal${but ? ', no closing show and no parade' : ' and no closing show'}` : `: ${calendarSays(managers, concerts)}`}.`;
 }
+
+/** A calendar with no theme, food deal or show on it, in words. */
+const NOTHING_RUNS = 'no theme day, no food deal and no closing show';
 
 const times = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** What the player set of the calendar, for the line on the season page. */
 function calendarChoices({ themes = {}, dealDays, dealPrice, show, crew, bill, parade }: Calendar = {}): string[] {
   const price = dealPrice === undefined ? '' : `${dealText(dealPrice)} `, traffic = crew === undefined ? '' : crew === 0 ? 'no traffic crew' : crew === 1 ? 'the full traffic crew' : `${crew === 0.5 ? 'half' : formatPercent(crew)} the traffic crew`, booked = bill?.filter((b) => b !== null).length ?? 0;
+  const bare = Object.entries(themes).flatMap(([day, card]) => (card === null ? [dayText(Number(day)).short] : []));
   const said = [
-    ...Object.entries(themes).map(([day, card]) => `${card === null ? 'no theme' : THEME_LABELS[card]} on ${dayText(Number(day)).short}`),
+    ...Object.entries(themes).flatMap(([day, card]) => (card === null ? [] : [`${THEME_LABELS[card]} on ${dayText(Number(day)).short}`])),
+    ...(bare.length === 0 ? [] : [`no theme on ${listed(bare)}`]),
     ...(dealDays === undefined ? (price ? [`${price}food deal`] : []) : [dealDays.length === 0 ? 'no food deal' : `${price}food deal on ${times(dealDays.length, 'day')}`]),
     ...(show === undefined ? [] : [show.days.length === 0 ? 'no closing show' : `${inside(SHOW_LABELS[show.kind])} on ${times(show.days.length, 'night')}`]), ...(traffic ? [traffic] : []),
     ...(bill ? [booked === 0 ? 'no concerts' : `your own acts on ${times(booked, 'night')}`] : []), ...(parade ? [parade.days.length === 0 ? 'no parade' : `${parade.time} parade on ${times(parade.days.length, 'day')}`] : []),
@@ -1016,7 +1044,7 @@ export function calendarBill(mine: CalendarBill, theirs: CalendarBill, now: Full
 /** What one change to the calendar would do this season, against the plan as it stands. */
 export function calendarIdeaText({ id, calendar, day, card }: CalendarIdea, changed: CalendarOutlook, now: CalendarOutlook): { title: string; lines: string[] } {
   const title = {
-    deal: `Food deals at ${dealText(calendar.dealPrice)} on both Thursdays.`, show: `${SHOW_LABELS[calendar.show.kind]} on both Saturdays.`, theme: card ? `${THEME_LABELS[card]} on ${dayText(day!).long}.` : '', crew: `${calendar.crew === 0 ? 'No' : 'A full'} traffic crew on show nights.`,
+    deal: `Food deals at ${dealText(calendar.dealPrice)} on both Thursdays.`, show: `${SHOW_LABELS[calendar.show.kind]} on both Saturdays.`, theme: card ? `${THEME_LABELS[card]} on ${dayText(day!).long}.` : '', crew: `${calendar.crew === 0 ? 'No' : 'A full'} traffic crew on show nights.`, clear: 'No theme days, no food deals and no closing shows.',
   }[id];
   return { title, lines: [seasonChange(changed.season, now.season)] };
 }
@@ -1041,14 +1069,14 @@ export function dayCalendarLines(result: DayResult, on: OnTheDay = {}): string[]
 /** What was on a day, in a few words under its name: the theme, the food deal, the act of a bill and the parade. */
 export const onText = ({ theme, dealPrice, act, parade }: OnTheDay): string => [...(theme ? [THEME_LABELS[theme.card]] : []), ...(dealPrice === undefined ? [] : [`${dealText(dealPrice)} food`]), ...(act ? [actName(act.act)] : []), ...(parade ? ['parade'] : [])].join(', ');
 
-/** What a season's calendar came to, for the season page: how many theme days and what they cost to set up, the food deals, and how many of the shows went up. Null for a season with nothing on it. */
-export function seasonCalendarLine({ days, costs }: Pick<SeasonResult, 'days' | 'costs'>, { calendar, dealDays }: Pick<Policy, 'calendar' | 'dealDays'>): string | null {
+/** What a season's calendar came to, for the season page: how many theme days and what they cost to set up, the food deals, and how many of the shows went up, or that there was nothing of the kind. */
+export function seasonCalendarLine({ days, costs }: Pick<SeasonResult, 'days' | 'costs'>, { calendar, dealDays }: Pick<Policy, 'calendar' | 'dealDays'>): string {
   const themes = calendar.filter((card) => card !== null).length, booked = days.filter((d) => d.show !== 'none').length, held = days.filter((d) => d.show === 'on').length;
   const said = [
     ...(themes === 0 ? [] : [`${times(themes, 'theme day')} for ${formatMoney(costs.themes)}`]), ...(dealDays.length === 0 ? [] : [times(dealDays.length, 'food deal day')]),
     ...(booked === 0 ? [] : [`${times(booked, 'closing show')} for ${formatMoney(costs.show)} (${held} went up)`]),
   ];
-  return said.length === 0 ? null : `The calendar: ${listed(said)}.`;
+  return `The calendar: ${said.length === 0 ? NOTHING_RUNS : listed(said)}.`;
 }
 
 const { concerts: HALL, acts: ACT_RULES, later: { parade: PARADE } } = TUNABLES;

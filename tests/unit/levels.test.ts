@@ -200,11 +200,13 @@ describe('words that follow the level', () => {
     expect(LEVEL_LINES).toEqual({
       easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',
       standard: 'The fair as it was meant to be played.',
-      hard: 'The loan costs more, evenings get tense faster, rides break down more often and repairs take longer. Thin security costs more, and a price well over what the fair is worth loses money that season.',
+      hard: 'The loan costs more, evenings get tense faster, rides break down more often and repairs take longer. Thin security and most theme days cost more, and a price well over what the fair is worth loses money that season.',
     });
     const changed = (level: object): string[] => Object.entries(level).filter(([k, n]) => n !== standard[k as 'finds']).map(([k]) => k);
     expect(changed(easy)).toEqual(['moreMisses', 'unrest', 'breakdowns', 'finds', 'room']); expect(easy.moreMisses).toBe(1); for (const less of ['unrest', 'breakdowns', 'finds'] as const) expect(easy[less], less).toBeLessThan(1); expect(easy.room).toBeGreaterThan(0);
-    expect(changed(hard)).toEqual(['interest', 'unrest', 'breakdowns', 'repairHours', 'repairBill', 'finds', 'trusted', 'stayHome']);
+    expect(changed(hard)).toEqual(['interest', 'unrest', 'breakdowns', 'repairHours', 'repairBill', 'finds', 'trusted', 'stayHome', 'themes']);
+    // The kinder theme cards are for the other two.
+    expect([easy.themes, standard.themes, hard.themes]).toEqual([1, 1, 0]);
     for (const more of ['interest', 'unrest', 'breakdowns', 'repairHours', 'repairBill', 'finds', 'trusted', 'stayHome'] as const) expect(hard[more], more).toBeGreaterThan(standard[more]);
   });
   it('say when the lender ends a run only as the simulation does it', () => {

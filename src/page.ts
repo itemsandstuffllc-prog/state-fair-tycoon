@@ -123,7 +123,7 @@ export function seasonSummary(run: SeasonRun, orders: readonly KeptOrder[] = [])
     el('dl', { class: 'figures' }, ...figures.map((f) => el('div', {}, el('dt', {}, f.label), el('dd', {}, f.text), ...(f.note ? [el('dd', { class: 'note' }, f.note)] : [])))),
     ...(storm.length > 1 ? [el('p', { class: 'note' }, storm.slice(1).join(' '))] : []),
     ...(season.shakedown ? [el('p', { class: 'note', id: 'opening-week' }, openingLine(season.shakedown))] : []),
-    ...(calendar ? [el('p', { class: 'note', id: 'season-calendar' }, calendar)] : []),
+    el('p', { class: 'note', id: 'season-calendar' }, calendar),
     ...(concerts ? [el('p', { class: 'note', id: 'season-concerts' }, concerts)] : []),
     ...(parade ? [el('p', { class: 'note', id: 'season-parade' }, parade)] : []),
     el('p', { class: 'note', id: 'season-comfort' }, seasonComfortLine(season)),

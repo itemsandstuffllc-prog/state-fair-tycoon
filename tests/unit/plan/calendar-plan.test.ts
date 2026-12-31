@@ -24,11 +24,13 @@ const OWN: Calendar = { themes: { 5: 'family' }, dealDays: [1, 8], dealPrice: 2.
 const REST: Plan = { gatePrice: 11.5, parkAndRide: [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0], commission: 0.225, staff: { gate: 'lean' }, security: { day: 14, rules: { closeHour: true } } };
 
 describe('the calendar in the manager\'s policy', () => {
-  it('is empty with every manager the game has: no theme day, no deal day and no show', () => {
+  it('is the one the simulation gives every manager the game has, and empty only with the default settings', () => {
     for (const manager of MANAGER_IDS) for (const start of STARTS) {
       const s = settings({ manager, start }), calendar = pricesFor(s).calendar;
-      expect(calendar, manager).toEqual({ themes: Array(12).fill(null), dealDays: [], dealPrice: T.dealDay.defaultPrice, show: { kind: 'none', days: [] }, crew: 1 });
-      expect(calendar).toEqual({ ...NOTHING_ON, dealPrice: T.dealDay.defaultPrice });
+      const { calendar: themes, dealDays, dealPrice, show, showDays, exitStaff } = BOTS[manager].policy(openFair(s), null);
+      expect(calendar, manager).toEqual({ themes, dealDays, dealPrice, show: { kind: show, days: showDays }, crew: exitStaff });
+      expect(calendar).toMatchObject({ dealPrice: T.dealDay.defaultPrice, crew: 1 });
+      if (manager === 'baseline') expect(calendar).toEqual({ themes: Array(12).fill(null), dealDays: [], dealPrice: T.dealDay.defaultPrice, show: { kind: 'none', days: [] }, crew: 1 }); else expect(calendar).not.toEqual(NOTHING_ON);
     }
   });
   for (const manager of MANAGER_IDS) for (const start of STARTS) it(`goes in part by part, and changes nothing else: ${manager}, ${start}`, () => {
@@ -113,8 +115,10 @@ describe('the calendar in the address', () => {
     expect(tabIn(withTab('?seed=4&plan=a6f', 'calendar', tabs), tabs)).toBe('calendar');
   });
   it('is a changed plan for the orders, until it is set back', () => {
-    const managers = pricesFor(settings()), given = filled({ calendar: OWN }, managers);
+    const managers = { ...pricesFor(settings()), calendar: NOTHING_ON }, given = filled({ calendar: OWN }, managers);
     expect(ownParts(given, managers)).toEqual({ calendar: OWN });
+    // Against the balanced manager's own, the two deal Thursdays are his already.
+    const { dealDays, ...rest } = OWN, his = pricesFor(settings()); expect(his.calendar.dealDays).toEqual(dealDays); expect(ownParts(filled({ calendar: OWN }, his), his)).toEqual({ calendar: rest }); expect(samePlan({ calendar: OWN }, { calendar: rest }, his)).toBe(true);
     expect(samePlan({ calendar: OWN }, given, managers)).toBe(true);
     for (const one of [{ themes: { 0: 'kids' } }, { dealDays: [1] }, { show: { kind: 'drones', days: [1] } }] as Calendar[]) expect(samePlan(undefined, { calendar: one }, managers)).toBe(false);
     expect(samePlan(undefined, { calendar: { dealPrice: 2, crew: 0 } }, managers)).toBe(true);
@@ -123,11 +127,13 @@ describe('the calendar in the address', () => {
 
 describe('a season with a calendar', () => {
   for (const start of STARTS) it(`plays by it, and a day on the grounds is the same day: ${start}`, async () => {
-    const s = settings({ seed: 5, start, plan: { calendar: OWN } }), { season } = await playSeason(readDay(query(seasonAddress(s))).settings), plain = await playSeason(settings({ seed: 5, start }));
+    const s = settings({ seed: 5, start, plan: { calendar: { ...OWN, themes: Object.fromEntries(NOTHING_ON.themes.map((_, d) => [d, OWN.themes![d] ?? null])) } } }), { season } = await playSeason(readDay(query(seasonAddress(s))).settings), plain = await playSeason(settings({ seed: 5, start }));
     expect(season.days.map((d) => d.themeCost > 0)).toEqual(Array.from({ length: 12 }, (_, d) => d === 5));
     expect(season.days.map((d) => d.satisfactionLines.dealDay > 0)).toEqual(Array.from({ length: 12 }, (_, d) => d === 1 || d === 8));
     expect(season.days.map((d) => d.show !== 'none')).toEqual(Array.from({ length: 12 }, (_, d) => d === 3 || d === 10));
-    expect(plain.season.costs.show + plain.season.costs.themes).toBe(0);
+    // Without a plan the season has the manager's.
+    const theirs = BOTS.balanced.policy(openFair(settings({ seed: 5, start })), null);
+    expect(plain.season.days.map((d) => d.themeCost > 0)).toEqual(theirs.calendar.map((card) => card !== null)); expect(plain.season.days.map((d) => d.show !== 'none')).toEqual(theirs.calendar.map((_, d) => theirs.showDays.includes(d)));
     const asked = readDay(query(dayAddress(s, 3))), day = new DayController(asked.settings);
     day.open(3, true); day.goTo(14);
     expect(day.report!.result).toStrictEqual(beforeMorning(season.days[3]!));

@@ -5,11 +5,8 @@ import type { BalanceSwitch, BalanceSwitches, FairState, Policy } from './types.
 export const SWITCHES: readonly BalanceSwitch[] = [
   'costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'readouts', 'hallsByCrowd', 'carnivalGuarantee', 'coolingCapacity',
 ];
-/**
- * The switch of Addendum 13. The game has a sentence for every name in `BalanceSwitch`, in RULE_LABELS, and none for this one yet, so the type does not list it and
- * its name is told here instead. Once the game has the sentence, 'calendar' belongs in `BalanceSwitch` and this is a plain string.
- */
-export const CALENDAR_RULE = 'calendar' as BalanceSwitch;
+/** The switch of Addendum 13. */
+export const CALENDAR_RULE = 'calendar' as const;
 /** Those nine, the shakedown day of Addendum 9, the overcharging rule of Addendum 10, the night rules of Addendum 11 and the calendar rule of Addendum 13. The last four stay out of the list above so that no table of Addendum 7 gains a row. */
 export const ALL_SWITCHES: readonly BalanceSwitch[] = [...SWITCHES, 'shakedown', 'overcharge', 'nights', CALENDAR_RULE];
 /** The five fixes from the balance audit. */

@@ -1,13 +1,15 @@
 import { yieldShare } from '@sim/core/day.ts';
 import { dealDepth, dealEffect, showPull } from '@sim/core/events.ts';
 import { smallChildChoice } from '@sim/core/rides.ts';
-import { cardOf, kidsScale } from '@sim/core/themes.ts';
-import type { FairState, Policy, ShowKind } from '@sim/core/types.ts';
+import { defaultPolicy } from '@sim/core/policy.ts';
+import { cardOf, cardRules, kidsScale, morningFree, themeFor } from '@sim/core/themes.ts';
+import type { CardRules } from '@sim/core/themes.ts';
+import type { FairState, Level, Policy, ShowKind, ThemeCard } from '@sim/core/types.ts';
 import { foodMarkets } from '@sim/core/vendors.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { policyFor } from '../season-run.ts';
 import type { SeasonRun } from '../season-run.ts';
-import { CARDS, SCHEDULE, withDay } from './schedule.ts';
+import { CARDS, SCHEDULE, cleared, nothingRuns, withDay } from './schedule.ts';
 import type { Card, FullCalendar } from './schedule.ts';
 
 const DAYS = T.calendar.seasonDays, { share: CROWD } = T.segments;
@@ -16,10 +18,16 @@ const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0), me
 /** What the simulation's rules say of a theme card at a fair, for the usual crowd. */
 export interface CardFacts {
   card: Card;
+  /** The card with the numbers this fair plays it by. They follow the game's rules and the level. */
+  rules: ThemeCard;
   /** What it costs to put on, in dollars. */
   cost: number;
   /** The most extra guests on its day, as a share of the day's own. A day without room to park brings fewer. */
   guests: number;
+  /** Whether that share is of a Monday to Thursday, with about as many extra guests on a bigger day. If not, it is of any day. */
+  weekday: boolean;
+  /** The share of the guests before noon who get in free on a free morning. */
+  free: number;
   /** How much less a ticket brings on average, as a share. */
   ticket: number;
   /** The points it adds to the day's score the first time it is used, while the season's cap is not reached. */
@@ -29,18 +37,47 @@ export interface CardFacts {
 }
 
 /** What free entry until noon brings, as a share of a day's guests: those who come for it, and those who come earlier than they would have and stay the longer. */
-function morningGuests(): number {
+function morningGuests({ morning }: ThemeCard): number {
   const { freeMorningNew, freeMorningShift, freeMorningHours } = T.promotions;
-  return freeMorningNew + freeMorningShift * sum(T.segments.arrival.map((row, s) => (CROWD[s as 0] * sum(row.slice(0, freeMorningHours))) / sum(row)));
+  return (morning?.more ?? freeMorningNew) + freeMorningShift * sum(T.segments.arrival.map((row, s) => (CROWD[s as 0] * sum(row.slice(0, freeMorningHours))) / sum(row)));
 }
 
-/** Reads a card's facts from the simulation. A card that needs rides for small children draws by the rides this fair has. */
-export function cardFacts(id: Card, opening: Pick<FairState, 'rides'>): CardFacts {
-  const card = cardOf(id), scale = card.needsKiddieRides ? kidsScale(smallChildChoice(opening.rides)) : 1, lift = card.lift.map((x) => x * scale), whole = CROWD.map((n, s) => n * yieldShare(s));
+/** What the cards of a fair go by. */
+export type CardFair = Pick<FairState, 'rides' | 'balance' | 'level' | 'levelOnly'>;
+
+/** How many of a card's extra guests come on a day with so many theme days in the season, as the simulation has it: 1 for all of them. */
+const pullOn = (day: number, days: number, rules: CardRules): number => themeFor({ ...defaultPolicy(), calendar: Array.from({ length: DAYS }, (_, d) => ((d + DAYS - day) % DAYS < days ? 'cause' : null)) }, day, rules)!.pull;
+const [MONDAY, SATURDAY] = [5, 3] as const;
+
+/** Reads a card's facts from the simulation: those of this fair, on its level. A card that needs rides for small children draws by the rides this fair has. */
+export const cardFacts = (id: Card, opening: CardFair): CardFacts => factsBy(id, opening, cardRules(opening));
+
+function factsBy(id: Card, opening: Pick<CardFair, 'rides'>, rules: CardRules): CardFacts {
+  const card = cardOf(id, rules), scale = card.needsKiddieRides ? kidsScale(smallChildChoice(opening.rides)) : 1, lift = card.lift.map((x) => x * scale), whole = CROWD.map((n, s) => n * yieldShare(s));
   return {
-    card: id, cost: card.cost, points: card.goodwill, moves: card.discount,
-    guests: sum(lift.map((x, s) => x * CROWD[s as 0])) + (card.bring ? lift[card.bring.from]! * CROWD[card.bring.from as 0] * card.bring.per : 0) + (card.freeMorning ? morningGuests() : 0),
+    card: id, rules: card, weekday: pullOn(SATURDAY, 1, rules) < 1, free: card.freeMorning ? morningFree(card) : 0, cost: card.cost, points: card.goodwill, moves: card.discount,
+    guests: sum(lift.map((x, s) => x * CROWD[s as 0])) + (card.bring ? lift[card.bring.from]! * CROWD[card.bring.from as 0] * card.bring.per : 0) + (card.freeMorning ? morningGuests(card) : 0),
     ticket: 1 - sum(whole.map((x, s) => x * card.pays[s]!)) / sum(whole),
+  };
+}
+
+/** What the simulation's rules say of all the theme days of a fair together. */
+export interface ThemeFacts {
+  level: Level;
+  /** Whether the cards are the older ones. They bring a share of the day's own guests on any day, however many theme days there are, and a free morning brings as many every time. */
+  older: boolean;
+  /** The theme days a season has before each one brings fewer guests, how many days a season has, and how many fewer each brings with a theme on all of them, as a share. */
+  freshDays: number; days: number; fewer: number;
+  /** The cards that leave this fair with less than they would on standard: a higher cost, a bigger cut of the ticket, or fewer guests who pay. */
+  costlier: Card[];
+}
+
+/** Reads what the simulation's rules say of theme days at a fair. */
+export function themeFacts(opening: CardFair): ThemeFacts {
+  const rules = cardRules(opening), usual: CardRules = { balance: opening.balance }, more = (a: number, b: number): boolean => a > b + 1e-9;
+  return {
+    level: opening.level ?? 'standard', older: pullOn(SATURDAY, 1, rules) === 1, freshDays: T.themes.now.freshDays, days: DAYS, fewer: 1 - pullOn(MONDAY, DAYS, rules),
+    costlier: CARDS.filter((id) => { const mine = factsBy(id, opening, rules), theirs = factsBy(id, opening, usual); return more(mine.cost, theirs.cost) || more(mine.ticket, theirs.ticket) || more(mine.free, theirs.free) || more(theirs.guests, mine.guests); }),
   };
 }
 
@@ -115,16 +152,17 @@ export function calendarSeason(runs: readonly SeasonRun[]): CalendarSeason {
 }
 
 /** One change to the calendar that the page tells about. */
-export interface CalendarIdea { id: 'deal' | 'show' | 'theme' | 'crew'; calendar: FullCalendar; /** The day and the card of a theme. */ day?: number; card?: Card }
+export interface CalendarIdea { id: 'deal' | 'show' | 'theme' | 'crew' | 'clear'; calendar: FullCalendar; /** The day and the card of a theme. */ day?: number; card?: Card }
 
 const joined = (a: readonly number[], b: readonly number[]): number[] => b.reduce((days: number[], day) => (days.includes(day) ? days : withDay(days, day)), [...a]);
 
-/** The changes the Calendar tab tells about: food deals on both Thursdays, a show on both Saturdays, a theme on the first free day of the list in plan.json, and with a show the traffic crew the other way. One that would change nothing is left out. */
+/** The changes the Calendar tab tells about: food deals on both Thursdays, a show on both Saturdays, a theme on the first free day of the list in plan.json, with a show the traffic crew the other way, and with anything on none of it. One that would change nothing is left out. */
 export function calendarIdeas(now: FullCalendar): CalendarIdea[] {
   const { deal, show, themes } = SCHEDULE.ideas, ideas: CalendarIdea[] = [], dealDays = joined(now.dealDays, deal), nights = joined(now.show.days, show), theme = themes.find(({ day }) => now.themes[day] === null);
   if (dealDays.length > now.dealDays.length) ideas.push({ id: 'deal', calendar: { ...now, dealDays } });
   if (nights.length > now.show.days.length) ideas.push({ id: 'show', calendar: { ...now, show: { kind: now.show.kind === 'none' ? 'fireworks' : now.show.kind, days: nights } } });
   if (theme) { const card = CARDS.find((c) => c === theme.card)!; ideas.push({ id: 'theme', day: theme.day, card, calendar: { ...now, themes: now.themes.map((c, d) => (d === theme.day ? card : c)) } }); }
   if (now.show.days.length > 0) ideas.push({ id: 'crew', calendar: { ...now, crew: now.crew > 0 ? 0 : 1 } });
+  if (!nothingRuns(now)) ideas.push({ id: 'clear', calendar: cleared(now) });
   return ideas;
 }

@@ -4,6 +4,8 @@ import { storyOf } from '../../../src/day/story.ts';
 import type { HourFacts } from '../../../src/day/story.ts';
 import type { Mood, Reading } from '../../../src/day/readings.ts';
 import { DayController } from '../../../src/day/controller.ts';
+import { TUNABLES as T } from '@sim/tunables.ts';
+import { SHOW_NEWS } from '../../../src/labels.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 
 const calm = (): Mood[] => Array<Mood>(6).fill('calm');
@@ -50,9 +52,10 @@ describe('the story of an hour', () => {
         day.open(d);
         day.goTo(14);
         expect(day.stories).toHaveLength(14);
-        for (const story of day.stories) {
+        for (const [hour, story] of day.stories.entries()) {
           expect(story.length).toBeGreaterThan(0);
-          expect(story.length).toBeLessThanOrEqual(2);
+          // The hour of the closing show may have a third one, and then it is the one that tells of the show.
+          if (story.length > 2) { expect(hour).toBe(T.show.hour); expect(story).toHaveLength(3); expect([...Object.values(SHOW_NEWS.on), ...Object.values(SHOW_NEWS.off)]).toContain(story[2]); }
           for (const line of story) {
             expect(line).toMatch(/^[A-Z0-9][^—–]*\.$/);
             expect(line.length).toBeLessThan(150);

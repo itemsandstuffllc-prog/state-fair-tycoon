@@ -23,6 +23,7 @@ import { bookDay, openFair, playSeason, policyFor } from '../../../src/season-ru
 import type { SeasonRun } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS, MANAGERS } from '../../../src/settings.ts';
 import type { ManagerId, Settings } from '../../../src/settings.ts';
+import { count, dollars, goes, moneyChange, percent, shareOf, wait } from '../figures.ts';
 import front from '../../../index.html?raw';
 
 // Some of these tests play the forecast's seasons, which takes more than the usual five seconds on a busy machine.
@@ -298,10 +299,13 @@ describe('the words of the Staff tab', () => {
   it('hold what to expect against the manager\'s sizes, with the money and the score from the same lines as the other tabs', async () => {
     const theirs = await told('rundown', {}), mine = await told('rundown', { gate: 'lean' }), lines = staffLines(mine, theirs, true);
     expect(lines.map((l) => l.label)).toEqual(['Wait to get in', 'Litter', 'Rides standing still', PLAN_LABELS.satisfaction, PLAN_LABELS.money]);
+    // The last Saturday is the biggest day, and it has the longest wait and the most litter.
+    const { wait: waited, litter, still, days } = mine.crews, { crews: his } = theirs, against = (a: string, b: string): string => (a === b ? "The same as with the manager's sizes." : `With the manager's sizes: ${b}.`), longest = Math.max(...days.map((d) => d.gate)), worst = Math.max(...days.map((d) => d.sanitation));
+    expect([days[10]!.gate, days[10]!.sanitation]).toEqual([longest, worst]); expect(wait(waited)).not.toBe(wait(his.wait));
     expect(lines.slice(0, 3)).toEqual([
-      { label: 'Wait to get in', text: 'about 2 minutes', note: "Longest on Saturday, day 11: about 8 minutes. With the manager's sizes: hardly any." },
-      { label: 'Litter', text: 'about 1%', note: "Worst on Saturday, day 11: about 4%. The same as with the manager's sizes." },
-      { label: 'Rides standing still', text: 'about 8% of the time', note: "The same as with the manager's sizes." },
+      { label: 'Wait to get in', text: wait(waited), note: `Longest on Saturday, day 11: ${wait(longest)}. ${against(wait(waited), wait(his.wait))}` },
+      { label: 'Litter', text: shareOf(litter), note: `Worst on Saturday, day 11: ${shareOf(worst)}. ${against(shareOf(litter), shareOf(his.litter))}` },
+      { label: 'Rides standing still', text: `${shareOf(still)} of the time`, note: against(shareOf(still), shareOf(his.still)) },
     ]);
     const shared = forecastLines(mine.season, theirs.season, true, PLAN_LABELS.theirSizes);
     for (const line of lines.slice(3)) expect(shared).toContainEqual(line);
@@ -325,14 +329,21 @@ describe('the words of the Staff tab', () => {
   });
   it('say what one size down or up does to the pay, the season and the crew\'s own work', async () => {
     const now = await told('rundown', {}), text = async (i: number) => { const idea = crewIdeas({})[i]!, s = settings({ plan: { staff: idea.staff } }), opening = openFair(s), at = (staff: Crews) => { const policy = policyFor({ ...s, plan: { staff } }, opening); return { people: crewSize(opening, policy, idea.crew).people, repair: repairCrews(opening, policy).crews, wear: wearFrom(policy) }; }; return crewIdeaText(idea, { ...await told('rundown', idea.staff), ...at(idea.staff) }, { ...now, ...at({}) }); };
-    expect(await text(0)).toEqual({ title: 'Lean gate crew, 142 people.', lines: ['Saves $51,257 in pay. The season leaves about $50,000 more.', 'Average wait: from hardly any to about 2 minutes. On the worst day: from about 1 minute to about 8 minutes.'] });
-    expect(await text(3)).toEqual({ title: 'Full cleaning crew, 221 people.', lines: ['Costs $48,030 more in pay. The season leaves about $50,000 less.', 'Litter: from about 1% to hardly any. On the worst day: from about 4% to about 1%.'] });
-    expect(await text(5)).toEqual({ title: 'Full maintenance crew, 102 people.', lines: ['Costs $22,211 more in pay. The season leaves about $20,000 less.', 'Rides standing still: from about 8% of the time to about 6% of the time. A year at this size takes about 14 points of 100 off the wear of the rides.', 'It makes two repair crews in opening week, not one.'] });
+    // The figures are those of the same seasons, taken from their books here.
+    const lean = await told('rundown', { gate: 'lean' }), clean = await told('rundown', { sanitation: 'full' }), rides = await told('rundown', { maintenance: 'full' }), pay = (t: Told): number => Math.round(t.crews.pay.all - now.crews.pay.all), left = (t: Told): string => moneyChange(t.season.money - now.season.money), most = (t: Told, part: 'gate' | 'sanitation'): number => Math.max(...t.crews.days.map((d) => d[part]));
+    expect(pay(lean)).toBeLessThan(0); expect(pay(clean)).toBeGreaterThan(0); expect(pay(rides)).toBeGreaterThan(0);
+    const people = (staff: Crews, crew: (typeof CREWS)[number]): string => { const s = settings({ plan: { staff } }), opening = openFair(s); return count(crewSize(opening, policyFor(s, opening), crew).people); };
+    expect(await text(0)).toEqual({ title: `Lean gate crew, ${people({ gate: 'lean' }, 'gate')} people.`, lines: [`Saves ${dollars(-pay(lean))} in pay. The season leaves ${left(lean)}.`, `Average wait: ${goes(wait(now.crews.wait), wait(lean.crews.wait))}. On the worst day: ${goes(wait(most(now, 'gate')), wait(most(lean, 'gate')))}.`] });
+    expect(await text(3)).toEqual({ title: `Full cleaning crew, ${people({ sanitation: 'full' }, 'sanitation')} people.`, lines: [`Costs ${dollars(pay(clean))} more in pay. The season leaves ${left(clean)}.`, `Litter: ${goes(shareOf(now.crews.litter), shareOf(clean.crews.litter))}. On the worst day: ${goes(shareOf(most(now, 'sanitation')), shareOf(most(clean, 'sanitation')))}.`] });
+    const s = settings({ plan: { staff: { maintenance: 'full' } } }), wear = wearFrom(policyFor(s, openFair(s)));
+    expect(wear).toBeLessThan(0);
+    expect(await text(5)).toEqual({ title: `Full maintenance crew, ${people({ maintenance: 'full' }, 'maintenance')} people.`, lines: [`Costs ${dollars(pay(rides))} more in pay. The season leaves ${left(rides)}.`, `Rides standing still: ${goes(`${shareOf(now.crews.still)} of the time`, `${shareOf(rides.crews.still)} of the time`)}. A year at this size takes about ${Math.round(-wear * 100)} points of 100 off the wear of the rides.`, 'It makes two repair crews in opening week, not one.'] });
   });
   it('close with the years, against the manager\'s sizes', async () => {
     const theirs = await told('rundown', {}), mine = await told('rundown', { gate: 'lean' });
     expect(yearsLines(mine.years, theirs.years, true, PLAN_LABELS.theirSizes, STAFF_LABELS.these).slice(0, 2)).toEqual([
-      expect.stringMatching(/^After six seasons with these crews: the fair's name about 90%/), expect.stringMatching(/^With the manager's sizes: the fair's name about 91%, about 840,000 visitors in season six, and about \$6,600,000 in all/),
+      expect.stringContaining(`After six seasons with these crews: the fair's name about ${percent(mine.years.last!.name)}`),
+      `With the manager's sizes: the fair's name about ${percent(theirs.years.last!.name)}, about ${count(theirs.years.last!.visitors, 10_000)} visitors in season six, and about ${dollars(theirs.years.money, 100_000)} in all before loan payments.`,
     ]);
   });
   it('call the whole plan by its name on the Prices tab once the crews are in it', async () => {

@@ -26,6 +26,7 @@ import { openFair, playSeason, policyFor } from '../../../src/season-run.ts';
 import type { PlayedDay, SeasonRun } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 import type { Settings } from '../../../src/settings.ts';
+import { dollars, each } from '../figures.ts';
 import { fakePage } from '../page-dom.ts';
 
 // These tests play hundreds of seasons.
@@ -112,9 +113,10 @@ describe('the forecast of the concerts and the parade', () => {
     expect(stageLines(theirs.stage, theirs.stage, false).map((l) => l.label)).toEqual(['Concert tickets sold', 'Ticket income less booking prices']);
   });
   it('has its place in the cost box, and in its sum', async () => {
-    const mine = await told(STANDARD, OWN), theirs = await told(STANDARD), a = calendarSeason(mine.runs).bill, b = calendarSeason(theirs.runs).bill, now = fullCalendar(OWN, NOTHING_ON), lines = calendarBill(a, b, now, true, { mine: mine.stage, theirs: theirs.stage });
+    const mine = await told(STANDARD, OWN), theirs = await told(STANDARD), a = calendarSeason(mine.runs).bill, b = calendarSeason(theirs.runs).bill, now = fullCalendar(OWN, pricesFor(settings()).calendar), lines = calendarBill(a, b, now, true, { mine: mine.stage, theirs: theirs.stage });
     expect(lines.map((l) => l.label)).toEqual(['Setting up the themes', 'Food deal days', 'Closing shows', 'Traffic crew on show nights', 'Booking the acts', 'Parade', 'The whole calendar']);
-    expect(lines[4]!.text).toBe(`$${(787_000 + 196_000 + 47_000).toLocaleString('en-US')}`); expect(lines[4]!.note).toMatch(/^Paid in full at the fair in this first season\. Tickets bring in about \$/); expect(lines[5]).toEqual({ label: 'Parade', text: '$18,000', note: 'The sponsors of the floats pay the fair $15,000.' }); expect(lines[6]!.text).toBe('$1,048,000');
+    expect(lines[4]!.text).toBe(`$${(787_000 + 196_000 + 47_000).toLocaleString('en-US')}`); expect(lines[4]!.note).toMatch(/^Paid in full at the fair in this first season\. Tickets bring in about \$/); expect(lines[5]).toEqual({ label: 'Parade', text: '$18,000', note: 'The sponsors of the floats pay the fair $15,000.' }); // The acts and the parade, with the manager's own themes and shows as the books have them.
+    expect(lines[6]!.text).toBe(dollars(787_000 + 196_000 + 47_000 + 18_000 + each(mine.runs, (r) => r.season.costs.themes + r.season.costs.show)));
     const plain = calendarBill(b, b, NOTHING_ON, false, { mine: theirs.stage, theirs: theirs.stage }); expect(plain[4]!.text).not.toBe('$0'); expect(plain[5]!.text).toBe('None');
   });
 });
@@ -285,7 +287,7 @@ describe('the concerts and the parade on their page', () => {
   };
   it('show the manager\'s sizes until the player books, and start a bill from them', async () => {
     const { get, kept: kept_, plan, press, marks } = await open('?seed=1&start=rundown&tab=calendar'), { concerts } = policyFor(settings(), openFair(settings()));
-    expect(get('cal-whose').textContent).toBe("The balanced manager's calendar is empty but for concerts on 7 nights: no theme, no food deal, no closing show and no parade.");
+    expect(get('cal-whose').textContent).toBe(`The balanced manager's calendar: 5 theme days, food deals on 2 days, fireworks on 4 nights and concerts on ${concerts.filter((c) => c !== 'none').length} nights.`);
     expect(marks(0)).toContain('Small act'); expect(marks(3)).toContain('Mid-size act'); expect(marks(1)).not.toContain('act'); expect(get('bill-edit').hidden).toBe(true);
     await press('bill-nights', 3); expect(kept_).toEqual([]);
     await get('bill-start').tell('click'); expect(plan()).toEqual({ calendar: { bill: billLike(concerts) } }); expect(get('bill-whose').textContent).toContain("starts with the acts nearest the manager's sizes"); expect(marks(3)).toContain('Hay Bull');
@@ -305,7 +307,7 @@ describe('the concerts and the parade on their page', () => {
   });
   it('show their forecast, and the whole plan on the Prices tab', async () => {
     const { get } = await open(`?${planAddress(settings({ plan: { calendar: OWN } })).split('?')[1]!}&tab=calendar`, true), { stage } = await told(STANDARD, OWN);
-    expect(get('cal-forecast').textContent).toContain(`Parades that go out${stage.ran} of 24`); expect(get('cal-bill-list').textContent).toContain('Booking the acts$1,030,000'); expect(get('cal-years').textContent).toContain('After six seasons with this calendar'); expect(get('cal-idea-list').textContent).toContain('free show by'); expect(get('cal-whose').textContent).toBe("Your calendar. The manager's is empty but for concerts on 7 nights.");
+    expect(get('cal-forecast').textContent).toContain(`Parades that go out${stage.ran} of 24`); expect(get('cal-bill-list').textContent).toContain('Booking the acts$1,030,000'); expect(get('cal-years').textContent).toContain('After six seasons with this calendar'); expect(get('cal-idea-list').textContent).toContain('free show by'); expect(get('cal-whose').textContent).toBe("Your calendar. The manager's has 5 theme days, food deals on 2 days, fireworks on 4 nights and concerts on 7 nights.");
     for (const id of ['cal-forecast', 'cal-years', 'cal-bill-list', 'cal-idea-list']) expect(get(id).attributes.get('aria-busy')).toBe('false');
   });
   it('say what the gate is worth with the bill as it is', async () => {
