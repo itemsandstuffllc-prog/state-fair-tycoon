@@ -2872,6 +2872,27 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     The link shows the stand but cannot open its panel. The fair's own
     stands have one line together, as the simulation counts them. The
     game stalls have a line saying they have no books yet.
+135. **The season page's link opens the stand's panel (December 31,
+    overnight).** A small follow-up to item 134, where "See it on the
+    grounds" moved the view to the stand but left the player to find
+    it by eye and press it.
+    The grounds page's address can now name one food stand, with the
+    key `stand` and the stand's number. The page opens with that stand
+    picked exactly as "Find a place" picks it: marked on the map, in
+    view from the first picture with no flight, its name in the search
+    box, and the Stands panel open on its statement. A stand inside a
+    hall opens the same way, with the hall marked.
+    The key is read once. It comes off the address on arrival, as
+    `run=1` does, so a reload or a saved address does not bring the
+    panel back after the player has put it away. A stand the day does
+    not have, or text that is no stand, is passed over and also taken
+    off. The key holds a stand and nothing else.
+    On a morning with news a wide screen shows both panels. A phone
+    shows the stand, with the news one press away under "This hour".
+    The news keeps its own rule and setting.
+    My call, Alex can reverse: doing this at all, and the choices above.
+    Also held by a test now: finding a stand by name shuts an open
+    zone panel, which the page did already but nothing checked.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
