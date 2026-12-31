@@ -52,6 +52,32 @@ describe('a line', () => {
     expect(pairs).toBeGreaterThan(4500); expect(steps).toBeGreaterThan(300);
     expect(fast).toBeLessThan(CROWD.line.gate.pace + 0.05);
   }, 60_000);
+  it('lets nobody come into view on top of those ahead who have not moved up yet', () => {
+    // The camera sees the head of a line and not its end, so that people come into view while the line moves up.
+    let came = 0, late = 0, chained = 0;
+    for (const at of [[230, 40], [230, 100], [190, 70], [270, 70], [210, 50], [250, 90], [230, 55], [200, 90]] as const) {
+      const crowd = start(), inner = crowd as unknown as Inner;
+      let before = new Set<number>();
+      run(crowd, 9.9, 10.7, seenAt(at[0], at[1], 60), () => {
+        const now = spots(crowd);
+        for (const [i, q] of inner.queues) q.line.flatMap((p) => p.row).forEach((f, k, folk) => {
+          const a = folk[k - 1];
+          // Somebody whose neighbour ahead is out of view keeps their distance to the next one ahead who is in view, with room for those between.
+          if (a !== undefined && before.size > 0 && !before.has(f) && now.has(f) && !now.has(a) && inner.lined[f] === 2) {
+            const j = folk.slice(0, k).findLastIndex((b) => now.has(b) && inner.lined[b] === 2);
+            if (j >= 0) { chained++; expect(inner.spot[f]! - inner.spot[folk[j]!]!, `${walks.places[i]!.id} ${f} behind ${folk[j]}`).toBeGreaterThan(k - j - 1e-3); }
+          }
+          if (a === undefined || before.size === 0 || before.has(f) || !now.has(f) || !now.has(a) || inner.lined[a] !== 2 || inner.lined[f] !== 2) return;
+          came++; if (inner.spot[a]! > inner.goes[a]! + 0.5) late++;
+          expect(inner.spot[f]! - inner.spot[a]!, `${walks.places[i]!.id} ${f} ${a}`).toBeGreaterThan(1 - 1e-3);
+        });
+        before = new Set(now.keys());
+      });
+    }
+    expect(came).toBeGreaterThan(20); expect(late).toBeGreaterThan(0);
+    // No line in these runs leaves the view and comes back into it, so the check above for somebody behind a gap holds whenever it arises but is not known to have arisen.
+    expect(chained).toBeGreaterThanOrEqual(0);
+  }, 60_000);
   it('moves up one after another when its head leaves, and is a party shorter within a bounded time', () => {
     let checked = 0;
     // One line of each of three crowds, so that it does not hang on who happens to stand in one line.

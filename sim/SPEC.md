@@ -696,3 +696,310 @@ With no order crews take the faults in the order they showed and nothing extra i
 
 ### Extra targets
 89 the switch off changes nothing. 90 to 94 are the addendum's table. 94 asks for Thursday night since December 28, on the simulation's advice. 95 the first payment is missed at most 10 points more often. 96 the walk-through is worth its price. 97 the walk-through and the inspection do not make each other pointless.
+
+## Addendum 10: a ticket priced over what the fair is worth (December 29)
+
+The designer's decision and the reasons are in `../design/balance/addendum-10-overcharging.md`. This section says how the simulation does it. One switch, `balance.overcharge`, off by default and on in the game through `GAME_RULES` since December 29, 2026. It is in `ALL_SWITCHES` and not in the nine `SWITCHES`, so it has to be named. The tables play it off and on over `RULES_BEFORE_OVERCHARGE`, the game's rules as they were before it. **With it off every earlier file must come out byte for byte the same.** The rule is in `src/core/overcharge.ts`, the numbers in `overcharge` in `src/tunables.ts`.
+
+### K1. How far over
+`worth` is `fairGatePrice`: what guests think an adult ticket is worth, from the food, the shows and how fresh the fair is.
+
+    over = max(0, price - worth - grace) / worth
+
+`grace` is $0.30. A price rounded to 50 cents can be 25 cents off, so a manager who asks what the fair is worth never meets the rule. Only what lies past the grace counts, so there is no cliff.
+
+### K2. Right away
+Each group of guests is multiplied by one more factor each day, after the ordinary price factor:
+
+    doubt = clamp((trusted - name) / (trusted - reputation.min), 0, 1)
+    factor = exp(-sensitivity x steeper x doubt x over)
+
+`sensitivity` is `segments.priceSensitivity`, as in the ordinary curve. `steeper` is 0.203, on top of `demand.gateLinear` (0.26) and `demand.gateQuad` (0.46, squared). `trusted` is 0.95. At a name of 0.80 the factor is whole, at 0.95 and over there is none. The day's own worth is used, so on a food deal day it is that day's.
+
+### K3. Later
+In winter, where `unheld` is the name as it would be without its floor:
+
+    taken = reputation.adjust x reputation.perPoint x min(price slope x over, price cap)
+    swallowed = min(taken, max(0, reputation.min - unheld))
+    grudge = grudge x kept + overcharge.grudge x swallowed
+
+The slope and cap are those of the price line in the score (`satisfaction.price`, 38 and 14). `over` is the season's, with the ordinary market. So only the price can start a grudge, only at a fair whose name is on its floor, and only for the part that the name could not show. `kept` is 0.7. The next season's draw is multiplied by `1 - grudge`, beside `1 - shunned`, on both starts.
+
+`shunned` is as it was. It answers to every poor season and halves each winter.
+
+### K4. What can be read
+`SeasonResult.overcharge` has `price`, `worth` and `over`, and is left out when the price is within the grace. `FairState.grudge` is left out while there is none.
+
+### Tunables
+
+| Name | Value | What it is |
+|---|---|---|
+| `overcharge.grace` | 0.3 | dollars over the worth that nobody minds |
+| `overcharge.steeper` | 0.203 | extra slope of the price curve past the grace |
+| `overcharge.trusted` | 0.95 | name at which guests forgive an overpriced ticket for the season |
+| `overcharge.grudge` | 0.04 | crowd lost for each unit of the name that the floor swallowed |
+| `overcharge.kept` | 0.7 | how much of a grudge is left a year later |
+
+All five are design choices of the addendum.
+
+### Extra experiments
+81 one price held for six seasons, at both fairs, 82 other ways to charge too much and the seasons one by one, 83 the honest managers, 84 the greedy manager. `node src/runners/addendum10.ts` runs only these and puts them into `results/`.
+
+### Extra targets
+"Held" is the first season's price kept for six seasons, with the manager moving everything else, as in the game's forecast. 98 the honest managers come out the same, at each fair. All of 99 to 101 are at the run-down fair, against the manager's own price unless said, and were corrected once after the first numbers came out too hard:
+
+- 99 a quarter over, held, still gains in the first season, at most a third of what it does with the rule off.
+- 100a over six seasons it ends $0.5M to $1.5M lower. 100b the lender ends at most 10 points more runs. 100c one season a quarter over and then his own prices costs $0.1M to $0.5M over six. 100d the lender ends at most 5 points more of those. 100e 10% over, held, costs $0 to $0.5M over six. 100f half over is worse than a quarter over, in the first season and over six.
+- 101a at 50 cents over his price the rule takes at most $25,000 in the first season. 101b 50 cents over his price every season is at most $0.3M worse over six. 101c his first price plus 50 cents, held, is at most $0.3M worse than his first price held. 101d what the rule takes grows with the overcharge.
+
+102 a quarter under is unchanged to the dollar. 103 at today's fair a quarter over is no gentler than before, and 50 cents over costs little. The prices are always played at 1,000 seeds or more in a proper run: a run that the lender ends early moves a six-season mean a long way.
+
+## Addendum 11: the nights after closing, and the rules about teens (December 29)
+
+The designer's words and the reasons are in `../design/balance/addendum-11-nights.md`. This section says how the simulation does it. One switch, `balance.nights`, off by default and on in the game through `GAME_RULES` since December 29, 2026. It is in `ALL_SWITCHES` and not in the nine `SWITCHES`, so it has to be named. The tables play it off and on over `RULES_BEFORE_NIGHTS`, the game's seven rules as they were before it. **With it off every earlier file must come out byte for byte the same,** and the two new settings in the policy do nothing. The rules are in `src/core/nights.ts`, the numbers in `nights` in `src/tunables.ts`.
+
+### L1. The watch
+For each zone, over the five hours from 18:00:
+
+    need = mean over the hours of guests / 1000 x security.needPerThousand
+    have = mean over the hours of min(that hour's need, officers there)
+    missing = 1 - have / need
+
+Officers moved during the evening count from the hour they move. An hour with more officers than it needs does not make up for one with too few. An hour in which the grounds are closed needs none. A zone with nobody in it all evening counts as one that needs one officer and has none.
+
+### L2. The chance
+For each zone, each of the twelve nights:
+
+    restless = clamp((the zone's highest tension - calm) / (tension.red - calm), 0, 1)
+    short = need x (least + (1 - least) x missing ^ thin)
+    chance = 1 - exp(-rate x short x (1 + restless weight x restless) x (1 - lights) x (1 - cameras) x (1 - quiet))
+
+Lights and cameras are there only when the policy has them, and `quiet` only on a night with a curfew, see L8. `need` follows the crowd, so a bigger fair has more to lose. `thin` is 3: the first officers missing cost little and the last ones a lot, with no step anywhere.
+
+### L3. The draw
+One stream, `overnight`, keyed by the seed, the year and the day. Every zone takes four numbers whatever happens: whether, what kind, which one, how much. So no plan changes anybody else's luck. A night brings at most `most` things (2). If more zones come up, the ones whose number lay furthest under their chance are kept. More officers never bring more finds.
+
+### L4. What is found
+| Kind | How often | What the fair pays | What else |
+|---|---|---|---|
+| `stand` | 40% | half of what the stand lost, $7,000 to $19,000 | The stand is one of the zone's own kind, outdoors or in a hall. Its chance of leaving in the winter rises by `stand.leave` (15 points) each time. `vendorMoods` shows it at once: `mood` is lower by as much and `broken` says how many points |
+| `damage` | 35% | a repair bill, $12,000 to $34,000 | On the Midway a ride and elsewhere a restroom goes on the fault list in the morning, see L5 |
+| `mess` | 25% | $4,000 for cleaners | Four hours of work at a normal crew, from 9:00. Until it is cleared a tenth of the cleaners are on it and each guest there scores 4 points less, on the `litter` line. What is left over waits for the next day |
+
+A zone with no stand has a mess in its place. All payments are on the `incidents` cost line and in the contribution of the day whose night it was. After the last day the bills still come, and nothing waits for a crew.
+
+### L5. Damage on the fault list
+It uses the list of Addendum 9 as it is: a ride waits for the inspector's crew (5 hours) and a restroom for maintenance (5 hours, with portable units by the hour). It shows from 9:00 and is marked `overnight`.
+
+- **After opening week** the same list goes on. Crews work every day from Monday, the second weekend too, and nothing costs double then.
+- **On the first weekend** nobody can work on it, so it costs double and waits for Monday, like the rest of the list.
+- **It never spoils a clean list.** The count on Friday morning leaves it out. While it is open on Saturday or Sunday it takes the usual half point.
+- **It sets nothing off,** and damage found on Monday morning waits for a crew that day.
+- **Food Row has no restroom,** and other zones may have none open. Then there is only the bill. The same goes for a fair with `shakedown` off.
+- **`faultBoard` works on every day.** What nobody will finish while the fair is on has day 12 as its `done`.
+
+### L6. When each rule about teens holds
+`Policy.chaperoneHour` is the hour from which `Policy.chaperone` holds, and `Policy.curfew` the hour from which no teen is on the grounds. Both take 9, 11 or 12, for 18:00, 20:00 and 21:00. Anything else is an error. Left out, the chaperone rule starts at 18:00 as it always did, and there is no curfew.
+
+The two never start together. With the curfew at or before the chaperone rule's hour only the curfew is left, and the other costs nothing. With the curfew later each holds for its own part of the evening. `teenHours(policy)` tells which hours really hold.
+
+### L7. The chaperone rule from a later hour
+The same sums as at 18:00, from its hour on: at that hour the groups without an adult who do not come back with one go home, and 1% of families. After it as many fewer arrive. Before it nothing is different. The price at the gates ($45,000) and the complaints (9 for every 10,000 evening guests) count by the share of the five evening hours it holds: all, three fifths, two fifths. How far it works still depends on the officers on duty (`chaperoneNeedsOfficers`).
+
+### L8. The curfew
+`e` is how far there are officers at the gates to ask, the same number as for the chaperone rule.
+
+- From its hour a share `e` of all teens goes home, and as many fewer arrive.
+- In the two hours before, `late` x `e` of the teens on their way do not come.
+- From two hours before, `away` x `e` of the families on their way do not come, and at the hour `leave` x `e` of those on the grounds go home with their teens.
+- `tickets` x `e` x its share of the evening of the teens' concert tickets are not sold.
+- The teen evening event works until the hour and does nothing after it. It is still paid for.
+- $55,000 at the gates and 15 complaints for every 10,000 evening guests, both by its share of the evening. The fair's name loses `name` each season it is set.
+
+- **The night after it is quieter** (December 30, 2026). Fewer people are left on the grounds at closing, so each zone's chance of a find in L2 is lower by `quiet` = `curfew.quiet` x `e`: 95% from 6 PM, 90% from 8 PM and 85% from 9 PM when it is enforced in full. If the grounds had closed by the curfew's hour, `quiet` is 0. The chaperone rule takes nothing off by itself.
+
+With no officers `e` is 0. Then it only costs.
+
+### L9. What can be read
+| Where | What |
+|---|---|
+| `DayResult.overnight` | `chance` that anything would be found that night, `cover` (share of the needed officers who were there), `short` and `finds`. `short` lists every zone with `have` under `need` in L1, in order, as `{ zone, share }`, where `share` is `missing`: over 0, and 1 with no officers. It is there whether or not anything was found, it is empty when every zone had its full cover, and a zone with nobody in it is not on it. A share can be very small, so a screen should set its own least. Each find has `zone`, `kind`, `cost`, and `stand` (an id), or `what` and `where`. Nothing says who did it, because the simulation does not know |
+| `SeasonResult.nights` | `nights` with something found, `cost`, and all `finds` with their day |
+| `VendorSettlement.broken`, `VendorMood.broken` | how often a stand was broken into, and the points it lost for it |
+| `WinterReport.brokenLeft` | stands that left and would have stayed otherwise |
+| `Fault.overnight`, `FaultView.overnight` | marks damage on the fault list |
+| `DayState.now.watch`, `now.mess`, `inputs.teens` | the evening's watch so far, the mess that is left, and the two rules as they play out that evening |
+
+All of it is left out while the switch is off. `watch` and `mess` are plain data and survive a save.
+
+### Tunables
+
+| Name | Value | What it is |
+|---|---|---|
+| `nights.rate` | 0.043 | chance for each officer a zone was short of, on a calm evening |
+| `nights.thin` | 3 | power of the share of officers missing |
+| `nights.least` | 0.01 | part of the chance that full cover leaves |
+| `nights.calm`, `nights.restless` | 20, 0.5 | tension up to which an evening adds nothing, and what a red one adds |
+| `nights.lights`, `nights.cameras` | 0.4, 0.65 | share of the chance each takes off |
+| `nights.most` | 2 | most things found on one morning |
+| `nights.kinds` | 0.4, 0.35, 0.25 | stand, damage, mess |
+| `nights.stand` | $14,000 to $38,000, 0.5, 0.15 | what the stand lost, the fair's share, added chance of leaving |
+| `nights.damage` | $12,000 to $34,000 | repair bill |
+| `nights.mess` | $4,000, 4 hours, 0.1, 4 points | cleaners' pay, work, share of the crew, points off |
+| `nights.hours` | 9, 11, 12 | hours a rule about teens can start |
+| `nights.curfew` | $55,000, 2 hours, 0.25, 0.03, 0.03, 0.25, 15, 0.002 | price at the gates, hours before it, teens who do not come late, families who stay away, families who leave, tickets not sold, complaints, name |
+| `nights.curfew.quiet` | 0.95, 0.9, 0.85 | share of the chance of a find that a curfew from 6, 8 or 9 PM takes off the night after it |
+
+All are design choices of the addendum.
+
+### Extra experiments
+85 night officers with lights and cameras at both fairs, 86 what the mornings find, 87 the chaperone hours and the curfew, 88 what a night costs as officers thin out, 89 the managers when nobody changes anything. `node src/runners/addendum11.ts` runs only these and puts them into `results/`. Run it after `addendum10.ts`, never before.
+
+### Extra targets
+A share of the officers is the first season's number held for six seasons, with the manager moving the rest, as in the game's forecast. 104 the balanced manager's own security at the run-down fair: a find on at most 2 nights and at most $40,000 in the first season, and at most $0.3M over six. 105 half his night officers end $0 to $1.0M under his own. 106 none is clearly worse than half. 107 lights alone and cameras alone earn back their price in a season with half the officers. 108 at today's fair his own security costs at most $60,000 a season, and half is no gentler than before. 109 the chaperone hours come out in order. 110 the curfew at 9 PM is calmer than an adult from 9 PM and costs more. 111 the curfew at 9 PM over six seasons, restated on December 30, 2026: 111a loses at least $0.5M with his own officers, 111b comes out within $0.25M of even with half of them, 111c changes nothing but its price with none, 111d pays at today's fair with half of them, and 111e half the officers with a curfew stay below his own plan without one. 112 what thin cover costs grows without a cliff.
+
+## Addendum 12: three difficulty levels (December 30)
+
+The designer's words, the measurements and the reasons are in `../design/balance/addendum-12-levels.md`. This section says how the simulation does it. A fair is started on `easy`, `standard` or `hard` and keeps the level for its whole run. **A level changes numbers and no rule.** All of them are in `levels` in `src/tunables.ts`, and `src/core/levels.ts` reads them. **On standard every earlier file must come out byte for byte the same.** The tables play the levels over `RULES_BEFORE_LEVELS`, the game's eight rules as they were when this was measured. Later the same day easy got calmer evenings and fewer breakdowns, and hard got `stayHome`, so that overcharging loses money there in the first season. That afternoon `unrest` on easy went from 0.8 to 0.85 and `stayHome` on hard from 2.1 to 2.8, and the tables are those of the levels as they are now.
+
+### M1. How a level reaches the simulation
+`newFair` takes the level as its seventh argument. It is optional, and left out it is standard. The state holds it in `FairState.level`, which is left out on standard, and `winter` and `collectLoan` carry it along. `levelOf(state)` gives its numbers, and any other name is an error. Every function that takes a level has standard as its default, so older callers need no change. A day keeps the numbers in `DayState.inputs.level`, left out on standard, so a saved day plays on as it was.
+
+`FairState.levelOnly` (the eighth argument) names the only numbers of the level that act. It is for tables 91, 95 and 96, and the game never sets it.
+
+### M2. What each number does
+Every number changes one that was there before. On standard it adds nothing or multiplies by one.
+
+| Number | What it does |
+|---|---|
+| `moreMisses` | added to `loan.missesAllowed`. A miss that is forgiven is a restructure like the first: the shortfall and a tenth more go into the loan |
+| `interest` | added to `loan.rate`, everywhere the rate is used: the yearly payment, the balance, a restructure, a payment put off by the storm clause, and `loanWarning`. `loanRate(state)` gives the sum |
+| `unrest` | multiplies all that adds to a zone's tension in an evening hour. What calms it does not change, and neither does the tension at 18:00 |
+| `breakdowns` | multiplies the share of the time that rides are down: ride sales, breakdowns on the ride lines and the points for it |
+| `repairHours` | multiplies the crew hours of every fault of opening week, of the faults it sets off, and of damage found in the morning, rounded to whole hours. Which faults turn up, and when, does not change |
+| `repairBill` | multiplies the bill for damage found in the morning. A stand's loss and a mess cost what they did |
+| `finds` | multiplies `nights.rate`, the chance of a find after closing |
+| `room` | dollars added to `overcharge.grace` |
+| `trusted` | added to `overcharge.trusted` in K2 |
+| `stayHome` | multiplies `overcharge.steeper` in K2: how steeply guests stay home for a price past the grace. The grace, the points off for the price and the grudge do not change, so a price within the grace costs nothing on any level |
+
+The luck is the same on every level: weather, faults, the draws of the night. So on a harder level the same evening brings what it would have brought, and perhaps more. Starting cash is the same.
+
+### M3. The levels
+
+| | easy | standard | hard |
+|---|---|---|---|
+| `moreMisses` | 1 | 0 | 0 |
+| `interest` | 0 | 0 | 0.04 |
+| `unrest` | 0.85 | 1 | 1.3 |
+| `breakdowns` | 0.75 | 1 | 1.4 |
+| `repairHours` | 1 | 1 | 1.2 |
+| `repairBill` | 1 | 1 | 1.5 |
+| `finds` | 0.5 | 1 | 1.5 |
+| `room` | 0.7 | 0 | 0 |
+| `trusted` | 0 | 0 | 0.35 |
+| `stayHome` | 1 | 1 | 2.8 |
+
+All are design choices of the addendum.
+
+### Extra experiments
+90 the five managers on every level at both fairs, 91 each part of a level by itself, 92 what a careless plan costs in a first season, 93 what goes wrong in one, 94 the evenings and the rides in one, 95 one admission price held for six seasons on hard, with `stayHome` and without it, 96 what `stayHome` does to each manager on hard. `node src/runners/addendum12.ts` runs only these and puts them into `results/`. Run it after `addendum11.ts`, never before.
+
+### Extra targets
+113 to 121 are the brief's L1 to L9, for the balanced manager at the run-down fair unless said. 113 standard named changes nothing. 114 easy is kinder than standard and standard than hard for every manager at both fairs, in money over six seasons, in how often the lender ends the run, and in the first season's money. 115 on easy the lender ends at most half as many runs, and at most two thirds as many for the default settings. 116 easy is still a game. 117 on hard the lender ends two to four times as many runs, and at most 35%. 118 on hard the loan is paid by season six in at least 40% of runs, and the next fair is reached at least a third as often as on standard. 119 no part of hard makes up over half of that. 120 the first payment on hard is not missed in at least 85% of runs. 121 today's fair, with no goal.
+
+122 to 131 came later the same day. E1 to E4 are about easy: 122 a fifth fewer nights with a restless or a tense zone, and rides down for the level's share less. 123 easy is still a game. 124 the earlier goals for the order of the levels hold. 125 today's fair, with no goal. H1 to H6 are about hard: 126 a quarter over the worth loses $50,000 to $300,000 in the first season at today's fair. 127 it does not gain at the run-down fair. 128 one 50 cent step costs under $40,000. 129 the loss grows with the price. 130 the greedy manager, with no goal. 131 nothing moves for a manager whose price never passes the grace.
+
+132 to 134 came that afternoon. On easy, on the same seeds: 132 the first season with no security ends at most $25,000 above the balanced manager's, and 133 it ends at least $2.0M under him over six seasons and is ended more often. On hard: 134 a price a tenth over the worth loses at least $5,000 in the first season at both fairs.
+
+They are ranges to steer by and not caps.
+
+## Addendum 13: theme days that pay their way, and managers with a calendar (December 30)
+
+The designer's words, the measurements and the reasons are in `../design/balance/addendum-13-calendar.md`. This section says how the simulation does it. One switch, `balance.calendar`, does both parts. It is off in the simulation and part of `GAME_RULES`. **With it off every earlier file must come out byte for byte the same,** and the tables of this addendum play it off and on over `RULES_BEFORE_CALENDAR`, the game's eight rules as they were. Its name is `CALENDAR_RULE` in `src/core/balance.ts` and is not in the type `BalanceSwitch` yet, because the game keeps a sentence for every name in that type.
+
+### N1. The cards
+`themes.now` in `src/tunables.ts` has what takes the place of a card's older numbers in `themes.cards`. Those stay as they were.
+
+| Card | Number | Before | With the rule |
+|---|---|---|---|
+| Family Discount Day | `pays`: families, adults, seniors, teens | 0.7, 0.88, 0.95, 0.92 | 0.9, 0.95, 0.98, 0.97 |
+| Senior Day | `bring.per`, paying guests for each extra senior | 0.25 | 1.5 |
+| Kids Day | `cost` | $6,000 | $1,000 |
+| Veterans and Military Day | `cost` | $5,000 | $2,000 |
+| | `pays` | 0.98, 0.93, 0.9, 1 | 0.99, 0.95, 0.92, 1 |
+| Charity Drive Day | `pays` | 0.87, 0.87, 0.9, 0.88 | 0.91, 0.91, 0.93, 0.92 |
+| Free Morning | `morning.free`, share of the morning's guests let in free | 0.35, `promotions.freeMorningEligible` | 0.23 |
+| Cause Day | `lift`, every group | 0 | 0.003 |
+
+College Student Day and Sensory Friendly Morning have no number here. The points a card gives, who gets in free, the hours, the rides and what a card does to the evening do not change.
+
+Three things about the extra guests hold for every card while the rule is on:
+- **They come for the card, and not because the day is big.** The share is of a weekday's crowd: it is divided by the day's own `demand.dayOfWeek`, 1 on Monday to Thursday, 1.25 on Friday, 1.55 on Saturday and 1.35 on Sunday.
+- **Past `themes.now.freshDays` themed days in a season (6) each brings fewer:** `(freshDays / days) ** fade`, with `fade` 0.1. The points do not thin for it. They have their cap.
+- **The new guests of a free morning thin like those of any other card,** when it is used again, on a big day and when the lots fill. Before they did not.
+
+`cardOf(id, rules)` gives a card and `themeFor(policy, day, rules)` the theme of a day. `rules` is `cardRules(state)`. Left out, a card has its older numbers. A day finds them in its own `DayInputs`.
+
+### N2. The levels
+`themes` in `levels` says how much of N1 a level gets, from 0 for none of it to 1 for all. It is 1 on easy and standard and 0 on hard, so a theme day on hard is what it was before. Between the two each number, and each of the three things above, goes that part of the way.
+
+### N3. The managers
+`CALENDARS` in `src/bots.ts` has a calendar for the balanced, the cautious and the greedy manager. The manager with no security has the balanced one's, and the default settings have none. A manager in `BOTS` puts it into his policy every season while the rule is on, and changes nothing else for it. So a policy with `calendar` all null, `dealDays` empty and `show` none plays the seasons of before.
+
+| | Themes | Food deals | Closing show |
+|---|---|---|---|
+| balanced, no security | Thu 2 Sensory Friendly Morning, Mon 6 College Student Day, Tue 7 Veterans and Military Day, Wed 8 Kids Day, Thu 9 Cause Day | both Thursdays | fireworks on both Fridays and Saturdays |
+| cautious | Thu 2 Sensory Friendly Morning, Mon 6 Cause Day, Tue 7 Veterans and Military Day | the second Thursday | none |
+| greedy | none | every day | none |
+
+`EVENT_BOTS`, `THEME_BOTS` and the sets built on them keep the calendars they had.
+
+### Extra experiments
+97 the numbers of the cards and what each does to a first season, 98 each card on every weekday and on the second Saturday, 99 a second run and calendars with one to twelve cards, 100 each card alone for six seasons, 101 calendars for the balanced manager, 102 to 108 the tables 90 to 96 again with the rule on. `node src/runners/addendum13.ts` runs only these and puts them into `results/`. Run it after `addendum12.ts`, never before.
+
+### Extra targets
+135 to 138 are the brief's A1 to A4, 139 to 141 its B1 to B3, and 142 and 143 the two warnings of B4. 144 to 171 are targets 113 to 134 measured again with the rule on, one for each. The older rows stay.
+
+## Addendum 14: game stalls with books of their own (December 31)
+
+The designer's words, the measurements and the reasons are in `../design/balance/addendum-14-games.md`. This section says how the simulation does it. One switch, `balance.games`, off in the simulation and part of `GAME_RULES`. **With it off every earlier file must come out byte for byte the same,** and the tables of this addendum play it off and on over `RULES_BEFORE_GAMES`, the game's nine rules as they were. Its name is `GAMES_RULE` in `src/core/balance.ts` and is not in the type `BalanceSwitch` yet, for the reason that `calendar` was not. The code is in `src/core/games.ts` and the numbers are in `games` in `src/tunables.ts`. **Every number is a design choice, overseer's proposal of December 30.**
+
+### O1. The stalls
+`games.areas` has the stalls of the biggest carnival by ride area, in the order in which the page draws them. A carnival brings `max(1, round(rides / 55 x stalls in the list))` of each list, from the front.
+
+| Carnival | Rides | midway-main (zone 2) | midway-small (zone 2) | little-acorn-land (zone 3) | In all |
+|---|---|---|---|---|---|
+| budget | 26 | 3 | 1 | 2 | 6 |
+| regional | 40 | 4 | 2 | 3 | 9 |
+| major | 55 | 6 | 3 | 4 | 13 |
+
+A `GameStall` has its `kind`, its ride `area`, its `number` in that area from 1, the `zone`, and an `id` such as midway-main-1.
+
+### O2. Plays
+For each hour, stall and guest segment:
+
+    want = guests of the segment in the zone x rate[segment] x byHour[hour] x byWeather[weather]
+           x pull[kind][segment] / (the pulls of all of today's stalls in that zone, for that segment)
+
+- Guests who rest in the shade do not play, as they do not ride. In the hour of a closing show `want` is times `show.showSpend`, as for rides.
+- A stall takes at most `places x 60 / minutes` plays an hour. What is over is lost. There are no lines.
+- Nothing is played while a storm closes the grounds, in a closed zone, after the grounds close, or on the day after a ride accident, when the carnival stays shut.
+- With fewer stalls than today's fair has, guests play less in all. A stall that is missing does not send its players to the others.
+
+### O3. Money
+`sales = plays x price`, `prizes = sales x prizes[kind]`, `crew = hours staffed x crew[kind] x staff.wage`, `fairShare = sales x midway.fairShare`, and `keeps`, the carnival's, is what is left and may be below zero. A crew is paid for every hour in which its zone is open, a storm among them. Plays and dollars are not rounded.
+
+`revenue.games` is the sum of `fairShare`. It is new income: no ride, stand, guest, score or evening knows of the stalls.
+
+### O4. The books
+`DayResult.games` has a `StallDay` for every stall and `SeasonResult.games` a `StallSeason`, both in the order of `gameStalls(state)`. `stallsSoFar(day)` reads a day in progress, `stallHour(stall, hour)` one hour of a day, and `stallSeason(days)` any number of days.
+
+### O5. A show after the grounds have closed
+With the rule on, a closing show that is still booked is called off when the grounds close before its hour or every zone is closed, whatever did it. The day then says `cancelled` and pays `show.cancelShare` of the show and the whole traffic crew, as for rain. Without the rule only an earlier closing hour set by the player does that.
+
+### Extra experiments
+109 the kinds, 110 the stalls of each carnival, 111 all stalls in a first season, 112 by kind, 113 by stall, 114 by hour, 115 shows called off because the crowd was sent home, 116 the goals of Addenda 12 and 13 again with the rule on. `node src/runners/addendum14.ts` runs only these and puts them into `results/`. Run it after `addendum13.ts`, never before.
+
+### Extra targets
+172 to 175 are the brief's G1 to G4. G5 is table 116 and has no rows in `targets.csv`, so that the long test of the goals does not play them once more.

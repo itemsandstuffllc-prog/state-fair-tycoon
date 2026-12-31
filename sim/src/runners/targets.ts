@@ -1,3 +1,5 @@
+import { TUNABLES as T } from '../tunables.ts';
+
 export interface Target { id: string; name: string; goal: string; measured: string; hit: boolean; gap: string }
 
 /** Helpers that turn a metric into a target row. */
@@ -295,6 +297,174 @@ export function checkShakedownTargets(m: Record<string, number>): Target[] {
   return out;
 }
 
+/**
+ * Targets 98 to 103, Addendum 10: the rule for a dear ticket on, against the same runs with it off. 99 to 101 are the goals as corrected
+ * after the first numbers came out much harder than the designer chose, see the addendum.
+ * "Held" is the first season's price kept for all six seasons, which is what the game's forecast plays.
+ */
+export function checkOverchargeTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[k]!, rd = (k: string) => v(`oc_rd_${k}`), td = (k: string) => v(`oc_td_${k}`);
+  const honest = ['balanced', 'cautious', 'baseline'], moved = (place: string) => honest.map((w) => v(`om_${place}_${w}_moved`)), names = ['balanced', 'cautious', 'default settings'];
+  const cost = (place: string) => honest.map((w, i) => `${names[i]} ${usd(v(`om_${place}_${w}_off_net`) - v(`om_${place}_${w}_on_net`), 0)}`).join(', ');
+  rule('98a', 'Dear tickets on: the honest managers at the run-down fair, ten seasons', 'no season changes', `${moved('rd').map((x) => num(x)).join(', ')} of ${num(v('oc_managers'))} runs each changed`, moved('rd').every((x) => x === 0));
+  rule('98b', "Dear tickets on: the honest managers at today's fair, ten seasons", 'no season changes', `${moved('td').map((x) => num(x)).join(', ')} of ${num(v('oc_managers'))} runs each changed; lost over ten seasons: ${cost('td')}`, moved('td').every((x) => x === 0));
+  const less = (k: string) => `${mil(rd(`${k}_on_gain6`))} (+-${mil(rd(`${k}_on_se6`))}), with the rule off ${mil(rd(`${k}_off_gain6`))}`, ends = (k: string) => `${pct(rd(`${k}_on_fired`))} against ${pct(rd('own_on_fired'))}`, more = (k: string) => rd(`${k}_on_fired`) - rd('own_on_fired');
+  const between = (x: number, lo: number, hi: number) => x >= lo && x <= hi;
+  rule('99', 'Run-down fair, a quarter over, held: first-season gain before the loan', 'a gain, and at most a third of the gain with the rule off', `${usd(rd('25_on_gain1'), 0)} against ${usd(rd('25_off_gain1'), 0)}`, between(rd('25_on_gain1'), 0, rd('25_off_gain1') / 3));
+  rule('100a', "The same over six seasons, against the manager's own price", '$0.5M to $1.5M less', less('25'), between(rd('25_on_gain6'), -1_500_000, -500_000));
+  rule('100b', "The same: runs the lender ends, against the manager's own price", 'at most 10 points more', ends('25'), more('25') <= 0.1);
+  rule('100c', 'One season a quarter over, then his own prices: six seasons', '$0.1M to $0.5M less', less('once25'), between(rd('once25_on_gain6'), -500_000, -100_000));
+  rule('100d', 'The same: runs the lender ends', 'at most 5 points more', ends('once25'), more('once25') <= 0.05);
+  rule('100e', '10% over, held, six seasons', '$0 to $0.5M less', less('10'), between(rd('10_on_gain6'), -500_000, 0));
+  rule('100f', 'Half over, held, against a quarter over', 'worse in the first season and over six', `${usd(rd('50_on_gain1'), 0)} against ${usd(rd('25_on_gain1'), 0)}, and ${mil(rd('50_on_gain6'))} against ${mil(rd('25_on_gain6'))}`, rd('50_on_gain1') < rd('25_on_gain1') && rd('50_on_gain6') < rd('25_on_gain6'));
+  rule('101a', "Run-down fair, 50 cents above the manager's price: what the rule takes in the first season", 'at most $25,000', usd(rd('step_off_net1') - rd('step_on_net1'), 0), rd('step_off_net1') - rd('step_on_net1') <= 25_000);
+  rule('101b', "The same, 50 cents above the manager's price every season: six seasons", 'at most $0.3M worse', less('eachstep'), rd('eachstep_on_gain6') >= -300_000);
+  rule('101c', "The first season's price plus 50 cents held for six seasons, against the first season's price held for six", 'at most $0.3M worse', `${mil(rd('step_on_six') - rd('ownheld_on_six'))}, with the rule off ${mil(rd('step_off_six') - rd('ownheld_off_six'))}`, rd('step_on_six') - rd('ownheld_on_six') >= -300_000);
+  const sizes = ['step', '10', '25', '50'], takes = sizes.map((k) => rd(`${k}_off_net1`) - rd(`${k}_on_net1`));
+  rule('101d', 'What the rule takes in the first season at 50 cents, 10%, a quarter and half over', 'grows with the overcharge', takes.map((x) => usd(x, 0)).join(', '), takes.every((x, i) => x > (takes[i - 1] ?? 0)));
+  rule('102', 'A quarter under the worth, both fairs', 'unchanged to the dollar', `${num(rd('under_moved'))} and ${num(td('under_moved'))} of ${num(v('oc_seeds'))} six-season runs changed`, rd('under_moved') + td('under_moved') === 0);
+  rule('103a', "Today's fair, a quarter over, held", 'no gentler than with the rule off', `first season ${usd(td('25_on_gain1'), 0)} against ${usd(td('25_off_gain1'), 0)}, six seasons ${mil(td('25_on_gain6'))} against ${mil(td('25_off_gain6'))}, ended by the lender ${pct(td('25_on_fired'))} against ${pct(td('25_off_fired'))}`, td('25_on_gain1') <= td('25_off_gain1') && td('25_on_gain6') <= td('25_off_gain6'));
+  rule('103b', "Today's fair, 50 cents above the manager's price", 'costs little: at most $60,000 in the first season and $0.3M over six', `${usd(td('step_on_gain1'), 0)} and ${mil(td('step_on_gain6'))}, with the rule off ${usd(td('step_off_gain1'), 0)} and ${mil(td('step_off_gain6'))}`, td('step_on_gain1') >= -60_000 && td('step_on_gain6') >= -300_000);
+  return out;
+}
+
+/**
+ * Targets 104 to 112, Addendum 11: the night rules on, on top of the game's rules as they were before. The goals are the brief's. Where it gave no
+ * number the goal says so in the addendum. 111 was restated on December 30, 2026, when the curfew came to make the night after it quieter. A share of the officers is his first season's number held for six seasons, as in the game's forecast.
+ */
+export function checkNightTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, rule } = checker(m), v = (k: string) => m[`nt_${k}`]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0);
+  const takes = (k: string) => v(`${k}_plain_off_net1`) - v(`${k}_plain_on_net1`), takes6 = (k: string) => v(`${k}_plain_off_six`) - v(`${k}_plain_on_six`);
+  rule('104a', "Night rules on: run-down fair, the balanced manager's own security, first season", 'something found on at most 2 nights of 12, and at most $40,000', `${num(v('rd_own_plain_on_nights'), 2)} nights, ${k0(takes('rd_own'))}`, v('rd_own_plain_on_nights') <= 2 && takes('rd_own') <= 40_000);
+  rule('104b', 'The same over six seasons', 'at most $0.3M', `${mil(takes6('rd_own'))}, of which ${mil(v('rd_own_plain_on_all'))} is paid for finds`, takes6('rd_own') <= 300_000);
+  rule('105', 'Run-down fair, half his night officers, six seasons against his own', '$0 to $1.0M less', `${mil(v('rd_half_plain_on_own6'))} (+-${mil(v('rd_half_plain_on_ownse'))}), with the rule off ${mil(v('rd_half_plain_off_own6'))}`, v('rd_half_plain_on_own6') <= 0 && v('rd_half_plain_on_own6') >= -1_000_000);
+  rule('106', 'Run-down fair, no night officers against half', 'clearly worse, in the first season and over six', `${k0(v('rd_none_plain_on_net1') - v('rd_half_plain_on_net1'))} and ${mil(v('rd_none_plain_on_six') - v('rd_half_plain_on_six'))}`, v('rd_none_plain_on_net1') < v('rd_half_plain_on_net1') - 100_000 && v('rd_none_plain_on_six') < v('rd_half_plain_on_six') - 1_000_000);
+  for (const [id, kit, name, price] of [['107a', 'lights', 'Lights', T.policies.lightsCost], ['107b', 'cameras', 'Cameras', T.policies.cameraCost]] as const)
+    rule(id, `${name} alone with half the night officers, run-down fair, first season`, `at least the price of ${usd(price, 0)}`, `${k0(v(`rd_half_${kit}_on_base1`) + price)}, and with his own officers ${k0(v(`rd_own_${kit}_on_base1`) + price)}`, v(`rd_half_${kit}_on_base1`) >= 0);
+  rule('108a', "Today's fair, the balanced manager's own security, first season", 'at most $60,000', k0(takes('td_own')), takes('td_own') <= 60_000);
+  rule('108b', "Today's fair, half his night officers against his own", 'no gentler than with the rule off', `first season ${k0(v('td_half_plain_on_own1'))} against ${k0(v('td_half_plain_off_own1'))}, six seasons ${mil(v('td_half_plain_on_own6'))} against ${mil(v('td_half_plain_off_own6'))}`, v('td_half_plain_on_own1') <= v('td_half_plain_off_own1') && v('td_half_plain_on_own6') <= v('td_half_plain_off_own6'));
+  const steps = ['off', 'c9', 'c8', 'c6'], row = (x: string) => steps.map((s) => v(`rd_half_${s}_${x}`)), falls = (xs: number[]) => xs.every((x, i) => i === 0 || x < xs[i - 1]!);
+  rule('109', 'An adult from 9 PM, 8 PM and 6 PM, half the night officers, run-down fair', 'in order from no rule to 6 PM in tension, guests and complaints', `a night's highest tension ${row('peak').map((x) => num(x, 1)).join(', ')}; guests ${row('visitors').map((x) => num(x)).join(', ')}; complaints ${row('complaints').map((x) => num(x)).join(', ')}`, falls(row('peak')) && falls(row('visitors')) && falls(row('complaints').map((x) => -x)));
+  rule('110a', 'Curfew at 9 PM against an adult from 9 PM, half the night officers', 'calmer', `a night's highest tension ${num(v('rd_half_k9_peak'), 1)} against ${num(v('rd_half_c9_peak'), 1)}, today's fair ${num(v('td_half_k9_peak'), 1)} against ${num(v('td_half_c9_peak'), 1)}`, v('rd_half_k9_peak') < v('rd_half_c9_peak') && v('td_half_k9_peak') < v('td_half_c9_peak'));
+  const bills = ['own', 'half', 'none'].map((c) => [v(`rd_${c}_k9_base1`), v(`rd_${c}_c9_base1`)] as const);
+  rule('110b', 'The same: what each takes from the first season, run-down fair, his own officers, half and none', 'the curfew costs more', bills.map(([k, c]) => `${k0(-k)} against ${k0(-c)}`).join(', '), bills.every(([k, c]) => k < c));
+  const six = (k: string) => `${mil(v(`${k}_k9_base6`))} (+-${mil(v(`${k}_k9_basese`))})`;
+  rule('111a', 'Curfew at 9 PM over six seasons at a calm fair: his own officers, run-down', 'loses at least $0.5M', six('rd_own'), v('rd_own_k9_base6') <= -500_000);
+  rule('111b', 'The same at a fair in trouble at night: half his officers, run-down', 'about even: from $0.25M worse to $0.25M better', six('rd_half'), Math.abs(v('rd_half_k9_base6')) <= 250_000);
+  const price = (T.nights.curfew.gateCost * (T.calendar.hours - T.nights.hours[2])) / (T.calendar.hours - T.calendar.nightStart), still = ['nights', 'visitors', 'evening', 'peak', 'top'].every((x) => v(`rd_none_k9_${x}`) === v(`rd_none_off_${x}`));
+  rule('111c', 'The same with no night officers, run-down', 'changes nothing but its price in the first season', `the same crowd, tension and finds: ${still ? 'yes' : 'no'}; ${usd(-v('rd_none_k9_base1'), 0)} for checks at ${usd(price, 0)}; over six seasons ${six('rd_none')}`, still && Math.abs(v('rd_none_k9_base1') + price) < 1);
+  rule('111d', "The same at today's fair with half his officers", 'pays', six('td_half'), v('td_half_k9_base6') > 0);
+  const cheap = ['rd', 'td'].map((p) => Math.max(...['k9', 'k8', 'k6'].map((k) => v(`${p}_half_${k}_own6`))));
+  rule('111e', "Half his officers and a curfew, against his own officers and none, six seasons, the best of the three hours", 'less at both fairs', `run-down ${mil(cheap[0]!)}, today's fair ${mil(cheap[1]!)}`, cheap.every((x) => x < 0));
+  const covers = [100, 90, 75, 50, 25, 0], thin = (p: string) => covers.map((c) => v(`${p}_cover${c}_takes`)), grows = (xs: number[]) => xs.every((x, i) => i === 0 || x > xs[i - 1]!), cliff = (xs: number[]) => Math.max(...xs.slice(1).map((x, i) => (x - xs[i]!) / (covers[i]! - covers[i + 1]!))) / ((xs.at(-1)! - xs[0]!) / 100);
+  rule('112', 'What thin cover costs overnight at 100%, 90%, 75%, 50%, 25% and 0% of his night officers', 'grows, and no step is over 2.5 times as steep as the whole', `run-down ${thin('rd').map(k0).join(', ')}; today's ${thin('td').map(k0).join(', ')}`, [thin('rd'), thin('td')].every((xs) => grows(xs) && cliff(xs) <= 2.5));
+  return out;
+}
+
+/**
+ * Targets 113 to 134, Addendum 12: the first brief's L1 to L9, E1 to E4 and H1 to H6 of the second, and E5, E6 and H7 of the third. They are ranges to steer by. The balanced manager at the run-down fair unless said. In 114b a
+ * tie counts as in order, because the lender ends every run of some managers.
+ */
+export function checkLevelTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[`lv_${k}`]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0);
+  const levels = ['easy', 'standard', 'hard'], who = [['balanced', 'balanced'], ['cautious', 'cautious'], ['baseline', 'default settings'], ['greedy', 'greedy'], ['no_security', 'no security']] as const, places = [['rd', 'the run-down fair'], ['td', "today's fair"]] as const;
+  const rd = (k: string) => v(`rd_balanced_${k}`), all = (p: string, w: string, f: string) => levels.map((l) => v(`${p}_${w}_${l}_${f}`));
+  rule('113', 'L1. Standard named against no level said, both fairs, six seasons', 'nothing changes', `${num(v('moved'))} of ${num(v('managers'))} seeds changed`, v('moved') === 0);
+  const wrong = (f: string, ok: (xs: number[]) => boolean, say: (x: number) => string) => places.flatMap(([p, fair]) => who.filter(([w]) => !ok(all(p, w, f))).map(([w, name]) => `${name} at ${fair} ${all(p, w, f).map(say).join(', ')}`));
+  const money = wrong('six', ([a, b, c]) => a! > b! && b! > c!, mil), first = wrong('net1', ([a, b, c]) => a! > b! && b! > c!, k0), ends = wrong('end', ([a, b, c]) => a! <= b! && b! <= c!, pct);
+  rule('114a', 'L2. Money over six seasons on easy, standard and hard, five managers at both fairs', 'falls from level to level for all ten', money.length ? `${10 - money.length} of 10. Not for ${money.join('; ')}` : '10 of 10', money.length === 0);
+  rule('114b', 'L2. How often the lender ends the run within ten seasons, the same', 'does not fall from level to level for any of the ten', ends.length ? `${10 - ends.length} of 10. Not for ${ends.join('; ')}` : '10 of 10', ends.length === 0);
+  rule('114c', 'L2. Money in the first season, which every run plays, the same', 'falls from level to level for all ten', first.length ? `${10 - first.length} of 10. Not for ${first.join('; ')}` : '10 of 10', first.length === 0);
+  rule('115a', 'L3. Easy: how often the lender ends the run', 'at most half as often as on standard', `${pct(rd('easy_end'))} against ${pct(rd('standard_end'))}`, rd('easy_end') <= rd('standard_end') / 2);
+  rule('115b', 'L3. The same for the default settings', 'at most two thirds as often', `${pct(v('rd_baseline_easy_end'))} against ${pct(v('rd_baseline_standard_end'))}`, v('rd_baseline_easy_end') <= (2 / 3) * v('rd_baseline_standard_end'));
+  const poor = (['greedy', 'no_security'] as const).map((w) => [v(`rd_${w}_easy_six`), v(`rd_${w}_easy_end`)] as const);
+  rule('116', 'L4. Easy is still a game: the greedy manager and the one with no security against the balanced one', 'both at least $1.0M worse over six seasons and ended more often, and most greedy runs are ended', `${mil(poor[0]![0])} and ${mil(poor[1]![0])} against ${mil(rd('easy_six'))}; ended ${pct(poor[0]![1])} and ${pct(poor[1]![1])} against ${pct(rd('easy_end'))}`, poor.every(([six, end]) => six <= rd('easy_six') - 1_000_000 && end > rd('easy_end')) && poor[0]![1] > 0.5);
+  const more = rd('hard_end') / Math.max(1e-9, rd('standard_end'));
+  rule('117', 'L5. Hard bites: how often the lender ends the run', 'two to four times as often as on standard, and in at most 35% of runs', `${pct(rd('hard_end'))} against ${pct(rd('standard_end'))}, ${num(more, 1)} times`, more >= 2 && more <= 4 && rd('hard_end') <= 0.35);
+  rule('118a', 'L6. Hard can be won: the loan is paid by season six', 'in at least 40% of runs', pct(rd('hard_loan6')), rd('hard_loan6') >= 0.4);
+  rule('118b', 'L6. The next fair is reached within ten seasons', 'in at least a third as many runs as on standard', `${pct(rd('hard_next'))} against ${pct(rd('standard_next'))}`, rd('hard_next') >= rd('standard_next') / 3);
+  const extra = rd('hard_end') - rd('standard_end'), parts = [['interest', 'interest'], ['unrest', 'unrest'], ['breaking', 'things that break'], ['finds', 'after closing'], ['trusted', 'overcharging']].map(([k, name]) => [name!, (v(`rd_part_hard_${k}_end`) - rd('standard_end')) / Math.max(1e-9, extra)] as const);
+  rule('119', 'L7. Each part of hard by itself: its share of the extra runs that the lender ends', 'none over half', parts.map(([name, x]) => `${name} ${pct(x)}`).join(', '), parts.every(([, x]) => x <= 0.5));
+  rule('120', 'L8. The first season on hard: the loan payment is not missed', 'in at least 85% of runs', `${pct(rd('hard_paid1'))}, on standard ${pct(rd('standard_paid1'))}. The first season brings ${k0(rd('hard_net1'))} against ${k0(rd('standard_net1'))}`, rd('hard_paid1') >= 0.85);
+  const td = (f: string, say: (x: number) => string) => all('td', 'balanced', f).map(say).join(', ');
+  rule('121', "L9. Today's fair on easy, standard and hard", 'no goal, so it always counts as hit', `first season ${td('net1', k0)}; six seasons ${td('six', mil)}; ended ${td('end', pct)}; loan paid by season six ${td('loan6', pct)}; next fair ${td('next', pct)}`, true);
+  // 122 to 131: the brief of December 30, later the same day. Calmer evenings and fewer breakdowns on easy, and overcharging that loses money on hard.
+  const at = (k: string) => m[k]!, fall = (p: string, c: string, f: string, l = 'easy') => 1 - at(`le_${p}_${c}_${l}_${f}`) / Math.max(1e-9, at(`le_${p}_${c}_standard_${f}`)), E = T.levels.easy;
+  const nights = places.flatMap(([p, fair]) => [['own', 'his own officers'], ['half', 'half']].map(([c, name]) => ({ say: `${fair}, ${name}: restless ${num(at(`le_${p}_${c}_standard_restless`), 2)} to ${num(at(`le_${p}_${c}_easy_restless`), 2)}, tense ${num(at(`le_${p}_${c}_standard_tense`), 2)} to ${num(at(`le_${p}_${c}_easy_tense`), 2)}`, ok: fall(p, c!, 'restless') >= 0.2 && fall(p, c!, 'tense') >= 0.2 })));
+  rule('122a', 'E1. Easy: nights of 12 on which a zone turns restless and turns tense, first season, against standard', 'each at least a fifth fewer at both fairs, with his own officers and with half', nights.map((x) => x.say).join('; '), nights.every((x) => x.ok));
+  rule('122b', 'E1. Easy: how long rides are down, first season, against standard', `about ${pct(1 - E.breakdowns)} less, in the points off for it at both fairs`, `${pct(fall('rd', 'own', 'down'))} and ${pct(fall('td', 'own', 'down'))}`, places.every(([p]) => Math.abs(fall(p, 'own', 'down') - (1 - E.breakdowns)) <= 0.05));
+  rule('122c', 'E1. The same in the hours that broken rides stand still, run-down fair', 'the same share, within 5 points', `${pct(fall('rd', 'own', 'out'))}, ${num(at('le_rd_own_standard_out'))} hours to ${num(at('le_rd_own_easy_out'))}`, Math.abs(fall('rd', 'own', 'out') - (1 - E.breakdowns)) <= 0.05);
+  const by = (id: string) => out.find((t) => t.id === id)!, held = ['114b', '114c', '115a', '115b'];
+  rule('123', 'E2. Easy is still a game with calmer evenings: how far the greedy manager and the one with no security end under the balanced one', 'goal 116 stays hit: at least $1.0M each over six seasons', `${mil(rd('easy_six') - poor[0]![0])} and ${mil(rd('easy_six') - poor[1]![0])}. In the first season alone no security brings ${k0(v('rd_no_security_easy_net1'))} against ${k0(rd('easy_net1'))}`, by('116').hit);
+  rule('124', 'E3. Goals 114b, 114c, 115a and 115b, and the known miss 114a', 'the four stay hit, and 114a stays at 7 of 10 or better', `${held.filter((id) => by(id).hit).length} of 4 hit, 114a ${10 - money.length} of 10`, held.every((id) => by(id).hit) && money.length <= 3);
+  rule('125', "E4. Today's fair on easy, five managers", 'no goal, so it always counts as hit', who.map(([w, name]) => { const x = (f: string) => v(`td_${w}_easy_${f}`); return `${name}: first season ${k0(x('net1'))}, six seasons ${mil(x('six'))}, ended ${pct(x('end'))}, loan paid by season six ${pct(x('loan6'))}, next fair ${pct(x('next'))}`; }).join('; '), true);
+  const h = (p: string, price: string, f: string, r = 'now') => at(`lh_${p}_${price}_${r}_${f}`);
+  rule('126', "H1. Hard, today's fair, a price a quarter over the worth, first season against his own price", 'between $50,000 and $300,000 less', `${k0(h('td', '25', 'gain1'))}, before ${k0(h('td', '25', 'gain1', 'before'))}. A quarter over his own price ${k0(h('td', 'own25', 'gain1'))}, before ${k0(h('td', 'own25', 'gain1', 'before'))}`, h('td', '25', 'gain1') <= -50_000 && h('td', '25', 'gain1') >= -300_000);
+  rule('127', 'H2. The same at the run-down fair', 'no gain', `${k0(h('rd', '25', 'gain1'))}, before ${k0(h('rd', '25', 'gain1', 'before'))}`, h('rd', '25', 'gain1') <= 0);
+  const step = places.map(([p]) => h(p, 'step', 'net1') - h(p, 'worth', 'net1')), took = places.map(([p]) => h(p, 'step', 'net1', 'before') - h(p, 'step', 'net1'));
+  rule('128', 'H3. Hard: one 50 cent step over the worth, first season, run-down and today\'s fair', 'costs under $40,000', `it still earns ${step.map(k0).join(' and ')} more than a price at the worth. The steeper number took ${took.map(k0).join(' and ')} of that`, step.every((x) => x > -40_000) && took.every((x) => x < 40_000));
+  const chain = (f: string) => places.map(([p]) => ['10', '25', '50'].map((x) => h(p, x, f))), down = (xs: number[]) => xs.every((x, i) => i === 0 || x < xs[i - 1]!);
+  rule('129', 'H4. Hard: 10%, a quarter and half over the worth, against his own price', 'each higher price ends worse than the lower one, in the first season and over six, at both fairs', `first season ${chain('gain1').map((xs) => xs.map(k0).join(', ')).join(' and ')}; six seasons ${chain('gain6').map((xs) => xs.map(mil).join(', ')).join(' and ')}`, [...chain('gain1'), ...chain('gain6')].every(down));
+  const g = (p: string, w: string, r: string) => { const x = (f: string) => at(`lm_${p}_${w}_${r}_${f}`); return `${k0(x('net1'))}, ${mil(x('six'))}, ${pct(x('end'))}`; };
+  rule('130', 'H5. The greedy manager on hard: first season, six seasons, how often the lender ends the run', 'no goal, so it always counts as hit', places.map(([p, fair]) => `${fair} ${g(p, 'greedy', 'now')}, before ${g(p, 'greedy', 'before')}`).join('; '), true);
+  const quiet = places.flatMap(([p, fair]) => who.map(([w, name]) => ({ name: `${name} at ${fair}`, over: at(`lm_${p}_${w}_over`), moved: at(`lm_${p}_${w}_moved`), count: at(`lm_${p}_${w}_count`) }))), never = quiet.filter((x) => x.over === 0);
+  rule('131', 'H6. Hard: runs that changed for managers whose price never passes the grace', 'none, and the balanced manager at the run-down fair is one of them', `${never.map((x) => `${x.name} ${num(x.moved)} of ${num(x.count)}`).join('; ')}. The balanced manager at today's fair does pass it: ${g('td', 'balanced', 'now')}, before ${g('td', 'balanced', 'before')}`, never.every((x) => x.moved === 0) && at('lm_rd_balanced_over') === 0);
+  // 132 to 134: the afternoon of the same day. Evenings a little less calm on easy, and a tenth over that loses money at once on hard. The two managers are set against each other on the same seeds.
+  const thin = (f: string) => v(`rd_no_security_easy_${f}`), well = (f: string) => v(`rd_same_easy_${f}`);
+  rule('132', 'E5. Easy: the first season with no security against the balanced manager\'s, on the same seeds', 'at most $25,000 above it', `${k0(thin('net1'))} against ${k0(well('net1'))}`, thin('net1') - well('net1') <= 25_000);
+  rule('133', 'E6. The same over six seasons, and how often the lender ends the run', 'at least $2.0M under it, and ended more often', `${mil(well('six') - thin('six'))} under, ended ${pct(thin('end'))} against ${pct(well('end'))}`, well('six') - thin('six') >= 2_000_000 && thin('end') > well('end'));
+  const tenth = places.map(([p]) => h(p, '10', 'gain1'));
+  rule('134', "H7. Hard: a price a tenth over the worth, first season against his own price, run-down and today's fair", 'at least $5,000 less at both', `${tenth.map(k0).join(' and ')}, before ${places.map(([p]) => k0(h(p, '10', 'gain1', 'before'))).join(' and ')}`, tenth.every((x) => x <= -5_000));
+  return out;
+}
+
+/** What a metric of Addendum 12 starts with when it is measured again with the calendar rule on. */
+const AGAIN = 'again_';
+/**
+ * Targets 135 to 171, Addendum 13: the brief's A1 to A4 and B1 to B4. The calendar rule is on, on top of the game's rules as they were before. 144 to 171 are the
+ * goals of Addendum 12 measured again that way, one row for each of the old ones, which stay as they were.
+ */
+export function checkCalendarTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[k]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0), k1 = (x: number) => usd(Math.round(x / 100) * 100, 0);
+  const places = [['rd', 'the run-down fair'], ['td', "today's fair"]] as const, kinder = ['easy', 'standard'] as const, N = T.themes.cards;
+  const cards = (Object.keys(N) as (keyof typeof N)[]).filter((id) => id !== 'seniorMorning'), row = (p: string, l: string, when: string) => cards.map((id) => ({ name: N[id].name, x: v(`ca_${p}_${l}_${id}_${when}`) }));
+  const ends = (xs: { name: string; x: number }[]) => { const s = [...xs].sort((a, b) => a.x - b.x); return `${s[0]!.name} ${k1(s[0]!.x)} to ${s.at(-1)!.name} ${k1(s.at(-1)!.x)}`; };
+  const all = places.flatMap(([p, fair]) => kinder.map((l) => ({ say: `${fair} on ${l}: ${ends(row(p, l, 'now'))}`, xs: row(p, l, 'now').map((c) => c.x), was: row(p, l, 'before').map((c) => c.x) }))), level = (xs: number[]) => xs.filter((x) => x >= -2_000).length;
+  rule('135', 'A1. Easy and standard: each of the nine cards on the Monday, first season against no theme', 'at least level, within $2,000, for all nine at both fairs', `${num(level(all.flatMap((a) => a.xs)))} of ${num(cards.length * 4)}, before ${num(level(all.flatMap((a) => a.was)))}. ${all.map((a) => a.say).join('; ')}`, all.every((a) => level(a.xs) === cards.length));
+  rule('136', 'A2. Hard: two seasons with a full calendar of cards, with the calendar rule and without it', 'nothing changes, so a theme day there costs what it did', `${num(v('cs_hard'))} of ${num(v('cs_hard_of'))} runs changed. ${places.map(([p, fair]) => `${fair}: ${ends(row(p, 'hard', 'now'))}`).join('; ')}`, v('cs_hard') === 0);
+  const sat = places.flatMap(([p]) => kinder.flatMap((l) => cards.map((id) => v(`cd_${p}_${l}_${id}_10`) < v(`cd_${p}_${l}_${id}_5`))));
+  rule('137a', 'A3. The same card on the second Saturday against the Monday, easy and standard, both fairs', 'earns less, for every card', `${num(sat.filter(Boolean).length)} of ${num(sat.length)}`, sat.every(Boolean));
+  const many = places.map(([p]) => [v(`cm_${p}_6`), v(`cm_${p}_12`)] as const);
+  rule('137b', 'A3. The best twelve themed days found against the best six, standard', 'no more money in the first season', places.map(([, fair], i) => `${fair} ${k1(many[i]![1])} against ${k1(many[i]![0])}`).join('; '), many.every(([six, twelve]) => twelve <= six));
+  const second = places.flatMap(([p]) => cards.map((id) => v(`cr_${p}_${id}`)));
+  rule('137c', 'A3. Extra guests of the second run of a card against a first run on the same day', 'fewer, for every card', `${pct(Math.min(...second))} to ${pct(Math.max(...second))}`, second.every((x) => x < 1));
+  const most = places.map(([p, fair]) => { const best = row(p, 'standard', 'now').reduce((a, b) => (b.x > a.x ? b : a)); return { say: `${fair}: ${best.name} ${k1(best.x)}`, x: best.x }; });
+  rule('137d', 'A3. The most that any card earns on the Monday, standard', 'at most $60,000 at either fair', most.map((x) => x.say).join('; '), most.every((x) => x.x <= 60_000));
+  rule('138', 'A4. Two seasons with deal days and shows and no theme, with the calendar rule and without it', 'nothing changes', `${num(v('cs_deals'))} of ${num(v('cs_deals_of'))} runs changed`, v('cs_deals') === 0);
+  const own = (p: string, l: string, f: string, id = 'own') => v(`cb_${p}_${l}_${id}_${f}`), pairs = places.flatMap(([p, fair]) => kinder.map((l) => ({ p, l, at: `${fair} on ${l}` }))), more = (p: string, l: string) => own(p, l, 'net1') - own(p, l, 'net1', 'none');
+  rule('139', 'B1. The balanced manager with his calendar against none, first season, easy and standard', 'more money, and guests no less satisfied', pairs.map(({ p, l, at }) => `${at} ${k0(own(p, l, 'net1'))} against ${k0(own(p, l, 'net1', 'none'))}, satisfaction ${num(own(p, l, 'happy1'), 1)} against ${num(own(p, l, 'happy1', 'none'), 1)}`).join('; '), pairs.every(({ p, l }) => more(p, l) > 0 && own(p, l, 'happy1') >= own(p, l, 'happy1', 'none')));
+  rule('140', "B2. The same over six seasons: money, the fair's name, visitors in season six, how often the lender ends the run", 'none of them worse', pairs.map(({ p, l, at }) => `${at} ${mil(own(p, l, 'six'))} against ${mil(own(p, l, 'six', 'none'))}, name ${pct(own(p, l, 'name'))} against ${pct(own(p, l, 'name', 'none'))}, visitors ${num(own(p, l, 'guests6'))} against ${num(own(p, l, 'guests6', 'none'))}, ended ${pct(own(p, l, 'end6'))} against ${pct(own(p, l, 'end6', 'none'))}`).join('; '),
+    pairs.every(({ p, l }) => ['six', 'name', 'guests6'].every((f) => own(p, l, f) >= own(p, l, f, 'none')) && own(p, l, 'end6') <= own(p, l, 'end6', 'none')));
+  rule('141', 'B3. Six seasons of each manager with his calendar cleared, against the same manager without the calendar rule, every level, both fairs', 'nothing changes', `${num(v('cs_cleared'))} of ${num(v('cs_cleared_of'))} runs changed`, v('cs_cleared') === 0);
+  const old = Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith(AGAIN)).map(([k, x]) => [k.slice(AGAIN.length), x])), lost = old.lv_rd_balanced_hard_end!;
+  rule('142', 'B4. With the calendars: how often the lender ends the balanced manager\'s run on hard, run-down fair, ten seasons', '20% to 30%, about one run in four', pct(lost), lost >= 0.2 && lost <= 0.3);
+  for (const [id, [p, fair]] of [['143a', places[0]], ['143b', places[1]]] as const) rule(id, `B4. Easy: what his calendar adds to the balanced manager's first season, ${fair}`, 'moves it by at most $100,000', k0(more(p, 'easy')), Math.abs(more(p, 'easy')) <= 100_000);
+  checkLevelTargets(old).forEach((t, i) => out.push({ ...t, id: String(144 + i), name: `B4. ${t.id} again, with the calendar rule. ${t.name}` }));
+  return out;
+}
+
+/** Targets 172 to 175, Addendum 14: the aims G1 to G4. G5, the older goals measured again, is a result table of its own (116) and no row here, so that the long test of the goals does not play them a third time. */
+export function checkGamesTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, pct, rule } = checker(m), v = (k: string) => m[k]!, k0 = (x: number) => usd(Math.round(x / 100) * 100, 0), places = [['rd', 'the run-down fair'], ['td', "today's fair"]] as const;
+  for (const [id, [p, fair], lo, hi] of [['172a', places[0], 10_000, 15_000], ['172b', places[1], 45_000, 60_000]] as const) rule(id, `G1. The fair's share of game sales in a first season, ${fair}, the balanced manager on standard`, `${k0(lo)} to ${k0(hi)}`, k0(v(`gm_${p}_share`)), v(`gm_${p}_share`) >= lo && v(`gm_${p}_share`) <= hi);
+  rule('172c', 'G1. The stall with the most sales, share of all game sales', 'at most a quarter at either fair', places.map(([p, fair]) => `${fair} ${pct(v(`gm_${p}_top`))}`).join('; '), places.every(([p]) => v(`gm_${p}_top`) <= 0.25));
+  rule('172d', 'G1. The stall that is full the most, share of its open hours', 'at most a third at either fair', places.map(([p, fair]) => `${fair} ${pct(v(`gm_${p}_full`))}`).join('; '), places.every(([p]) => v(`gm_${p}_full`) <= 1 / 3));
+  rule('173', "G2. The books of all stalls against the fair's line, by the hour, the day and the season, every manager and level at both fairs", 'the same to the cent', `${num(v('gs_seasons'))} seasons, ${v('gs_gap') < 0.005 ? 'no gap of half a cent' : `a gap of ${usd(v('gs_gap'))}`}`, v('gs_gap') < 0.005);
+  rule('174', 'G3. A first season with the game stalls and without them, every manager and level at both fairs', "nothing else moves, but for closing shows that are called off when the crowd was sent home before them", `${num(v('gs_same'))} of ${num(v('gs_first'))} the same in every other figure, ${num(v('gs_show'))} with such a show, ${num(v('gs_other'))} moved by anything else`, v('gs_other') === 0);
+  rule('175', 'G4. Three seasons without the rule against the code from before it, every manager and level at both fairs, five seeds each', 'nothing changes', `${num(v('gs_moved'))} of ${num(v('gs_prints'))} groups of runs changed`, v('gs_moved') === 0);
+  return out;
+}
+
 /** Every target, in order. */
 export function allTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
@@ -304,7 +474,7 @@ export function allTargets(m: Record<string, number>): Target[] {
   const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
   const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
   // Left out when only the earlier experiments were run.
-  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m))];
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m)), ...(m.gm_seeds === undefined ? [] : checkGamesTargets(m))];
 }
 
 /** Targets that gave way, by id, with the reason. An empty list means every target is met. */
@@ -322,4 +492,17 @@ export const KNOWN_MISSES: Record<string, string> = {
   // Addendum 9, with the numbers decided on December 28, 2026. It needs a switch that is off by default.
   '90': 'today\'s opening day is 110% of an ordinary Wednesday, so the 70% the designer chose is a crowd 36% smaller, and the income falls about as much',
   '93': 'a no-show, dead card readers and a dry restroom were given a cost of their own after this goal was written. Without that it is $64,000, see table 80a. Nobody has to ignore the list, so it is a warning and not a trap',
+  // Addendum 10. It needs a switch that is off by default.
+  '98b': 'the balanced manager holds $13.50 at today\'s fair and the default settings hold $13, whatever the fair is worth, so both overcharge by their own rule there. The rule only meets them in the few runs where the name has slipped under 0.95, and costs them about nothing. At the run-down fair, where he asks what the fair is worth, no run changes',
+  // Addendum 12.
+  '114a': 'a run that the lender ends keeps the seasons it had. On easy a manager who loses money every year is allowed another year to lose it in, so his six seasons come out lower. The first season, which every run plays, is in order for all ten (114c)',
+  '122c': 'a ride breaks once a day at most, and at the run-down fair most of the old ones break on most days on any level. A quarter less wear on the day puts many of those off to a later hour and prevents the rest. The share of the time that the ride sales and the score go by falls by the whole quarter (122b)',
+  '120': 'on standard the first payment is already missed in more than one run in eight, so hard could add hardly a run in a hundred. The lender ends a run only after a miss, so this and 117 cannot both hold: hard has to be felt in the money that pays the loan. A first miss does not end the run on any level',
+  // Addendum 13. The goals of Addendum 12 with the calendars on, and no level number changed for them.
+  '143b': 'most of it is the two food deal days, which bring a full fair more guests and cost it nothing. With the themes and the shows and no deal day it is about $70,000',
+  '145': 'the reason of 114a, the same three managers',
+  '155': 'the reason of 120. The calendar brings $6,000 more in a first season on hard, which is not enough to change it',
+  '157': 'at today\'s fair with half the officers the shows and the busier Monday add evenings that are restless on any level, so easy takes 18% off them and not 20%. The other seven of the eight numbers are over a fifth',
+  '159': 'the reason of 122c',
+  '171': 'with the calendars a tenth over the worth comes out level on hard, where it lost $8,000 and $26,000 without them. `levels.hard.stayHome` at 2.9 and not 2.8 would bring the loss back at both fairs',
 };

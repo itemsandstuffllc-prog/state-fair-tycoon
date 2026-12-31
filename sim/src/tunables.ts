@@ -1,4 +1,4 @@
-import type { BalanceSwitch } from './core/types.ts';
+import type { BalanceSwitch, CardId, ThemeCard } from './core/types.ts';
 
 /**
  * Every number the simulation uses.
@@ -257,6 +257,37 @@ export const TUNABLES = {
     accidentWearFactor: 4, // design choice
     accidentReputation: 0.13, // ANCHOR (Ohio 2017: attendance 13% below 2016)
     accidentCost: 350_000, // design choice
+  },
+
+  // Addendum 14: the game stalls that the carnival brings along. Acts only with `balance.games` on. Every number here is a design choice, overseer's proposal of
+  // December 30, 2026, which the designer can change. The stalls at today's fair are the ones the page draws, in the order in which it draws them.
+  games: {
+    // Overseer's proposal: the stalls of the biggest carnival, by ride area, and the simulation's zone each area is in. A smaller carnival brings the first of each list
+    areas: [
+      { id: 'midway-main', zone: 2, stalls: ['water-race', 'balloons', 'bottles', 'three-games', 'duck-pond', 'star-toss'] },
+      { id: 'midway-small', zone: 2, stalls: ['pony-dash', 'balloons', 'prize-patch'] },
+      { id: 'little-acorn-land', zone: 3, stalls: ['duck-pond', 'star-toss', 'bottles', 'pony-dash'] },
+    ],
+    // Overseer's proposal, every number of every kind. `price` is dollars a play. `places` is how many play at once and `minutes` how long a round takes with the next
+    // players stepping up, so a stall takes places x 60 / minutes plays an hour at most. `prizes` is what the prizes cost as a share of sales. `crew` is people, paid
+    // the seasonal wage for every hour the stall is staffed. `pull` is how much of the wish to play it gets against the other stalls of its zone: families, adults,
+    // seniors, teens.
+    kinds: {
+      'water-race': { price: 5, places: 10, minutes: 4, prizes: 0.18, crew: 2, pull: [1.3, 0.9, 0.6, 1.2] }, // everybody starts together and one of them wins, so a full bench plays for one prize
+      balloons: { price: 5, places: 4, minutes: 2, prizes: 0.2, crew: 1, pull: [0.8, 1.1, 0.7, 1.2] },
+      bottles: { price: 5, places: 3, minutes: 5, prizes: 0.35, crew: 1, pull: [0.6, 1.1, 0.6, 1.1] }, // the slow game with the big prize: every shelf has to be set up again
+      'three-games': { price: 5, places: 6, minutes: 3, prizes: 0.22, crew: 2, pull: [0.9, 1, 0.8, 1.2] }, // three small games under one roof
+      'duck-pond': { price: 4, places: 8, minutes: 3, prizes: 0.35, crew: 1, pull: [1.6, 0.2, 0.7, 0.1] }, // small children play it, and there is a prize every time
+      'star-toss': { price: 2, places: 6, minutes: 1.5, prizes: 0.12, crew: 1, pull: [1, 1, 1, 1.2] }, // the quick cheap game
+      'pony-dash': { price: 4, places: 7, minutes: 4, prizes: 0.18, crew: 1, pull: [1.4, 0.7, 0.9, 0.8] },
+      'prize-patch': { price: 5, places: 4, minutes: 1.5, prizes: 0.4, crew: 1, pull: [1, 0.5, 0.9, 0.5] }, // a pulled peg says which prize, so nobody goes without one
+    },
+    // Overseer's proposal: plays a guest in the zone wants in an hour of the day with all of today's stalls there, by segment. Tuned to the sizes of Addendum 14
+    rate: [0.016, 0.016, 0.007, 0.03],
+    // Overseer's proposal: that wish by the hour from 9:00, the same shape for everybody. More in the evening
+    byHour: [0.6, 0.8, 1, 1, 1, 1, 1, 1, 1.1, 1.4, 1.6, 1.7, 1.7, 1.5],
+    // Overseer's proposal: and by the day's weather. A storm that closes the grounds stops all of it for as long as it lasts
+    byWeather: { fine: 1, normal: 1, hot: 1, rain: 0.5, storm: 0.7 },
   },
 
   concerts: {
@@ -788,6 +819,25 @@ export const TUNABLES = {
         name: 'Cause Day', discount: false, cost: 1_000, goodwill: 0.5, lift: [0, 0, 0, 0], pays: [1, 1, 1, 1],
       },
     },
+    /**
+     * Addendum 13, only with `balance.calendar`: what takes the place of the numbers above, so that a card on its best weekday does not lose money in its first
+     * season. All are design choices. Most cards bring the guests they always did and cut the price less, because a guest who pays little also costs money to
+     * host, in that season and in the next. A card that is not here was level already. Beside these numbers the rule counts a card's extra guests on a
+     * weekday's crowd, so that a Saturday brings no more of them than a Tuesday, and thins them past six themed days in a season. `levels.themes` says how much of all this a level gets.
+     */
+    now: {
+      freshDays: 6, // themed days a season before each one is less of an event
+      fade: 0.1, // as for deal days and shows: past those, each brings (freshDays / days) to this power of its guests. The gentlest in steps of 0.05 that leaves twelve themed days clearly under the best six. Without it they earned $5,000 more at today's fair
+      cards: {
+        family: { pays: [0.9, 0.95, 0.98, 0.97] }, // were 0.7, 0.88, 0.95 and 0.92, which lost $30,000 at the run-down fair and $61,000 at today's on a Monday
+        senior: { bring: { from: 2, to: 1, per: 1.5 } }, // was 0.25: paying guests for each extra senior. Free stays free, so somebody has to come along who pays. It lost $24,000 and $52,000
+        freeMorning: { morning: { more: 0.07, free: 0.23 } }, // free was 0.35, `promotions.freeMorningEligible`. It lost $12,000 and $23,000. `more` is as it was
+        charity: { pays: [0.91, 0.91, 0.93, 0.92] }, // were 0.87, 0.87, 0.9 and 0.88. It lost $10,000 and $14,000
+        kids: { cost: 1_000 }, // was 6,000. The run-down fair has too few rides for small children to win that back
+        veterans: { cost: 2_000, pays: [0.99, 0.95, 0.92, 1] }, // were 5,000, and 0.98, 0.93, 0.9 and 1. It lost $6,000 at both
+        cause: { lift: [0.003, 0.003, 0.003, 0.003] }, // was 0: the people behind the cause come too, about as many as pay for the booths. With nobody it cost the same on every day, a Saturday too
+      } as Partial<Record<CardId, Partial<ThemeCard>>>,
+    },
     // ANCHOR: Ohio 2026, one card for each named day (the first Thursday also had a kids' day). null is an unnamed day.
     ohio2026: ['kids', 'sensory', 'cause', 'cause', 'veterans', 'family', 'senior', null, 'college', 'charity', 'cause', null],
   },
@@ -1116,5 +1166,88 @@ export const TUNABLES = {
     walk: { from: 2, price: 2_500, share: 0.5, hours: 3 }, // first season it is on offer, what it costs, share of what can be found that it finds, and each crew's hours from 6:00 on opening day
     // An outside inspector, paid by the ride. That it is in, its price and the 25% were decided by the designer on December 28, 2026. 10% was the other choice, see table 80b.
     inspection: { perRide: 150, fewer: 0.25 }, // price for each ride, and how many fewer breakdowns through the first Sunday
+  },
+
+  // Addendum 10: overcharging, a price over what the fair is worth. Acts only with `balance.overcharge` on. The designer decided on December 29, 2026 that it "should
+  // hurt more", in the first season and over six. Every number here is a design choice of that addendum.
+  overcharge: {
+    grace: 0.3, // design choice, Addendum 10: dollars over the worth that nobody minds. A price rounded to 50 cents can be 25 cents off, so an honest manager never meets the rule. The other 5 keep what the rule takes at 50 cents over under $25,000
+    steeper: 0.203, // design choice, Addendum 10: extra slope of the price curve past the grace, on top of `demand.gateLinear`. The gentlest that leaves a quarter over at the run-down fair a third of the first-season gain it had. Any steeper and one season of overcharging is harder to recover from
+    trusted: 0.95, // design choice, Addendum 10: name at which guests forgive a high admission price for the season, the same as the next fair asks for. The extra slope is whole at `reputation.min` and none here. A healthy fair already pays with its name
+    grudge: 0.04, // design choice, Addendum 10: share of the public that stays away for each unit of the name that its floor swallowed because of the price. Small on purpose, about 2 guests in 1,000 for a quarter over: more, and one season of overcharging costs over $0.5M in six
+    kept: 0.7, // design choice, Addendum 10: how much of that is left a year later, so a third of it is still there after three winters. `shunned` halves each year
+  },
+
+  // Addendum 11: theft and damage after closing, an hour for the chaperone rule, and a teen curfew. Acts only with `balance.nights` on. Asked for by the
+  // designer on December 29, 2026. Every number here is a design choice of that addendum.
+  nights: {
+    rate: 0.043, // chance of a find in a zone for each officer it was short of on a calm evening, before the shares below
+    thin: 3, // how the share of the needed officers that was missing counts: over 1, so the first gaps cost little and half the officers cost less than half of what none do
+    least: 0.01, // the part of the chance with none that is left with full cover
+    calm: 20, // tension up to which an evening adds nothing. From here to `tension.red` it adds in a straight line
+    restless: 0.5, // what a zone that reached the red level adds to its chance, as a share of it
+    lights: 0.4, // share of the chance that better lighting takes off
+    cameras: 0.65, // share of what is left that cameras take off
+    most: 2, // things found on one morning, at most. What was likeliest to happen comes first
+    kinds: { stand: 0.4, damage: 0.35, mess: 0.25 }, // how often each of the three is what is found
+    stand: { loss: [14_000, 38_000], share: 0.5, leave: 0.15 }, // what the stand lost, fewest and most, the share the fair pays, and how much likelier the stand is to leave in the winter
+    damage: { bill: [12_000, 34_000] }, // repair bill, fewest and most. What the thing costs while it is out of use is the list's own
+    mess: { cost: 4_000, hours: 4, cleaners: 0.1, points: 4 }, // cleaners' pay, hours at a normal crew until it is gone, share of the crew that is on it, and points off for guests who are there meanwhile
+    hours: [9, 11, 12], // the hours a rule about teens can begin: 18:00, 20:00, 21:00
+    curfew: {
+      gateCost: 55_000, // checks at the gates for a season from 18:00. A later hour costs its part of the evening, as for the chaperone rule
+      before: 2, // hours before it in which people already think twice about coming
+      late: 0.25, // share of the teens arriving in those hours who do not come
+      away: 0.03, // share of the families arriving from then on who do not come
+      leave: 0.03, // share of the families on the grounds who go home with their teens at the hour
+      tickets: 0.25, // share of the teens' concert tickets that are not sold, with the whole evening closed to them
+      complaints: 15, // for every 10,000 evening guests, from 18:00
+      name: 0.002, // off the fair's name for each season it is used
+      // Share of the chance of a find that a curfew in force takes off the night after it, for each of the three hours above: fewer people are left on the
+      // grounds at closing. Asked for by the designer on December 30, 2026, so that a 9 PM curfew about breaks even at a fair in trouble. 0.85 is what
+      // that takes at the run-down fair with half the night officers: with 0.65, as much as cameras take, it still loses $0.4M over six seasons. The two
+      // earlier hours are set above it. Table 87 has the results
+      quiet: [0.95, 0.9, 0.85],
+    },
+  },
+
+  // Addendum 12: the three difficulty levels a fair can be started on. Asked for by the designer on December 30, 2026. This is the whole of each level: a
+  // level changes these numbers and no rule. Every number says how it changes one from above, so `standard` is today's game: it adds nothing and multiplies
+  // by one. What a number is for stands beside it under `easy`, and why it has its value on the level that uses it. All are design choices of that
+  // addendum, measured in tables 90 to 96.
+  levels: {
+    easy: {
+      moreMisses: 1, // missed loan payments forgiven on top of `loan.missesAllowed`. The designer's: a third miss ends the run and not the second
+      interest: 0, // added to `loan.rate`
+      // Times what adds to the tension of a zone in an evening hour. What calms it stays. The designer's "calmer evenings". It was 0.8 for the morning of December
+      // 30, 2026, and with that a fair with no security ended its first season $43,000 above a well run one. He took "slightly less calm evenings" that afternoon:
+      // with 0.85 the two are level. 0.9 leaves too few calmer nights to notice, 17% fewer restless ones at today's fair with half the officers
+      unrest: 0.85,
+      breakdowns: 0.75, // times the share of the time that rides are down. The designer's "fewer breakdowns": a quarter less. Each tenth less is worth about $0.23M over six seasons at the run-down fair, and nothing in the aims asks for more than this
+      repairHours: 1, // times the hours a crew needs for a fault of opening week or for damage found in the morning, in whole hours
+      repairBill: 1, // times the bill for damage found in the morning, `nights.damage`
+      finds: 0.5, // times the chance of a find after closing, `nights.rate`. The designer's "fewer finds". Half is set here, so that a thin plan can be learned from
+      room: 0.7, // dollars over what the fair is worth that nobody minds, on top of `overcharge.grace`. The designer's "more room". A dollar in all is set here, two steps of the price
+      trusted: 0, // added to the name at which guests forgive a high price for the season, `overcharge.trusted`
+      stayHome: 1, // times how steeply guests stay home for a price past the grace, `overcharge.steeper`
+      themes: 1, // how much of `themes.now` the theme cards get, from 0 for none of it to 1 for all
+    },
+    standard: { moreMisses: 0, interest: 0, unrest: 1, breakdowns: 1, repairHours: 1, repairBill: 1, finds: 1, room: 0, trusted: 0, stayHome: 1, themes: 1 },
+    hard: {
+      moreMisses: 0,
+      interest: 0.04, // the designer's "higher interest": 12% a year and not 8%, which is $54,000 more in each of the five payments
+      unrest: 1.3, // his "more unrest". A manager with enough officers hardly notices, and one with too few does
+      breakdowns: 1.4, // his "more pain from stuff breaking": how often. With 1.5 they alone made up over half of the runs that hard adds to those the lender ends
+      repairHours: 1.2, // the same: how long it is shut. 6 hours for 5 and 4 for 3. With 1.4 only about half the lists at a run-down fair were empty by Friday, against four in five on standard
+      repairBill: 1.5, // the same: what it costs, $18,000 to $51,000
+      finds: 1.5, // his "thin security costs more after closing"
+      room: 0,
+      trusted: 0.35, // his "overcharging hurts in the first season": to 1.3, over the best name there is, so no name makes guests forgive it
+      // The designer, on the afternoon of December 30, 2026: a price a tenth over the worth should lose money on hard in the first season too, and not only over
+      // six. The gentlest in steps of 0.1 with which it loses at least $5,000 at both fairs (table 95): $8,000 at the run-down one and $26,000 at today's. With 2.7
+      // it is $1,000 at the run-down fair. It was 2.1 that morning, set so that a quarter over lost money, and a tenth over still gained $40,000 and $51,000
+      stayHome: 2.8,
+      themes: 0,
+    },
   },
 } as const;

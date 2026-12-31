@@ -1,11 +1,12 @@
 import type { ShowState } from '@sim/core/events.ts';
-import type { DayContext, Incident } from '@sim/core/types.ts';
+import type { DayContext, Incident, ShowKind } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { formatCount } from '../format.ts';
-import { TROUBLE_LABELS, ZONE_LABELS } from '../labels.ts';
+import { SHOW_NEWS, TROUBLE_LABELS, ZONE_LABELS } from '../labels.ts';
 import type { Given } from './orders.ts';
 import type { Reading } from './readings.ts';
 import { DAY } from './settings.ts';
+import type { CalledOff } from './show.ts';
 import { effectWords } from './weather-effects.ts';
 import type { Effects } from './weather-effects.ts';
 
@@ -16,6 +17,8 @@ export interface HourFacts {
   /** People with a seat at tonight's concert, 0 with none. */
   concert: number;
   show: ShowState;
+  /** The closing show that is booked, and what called it off if anything did. */
+  kind: ShowKind; off: CalledOff | null;
   /** The hour the grounds close, 14 is 23:00. */
   closeHour: number;
   /** Orders of the player that took hold in this hour. */
@@ -71,10 +74,17 @@ function changeLine({ changes = [] }: HourFacts): string | null {
   return changes.length === 1 ? `You made a change. ${first.words}.` : `You made ${formatCount(changes.length)} changes. The first: ${first.words}.`;
 }
 
-/** One or two plain sentences on what moved the numbers in an hour, the weightiest first. */
+/** What the hour of the closing show tells of it, or nothing in any other hour or on a night without one. */
+function showLine({ reading, show, kind, off }: HourFacts): string | null {
+  if (reading.hour !== T.show.hour || show === 'none' || kind === 'none') return null;
+  return show === 'on' ? SHOW_NEWS.on[kind] : off && SHOW_NEWS.off[off];
+}
+
+/** One or two plain sentences on what moved the numbers in an hour, the weightiest first. In the hour of the closing show a third one tells of it when bigger news has taken the first two. */
 export function storyOf(f: HourFacts): string[] {
   const { reading, before } = f, { hour, moods } = reading;
-  if (hour >= f.closeHour) return ['The grounds are closed for the night.'];
+  const closing = showLine(f);
+  if (hour >= f.closeHour) return ['The grounds are closed for the night.', ...(closing && f.show === 'cancelled' ? [closing] : [])];
   const worst = moods ? (['tense', 'restless'] as const).map((m) => ({ m, zone: moods.indexOf(m) })).find((x) => x.zone >= 0) : undefined;
   const weather = weatherLine(hour, f.weather, f.effects), told = f.effects ? weather : null;
   const said: (string | null | false | undefined)[] = [
@@ -84,8 +94,7 @@ export function storyOf(f: HourFacts): string[] {
     worst && (worst.m === 'tense' ? `${ZONE_LABELS[worst.zone]} is tense. More officers there would help.` : `${ZONE_LABELS[worst.zone]} is getting restless.`),
     hour === 0 && `The gates opened, and ${formatCount(reading.arrivals)} guests come in this hour.`,
     f.weather.weather === 'storm' && weather,
-    hour === T.show.hour && f.show === 'on' && 'The closing show is on, and guests stop to watch.',
-    hour === T.show.hour && f.show === 'cancelled' && 'The closing show was called off.',
+    closing,
     hour === NIGHT && f.concert > 0 && `The concert opened its doors to ${formatCount(f.concert)} people. Its tickets and its bill are counted now.`,
     rushLine(reading),
     f.weather.weather !== 'storm' && weather,
@@ -99,7 +108,8 @@ export function storyOf(f: HourFacts): string[] {
   for (const must of [told, f.news?.said]) if (must && !two.includes(must)) two = [two[0]!, must];
   // The gates open first, and then guests find out what is not ready.
   if (hour === 0 && two[0] === f.news?.said) two.reverse();
-  return withCost(two, f.news?.cost ?? null);
+  const all = withCost(two, f.news?.cost ?? null);
+  return closing && !two.includes(closing) ? [...all, closing] : all;
 }
 
 /** Adds what the list cost to the last of two lines that has room for it. */

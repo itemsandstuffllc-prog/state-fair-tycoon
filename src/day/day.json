@@ -9,6 +9,21 @@
   "lines": { "shown": 3, "shortest": 5, "long": 10 },
   "longestLine": 150,
   "rush": 1.3,
+  "news": ["opens", "closed"],
+  "kept": { "news": "state-fair-tycoon.morning-news", "speed": "state-fair-tycoon.clock-speed" },
+  "short": {
+    "least": 0.6,
+    "found": 0.3,
+    "named": 2,
+    "there": [
+      { "upTo": 0, "words": "none", "officers": "none of the officers" },
+      { "upTo": 0.125, "words": "hardly any", "officers": "hardly any of the officers" },
+      { "upTo": 0.375, "words": "about a quarter", "officers": "about a quarter of the officers" },
+      { "upTo": 0.625, "words": "about half", "officers": "about half the officers" },
+      { "upTo": 1, "words": "about three quarters", "officers": "about three quarters of the officers" }
+    ]
+  },
   "steps": { "staff": 5, "lots": 3, "officers": 60 },
+  "lots": { "order": 7919, "names": 104729 },
   "zones": ["gate-plaza", "food-row", "midway", "painted-pony-district", "barns-and-exhibits", "concert-hall"]
 }

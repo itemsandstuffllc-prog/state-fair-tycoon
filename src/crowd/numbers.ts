@@ -61,7 +61,9 @@ export function crowdIn(before: DayState, after: DayState): HourCrowd {
   const pref = night ? BY_NIGHT : BY_DAY, crowd = [...was.crowd];
   // Guests of a zone that the player has just closed: some take the hint and go home.
   now.shut.forEach((shut, z) => { if (shut && !was.shut[z] && !was.closed[z]) for (let s = 0; s < KINDS; s++) crowd[s]! *= 1 - pref[s]![z]! * T.midday.closeLeave; });
-  if (h === NIGHT && inputs.policy.chaperone) { crowd[3]! *= inputs.chaperoneStay; crowd[0]! *= 1 - T.policies.chaperoneFamilyDrop * inputs.enforced; }
+  // The rules about teens as the day itself has them. Without their own hours the chaperone rule is the one from 18:00.
+  if (inputs.teens) for (const [row, s] of [[0, 0], [1, 3]] as const) crowd[s]! *= inputs.teens.goHome[row]![h] ?? 1;
+  else if (h === NIGHT && inputs.policy.chaperone) { crowd[3]! *= inputs.chaperoneStay; crowd[0]! *= 1 - T.policies.chaperoneFamilyDrop * inputs.enforced; }
   const moved = base.moved!;
   if (storm && h === ctx.stormFrom) { moved.left = sum(crowd) * W.stormLeave; for (let s = 0; s < KINDS; s++) crowd[s]! *= 1 - W.stormLeave; }
   for (let s = 0; s < KINDS; s++) crowd[s]! += arrivals[s]!;

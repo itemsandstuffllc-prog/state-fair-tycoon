@@ -7,9 +7,10 @@
  */
 import { TUNABLES as T } from '../tunables.ts';
 import { clamp, stream, sum } from './rng.ts';
+import { STANDARD, levelOf } from './levels.ts';
 import { openShare } from './site.ts';
 import type { DayState } from './day.ts';
-import type { CrewView, Fault, FaultBoard, FaultKind, FaultOrders, FaultTrade, FaultView, FairState, FreshThings, OpeningOffers, Policy, Shakedown, ShakedownPlan, StaffDepartment } from './types.ts';
+import type { CrewView, Fault, FaultBoard, FaultKind, FaultOrders, FaultTrade, FaultView, FairState, FreshThings, LevelNumbers, NightFind, OpeningOffers, Policy, Shakedown, ShakedownPlan, StaffDepartment } from './types.ts';
 
 const S = T.shakedown, H = T.calendar.hours;
 const KINDS = Object.keys(S.faults) as FaultKind[];
@@ -50,19 +51,19 @@ export function freshThings(before: FairState, after: FairState): FreshThings {
 }
 
 /** One fault of a kind, not yet shown. */
-function makeFault(kind: FaultKind, id: number, day: number, r: () => number, from: number | null = null): Fault {
+function makeFault(kind: FaultKind, id: number, day: number, r: () => number, level: LevelNumbers, from: number | null = null): Fault {
   const F = S.faults[kind], [least, most] = F.hours, where = r(), dept = DEPARTMENTS[Math.floor(r() * DEPARTMENTS.length)]!;
-  return { id, kind, where, dept, day, hour: F.shows, work: least + Math.floor(r() * (most - least + 1)), shown: false, known: false, started: false, fixed: null, from, cost: 0, lately: 0 };
+  return { id, kind, where, dept, day, hour: F.shows, work: Math.round(level.repairHours * (least + Math.floor(r() * (most - least + 1)))), shown: false, known: false, started: false, fixed: null, from, cost: 0, lately: 0 };
 }
 
 /** This season's faults, from the seed, the year and the state of the fair. No plan changes them. What is new comes last, so it never reshuffles the rest. */
 export function drawFaults(state: FairState): Fault[] {
-  const r = stream(state.seed, 'shakedown', state.year), n = faultCount(openShare(state), r()), out: Fault[] = [];
-  for (let i = 0; i < n; i++) out.push(makeFault(KINDS[Math.floor(r() * KINDS.length)]!, out.length, 0, r));
+  const level = levelOf(state), r = stream(state.seed, 'shakedown', state.year), n = faultCount(openShare(state), r()), out: Fault[] = [];
+  for (let i = 0; i < n; i++) out.push(makeFault(KINDS[Math.floor(r() * KINDS.length)]!, out.length, 0, r, level));
   const fresh = state.fresh ?? { rides: 0, stands: 0, buildings: 0 };
   for (const [what, kinds] of [['rides', ['ride']], ['stands', ['late', 'check']], ['buildings', ['water']]] as const) {
     const f = stream(state.seed, `shakedown ${what}`, state.year);
-    for (let i = 0; i < fresh[what]; i++) if (f() < S.newChance) out.push(makeFault(kinds[Math.floor(f() * kinds.length)]!, out.length, 0, f));
+    for (let i = 0; i < fresh[what]; i++) if (f() < S.newChance) out.push(makeFault(kinds[Math.floor(f() * kinds.length)]!, out.length, 0, f, level));
   }
   return out;
 }
@@ -190,9 +191,9 @@ export function playFaults(x: Shakedown, day: number, h: number, people: number,
 }
 
 /** The fault that an open one sets off overnight, or null. Its own stream, so that no plan changes anybody else's luck. */
-export function secondFault(f: Fault, day: number, seed: number, id: number, year = 1): Fault | null {
+export function secondFault(f: Fault, day: number, seed: number, id: number, year = 1, level: LevelNumbers = STANDARD): Fault | null {
   const r = stream(seed, 'second', year, f.id, day);
-  return r() < S.second ? makeFault(f.kind, id, day + 1, r, f.id) : null;
+  return r() < S.second ? makeFault(f.kind, id, day + 1, r, level, f.id) : null;
 }
 
 /** After the gates close: the day's no-shows are over, and on opening night overtime if it was ordered. Changes `x`. */
@@ -206,14 +207,14 @@ function nightWork(x: Shakedown, day: number, people: number): void {
 }
 
 /** After the gates close: the night's work, and then what is still open may set off another. */
-export function atNight(shake: Shakedown, day: number, people: number): Shakedown {
+export function atNight(shake: Shakedown, day: number, people: number, level: LevelNumbers = STANDARD): Shakedown {
   const x = structuredClone(shake);
   nightWork(x, day, people);
   for (const f of x.faults) f.lately = 0;
   // Nothing new turns up after the weekend.
   if (day < MONDAY - 1) for (const f of [...x.faults]) {
-    if (!isOpenFault(f) || !f.shown || f.from !== null || x.faults.some((g) => g.from === f.id)) continue;
-    const more = secondFault(f, day, x.seed, x.faults.length, x.year);
+    if (!isOpenFault(f) || !f.shown || f.overnight || f.from !== null || x.faults.some((g) => g.from === f.id)) continue;
+    const more = secondFault(f, day, x.seed, x.faults.length, x.year, level);
     if (more) x.faults.push(more);
   }
   return x;
@@ -223,8 +224,10 @@ export function atNight(shake: Shakedown, day: number, people: number): Shakedow
 export function atOpening(shake: Shakedown, day: number): Shakedown {
   if (day !== FRIDAY && day !== MONDAY) return shake;
   const x = structuredClone(shake), left = x.faults.filter(isOpenFault);
-  if (day === FRIDAY) { x.openFriday = left.length; x.clean = left.length === 0; }
-  else for (const f of left) f.fixed = { day, hour: 0 };
+  // What was damaged overnight is no part of the opening list, so it cannot spoil it. What is found on Monday morning waits for a crew like anything else.
+  const list = left.filter((f) => !f.overnight);
+  if (day === FRIDAY) { x.openFriday = list.length; x.clean = list.length === 0; }
+  else for (const f of left) if (f.day < day) f.fixed = { day, hour: 0 };
   return x;
 }
 
@@ -234,7 +237,8 @@ export const openNow = (x: Shakedown): number => x.faults.filter((f) => isOpenFa
 /** Points on Saturday and Sunday: something for a clean list, or something off for each open fault. */
 export function weekendPoints(x: Shakedown, day: number): number {
   if (day <= FRIDAY || day >= MONDAY) return 0;
-  return x.clean ? S.clean.points : -S.weekend.points * openNow(x);
+  const damage = x.faults.filter((f) => f.overnight && isOpenFault(f) && f.shown).length;
+  return x.clean ? S.clean.points - S.weekend.points * damage : -S.weekend.points * openNow(x);
 }
 
 /** Share of the chance of a ride breakdown that is left after an inspection. It lasts through the first weekend. */
@@ -267,6 +271,22 @@ function along(row: readonly number[], where: number): number {
   while (z < row.length - 1 && left >= row[z]!) left -= row[z++]!;
   return z;
 }
+/**
+ * Addendum 11: puts damage found on the morning of `day` on the list, as a fault with the work and the costs of its kind. It shows from the first hour.
+ * `open` is the restroom buildings open by zone. A zone with no ride and no restroom gives nothing for a crew to do. Returns a new list.
+ */
+export function addDamage(shake: Shakedown, finds: readonly NightFind[], day: number, open: readonly number[], level: LevelNumbers = STANDARD): Shakedown {
+  const faults = [...shake.faults];
+  for (const { kind, what, where, zone } of finds) {
+    if (kind !== 'damage' || (what === 'building' && !(open[zone]! > 0))) continue;
+    const as: FaultKind = what === 'ride' ? 'ride' : 'water';
+    // For a restroom, `where` is a place along the whole row of buildings.
+    const spot = what === 'ride' ? where! : (sum(open.slice(0, zone)) + where! * open[zone]!) / sum(open);
+    faults.push({ id: faults.length, kind: as, where: spot, dept: 'maintenance', day, hour: 0, work: Math.round(level.repairHours * S.faults[as].hours[0]), shown: false, known: false, started: false, fixed: null, from: null, cost: 0, lately: 0, overnight: true });
+  }
+  return { ...shake, faults };
+}
+
 /** The zone of the restroom that has no water. `fixed` is what the buildings of each zone can serve. */
 export const dryZone = (fixed: readonly number[], where: number): number => along(fixed, where);
 
@@ -305,7 +325,8 @@ export function faultBoard({ inputs, now }: DayState, orders?: FaultOrders): Fau
   const today = maintenancePeople(now.staff.maintenance, site.staff), later = maintenancePeople(p.staff.maintenance, site.staff);
   const ahead = structuredClone(x);
   let next: FaultHour | null = null;
-  for (let d = day; d <= MONDAY && ahead.faults.some(isOpenFault); d++) {
+  // Damage found overnight can be on the list on any day of the season.
+  for (let d = day; d < T.calendar.seasonDays && ahead.faults.some(isOpenFault); d++) {
     if (d > day) Object.assign(ahead, atOpening(ahead, d));
     const until = d > day ? p.closeHour : now.closeHour;
     for (let h = d > day ? 0 : now.hour; h < Math.min(H, until); h++) {
@@ -325,7 +346,7 @@ export function faultBoard({ inputs, now }: DayState, orders?: FaultOrders): Fau
       id: f.id, kind: f.kind, zone: zoneOf(f, fixed), where: f.where, dept: f.kind === 'noshow' ? f.dept : null,
       showed: f.shown ? { day: f.day, hour: f.hour } : null, early: f.known,
       state: !isOpenFault(f) ? 'done' : f.kind === 'noshow' && (x.plan.callIn || x.called.includes(f.id)) ? 'called' : trade === null ? 'alone' : working.some((w) => w.fault === f.id) ? 'working' : 'waiting',
-      trade, work: f.work, done: { ...(f.fixed ?? ahead.faults.find((a) => a.id === f.id)!.fixed!) }, cost: f.cost, lately: f.lately, from: f.from,
+      trade, work: f.work, done: { ...(f.fixed ?? ahead.faults.find((a) => a.id === f.id)!.fixed ?? { day: T.calendar.seasonDays, hour: 0 }) }, cost: f.cost, lately: f.lately, from: f.from, ...(f.overnight ? { overnight: true as const } : {}),
     };
   }).sort((a, b) => (a.showed?.day ?? -1) - (b.showed?.day ?? -1) || (a.showed?.hour ?? 0) - (b.showed?.hour ?? 0) || a.id - b.id);
   const shut = { walk: { price: S.walk.price, from: S.walk.from, can: false, booked: x.spent.walk > 0 }, inspection: { price: S.inspection.perRide * x.rides, can: false, booked: x.inspected } };

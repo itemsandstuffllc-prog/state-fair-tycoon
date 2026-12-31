@@ -129,5 +129,5 @@ describe('the realistic crowd on the grounds', () => {
 });
 
 describe('the switch', () => {
-  it('starts with realistic guests unless the address asks for the others', () => { expect(['', '?guests=code', '?guests=realistic', '?guests=x&day=4'].map(guestSetting)).toEqual(['realistic', 'code', 'realistic', 'realistic']); });
+  it('starts with realistic guests unless the address asks for the others', () => { expect(['', '?guests=code', '?guests=realistic', '?guests=x&day=4'].map((q) => guestSetting(q))).toEqual(['realistic', 'code', 'realistic', 'realistic']); });
 });

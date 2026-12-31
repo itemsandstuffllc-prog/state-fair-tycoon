@@ -1,0 +1,11 @@
+fair,manager,"nights with a find, season 1",season 1 against the rule off $,"ten seasons $M, rule off",rule on,"missed a payment %, off",on,"lender ends it %, off",on
+the run-down fair,balanced,0.99,-16000,16,15.45,31.5,33.5,7.5,8.5
+the run-down fair,cautious,0.36,-5000,8.07,7.83,62.5,64,27.5,29
+the run-down fair,default settings,0.68,-11000,2.73,2.53,71.5,76,48.5,52
+the run-down fair,greedy,9.82,-228000,-1.14,-1.4,100,100,100,100
+the run-down fair,no security,10.29,-248000,9.33,2.37,50,91.5,22,73
+today's fair,balanced,2.01,-33000,7.06,6.52,41.5,43,29,31.5
+today's fair,cautious,0.69,-10000,2.48,2.39,69.5,69.5,57,58.5
+today's fair,default settings,1.26,-19000,2.32,2.15,64,65.5,54.5,56.5
+today's fair,greedy,11.39,-306000,-9.13,-9.81,100,100,100,100
+today's fair,no security,11.52,-315000,-3.06,-3.56,100,100,100,100

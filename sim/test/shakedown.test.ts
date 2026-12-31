@@ -50,7 +50,7 @@ test('the shakedown is off by default and leaves no trace while it is off', () =
   const s = newFair(3), p = defaultPolicy('rundown'), r = simulateSeason(s, p);
   assert.ok(!('shakedown' in s.balance)); assert.ok(!('shakedown' in r)); assert.ok(!('shakedown' in r.costs)); assert.ok(!('shakedown' in r.days[0]!)); assert.ok(!('faults' in r.days[3]!.satisfactionLines));
   assert.ok(!('fresh' in winter(s, r, p, []).state));
-  assert.ok(!SWITCHES.includes('shakedown')); assert.deepEqual([...ALL_SWITCHES], [...SWITCHES, 'shakedown']);
+  assert.ok(!SWITCHES.includes('shakedown')); assert.deepEqual([...ALL_SWITCHES], [...SWITCHES, 'shakedown', 'overcharge', 'nights', 'calendar', 'games']);
   assert.ok(!('shakedown' in someSwitches(true)), 'true means the nine switches of Addendum 7');
 });
 test('with the switch off a shakedown plan changes nothing and costs nothing', () => {
@@ -68,9 +68,9 @@ test('every hour stepped by hand gives what the whole season gives, and the stat
   assert.deepEqual(finishSeason(s, p, season), simulateSeason(s, p));
 });
 
-test('the game plays by the five balance fixes and the shakedown day and nothing else, and its rules are no default of the simulation', () => {
-  assert.deepEqual([...GAME_RULES], ['costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'shakedown']);
-  assert.deepEqual([...GAME_RULES], [...TOP_FIVE, 'shakedown']);
+test('the game plays by the five balance fixes, the shakedown day, the overcharging rule, the night rules and the calendar rule and nothing else, and its rules are no default of the simulation', () => {
+  assert.deepEqual([...GAME_RULES], ['costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'shakedown', 'overcharge', 'nights', 'calendar', 'games']);
+  assert.deepEqual([...GAME_RULES], [...TOP_FIVE, 'shakedown', 'overcharge', 'nights', 'calendar', 'games']);
   const on = newFair(1, 'rundown', true, true, true, GAME_RULES).balance;
   assert.equal(on.shakedown, true); assert.deepEqual(Object.keys(on).filter((k) => on[k as BalanceSwitch]), [...GAME_RULES]);
   assert.ok(Object.values(newFair(1).balance).every((x) => x === false), 'a fair that names no switch still has none');

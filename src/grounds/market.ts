@@ -8,7 +8,7 @@ import type { Point } from './map.ts';
 import data from './market.json';
 import type { Model } from './model.ts';
 import { plainGrade } from './stands.ts';
-import type { Grade } from './stands.ts';
+import type { Grade, GradeOf } from './stands.ts';
 
 // The market booths that stand in rows: a cloth roof on four poles over a table of goods. They are drawn one by one into the mesh of the stands, so that no two next to each other need be alike.
 
@@ -64,4 +64,4 @@ export function drawBooth(p: Parts, at: Copy, index: number, grade: Grade): void
 }
 
 /** Draws every market booth. Their grade is asked for by their place after the last stand. */
-export function drawBooths(p: Parts, booths: readonly Copy[], gradeOf: (index: number) => Grade = plainGrade, first = 0): void { booths.forEach((b, i) => drawBooth(p, b, i, gradeOf(first + i))); }
+export function drawBooths(p: Parts, booths: readonly Copy[], gradeOf: GradeOf = plainGrade, first = 0): void { booths.forEach((b, i) => drawBooth(p, b, i, gradeOf(first + i) ?? plainGrade())); }

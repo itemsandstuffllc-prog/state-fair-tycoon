@@ -8,6 +8,10 @@
     "readers": { "title": "Card readers are down", "any": "one gate", "short": "Card readers at {place}", "news": "the card readers at {place} are down", "fixed": "The card readers at {place} work again.", "does": "The line moves at half speed there, and about {unpaid} guests an hour get in without paying.", "exact": false, "still": "Not repaired yet.", "end": "Repaired" },
     "generator": { "title": "A generator failed", "any": "a row of rides", "short": "Generator for a row of rides", "news": "a generator failed and a row of rides stopped", "fixed": "The generator runs again, and so do its rides.", "does": "{row} of the rides are stopped.", "exact": false, "still": "Not repaired yet.", "end": "Repaired" }
   },
+  "overnight": {
+    "ride": { "title": "A ride was damaged overnight", "fixed": "{Place} is repaired and open.", "does": "The ride is shut until it is repaired and an inspector has signed it off.", "still": "Not repaired yet.", "end": "Repaired" },
+    "water": { "title": "A restroom was damaged overnight", "fixed": "{Place} is repaired and open.", "does": "It is shut, so lines grow at the others, and portable units cost {portables} an hour.", "still": "Not repaired yet.", "end": "Repaired" }
+  },
   "rides": { "wheel": "the big wheel", "tower": "the drop tower", "carousel": "the carousel", "swing": "the swing ride", "spinner": "the spinning ride", "loop": "the looping ride", "funhouse": "the funhouse" },
   "stand": "the {name} stand",
   "gate": "the {name}",
@@ -42,8 +46,8 @@
     "title": "To fix", "empty": "Nothing to fix. If guests run into something that is not right, it is listed here with what you can do about it.",
     "friday": "A thing still open on Friday at {time} stays open until Monday and costs double.",
     "weekend": "Crews do not work on the list from Friday to Sunday. What is open costs double and is fixed on Monday morning.",
-    "met": "Guests met it {time}.", "early": "Found before the gates opened.", "before": "before the gates opened", "night": "{day} night", "tonight": "the end of tonight", "morning": "{day} morning",
-    "doneBy": "Done by {time}.", "done": "{end} {time}.", "called": "People are on their way, at work from {time}.", "monday": "Fixed on Monday morning.",
+    "met": "Guests met it {time}.", "early": "Found before the gates opened.", "found": "Found {time}, and the repairs are paid for.", "thisMorning": "this morning", "before": "before the gates opened", "night": "{day} night", "tonight": "the end of tonight", "morning": "{day} morning",
+    "doneBy": "Done by {time}.", "done": "{end} {time}.", "called": "People are on their way, at work from {time}.", "monday": "Fixed on Monday morning.", "never": "No crew gets to it before the fair is over.",
     "about": "about ", "cost": "Cost {about}{cost} so far, {about}{lately} in the last hour.", "costOver": "Cost {about}{cost}.", "noCost": "No cost yet.",
     "open": "Open", "over": "Done", "crews": "Crews", "free": "Free", "home": "The crews have gone home.", "homeLate": "Every crew stays {hours} hours tonight if something is still open.",
     "spent": "Paid this season", "total": "Total", "nothing": "Nothing yet.", "estimate": "Costs of rides, stands and card readers are estimates of lost sales.",

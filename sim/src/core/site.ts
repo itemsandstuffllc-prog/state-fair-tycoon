@@ -62,7 +62,7 @@ export function siteEffects(state: FairState, p: Policy): SiteEffects {
   const lines = state.rideLines ? linePlan(state.rides) : null, x = laterEffects(state, p);
   const extras = x ? { extras: x } : {}, grounds = groundsPlan(state, p, x);
   if (!state.live) {
-    return { lines, grounds, draw: 1, comfort: 1, cost: 1, trade: 1, staff: 1, rentals: 1, landmarks: 1, clutter: 0, rides: [1, 1, 1, 1], familyRides: 0, hall: hallEffect(state), shabby: 0, foodCap: 1, ownStands, ...extras };
+    return { lines, grounds, draw: 1 - (state.grudge ?? 0), comfort: 1, cost: 1, trade: 1, staff: 1, rentals: 1, landmarks: 1, clutter: 0, rides: [1, 1, 1, 1], familyRides: 0, hall: hallEffect(state), shabby: 0, foodCap: 1, ownStands, ...extras };
   }
   const open = openShare(state);
   const booths = T.halls.booths[state.hallStage]! / T.money.indoorBooths;
@@ -70,7 +70,7 @@ export function siteEffects(state: FairState, p: Policy): SiteEffects {
   const G = T.grades, F = T.rides.familyPenalty, B = T.balance.cost;
   const cost = S.costFloor + S.costSite * open + S.costCrowd * state.crowdIndex ** S.costCrowdPower;
   return {
-    draw: lineupIndex(state.rides) ** S.ridePull * booths ** S.hallPull * (1 - S.landmarkPull * (1 - state.landmarks)) * (1 - state.shunned),
+    draw: lineupIndex(state.rides) ** S.ridePull * booths ** S.hallPull * (1 - S.landmarkPull * (1 - state.landmarks)) * (1 - state.shunned) * (1 - (state.grudge ?? 0)),
     comfort: S.comfortFloor + (1 - S.comfortFloor) * open,
     cost: state.balance.costCurve ? Math.max(B.least, B.floor + B.site * openShare(state, B.weights) + B.crowd * state.crowdIndex ** B.power) : cost,
     // Merchants go by how lively the grounds are, not by what they cost to run.

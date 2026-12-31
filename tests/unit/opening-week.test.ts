@@ -47,5 +47,5 @@ describe('the ride inspection in the settings', () => {
 });
 
 describe('the house rules line', () => {
-  it('names the opening Wednesday in plain words', () => { expect(ruleLine(openFair(DEFAULT_SETTINGS, RULES).balance)).toMatch(/, opening Wednesday is a small day with things to fix\.$/); });
+  it('names the opening Wednesday in plain words', () => { expect(ruleLine(openFair(DEFAULT_SETTINGS, RULES).balance)).toMatch(/, opening Wednesday is a small day with things to fix, overcharging keeps guests away, too few night officers can mean theft and damage after closing(, |\.$)/); });
 });

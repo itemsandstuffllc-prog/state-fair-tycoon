@@ -12,7 +12,7 @@ export function partNine(lab: Lab, all: Target[]): string {
   const usd = (x: number) => `${x < 0 ? '-' : ''}$${(Math.round(Math.abs(x) / 100) * 100).toLocaleString('en-US')}`;
   const mil = (x: number) => `${x < 0 ? '-' : ''}$${(Math.abs(x) / 1e6).toFixed(2)}M`, pct = (x: number, d = 0) => `${(100 * x).toFixed(d)}%`;
   const block = (id: string, text = '') => { const t: Table = lab.tables.find((x) => x.id === id)!; return `#### ${t.title}\n\n${text ? `${text}\n\n` : ''}${md(t.columns, t.rows)}\n${t.note ? `\n${t.note}\n` : ''}`; };
-  const mine = all.filter((t) => Number(t.id) >= 89), miss = mine.filter((t) => !t.hit), own = mine.filter((t) => Number(t.id) >= 90 && Number(t.id) <= 94);
+  const mine = all.filter((t) => Number(t.id) >= 89 && Number(t.id) <= 97), miss = mine.filter((t) => !t.hit), own = mine.filter((t) => Number(t.id) >= 90 && Number(t.id) <= 94);
   const f = (k: string) => v(`sh_five_first_${k}`), g = (k: string) => v(`sh_five_good_${k}`), s2 = (k: string) => v(`sh_five_second_${k}`), ten = (k: string) => v(`ten_five_${k}`), none = (k: string) => v(`ten_none_${k}`), now = (k: string) => v(`num_now_${k}`), was = (k: string) => v(`num_first_${k}`), next = (k: string) => v(`next_${k}`);
   const worth = (at: (k: string) => number, k: string) => at(k) + at(`${k}_spent`), when = (x: number) => (x > 15 ? 'never in the middle run' : `season ${+x.toFixed(1)}`);
   const hours = (h: readonly number[]) => (h[0] === h[1] ? `${h[0]}` : `${h[0]} to ${h[1]}`), h = (k: keyof typeof FIRST_HOURS) => hours(S.faults[k].hours);

@@ -9,12 +9,12 @@
 <link rel="stylesheet" href="./src/day/day.css">
 </head>
 <body>
-<canvas id="view" tabindex="0" aria-label="The fairgrounds from above. Drag or use the arrow keys to move. Q and E turn, plus and minus zoom, H goes home. Enter opens the numbers of the zone in the middle."></canvas>
+<canvas id="view" tabindex="0" aria-label="The fairgrounds from above. Drag or use the arrow keys to move. Q and E turn, plus and minus zoom, H goes home. Enter opens the numbers of the zone in the middle. Press a food stand to see its books, or find it by name."></canvas>
 <div id="labels" aria-hidden="true"></div>
 <div id="tip" aria-hidden="true" hidden></div>
 <header class="card">
-  <h1 id="fair-name">The grounds</h1>
-  <a href="./index.html">Season report</a>
+  <h1><span id="fair-name">The grounds</span> <small id="fair-level"></small></h1>
+  <span style="display: flex; justify-content: flex-end; gap: 0 14px; grid-column: 2 / -1"><a href="./index.html">Season report</a> <a id="plan-link" href="./plan.html">Before opening</a></span>
   <form id="search" role="search">
     <input id="find" type="search" placeholder="Find a place" aria-label="Find a place" autocomplete="off" aria-describedby="found-count">
     <ul id="found" hidden></ul>
@@ -24,13 +24,18 @@
     <button id="day" type="button" aria-pressed="true">Day</button>
     <button id="night" type="button" aria-pressed="false">Night</button>
   </div>
-  <button id="motion" type="button" aria-pressed="true" title="Turn the moving rides and animals on or off">Motion</button>
+  <button id="motion-quick" type="button" aria-pressed="true" title="Turn the moving rides and animals on or off" hidden>Motion</button>
 </header>
 <aside>
   <details id="legend" class="card"><summary>Zones</summary><ul id="zones"></ul></details>
   <div id="graphics" class="card">
-    <button id="graphics-open" type="button" aria-expanded="false" aria-controls="graphics-choices">Graphics</button>
+    <button id="graphics-open" type="button" aria-expanded="false" aria-controls="graphics-choices">Settings</button>
     <div id="graphics-choices" hidden>
+      <div role="group" aria-labelledby="motion-title" title="Turn the moving rides and animals on or off">
+        <span id="motion-title">Motion</span>
+        <button id="motion-on" type="button" aria-pressed="true">On</button>
+        <button id="motion-off" type="button" aria-pressed="false">Off</button>
+      </div>
       <div role="group" aria-labelledby="animals-title">
         <span id="animals-title">Animals</span>
         <button id="animals-realistic" type="button" aria-pressed="true">Realistic</button>
@@ -48,6 +53,11 @@
         <button id="crowd-medium" type="button" aria-pressed="false">Medium</button>
         <button id="crowd-high" type="button" aria-pressed="true">High</button>
         <button id="crowd-top" type="button" aria-pressed="false">Top</button>
+      </div>
+      <div role="group" aria-labelledby="news-title">
+        <span id="news-title"></span>
+        <button id="news-opens" type="button" aria-pressed="true"></button>
+        <button id="news-closed" type="button" aria-pressed="false"></button>
       </div>
     </div>
   </div>

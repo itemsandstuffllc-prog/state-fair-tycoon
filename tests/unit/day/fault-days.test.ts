@@ -9,7 +9,7 @@ import type { DayResult, FaultOrders, Policy } from '@sim/core/types.ts';
 import { dayAddress, followDay, readDay, readOrders, seasonAddress, writeOrders } from '../../../src/day/address.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import type { FaultOrder, KeptOrder } from '../../../src/day/faults.ts';
-import { dayCosts, dayIncome, total } from '../../../src/day-report.ts';
+import { beforeMorning, dayCosts, dayIncome, total } from '../../../src/day-report.ts';
 import { openFair, playSeason } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 import type { Settings } from '../../../src/settings.ts';
@@ -57,10 +57,10 @@ describe('the match test', () => {
     const s = settings(seed, more), c = play(s), { written, hours } = byHand(c), sim = headless(s, written);
     expect(written.length).toBeGreaterThan(0);
     for (let d = 0; d < 12; d++) for (let h = 0; h < 14; h++) expect(bare(hours[d]![h]!), `day ${d} hour ${h}`).toEqual(bare(sim.hours[d]![h]!));
-    expect(c.report!.result).toStrictEqual(sim.days[11]);
+    expect(c.report!.result).toStrictEqual(beforeMorning(sim.days[11]!));
     // The same from the address alone, on a page opened afresh.
     const query = dayAddress(s, 2, c.orders).split('?')[1]!, asked = readDay(query), again = play(asked.settings, asked.orders);
-    for (const d of [2, 3, 7]) { again.open(d); again.goTo(14); expect(again.report!.result).toStrictEqual(sim.days[d]); }
+    for (const d of [2, 3, 7]) { again.open(d); again.goTo(14); expect(again.report!.result).toStrictEqual(beforeMorning(sim.days[d]!)); }
   });
 });
 
@@ -127,7 +127,7 @@ describe('the ride inspection', () => {
   it('gives the season the season page plays with the same choice', async () => {
     const s = settings(3, { inspection: true }), days: DayResult[] = [], run = await playSeason(s, { onDay: (d) => days.push(d.result) }, RULES), c = play(s);
     expect(run.season.shakedown!.spent.inspection).toBeGreaterThan(0);
-    for (const d of [0, 1, 4]) { c.open(d); c.goTo(14); expect(c.report!.result).toStrictEqual(days[d]); }
+    for (const d of [0, 1, 4]) { c.open(d); c.goTo(14); expect(c.report!.result).toStrictEqual(beforeMorning(days[d]!)); }
   });
   it('is not there without the rule', () => {
     const c = new DayController(settings(1), advanceHour, { rules: GAME_RULES.filter((r) => r !== 'shakedown') });
@@ -164,7 +164,7 @@ describe('orders in the address', () => {
     expect(readDay('?day=2&fix=111s2').orders).toEqual([orders[0]]);
   });
   it('that make no sense are left out', () => {
-    for (const bad of ['', 'x', '111s0', '111s', '108s1', '123s1', '011s1', '911s1', '111o2', '111s2222', '.', '%']) expect(readOrders(bad)).toEqual([]);
+    for (const bad of ['', 'x', '111s0', '111s', '108s1', '123s1', '011s1', '911c1', '111o2', '111s2222', '.', '%']) expect(readOrders(bad)).toEqual([]);
     expect(readDay('?fix=')).toEqual(readDay(''));
   });
   it('carry the inspection with the settings', () => {

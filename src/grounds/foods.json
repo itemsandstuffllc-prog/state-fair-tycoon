@@ -1,4 +1,5 @@
 {
+  "items": {"lemonade": "lemon", "soda and slushes": "cup", "ice cream": "cone", "milkshakes": "cup", "beer and wine": "cup", "iced coffee and tea": "cup", "corn dogs": "dog", "burgers": "burger", "pizza": "pizza", "barbecue": "drum", "sausages": "dog", "chicken": "drum", "tacos": "taco", "gyros": "taco", "fries": "fries", "funnel cakes": "cake", "kettle corn": "corn", "cotton candy": "cloud", "donuts": "donut", "cheese curds": "curds", "cream puffs": "cake"},
   "sells": {
     "lemon": ["LEMON STOP", "PUCKER UP", "THE SQUEEZE BOX", "SUNBONNET SIPS", "LEMON SILO", "PORCH SWING", "ZEST IN SHOW", "TWISTED RIND", "SHAKE-UP STATION", "GRANDMA DOT'S", "YELLOW UMBRELLA", "LEMON VANE", "TART CART", "LEMON LANTERN", "LEMONS 4 SALE", "COOLER ADE", "BIG JUG", "LIL SIS LEMONS"],
     "cup": ["FROSTY SLUSH", "BRAIN CHILL", "FIZZ BARN", "CHERRY CHILLER", "POP TOP", "SUMMER SIPPERS", "ROOT BEER ROCKER", "SHIMMY SHAKES", "THE THICK STRAW", "CLOVER MALTS", "HOPS HOLLOW", "RUSTY PLOW", "VINE & SILO", "DRY SCARECROW", "ROOSTER ROAST", "SWEET TEA PORCH", "EARLY BIRD BREW", "PERCOLATOR", "ICE COLD POP", "COOLER O CANS", "SHAKES HERE", "LAWN CHAIR TAP", "SUN TEA"],

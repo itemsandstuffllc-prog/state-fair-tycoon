@@ -228,11 +228,12 @@ const STANDING: Partial<Record<Standing['kind'], (p: Parts, i: number, name: str
     p.solid.box(wide + 0.3, 0.2, 0.7, 0, 0, 0, C.kerb); p.solid.box(wide, b.y - 0.2, b.deep, 0, 0.2, 0, C.dark); p.solid.box(b.wide + 0.24, b.high + 0.24, b.deep, 0, b.y - 0.12, 0, C.dark); p.solid.box(b.wide + 0.24, b.top, b.deep + 0.06, 0, b.y + b.high + 0.12, 0, C.yellow);
     bothSides(p, name, { wide: b.wide, high: b.high, y: b.y, z: 0, off: b.deep / 2 + 0.02, ink: C.letter, ground: C.dark, lines: 2 });
   },
-  // A tall round shade over the middle of a ring of picnic tables. It stands so high that the camera sees under it to every seat.
+  // A tall round shade, right over a ring of picnic tables, with a small second tier at its top. It stands so high that the camera sees under its near edge to every seat.
   umbrella: (p) => {
-    const { tables, off, shade: { r, high, rise, valance, sides } } = S.umbrella;
-    p.solid.round(0.7, 0.7, 0.25, 0, 0, 0, C.kerb, 8); p.solid.round(0.13, 0.1, high + rise, 0, 0, 0, C.steel, 6);
-    p.solid.round(r, 0.12, rise, 0, high, 0, [C.blue, C.blueDark], sides); p.solid.round(0.2, 0, 0.4, 0, high + rise, 0, C.blueDark, 6);
+    const { tables, off, shade: { r, high, rise, valance, sides, pole, cap } } = S.umbrella, top = high + rise * (1 - cap.r / r) + cap.lift;
+    p.solid.round(0.7, 0.7, 0.25, 0, 0, 0, C.kerb, 8); p.solid.round(pole, pole * 0.8, top, 0, 0, 0, C.steel, 6);
+    p.solid.round(r, 0.12, rise, 0, high, 0, [C.blue, C.blueDark], sides);
+    p.solid.round(cap.r, 0.1, cap.rise, 0, top, 0, [C.blueDark, C.blue], sides); p.solid.round(0.16, 0, 0.4, 0, top + cap.rise - 0.05, 0, C.blueDark, 6);
     p.solid.round(r * 0.98, r, valance, 0, high - valance, 0, [C.blueDark, C.blue], sides);
     for (let k = 0; k < tables; k++) p.solid.at(0, 0, 0, (k + 0.5) * ((2 * Math.PI) / tables), () => { p.solid.box(1.9, 0.08, 0.8, 0, 0.72, off, C.wood); for (const z of [-0.72, 0.72]) p.solid.box(1.9, 0.07, 0.3, 0, 0.42, off + z, C.wood); for (const u of [-0.65, 0.65]) p.solid.box(0.1, 0.72, 1.3, u, 0, off, C.steel); });
   },

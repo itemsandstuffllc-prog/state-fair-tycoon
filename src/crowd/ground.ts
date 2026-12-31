@@ -11,7 +11,7 @@ import { LANDMARK_CAROUSEL } from '../grounds/rides.ts';
 import { plainBricksOf, showcasesOf } from '../grounds/showcase-plan.ts';
 import { closed, grow, inside, nearestOn, pointAlong, lengthOf, turnTo } from '../grounds/shapes.ts';
 import { plainGrade, standGround, standLook } from '../grounds/stands.ts';
-import type { Grade } from '../grounds/stands.ts';
+import type { Grade, GradeOf } from '../grounds/stands.ts';
 import { STANDS, STYLE } from '../grounds/style.ts';
 import { CROWD } from './settings.ts';
 import { blocksOf, edgeOf } from './theater.ts';
@@ -21,14 +21,17 @@ import { blocksOf, edgeOf } from './theater.ts';
 const G = CROWD.ground, B = CROWD.blocks;
 
 /** A stand with where its counter is. */
-export interface Stand { x: number; z: number; turn: number; scale: number; row: string; zone: string; wide: number; back: number; front: number; index: number }
+export interface Stand { x: number; z: number; turn: number; scale: number; row: string; zone: string; wide: number; back: number; front: number; index: number; grade: Grade }
 
-/** Every outdoor food stand, with the ground its body covers. A long truck covers more than a hut, so what is solid follows the body that the page draws for the stand's grade. */
-export function standsIn(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade): Stand[] {
+/** Every outdoor food stand, by its lot's place in the count, with the ground its body covers. A long truck covers more than a hut, so what is solid follows the body that the page draws for the stand's grade. */
+export function standsIn(map: GroundsMap, gradeOf: GradeOf = plainGrade): Stand[] {
   let index = 0;
-  return map.foodLots.flatMap((row) => standsOf(row, map).map((s): Stand => {
-    const k = s.scale ?? 1, { wide, back, front } = standGround(standLook(index, gradeOf(index)).type);
-    return { x: s.x, z: s.z, turn: s.turn, scale: STANDS.scale * k, row: row.id, zone: row.zone ?? '', wide: wide * k, back: back * k, front: front * k, index: index++ };
+  return map.foodLots.flatMap((row) => standsOf(row, map).flatMap((s): Stand[] => {
+    const at = index++, grade = gradeOf(at);
+    // Guests may walk over an empty lot.
+    if (grade === null) return [];
+    const k = s.scale ?? 1, { wide, back, front } = standGround(standLook(at, grade).type);
+    return [{ x: s.x, z: s.z, turn: s.turn, scale: STANDS.scale * k, row: row.id, zone: row.zone ?? '', wide: wide * k, back: back * k, front: front * k, index: at, grade }];
   }));
 }
 
@@ -45,7 +48,7 @@ const inBowl = (deck: Point, turn: number, [x, z]: Point): Point => { const c = 
 export const benchesOf = (deck: Point, turn: number): { row: number; ring: Point[]; ground: number; high: number }[] => blocksOf().filter((b) => b.kind === 'bench').map((b) => ({ row: b.row, ground: b.y, high: b.high, ring: patch(b.x, b.z, b.turn, b.wide, -b.deep / 2, b.deep / 2).map((p) => inBowl(deck, turn, p)) }));
 
 /** Lists everything that a guest may not walk through. */
-export function solidsOf(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade): Solids {
+export function solidsOf(map: GroundsMap, gradeOf: GradeOf = plainGrade): Solids {
   const { rides, lamps, trees, fences } = furnitureOf(map), s: Solids = { rings: [], rounds: [], lines: [] };
   const ring = (points: readonly Point[], what: string, gap = 0): void => { s.rings.push({ ring: points, what, gap }); }, round = (at: Point, r: number, what: string): void => { s.rounds.push({ at, r, what }); };
   for (const b of map.buildings) ring(b.polygon, b.kind === 'stage' ? 'stage' : 'building', 0.2);

@@ -1943,7 +1943,8 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 48. **Realistic animals and people:** decided December 28 ("i like the
     realistic"). The animals and the guests are ready-made realistic models
     from a free library (MIT licence, see `THIRD-PARTY-NOTICES.md`). The box
-    figures and the earlier animals stay as choices in the Graphics panel.
+    figures and the earlier animals stay as choices in the Settings panel
+    (called Graphics until December 30).
 49. **Llama and rabbit:** decided December 28: remove them. They came from
     other packs and do not match the realistic animals.
 50. **More people:** decided December 28: yes, add more, so that faces, hair
@@ -1997,7 +1998,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 68. **Stage lights:** decided December 28: the timber stage gets them too.
 69. **The theater at the start of a show:** decided December 28: fuller.
 70. **The box figures:** decided December 28: they no longer matter. They stay
-    as a choice in the Graphics panel and keep working, but new work is not
+    as a choice in the Settings panel and keep working, but new work is not
     held up to keep them in step.
 71. **The five balance fixes:** decided December 28: on in the game. They are
     the running cost curve, the limit on signature stands, the storm clause on
@@ -2076,7 +2077,8 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     once the night's work is joined. The designer merges.
 85. **Jobs at a time:** decided December 28: three, and one of them can wait
     for the usage reset.
-86. **Open: the price of ignoring the whole list.** With item 81 in, a
+86. **The price of ignoring the whole list:** decided December 29: about
+    $102,800 is right, it stays. As asked: With item 81 in, a
     manager who fixes nothing in a first season loses about $102,800. The
     goal written before item 81 was $40,000 to $90,000 (it was $64,100
     without the three new costs). Nobody has to ignore the list, so it reads
@@ -2100,21 +2102,900 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     welcome, or should it be smaller? Are the taller umbrella and the
     open-topped terrace right? Should the second Pony Dash stall be turned
     on the map so its board shows from more sides?
-93. **Open: what carries from day to day.** Orders from the To fix list hold
+93. **What carries from day to day:** decided December 29: yes, staff moves
+    and the other changes carry over too. As asked: Orders from the To fix list hold
     on later days. Staff moved on Wednesday are forgotten when Thursday is
     opened. Should staff moves and other changes carry over too?
-94. **Open: the season report and the player's orders.** The season page
+    As built on December 29: every order is kept with its day and hour, and
+    opening a day plays the days before it with their orders. Staff by
+    department and chairlift crews stay where they were left. Bus lots, cool
+    rooms, closed zones and an early close end with the day, because the
+    simulation resets them each morning. Officers: see item 100. The Changes
+    panel has a part "From the day before" that says what carried over and
+    what the officers cost tonight. The address carries every order.
+94. **The season report and the player's orders:** decided December 29: yes,
+    the season page uses the orders given on the grounds. As asked: The season page
     plays its own manager, with the inspection if booked. Should it use the
     orders given on the grounds?
+    As built on December 29: the season page plays the days with orders as
+    they were played, then the manager chosen in its form, and says so above
+    the table. With no orders every season is number for number what it was.
 95. **Open: going back.** Opening an earlier day, or starting a day again,
     drops the orders of that day and later ones without a word. Warn first?
+    As built on December 29: the day picker now says so in a line whenever
+    there are orders. Looking at an earlier day from the season table keeps
+    the later days' orders. Still open: see item 99.
 96. **Open: streams of walkers on dry days.** Dry days have the streams that
     made the clumps in the rain, up to about 70 people within 5 m on the
     path by the children's area. The rain fix would thin them, and streets
     would look emptier. Apply it every day?
-97. **Open: the plaza seats in the rain.** The umbrella is smaller now and
+97. **The plaza seats in the rain:** decided December 29: "wider umbrella".
+    As asked: The umbrella is smaller now and
     its seats stand outside it, so people leave them when it rains. A wider
     umbrella, tables closer in, or as it is?
+    As built on December 29: one solid umbrella of 3.8 m radius (was 2.3),
+    every seat at least 0.4 m inside its edge, and guests at its tables stay
+    seated in the rain. Open: it now stands taller than the plaza's lamps,
+    is that height right? And the tables under it are dim at night: add a
+    soft light under the canopy?
+98. **The first Milestone 3 screens:** mockups of Prices, Vendors and
+    commission, Staff and Security were shown on December 29 with five
+    questions. The designer answered "Yes to all". Read as: build them as
+    drawn. That is one planning screen with tabs before opening, crew size
+    as Lean, Normal or Full, night officers as a table with a "weight to
+    busy nights" button, and night rules that can be changed only before the
+    season. He named no screen to build first, so Prices goes first, after
+    the work of item 93. To be confirmed with him.
+99. **Open: going back.** Still item 95. The warning is built. Is a warning
+    enough, or should picking an earlier day keep the orders of later days?
+    With a whole season of orders, one tap now drops a lot.
+100. **Open, built one way: how officer changes carry.** The first build
+    carried a zone's officers as a fixed number. Raising the Midway from 9
+    to 13 on the first Wednesday then left 13 there on Saturday, when the
+    plan sends 24, and Saturday's peak tension went from 25 to 56 of 100
+    (seed 1). Built instead, as the safer choice and for the designer to
+    confirm: a change carries as so many more or fewer than each day's plan.
+    The same order now gives 28 on Saturday and a peak of 19. Four extra
+    officers cost $1,320 on a Saturday night.
+101. **Open: a zone taken to no officers.** By the rule of item 100, taking
+    a zone from 9 to 0 carries as "9 fewer", so a Saturday still has 15
+    there. The panel says so. Should "none" mean none on every later night?
+102. **The Prices tab, started December 29.** The first planning screen,
+    "Before opening": gate, parking and wristband prices and bus lots by
+    day, kept in the address, with a forecast averaged over other seeds.
+    Whatever the player does not set stays with the manager chosen in the
+    season page's form. Prices can be set only before opening for now.
+    As built on December 29: "What to expect" shows visitors, money before
+    the loan payment, guest satisfaction, the fair's name after the season
+    and the days the lots fill, each against the manager's prices, plus
+    four "If you change it" lines. Orders given on the grounds belong to
+    the prices they were given under.
+103. **Three answers on the Prices tab,** December 29: "1. 3 , 2. In
+    dollars, 3. Yes". Bus lots go to three a day, like the Changes panel on
+    the grounds. The gate scale also says what the fair is worth in dollars.
+    The grounds page follows the manager picked on the season page. Built
+    the same day. Following from the third answer, and for the designer to
+    confirm: the manager is part of a season's settings on every page, and
+    orders belong to the manager they were given under. The mixed season
+    of item 94 (days played by hand, then another manager) is retired.
+104. **Overcharging on admission paid well at once (settled in items 112
+    and 115).** Forecast, balanced manager,
+    average of twelve other seasons. Run-down fair: gate $10.00 gives about
+    580,000 visitors, about $100,000 before the loan, satisfaction 57 and a
+    name of 80%; gate $12.50 gives about 530,000, about $430,000, 49 and
+    80%. Today's fair: gate $13.50 gives about 1,010,000, about $1,000,000,
+    71 and 99%; gate $17.00 gives about 900,000, about $1,520,000, 62 and
+    92%. Seed 1 itself went from $560,358 to $906,856 at $12.50 with one
+    Saturday bus lot. A run-down fair's name is on its floor of 80%, so the
+    cost there is fewer guests the next season, which one season's forecast
+    cannot show. Is a first-season gain this large wanted?
+    Measured the same day over six seasons (twelve forecast fairs, the
+    player's price held, the manager moving the rest). Run-down fair: the
+    manager's $10.00 ends at a name of 92%, about 850,000 visitors in
+    season six and about $6.9M in all before loan payments; a gate held at
+    $12.50 ends at 86%, about 720,000 and about $7.8M. So at the run-down
+    fair overcharging cost name and guests and still earned about $0.9M
+    more. Today's fair: $13.50 ends at 99% and about $3.9M; $17.00 has the
+    lender end all twelve runs. The question was: should the run-down fair
+    punish overcharging more?
+    Decided December 29: "it should hurt more". Asked when, the designer
+    chose "Both": a smaller first-season gain, and a loss over six seasons.
+    ("Overcharging" here means an admission price set over what guests
+    think the fair is worth.) A rule for it was built in the simulation
+    behind a new switch, with these targets at a quarter over: the
+    first-season gain cut to a third or less, and six seasons at least
+    $0.5M below the manager's price; one step over costs little; an
+    honest manager is untouched.
+105. **Open: the Prices tab's rough spots.** Should the "If you change it"
+    lines show satisfaction too? Should the page say how many guests a low
+    score costs next season? Should the headers of the grounds page and the
+    planning page name the manager (under Greedy the Changes panel shows no
+    officers tonight, which can look like a mistake)?
+106. **The Vendors tab, built December 29.** The fair's share of food
+    sales in steps of 2.5 points from the floor of 10% to 30%, the stands
+    by grade, and forecasts for this season, the first winter and six
+    seasons. Stand names and a mood column are left out: the names file
+    does not cover every stand, and the simulation has no mood before the
+    first day. Measured, balanced manager, twelve forecast fairs, in
+    order: share, commission this season, stands back after the first
+    winter, pop-ups and signature stands at season six, name, money over
+    six seasons, runs the lender ended.
+    Run-down fair: 10%: $272k, 99.0%, 1, 15, 96%, $7.36M, 2 of 12.
+    15% (the manager's): $398k, 98.8%, 12, 7, 92%, $6.86M, 2.
+    17.5%: $460k, 98.4%, 37, 3, 89%, $5.88M, 2.
+    25%: $637k, 96.3%, 65, 0, 81%, $3.65M, 2.
+    Today's fair: 10%: $0.97M, 98.8%, 0, 18, 102%, $2.50M, 3 of 12.
+    17% (the manager's): $1.59M, 97.1%, 0, 13, 99%, $3.90M, 3.
+    25%: $2.24M, 81.0%, 0, 1, 86%, -$1.04M, 7.
+    The slow trap holds at both fairs. At the run-down fair the harm is
+    stands not moving up a grade; few leave.
+107. **Open, from the Vendors tab.** The 10% floor is the best long-run
+    share at the run-down fair, better than the manager's 15%: should the
+    manager start lower, or is that the lesson? The lender ends 2 or 3 of
+    the 12 forecast runs even on the manager's own choices: is that the
+    difficulty to show? Should the names file grow so every stand has a
+    name?
+108. **The Staff tab, built December 29.** Gate, cleaning and maintenance
+    crews as Lean, Normal or Full. Normal is the manager's size; Lean and
+    Full are 0.75 and 1.25 of it (the game's own shares). A day-by-day
+    grid marks each crew Fine, Tight or Short from the forecast seasons,
+    by the game's own thresholds: gate wait tight from 2 minutes and short
+    from 5; litter tight from 5% and short from 10%; ride hours lost tight
+    from 10% and short from 13%. Weekend help is left out: the simulation
+    takes one crew size for a season. Measured, balanced manager, twelve
+    forecast fairs, one crew changed at a time, run-down fair: a lean gate
+    crew (142 for 189) waits 2.5 minutes on average and 8 on the worst
+    day, earns about $51,000 more this season and about $0.08M less over
+    six; lean cleaning (133 for 177) has litter at 5% and 14% on the worst
+    day, about $48,000 more this season and $0.12M less over six; lean
+    maintenance (61 for 82) has rides still 10.6% of the time for 8.0%,
+    about $21,000 more this season and $0.24M less over six. A lean crew
+    always earns more this season and less over six.
+109. **Open, from the Staff tab.** Lean gate and lean cleaning together
+    earn about $7.4M over six seasons at the run-down fair against $6.9M
+    for the manager's sizes, with the name at 88%: should lean crews hurt
+    more there? A full gate or cleaning crew costs about $50,000 a season
+    there and adds almost nothing: worth offering? Are the shares and the
+    thresholds right? Is weekend help worth a change to the simulation?
+110. **The Security tab, built December 29.** The day patrol, a night
+    number for each zone, the weighting of the nights (the manager's own,
+    even, or weighted to busy nights) and the simulation's seven night
+    rules as switches, set before the season. A table marks each zone
+    Calm, Restless or Tense on each kind of night by the simulation's own
+    levels (40 and 70) and says what full cover would take on a packed
+    Saturday. Night trouble is told only as unsupervised groups gathering
+    in a crowd, by place and time; a test holds the tab's words to that.
+    Measured, balanced manager, twelve forecast fairs. Run-down fair: the
+    manager's plan costs $442,000, the highest tension averages 33 of 100
+    and no zone closes; with no night officers tension reaches 95, a zone
+    closes in 7 of 12 seasons and six seasons bring $3.9M for $6.9M; night
+    officers halved leave $66,000 more this season and $7.9M over six,
+    with a zone closing in 1 of 12 seasons; the chaperone rule takes the
+    highest tension to 6 and costs about $107,000 this season. Today's
+    fair: the manager's plan has a zone close in 1 of 12 seasons at a
+    highest tension of 85; with no night officers the lender ends all
+    twelve runs; night officers halved bring $2.0M over six for $3.9M.
+    Every night rule loses money this season and none pays back over six.
+111. **Open, from the Security tab.** Halving the night officers pays at
+    the run-down fair (about $1.0M more over six seasons): should thin
+    security hurt more there, like overcharging and lean crews? Should any
+    night rule ever pay for itself, or do they only buy calm? Should
+    "Weight to busy nights" go further than the balanced manager already
+    does? The planning page says "Supervised evening program" and the day
+    report says "Late activity": one name for both.
+112. **Overcharging, measured (Addendum 10).** The rule of item 104 is in
+    the simulation behind the switch `overcharge`. Past 30 cents over the
+    fair's worth more guests stay home the same season, most at a fair
+    with a poor name and none at a name of 95%; and at a fair whose name
+    is on its floor a small grudge keeps guests away for a few seasons.
+    The first tuning was much harder than the designer chose (a quarter
+    over ended one run in three), because one target read as a cap on
+    what a small overcharge may earn; it was softened. Run-down fair, a
+    quarter over, held, 1,000 seeds, rule off and on: first season
+    $477,000 and $253,000 (the manager's own price brings $143,000); six
+    seasons $7.84M and $5.90M (own: $6.94M); the lender ends 3.0% and
+    13.6% of runs (own: 8.6%). One overcharged season and then fair
+    prices costs $0.48M over six. A price at or under the worth is
+    unchanged. Switched on in the game the same day (item 115).
+113. **Answers on the Security tab,** December 29. Should thin security
+    hurt more at the run-down fair: "Yes". Should a night rule pay for
+    itself: "Could there be random theft or vandalism over night? Calm
+    helps is good too, could help a player who is missing a fundamental."
+    Should "Weight to busy nights" go further: "Yes". The evening
+    program's name: "Maybe something along the lines of 'Teen event
+    activity' - could also make a curfew or have to be with an adult past
+    a certain time. Or all together." Then: "By all together we could ban
+    teens after a certain time too. Yes build". Built the same day: the
+    button sets the game's own weighting (55, 100, 165 and 110%), which
+    lowers the highest tension by a point or two for 0.9% more cost (is
+    that worth a button?); the program is the "Teen evening event" on the
+    planning page and in the day report; the chaperone rule's line opens
+    "After 6 PM, teens need an adult with them." The wording rule now
+    reads: age is named only in the policies about age (the teen event,
+    the chaperone rule, the curfew to come). How a night goes wrong is
+    still told as unsupervised groups gathering in a crowd, by place and
+    time, and never by who people are or how they look.
+114. **Nights, as planned (Addendum 11; measured in item 116).** Approved by the designer on
+    December 29. Theft and vandalism after closing: the chance rises with
+    thin night cover and a restless evening and falls with lighting and
+    cameras; in the morning a stand is found broken into, a ride or
+    building damaged (on the To fix list) or a mess to clean. The
+    chaperone rule gets an hour to choose (6, 8 or 9 PM). A teen curfew is
+    the third and strongest step: no teens on the grounds after a chosen
+    hour, at the cost of families leaving, evening sales, the most
+    complaints and a little of the fair's name. Targets: halved night
+    officers no longer earn more over six seasons at the run-down fair;
+    lighting and cameras each earn back their price at a fair with thin
+    cover; a manager with proper cover loses at most about $40,000 a
+    season; the curfew pays only at a fair in real trouble at night.
+115. **Overcharging switched on in the game,** December 29. The rule of
+    item 112 joins the game's rules after the five balance fixes and the
+    shakedown day, and the house rules line ends "overcharging keeps
+    guests away". The rules as Addendum 10 measured them are frozen
+    (`RULES_BEFORE_OVERCHARGE`), so every older table is byte for byte
+    the same (122 files at 40 seeds). Of the pinned seasons only the
+    greedy manager's moved (seed 1: $552,901, $1,651,746 and $1,750,833
+    became $524,261, $1,365,574 and $1,464,661). The forecast at the
+    run-down fair now reads: $10.00 as before; $11.00 about 550,000
+    visitors and about $210,000 (was $280,000); $12.50 about 500,000 and
+    about $210,000 (was $435,000), and over six seasons a name of 85%,
+    about 670,000 visitors in season six and about $6.4M against the
+    manager's $6.9M (was $7.8M). The Prices screen says "You may take in
+    more this year, but fewer guests come, and it can cost the fair in
+    the seasons after." only where its scale reads "More than it is
+    worth", which is more than 5% over. Closer than that the rule takes
+    little, and 50 cents over still earns more over six seasons.
+    Open: at today's fair the manager's own $13.50 is 51 cents over the
+    worth of $12.99, so should he ask $13.00? At today's fair
+    overcharging still pays in the first season ($17.00 brings about
+    $520,000 more that year, and then the lender ends all twelve forecast
+    runs), because guests at a fair with a name of 95% or better forgive
+    the price for the season: should it hurt there too? At 10% over, the
+    twelve-run forecast still shows a gain over six seasons ($7.1M
+    against $6.9M) where 1,000 seeds show a loss of $0.24M; twelve runs
+    are too few to show a loss that small. Part 10 of the simulation
+    report was written before the switch and still says that nothing is
+    switched on; it was left so that its tables stay as measured.
+116. **Nights, measured (Addendum 11).** The rules of item 114 are in the
+    simulation behind the switch `nights`, which is off and not yet among
+    the game's rules. After closing, a zone that was short of officers in
+    the evening may have a stand broken into ($7,000 to $19,000 to the
+    fair, and its owner is likelier to leave), a ride or restroom damaged
+    ($12,000 to $34,000, on the To fix list, which now takes damage on
+    any day) or a mess ($4,000 and cleaners). Lights take 40% off the
+    chance and cameras 65% off what is left. It is told as what was found
+    and where. The chaperone rule can begin at 6, 8 or 9 PM, and a teen
+    curfew from the same hours is the strongest and costliest step. Run-
+    down fair, balanced manager, 1,000 seeds: his own security has a find
+    on 0.9 nights a season and pays about $15,000; with half the night
+    officers 4.0 nights, and six seasons come out $0.24M below his own
+    plan (they were $0.71M above it); with none 10.2 nights, and the
+    lender ends 59% of runs within six seasons (16% before). Lights and
+    cameras each earn back their price at half cover. 13 of 15 targets
+    hit. The two misses are the curfew at a fair in trouble at night: it
+    calms the evening, but the trouble there comes from missing officers,
+    so it never pays (it loses $1.01M over six seasons at half cover and
+    $1.70M at a calm fair; about even at today's fair with half the
+    officers). Open: is no security now too hard? Is half the officers
+    plus cameras, which earns $0.13M more over six seasons than the
+    manager's plan, a welcome choice? Should a curfew ever pay? Next: the
+    game's screens (an hour for each rule on the Security tab, the
+    morning's list on the grounds), and then the switch.
+117. **The night rules in the game,** built the evening of December 29.
+    `nights` is among the game's rules, and the house rules line ends
+    "too few night officers can mean theft and damage after closing".
+    The season page tells under Night what the next morning found, with
+    the zone and the amount, and has a cost line "Theft and damage after
+    closing". The Security tab has an hour for the chaperone rule (6, 8
+    or 9 PM), a teen curfew (off, 6, 8 or 9 PM), a sentence on how the
+    two combine, and "Nights with something found" in its forecast. The
+    plan's address carries the hours (`h18`, `h20`, `h21`; `t18`, `t20`,
+    `t21`, `t0`); older addresses mean what they did. On the grounds the
+    first hour of a morning tells what was found, overnight damage is on
+    the To fix list on any day with its crew and its finish time, and an
+    evening shows nothing of the morning to come. The drawn crowd follows
+    both rules by head count only. An officer change above 60 in a zone
+    now stays in the address (up to 104). Of the pinned seasons the
+    greedy manager's moved (eleven nights with finds, $168,725) and
+    today's fair, seed 12 (damage after day 2, a mess after day 9); the
+    two balanced run-down seasons had no finds. The forecast for the
+    run-down fair, twelve other seasons: the manager's own security
+    about $79,000 this season, 1.3 nights with a find, $6.6M over six;
+    half the night officers about $105,000, 3.5 nights, $6.5M; none
+    about -$212,000, 9.7 nights, $0.7M, and the lender ends 8 of 12.
+    A calm evening whose morning found something reads "No trouble
+    before closing." Rough spots: the bills of a night are in no day
+    report on the grounds, only in the morning's sentence, so the days
+    there add up to more than the season page; damage joins the To fix
+    list after the first hour and not at 9:00; at today's fair the list
+    says "One restroom" with its zone and not which one; two finds push
+    the Play button below the fold on a phone, and the Security tab is
+    about 370 pixels longer there; the season page does not say why a
+    stand left. Open: should a morning with nothing found say "A quiet
+    night"? Should it name the zones that were short of officers?
+118. **Decided December 30: difficulty levels, a curfew that helps at
+    night, and a quiet night that says so.** The designer's answers:
+    - Three difficulty levels, picked when a fair is started, with
+      today's numbers as Standard ("We can have different difficulty
+      levels"). No security at all stays a losing plan on Standard.
+      Easy: one more missed loan payment is forgiven, fewer finds after
+      closing, more room before overcharging bites. Hard, in his words:
+      "maybe higher interest. More unrest. More pain from stuff
+      breaking."; also overcharging hurts in the first season even at a
+      fair with a good name, and thin security costs more. Starting cash
+      and the weather are not changed by a level (the overseer's call:
+      he did not pick them). This also answers whether overcharging
+      should hurt in season one at today's fair: on Hard.
+    - A curfew night also cuts what is found after closing, so that a
+      curfew comes out about even at a fair in trouble at night. It
+      still needs officers to work and still loses at a calm fair.
+    - A morning with nothing found says "A quiet night. Everything is
+      where it was.", and a zone that was short of officers but had
+      nothing found is named ("The Midway was short of officers last
+      night.").
+    The manager's price at today's fair stays $13.50 for now: at a name
+    of 99% the 51 cents over cost nothing on Standard. Being built:
+    the simulation side as Addendum 12, and a polish pass on the night
+    screens.
+119. **Night screens, polish (built December 30).** On the grounds the
+    first hour of a morning with nothing found says "A quiet night.
+    Everything is where it was."; when the evening before had trouble
+    it says "Nothing was found after closing." instead (the overseer's
+    wording: such a night was not quiet; 17 of 924 mornings played with
+    thin cover). The bill of a night is now in the report of the morning
+    that found it, as the cost line "Found this morning, from the night
+    before" with a sentence saying that the season page has it under
+    the day before, so the grounds' days add up to the season page but
+    for the last night, which has no morning there. "Run the season" on
+    the planning page runs it in one press; a reload or a saved address
+    still waits for the player. Damage found overnight is on the To fix
+    list from 9:00. Left: two finds push the Play button partly out of
+    the hour panel; the last day's report does not say that its night
+    is on the season page; the short-of-officers hint waits for the
+    simulation to expose it.
+120. **Difficulty levels and the curfew, measured (Addendum 12, and
+    section 10 of Addendum 11).** In the simulation; the game has no
+    picker yet, so every fair is still on standard.
+    A level changes numbers and no rule. Easy: two missed loan payments
+    are forgiven (one on standard), half the finds after closing, and a
+    price up to $1.00 over the worth goes unnoticed ($0.30 on standard).
+    Hard: 12% interest (8%), tension builds 30% faster, rides are down
+    40% more of the time, a repair takes a fifth longer, damage found in
+    the morning costs half as much again, finds after closing are half
+    as likely again, and no name makes guests forgive overcharging.
+    Starting cash and the weather are the same on every level, and so is
+    the luck. Standard is byte for byte the game as it was.
+    Run-down fair, balanced manager, ten seasons, 1,000 seeds, easy /
+    standard / hard: first season $136,000 / $128,000 / $90,000; six
+    seasons $7.28M / $6.66M / $4.68M; the lender ends the run in 0.8% /
+    10.0% / 23.6%; the loan is paid by season six in 97% / 89% / 73%;
+    the next fair is reached within ten seasons in 90% / 83% / 39%. With
+    no security the lender ends 23.5% / 73% / 100% of runs. Today's
+    fair, balanced: the lender ends 25% / 33% / 60%.
+    11 of 13 goals hit. Missed: money over six seasons is not in order
+    for three managers who lose money every year (on easy they last a
+    year longer and lose that year too), and on hard the first loan
+    payment is made in 79% of runs against a wanted 85% (standard makes
+    it in 87%, so the goal could not hold beside "the lender ends two to
+    four times as many runs").
+    The curfew: a night with a curfew in force has 95%, 90% or 85% less
+    chance of a find (from 6, 8 or 9 PM), as far as officers enforce it.
+    A 9 PM curfew over six seasons, old to new: run-down fair with half
+    the night officers -$1.01M to -$0.19M (about even, as decided), with
+    his own officers -$1.70M to -$1.45M, with none -$0.32M unchanged;
+    today's fair with half the officers -$0.02M to +$0.49M. Half the
+    officers with a curfew stays $0.42M under his own plan.
+    A day now also tells which zones were short of officers that evening.
+    Open: is hard right at about one run in four lost? Should easy be
+    kinder in more than the forgiven payment, which is nearly all of it?
+    Should hard be offered at today's fair, where the lender ends 60% of
+    runs? Should overcharging on hard lose money in the first season at
+    a fair with a good name (a quarter over still gains $233,000 there,
+    against $488,000 on standard)? Is 85% off the finds too much for one
+    rule (cameras take 65%)?
+121. **Difficulty levels in the game, and the morning's line on officers
+    (built December 30).** The season page has a Level picker: Easy,
+    Standard, Hard, with a sentence under it that says what the level
+    changes. The level rides in the address (`level=easy`,
+    `level=hard`). Standard writes nothing, so every older address plays
+    as it did. The level reaches the season, the grounds, the planning
+    forecasts and the six-season follow, and the sentences about the
+    loan, about overcharging and about the curfew follow it. The game's
+    own forecast for the run-down fair with the manager's plan, 12
+    seasons, easy / standard / hard: this season $90,000 / $80,000 /
+    $30,000; six seasons $7.7M / $6.6M / $4.4M; the lender ends 0 / 2 /
+    3 of the 12.
+    The morning on the grounds names the zones that were short of
+    officers the evening before, under what was found or under the
+    quiet-night line. A zone where something was found comes first and
+    is named from 30% of its officers missing. Any other zone is named
+    from 60% missing. Two are named and the rest are counted. Measured
+    over 12 seasons: with the manager's own officers the line comes on
+    about one morning in ten, with half the officers on 57% of mornings
+    at the run-down fair and 96% at today's. At 30% for every zone it
+    came on 56% of mornings with the manager's own officers, which told
+    a player with a sound plan that they were short on most days. And
+    with the two shortest zones named, 30 of 47 finds at the run-down
+    fair with half the officers were in a zone the line left out.
+    The report of the last day says that what is found after that night
+    is on the season page, in the same words whatever is found.
+    Open: are 60% and 30% the right points for the line?
+122. **The night's news opens by itself (decided and built December
+    30).** Asked whether the "This hour" panel should open by itself on
+    a morning when something was found, Alex said: "Yes and make a
+    setting for this". When a day arrives at 9:00 after a night with a
+    find, the panel is open without a press, on a wide screen and on a
+    phone. It stays as it was on a quiet morning, on day 1 and at any
+    later hour, and once the player closes it it stays closed for that
+    morning. It takes no keyboard focus, does not scroll the page or
+    touch the clock, and does not slide while Motion is off.
+    The setting is "Morning news" in the page's panel of choices:
+    "Opens by itself" or "Stays closed". A press is remembered in the
+    browser for the next visit, and the address can ask for either for
+    one visit (`news=closed`, `news=opens`). This is the first thing
+    the game keeps in the browser. Until now the rule was no browser
+    storage at all. The rule is now: one small module may keep a choice
+    about how a page behaves, by name, and nothing of a fair. The seed,
+    the plan and every order stay in the address, so the same address
+    plays the same fair for anybody. A test holds that.
+    Seen: with this fourth row the panel of choices is taller, so on a
+    screen about 820 high the zone list shows five of its seven zones
+    before it scrolls, and two at 720.
+    Both questions that were open here were decided the same day: see
+    123.
+123. **The panel is called Settings and remembers its choices (decided
+    and built December 30).** Asked whether the Graphics panel should
+    be renamed Settings, and whether Motion and the graphics choices
+    should be remembered between visits like Morning news, Alex said:
+    "Both yes". The panel's title is "Settings". Motion, Animals, Guests
+    and Crowd size are each kept in the browser under their own name
+    when the player presses them. A choice opens as the address asks,
+    or else as the player left it, or else as the page picked it
+    before: Motion on unless the system asks for less of it, realistic
+    animals and guests, and a crowd size that suits the device. A
+    remembered press wins over the system's wish for less motion. The
+    address has the last word for one visit and never changes what is
+    remembered. "Nobody" can only be asked for by the address and is
+    never remembered. Nothing of a fair is kept.
+    Not remembered, because nobody asked: Day and Night, the clock's
+    speed, and whether the Settings and Zones panels are open.
+    Open: should the clock's speed be remembered too? Should the Motion
+    button move from the header into Settings?
+124. **A kinder easy, and overcharging that loses on hard (Addendum 12,
+    section 8, measured December 30).** Alex's four answers: hard at
+    about one run in four lost is right; easy should be kinder in more
+    ways, "like calmer evenings and fewer breakdowns"; hard stays
+    offered at today's fair; and on hard, overcharging at a fair with a
+    good name should lose money in season one.
+    Easy: evenings get tense a fifth less easily, and rides are down a
+    quarter less of the time. Nights with a restless zone fall by 36%
+    or more and nights with a tense one by 56% or more. Run-down fair,
+    balanced manager, old to new: first season $136,000 to $146,000,
+    six seasons $7.28M to $7.80M, the lender ends 0.8% to 0.5% of runs,
+    the next fair is reached in 90% to 96%. Today's fair: the lender
+    ends 25.2% to 20.3%.
+    Hard: one new number makes guests stay home 2.1 times as steeply
+    for a price past what the fair is worth. A quarter over the worth,
+    first season, old to new: today's fair a gain of $239,000 to a loss
+    of $68,000, the run-down fair a gain of $124,000 to a loss of
+    $107,000. A tenth over still gains $40,000 to $51,000 in the first
+    season and loses over six. One 50 cent step costs nothing.
+    Standard did not move: 3,600 of 3,600 runs are the same.
+    Seen. On easy a fair with no security went from $4,000 to $211,000
+    in its first season, more than the balanced manager on the same
+    seeds ($168,000). Over six seasons it ends $2.0M behind, and the
+    lender ends 3% of its runs. At today's fair on hard the balanced
+    manager's own $13.50 is 20 cents past the grace (that fair is worth
+    $13.00), so the lender now ends 64.1% of those runs and not the
+    60.3% that Alex was told. One new known miss, 122c: the hours that
+    broken rides stand still fall 14% on easy, not a quarter.
+    Open: on easy, should evenings be a little less calm (0.85 for
+    0.8), which leaves a fair with no security level with a well-run
+    one in season one and $2.7M behind over six? Is 64% at today's fair
+    on hard fine, or should the manager charge what that fair is worth
+    there? Should a tenth over lose at once on hard too (2.7 does it)?
+    Alex answered all three at 12:55 the same day: yes to the less calm
+    easy, 64% is fine, and yes, a tenth over should lose at once. See
+    126 once it is measured.
+125. **The clock's speed is remembered and Motion sits in Settings
+    (decided and built December 30).** Asked whether the clock's speed
+    should be remembered and whether the Motion button should move from
+    the header into Settings, Alex said yes to both. A press on 1x, 2x
+    or 4x is kept in the browser and the page opens at that speed, or
+    else at 1x. A remembered speed never starts the clock. Motion is
+    the first row of the Settings panel, "On" and "Off", remembered as
+    before. The panel's buttons are 34 pixels high now (36 on small
+    screens), so its five rows take 8 pixels more than four did, and
+    the zone list still shows all seven zones on a window 1903 by 907.
+    At 1366 by 820 it shows five and a half before it scrolls, at 1280
+    by 720 three.
+    Seen: where Settings starts closed (phones, touch screens, small
+    windows), Motion now takes two presses. The People test page keeps
+    its own Motion button.
+126. **Easy a little less calm, and a tenth over loses on hard
+    (Addendum 12, section 9, measured December 30).** Alex's "Yes to
+    all" at 12:55: easy should be a little less calm so that no
+    security does not out-earn a well-run fair, 64% lost at today's
+    fair on hard is fine, and a tenth over should lose at once on hard.
+    Easy: evenings get tense 15% less easily, where it was 20%. A fair
+    with no security now ends its first season level with a well-run
+    one, $166,000 against $168,000 on the same seeds (it was
+    $211,000), and $2.65M behind over six seasons, with the lender
+    ending 6% of its runs. Restless nights still fall by 27% or more
+    and tense nights by 42% or more. The balanced manager's own
+    numbers on easy did not move.
+    Hard: guests stay home 2.8 times as steeply for a price past what
+    the fair is worth, where it was 2.1. First season against the
+    manager's own price, run-down fair and today's: a tenth over loses
+    $8,000 and $26,000 (it gained $40,000 and $51,000), a quarter over
+    loses $248,000 and $260,000, half over loses $881,000 and $1.47M.
+    One 50 cent step over the worth still gains. 2.7 would have left a
+    tenth over at a loss of $1,000 at the run-down fair.
+    Standard did not move: 3,600 of 3,600 runs are the same.
+    Seen. At today's fair on hard the lender now ends 66.3% of the
+    balanced manager's runs (64.1% that morning), because the manager's
+    $13.50 there is 20 cents past the grace. On easy at the run-down
+    fair, half the night officers still earns $55,000 more in the first
+    season than the manager's own number.
+127. **A quick Motion button where Settings starts closed, and the
+    overnight order (December 30).** Alex's "Yes and yes" at 19:54:
+    keep a quick Motion button in the header on phones and small
+    windows, and leave half the night officers on easy as it is.
+    On a phone, a touch screen or a small window the Settings panel
+    starts closed, so the header carries one Motion button there. It is
+    the same choice as the row in Settings: one press, one word kept
+    under the same name, and both places lit together. On a wide screen
+    with Settings open the header is as it was. Once shown, the button
+    stays for the whole visit.
+    At 20:04 Alex said pull request 4 could be merged, which was done,
+    and asked for the three remaining parts of Milestone 3 to be built
+    overnight without waiting for him: the Calendar tab, the Comfort
+    tab, and a panel for every stand during the day. That work goes on
+    in pull request 5, which is his to merge. Choices made overnight
+    are marked "my call" in the items that follow, for him to reverse.
+128. **A panel for every food stand during the day (December 30,
+    overnight).** The third of the three parts Alex asked for at 20:04.
+    A Stands button on the bar opens a list of the food stands, by
+    name, by lowest mood or by most sold today. Picking one shows what
+    the simulation has on it: grade, kind of lot and the rate it pays;
+    its sales and the fair's share for the hour, the day and the
+    season; the line for its kind of food; its mood, what weighs on it
+    with a hint where the game offers something; and how likely it is
+    back next season.
+    Seen while building. The simulation counts food by kind and splits
+    it over the stands by one rule, so each stand's sales are that
+    split, and they add up to the season's books. The line is the one
+    for all stands of that kind. The mood is a whole day's: it changes
+    at closing, and there is none on day 1 until then. A break-in shows
+    only from the morning that found it.
+    Left out, because the simulation does not have it: pressing or
+    marking a stand on the map (a stand has a kind of lot and no place,
+    so stands go by what they sell with a number, such as Fries 2),
+    game stalls, and which stand an opening-week fault shut. Find a
+    place now finds the drawn food and game stands by their signs.
+    My call, Alex can reverse: the mood words are Ready to leave, Very
+    unhappy, Unhappy and Settled, on the simulation's own bands, so
+    that every stand the Vendors tab counts as unhappy reads as some
+    kind of unhappy here. The first draft said Uneasy for 65 to 86.
+    Open for Alex: whether each stand should get a place on the map.
+129. **The Calendar tab, part one: theme days, food deal days and the
+    closing show (December 30, overnight).** The first of the three
+    parts Alex asked for at 20:04. A fifth tab on the planning page.
+    The twelve days show what is on each and the guests the forecast
+    seasons had. A day takes one of nine theme cards, each told by the
+    simulation's own numbers. Food deal days are picked by day, with a
+    price from $2 to $5 in half dollars. The closing show is none,
+    fireworks ($12,000 a night) or drones ($30,000), with the traffic
+    crew at none, half or full ($2,500 a night).
+    The calendar rides in the address in up to five short parts:
+    `a6f-e29-ff4b` is Family Discount Day on day 6, deals on days 2 and
+    9, and fireworks on days 4 and 11. The manager's own writes
+    nothing. The season page and the day reports say what was on.
+    Seen while building. The manager's own calendar is empty for all
+    five managers: no theme, no deal day, no show. At the run-down fair
+    on standard, a family day, two deal days and fireworks on both
+    Saturdays forecast about 12,000 more visitors and about $20,000
+    more before the loan payment, with the six-season money the same.
+    Most theme days alone lose money in their first season; deal days
+    earn, since the stands carry their cost. A second run of the same
+    card brings 60% of the first.
+    My calls, Alex can reverse: the card "Senior Day with a free
+    morning" is left out, since the simulation keeps it for an
+    experiment; picking a show starts it on both Saturdays; with "Close
+    at 10 PM" on, the tab says no show runs.
+    Open for Alex: whether theme days should lose money in season one,
+    and whether the managers should run a calendar of their own.
+130. **The closing show in the sky (December 30, overnight).** My
+    call, Alex can reverse: the show a player books on the Calendar tab
+    is now drawn on the grounds. On a night with a show that goes up,
+    the sky shows it for the show's hour, 10 PM to 11 PM: fireworks that
+    rise, open and fade one after another, with a soft glow on the
+    ground, or a drone show that lifts off, holds a star, a wheel, an
+    ear of corn and a tent in turn, and comes down.
+    The art bible's rule on gentle light is held by numbers and tests:
+    a burst rises over 1.1 seconds and falls over 2.7, new bursts are at
+    least 1.15 seconds apart at every clock speed, a burst changes by at
+    most 3% between two pictures a sixtieth of a second apart, and the
+    whole screen brightens by under 2%. With Motion off the show is a
+    still picture. Nothing shows before its hour. A show the weather
+    called off is not drawn, and the hour's news says why. The same
+    address shows the same show. A night without one costs nothing:
+    two draw calls for fireworks, one for drones, none otherwise.
+    Left out: sound, and any glow under the drones.
+    Seen, for a later simulation job: if a crowd panic or closing every
+    zone shuts the grounds before 10 PM, the simulation still books the
+    show as gone up. The grounds draw nothing then, and a test holds
+    that, but the day report would still say it went up.
+131. **The Calendar tab, part two: the concert bill and the parade
+    (December 30, overnight).** The rest of the Calendar tab Alex asked
+    for at 20:04.
+    Concerts. The manager's nights show as the sizes they are (a small,
+    a mid-size or a big act, or a dark night) until the player presses
+    "Book the acts yourself". In the simulation a bill stands for all
+    twelve nights, so booking starts from the acts nearest the
+    manager's sizes, night for night, and the screen says so. Each
+    night then takes one of the roster's 24 acts and a ticket price,
+    in steps of $1, $2 or $5 by the act's level, down to free and up to
+    one and a half times the top of what its fans take as fair. For
+    each act the tab gives its tickets on that night, ticket income,
+    booking price, what it adds at the gate and inside the fair, and
+    what the night comes to against a dark hall, from the forecast's
+    other seasons. A ticket includes admission, and the hall has 10,200
+    seats.
+    Acts go by their parody names where they have one and by their
+    invented names where not, as Alex asked on December 27. One line of
+    src/plan/plan.json (`actNames`) switches to invented names only.
+    The parade. None, morning, afternoon (2 PM, the default) or dusk, on
+    the days picked, with up to six floats. A parade costs $9,000 a
+    day, and a sponsor pays $1,250 a parade day for each float.
+    Both ride in the address: `l` and the bill night by night, `o` and
+    the parade. `l0` is no concerts and `od04` a dusk parade on day 4.
+    Seen while building. In a first season every act is paid in full at
+    the fair. From the second season half the booking price is paid the
+    winter before, and an act the fair has no money for then is dropped
+    and its night is dark. The manager's sizes need no deposit. A
+    headliner loses money on its own night even with the hall full:
+    the top act on the second Saturday came to about $73,000 less than
+    a dark hall. Floats only bring money, so six are always best. A
+    dusk parade plays slightly busier in the evening, so the screen
+    says busier.
+    My calls, Alex can reverse: tickets step by the act's level;
+    picking a parade starts it on both Saturdays with six floats; the
+    Prices tab's "what the gate is worth" now follows the bill.
+    Open for Alex: whether a headliner should lose money when it fills
+    the hall, whether the manager's concerts should need deposits as a
+    player's do, and whether floats should cost something.
+132. **Every food stand on its own lot, with a statement for each
+    (December 30 and 31, overnight).** Alex's answer of 21:46 on
+    December 30, to "Should each stand get a real place on the map, so
+    you can press it?": "Yes, could we see sales of each vendor and
+    game booth - p and l statement."
+    The stands drawn on the grounds are now the fair's own. The map has
+    134 food lots in the three kinds the simulation uses: 40 on the
+    best rows, 80 in the back rows and 14 in the halls. Today's fair
+    fills them all. The run-down fair has 67 stands, and its other lots
+    are drawn empty. Each stand gets a lot of its kind, the look of its
+    grade, and a name and sign from the names file that sells what it
+    sells, all drawn from the fair's seed, with no two stands of the
+    same food side by side where that can be helped. Pressing a stand
+    opens its panel, a drag does not, and the picked stand has a still
+    outline. A hall lists the stands inside it.
+    The statement. A stand's panel has a profit and loss sheet by the
+    simulation's own rule: sales, the fair's share, what is left, food
+    and supplies, fixed costs, lodging or its hookup fee, what it takes
+    home, what it needs to come back, and the difference. Sales, the
+    share and supplies are counted by the hour. Fixed costs, lodging
+    and what it needs are for the whole season, and the simulation
+    takes them off in full from the first day, so the sheet has two
+    columns: so far, and the season at this pace. "The books" lists
+    every stand with totals that match the fair's own food sales and
+    share.
+    Seen while building. The names file runs short for some foods and
+    grades: 20 of the run-down fair's 67 stands and 35 of today's 134
+    keep a plain name such as Pizza 1 and a plain sign. The simulation
+    draws the zone of a break-in and the stand broken into separately,
+    so the zone on the season page can differ from the stand's lot. On
+    the grounds the morning news now names the stand and leaves the
+    zone out.
+    My calls, Alex can reverse: in "The books" a stand's take-home is
+    the one at this pace, since so far every stand has paid a season's
+    fixed costs out of a few days' sales and would read as a loss; the
+    panel says "grade 3 of 4" for a stand's grade.
+    Not done yet: game stalls have no books, because the simulation has
+    no games. They can be pressed and say so. Rules for them are the
+    next simulation job. The fair's own stands are not on the map.
+    Also here: every test now has thirty seconds, where it had five.
+    Many play whole days and seasons and ran just past five whenever
+    several jobs shared the machine.
+    Open for Alex: more names for the foods and grades that run short.
+133. **The Comfort tab: cooling stations and restrooms (December 30
+    and 31, overnight).** The second of the three parts Alex asked for
+    at 20:04. A sixth tab on the planning page.
+    Cooling stations are set by zone, up to two, to run on hot days
+    only or every day. A station costs $6,000 to set up for the season
+    and $2,000 for each day it runs. On a hot day it takes about 85% of
+    the heat off up to 7,000 guests in its zone, and the guests it
+    serves buy about 7% fewer drinks. On any other day it does nothing.
+    Portable restroom units are rented by zone for the season at $600,
+    or $950 for the accessible unit that at least one in twenty has to
+    be. The tab shows the buildings each zone has open and the waits
+    the forecast's seasons had there on weekdays and weekend days.
+    Restroom attendants are set for weekdays and for weekend days, at
+    $90 a day each.
+    The plan rides in the address: `i` stations by zone, `j` every day
+    or hot days only, `u` units by zone, `q` attendants.
+    Seen while building. The manager's own comfort plan is not empty:
+    at the run-down fair one station each on Food Row and the Midway on
+    hot days and 30 attendants, and at today's fair a station in every
+    zone but the Concert Hall. The simulation counts no restrooms and
+    no shade at today's fair, so the tab offers only cooling there and
+    says so. A second station in a zone does almost nothing.
+    My calls, Alex can reverse: up to two stations and sixty units a
+    zone, and thirty attendants more or fewer; on a phone the six tabs
+    wrap into two rows of three.
+    Left out: the trolley, which has no part in the simulation. Park
+    and ride stays on the Prices tab.
+    Left for later: the chairlift's crew and ticket prices, the dairy
+    counter, and in winter reopening restroom buildings and planting
+    shade trees.
+    Open for Alex: whether restrooms and shade should count at today's
+    fair too.
+134. **The books of every food stand on the season page (December 31,
+    overnight).** Alex asked on December 30 to "see sales of each
+    vendor and game booth", with a profit and loss statement. Item 132
+    put that on the grounds, a day at a time. This puts the whole
+    season on the season page, so no day has to be played to read it.
+    A part named "The stands this season" sits under the season's
+    income and costs. It is shut until it is opened, and its code and
+    figures are fetched only then, so the page opens and runs a season
+    as fast as before.
+    One row for each stand: what it sells, its grade, its lot, sales,
+    the fair's share, what it takes home, what it needs to come back,
+    the difference, its mood, how likely it is back next season, and
+    the largest thing that weighs on it. Any column sorts the table.
+    Pressing a row opens the stand's statement for the season, what
+    the fair has from it, every cause with its points, any night it
+    was broken into, and a link that opens the last day on the grounds
+    with the view on the stand. The totals are the season's own food
+    lines to the cent, at both fairs and on all three levels.
+    Nothing here is a projection. The simulation has settled every day
+    of the season, so "takes home" is the real figure, unlike the
+    grounds' "at this pace" column of item 132.
+    My calls, Alex can reverse: the part itself, which he did not ask
+    for by name; a narrow window shows four columns (stand, sales, the
+    fair's share, difference) and the rest in the opened row; where a
+    stand's own books take away more than any named cause, the row
+    says so; a break-in names the stand, as the grounds do, while the
+    season's day list names only a zone.
+    Known and left: opening the part fetches about 560 KB once, most
+    of it drawing code the stand modules share with the grounds page.
+    The link shows the stand but cannot open its panel. The fair's own
+    stands have one line together, as the simulation counts them. The
+    game stalls have a line saying they have no books yet.
+135. **The season page's link opens the stand's panel (December 31,
+    overnight).** A small follow-up to item 134, where "See it on the
+    grounds" moved the view to the stand but left the player to find
+    it by eye and press it.
+    The grounds page's address can now name one food stand, with the
+    key `stand` and the stand's number. The page opens with that stand
+    picked exactly as "Find a place" picks it: marked on the map, in
+    view from the first picture with no flight, its name in the search
+    box, and the Stands panel open on its statement. A stand inside a
+    hall opens the same way, with the hall marked.
+    The key is read once. It comes off the address on arrival, as
+    `run=1` does, so a reload or a saved address does not bring the
+    panel back after the player has put it away. A stand the day does
+    not have, or text that is no stand, is passed over and also taken
+    off. The key holds a stand and nothing else.
+    On a morning with news a wide screen shows both panels. A phone
+    shows the stand, with the news one press away under "This hour".
+    The news keeps its own rule and setting.
+    My call, Alex can reverse: doing this at all, and the choices above.
+    Also held by a test now: finding a stand by name shuts an open
+    zone panel, which the page did already but nothing checked.
+136. **Theme days that pay their way, and managers with a calendar
+    (December 30 and 31, overnight).** Alex was asked two things on
+    December 30 and answered: should the manager run a calendar of
+    its own, "yes"; is it right that most theme days lose money in
+    season one, "No, especially for easy and medium mode. Hard mode
+    maybe". Both are one new rule of the game, `calendar`, in
+    `design/balance/addendum-13-calendar.md`. It is off in every
+    older run, and every older table is byte for byte the same.
+    The cards. On easy and standard a card on its best weekday no
+    longer costs its first season more than $2,000 at either fair:
+    36 of 36 cases, where 14 were. Most cards cut the ticket less
+    and bring the guests they always did, because a guest who pays
+    little also costs money to host. Senior Day stays free and
+    brings more paying company. Kids Day and Veterans and Military
+    Day cost less to put on. A card's extra guests come for the
+    card, so a Saturday brings no more of them than a Tuesday, and
+    past six theme days in a season each brings a little fewer.
+    Hard keeps every card as it was, through one level number.
+    The calendars. Balanced: five cheap theme days, food deals on
+    both Thursdays, fireworks on both Fridays and Saturdays.
+    Cautious: three cards and one deal day. Greedy: a food deal
+    every day. No security: the balanced one. The default settings
+    have none. The balanced manager's first season on standard goes
+    from $128,000 to $158,000 at the run-down fair and from
+    $1,055,000 to $1,225,000 at today's. On hard at the run-down
+    fair 22.8% of runs are lost, where 23.6% were.
+    The game. The Calendar tab and every sentence about a card read
+    the card this fair plays. The tab opens with the manager's own
+    calendar, and a new button clears themes, deals and shows. An
+    address without calendar letters now means the manager's own
+    calendar, so older addresses play differently; a cleared one is
+    written in full. The house rules line has a sentence for the
+    rule. Tests that held a figure of a manager's season as a
+    written number hold it against the simulation's own figure now.
+    Also fixed: somebody coming into view in a moving line was
+    drawn on top of people still waiting.
+    Missed aims and open for Alex. Easy at today's fair gained
+    $196,000 in season one, where the aim was at most $100,000,
+    mostly from the two food deal days. On hard a price a tenth
+    over the worth no longer loses money in season one, which he
+    had decided it should (items on overcharging); 2.9 for 2.8 in
+    hard's stay-home number brings it back and is his to decide.
+    On hard the next fair is reached in 59% of runs, where it was
+    39%. In the forecast's twelve fairs a price a quarter over at
+    the run-down fair now ends six seasons about $150,000 ahead,
+    while 200 seeds still show a loss of $0.51M (it was $1.02M).
+    Senior Day still loses about $176,000 over six seasons at the
+    run-down fair. The shows cost the run-down fair about $15,000
+    in season one and pay over six.
+    Left out: a cleared plan lists the days it clears, so changing
+    manager on the season page can bring back that manager's themes
+    on other days.
+137. **Game stalls with books of their own (December 31, overnight
+    and morning).** Alex asked on December 30 to "see sales of each
+    vendor and game booth - p and l statement". Food stands had
+    that since item 132. The page drew game stalls, but the
+    simulation had none, so they needed rules first:
+    `design/balance/addendum-14-games.md`, a new rule of the game
+    named `games`, off in every older run, with every older table
+    byte for byte the same.
+    The rules. The carnival runs the stalls under its contract and
+    the player decides nothing about them yet. Guests in a stall's
+    zone want to play, teens the most and seniors the least, more
+    in the evening, half as much in rain, not in a storm or after
+    closing. What they want is split over the stalls of the zone by
+    kind. A full stall loses the rest. Out of a stall's sales come
+    prizes, crew and the fair's share, 35% as for rides, and the
+    carnival keeps what is left. It is new spending and changes no
+    mood, no evening and nothing else.
+    The stalls. Today's fair has the 13 the page drew. The run-down
+    fair's smaller carnival has 6, and the others are bare ground.
+    Eight kinds with their own price, places, round, prizes and
+    crew. Every number is my proposal and Alex's to change.
+    The size, first season, balanced manager on standard, 1,000
+    seeds: the fair's share is $13,800 at the run-down fair and
+    $49,400 at today's, inside the $10,000 to $15,000 and $45,000
+    to $60,000 I proposed. That is about 3 plays for every 100
+    guests at today's fair.
+    The page. A stall can be pressed or found by name. Its panel
+    has what a play costs, how the hour stands, plays and sales
+    this hour and today, plays lost while it was full, and a profit
+    and loss statement. "The books" lists the stalls under the food
+    stands. The season page has their whole season, and a row's
+    link opens the grounds on the stall (address key `stall`). The
+    totals are the day's and the season's games line to the cent.
+    The income lists name the fair's share and the house rules have
+    a sentence for the rule.
+    Also fixed, behind the same rule: a closing show was booked as
+    gone up when the crowd had been sent home or every zone was
+    closed before its hour. It is called off now, at the cost of a
+    show called off for rain.
+    What moved. The older level goals were measured again with the
+    stalls on: the same 35 of 41 are hit. Hard got a little easier:
+    the lender ends 20.4% of the balanced manager's runs at the
+    run-down fair, where it was 22.8%; the goal is 20% to 30%.
+    Open for Alex. Whether this is the right size, or the stalls
+    should look busier in their books. Whether hard should be
+    brought back up. Two stalls of the same game in one zone always
+    have identical books, because plays are split by kind. Two
+    stalls cost the carnival a little. Whether the player should
+    get a say over stalls, and whether guests should like them.
+    Known and left: on a phone the season page is 7 pixels too wide
+    from the food table.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

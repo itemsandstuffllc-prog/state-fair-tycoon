@@ -3,7 +3,7 @@ import type { Gate, GroundsMap, Path, Point, Row, Service, Spot } from './map.ts
 import { onLoop, roundCorners } from './motion.ts';
 import type { Route } from './motion.ts';
 import { placeStalls, stallSize } from './games.ts';
-import type { Stall } from './games.ts';
+import type { PlacedStall } from './games.ts';
 import { glasshouseGround } from './glasshouse-plan.ts';
 import { cornersOf, isOpenBarn, pensUnder, placeYards } from './pens.ts';
 import type { Pen } from './pens.ts';
@@ -206,8 +206,14 @@ export function slideOf(map: GroundsMap): Copy | null {
 /** The yards for animals beside the barns. */
 export const yardsOf = once((map: GroundsMap): Pen[] => placeYards(map, baseGround(map)));
 
-/** The game stalls of every ride area. */
-export const stallsOf = once((map: GroundsMap): Stall[] => placeStalls(map, baseGround(map)));
+/** The place of every game stall that a carnival can bring. All of them are kept free of trees, fences and carts, so that the grounds are laid out alike at every fair. */
+export const stallPlacesOf = once((map: GroundsMap): PlacedStall[] => placeStalls(map, baseGround(map)));
+
+/** The game stalls that are there. */
+export const stallsOf = once((map: GroundsMap): PlacedStall[] => stallPlacesOf(map).filter((s) => !map.stalls || map.stalls.includes(s.id)));
+
+/** The map with only these game stalls on it. The places of the others are bare ground. */
+export const withStalls = (map: GroundsMap, ids: readonly string[]): GroundsMap => ({ ...map, stalls: ids });
 
 /** Every pen of the fair: those under the barns' roofs, in scene units, and the yards. */
 export const pensOf = once((map: GroundsMap): Pen[] => [
@@ -219,7 +225,7 @@ export const pensOf = once((map: GroundsMap): Pen[] => [
 export function takenGround(map: GroundsMap): Taken {
   const taken = baseGround(map);
   for (const y of yardsOf(map)) taken.area(cornersOf(y), 1.5);
-  for (const s of stallsOf(map)) taken.area(cornersOf({ ...s, ...stallSize(s.kind) }), 6);
+  for (const s of stallPlacesOf(map)) taken.area(cornersOf({ ...s, ...stallSize(s.kind) }), 6);
   return taken;
 }
 
@@ -354,7 +360,7 @@ export function fencesOf(map: GroundsMap): { fair: Copy[]; plots: Copy[] } {
   const atGate = (p: Point): boolean => map.gates.some((g) => Math.hypot(g.at[0] - p[0], g.at[1] - p[1]) < (g.main ? STYLE.gate.span / 2 : gateGap));
   const inBuilding = (p: Point): boolean => map.buildings.some((b) => inside(p, b.polygon));
   const slide = slideOf(map), bySlide = (p: Point): boolean => slide !== null && Math.hypot(slide.x - p[0], slide.z - p[1]) < STYLE.slide.length / 2 + 6;
-  const stands = map.foodLots.flatMap((r) => standsOf(r, map)), stalls = stallsOf(map), byStand = (p: Point): boolean => stands.some((s) => Math.hypot(s.x - p[0], s.z - p[1]) < 8) || stalls.some((s) => Math.hypot(s.x - p[0], s.z - p[1]) < stallSize(s.kind).wide / 2 + 3);
+  const stands = map.foodLots.flatMap((r) => standsOf(r, map)), stalls = stallPlacesOf(map), byStand = (p: Point): boolean => stands.some((s) => Math.hypot(s.x - p[0], s.z - p[1]) < 8) || stalls.some((s) => Math.hypot(s.x - p[0], s.z - p[1]) < stallSize(s.kind).wide / 2 + 3);
   const rideGap = (p: Point): boolean => atWay(p) || byStand(p) || bySlide(p) || inBuilding(p) || Math.floor((p[0] + p[1]) / 14 + 500) % 6 === 0;
   return {
     fair: [...map.bounds.gatedGrounds.flatMap((g) => fenceOf(g.polygon, every, (p) => atWay(p) || atGate(p))), ...map.rideAreas.flatMap((r) => fenceOf(r.polygon, every, rideGap))],

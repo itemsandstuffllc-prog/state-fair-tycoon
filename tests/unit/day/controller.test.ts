@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceHour } from '@sim/core/day.ts';
 import { DayController } from '../../../src/day/controller.ts';
-import { dayCosts, dayIncome, total } from '../../../src/day-report.ts';
+import { beforeMorning, dayCosts, dayIncome, total } from '../../../src/day-report.ts';
 import { playSeason } from '../../../src/season-run.ts';
 import type { PlayedDay } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
@@ -25,8 +25,11 @@ describe('an untouched day', () => {
       day.open(d);
       day.play();
       day.tick(1e6);
-      expect(day.report).toStrictEqual(wanted[d]);
-      expect(day.reading!.net).toBeCloseTo(wanted[d]!.result.contribution, 4);
+      // The evening knows nothing of what the next morning finds.
+      const evening = beforeMorning(wanted[d]!.result), bill = d === 0 ? 0 : wanted[d - 1]!.found.reduce((sum, f) => sum + f.cost, 0);
+      // It has the bill of the night before, which the season page has a day earlier.
+      expect(day.report).toStrictEqual({ ...wanted[d], result: evening, found: [], ...(bill > 0 ? { bill } : {}) });
+      expect(day.reading!.net).toBeCloseTo(evening.contribution - bill, 4);
       expect(day.reading!.satisfaction).toBeCloseTo(wanted[d]!.result.satisfaction, 9);
     }
   });

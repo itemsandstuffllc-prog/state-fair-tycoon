@@ -1,0 +1,55 @@
+{
+  "actNames": "parody",
+  "steps": {
+    "gatePrice": { "by": 0.5, "least": 1, "most": 30 },
+    "parkingPrice": { "by": 1, "least": 0, "most": 40 },
+    "wristband": { "by": 1, "least": 10, "most": 80 }
+  },
+  "rate": { "by": 2.5, "most": 30 },
+  "scale": { "about": 0.05, "reach": 0.5 },
+  "forecast": {
+    "seeds": [204, 311, 427, 538, 641, 752, 863, 974, 1085, 1196, 1207, 1318, 1429],
+    "played": 12,
+    "pause": 350,
+    "slice": 8,
+    "round": { "visitors": 10000, "visitorsChange": 1000, "money": 10000, "moneyChange": 10000, "satisfaction": 1, "name": 0.01 }
+  },
+  "years": { "runs": 12, "seasons": 6, "round": { "visitors": 10000, "money": 100000, "name": 0.01 } },
+  "crews": {
+    "share": { "lean": 0.75, "normal": 1, "full": 1.25 },
+    "marks": {
+      "gate": { "tight": 2, "short": 5, "round": 1 },
+      "sanitation": { "tight": 0.05, "short": 0.1, "round": 0.01 },
+      "maintenance": { "tight": 0.1, "short": 0.13, "round": 0.01 }
+    }
+  },
+  "security": {
+    "day": { "by": 2, "least": 0, "most": 80 },
+    "night": { "by": 1, "least": 0, "most": 40 },
+    "early": { "beerCutoff": 11, "closeHour": 13 },
+    "heavy": { "note": "The game's own weights for Monday to Thursday, Friday, Saturday and Sunday, not a manager's. Measured on the forecast seeds at both fairs.", "weights": [0.55, 1, 1.65, 1.1] },
+    "thinner": 2
+  },
+  "calendar": {
+    "deal": { "by": 0.5 },
+    "crew": [0, 0.5, 1],
+    "round": { "guests": 500, "points": 0.1 },
+    "ticket": { "by": { "local": 1, "regional": 2, "national": 2, "headliner": 5 }, "most": 1.5 },
+    "stage": { "late": 11, "tickets": 100, "money": 1000, "guests": 100 },
+    "first": { "show": [3, 10], "parade": { "days": [3, 10], "floats": 6 } },
+    "ideas": {
+      "deal": [1, 8], "show": [3, 10], "themes": [{ "day": 5, "card": "family" }, { "day": 6, "card": "senior" }],
+      "bigger": 10, "free": { "nights": [5, 6, 11], "act": "act05" }, "parade": [3, 4, 10, 11]
+    }
+  },
+  "comfort": {
+    "note": "Stations and units are for one zone. Attendants are people a day against the manager's: a tap moves one, or as many as jump. A wait is some or long from so many minutes.",
+    "stations": { "by": 1, "least": 0, "most": 2 },
+    "units": { "by": 5, "least": 0, "most": 60 },
+    "attendants": { "by": 1, "jump": 5, "fewer": 30, "more": 30 },
+    "wait": { "some": 3, "long": 8 },
+    "round": { "left": 100, "exits": 100 },
+    "ideas": { "units": 20, "attendants": 10 }
+  },
+  "ideas": { "rate": 25, "gateUp": 0.25, "parking": 12, "saturdays": [3, 10] }
+}

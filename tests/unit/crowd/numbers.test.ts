@@ -4,12 +4,14 @@ import { advanceHour } from '@sim/core/day.ts';
 import type { DayState } from '@sim/core/day.ts';
 import { allIn, crowdIn } from '../../../src/crowd/numbers.ts';
 import { DayController } from '../../../src/day/controller.ts';
+import { TEEN_HOURS } from '../../../src/plan/plan.ts';
+import type { Security } from '../../../src/plan/plan.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 import type { Settings } from '../../../src/settings.ts';
 
 /** Plays a day and keeps every state of it. */
-function played(seed: number, start: Settings['start'], d: number, orders?: (day: DayController, hour: number) => void): { day: DayController; states: DayState[] } {
-  const states: DayState[] = [], day = new DayController({ ...DEFAULT_SETTINGS, seed, start }, (state, change) => { const next = advanceHour(state, change); states.push(next); return next; });
+function played(seed: number, start: Settings['start'], d: number, orders?: (day: DayController, hour: number) => void, security?: Security): { day: DayController; states: DayState[] } {
+  const states: DayState[] = [], day = new DayController({ ...DEFAULT_SETTINGS, seed, start, ...(security ? { plan: { security } } : {}) }, (state, change) => { const next = advanceHour(state, change); states.push(next); return next; });
   day.open(d);
   states.length = 0;
   states.push(day.state);
@@ -56,6 +58,24 @@ describe('who is where', () => {
     expect(storm.some((c) => c.storm)).toBe(true);
     expect(bus[3]!.bus).toBeGreaterThan(0.01);
     for (const c of [...hot, ...storm, ...bus]) { expect(c.bus).toBeLessThan(1); expect(c.waits.food[0]!.every((m) => m >= 0)).toBe(true); }
+  });
+  // The two rules about teens change how many people are on the grounds, by the simulation's own numbers for the evening.
+  const [SIX, EIGHT, NINE] = TEEN_HOURS as [number, number, number], rules = { chaperone: true };
+  for (const [name, security] of [['an adult from 6 PM', { rules }], ['from 8 PM', { rules, chaperoneHour: EIGHT }], ['from 9 PM', { rules, chaperoneHour: NINE }], ['a curfew at 6 PM', { curfew: SIX }], ['at 9 PM', { curfew: NINE }], ['both', { rules, curfew: EIGHT }]] as [string, Security][]) it(`adds up under the rules about teens too: ${name}`, () => {
+    for (const [seed, start] of [[1, 'rundown'], [10, 'rundown'], [12, 'today']] as const) for (const d of [0, 2, 3, 6, 10]) {
+      const { day, states } = played(seed, start, d, undefined, security);
+      day.crowds.forEach((c, h) => {
+        const now = states[h + 1]!.now;
+        expect(Math.abs(allIn(c) - now.hourlyCrowd[h]!), `seed ${seed} day ${d + 1} hour ${h}`).toBeLessThan(1e-6 * Math.max(1, now.hourlyCrowd[h]!));
+      });
+    }
+  });
+  it('has fewer people from the curfew on, and as many as ever until the first of those with a concert ticket come', () => {
+    // On opening day no earlier evening has made a difference yet.
+    const with_ = played(1, 'rundown', 0, undefined, { curfew: NINE }).day.crowds, without = played(1, 'rundown', 0).day.crowds;
+    // Some tickets are not sold, and the guests with one come from 4 PM on.
+    for (let h = 0; h < 7; h++) expect(allIn(with_[h]!)).toBeCloseTo(allIn(without[h]!), 4);
+    for (let h = NINE; h < 14; h++) expect(allIn(with_[h]!)).toBeLessThan(allIn(without[h]!));
   });
   it('gives the same crowd from the same two states', () => {
     const { day, states } = played(1, 'rundown', 0);

@@ -1,0 +1,16 @@
+manager,level,season 1 net $,first payment not missed %,put off by the storm clause %,six seasons $M,ten seasons $M,lender ends it within six %,within ten %,loan paid by season six %,next fair reached within ten %
+balanced,easy,146000,87.5,7.7,7.8,17.59,0.4,0.5,97.9,95.6
+balanced,standard,128000,86.6,7.7,6.66,15.14,10,10,89.3,82.5
+balanced,hard,90000,79.2,7.9,4.68,11.12,23.4,23.6,73.2,39.2
+cautious,easy,25000,80,6.5,4.3,10.82,3.5,3.5,70,5.5
+cautious,standard,12000,78.5,6.5,3.11,7.83,28.5,29,62.5,0.5
+cautious,hard,-18000,70,6.5,1.8,4.25,54.5,58.5,32,0
+default settings,easy,198000,88.5,6,2.55,4.15,13,19,50.5,0
+default settings,standard,181000,87.5,6,1.68,2.53,49.5,52,36,0
+default settings,hard,136000,82,6,0.79,1.03,83.5,85.5,12,0
+greedy,easy,790000,100,1.5,-2.21,-2.22,98.5,100,0,0
+greedy,standard,532000,98.5,3.5,-1.4,-1.4,100,100,0,0
+greedy,hard,-202000,44,6,-2.04,-2.04,100,100,0,0
+no security,easy,166000,83.5,6,5.17,11.22,5.5,6,88,0
+no security,standard,-82000,61,6,0.98,2.37,73,73,24,0
+no security,hard,-546000,18,6.5,-1.1,-1.1,100,100,0,0

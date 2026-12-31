@@ -7,13 +7,13 @@ const play = (seed: number) => playSeason({ seed, start: 'rundown', manager: 'ba
 
 describe('the storm clause beside the loan payment', () => {
   it('says how much of the payment moved, to when, and why, in plain words', () => {
-    expect(stormClauseLines({ moved: 314567, due: 500912.9, lent: 0, stormDays: 3 })).toEqual([
+    expect(stormClauseLines({ moved: 314567, due: 500912.9, lent: 0, stormDays: 3, rate: 0.08 })).toEqual([
       'The storm clause moved $314,567 of the $500,913 payment to next season, after 3 storm days. There is no penalty.',
       'What moved is paid off over the payments from then on, at the usual 8% interest, and the last one comes a year later.',
     ]);
   });
   it('says it when the whole payment moved, and what the lender put in when the season ended short of cash', () => {
-    expect(stormClauseLines({ moved: 500912.9, due: 500912.9, lent: 17507, stormDays: 4 })).toEqual([
+    expect(stormClauseLines({ moved: 500912.9, due: 500912.9, lent: 17507, stormDays: 4, rate: 0.08 })).toEqual([
       'The storm clause moved the whole $500,913 payment to next season, after 4 storm days. There is no penalty.',
       'What moved is paid off over the payments from then on, at the usual 8% interest, and the last one comes a year later.',
       'The fair ended the season $17,507 short of cash. That was added to the loan too.',

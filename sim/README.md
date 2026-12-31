@@ -11,6 +11,11 @@ npm install
 npm test                 # type check, unit tests, then one test per balance target
 npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
+node src/runners/addendum10.ts               # only Addendum 10, put into the results that are there (about 15 minutes)
+node src/runners/addendum11.ts               # the same for Addendum 11 (about 45 minutes). Run it after addendum10.ts, which cuts off the parts that follow its own
+node src/runners/addendum12.ts               # the same for Addendum 12 (about 40 minutes).
+node src/runners/addendum13.ts               # the same for Addendum 13 (about 80 minutes).
+node src/runners/addendum14.ts               # the same for Addendum 14 (about 85 minutes, nearly all of it for the older goals). Run it last
 npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
@@ -33,7 +38,7 @@ Food deal days, closing shows, theme cards and the bill of concert acts are off 
 
 Addendum 7 holds nine fixes from the balance review, each with its own switch in `FairState.balance`. All of them are off. `newFair(seed, 'rundown', true, true, true, ['costCurve', 'stormClause'])` turns on the two that it names. To make one part of the game, add its name to `balance.on` in `src/tunables.ts`. Every new fair then starts with it, and the fingerprints in `test/regression.test.ts` have to be taken again.
 
-**The game plays with the first five on, and with `shakedown` from Addendum 9.** They are `GAME_RULES` in `src/core/balance.ts`, which the game hands to `newFair`. Change that list to change the game's rules. The simulation's own default stays empty, so the tables that compare switches keep their meaning.
+**The game plays with the first five on, with `shakedown` from Addendum 9 and with `overcharge` from Addendum 10.** They are `GAME_RULES` in `src/core/balance.ts`, which the game hands to `newFair`. Change that list to change the game's rules. The simulation's own default stays empty, so the tables that compare switches keep their meaning.
 
 | Switch | What it does |
 |---|---|
@@ -50,6 +55,16 @@ Addendum 7 holds nine fixes from the balance review, each with its own switch in
 The numbers behind each are in `../design/balance/fix-pick-list.md` and Part 7 of the report.
 
 A tenth switch, `shakedown`, comes from Addendum 9. It is off by default as well, and on in the game since the opening Wednesday screen was built. It has to be named: `true` means the nine above.
+
+An eleventh, `overcharge`, comes from Addendum 10: a ticket priced over what the fair is worth keeps more guests at home the same season, and at a fair whose name cannot fall any further it leaves a grudge for some seasons after. It is off by default as well, and on in the game since December 29, 2026. It has to be named, like `shakedown`. The tables of Addendum 10 play it off and on over `RULES_BEFORE_OVERCHARGE`, the game's rules as they were before. The rule is in `src/core/overcharge.ts` and section K of `SPEC.md`, the results in Part 10 of the report.
+
+A twelfth, `nights`, comes from Addendum 11: theft and damage after closing where a zone had too few officers, an hour to choose for the chaperone rule (`Policy.chaperoneHour`) and a teen curfew (`Policy.curfew`). It is off by default, and on in the game since December 29, 2026. It has to be named as well. Its tables play it off and on over `RULES_BEFORE_NIGHTS`. The rules are in `src/core/nights.ts` and section L of `SPEC.md`, the results in Part 11 of the report.
+
+A thirteenth, `calendar`, comes from Addendum 13 and a fourteenth, `games`, from Addendum 14. Both are off by default, are on in the game, and have to be named, by `CALENDAR_RULE` and `GAMES_RULE`. With `games` on the carnival's game stalls take plays and money, `games` on each day and on the season has the books of every stall, and `revenue.games` is the fair's share. `src/core/games.ts` has the functions that read them. Its tables play it off and on over `RULES_BEFORE_GAMES`. The rules are in section O of `SPEC.md`, the results in Part 14 of the report.
+
+## Difficulty levels
+
+A seventh argument of `newFair` starts a fair on `'easy'`, `'standard'` or `'hard'` for its whole run. Left out it is standard, which is the game as it always was. A level changes numbers and no rule, and all of them are in `levels` in `src/tunables.ts`. `levelOf(state)` and `loanRate(state)` in `src/core/levels.ts` read them. How they act is in section M of `SPEC.md`, the results are in Part 12 of the report.
 
 ## Opening week
 
@@ -99,6 +114,13 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/core/balance.ts` | Addendum 7: the list of switches, and the commission floor |
 | `src/core/later.ts` | Addendum 8: the next fair, projects, pledges, the parade, owned rides and buses, rentals, insurance |
 | `src/core/shakedown.ts` | Addendum 9: the opening crowd, the faults, the crews, the walk-through and the ride inspection |
+| `src/core/overcharge.ts` | Addendum 10: who stays home from an overpriced ticket, and the grudge it leaves |
+| `src/core/nights.ts` | Addendum 11: what the morning finds after a night with too few officers, the hour of the chaperone rule, and the teen curfew |
+| `src/core/levels.ts` | Addendum 12: the numbers of the three difficulty levels, and the lender's rate |
+| `src/runners/calendar.ts` | Addendum 13: experiments 97 to 108, theme days and the calendars of the managers. Their numbers are `themes.now` in the tunables and `CALENDARS` in `src/bots.ts` |
+| `src/core/games.ts` | Addendum 14: the game stalls, their plays by the hour and their books |
+| `src/runners/games.ts` | Addendum 14: experiments 109 to 115, the stalls and closing shows called off |
+| `src/runners/goals_again.ts` | Addendum 14: table 116, the goals of Addenda 12 and 13 with the game stalls on. Only `addendum14.ts` plays it |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |

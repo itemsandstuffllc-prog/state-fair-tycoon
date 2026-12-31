@@ -6,7 +6,7 @@ import { highestRentMix } from './core/halls.ts';
 import { isOpen, unlockCheck } from './core/later.ts';
 import { closedLots, lotRepairCost, projectPrice } from './core/site.ts';
 import { foodMarkets, needsHookup } from './core/vendors.ts';
-import type { BigProjectId, ExtrasPlan, FairState, ParcelId, Policy, ProjectId, SeasonResult, ShakedownPlan, Works } from './core/types.ts';
+import type { BigProjectId, ExtrasPlan, FairState, ParcelId, Policy, ProjectId, SeasonResult, ShakedownPlan, ShowKind, Works } from './core/types.ts';
 
 /** Scripted managers. All of their settings are design choices. */
 
@@ -102,6 +102,38 @@ function steadyPolicy(): Policy {
   return p;
 }
 
+/** Food deal days, themes and closing shows of a manager's season. */
+export interface SeasonCalendar { calendar: Policy['calendar']; dealDays: readonly number[]; show: ShowKind; showDays: readonly number[] }
+/**
+ * Addendum 13: the calendars of the managers in `BOTS`, on every level, chosen by measurement. The default settings have none. They stand on
+ * `balance.calendar`, so that in every older table these managers still have an empty one. A day has its own line, from the opening Wednesday to the last Sunday.
+ */
+export const CALENDARS: Record<'balanced' | 'cautious' | 'greedy', SeasonCalendar> = {
+  /** Something on every weekday but the first one, and a show on the big nights. Of the nine cards these five cost a hard fair the least. */
+  balanced: {
+    calendar: [
+      null, // Wednesday: opening day has faults enough to look after
+      'sensory', // Thursday: hardly moves the crowd, so it goes with the deal day
+      null, null, null, // Friday to Sunday fill without help
+      'college', // Monday: no concert and the most room, and this card earns the most there
+      'veterans', // Tuesday: a calm evening
+      'kids', // Wednesday
+      'cause', // Thursday: no crowd of its own to speak of, so it goes with the deal day too
+      null, null, null, // Friday to Sunday
+    ],
+    dealDays: [1, 8], // both Thursdays, as many as the stands put up with (`dealDay.tolerated`)
+    show: 'fireworks', showDays: [2, 3, 9, 10], // both Fridays and Saturdays, as many as pull in full (`show.freshNights`)
+  },
+  /** Three cards that cost next to nothing, one deal day and no show that the rain could spoil. */
+  cautious: { calendar: [null, 'sensory', null, null, null, 'cause', 'veterans', null, null, null, null, null], dealDays: [8], show: 'none', showDays: [] },
+  /** A food deal every day, because the stands pay for it and not the fair. Nothing that he would have to pay for. */
+  greedy: { calendar: Array<null>(12).fill(null), dealDays: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], show: 'none', showDays: [] },
+};
+/** The policy with a calendar in it, at a fair that plays by the calendar rule. */
+function running({ calendar, dealDays, show, showDays }: SeasonCalendar, state: FairState, p: Policy): Policy {
+  return state.balance.calendar ? { ...p, calendar: [...calendar], dealDays: [...dealDays], show, showDays: [...showDays] } : p;
+}
+
 const LAND: ParcelId[] = ['shuttle', 'campground', 'frontage', 'farm', 'southmidway', 'village', 'armory', 'grandstand'];
 
 export const BOTS: Record<'baseline' | 'cautious' | 'balanced' | 'greedy' | 'no_security', Bot> = {
@@ -115,12 +147,12 @@ export const BOTS: Record<'baseline' | 'cautious' | 'balanced' | 'greedy' | 'no_
       // No headliner risk.
       p.concerts = ['mid', 'mid', 'mid', 'local', 'local', 'none', 'mid', 'mid', 'mid', 'mid', 'local', 'none'];
       if (state.live) { rebuildPolicy(p, state, last, 0.95); p.carnival = 1; }
-      return p;
+      return running(CALENDARS.cautious, state, p);
     },
     works: repairInOrder(REBUILD, 700_000),
     buy: onceRebuilt(buyInOrder(['shuttle', 'campground', 'frontage'], 1_200_000)),
   },
-  balanced: { name: 'balanced', policy: balancedPolicy, works: repairInOrder(REBUILD, 150_000), buy: onceRebuilt(buyInOrder(LAND, 800_000)) },
+  balanced: { name: 'balanced', policy: (state, last) => running(CALENDARS.balanced, state, balancedPolicy(state, last)), works: repairInOrder(REBUILD, 150_000), buy: onceRebuilt(buyInOrder(LAND, 800_000)) },
   greedy: {
     name: 'greedy',
     policy: (state) => {
@@ -132,7 +164,7 @@ export const BOTS: Record<'baseline' | 'cautious' | 'balanced' | 'greedy' | 'no_
       p.security.dayOfficers = 0;
       p.security.night = [0, 0, 0, 0, 0, 0];
       p.acceptCounters = 'none';
-      return p;
+      return running(CALENDARS.greedy, state, p);
     },
     buy: () => [],
   },
@@ -142,7 +174,8 @@ export const BOTS: Record<'baseline' | 'cautious' | 'balanced' | 'greedy' | 'no_
       const p = balancedPolicy(state, last);
       p.security.dayOfficers = 0;
       p.security.night = [0, 0, 0, 0, 0, 0];
-      return p;
+      // The balanced manager's calendar: only his security is different.
+      return running(CALENDARS.balanced, state, p);
     },
     works: repairInOrder(REBUILD, 150_000),
     buy: onceRebuilt(buyInOrder(LAND, 800_000)),

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Before opening: State Fair Tycoon</title>
+<link rel="icon" href="data:,">
+<!-- The game's dark panels, colors and buttons come from the grounds page. plan.css only lays this page out. -->
+<link rel="stylesheet" href="./src/grounds/grounds.css">
+<link rel="stylesheet" href="./src/plan/plan.css">
+</head>
+<body class="plan">
+<header class="card">
+  <div>
+    <h1>Before opening</h1>
+    <p><strong id="fair-name"></strong> <span id="season-line" class="soft"></span></p>
+  </div>
+  <dl id="standing"></dl>
+</header>
+<div id="tabs" role="tablist" aria-label="Before opening"></div>
+<div id="orders" role="status"></div>
+<main>
+<div id="prices" class="panel">
+  <div id="set">
+    <section id="gate" class="card" aria-labelledby="gatePrice-title">
+      <div id="gatePrice"></div>
+      <div id="scale" aria-hidden="true"><div class="bands"><i data-deal="good"></i><i data-deal="about"></i><i data-deal="over"></i></div><b></b><p><span></span><span></span><span></span></p></div>
+      <p id="worth"></p>
+      <p id="tickets" class="soft"></p>
+    </section>
+    <section class="card" aria-labelledby="parkingPrice-title">
+      <div id="parkingPrice"></div>
+      <p id="spaces" class="soft"></p>
+    </section>
+    <section class="card" aria-labelledby="wristband-title">
+      <div id="wristband"></div>
+      <p id="wristband-note" class="soft"></p>
+    </section>
+  </div>
+  <section id="expect" class="card" aria-labelledby="expect-title">
+    <h2 id="expect-title"></h2>
+    <dl id="forecast" class="forecast"></dl>
+    <div id="years" class="years"></div>
+    <p id="forecast-note" class="soft"></p>
+  </section>
+  <section id="buses" class="card" aria-labelledby="buses-title">
+    <h2 id="buses-title"></h2>
+    <p id="buses-note" class="soft"></p>
+    <p id="buses-whose" class="whose"></p>
+    <div id="days" role="group" aria-labelledby="buses-title"></div>
+    <p id="bill" role="status"></p>
+  </section>
+  <div id="after">
+    <section id="ideas" class="card" aria-labelledby="ideas-title" hidden>
+      <h2 id="ideas-title"></h2>
+      <dl id="idea-list" class="ideas"></dl>
+    </section>
+    <nav aria-label="Go on">
+      <a id="run-link" class="main" href="./index.html"></a>
+      <a id="grounds-link" href="./grounds.html"></a>
+      <button id="reset" type="button"></button>
+    </nav>
+  </div>
+</div>
+<div id="vendors" class="panel" hidden>
+  <section id="rate" class="card" aria-labelledby="commission-title">
+    <div id="commission" class="price"></div>
+    <div id="rates" role="group"></div>
+    <ul id="rate-notes"></ul>
+  </section>
+  <section id="rate-expect" class="card" aria-labelledby="rate-expect-title">
+    <h2 id="rate-expect-title"></h2>
+    <div id="rate-forecast"></div>
+    <p id="rate-forecast-note" class="soft"></p>
+  </section>
+  <div id="rate-more">
+    <section id="rate-ideas" class="card" aria-labelledby="rate-ideas-title">
+      <h2 id="rate-ideas-title"></h2>
+      <dl id="rate-idea-list" class="ideas"></dl>
+    </section>
+    <section id="trap" class="card" aria-labelledby="trap-title" hidden>
+      <h2 id="trap-title"></h2>
+      <p id="trap-text"></p>
+    </section>
+  </div>
+  <section id="stands" class="card" aria-labelledby="stands-title">
+    <h2 id="stands-title"></h2>
+    <p id="stands-line"></p>
+    <div id="grades"></div>
+  </section>
+  <nav id="rate-go" aria-label="Go on">
+    <a id="rate-run-link" class="main" href="./index.html"></a>
+    <a id="rate-grounds-link" href="./grounds.html"></a>
+    <button id="rate-reset" type="button"></button>
+  </nav>
+</div>
+<div id="staff" class="panel" hidden>
+  <div class="side">
+    <section id="crews" class="card" aria-labelledby="crews-title">
+      <h2 id="crews-title"></h2>
+      <p id="crews-note" class="soft"></p>
+      <div id="crew-list"></div>
+    </section>
+    <section id="crew-days" class="card" aria-labelledby="crew-days-title">
+      <h2 id="crew-days-title"></h2>
+      <div id="crew-marks"></div>
+      <ul id="crew-days-note" class="soft"></ul>
+    </section>
+    <section id="crew-ideas" class="card" aria-labelledby="crew-ideas-title">
+      <h2 id="crew-ideas-title"></h2>
+      <p id="crew-ideas-note" class="soft"></p>
+      <dl id="crew-idea-list" class="ideas"></dl>
+    </section>
+  </div>
+  <div class="side">
+    <section id="crew-expect" class="card" aria-labelledby="crew-expect-title">
+      <h2 id="crew-expect-title"></h2>
+      <dl id="crew-forecast" class="forecast"></dl>
+      <div id="crew-years" class="years"></div>
+      <p id="crew-forecast-note" class="soft"></p>
+    </section>
+    <section id="payroll" class="card" aria-labelledby="payroll-title">
+      <h2 id="payroll-title"></h2>
+      <dl id="pay-list" class="forecast"></dl>
+    </section>
+    <section id="opening-week" class="card" aria-labelledby="opening-week-title">
+      <h2 id="opening-week-title"></h2>
+      <p id="repair-crews"></p>
+    </section>
+    <nav id="crew-go" aria-label="Go on">
+      <a id="crew-run-link" class="main" href="./index.html"></a>
+      <a id="crew-grounds-link" href="./grounds.html"></a>
+      <button id="crew-reset" type="button"></button>
+    </nav>
+  </div>
+</div>
+<div id="security" class="panel" hidden>
+  <div class="side">
+    <section id="patrol" class="card" aria-labelledby="patrol-title">
+      <div id="day-patrol" class="price"></div>
+      <p id="patrol-few" class="soft"></p>
+      <p id="patrol-need" class="soft"></p>
+    </section>
+    <section id="night-plan" class="card" aria-labelledby="night-title">
+      <h2 id="night-title"></h2>
+      <p id="night-whose" class="whose"></p>
+      <div id="night-weights" role="group"></div>
+      <div id="night-table"></div>
+      <ul id="night-notes" class="soft"></ul>
+    </section>
+    <section id="night-rules" class="card" aria-labelledby="rules-title">
+      <h2 id="rules-title"></h2>
+      <p id="rules-note" class="soft"></p>
+      <div id="rule-list"></div>
+    </section>
+    <section id="guard-ideas" class="card" aria-labelledby="guard-ideas-title">
+      <h2 id="guard-ideas-title"></h2>
+      <p id="guard-ideas-note" class="soft"></p>
+      <dl id="guard-idea-list" class="ideas"></dl>
+    </section>
+  </div>
+  <div class="side">
+    <section id="guard-expect" class="card" aria-labelledby="guard-expect-title">
+      <h2 id="guard-expect-title"></h2>
+      <dl id="guard-forecast" class="forecast"></dl>
+      <div id="guard-years" class="years"></div>
+      <p id="guard-forecast-note" class="soft"></p>
+    </section>
+    <section id="guard-bill" class="card" aria-labelledby="guard-bill-title">
+      <h2 id="guard-bill-title"></h2>
+      <dl id="guard-bill-list" class="forecast"></dl>
+    </section>
+    <section id="wrong" class="card" aria-labelledby="wrong-title">
+      <h2 id="wrong-title"></h2>
+      <p id="wrong-note"></p>
+      <ol id="warnings"></ol>
+      <h3 id="wrong-can"></h3>
+      <ul id="wrong-actions"></ul>
+    </section>
+    <nav id="guard-go" aria-label="Go on">
+      <a id="guard-open" class="main" href="./grounds.html"></a>
+      <a id="guard-run-link" href="./index.html"></a>
+      <button id="guard-reset" type="button"></button>
+    </nav>
+  </div>
+</div>
+<div id="calendar" class="panel" hidden>
+  <div class="side">
+    <section id="cal-season" class="card" aria-labelledby="cal-title">
+      <h2 id="cal-title"></h2>
+      <p id="cal-note" class="soft"></p>
+      <p id="cal-whose" class="whose"></p>
+      <div id="cal-days" role="group" aria-labelledby="cal-title"></div>
+      <div id="cal-themes" hidden>
+        <h3 id="cal-day"></h3>
+        <div id="cal-cards" role="group" aria-labelledby="cal-day"></div>
+        <ul id="cal-theme-notes" class="soft"></ul>
+      </div>
+    </section>
+    <section id="cal-deal" class="card" aria-labelledby="deal-title">
+      <h2 id="deal-title"></h2>
+      <p id="deal-note" class="soft"></p>
+      <div id="deal-days" class="twelve" role="group" aria-labelledby="deal-title"></div>
+      <div id="deal-price" class="price"></div>
+      <ul id="deal-lines" class="soft"></ul>
+    </section>
+    <section id="cal-show" class="card" aria-labelledby="show-title">
+      <h2 id="show-title"></h2>
+      <div id="show-kinds" class="picks" role="group"></div>
+      <div id="show-set">
+        <h3 id="show-nights-title"></h3>
+        <div id="show-days" class="twelve" role="group" aria-labelledby="show-nights-title"></div>
+        <h3 id="show-crew-title"></h3>
+        <div id="show-crew" class="picks" role="group" aria-labelledby="show-crew-title"></div>
+      </div>
+      <p id="no-show" role="status"></p>
+      <ul id="show-lines" class="soft"></ul>
+    </section>
+    <section id="cal-concerts" class="card" aria-labelledby="bill-title">
+      <h2 id="bill-title"></h2>
+      <p id="bill-note" class="soft"></p>
+      <p id="bill-whose" class="whose" role="status"></p>
+      <div id="bill-nights" role="group" aria-labelledby="bill-title"></div>
+      <div id="bill-turn">
+        <button id="bill-start" type="button"></button>
+        <button id="bill-back" type="button"></button>
+        <p id="bill-start-note" class="soft"></p>
+      </div>
+      <div id="bill-edit" hidden>
+        <h3 id="bill-day"></h3>
+        <p id="bill-act"></p>
+        <div id="bill-price"></div>
+        <p id="bill-line"></p>
+        <dl id="bill-figures" class="forecast"></dl>
+        <p id="bill-figures-note" class="soft"></p>
+        <h3 id="bill-acts-title"></h3>
+        <p id="bill-acts-note" class="soft"></p>
+        <button id="bill-dark" type="button"></button>
+        <div id="bill-acts" role="group" aria-labelledby="bill-acts-title"></div>
+      </div>
+      <p id="bill-worth"></p>
+      <ul id="bill-notes" class="soft"></ul>
+    </section>
+    <section id="cal-parade" class="card" aria-labelledby="parade-title">
+      <h2 id="parade-title"></h2>
+      <div id="parade-times" class="picks" role="group" aria-labelledby="parade-title"></div>
+      <ul id="parade-does"></ul>
+      <div id="parade-set" hidden>
+        <h3 id="parade-days-title"></h3>
+        <div id="parade-days" class="twelve" role="group" aria-labelledby="parade-days-title"></div>
+        <div id="parade-floats" class="price"></div>
+      </div>
+      <ul id="parade-lines" class="soft"></ul>
+    </section>
+    <section id="cal-ideas" class="card" aria-labelledby="cal-ideas-title">
+      <h2 id="cal-ideas-title"></h2>
+      <p id="cal-ideas-note" class="soft"></p>
+      <dl id="cal-idea-list" class="ideas"></dl>
+    </section>
+  </div>
+  <div class="side">
+    <section id="cal-expect" class="card" aria-labelledby="cal-expect-title">
+      <h2 id="cal-expect-title"></h2>
+      <dl id="cal-forecast" class="forecast"></dl>
+      <div id="cal-years" class="years"></div>
+      <p id="cal-forecast-note" class="soft"></p>
+    </section>
+    <section id="cal-bill" class="card" aria-labelledby="cal-bill-title">
+      <h2 id="cal-bill-title"></h2>
+      <dl id="cal-bill-list" class="forecast"></dl>
+    </section>
+    <nav id="cal-go" aria-label="Go on">
+      <a id="cal-run-link" class="main" href="./index.html"></a>
+      <a id="cal-grounds-link" href="./grounds.html"></a>
+      <button id="cal-reset" type="button"></button>
+      <button id="cal-clear" type="button"></button>
+    </nav>
+  </div>
+</div>
+<div id="comfort" class="panel" hidden>
+  <div class="side">
+    <section id="com-cooling" class="card" aria-labelledby="cool-title">
+      <h2 id="cool-title"></h2>
+      <p id="cool-note" class="soft"></p>
+      <p id="cool-whose" class="whose"></p>
+      <div id="cool-zones" class="zones"></div>
+      <h3 id="cool-runs-title"></h3>
+      <div id="cool-runs" class="picks" role="group" aria-labelledby="cool-runs-title"></div>
+      <p id="cool-hot"></p>
+      <ul id="cool-lines" class="soft"></ul>
+    </section>
+    <section id="com-restrooms" class="card" aria-labelledby="room-title">
+      <h2 id="room-title"></h2>
+      <p id="room-note" class="soft"></p>
+      <p id="room-whose" class="whose"></p>
+      <div id="room-table"></div>
+      <p id="room-all" role="status"></p>
+      <ul id="room-lines" class="soft"></ul>
+    </section>
+    <section id="com-attendants" class="card" aria-labelledby="tend-title">
+      <h2 id="tend-title"></h2>
+      <p id="tend-whose" class="whose"></p>
+      <div id="tend-days" class="zones"></div>
+      <p id="room-clean"></p>
+      <ul id="tend-lines" class="soft"></ul>
+    </section>
+    <section id="com-ideas" class="card" aria-labelledby="com-ideas-title">
+      <h2 id="com-ideas-title"></h2>
+      <p id="com-ideas-note" class="soft"></p>
+      <dl id="com-idea-list" class="ideas"></dl>
+    </section>
+  </div>
+  <div class="side">
+    <section id="com-expect" class="card" aria-labelledby="com-expect-title">
+      <h2 id="com-expect-title"></h2>
+      <dl id="com-forecast" class="forecast"></dl>
+      <div id="com-years" class="years"></div>
+      <p id="com-forecast-note" class="soft"></p>
+    </section>
+    <section id="com-bill" class="card" aria-labelledby="com-bill-title">
+      <h2 id="com-bill-title"></h2>
+      <dl id="com-bill-list" class="forecast"></dl>
+    </section>
+    <nav id="com-go" aria-label="Go on">
+      <a id="com-run-link" class="main" href="./index.html"></a>
+      <a id="com-grounds-link" href="./grounds.html"></a>
+      <button id="com-reset" type="button"></button>
+    </nav>
+  </div>
+</div>
+</main>
+<p id="spoken" class="unseen" role="status"></p>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script type="module" src="./src/plan/main.ts"></script>
+</body>
+</html>

@@ -33,14 +33,18 @@ import { drawRides } from './rides.ts';
 import { StageRoofs, roofedStages } from './roofs.ts';
 import { StageTrees } from './stage-trees.ts';
 import type { StageTree } from './stage-trees.ts';
+import { ShowLights } from './show-lights.ts';
+import type { ClosingShow } from './show.ts';
 import { drawServices, drawStops, serviceMarks } from './services.ts';
 import { signSheet } from './signs.ts';
 import { drawLotCards, lotsOf } from './lots.ts';
 import { StallPlay } from './play.ts';
+import { ringOf } from './press.ts';
+import type { Target } from './press.ts';
 import { closed } from './shapes.ts';
 import { showcaseLamps, showcaseLights } from './showcase-plan.ts';
 import { drawStands, plainGrade } from './stands.ts';
-import type { Grade } from './stands.ts';
+import type { GradeOf, OnLot } from './stands.ts';
 import { STANDS, STYLE } from './style.ts';
 
 /** What the last drawing took. */
@@ -104,15 +108,20 @@ export class World {
   private readonly rain = new Rain();
   /** How hard it rains now, from 0 to 1. */
   private raining = 0;
+  /** The closing show, from the first night that has one. */
+  private showLights: ShowLights | null = null;
   /** The line round the zone whose numbers are open. */
   private zoneLine: Mesh | null = null;
+
+  /** The mark at the stand that is picked. */
+  private picked: Mesh | null = null;
 
   /** Called when something new can be drawn, such as an animal whose picture has come. */
   onChange: () => void = () => {};
   private readonly changed = (): void => this.onChange();
 
-  /** Builds everything from a map in scene units. Throws when the browser has no WebGL. */
-  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'realistic', seed?: number, gradeOf: (index: number) => Grade = plainGrade) {
+  /** Builds everything from a map in scene units, with the stands of a fair on their lots when it is given them. Throws when the browser has no WebGL. */
+  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'realistic', seed?: number, gradeOf: GradeOf = plainGrade, onLot?: OnLot) {
     this.map = map;
     this.seed = seed;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -154,7 +163,7 @@ export class World {
     const stands = map.foodLots.flatMap((r) => standsOf(r, map)), booths = map.merchandise.flatMap((r) => boothsOf(r, map)), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
     // The stands are a mesh of their own, so a change of grade will only build them again.
     const kit = newParts();
-    drawStands(kit, stands, map.signs?.stands, gradeOf);
+    drawStands(kit, stands, map.signs?.stands, gradeOf, onLot);
     drawBooths(kit, booths, gradeOf, stands.length);
     const row = new Mesh(kitGeometry(kit), material('mixed'));
     row.castShadow = row.receiveShadow = true;
@@ -200,7 +209,7 @@ export class World {
     this.scene.add(this.halos);
 
     const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
-    const field = lightField([...glasshouseLights(map), ...showcaseLights(map), ...nightLights(map, lamps, [...stands, ...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows);
+    const field = lightField([...glasshouseLights(map), ...showcaseLights(map), ...nightLights(map, lamps, [...stands.filter((_, i) => gradeOf(i) !== null), ...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows);
     dryInto(field, coversOf(map, gradeOf).flatMap((c) => (c.dry ? [c.dry] : [])), { width, height }, columns, rows);
     const texture = new DataTexture(field, columns, rows);
     texture.magFilter = texture.minFilter = LinearFilter;
@@ -304,6 +313,13 @@ export class World {
     shared.glow.value.set(RAIN.glow.color).multiplyScalar(RAIN.glow.power * glow);
   }
 
+  /** Draws the closing show as it stands, with fewer points when asked. Nothing is made for it until there is one. */
+  setShow(show: ClosingShow, few: boolean): void {
+    if (!show.kind && !this.showLights) return;
+    if (!this.showLights) { this.showLights = new ShowLights(); this.scene.add(...this.showLights.meshes); }
+    this.showLights.show(show, few);
+  }
+
   /** Draws a line round the pieces of ground of a zone, in one draw call, or takes it away. It is wide enough to see at a view height. */
   outline(rings: readonly (readonly Point[])[] | null, color = '#ffffff', height = 0): void {
     if (this.zoneLine) { this.scene.remove(this.zoneLine); this.zoneLine.geometry.dispose(); (this.zoneLine.material as Material).dispose(); this.zoneLine = null; }
@@ -315,6 +331,19 @@ export class World {
     this.zoneLine.frustumCulled = false;
     this.zoneLine.renderOrder = -1;
     this.scene.add(this.zoneLine);
+  }
+
+  /** Marks a thing that the player has picked: a still line round it on the ground and, over a stand or a stall, a small point above it. One draw call, and none when nothing is picked. */
+  mark(target: Target | null, height = 0): void {
+    if (this.picked) { this.scene.remove(this.picked); this.picked.geometry.dispose(); (this.picked.material as Material).dispose(); this.picked = null; }
+    if (!target) return;
+    const m = new Model(), { room, wide, share, color, power, over, size } = STANDS.press.mark, line = Math.max(wide, height * share);
+    strip(m, closed(ringOf(target, room + line / 2)), line, color);
+    if (target.kind !== 'hall') m.round(0.05, size, size * 1.6, target.x, over, target.z, color, 8);
+    this.picked = new Mesh(geometryOf([m]), new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: power, depthWrite: false }));
+    this.picked.position.y = RAIN.zone.high * 1.5;
+    this.picked.frustumCulled = false;
+    this.scene.add(this.picked);
   }
 
   /** Takes a tree out of the page's own copies while its ghost is drawn, and puts it back. */
@@ -376,6 +405,7 @@ export class World {
     shared.reach.value.set(far + view.height * STYLE.air.haze.near, far + view.height * STYLE.air.haze.far);
     this.fitShadow(view, Math.hypot(w, h / Math.sin(pitch)));
     this.rain.fall(this.raining, view, a, pitch, screen, this.seconds, shared.night.value);
+    this.showLights?.place(view, screen.width / screen.height, screen.height * this.renderer.getPixelRatio());
     this.renderer.render(this.scene, cam);
     return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
   }

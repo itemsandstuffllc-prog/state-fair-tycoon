@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import data from '../../../src/grounds/map.json';
 import { roofTop } from '../../../src/grounds/buildings.ts';
 import { groundLayers, lightField, mixColors } from '../../../src/grounds/ground.ts';
-import { boothsOf, fencesOf, hutOnWay, lampsOf, mapSpots, ridesOf, servicesOf, slideOf, standOnWay, standsOf, takenGround, treeKinds, wayOut } from '../../../src/grounds/layout.ts';
+import { boothsOf, fencesOf, hutOnWay, lampsOf, mapSpots, ridesOf, servicesOf, slideOf, stallsOf, standOnWay, standsOf, takenGround, treeKinds, wayOut } from '../../../src/grounds/layout.ts';
 import { readMap, sceneMap } from '../../../src/grounds/map.ts';
 import { markersOf, placesOf, searchPlaces } from '../../../src/grounds/places.ts';
+import { stallName } from '../../../src/grounds/games.ts';
 import { inside, nearestOn } from '../../../src/grounds/shapes.ts';
+import { plainGrade, standName } from '../../../src/grounds/stands.ts';
 import { STANDS, STYLE } from '../../../src/grounds/style.ts';
 
 const map = sceneMap(readMap(data)), taken = takenGround(map), rides = ridesOf(map, taken), lamps = lampsOf(map, taken), planted = treeKinds(map, taken), trees = [...planted.oaks, ...planted.pines];
@@ -112,6 +114,15 @@ describe('finding places', () => {
     expect(names('corn')).toContain('Cornflower Street');
     expect(names('  ')).toEqual([]);
     expect(names('zzz')).toEqual([]);
+  });
+  it('finds every food stand and game stall by the name that is drawn on it, where it stands', () => {
+    const drawn = map.foodLots.flatMap((row) => standsOf(row, map)), found = places.filter((p) => p.kind.startsWith('Food stand'));
+    drawn.forEach((s, i) => { const sign = standName(i, plainGrade(), map.signs!.stands), p = found.find((q) => q.name.toUpperCase() === sign && q.at[0] === s.x && q.at[1] === s.z); expect(p, sign).toBeDefined(); });
+    expect(found).toHaveLength(drawn.length);
+    expect(names('lemon stop')[0]).toBe('Lemon Stop');
+    for (const s of stallsOf(map)) expect(places.some((p) => p.kind.startsWith('Game stand') && p.name === stallName(s.kind, map.signs!.games)), s.kind).toBe(true);
+    // Another grade has other signs, and the search goes by those.
+    expect(placesOf(map, () => 4).some((p) => p.name.toUpperCase() === standName(0, 4, map.signs!.stands))).toBe(true);
   });
   it('marks each landmark, stage and attraction once, over the roof when it is indoors', () => {
     const marks = markersOf(map, roofTop, STYLE.markerHeights, 3), indoor = marks.find((m) => m.name === 'Fair Memories Room')!;
