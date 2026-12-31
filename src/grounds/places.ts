@@ -1,6 +1,9 @@
 import { boxOf, centroid, pointAlong, lengthOf } from './shapes.ts';
-import { dropOffOf, servicesOf, trolleyStop } from './layout.ts';
+import { stallName } from './games.ts';
+import { dropOffOf, servicesOf, stallsOf, standsOf, trolleyStop } from './layout.ts';
 import type { Building, GroundsMap, Point } from './map.ts';
+import { plainGrade, spokenSign, standName } from './stands.ts';
+import type { Grade } from './stands.ts';
 
 /** A named place that can be searched for. Size is how many metres of view show it well. */
 export interface Place { id: string; name: string; kind: string; at: Point; size: number }
@@ -8,8 +11,8 @@ export interface Place { id: string; name: string; kind: string; at: Point; size
 const reach = (rings: readonly (readonly Point[])[]): number => { const b = boxOf(rings.flat()); return Math.max(b.length, b.width); };
 const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-/** Every place on the map that has a spot, zones first. A name that turns up twice in one zone is listed once. Guest services in a building are told apart by its name. */
-export function placesOf(map: GroundsMap): Place[] {
+/** Every place on the map that has a spot, zones first. A name that turns up twice in one zone is listed once. Guest services in a building are told apart by its name. Food stands and game stalls go by the names drawn on them, which follow the grade that `gradeOf` gives. */
+export function placesOf(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade): Place[] {
   const buildingName = new Map(map.buildings.map((b) => [b.id, b.name])), zoneName = new Map(map.zones.map((z) => [z.id, z.name]));
   const all: (Place & { zone: string })[] = [];
   const add = (f: { id: string; name: string; zone?: string | null }, kind: string, at: Point, size: number, inside?: string): void => { all.push({ id: f.id, name: f.name, kind, at, size, zone: inside ?? zoneName.get(f.zone ?? '') ?? '' }); };
@@ -26,6 +29,9 @@ export function placesOf(map: GroundsMap): Place[] {
   for (const f of map.attractions) add(f, 'Attraction', f.at, 70);
   add(map.foodSpine, 'Food', middle(map.foodSpine.line), 160);
   for (const f of map.water) add(f, 'Pond', centroid(f.polygon), 140);
+  let number = 0;
+  for (const row of map.foodLots) for (const s of standsOf(row, map)) { const i = number++, sign = standName(i, gradeOf(i), map.signs?.stands ?? []); if (sign) add({ id: `${row.id}-${i + 1}`, name: spokenSign(sign), zone: row.zone ?? null }, 'Food stand', [s.x, s.z], 60); }
+  stallsOf(map).forEach((s, i) => { const name = stallName(s.kind, map.signs?.games); if (name) add({ id: `stall-${i + 1}`, name, zone: map.rideAreas.find((a) => a.id === s.area)?.zone ?? null }, 'Game stand', [s.x, s.z], 60); });
   const services = servicesOf(map), beside = (at: Point): string => map.buildings.map((b) => ({ name: b.name, far: Math.hypot(centroid(b.polygon)[0] - at[0], centroid(b.polygon)[1] - at[1]) })).reduce((a, b) => (b.far < a.far ? b : a)).name;
   // Huts that share a name and a zone are told apart by the building they are near.
   for (const f of services) add(f, 'Guest service', f.at, 60, buildingName.get(f.building ?? '') ?? (services.filter((s) => !s.indoors && s.name === f.name && s.zone === f.zone).length > 1 ? `near ${beside(f.at)}` : undefined));
@@ -36,15 +42,15 @@ export function placesOf(map: GroundsMap): Place[] {
   for (const f of map.parking) add(f, 'Parking', centroid(f.polygons[0]!), 300);
   for (const f of [...map.bounds.streets, ...map.walkways]) add(f, 'Way', middle(f.line), 200);
   const seen = new Set<string>();
-  return all.filter((p) => { const key = `${plain(p.name)}|${p.kind === 'Guest service' || p.kind === 'Chairlift station' ? p.zone : ''}`; return seen.has(key) ? false : seen.add(key); })
+  return all.filter((p) => { const key = `${plain(p.name)}|${p.kind === 'Guest service' || p.kind === 'Chairlift station' || p.kind.endsWith(' stand') ? p.zone : ''}`; return seen.has(key) ? false : seen.add(key); })
     .map(({ zone, ...p }) => ({ ...p, kind: zone && zone !== p.name ? `${p.kind}, ${zone}` : p.kind }));
 }
 
-/** The places that match what was typed, best first: names that start with it, then words that do, then any part. Streets and paths come after places. */
+/** The places that match what was typed, best first: names that start with it, then words that do, then any part. Streets, paths and the many stands come after places. */
 export function searchPlaces(places: readonly Place[], typed: string, most: number): Place[] {
   const text = plain(typed);
   if (text === '') return [];
-  const rank = (p: Place): number => { const name = plain(p.name), way = p.kind.startsWith('Way') ? 1.5 : 0; return name === text ? 0 : name.startsWith(text) ? 1 + way : ` ${name}`.includes(` ${text}`) ? 2 + way : name.includes(text) ? 3 + way / 2 : 4; };
+  const rank = (p: Place): number => { const name = plain(p.name), way = /^(Way|Food stand|Game stand)/.test(p.kind) ? 1.5 : 0; return name === text ? 0 : name.startsWith(text) ? 1 + way : ` ${name}`.includes(` ${text}`) ? 2 + way : name.includes(text) ? 3 + way / 2 : 4; };
   return places.map((p) => ({ p, r: rank(p) })).filter((q) => q.r < 4).sort((a, b) => a.r - b.r).slice(0, most).map((q) => q.p);
 }
 

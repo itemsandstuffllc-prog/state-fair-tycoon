@@ -1,0 +1,37 @@
+{
+  "least": 0.5,
+  "moods": ["Ready to leave", "Very unhappy", "Unhappy", "Settled"],
+  "back": ["Unlikely", "In doubt", "Likely", "Very likely"],
+  "lots": { "prime": "on one of the best lots", "back": "in the back rows", "hall": "in an exhibit hall" },
+  "categories": ["drinks", "meals", "snacks"],
+  "causes": {
+    "commission": "The fair's share is over the usual {usual}",
+    "dealDays": "Food deal days",
+    "cheapStand": "Cheap stands of the fair's own",
+    "noHookup": "It needs a power hookup and has none",
+    "longLines": "Guests gave up on long lines for {category}",
+    "weather": "Slow days from the weather",
+    "broken": "Broken into overnight, found on {days}"
+  },
+  "hints": {
+    "commission": "A lower share on the Vendors tab, set before opening, eases this.",
+    "longLines": "A stand that failed its health check is still shut. A crew can put it right from the To fix list.",
+    "broken": "Enough officers in the evening, set under Changes, make another break-in less likely."
+  },
+  "orders": { "name": "By name", "mood": "Lowest mood first", "sales": "Most sold today" },
+  "labels": {
+    "title": "Stands", "all": "All stands", "order": "Order", "grade": "grade {grade} of 4", "owner": "Its owner runs it, not the fair.",
+    "tie": "The food stands, by what they sell. The books do not say which sign on the map is whose.",
+    "own": "The fair runs {count} more of its own. The books count those all together: {sales} today.",
+    "brokenNow": "broken into overnight",
+    "sales": "Sales", "share": "The fair's {rate}", "hour": "This hour", "today": "Today", "season": "Season so far",
+    "split": "The fair counts all sales of one kind together ({kind}). Each stand's part is worked out by how well it draws.",
+    "shut": "{count} shut on the To fix list. What that loses is spread over all of them.", "shutOne": "1 stand is", "shutMany": "{count} stands are",
+    "line": "Line", "noLine": "No long line", "minutes": "min", "lineNote": "for all stands of that kind",
+    "waiting": "The gates open at 9:00. Press play to start the day.", "over": "The grounds are closed for the night.", "storm": "A storm is over the grounds. Outdoor stands cannot sell until it has passed.",
+    "mood": "Mood", "noMood": "Nobody knows yet. The first mood is worked out when the first day is over.", "from": "Worked out at the end of {day}. A new one comes when the day is over.", "fromFound": "Worked out at the end of {day}, and again with what this morning found.", "fromToday": "Worked out just now, at the end of the day.",
+    "weighs": "What weighs on it", "point": "point", "points": "points", "apart": "Each is what it takes away on its own, so they need not add up.",
+    "nothing": "Nothing weighs on it. About {always} in 100 stands leave every winter whatever the fair does.", "rest": "The rest comes down to what it takes home against what it needs.", "books": "It comes down to what the stand takes home against what it needs.",
+    "back": "Back next season", "backNote": "Going by the days so far, on this season's terms.", "in100": "about {count} in 100"
+  }
+}

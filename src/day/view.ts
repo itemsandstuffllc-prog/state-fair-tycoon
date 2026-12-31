@@ -12,6 +12,7 @@ import { HourPanel, clockText } from './hour-panel.ts';
 import { clockLight } from './light.ts';
 import type { Light, Rgb } from './light.ts';
 import { DAY } from './settings.ts';
+import { STANDS_TITLE, StandPanel } from './stand-panel.ts';
 import { ZonePanel } from './zone-panel.ts';
 import type { ZoneChoice } from './zone-panel.ts';
 import { skyOf } from './weather.ts';
@@ -40,7 +41,7 @@ const css = (c: Rgb): string => `rgb(${c.map((x) => Math.round(x * 255)).join(' 
 interface Sheet { panel: HTMLElement; button?: HTMLButtonElement }
 
 /** The panels that stand on the left of a wide screen. */
-export const LEFT: readonly string[] = ['day-changes', 'day-fix'];
+export const LEFT: readonly string[] = ['day-changes', 'day-fix', 'day-stands'];
 
 /** The clock, the day picker, the hour panel and the day report. It holds no rules: it shows a controller and passes taps on. */
 export class DayView {
@@ -62,6 +63,8 @@ export class DayView {
   private readonly changes: ChangesPanel;
   private readonly fix: FixPanel;
   private readonly fixSheet: Sheet;
+  private readonly stands: StandPanel;
+  private readonly standsSheet: Sheet;
   private readonly fixCount = el('span', { class: 'count' });
   /** What the page's address tells of the day, as it was last written. */
   private told: string | null = null;
@@ -97,6 +100,9 @@ export class DayView {
     this.fix = new FixPanel(day, () => this.changed());
     this.fixSheet = this.addSheet('day-fix', FIX_TITLE, this.fix.body);
     this.fixSheet.button!.append(this.fixCount);
+    this.stands = new StandPanel(day);
+    this.standsSheet = this.addSheet('day-stands', STANDS_TITLE, this.stands.body);
+    this.standsSheet.panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { this.openSheet(this.standsSheet, false); this.standsSheet.button!.focus({ preventScroll: true }); } });
 
     // The panel of a zone has no button on the bar: the ground and the list of zones open it.
     this.sheets.push(this.zoneSheet);
@@ -219,6 +225,8 @@ export class DayView {
     this.hour.update(this.day);
     this.changes.update();
     this.zone.update(this.day);
+    // The stands are worked out only while somebody looks.
+    if (this.standsSheet.panel.classList.contains('open')) this.stands.update();
     this.fix.update();
     const { count } = this.fix, { panel, button } = this.fixSheet;
     button!.hidden = count === null;
@@ -244,6 +252,7 @@ export class DayView {
     if (open && LEFT.includes(panel.id)) for (const other of this.sheets) if (other.panel !== panel && LEFT.includes(other.panel.id) && other.panel.classList.contains('open')) this.openSheet(other, false);
     if (panel === this.hourSheet.panel) this.byItself = false;
     panel.classList.toggle('open', open);
+    if (open && panel === this.standsSheet.panel) this.stands.update();
     button?.setAttribute('aria-pressed', String(open));
     document.body.classList.toggle('sheet-up', this.sheets.some((s) => s.panel.classList.contains('open')));
     panel.dispatchEvent(new CustomEvent('sheet', { bubbles: true, detail: { id: panel.id, open } }));

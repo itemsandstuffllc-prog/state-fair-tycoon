@@ -1,0 +1,153 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TUNABLES as T } from '@sim/tunables.ts';
+import { readDay } from '../../../src/day/address.ts';
+import { DayController } from '../../../src/day/controller.ts';
+import { DAY } from '../../../src/day/settings.ts';
+import { backText, causeText, hintText, moodText, orderStands, restText } from '../../../src/day/stand-panel.ts';
+import type { StandNow } from '../../../src/day/stands.ts';
+import words from '../../../src/day/stands.json';
+import { DayView, LEFT } from '../../../src/day/view.ts';
+import { formatMoney } from '../../../src/format.ts';
+import { LivePage } from '../live-dom.ts';
+import type { Live } from '../live-dom.ts';
+
+afterEach(() => { vi.unstubAllGlobals(); });
+const BROKEN = 'seed=1&start=rundown&level=hard&plan=n4.5.8.3.3.4', HOURS = T.calendar.hours;
+
+/** Opens the grounds at an address with the panel of the stands open. */
+function visit(query: string, phone = false) {
+  const page = new LivePage(phone), asked = readDay(`?${query}`), day = new DayController(asked.settings, undefined, { orders: asked.orders ?? [] });
+  day.open(asked.day, true);
+  if (asked.hour) day.goTo(asked.hour);
+  const view = new DayView(page.host as unknown as HTMLElement, day, { places: DAY.zones, onPhase() {} }), panel = page.get('day-stands'), open = (): boolean => panel.classList.contains('open');
+  const rows = (): Live[] => panel.querySelectorAll('[data-stand]'), pick = (id: number): void => rows().find((r) => r.dataset.stand === String(id))!.press(), back = (): Live => panel.querySelector('[data-back]');
+  const escape = (from: Live): void => { (from as unknown as { hear(e: object): void }).hear({ type: 'keydown', key: 'Escape', bubbles: true, target: from, stopPropagation() {} }); };
+  return { page, day, view, panel, open, rows, pick, back, escape, button: page.get('day-stands-open') };
+}
+const stand = (more: Partial<StandNow>): StandNow => ({ id: 1, name: 'Tacos 1', food: 'tacos', grade: 2, lot: 'back', side: 0, category: 1, kind: 'Meals, outside', rate: 0.25, usual: 0.15, hour: { sales: 0, share: 0 }, today: { sales: 0, share: 0 }, season: { sales: 0, share: 0 }, line: 0, mood: 80, causes: [], found: [], ...more });
+
+describe('the words', () => {
+  it('has a word for each band of the simulation', () => {
+    const [a, b, c] = T.mood.bands as [number, number, number];
+    expect([a - 1, a, b - 1, b, c - 1, c, 98].map((m) => moodText(m).split(',')[0])).toEqual(['Ready to leave', 'Very unhappy', 'Very unhappy', 'Unhappy', 'Unhappy', 'Settled', 'Settled']);
+    expect(moodText(72.4)).toBe('Unhappy, 72 of 100');
+    expect([10, 50, 72.4, 98].map(backText)).toEqual(['Unlikely, about 10 in 100', 'In doubt, about 50 in 100', 'Likely, about 72 in 100', 'Very likely, about 98 in 100']);
+  });
+  it('calls unhappy just the stands that the Vendors tab counts as unhappy', () => {
+    // The Vendors tab counts a stand as unhappy under the simulation's own mark. The words here must not say otherwise of any mood.
+    expect(T.mood.bands.at(-1)).toBe(T.mood.unhappyBelow);
+    for (let mood = 0; mood <= 100; mood += 0.5) expect(moodText(mood).startsWith('Settled'), String(mood)).toBe(mood >= T.mood.unhappyBelow);
+  });
+  it('has plain words for every cause of the simulation, and a hint only where the game offers something', () => {
+    const contexts = [{ day: 0, dow: 2 }, { day: 1, dow: 3 }, { day: 2, dow: 4 }], s = stand({ found: [2] });
+    const said = Object.keys(words.causes).map((cause) => causeText(cause as 'broken', s, contexts));
+    expect(said).toEqual(["The fair's share is over the usual 15%", 'Food deal days', "Cheap stands of the fair's own", 'It needs a power hookup and has none', 'Guests gave up on long lines for meals', 'Slow days from the weather', 'Broken into overnight, found on Day 3, Fri']);
+    expect(causeText('broken', stand({ found: [1, 2] }), contexts)).toBe('Broken into overnight, found on Day 2, Thu and Day 3, Fri');
+    expect(hintText('commission', 0)).toMatch(/lower share on the Vendors tab/);
+    expect(hintText('broken', 0)).toMatch(/officers/);
+    expect(hintText('longLines', 0)).toBeNull();
+    expect(hintText('longLines', 1)).toMatch(/To fix/);
+    for (const cause of ['dealDays', 'cheapStand', 'noHookup', 'weather'] as const) expect(hintText(cause, 1)).toBeNull();
+  });
+  it('says what is left of a low mood only when the causes do not make it up', () => {
+    expect(restText(stand({ mood: 98 }))).toBe('Nothing weighs on it. About 2 in 100 stands leave every winter whatever the fair does.');
+    expect(restText(stand({ mood: 60 }))).toMatch(/^It comes down to what the stand takes home against what it needs/);
+    expect(restText(stand({ mood: 60, causes: [{ cause: 'commission', points: 38 }] }))).toBeNull();
+    expect(restText(stand({ mood: 60, causes: [{ cause: 'commission', points: 20 }] }))).toMatch(/^The rest /);
+  });
+  it('uses no em dash and never the word dear', () => { expect(JSON.stringify(words)).not.toMatch(/\u2014|\bdear\b/i); });
+  it('orders the stands by name, by mood or by sales, with numbers in names as numbers', () => {
+    const list = [stand({ id: 1, name: 'Tacos 10', mood: 50, today: { sales: 5, share: 1 } }), stand({ id: 2, name: 'Tacos 2', mood: 90, today: { sales: 9, share: 1 } }), stand({ id: 3, name: 'Beer', mood: 70, today: { sales: 7, share: 1 } })];
+    expect(orderStands(list, 'name').map((s) => s.id)).toEqual([3, 2, 1]);
+    expect(orderStands(list, 'mood').map((s) => s.id)).toEqual([1, 3, 2]);
+    expect(orderStands(list, 'sales').map((s) => s.id)).toEqual([2, 3, 1]);
+  });
+});
+
+describe('the panel of the stands', () => {
+  for (const phone of [false, true]) it(`opens on a list of every stand, shows one, goes back and closes${phone ? ', on a phone' : ''}`, () => {
+    const v = visit('seed=1&start=today&day=3&clock=13', phone);
+    expect(v.open()).toBe(false);
+    v.button.press();
+    expect(v.open()).toBe(true);
+    expect(v.rows()).toHaveLength(134);
+    expect(v.panel.textContent).toContain(words.labels.tie);
+    v.pick(20);
+    const s = v.day.foodStands.stands.find((x) => x.id === 20)!;
+    expect(v.rows()).toHaveLength(0);
+    for (const said of [s.name, 'grade', formatMoney(s.today.sales), formatMoney(s.season.share), moodText(s.mood!), backText(s.mood!)]) expect(v.panel.textContent).toContain(said);
+    expect(v.page.active).toBe(v.back());
+    v.back().press();
+    expect(v.rows()).toHaveLength(134);
+    expect(v.page.active!.dataset.stand).toBe('20');
+    v.escape(v.page.active!);
+    expect(v.open()).toBe(false);
+    expect(v.page.active).toBe(v.button);
+    v.button.press(); v.panel.querySelector('.shut').press();
+    expect(v.open()).toBe(false);
+  });
+  it('follows the clock and does not stop it', () => {
+    const v = visit('seed=1&start=today&day=3');
+    v.day.play(); v.button.press(); v.pick(20);
+    const now = (): boolean => v.panel.textContent.includes(words.labels.hour);
+    expect(now()).toBe(true);
+    expect(v.day.clock.playing).toBe(true);
+    expect(v.panel.textContent).toContain(words.labels.waiting);
+    const seen = new Set<string>();
+    while (!v.day.over) { v.view.tick(1); seen.add(v.panel.querySelector('[data-today]').textContent); expect(v.panel.querySelector('[data-back]')).toBeTruthy(); }
+    expect(seen.size).toBeGreaterThan(50);
+    expect(v.panel.querySelector('[data-today]').textContent).toBe(formatMoney(v.day.foodStands.stands.find((x) => x.id === 20)!.today.sales));
+    expect(v.panel.textContent).toContain(words.labels.over);
+    // The day's whole is left, without an hour or a line.
+    expect(now()).toBe(false);
+    expect(v.panel.textContent).not.toContain(words.labels.lineNote);
+  });
+  it('keeps the keyboard on the stand it was on when an hour passes', () => {
+    const v = visit('seed=1&start=today&day=3');
+    v.button.press();
+    v.rows()[30]!.focus();
+    const id = v.page.active!.dataset.stand;
+    v.day.play(); while (v.day.clock.hour < 1.5) v.view.tick(1);
+    expect(v.page.active!.dataset.stand).toBe(id);
+    expect(v.panel.contains(v.page.active)).toBe(true);
+  });
+  it('shares the left side with the panels there, and a phone with all of them', () => {
+    expect(LEFT).toContain('day-stands');
+    const wide = visit('seed=1'), shown = (v: typeof wide, id: string): boolean => v.page.get(id).classList.contains('open');
+    wide.button.press(); wide.page.get('day-changes-open').press();
+    expect([wide.open(), shown(wide, 'day-changes')]).toEqual([false, true]);
+    const phone = visit('seed=1', true);
+    phone.page.get('day-hour-open').press(); phone.button.press();
+    expect([phone.open(), shown(phone, 'day-hour')]).toEqual([true, false]);
+  });
+  it('says nothing of a break-in on the evening before, and marks the stand in the list and in its panel from the morning on', () => {
+    const v = visit(`${BROKEN}&day=2&clock=23`), said = /broken into/i;
+    v.button.press();
+    expect(v.panel.textContent).not.toMatch(said);
+    v.day.open(2); v.view.changed();
+    const hit = v.rows().filter((r) => said.test(r.textContent));
+    expect(hit).toHaveLength(1);
+    const id = Number(hit[0]!.dataset.stand);
+    v.pick(id);
+    expect(v.panel.textContent).toContain('Broken into overnight, found on Day 3, Fri');
+    expect(v.panel.textContent).toContain('with what this morning found');
+    v.day.open(1); v.view.changed();
+    expect(v.panel.textContent).not.toMatch(said);
+    v.day.goTo(HOURS); v.view.changed();
+    expect(v.panel.textContent).not.toMatch(said);
+  });
+  it('says before the first day is over that no mood is known yet', () => {
+    const v = visit('seed=1'); v.button.press(); v.pick(v.day.foodStands.stands[0]!.id);
+    expect(v.panel.textContent).toContain(words.labels.noMood);
+    expect(v.panel.textContent).not.toMatch(/in 100|of 100/);
+  });
+  it('says that outdoor stands cannot sell in a storm, and only those', () => {
+    let checked = 0;
+    for (let seed = 1; seed < 40 && !checked; seed++) for (const c of new DayController(readDay(`?seed=${seed}`).settings).contexts) if (c.weather === 'storm' && !checked) {
+      const v = visit(`seed=${seed}&start=today&day=${c.day + 1}`); v.day.goTo(c.stormFrom + 1); v.view.changed(); v.button.press();
+      for (const side of [0, 1]) { const s = v.day.foodStands.stands.find((x) => x.side === side)!; v.pick(s.id); if (side === 0) expect(s.hour.sales).toBeCloseTo(0, 6); expect(v.panel.textContent.includes(words.labels.storm)).toBe(side === 0); v.back().press(); }
+      checked++;
+    }
+    expect(checked).toBe(1);
+  });
+});

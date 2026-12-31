@@ -1,15 +1,13 @@
 import type { FaultView } from '@sim/core/types.ts';
 import { CROWD } from '../crowd/settings.ts';
 import map from '../grounds/map.json';
-import { plainGrade, standName } from '../grounds/stands.ts';
+import { plainGrade, spokenSign, standName } from '../grounds/stands.ts';
 import { STYLE } from '../grounds/style.ts';
 import words from './faults.json';
 import { DAY } from './settings.ts';
 
 /** The simulation's zone that a zone of the map is counted in, or -1. */
 const zoneOf = (id: string | null | undefined): number => { const i = DAY.zones.indexOf(id ?? ''); return i >= 0 ? i : (CROWD.zones as Record<string, number>)[id ?? ''] ?? -1; };
-/** A name in capitals as it reads in a sentence: LEMON STOP as Lemon Stop. */
-const spoken = (sign: string): string => sign.toLowerCase().replace(/(^|[\s&-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
 const fill = (text: string, name: string): string => text.replace('{name}', name);
 const eachZone = <T>(list: (zone: number) => T[]): T[][] => DAY.zones.map((_, zone) => list(zone));
 
@@ -23,7 +21,7 @@ let number = 0;
 const stands = map.foodLots.filter((r) => r.kind !== 'indoor').flatMap((r) => Array.from({ length: r.count }, () => ({ zone: zoneOf(r.zone), sign: standName(number++, plainGrade(), map.signs.stands) })));
 
 /** The outdoor food stands of each zone, by the name on their signs. */
-export const STANDS_IN: readonly (readonly string[])[] = eachZone((zone) => stands.filter((s) => s.zone === zone).map((s) => fill(words.stand, spoken(s.sign))));
+export const STANDS_IN: readonly (readonly string[])[] = eachZone((zone) => stands.filter((s) => s.zone === zone).map((s) => fill(words.stand, spokenSign(s.sign))));
 
 /** The restrooms of each zone, by the building they are in. */
 export const RESTROOMS: readonly (readonly string[])[] = eachZone((zone) => [...new Set(map.guestServices.filter((s) => s.kind === 'restroom' && zoneOf(s.zone) === zone).map((s) => {

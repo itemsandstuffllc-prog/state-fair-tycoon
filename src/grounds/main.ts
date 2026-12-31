@@ -37,7 +37,7 @@ import data from './map.json';
 
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const canvas = get<HTMLCanvasElement>('view'), labels = get('labels'), tip = get('tip'), found = get('found'), find = get<HTMLInputElement>('find');
-const settings = STYLE.camera, map = withPlots(sceneMap(readMap(data))), { frame } = map.bounds, places = placesOf(map);
+const settings = STYLE.camera, map = withPlots(sceneMap(readMap(data))), { frame } = map.bounds, places = placesOf(map, gradeSetting(location.search));
 const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const screen: Screen = { width: innerWidth, height: innerHeight };
 const limits = (): Limits => ({ width: frame.width, height: frame.height, aspect: screen.width / screen.height });
@@ -186,7 +186,7 @@ canvas.addEventListener('wheel', (e) => { e.preventDefault(); go(zoomView(goal, 
 addEventListener('keydown', (e) => {
   if (e.key === ' ' && e.target === canvas) { e.preventDefault(); return panels.toggle(); }
   if (e.key === 'Enter' && e.target === canvas) { e.preventDefault(); return tapZone([screen.width / 2, screen.height / 2]); }
-  if (e.key === 'Escape' && e.target === canvas) return panels.showZone(null);
+  if (e.key === 'Escape' && e.target === canvas) { panels.showZone(null); return panels.closeSheet('day-stands'); }
   const action = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!action || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, select, dialog')) return;
   e.preventDefault();

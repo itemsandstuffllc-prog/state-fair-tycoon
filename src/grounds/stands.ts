@@ -116,6 +116,9 @@ export function standName(index: number, grade: Grade, names: readonly { sign: s
   return order.length ? pick(order, index) : '';
 }
 
+/** A name in capitals as it reads in a sentence: LEMON STOP as Lemon Stop. */
+export const spokenSign = (sign: string): string => sign.toLowerCase().replace(/(^|[\s&-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
+
 /** A step of about three eighths of a list that visits every place in it once. */
 function stepFor(length: number): number {
   const shared = (a: number, b: number): number => (b ? shared(b, a % b) : a);

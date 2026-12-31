@@ -22,6 +22,8 @@ import { faultsIn, queued, toChange } from './orders.ts';
 import type { Given, Order } from './orders.ts';
 import { booksSoFar, easeReading, readHour } from './readings.ts';
 import type { Reading } from './readings.ts';
+import { standBook } from './stands.ts';
+import type { StandBook } from './stands.ts';
 import { storyOf } from './story.ts';
 import { effectsOf } from './weather-effects.ts';
 import { easeZone, zonesIn } from './zone-hour.ts';
@@ -71,6 +73,10 @@ export class DayController {
   private states: DayState[] = [];
   /** The day's books at the end of the last hour played. */
   private books: DayResult | null = null;
+  /** The books an hour before those. */
+  private booksWere: DayResult | null = null;
+  /** The stands as they were last worked out, until an hour is played or the day ends. */
+  private standsNow: { over: boolean; book: StandBook } | null = null;
   private readonly step: typeof advanceHour;
 
   /** Sets up the season the settings give. `step` plays an hour, and is there so a test can watch it. */
@@ -108,6 +114,13 @@ export class DayController {
 
   /** The numbers of a zone to show at this moment, in step with those of the whole fair. Null at 9:00. */
   zoneShown(zone: number): ZoneHour | null { const now = this.zones.at(-1)?.[zone]; return now ? easeZone(this.zones.at(-2)?.[zone], now, inHour(this.clock.hour)) : null; }
+
+  /** Every food stand as the player may know it after the last hour played. It is worked out when somebody asks, and stays the same until the next hour, or the end of the day. A night is in it from the morning after. */
+  get foodStands(): StandBook {
+    const { over } = this;
+    if (this.standsNow?.over !== over) this.standsNow = { over, book: standBook({ opening: this.opening, policy: this.policy, days: this.before[this.day]!.days, books: this.books, was: this.booksWere, crowd: this.crowds.at(-1) ?? null, over, board: boardOf(this.state) }) };
+    return this.standsNow.book;
+  }
 
   /** The list of opening week as it will stand with the orders that are waiting, or null when the rules have none. */
   private get planned(): FaultBoard | null { return boardOf(this.state, coreOrders(this.waiting(), this.state)); }
@@ -193,7 +206,8 @@ export class DayController {
     this.readings = [];
     this.crowds = [];
     this.zones = [];
-    this.books = null;
+    this.books = this.booksWere = null;
+    this.standsNow = null;
     this.stories = [];
     this.queue = [];
     this.done = [];
@@ -271,7 +285,9 @@ export class DayController {
       this.readings.push(reading);
       this.crowds.push(crowd);
       this.zones.push(zonesIn(was, this.state, crowd, reading, { before: this.books, after: books }));
+      this.booksWere = this.books;
       this.books = books;
+      this.standsNow = null;
       this.stories.push(storyOf({
         reading, before: this.readings.at(-2) ?? null, weather: this.context, concert: inputs.hallGuests, show: now.show, closeHour: now.closeHour,
         changes: orders, incidents: now.incidents.filter((i) => i.hour === reading.hour), effects: effectsOf(was, this.state, crowd, change),
