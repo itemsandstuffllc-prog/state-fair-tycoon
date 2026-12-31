@@ -1,5 +1,5 @@
 import { setUpCredits } from '../credits.ts';
-import { followDay, keepAddress, planAddress, readDay, seasonAddress } from '../day/address.ts';
+import { followDay, keepAddress, planAddress, readDay, seasonAddress, standAsked, withoutStand } from '../day/address.ts';
 import { DayController } from '../day/controller.ts';
 import { setUpNews } from '../day/news.ts';
 import { showNow, showShare } from '../day/show.ts';
@@ -282,9 +282,9 @@ function clearOf(): { middle: Point; covers(at: Point): boolean } {
 }
 
 /** Flies to a thing so that it stands in the part of the screen that the panel leaves free. A view that is close enough keeps its height, but a hall is shown whole. */
-function showTarget(t: Target): void {
+function showTarget(t: Target, now = false): void {
   const wide = Math.max(1, 1 / limits().aspect), box = boxOf(t.ring), { middle } = clearOf(), there = { ...goal, x: t.x, z: t.z, height: t.kind === 'hall' ? Math.min(STANDS.press.far, Math.max(box.length, box.width) * STANDS.press.hall * wide) : Math.min(goal.height, STANDS.press.near * wide) };
-  go(panView(there, middle[0] - screen.width / 2, middle[1] - screen.height / 2, screen, settings));
+  go(panView(there, middle[0] - screen.width / 2, middle[1] - screen.height / 2, screen, settings), now);
 }
 
 /** Opens the panel of the stands on what is pressed: a stand, a game stall, or a hall with stands in it by its roof, its walls or its marker. True when there was something to press. An empty lot only tells what it is. */
@@ -321,15 +321,20 @@ function showFound(): Place[] {
   return list;
 }
 
+/** Opens the panel of the stands on a food stand and brings the stand into view. With `now` the view is there at once. */
+function openStand(id: number, keys: boolean, now = false): void {
+  const pick: StandPick = { kind: 'stand', id }, target = targetOf(pick);
+  if (zoneOpen >= 0) panels.showZone(null);
+  panels.showStand(pick, keys);
+  if (target) showTarget(target, now);
+}
+
 /** Flies to a place that was found. A food stand opens its panel too, and the keyboard goes there when it made the choice. */
 function choose(p: Place, keys: boolean): void {
   find.value = p.name;
   found.hidden = true;
   if (p.stand !== undefined) {
-    const pick: StandPick = { kind: 'stand', id: p.stand }, target = targetOf(pick);
-    if (zoneOpen >= 0) panels.showZone(null);
-    panels.showStand(pick, keys);
-    if (target) showTarget(target);
+    openStand(p.stand, keys);
     if (!keys) canvas.focus({ preventScroll: true });
     return;
   }
@@ -481,6 +486,18 @@ function open(): void {
   run();
 }
 
+/**
+ * Opens the stand that the page's address asks for, as Find a place does, and takes it off the address, so that it is read this once. A stand that is not on
+ * the map is passed over. It comes after the news of the night and the lists that open by themselves: the player asked for this one. The keyboard stays where it is.
+ */
+function arriveAtStand(): void {
+  const query = location.search, id = standAsked(query), place = id === null ? undefined : places.find((p) => p.stand === id), rest = withoutStand(query);
+  if (rest !== query) keepAddress(rest);
+  if (!place) return;
+  find.value = place.name;
+  openStand(place.stand!, false, true);
+}
+
 /** Runs the loop, but only while the page can be seen. The clock carries on from where it stood. */
 function run(): void {
   cancelAnimationFrame(running);
@@ -496,4 +513,5 @@ get('fair-name').textContent = map.fair;
 get('fair-level').textContent = onLevel(day.settings.level);
 document.title = `The grounds of the ${map.fair}: State Fair Tycoon`;
 get<HTMLDetailsElement>('legend').open = innerWidth > 900 && innerHeight > 620;
+arriveAtStand();
 setTimeout(open, 30);

@@ -1,5 +1,5 @@
 import { TUNABLES as T } from '@sim/tunables.ts';
-import { dayAddress } from './day/address.ts';
+import { dayAddress, openingStand } from './day/address.ts';
 import type { KeptOrder } from './day/faults.ts';
 import { linesOf, sortRows, totalsOf } from './day/stand-books.ts';
 import type { StandLines } from './day/stand-books.ts';
@@ -97,7 +97,7 @@ function detailOf(s: SeasonStand, { settings, season: { days } }: SeasonRun, ord
     el('p', {}, `${capital(s.food)}, ${fill(W.grade, { grade: String(s.grade + 1) })}, ${data.lots[s.lot]}. ${W.owner}`),
     note(placeText(s)),
     ...s.nights.map(({ day, cost }) => el('p', {}, `${fill(S.night, { day: formatDay(day, days[day]!.dow) })} ${brokenText(s.name, cost)}`)),
-    ...(spot ? [el('p', {}, el('a', { href: lookingAt(dayAddress(settings, days.at(-1)!.day, orders), spot, innerWidth / innerHeight) }, S.link))] : []),
+    ...(spot ? [el('p', {}, el('a', { href: openingStand(lookingAt(dayAddress(settings, days.at(-1)!.day, orders), spot, innerWidth / innerHeight), s.id) }, S.link))] : []),
     el('div', { class: 'lists' },
       el('section', {}, el('h3', {}, W.statement), statement(s), note(fill(W.split, { kind: s.kind.toLowerCase() }))),
       el('section', {},

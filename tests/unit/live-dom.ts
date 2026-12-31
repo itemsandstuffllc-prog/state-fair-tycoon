@@ -19,6 +19,8 @@ export class Live extends Fake {
   constructor(tag: string, page: LivePage) { super(tag); this.page = page; }
 
   get id(): string { return this.attributes.get('id') ?? ''; }
+  /** All that is in it, text too, as a browser lists it. */
+  get childNodes(): readonly unknown[] { return this.children; }
   override setAttribute(name: string, value: string): void {
     super.setAttribute(name, value);
     if (name === 'class') for (const n of value.split(' ')) this.classes.add(n);

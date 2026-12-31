@@ -4,7 +4,7 @@ import { ownStandCount } from '@sim/core/site.ts';
 import { rateFor } from '@sim/core/vendors.ts';
 import { houseRules } from '@sim/core/balance.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
-import { readDay } from '../../src/day/address.ts';
+import { readDay, standAsked } from '../../src/day/address.ts';
 import { DayController } from '../../src/day/controller.ts';
 import type { KeptOrder } from '../../src/day/faults.ts';
 import { linesOf, sortRows, termsOf } from '../../src/day/stand-books.ts';
@@ -236,6 +236,8 @@ describe('the way to a stand on the grounds', () => {
       v.press(s.id);
       const link = v.detail(s.id).querySelector('a'), query = `?${link.attributes.get('href')!.split('?')[1]!}`, asked = readDay(query), { at, height } = readAddress(query);
       expect(link.textContent).toBe(words.season.link);
+      // The page opens on the stand of this very row.
+      expect(standAsked(query)).toBe(s.id);
       expect([asked.settings, asked.day, asked.orders]).toEqual([run.settings, LAST, orders]);
       expect(height).toBeGreaterThan(20); expect(at![0]).toBeGreaterThan(0); expect(at![0]).toBeLessThan(frame.width); expect(at![1]).toBeLessThan(frame.height);
       const row = map.foodLots.find((r) => r.id === s.at!.row)!, hall = map.buildings.find((b) => b.id === s.at!.building), near: number[][] = hall ? hall.polygon : (row as { line: number[][] }).line;
