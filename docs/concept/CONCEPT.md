@@ -2945,6 +2945,57 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Left out: a cleared plan lists the days it clears, so changing
     manager on the season page can bring back that manager's themes
     on other days.
+137. **Game stalls with books of their own (December 31, overnight
+    and morning).** Alex asked on December 30 to "see sales of each
+    vendor and game booth - p and l statement". Food stands had
+    that since item 132. The page drew game stalls, but the
+    simulation had none, so they needed rules first:
+    `design/balance/addendum-14-games.md`, a new rule of the game
+    named `games`, off in every older run, with every older table
+    byte for byte the same.
+    The rules. The carnival runs the stalls under its contract and
+    the player decides nothing about them yet. Guests in a stall's
+    zone want to play, teens the most and seniors the least, more
+    in the evening, half as much in rain, not in a storm or after
+    closing. What they want is split over the stalls of the zone by
+    kind. A full stall loses the rest. Out of a stall's sales come
+    prizes, crew and the fair's share, 35% as for rides, and the
+    carnival keeps what is left. It is new spending and changes no
+    mood, no evening and nothing else.
+    The stalls. Today's fair has the 13 the page drew. The run-down
+    fair's smaller carnival has 6, and the others are bare ground.
+    Eight kinds with their own price, places, round, prizes and
+    crew. Every number is my proposal and Alex's to change.
+    The size, first season, balanced manager on standard, 1,000
+    seeds: the fair's share is $13,800 at the run-down fair and
+    $49,400 at today's, inside the $10,000 to $15,000 and $45,000
+    to $60,000 I proposed. That is about 3 plays for every 100
+    guests at today's fair.
+    The page. A stall can be pressed or found by name. Its panel
+    has what a play costs, how the hour stands, plays and sales
+    this hour and today, plays lost while it was full, and a profit
+    and loss statement. "The books" lists the stalls under the food
+    stands. The season page has their whole season, and a row's
+    link opens the grounds on the stall (address key `stall`). The
+    totals are the day's and the season's games line to the cent.
+    The income lists name the fair's share and the house rules have
+    a sentence for the rule.
+    Also fixed, behind the same rule: a closing show was booked as
+    gone up when the crowd had been sent home or every zone was
+    closed before its hour. It is called off now, at the cost of a
+    show called off for rain.
+    What moved. The older level goals were measured again with the
+    stalls on: the same 35 of 41 are hit. Hard got a little easier:
+    the lender ends 20.4% of the balanced manager's runs at the
+    run-down fair, where it was 22.8%; the goal is 20% to 30%.
+    Open for Alex. Whether this is the right size, or the stalls
+    should look busier in their books. Whether hard should be
+    brought back up. Two stalls of the same game in one zone always
+    have identical books, because plays are split by kind. Two
+    stalls cost the carnival a little. Whether the player should
+    get a say over stalls, and whether guests should like them.
+    Known and left: on a phone the season page is 7 pixels too wide
+    from the food table.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
