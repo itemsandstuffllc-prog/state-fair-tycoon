@@ -1,20 +1,20 @@
 fair,stall,kind,plays,sales $,% of all sales,the fair's share $,the carnival keeps $,plays lost,open hours,full hours
-the run-down fair,midway-main-1,water-race,1668,8340,21.2,2920,130,0,164.7,0
-the run-down fair,midway-main-2,balloons,1572,7860,19.9,2750,1640,0,164.7,0
-the run-down fair,little-acorn-land-1,duck-pond,1797,7190,18.2,2520,260,0,164.7,0
-the run-down fair,midway-main-3,bottles,1432,7160,18.2,2510,250,0,164.7,0
-the run-down fair,midway-small-1,pony-dash,1354,5420,13.7,1900,650,0,164.7,0
-the run-down fair,little-acorn-land-2,star-toss,1724,3450,8.7,1210,-70,0,164.7,0
-today's fair,midway-main-1,water-race,2965,14820,10.5,5190,3180,0,164.5,0
-today's fair,midway-main-2,balloons,2792,13960,9.9,4890,4390,0,164.5,0
-today's fair,midway-small-2,balloons,2792,13960,9.9,4890,4390,0,164.5,0
-today's fair,midway-main-4,three-games,2783,13910,9.9,4870,2190,0,164.5,0
-today's fair,little-acorn-land-4,pony-dash,3407,13630,9.7,4770,4510,0,164.7,0
-today's fair,little-acorn-land-1,duck-pond,3163,12650,9,4430,1900,0,164.7,0
-today's fair,midway-main-3,bottles,2391,11950,8.5,4180,1690,151,164.5,17.4
-today's fair,little-acorn-land-3,bottles,2263,11320,8,3960,1500,0,164.7,0
-today's fair,midway-small-1,pony-dash,2409,9640,6.8,3370,2630,0,164.5,0
-today's fair,midway-small-3,prize-patch,1640,8200,5.8,2870,160,0,164.5,0
-today's fair,little-acorn-land-2,star-toss,3029,6060,4.3,2120,1310,0,164.7,0
-today's fair,midway-main-6,star-toss,2851,5700,4,2000,1130,0,164.5,0
-today's fair,midway-main-5,duck-pond,1328,5310,3.8,1860,-300,0,164.5,0
+the run-down fair,little-acorn-land-1,duck-pond,6469,25880,24,9060,5870,24,164.7,5.2
+the run-down fair,midway-main-1,water-race,5147,25730,23.8,9010,8300,462,164.7,23.2
+the run-down fair,midway-main-2,balloons,3519,17600,16.3,6160,6020,48,164.7,14.4
+the run-down fair,midway-small-1,pony-dash,3792,15170,14,5310,5230,382,164.7,25.5
+the run-down fair,midway-main-3,bottles,2734,13670,12.7,4790,2200,302,164.7,25.2
+the run-down fair,little-acorn-land-2,star-toss,4961,9920,9.2,3470,3360,0,164.7,0
+today's fair,little-acorn-land-1,duck-pond,9731,38920,12.2,13620,9780,974,164.7,69.4
+today's fair,midway-main-1,water-race,7225,36120,11.3,12640,13190,2206,164.5,45
+today's fair,midway-small-2,balloons,6171,30860,9.6,10800,11990,1727,164.5,42.3
+today's fair,midway-main-2,balloons,5230,26150,8.2,9150,9870,751,164.5,37
+today's fair,little-acorn-land-3,bottles,5118,25590,8,8960,5780,1181,164.7,87.6
+today's fair,little-acorn-land-4,pony-dash,6038,24150,7.6,8450,9450,420,164.7,59.8
+today's fair,midway-small-3,prize-patch,4379,21900,6.8,7660,3580,353,164.5,33.5
+today's fair,little-acorn-land-2,star-toss,10711,21420,6.7,7500,9460,0,164.7,6.4
+today's fair,midway-small-1,pony-dash,5317,21270,6.6,7440,8100,1698,164.5,48.2
+today's fair,midway-main-4,three-games,4039,20200,6.3,7070,4890,251,164.5,32.1
+today's fair,midway-main-6,star-toss,9949,19900,6.2,6960,8650,70,164.5,20.4
+today's fair,midway-main-3,bottles,3771,18850,5.9,6600,3760,1317,164.5,47.2
+today's fair,midway-main-5,duck-pond,3628,14510,4.5,5080,2460,0,164.5,12.8

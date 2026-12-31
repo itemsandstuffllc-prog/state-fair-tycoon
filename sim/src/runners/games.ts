@@ -23,7 +23,7 @@ const LINES = ['plays', 'sales', 'prizes', 'crew', 'fairShare', 'keeps'] as cons
 function stallsLab(): Part {
   const contracts = T.rides.contracts.map((c) => ({ c, list: gameStalls({ rides: Array(c.rides) }) }));
   return { metrics: {}, tables: [
-    { id: '109_game_kinds', title: 'The kinds of game stall', columns: ['kind', 'a play $', 'at once', 'minutes a round', 'most plays an hour', 'prizes, % of sales', 'crew', 'pull: families', 'adults', 'seniors', 'teens'], rows: GAME_KINDS.map((k) => { const x = KINDS[k]; return [k, x.price, x.places, x.minutes, mostPlays(k), pc(x.prizes, 0), x.crew, ...x.pull]; }), note: "Every number is a design choice, overseer's proposal of December 30." },
+    { id: '109_game_kinds', title: 'The kinds of game stall', columns: ['kind', 'a play $', 'at once', 'minutes a round', 'most plays an hour', 'prizes, % of sales', 'crew', 'pull: families', 'adults', 'seniors', 'teens'], rows: GAME_KINDS.map((k) => { const x = KINDS[k]; return [k, x.price, x.places, x.minutes, fix(mostPlays(k)), pc(x.prizes, 0), x.crew, ...x.pull]; }), note: "Every number is a design choice, overseer's proposal of December 30, but for those that Addendum 15 set anew. Table 117 has them side by side." },
     { id: '110_game_stalls', title: 'The stalls each carnival brings, by ride area', columns: ['carnival', 'rides', 'stalls', ...T.games.areas.map((a) => a.id)], rows: contracts.map(({ c, list }) => [c.name, c.rides, list.length, ...T.games.areas.map((a) => list.filter((x) => x.area === a.id).map((x) => x.kind).join(', '))]), note: "The run-down fair opens with the budget carnival and today's fair with the major one." },
   ] };
 }
