@@ -35,17 +35,17 @@ const season = (s: FairState, share = 1, change: Partial<Policy> = {}): SeasonRe
 test('there are three levels, and each has a number for everything a level can change', () => {
   assert.deepEqual([...LEVELS], ['easy', 'standard', 'hard']); assert.deepEqual(Object.keys(T.levels).sort(), [...LEVELS].sort());
   for (const level of LEVELS) assert.deepEqual(Object.keys(T.levels[level]), Object.keys(STANDARD));
-  assert.deepEqual({ ...STANDARD }, { moreMisses: 0, interest: 0, unrest: 1, breakdowns: 1, repairHours: 1, repairBill: 1, finds: 1, room: 0, trusted: 0, stayHome: 1 }, 'standard adds nothing and multiplies by one');
+  assert.deepEqual({ ...STANDARD }, { moreMisses: 0, interest: 0, unrest: 1, breakdowns: 1, repairHours: 1, repairBill: 1, finds: 1, room: 0, trusted: 0, stayHome: 1, themes: 1 }, 'standard adds nothing and multiplies by one');
 });
-test('easy is kinder in the five things the designer named and hard is harsher in the five, and neither touches the rest', () => {
+test('easy is kinder in the five things the designer named and hard is harsher in the five and keeps the older theme cards, and neither touches the rest', () => {
   const differ = (level: LevelNumbers) => (Object.keys(STANDARD) as LevelNumber[]).filter((k) => level[k] !== STANDARD[k]).sort();
-  assert.deepEqual(differ(EASY), ['breakdowns', 'finds', 'moreMisses', 'room', 'unrest']); assert.deepEqual(differ(HARD), ['breakdowns', 'finds', 'interest', 'repairBill', 'repairHours', 'stayHome', 'trusted', 'unrest']);
+  assert.deepEqual(differ(EASY), ['breakdowns', 'finds', 'moreMisses', 'room', 'unrest']); assert.deepEqual(differ(HARD), ['breakdowns', 'finds', 'interest', 'repairBill', 'repairHours', 'stayHome', 'themes', 'trusted', 'unrest']);
   assert.equal(EASY.moreMisses, 1); assert.ok(EASY.room > 0); for (const k of ['breakdowns', 'finds', 'unrest'] as const) assert.ok(EASY[k] > 0 && EASY[k] < 1, k);
-  for (const k of ['breakdowns', 'finds', 'repairBill', 'repairHours', 'stayHome', 'unrest'] as const) assert.ok(HARD[k] > 1, k); assert.ok(HARD.interest > 0 && HARD.trusted > 0);
+  for (const k of ['breakdowns', 'finds', 'repairBill', 'repairHours', 'stayHome', 'unrest'] as const) assert.ok(HARD[k] > 1, k); assert.ok(HARD.interest > 0 && HARD.trusted > 0); assert.equal(HARD.themes, 0);
 });
 test('a fair on standard, or with no level said, carries no mark of it and has the numbers of standard', () => {
   assert.deepEqual(fair('standard'), fair()); assert.ok(!('level' in fair()) && !('level' in openDay(fair(), plan(fair()), beginSeason(fair(), plan(fair()))).inputs));
-  assert.deepEqual([...RULES_BEFORE_LEVELS], [...RULES_BEFORE_NIGHTS, 'nights']); assert.deepEqual([...GAME_RULES], [...RULES_BEFORE_LEVELS]);
+  assert.deepEqual([...RULES_BEFORE_LEVELS], [...RULES_BEFORE_NIGHTS, 'nights']); assert.deepEqual([...GAME_RULES], [...RULES_BEFORE_LEVELS, 'calendar']);
   assert.equal(levelOf({}), STANDARD); assert.equal(levelOf({ level: 'standard' }), STANDARD); assert.equal(levelOf(fair('hard')), HARD); assert.equal(levelOf(fair('easy')), EASY);
   assert.deepEqual(levelOf(only(['interest'])), { ...STANDARD, interest: HARD.interest }); assert.equal(only(['interest']).loan.payment, fair('hard').loan.payment); assert.equal(only(['finds']).loan.payment, fair().loan.payment);
   for (const bad of ['Hard', 'constructor', '']) assert.throws(() => fair(bad as Level), /no level called/);

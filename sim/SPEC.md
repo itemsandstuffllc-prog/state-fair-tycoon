@@ -913,3 +913,50 @@ All are design choices of the addendum.
 132 to 134 came that afternoon. On easy, on the same seeds: 132 the first season with no security ends at most $25,000 above the balanced manager's, and 133 it ends at least $2.0M under him over six seasons and is ended more often. On hard: 134 a price a tenth over the worth loses at least $5,000 in the first season at both fairs.
 
 They are ranges to steer by and not caps.
+
+## Addendum 13: theme days that pay their way, and managers with a calendar (December 30)
+
+The designer's words, the measurements and the reasons are in `../design/balance/addendum-13-calendar.md`. This section says how the simulation does it. One switch, `balance.calendar`, does both parts. It is off in the simulation and part of `GAME_RULES`. **With it off every earlier file must come out byte for byte the same,** and the tables of this addendum play it off and on over `RULES_BEFORE_CALENDAR`, the game's eight rules as they were. Its name is `CALENDAR_RULE` in `src/core/balance.ts` and is not in the type `BalanceSwitch` yet, because the game keeps a sentence for every name in that type.
+
+### N1. The cards
+`themes.now` in `src/tunables.ts` has what takes the place of a card's older numbers in `themes.cards`. Those stay as they were.
+
+| Card | Number | Before | With the rule |
+|---|---|---|---|
+| Family Discount Day | `pays`: families, adults, seniors, teens | 0.7, 0.88, 0.95, 0.92 | 0.9, 0.95, 0.98, 0.97 |
+| Senior Day | `bring.per`, paying guests for each extra senior | 0.25 | 1.5 |
+| Kids Day | `cost` | $6,000 | $1,000 |
+| Veterans and Military Day | `cost` | $5,000 | $2,000 |
+| | `pays` | 0.98, 0.93, 0.9, 1 | 0.99, 0.95, 0.92, 1 |
+| Charity Drive Day | `pays` | 0.87, 0.87, 0.9, 0.88 | 0.91, 0.91, 0.93, 0.92 |
+| Free Morning | `morning.free`, share of the morning's guests let in free | 0.35, `promotions.freeMorningEligible` | 0.23 |
+| Cause Day | `lift`, every group | 0 | 0.003 |
+
+College Student Day and Sensory Friendly Morning have no number here. The points a card gives, who gets in free, the hours, the rides and what a card does to the evening do not change.
+
+Three things about the extra guests hold for every card while the rule is on:
+- **They come for the card, and not because the day is big.** The share is of a weekday's crowd: it is divided by the day's own `demand.dayOfWeek`, 1 on Monday to Thursday, 1.25 on Friday, 1.55 on Saturday and 1.35 on Sunday.
+- **Past `themes.now.freshDays` themed days in a season (6) each brings fewer:** `(freshDays / days) ** fade`, with `fade` 0.1. The points do not thin for it. They have their cap.
+- **The new guests of a free morning thin like those of any other card,** when it is used again, on a big day and when the lots fill. Before they did not.
+
+`cardOf(id, rules)` gives a card and `themeFor(policy, day, rules)` the theme of a day. `rules` is `cardRules(state)`. Left out, a card has its older numbers. A day finds them in its own `DayInputs`.
+
+### N2. The levels
+`themes` in `levels` says how much of N1 a level gets, from 0 for none of it to 1 for all. It is 1 on easy and standard and 0 on hard, so a theme day on hard is what it was before. Between the two each number, and each of the three things above, goes that part of the way.
+
+### N3. The managers
+`CALENDARS` in `src/bots.ts` has a calendar for the balanced, the cautious and the greedy manager. The manager with no security has the balanced one's, and the default settings have none. A manager in `BOTS` puts it into his policy every season while the rule is on, and changes nothing else for it. So a policy with `calendar` all null, `dealDays` empty and `show` none plays the seasons of before.
+
+| | Themes | Food deals | Closing show |
+|---|---|---|---|
+| balanced, no security | Thu 2 Sensory Friendly Morning, Mon 6 College Student Day, Tue 7 Veterans and Military Day, Wed 8 Kids Day, Thu 9 Cause Day | both Thursdays | fireworks on both Fridays and Saturdays |
+| cautious | Thu 2 Sensory Friendly Morning, Mon 6 Cause Day, Tue 7 Veterans and Military Day | the second Thursday | none |
+| greedy | none | every day | none |
+
+`EVENT_BOTS`, `THEME_BOTS` and the sets built on them keep the calendars they had.
+
+### Extra experiments
+97 the numbers of the cards and what each does to a first season, 98 each card on every weekday and on the second Saturday, 99 a second run and calendars with one to twelve cards, 100 each card alone for six seasons, 101 calendars for the balanced manager, 102 to 108 the tables 90 to 96 again with the rule on. `node src/runners/addendum13.ts` runs only these and puts them into `results/`. Run it after `addendum12.ts`, never before.
+
+### Extra targets
+135 to 138 are the brief's A1 to A4, 139 to 141 its B1 to B3, and 142 and 143 the two warnings of B4. 144 to 171 are targets 113 to 134 measured again with the rule on, one for each. The older rows stay.

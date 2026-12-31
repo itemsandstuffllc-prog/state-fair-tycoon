@@ -21,6 +21,7 @@ import { runBalanceLab } from './balance.ts';
 import { runLaterLab } from './later.ts';
 import { runMoodLab } from './mood.ts';
 import { runShakedownLab } from './shakedown.ts';
+import { runCalendarLab } from './calendar.ts';
 import { runLevelsLab } from './levels.ts';
 import { runNightsLab } from './nights.ts';
 import { runOverchargeLab } from './overcharge.ts';
@@ -61,9 +62,9 @@ export function reputationValue(base: SeasonResult[]): number {
 
 export interface Lab { tables: Table[]; metrics: Record<string, number> }
 
-/** Every experiment. Addenda 5 to 12 run on their own fairs, so the earlier tables come out the same with or without them. `balance` off leaves out Addenda 7 to 12. */
+/** Every experiment. Addenda 5 to 13 run on their own fairs, so the earlier tables come out the same with or without them. `balance` off leaves out Addenda 7 to 13. */
 export function runLab(n = 1000, balance = true): Lab {
-  const labs = [runEarlierLab(n), runHoursLab(n), runLinesLab(n), runMoodLab(n), runActsLab(n), runGroundsLab(n), ...(balance ? [runBalanceLab(n), runLaterLab(n), runShakedownLab(n), runOverchargeLab(n), runNightsLab(n), runLevelsLab(n)] : [])];
+  const labs = [runEarlierLab(n), runHoursLab(n), runLinesLab(n), runMoodLab(n), runActsLab(n), runGroundsLab(n), ...(balance ? [runBalanceLab(n), runLaterLab(n), runShakedownLab(n), runOverchargeLab(n), runNightsLab(n), runLevelsLab(n), runCalendarLab(n)] : [])];
   return { tables: labs.flatMap((l) => l.tables), metrics: Object.assign({}, ...labs.map((l) => l.metrics)) };
 }
 

@@ -2,7 +2,7 @@
 
 Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has twelve parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 12 are Addenda 2 to 12, each with its own targets tables.
+The report has thirteen parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 13 are Addenda 2 to 13, each with its own targets tables.
 
 | part | targets | checks hit |
 |---|---|---|
@@ -18,6 +18,7 @@ The report has twelve parts. Part 1 is the spec and Addendum 1, run in the `toda
 | 10. Charging more than the fair is worth | 98 to 103 | 15 of 16 |
 | 11. The nights after closing, and the rules about teens | 104 to 112 | 17 of 17 |
 | 12. Three difficulty levels | 113 to 134 | 25 of 28 |
+| 13. Theme days that pay their way, and managers with a calendar | 135 to 171 | 35 of 41 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -3851,5 +3852,607 @@ The balanced manager on hard, 1000 seeds. "Before" is hard without its number fo
 | today's fair | default settings | 40 of 200 | 40 of 200 | 400,000 | 400,000 | 0.36 | 0.36 | 88 | 88 | 20 | 20 | 0.5 | 0.5 |
 | today's fair | greedy | 200 of 200 | 200 of 200 | 843,000 | 257,000 | -11.08 | -12.76 | 100 | 100 | 0 | 0 | 0 | 0 |
 | today's fair | no security | 200 of 200 | 200 of 200 | -411,000 | -450,000 | -4.79 | -4.88 | 100 | 100 | 0 | 0 | 0 | 0 |
+
+Ten seasons, 1000 seeds for the balanced manager and 200 for the others. A run has changed when anything in any of its seasons differs in the last digit.
+
+# Part 13. Addendum 13: theme days that pay their way, and managers with a calendar
+
+One rule, `balance.calendar`, off in every older run and part of the game's rules. It gives seven of the nine theme cards other numbers, which are in `themes.now` in `src/tunables.ts`, and the managers in `BOTS` a calendar of their own, which is in `CALENDARS` in `src/bots.ts`. On hard `levels.hard.themes` is 0, so every card there is as it was. The reasons are in `design/balance/addendum-13-calendar.md`.
+
+### The calendars
+
+| day | balanced and no security | cautious | greedy |
+|---|---|---|---|
+| Wednesday 1 | nothing | nothing | food deal |
+| Thursday 2 | Sensory Friendly Morning, food deal | Sensory Friendly Morning | food deal |
+| Friday 3 | fireworks | nothing | food deal |
+| Saturday 4 | fireworks | nothing | food deal |
+| Sunday 5 | nothing | nothing | food deal |
+| Monday 6 | College Student Day | Cause Day | food deal |
+| Tuesday 7 | Veterans and Military Day | Veterans and Military Day | food deal |
+| Wednesday 8 | Kids Day | nothing | food deal |
+| Thursday 9 | Cause Day, food deal | food deal | food deal |
+| Friday 10 | fireworks | nothing | food deal |
+| Saturday 11 | fireworks | nothing | food deal |
+| Sunday 12 | nothing | nothing | food deal |
+
+The default settings have an empty one.
+
+### The five managers before and now
+
+| fair | manager | level | season 1 net $, before | now | six seasons $M, before | now | lender ends it within six %, before | now | within ten %, before | now | loan paid by season six %, before | now | next fair within ten %, before | now |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| run-down | balanced | easy | 146,000 | 179,000 | 7.8 | 8.48 | 0.4 | 0.2 | 0.5 | 0.2 | 97.9 | 98.6 | 95.6 | 98.7 |
+| run-down | balanced | standard | 128,000 | 158,000 | 6.66 | 7.3 | 10 | 7 | 10 | 7 | 89.3 | 92.4 | 82.5 | 91 |
+| run-down | balanced | hard | 90,000 | 96,000 | 4.68 | 4.65 | 23.4 | 22.3 | 23.6 | 22.8 | 73.2 | 72.9 | 39.2 | 58.8 |
+| run-down | cautious | easy | 25,000 | 48,000 | 4.3 | 4.42 | 3.5 | 3 | 3.5 | 3 | 70 | 73.5 | 5.5 | 22.5 |
+| run-down | cautious | standard | 12,000 | 35,000 | 3.11 | 3.34 | 28.5 | 22.5 | 29 | 24 | 62.5 | 66.5 | 0.5 | 4 |
+| run-down | cautious | hard | -18,000 | -2,000 | 1.8 | 1.91 | 54.5 | 51.5 | 58.5 | 55 | 32 | 33.5 | 0 | 0 |
+| run-down | default settings | easy | 198,000 | 198,000 | 2.55 | 2.55 | 13 | 13 | 19 | 19 | 50.5 | 50.5 | 0 | 0 |
+| run-down | default settings | standard | 181,000 | 181,000 | 1.68 | 1.68 | 49.5 | 49.5 | 52 | 52 | 36 | 36 | 0 | 0 |
+| run-down | default settings | hard | 136,000 | 136,000 | 0.79 | 0.79 | 83.5 | 83.5 | 85.5 | 85.5 | 12 | 12 | 0 | 0 |
+| run-down | greedy | easy | 790,000 | 826,000 | -2.21 | -3.01 | 98.5 | 100 | 100 | 100 | 0 | 0 | 0 | 0 |
+| run-down | greedy | standard | 532,000 | 560,000 | -1.4 | -2.15 | 100 | 100 | 100 | 100 | 0 | 0 | 0 | 0 |
+| run-down | greedy | hard | -202,000 | -182,000 | -2.04 | -2.78 | 100 | 100 | 100 | 100 | 0 | 0 | 0 | 0 |
+| run-down | no security | easy | 166,000 | 83,000 | 5.17 | 4.31 | 5.5 | 9.5 | 6 | 10 | 88 | 78 | 0 | 0 |
+| run-down | no security | standard | -82,000 | -147,000 | 0.98 | 0.47 | 73 | 81.5 | 73 | 82 | 24 | 15.5 | 0 | 0 |
+| run-down | no security | hard | -546,000 | -686,000 | -1.1 | -1.42 | 100 | 100 | 100 | 100 | 0 | 0 | 0 | 0 |
+| today's | balanced | easy | 1,109,000 | 1,304,000 | 4.6 | 6.68 | 9.1 | 5 | 20.3 | 8 | 85.1 | 93 | 30.2 | 62.7 |
+| today's | balanced | standard | 1,055,000 | 1,225,000 | 3.72 | 5.47 | 23.3 | 13.3 | 33.4 | 18.5 | 78.2 | 87.8 | 18.2 | 46.4 |
+| today's | balanced | hard | 875,000 | 977,000 | 1.68 | 2.55 | 51.7 | 40.2 | 66.3 | 52.1 | 49.6 | 61.2 | 1.1 | 7.8 |
+| today's | cautious | easy | 475,000 | 541,000 | 2.43 | 3.07 | 25 | 20 | 39.5 | 34.5 | 53 | 62.5 | 12 | 18.5 |
+| today's | cautious | standard | 440,000 | 505,000 | 1.7 | 2.22 | 46.5 | 40 | 58.5 | 49.5 | 47 | 53 | 6 | 13 |
+| today's | cautious | hard | 374,000 | 426,000 | 0.74 | 1.19 | 68.5 | 60.5 | 80 | 75 | 24 | 32.5 | 0 | 2 |
+| today's | default settings | easy | 575,000 | 575,000 | 2.92 | 2.92 | 18.5 | 18.5 | 33.5 | 33.5 | 61.5 | 61.5 | 22.5 | 22.5 |
+| today's | default settings | standard | 519,000 | 519,000 | 1.81 | 1.81 | 44.5 | 44.5 | 56.5 | 56.5 | 46.5 | 46.5 | 11 | 11 |
+| today's | default settings | hard | 400,000 | 400,000 | 0.36 | 0.36 | 77 | 77 | 88 | 88 | 20 | 20 | 0.5 | 0.5 |
+| today's | greedy | easy | 2,261,000 | 2,417,000 | -15.42 | -17.46 | 100 | 100 | 100 | 100 | 0 | 0 | 0 | 0 |
+| today's | greedy | standard | 1,881,000 | 2,003,000 | -9.81 | -11.52 | 100 | 100 | 100 | 100 | 0 | 0 | 0 | 0 |
+| today's | greedy | hard | 257,000 | 411,000 | -12.76 | -13.69 | 100 | 100 | 100 | 100 | 0 | 0 | 0 | 0 |
+| today's | no security | easy | 712,000 | 693,000 | -4.45 | -4.63 | 98.5 | 97.5 | 100 | 100 | 2.5 | 1.5 | 0 | 0 |
+| today's | no security | standard | 316,000 | 224,000 | -3.56 | -3.77 | 100 | 100 | 100 | 100 | 0.5 | 0.5 | 0 | 0 |
+| today's | no security | hard | -450,000 | -676,000 | -4.88 | -4.83 | 100 | 100 | 100 | 100 | 0 | 0 | 0 | 0 |
+
+### Targets 135 to 143
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 135 | A1. Easy and standard: each of the nine cards on the Monday, first season against no theme | at least level, within $2,000, for all nine at both fairs | 36 of 36, before 14. the run-down fair on easy: Sensory Friendly Morning -$1,600 to Family Discount Day $2,300; the run-down fair on standard: Sensory Friendly Morning -$1,600 to Family Discount Day $2,100; today's fair on easy: Sensory Friendly Morning -$400 to Kids Day $22,400; today's fair on standard: Sensory Friendly Morning -$400 to Kids Day $22,300 | hit |
+| 136 | A2. Hard: two seasons with a full calendar of cards, with the calendar rule and without it | nothing changes, so a theme day there costs what it did | 0 of 80 runs changed. the run-down fair: Family Discount Day -$31,000 to Cause Day -$1,000; today's fair: Family Discount Day -$62,200 to Kids Day $15,700 | hit |
+| 137a | A3. The same card on the second Saturday against the Monday, easy and standard, both fairs | earns less, for every card | 36 of 36 | hit |
+| 137b | A3. The best twelve themed days found against the best six, standard | no more money in the first season | the run-down fair -$8,600 against $2,600; today's fair $47,000 against $59,000 | hit |
+| 137c | A3. Extra guests of the second run of a card against a first run on the same day | fewer, for every card | 59.7% to 69.6% | hit |
+| 137d | A3. The most that any card earns on the Monday, standard | at most $60,000 at either fair | the run-down fair: Family Discount Day $2,100; today's fair: Kids Day $22,300 | hit |
+| 138 | A4. Two seasons with deal days and shows and no theme, with the calendar rule and without it | nothing changes | 0 of 240 runs changed | hit |
+| 139 | B1. The balanced manager with his calendar against none, first season, easy and standard | more money, and guests no less satisfied | the run-down fair on easy $179,000 against $146,000, satisfaction 59.6 against 58.3; the run-down fair on standard $158,000 against $128,000, satisfaction 58.7 against 57.5; today's fair on easy $1,304,000 against $1,109,000, satisfaction 73.1 against 71.8; today's fair on standard $1,225,000 against $1,055,000, satisfaction 72.3 against 71.0 | hit |
+| 140 | B2. The same over six seasons: money, the fair's name, visitors in season six, how often the lender ends the run | none of them worse | the run-down fair on easy $8.48M against $7.80M, name 94.7% against 91.8%, visitors 895,218 against 829,792, ended 0.2% against 0.4%; the run-down fair on standard $7.30M against $6.66M, name 92.4% against 89.7%, visitors 874,153 against 813,133, ended 7.0% against 10.0%; today's fair on easy $6.68M against $4.60M, name 101.3% against 99.5%, visitors 1,023,408 against 978,161, ended 5.0% against 9.1%; today's fair on standard $5.47M against $3.72M, name 100.2% against 98.8%, visitors 1,010,841 against 971,542, ended 13.3% against 23.3% | hit |
+| 141 | B3. Six seasons of each manager with his calendar cleared, against the same manager without the calendar rule, every level, both fairs | nothing changes | 0 of 1,200 runs changed | hit |
+| 142 | B4. With the calendars: how often the lender ends the balanced manager's run on hard, run-down fair, ten seasons | 20% to 30%, about one run in four | 22.8% | hit |
+| 143a | B4. Easy: what his calendar adds to the balanced manager's first season, the run-down fair | moves it by at most $100,000 | $33,000 | hit |
+| 143b | B4. Easy: what his calendar adds to the balanced manager's first season, today's fair | moves it by at most $100,000 | $196,000 | missed |
+
+### The goals of Addendum 12 again
+
+Each of them with the calendar rule on, beside what it was. The old rows stay as they are.
+
+| id | old id | goal | before | now | before | now |
+|---|---|---|---|---|---|---|
+| 144 | 113 | nothing changes | 0 of 200 seeds changed | 0 of 200 seeds changed | hit | hit |
+| 145 | 114a | falls from level to level for all ten | 7 of 10. Not for greedy at the run-down fair -$2.21M, -$1.40M, -$2.04M; greedy at today's fair -$15.42M, -$9.81M, -$12.76M; no security at today's fair -$4.45M, -$3.56M, -$4.88M | 7 of 10. Not for greedy at the run-down fair -$3.01M, -$2.15M, -$2.78M; greedy at today's fair -$17.46M, -$11.52M, -$13.69M; no security at today's fair -$4.63M, -$3.77M, -$4.83M | missed | missed |
+| 146 | 114b | does not fall from level to level for any of the ten | 10 of 10 | 10 of 10 | hit | hit |
+| 147 | 114c | falls from level to level for all ten | 10 of 10 | 10 of 10 | hit | hit |
+| 148 | 115a | at most half as often as on standard | 0.5% against 10.0% | 0.2% against 7.0% | hit | hit |
+| 149 | 115b | at most two thirds as often | 19.0% against 52.0% | 19.0% against 52.0% | hit | hit |
+| 150 | 116 | both at least $1.0M worse over six seasons and ended more often, and most greedy runs are ended | -$2.21M and $5.17M against $7.80M; ended 100.0% and 6.0% against 0.5% | -$3.01M and $4.31M against $8.48M; ended 100.0% and 10.0% against 0.2% | hit | hit |
+| 151 | 117 | two to four times as often as on standard, and in at most 35% of runs | 23.6% against 10.0%, 2.4 times | 22.8% against 7.0%, 3.3 times | hit | hit |
+| 152 | 118a | in at least 40% of runs | 73.2% | 72.9% | hit | hit |
+| 153 | 118b | in at least a third as many runs as on standard | 39.2% against 82.5% | 58.8% against 91.0% | hit | hit |
+| 154 | 119 | none over half | interest 41.9%, unrest 0.7%, things that break 41.9%, after closing 3.7%, overcharging 0.0% | interest 27.2%, unrest 5.7%, things that break 29.7%, after closing 5.1%, overcharging 0.0% | hit | hit |
+| 155 | 120 | in at least 85% of runs | 79.2%, on standard 86.6%. The first season brings $90,000 against $128,000 | 79.3%, on standard 87.6%. The first season brings $96,000 against $158,000 | missed | missed |
+| 156 | 121 | no goal, so it always counts as hit | first season $1,109,000, $1,055,000, $875,000; six seasons $4.60M, $3.72M, $1.68M; ended 20.3%, 33.4%, 66.3%; loan paid by season six 85.1%, 78.2%, 49.6%; next fair 30.2%, 18.2%, 1.1% | first season $1,304,000, $1,225,000, $977,000; six seasons $6.68M, $5.47M, $2.55M; ended 8.0%, 18.5%, 52.1%; loan paid by season six 93.0%, 87.8%, 61.2%; next fair 62.7%, 46.4%, 7.8% | hit | hit |
+| 157 | 122a | each at least a fifth fewer at both fairs, with his own officers and with half | the run-down fair, his own officers: restless 0.26 to 0.07, tense 0.03 to 0.00; the run-down fair, half: restless 2.47 to 1.01, tense 0.32 to 0.12; today's fair, his own officers: restless 4.24 to 2.26, tense 1.56 to 0.50; today's fair, half: restless 7.69 to 5.60, tense 3.90 to 2.27 | the run-down fair, his own officers: restless 1.30 to 0.46, tense 0.24 to 0.09; the run-down fair, half: restless 3.95 to 2.34, tense 1.37 to 0.56; today's fair, his own officers: restless 5.63 to 3.98, tense 3.07 to 1.71; today's fair, half: restless 8.09 to 6.61, tense 5.05 to 3.64 | hit | missed |
+| 158 | 122b | about 25.0% less, in the points off for it at both fairs | 25.0% and 25.0% | 25.0% and 25.0% | hit | hit |
+| 159 | 122c | the same share, within 5 points | 13.8%, 355 hours to 306 | 13.8%, 355 hours to 306 | missed | missed |
+| 160 | 123 | goal 116 stays hit: at least $1.0M each over six seasons | $10.01M and $2.63M. In the first season alone no security brings $166,000 against $146,000 | $11.49M and $4.17M. In the first season alone no security brings $83,000 against $179,000 | hit | hit |
+| 161 | 124 | the four stay hit, and 114a stays at 7 of 10 or better | 4 of 4 hit, 114a 7 of 10 | 4 of 4 hit, 114a 7 of 10 | hit | hit |
+| 162 | 125 | no goal, so it always counts as hit | balanced: first season $1,109,000, six seasons $4.60M, ended 20.3%, loan paid by season six 85.1%, next fair 30.2%; cautious: first season $475,000, six seasons $2.43M, ended 39.5%, loan paid by season six 53.0%, next fair 12.0%; default settings: first season $575,000, six seasons $2.92M, ended 33.5%, loan paid by season six 61.5%, next fair 22.5%; greedy: first season $2,261,000, six seasons -$15.42M, ended 100.0%, loan paid by season six 0.0%, next fair 0.0%; no security: first season $712,000, six seasons -$4.45M, ended 100.0%, loan paid by season six 2.5%, next fair 0.0% | balanced: first season $1,304,000, six seasons $6.68M, ended 8.0%, loan paid by season six 93.0%, next fair 62.7%; cautious: first season $541,000, six seasons $3.07M, ended 34.5%, loan paid by season six 62.5%, next fair 18.5%; default settings: first season $575,000, six seasons $2.92M, ended 33.5%, loan paid by season six 61.5%, next fair 22.5%; greedy: first season $2,417,000, six seasons -$17.46M, ended 100.0%, loan paid by season six 0.0%, next fair 0.0%; no security: first season $693,000, six seasons -$4.63M, ended 100.0%, loan paid by season six 1.5%, next fair 0.0% | hit | hit |
+| 163 | 126 | between $50,000 and $300,000 less | -$260,000, before $239,000. A quarter over his own price -$524,000, before $165,000 | -$207,000, before $288,000. A quarter over his own price -$463,000, before $228,000 | hit | hit |
+| 164 | 127 | no gain | -$248,000, before $124,000 | -$240,000, before $137,000 | hit | hit |
+| 165 | 128 | costs under $40,000 | it still earns $42,000 and $119,000 more than a price at the worth. The steeper number took $37,000 and $38,000 of that | it still earns $48,000 and $127,000 more than a price at the worth. The steeper number took $36,000 and $37,000 of that | hit | hit |
+| 166 | 129 | each higher price ends worse than the lower one, in the first season and over six, at both fairs | first season -$8,000, -$248,000, -$881,000 and -$26,000, -$260,000, -$1,473,000; six seasons -$0.50M, -$4.05M, -$6.22M and -$1.97M, -$4.59M, -$8.04M | first season $0, -$240,000, -$883,000 and $0, -$207,000, -$1,424,000; six seasons -$0.12M, -$3.47M, -$6.13M and -$1.66M, -$4.98M, -$8.96M | hit | hit |
+| 167 | 130 | no goal, so it always counts as hit | the run-down fair -$202,000, -$2.04M, 100.0%, before $155,000, -$1.70M, 100.0%; today's fair $257,000, -$12.76M, 100.0%, before $843,000, -$11.08M, 100.0% | the run-down fair -$182,000, -$2.78M, 100.0%, before $172,000, -$2.48M, 100.0%; today's fair $411,000, -$13.69M, 100.0%, before $991,000, -$12.47M, 100.0% | hit | hit |
+| 168 | 131 | none, and the balanced manager at the run-down fair is one of them | balanced at the run-down fair 0 of 1,000; cautious at the run-down fair 0 of 200; default settings at the run-down fair 0 of 200; no security at the run-down fair 0 of 200. The balanced manager at today's fair does pass it: $875,000, $1.68M, 66.3%, before $912,000, $1.99M, 60.3% | balanced at the run-down fair 0 of 1,000; cautious at the run-down fair 0 of 200; default settings at the run-down fair 0 of 200; no security at the run-down fair 0 of 200. The balanced manager at today's fair does pass it: $977,000, $2.55M, 52.1%, before $1,013,000, $2.86M, 47.7% | hit | hit |
+| 169 | 132 | at most $25,000 above it | $166,000 against $168,000 | $83,000 against $200,000 | hit | hit |
+| 170 | 133 | at least $2.0M under it, and ended more often | $2.65M under, ended 6.0% against 0.5% | $4.21M under, ended 10.0% against 0.0% | hit | hit |
+| 171 | 134 | at least $5,000 less at both | -$8,000 and -$26,000, before $115,000 and $174,000 | $0 and $0, before $124,000 and $194,000 | hit | missed |
+
+35 of the 41 checks of this part hit.
+
+- 143b is missed: most of it is the two food deal days, which bring a full fair more guests and cost it nothing. With the themes and the shows and no deal day it is about $70,000.
+- 145 is missed: the reason of 114a, the same three managers.
+- 155 is missed: the reason of 120. The calendar brings $6,000 more in a first season on hard, which is not enough to change it.
+- 157 is missed: at today's fair with half the officers the shows and the busier Monday add evenings that are restless on any level, so easy takes 18% off them and not 20%. The other seven of the eight numbers are over a fifth.
+- 159 is missed: the reason of 122c.
+- 171 is missed: with the calendars a tenth over the worth comes out level on hard, where it lost $8,000 and $26,000 without them. `levels.hard.stayHome` at 2.9 and not 2.8 would bring the loss back at both fairs.
+
+### The cards
+
+#### The numbers of the nine cards before and now, on easy and standard
+
+| card | cost to put on $, before | now | most extra guests %, before | now | off the average ticket %, before | now |
+|---|---|---|---|---|---|---|
+| Family Discount Day | 3,000 | 3,000 | 11 | 11 | 17.6 | 6.3 |
+| Senior Day | 0 | 0 | 10.3 | 20.6 | 10.5 | 10.5 |
+| Kids Day | 6,000 | 1,000 | 0.9 and 5.5 | 0.9 and 5.5 | 0.8 | 0.8 |
+| College Student Day | 3,000 | 3,000 | 6.6 | 6.6 | 4.9 | 4.9 |
+| Veterans and Military Day | 5,000 | 2,000 | 4.3 | 4.3 | 4.3 | 3 |
+| Charity Drive Day | 3,000 | 3,000 | 11.7 | 11.7 | 12.5 | 8.6 |
+| Free Morning | 0 | 0 | 7 | 7 | 35 | 23 |
+| Sensory Friendly Morning | 2,500 | 2,500 | 0.3 | 0.3 | 0 | 0 |
+| Cause Day | 1,000 | 1,000 | 0 | 0.3 | 0 | 0 |
+
+Hard keeps the numbers of before. Two numbers of guests are the run-down fair and today's: Kids Day draws by the rides for small children. For Free Morning the last two columns are the share of guests before noon who get in free.
+
+#### Each card alone on the Monday: the first season against no theme
+
+| fair | level | card | before $ | now $ |
+|---|---|---|---|---|
+| the run-down fair | easy | Family Discount Day | -29,500 | 2,300 |
+| the run-down fair | easy | Senior Day | -23,700 | 600 |
+| the run-down fair | easy | Kids Day | -6,000 | -1,000 |
+| the run-down fair | easy | College Student Day | -1,000 | -1,000 |
+| the run-down fair | easy | Veterans and Military Day | -6,200 | 100 |
+| the run-down fair | easy | Charity Drive Day | -9,000 | 1,400 |
+| the run-down fair | easy | Free Morning | -11,900 | 700 |
+| the run-down fair | easy | Sensory Friendly Morning | -1,600 | -1,600 |
+| the run-down fair | easy | Cause Day | -1,000 | 0 |
+| the run-down fair | standard | Family Discount Day | -29,800 | 2,100 |
+| the run-down fair | standard | Senior Day | -23,900 | 0 |
+| the run-down fair | standard | Kids Day | -6,000 | -1,000 |
+| the run-down fair | standard | College Student Day | -1,400 | -1,400 |
+| the run-down fair | standard | Veterans and Military Day | -6,300 | 0 |
+| the run-down fair | standard | Charity Drive Day | -9,600 | 800 |
+| the run-down fair | standard | Free Morning | -11,900 | 700 |
+| the run-down fair | standard | Sensory Friendly Morning | -1,600 | -1,600 |
+| the run-down fair | standard | Cause Day | -1,000 | 0 |
+| the run-down fair | hard | Family Discount Day | -31,000 | -31,000 |
+| the run-down fair | hard | Senior Day | -24,600 | -24,600 |
+| the run-down fair | hard | Kids Day | -6,200 | -6,200 |
+| the run-down fair | hard | College Student Day | -3,000 | -3,000 |
+| the run-down fair | hard | Veterans and Military Day | -6,600 | -6,600 |
+| the run-down fair | hard | Charity Drive Day | -11,400 | -11,400 |
+| the run-down fair | hard | Free Morning | -11,700 | -11,700 |
+| the run-down fair | hard | Sensory Friendly Morning | -1,700 | -1,700 |
+| the run-down fair | hard | Cause Day | -1,000 | -1,000 |
+| today's fair | easy | Family Discount Day | -61,100 | 10,800 |
+| today's fair | easy | Senior Day | -52,600 | 6,400 |
+| today's fair | easy | Kids Day | 17,400 | 22,400 |
+| today's fair | easy | College Student Day | 3,900 | 3,900 |
+| today's fair | easy | Veterans and Military Day | -6,300 | 4,100 |
+| today's fair | easy | Charity Drive Day | -14,000 | 9,500 |
+| today's fair | easy | Free Morning | -22,500 | 6,000 |
+| today's fair | easy | Sensory Friendly Morning | -400 | -400 |
+| today's fair | easy | Cause Day | -1,000 | 1,300 |
+| today's fair | standard | Family Discount Day | -61,400 | 10,400 |
+| today's fair | standard | Senior Day | -52,500 | 6,000 |
+| today's fair | standard | Kids Day | 17,300 | 22,300 |
+| today's fair | standard | College Student Day | 4,300 | 4,300 |
+| today's fair | standard | Veterans and Military Day | -5,500 | 5,000 |
+| today's fair | standard | Charity Drive Day | -14,200 | 9,200 |
+| today's fair | standard | Free Morning | -22,300 | 6,300 |
+| today's fair | standard | Sensory Friendly Morning | -400 | -400 |
+| today's fair | standard | Cause Day | -1,000 | 1,400 |
+| today's fair | hard | Family Discount Day | -62,200 | -62,200 |
+| today's fair | hard | Senior Day | -53,200 | -53,200 |
+| today's fair | hard | Kids Day | 15,700 | 15,700 |
+| today's fair | hard | College Student Day | -3,000 | -3,000 |
+| today's fair | hard | Veterans and Military Day | -6,200 | -6,200 |
+| today's fair | hard | Charity Drive Day | -21,500 | -21,500 |
+| today's fair | hard | Free Morning | -21,600 | -21,600 |
+| today's fair | hard | Sensory Friendly Morning | -500 | -500 |
+| today's fair | hard | Cause Day | -1,000 | -1,000 |
+
+The balanced manager with nothing else on his calendar, 1000 seeds.
+
+#### Each card on every weekday and on the second Saturday: the first season against no theme, in dollars
+
+| fair | level | card | Wed 1 | Thu 2 | Fri 3 | Mon 6 | Tue 7 | Wed 8 | Thu 9 | Fri 10 | Sat 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | easy | Family Discount Day | 100 | 1,720 | -3,420 | 2,530 | 2,310 | 2,060 | 2,230 | -3,000 | -11,720 |
+| the run-down fair | easy | Senior Day | -1,230 | 470 | -7,220 | 490 | 880 | -720 | 640 | -6,550 | -15,970 |
+| the run-down fair | easy | Kids Day | -1,050 | -970 | -1,530 | -960 | -960 | -1,000 | -970 | -1,510 | -2,260 |
+| the run-down fair | easy | College Student Day | -1,890 | -1,260 | -4,020 | -940 | -880 | -1,150 | -1,040 | -3,700 | -8,050 |
+| the run-down fair | easy | Veterans and Military Day | -720 | -50 | -1,730 | 260 | 90 | 10 | 40 | -1,560 | -4,140 |
+| the run-down fair | easy | Charity Drive Day | -630 | 960 | -4,350 | 1,500 | 1,440 | 1,060 | 1,280 | -3,750 | -11,270 |
+| the run-down fair | easy | Free Morning | 80 | 500 | -3,520 | 800 | 970 | 150 | 670 | -3,300 | -7,960 |
+| the run-down fair | easy | Sensory Friendly Morning | -1,890 | -1,570 | -1,630 | -1,580 | -1,580 | -1,600 | -1,580 | -1,620 | -1,700 |
+| the run-down fair | easy | Cause Day | -340 | -10 | -20 | 0 | 0 | -20 | -10 | 10 | -30 |
+| the run-down fair | standard | Family Discount Day | -310 | 1,540 | -3,730 | 1,990 | 2,000 | 1,610 | 2,000 | -3,090 | -11,500 |
+| the run-down fair | standard | Senior Day | -1,510 | 30 | -7,810 | 30 | 330 | -1,780 | 40 | -6,690 | -16,100 |
+| the run-down fair | standard | Kids Day | -1,060 | -1,030 | -1,600 | -980 | -970 | -1,050 | -1,040 | -1,510 | -2,250 |
+| the run-down fair | standard | College Student Day | -2,020 | -1,170 | -4,510 | -1,150 | -1,370 | -1,580 | -1,100 | -3,850 | -8,010 |
+| the run-down fair | standard | Veterans and Military Day | -900 | -20 | -1,930 | -60 | -30 | -330 | 0 | -1,680 | -4,110 |
+| the run-down fair | standard | Charity Drive Day | -1,070 | 440 | -4,880 | 1,000 | 830 | 440 | 900 | -4,040 | -11,330 |
+| the run-down fair | standard | Free Morning | -50 | 550 | -3,520 | 780 | 670 | -70 | 520 | -3,390 | -8,120 |
+| the run-down fair | standard | Sensory Friendly Morning | -1,890 | -1,570 | -1,620 | -1,580 | -1,580 | -1,600 | -1,600 | -1,610 | -1,690 |
+| the run-down fair | standard | Cause Day | -340 | -10 | -20 | -10 | 0 | -20 | -20 | 10 | -30 |
+| today's fair | easy | Family Discount Day | 6,070 | 9,680 | 5,680 | 9,900 | 10,090 | 9,450 | 10,000 | 6,920 | -39,220 |
+| today's fair | easy | Senior Day | -500 | 1,060 | -3,900 | 5,070 | 2,250 | 1,360 | 2,030 | -1,060 | -68,930 |
+| today's fair | easy | Kids Day | 16,770 | 21,990 | 24,150 | 21,730 | 22,360 | 22,030 | 22,230 | 25,190 | 5,910 |
+| today's fair | easy | College Student Day | 2,090 | 3,160 | -1,070 | 3,520 | 4,240 | 3,690 | 3,530 | 920 | -29,640 |
+| today's fair | easy | Veterans and Military Day | 1,940 | 3,990 | 1,370 | 3,910 | 4,140 | 3,340 | 3,570 | 1,840 | -16,320 |
+| today's fair | easy | Charity Drive Day | 5,580 | 8,450 | 1,760 | 9,120 | 9,770 | 8,380 | 8,790 | 3,730 | -50,830 |
+| today's fair | easy | Free Morning | 2,920 | 4,120 | -2,040 | 5,960 | 4,340 | 4,090 | 3,870 | -1,310 | -29,490 |
+| today's fair | easy | Sensory Friendly Morning | -900 | -470 | -360 | -400 | -420 | -430 | -410 | -330 | -2,010 |
+| today's fair | easy | Cause Day | 850 | 1,270 | 1,560 | 900 | 1,400 | 1,390 | 1,400 | 1,630 | 210 |
+| today's fair | standard | Family Discount Day | 6,190 | 9,730 | 5,390 | 10,410 | 10,000 | 8,920 | 10,320 | 5,460 | -41,040 |
+| today's fair | standard | Senior Day | -890 | -2,160 | -4,320 | 5,130 | 1,060 | -90 | -1,110 | -5,120 | -70,500 |
+| today's fair | standard | Kids Day | 16,750 | 22,180 | 23,770 | 22,470 | 22,350 | 21,980 | 22,600 | 25,200 | 4,310 |
+| today's fair | standard | College Student Day | 2,130 | 870 | -1,320 | 4,600 | 3,880 | 2,310 | 1,150 | -360 | -30,470 |
+| today's fair | standard | Veterans and Military Day | 2,000 | 4,190 | 2,210 | 5,160 | 3,480 | 4,520 | 4,020 | 2,550 | -16,670 |
+| today's fair | standard | Charity Drive Day | 5,450 | 6,350 | 1,260 | 9,300 | 8,260 | 6,020 | 6,060 | 2,780 | -50,520 |
+| today's fair | standard | Free Morning | 3,060 | 4,180 | -1,070 | 6,190 | 4,480 | 4,880 | 4,730 | -1,240 | -29,760 |
+| today's fair | standard | Sensory Friendly Morning | -880 | -420 | -360 | -410 | -410 | -430 | -530 | -320 | -1,990 |
+| today's fair | standard | Cause Day | 800 | 1,380 | 1,550 | 1,380 | 1,410 | 1,380 | 1,300 | 1,620 | 210 |
+
+300 seeds. The Monday is the one the goals are measured on: over the two fairs no weekday is clearly better for any card but Kids Day, which earns a little more on a Friday at today's fair.
+
+#### The same card on the Monday and again on the Tuesday, on standard
+
+| fair | card | extra guests on the Tuesday, first run | second run | second against first % |
+|---|---|---|---|---|
+| the run-down fair | Family Discount Day | 4,384 | 2,624 | 59.9 |
+| the run-down fair | Senior Day | 8,241 | 4,922 | 59.7 |
+| the run-down fair | Kids Day | 373 | 224 | 60 |
+| the run-down fair | College Student Day | 2,648 | 1,589 | 60 |
+| the run-down fair | Veterans and Military Day | 1,708 | 1,024 | 59.9 |
+| the run-down fair | Charity Drive Day | 4,662 | 2,790 | 59.8 |
+| the run-down fair | Free Morning | 3,703 | 2,569 | 69.4 |
+| the run-down fair | Sensory Friendly Morning | 133 | 80 | 60 |
+| the run-down fair | Cause Day | 120 | 72 | 60 |
+| today's fair | Family Discount Day | 7,316 | 4,378 | 59.9 |
+| today's fair | Senior Day | 13,763 | 8,220 | 59.7 |
+| today's fair | Kids Day | 3,619 | 2,169 | 59.9 |
+| today's fair | College Student Day | 4,433 | 2,660 | 60 |
+| today's fair | Veterans and Military Day | 2,856 | 1,712 | 60 |
+| today's fair | Charity Drive Day | 7,789 | 4,661 | 59.8 |
+| today's fair | Free Morning | 6,238 | 4,343 | 69.6 |
+| today's fair | Sensory Friendly Morning | 223 | 134 | 60 |
+| today's fair | Cause Day | 200 | 120 | 60 |
+
+300 seeds.
+
+#### The calendar that earns the most with one card, two cards and so on up to twelve, on standard
+
+| fair | cards | first season against no theme $ | calendar |
+|---|---|---|---|
+| the run-down fair | 1 | 2,000 | Thu 9 Family Discount Day |
+| the run-down fair | 2 | 2,500 | Thu 2 Charity Drive Day, Thu 9 Family Discount Day |
+| the run-down fair | 3 | 3,100 | Thu 2 Charity Drive Day, Tue 7 Free Morning, Thu 9 Family Discount Day |
+| the run-down fair | 4 | 3,000 | Thu 2 Charity Drive Day, Mon 6 Senior Day, Tue 7 Free Morning, Thu 9 Family Discount Day |
+| the run-down fair | 5 | 3,000 | Thu 2 Charity Drive Day, Mon 6 Senior Day, Tue 7 Free Morning, Thu 9 Family Discount Day, Fri 10 Cause Day |
+| the run-down fair | 6 | 2,600 | Thu 2 Charity Drive Day, Mon 6 Senior Day, Tue 7 Free Morning, Wed 8 Veterans and Military Day, Thu 9 Family Discount Day, Fri 10 Cause Day |
+| the run-down fair | 7 | 700 | Thu 2 Charity Drive Day, Mon 6 Senior Day, Tue 7 Free Morning, Wed 8 Veterans and Military Day, Thu 9 Family Discount Day, Fri 10 Cause Day, Sun 12 Cause Day |
+| the run-down fair | 8 | -1,200 | Thu 2 Charity Drive Day, Mon 6 Senior Day, Tue 7 Free Morning, Wed 8 Veterans and Military Day, Thu 9 Family Discount Day, Fri 10 Cause Day, Sat 11 Cause Day, Sun 12 Cause Day |
+| the run-down fair | 9 | -3,100 | Thu 2 Charity Drive Day, Sun 5 Cause Day, Mon 6 Senior Day, Tue 7 Free Morning, Wed 8 Veterans and Military Day, Thu 9 Family Discount Day, Fri 10 Cause Day, Sat 11 Cause Day, Sun 12 Cause Day |
+| the run-down fair | 10 | -4,900 | Thu 2 Charity Drive Day, Fri 3 Cause Day, Sun 5 Cause Day, Mon 6 Senior Day, Tue 7 Free Morning, Wed 8 Veterans and Military Day, Thu 9 Family Discount Day, Fri 10 Cause Day, Sat 11 Cause Day, Sun 12 Cause Day |
+| the run-down fair | 11 | -6,700 | Thu 2 Charity Drive Day, Fri 3 Cause Day, Sat 4 Cause Day, Sun 5 Cause Day, Mon 6 Senior Day, Tue 7 Free Morning, Wed 8 Veterans and Military Day, Thu 9 Family Discount Day, Fri 10 Cause Day, Sat 11 Cause Day, Sun 12 Cause Day |
+| the run-down fair | 12 | -8,600 | Wed 1 Kids Day, Thu 2 Charity Drive Day, Fri 3 Cause Day, Sat 4 Cause Day, Sun 5 Cause Day, Mon 6 Senior Day, Tue 7 Free Morning, Wed 8 Veterans and Military Day, Thu 9 Family Discount Day, Fri 10 Cause Day, Sat 11 Cause Day, Sun 12 Cause Day |
+| today's fair | 1 | 25,200 | Fri 10 Kids Day |
+| today's fair | 2 | 35,000 | Fri 10 Kids Day, Sun 12 Kids Day |
+| today's fair | 3 | 45,000 | Mon 6 Family Discount Day, Fri 10 Kids Day, Sun 12 Kids Day |
+| today's fair | 4 | 50,900 | Thu 2 Charity Drive Day, Mon 6 Family Discount Day, Fri 10 Kids Day, Sun 12 Kids Day |
+| today's fair | 5 | 55,400 | Thu 2 Charity Drive Day, Mon 6 Family Discount Day, Tue 7 Free Morning, Fri 10 Kids Day, Sun 12 Kids Day |
+| today's fair | 6 | 59,000 | Thu 2 Charity Drive Day, Fri 3 Kids Day, Mon 6 Family Discount Day, Tue 7 Free Morning, Fri 10 Kids Day, Sun 12 Kids Day |
+| today's fair | 7 | 58,700 | Thu 2 Charity Drive Day, Fri 3 Kids Day, Mon 6 Family Discount Day, Tue 7 Free Morning, Thu 9 Veterans and Military Day, Fri 10 Kids Day, Sun 12 Kids Day |
+| today's fair | 8 | 57,200 | Thu 2 Charity Drive Day, Fri 3 Kids Day, Sun 5 Cause Day, Mon 6 Family Discount Day, Tue 7 Free Morning, Thu 9 Veterans and Military Day, Fri 10 Kids Day, Sun 12 Kids Day |
+| today's fair | 9 | 55,200 | Wed 1 College Student Day, Thu 2 Charity Drive Day, Fri 3 Kids Day, Sun 5 Cause Day, Mon 6 Family Discount Day, Tue 7 Free Morning, Thu 9 Veterans and Military Day, Fri 10 Kids Day, Sun 12 Kids Day |
+| today's fair | 10 | 53,100 | Wed 1 College Student Day, Thu 2 Charity Drive Day, Fri 3 Kids Day, Sun 5 Cause Day, Mon 6 Family Discount Day, Tue 7 Free Morning, Wed 8 Cause Day, Thu 9 Veterans and Military Day, Fri 10 Kids Day, Sun 12 Kids Day |
+| today's fair | 11 | 50,300 | Wed 1 College Student Day, Thu 2 Charity Drive Day, Fri 3 Kids Day, Sun 5 Cause Day, Mon 6 Family Discount Day, Tue 7 Free Morning, Wed 8 Cause Day, Thu 9 Veterans and Military Day, Fri 10 Kids Day, Sat 11 Cause Day, Sun 12 Kids Day |
+| today's fair | 12 | 47,000 | Wed 1 College Student Day, Thu 2 Charity Drive Day, Fri 3 Kids Day, Sat 4 Cause Day, Sun 5 Cause Day, Mon 6 Family Discount Day, Tue 7 Free Morning, Wed 8 Cause Day, Thu 9 Veterans and Military Day, Fri 10 Kids Day, Sat 11 Cause Day, Sun 12 Kids Day |
+
+Each row adds one card to the row above it where it earns the most, looked for on 24 seeds and measured on 300. A card can be used more than once.
+
+#### Each card alone on the Monday of every season: six seasons against no theme, on standard
+
+| fair | card | six seasons $, before | now | the fair's name after them, points, before | now |
+|---|---|---|---|---|---|
+| the run-down fair | Family Discount Day | -572,000 | -67,000 | -0.43 | 0.09 |
+| the run-down fair | Senior Day | -453,000 | -176,000 | -0.24 | 0.15 |
+| the run-down fair | Kids Day | -39,000 | 34,000 | 0.05 | 0.16 |
+| the run-down fair | College Student Day | -64,000 | -64,000 | 0.04 | 0.04 |
+| the run-down fair | Veterans and Military Day | -13,000 | 32,000 | 0.26 | 0.33 |
+| the run-down fair | Charity Drive Day | -218,000 | -45,000 | 0 | 0.19 |
+| the run-down fair | Free Morning | -225,000 | -42,000 | -0.02 | 0.16 |
+| the run-down fair | Sensory Friendly Morning | 22,000 | 22,000 | 0.16 | 0.16 |
+| the run-down fair | Cause Day | 15,000 | 16,000 | 0.07 | 0.09 |
+| today's fair | Family Discount Day | -287,000 | 126,000 | 0.07 | 0.12 |
+| today's fair | Senior Day | -198,000 | 145,000 | 0.1 | 0.18 |
+| today's fair | Kids Day | 154,000 | 175,000 | 0.11 | 0.11 |
+| today's fair | College Student Day | 75,000 | 75,000 | 0.05 | 0.05 |
+| today's fair | Veterans and Military Day | 115,000 | 165,000 | 0.22 | 0.22 |
+| today's fair | Charity Drive Day | 40,000 | 156,000 | 0.15 | 0.17 |
+| today's fair | Free Morning | -17,000 | 139,000 | 0.12 | 0.14 |
+| today's fair | Sensory Friendly Morning | 54,000 | 54,000 | 0.08 | 0.08 |
+| today's fair | Cause Day | 20,000 | 32,000 | 0.03 | 0.04 |
+
+The balanced manager, 200 seeds.
+
+### The balanced manager's calendar
+
+#### Calendars for the balanced manager
+
+| fair | level | calendar | seeds | season 1 net $ | season 1 satisfaction | six seasons $M | the fair's name after them % | visitors in season six | lender ends it within six % |
+|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | easy | nothing | 1,000 | 146,000 | 58.3 | 7.8 | 91.8 | 830,000 | 0.4 |
+| the run-down fair | easy | the two deal days | 200 | 218,000 | 58.3 | 8.14 | 92.6 | 849,000 | 0.5 |
+| the run-down fair | easy | the five themes | 200 | 165,000 | 58.69 | 7.97 | 92.7 | 852,000 | 0.5 |
+| the run-down fair | easy | the four shows | 200 | 154,000 | 59.13 | 8.14 | 93.3 | 861,000 | 0.5 |
+| the run-down fair | easy | deal days and themes, no show | 200 | 215,000 | 58.71 | 8.27 | 93.5 | 870,000 | 0.5 |
+| the run-down fair | easy | the same with shows on Saturdays only | 200 | 209,000 | 59.15 | 8.41 | 94.1 | 884,000 | 0.5 |
+| the run-down fair | easy | his own with Family Discount Day for College Student Day | 200 | 204,000 | 59.56 | 8.5 | 94.8 | 898,000 | 0 |
+| the run-down fair | easy | ten named days, the deal days and the shows | 200 | 190,000 | 59.67 | 7.83 | 94.9 | 920,000 | 1 |
+| the run-down fair | easy | his own | 1,000 | 179,000 | 59.58 | 8.48 | 94.7 | 895,000 | 0.2 |
+| the run-down fair | standard | nothing | 1,000 | 128,000 | 57.48 | 6.66 | 89.7 | 813,000 | 10 |
+| the run-down fair | standard | the two deal days | 200 | 199,000 | 57.47 | 7.13 | 90.6 | 832,000 | 7.5 |
+| the run-down fair | standard | the five themes | 200 | 146,000 | 57.86 | 6.81 | 90.5 | 832,000 | 9 |
+| the run-down fair | standard | the four shows | 200 | 134,000 | 58.3 | 6.8 | 90.7 | 839,000 | 10 |
+| the run-down fair | standard | deal days and themes, no show | 200 | 195,000 | 57.88 | 7.19 | 91.4 | 851,000 | 7.5 |
+| the run-down fair | standard | the same with shows on Saturdays only | 200 | 189,000 | 58.32 | 7.23 | 91.8 | 862,000 | 7.5 |
+| the run-down fair | standard | his own with Family Discount Day for College Student Day | 200 | 182,000 | 58.73 | 7.33 | 92.5 | 877,000 | 6.5 |
+| the run-down fair | standard | ten named days, the deal days and the shows | 200 | 167,000 | 58.84 | 6.57 | 92.3 | 891,000 | 8 |
+| the run-down fair | standard | his own | 1,000 | 158,000 | 58.75 | 7.3 | 92.4 | 874,000 | 7 |
+| the run-down fair | hard | nothing | 1,000 | 90,000 | 56.1 | 4.68 | 85.7 | 757,000 | 23.4 |
+| the run-down fair | hard | the two deal days | 200 | 157,000 | 56.08 | 5.2 | 86.6 | 767,000 | 15.5 |
+| the run-down fair | hard | the five themes | 200 | 93,000 | 56.47 | 4.56 | 86 | 766,000 | 22.5 |
+| the run-down fair | hard | the four shows | 200 | 90,000 | 56.91 | 4.67 | 86.1 | 771,000 | 21.5 |
+| the run-down fair | hard | deal days and themes, no show | 200 | 140,000 | 56.49 | 5.03 | 86.9 | 780,000 | 16 |
+| the run-down fair | hard | the same with shows on Saturdays only | 200 | 132,000 | 56.92 | 4.99 | 87.2 | 790,000 | 15.5 |
+| the run-down fair | hard | his own with Family Discount Day for College Student Day | 200 | 91,000 | 57.34 | 4.21 | 86.5 | 792,000 | 25 |
+| the run-down fair | hard | ten named days, the deal days and the shows | 200 | 43,000 | 57.39 | 2.65 | 84.4 | 791,000 | 43.5 |
+| the run-down fair | hard | his own | 1,000 | 96,000 | 57.35 | 4.65 | 86.9 | 802,000 | 22.3 |
+| today's fair | easy | nothing | 1,000 | 1,109,000 | 71.78 | 4.6 | 99.5 | 978,000 | 9.1 |
+| today's fair | easy | the two deal days | 200 | 1,307,000 | 72.02 | 5.41 | 99.9 | 988,000 | 8 |
+| today's fair | easy | the five themes | 200 | 1,209,000 | 72.23 | 5.3 | 100.2 | 993,000 | 7.5 |
+| today's fair | easy | the four shows | 200 | 1,220,000 | 72.43 | 5.43 | 100.3 | 995,000 | 7.5 |
+| today's fair | easy | deal days and themes, no show | 200 | 1,337,000 | 72.49 | 6.06 | 100.6 | 1,006,000 | 6.5 |
+| today's fair | easy | the same with shows on Saturdays only | 200 | 1,364,000 | 72.76 | 6.43 | 100.9 | 1,014,000 | 5 |
+| today's fair | easy | his own with Family Discount Day for College Student Day | 200 | 1,385,000 | 73.19 | 6.9 | 101.4 | 1,024,000 | 4 |
+| today's fair | easy | ten named days, the deal days and the shows | 200 | 1,360,000 | 73.38 | 6.94 | 101.6 | 1,044,000 | 4 |
+| today's fair | easy | his own | 1,000 | 1,304,000 | 73.13 | 6.68 | 101.3 | 1,023,000 | 5 |
+| today's fair | standard | nothing | 1,000 | 1,055,000 | 71.04 | 3.72 | 98.8 | 972,000 | 23.3 |
+| today's fair | standard | the two deal days | 200 | 1,249,000 | 71.29 | 4.47 | 99 | 982,000 | 19 |
+| today's fair | standard | the five themes | 200 | 1,158,000 | 71.5 | 4.42 | 99.3 | 985,000 | 17 |
+| today's fair | standard | the four shows | 200 | 1,145,000 | 71.64 | 4.38 | 99.3 | 987,000 | 18 |
+| today's fair | standard | deal days and themes, no show | 200 | 1,280,000 | 71.76 | 5.08 | 99.7 | 995,000 | 15.5 |
+| today's fair | standard | the same with shows on Saturdays only | 200 | 1,299,000 | 72.01 | 5.36 | 99.9 | 1,002,000 | 13.5 |
+| today's fair | standard | his own with Family Discount Day for College Student Day | 200 | 1,307,000 | 72.41 | 5.66 | 100.3 | 1,013,000 | 13 |
+| today's fair | standard | ten named days, the deal days and the shows | 200 | 1,276,000 | 72.58 | 5.6 | 100.2 | 1,031,000 | 13 |
+| today's fair | standard | his own | 1,000 | 1,225,000 | 72.35 | 5.47 | 100.2 | 1,011,000 | 13.3 |
+| today's fair | hard | nothing | 1,000 | 875,000 | 69.9 | 1.68 | 97.2 | 949,000 | 51.7 |
+| today's fair | hard | the two deal days | 200 | 1,061,000 | 70.14 | 2.18 | 97.2 | 949,000 | 43 |
+| today's fair | hard | the five themes | 200 | 955,000 | 70.37 | 2.13 | 97.6 | 962,000 | 43.5 |
+| today's fair | hard | the four shows | 200 | 940,000 | 70.47 | 1.91 | 97.2 | 958,000 | 50 |
+| today's fair | hard | deal days and themes, no show | 200 | 1,070,000 | 70.61 | 2.62 | 97.8 | 966,000 | 37.5 |
+| today's fair | hard | the same with shows on Saturdays only | 200 | 1,076,000 | 70.83 | 2.76 | 98 | 974,000 | 38 |
+| today's fair | hard | his own with Family Discount Day for College Student Day | 200 | 998,000 | 71.22 | 2.42 | 98 | 981,000 | 42 |
+| today's fair | hard | ten named days, the deal days and the shows | 200 | 886,000 | 71.27 | 1.73 | 97.5 | 989,000 | 53.5 |
+| today's fair | hard | his own | 1,000 | 977,000 | 71.12 | 2.55 | 97.9 | 978,000 | 40.2 |
+
+The first seeds are the same in every row, so rows with the same number of seeds can be set against each other. Visitors are of the runs that reached season six.
+
+### The tables of Addendum 12 with the calendar rule
+
+#### The five managers on each level, the run-down fair, with the calendar rule
+
+| manager | level | season 1 net $ | first payment not missed % | put off by the storm clause % | six seasons $M | ten seasons $M | lender ends it within six % | within ten % | loan paid by season six % | next fair reached within ten % |
+|---|---|---|---|---|---|---|---|---|---|---|
+| balanced | easy | 179,000 | 88.6 | 7.7 | 8.48 | 18.79 | 0.2 | 0.2 | 98.6 | 98.7 |
+| balanced | standard | 158,000 | 87.6 | 7.7 | 7.3 | 16.32 | 7 | 7 | 92.4 | 91 |
+| balanced | hard | 96,000 | 79.3 | 7.8 | 4.65 | 10.94 | 22.3 | 22.8 | 72.9 | 58.8 |
+| cautious | easy | 48,000 | 82 | 6.5 | 4.42 | 10.93 | 3 | 3 | 73.5 | 22.5 |
+| cautious | standard | 35,000 | 80.5 | 6.5 | 3.34 | 8.32 | 22.5 | 24 | 66.5 | 4 |
+| cautious | hard | -2,000 | 71.5 | 6.5 | 1.91 | 4.49 | 51.5 | 55 | 33.5 | 0 |
+| default settings | easy | 198,000 | 88.5 | 6 | 2.55 | 4.15 | 13 | 19 | 50.5 | 0 |
+| default settings | standard | 181,000 | 87.5 | 6 | 1.68 | 2.53 | 49.5 | 52 | 36 | 0 |
+| default settings | hard | 136,000 | 82 | 6 | 0.79 | 1.03 | 83.5 | 85.5 | 12 | 0 |
+| greedy | easy | 826,000 | 100 | 1.5 | -3.01 | -3.01 | 100 | 100 | 0 | 0 |
+| greedy | standard | 560,000 | 98 | 3.5 | -2.15 | -2.15 | 100 | 100 | 0 | 0 |
+| greedy | hard | -182,000 | 45.5 | 6 | -2.78 | -2.78 | 100 | 100 | 0 | 0 |
+| no security | easy | 83,000 | 77 | 6 | 4.31 | 9.19 | 9.5 | 10 | 78 | 0 |
+| no security | standard | -147,000 | 54.5 | 6 | 0.47 | 1.19 | 81.5 | 82 | 15.5 | 0 |
+| no security | hard | -686,000 | 12 | 6.5 | -1.42 | -1.42 | 100 | 100 | 0 | 0 |
+
+The game's rules and the loan, ten seasons. 1000 seeds for the balanced manager and 200 for the others. Net is before the loan payment, and a run the lender ends keeps the seasons it had. A payment put off by the storm clause is no miss. The next fair asks for the loan paid, $5.0M in the bank and a name of 95%.
+
+#### The five managers on each level, today's fair, with the calendar rule
+
+| manager | level | season 1 net $ | first payment not missed % | put off by the storm clause % | six seasons $M | ten seasons $M | lender ends it within six % | within ten % | loan paid by season six % | next fair reached within ten % |
+|---|---|---|---|---|---|---|---|---|---|---|
+| balanced | easy | 1,304,000 | 97.3 | 6.3 | 6.68 | 13.62 | 5 | 8 | 93 | 62.7 |
+| balanced | standard | 1,225,000 | 97.2 | 6.4 | 5.47 | 10.67 | 13.3 | 18.5 | 87.8 | 46.4 |
+| balanced | hard | 977,000 | 94.2 | 7.1 | 2.55 | 3.8 | 40.2 | 52.1 | 61.2 | 7.8 |
+| cautious | easy | 541,000 | 88 | 6.5 | 3.07 | 4.83 | 20 | 34.5 | 62.5 | 18.5 |
+| cautious | standard | 505,000 | 87.5 | 6.5 | 2.22 | 3.39 | 40 | 49.5 | 53 | 13 |
+| cautious | hard | 426,000 | 84 | 6.5 | 1.19 | 1.44 | 60.5 | 75 | 32.5 | 2 |
+| default settings | easy | 575,000 | 89.5 | 6.5 | 2.92 | 3.77 | 18.5 | 33.5 | 61.5 | 22.5 |
+| default settings | standard | 519,000 | 88 | 6.5 | 1.81 | 2.15 | 44.5 | 56.5 | 46.5 | 11 |
+| default settings | hard | 400,000 | 83 | 6.5 | 0.36 | 0.2 | 77 | 88 | 20 | 0.5 |
+| greedy | easy | 2,417,000 | 100 | 1.5 | -17.46 | -17.46 | 100 | 100 | 0 | 0 |
+| greedy | standard | 2,003,000 | 100 | 2.5 | -11.52 | -11.52 | 100 | 100 | 0 | 0 |
+| greedy | hard | 411,000 | 78 | 6.5 | -13.69 | -13.69 | 100 | 100 | 0 | 0 |
+| no security | easy | 693,000 | 90 | 6 | -4.63 | -4.7 | 97.5 | 100 | 1.5 | 0 |
+| no security | standard | 224,000 | 75 | 6.5 | -3.77 | -3.77 | 100 | 100 | 0.5 | 0 |
+| no security | hard | -676,000 | 28 | 6.5 | -4.83 | -4.83 | 100 | 100 | 0 | 0 |
+
+The game's rules and the loan, ten seasons. 1000 seeds for the balanced manager and 200 for the others. Net is before the loan payment, and a run the lender ends keeps the seasons it had. A payment put off by the storm clause is no miss. The next fair asks for the loan paid, $5.0M in the bank and a name of 95%.
+
+#### Each part of a level by itself, the balanced manager, with the calendar rule
+
+| fair | level | what acts | season 1 net $ | first payment not missed % | put off by the storm clause % | six seasons $M | ten seasons $M | lender ends it within six % | within ten % | loan paid by season six % | next fair reached within ten % | more runs ended than on standard, points |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | hard | nothing (standard) | 158,000 | 87.6 | 7.7 | 7.3 | 16.32 | 7 | 7 | 92.4 | 91 | 0 |
+| the run-down fair | hard | higher interest | 158,000 | 84.3 | 7.7 | 6.68 | 15.11 | 11.3 | 11.3 | 87.6 | 85.8 | 4.3 |
+| the run-down fair | hard | more unrest | 150,000 | 86.8 | 7.7 | 6.91 | 15.3 | 7.9 | 7.9 | 91.2 | 86.9 | 0.9 |
+| the run-down fair | hard | things that break hurt more | 128,000 | 86.3 | 7.7 | 6.06 | 14.05 | 11.5 | 11.7 | 87.1 | 83 | 4.7 |
+| the run-down fair | hard | thin security costs more after closing | 149,000 | 87.3 | 7.7 | 7.11 | 15.91 | 7.8 | 7.8 | 91.4 | 90 | 0.8 |
+| the run-down fair | hard | overcharging loses money | 158,000 | 87.6 | 7.7 | 7.3 | 16.32 | 7 | 7 | 92.4 | 91 | 0 |
+| the run-down fair | hard | theme cards as they were | 145,000 | 87.3 | 7.7 | 7.13 | 15.96 | 7.9 | 7.9 | 91.3 | 90.1 | 0.9 |
+| the run-down fair | hard | all of it | 96,000 | 79.3 | 7.8 | 4.65 | 10.94 | 22.3 | 22.8 | 72.9 | 58.8 | 15.8 |
+| the run-down fair | easy | nothing (standard) | 158,000 | 87.6 | 7.7 | 7.3 | 16.32 | 7 | 7 | 92.4 | 91 | 0 |
+| the run-down fair | easy | one more missed payment forgiven | 158,000 | 87.6 | 7.7 | 7.68 | 17.28 | 0.5 | 0.7 | 97.7 | 96.9 | -6.3 |
+| the run-down fair | easy | fewer finds after closing | 167,000 | 88.4 | 7.7 | 7.51 | 16.72 | 6.2 | 6.2 | 93.2 | 92.1 | -0.8 |
+| the run-down fair | easy | more room before overcharging counts | 158,000 | 87.6 | 7.7 | 7.3 | 16.32 | 7 | 7 | 92.4 | 91 | 0 |
+| the run-down fair | easy | calmer evenings | 159,000 | 87.7 | 7.7 | 7.37 | 16.53 | 6.8 | 6.8 | 92.6 | 92.1 | -0.2 |
+| the run-down fair | easy | fewer breakdowns | 168,000 | 88 | 7.7 | 7.97 | 17.56 | 4.8 | 4.9 | 94.4 | 93.8 | -2.1 |
+| the run-down fair | easy | all of it | 179,000 | 88.6 | 7.7 | 8.48 | 18.79 | 0.2 | 0.2 | 98.6 | 98.7 | -6.8 |
+| today's fair | hard | nothing (standard) | 1,225,000 | 97.2 | 6.4 | 5.47 | 10.67 | 13.3 | 18.5 | 87.8 | 46.4 | 0 |
+| today's fair | hard | higher interest | 1,225,000 | 96.7 | 6.6 | 5.42 | 10.38 | 14.8 | 20 | 85.9 | 44.4 | 1.5 |
+| today's fair | hard | more unrest | 1,142,000 | 96.8 | 6.4 | 4.26 | 7.46 | 20.6 | 29.2 | 81 | 24.9 | 10.7 |
+| today's fair | hard | things that break hurt more | 1,160,000 | 96.6 | 6.6 | 4.42 | 8.15 | 19 | 26.3 | 82.6 | 30.6 | 7.8 |
+| today's fair | hard | thin security costs more after closing | 1,205,000 | 97 | 6.4 | 5.32 | 10.31 | 13.6 | 19.2 | 87.5 | 44.3 | 0.7 |
+| today's fair | hard | overcharging loses money | 1,163,000 | 96.7 | 6.6 | 4.96 | 9.53 | 16.3 | 22.8 | 85.1 | 38.8 | 4.3 |
+| today's fair | hard | theme cards as they were | 1,207,000 | 97.1 | 6.4 | 5.36 | 10.41 | 13.4 | 18.9 | 87.7 | 45.2 | 0.4 |
+| today's fair | hard | all of it | 977,000 | 94.2 | 7.1 | 2.55 | 3.8 | 40.2 | 52.1 | 61.2 | 7.8 | 33.6 |
+| today's fair | easy | nothing (standard) | 1,225,000 | 97.2 | 6.4 | 5.47 | 10.67 | 13.3 | 18.5 | 87.8 | 46.4 | 0 |
+| today's fair | easy | one more missed payment forgiven | 1,225,000 | 97.2 | 6.4 | 5.51 | 10.77 | 7.4 | 14 | 88.1 | 46.4 | -4.5 |
+| today's fair | easy | fewer finds after closing | 1,246,000 | 97.3 | 6.3 | 5.63 | 11.05 | 12.3 | 17.8 | 88.8 | 49.3 | -0.7 |
+| today's fair | easy | more room before overcharging counts | 1,225,000 | 97.2 | 6.4 | 5.47 | 10.68 | 13.3 | 18.5 | 87.8 | 46.4 | 0 |
+| today's fair | easy | calmer evenings | 1,253,000 | 97.3 | 6.4 | 5.89 | 11.78 | 10.7 | 14.8 | 89.9 | 53.1 | -3.7 |
+| today's fair | easy | fewer breakdowns | 1,255,000 | 97.3 | 6.3 | 6.06 | 12 | 10.5 | 15.1 | 90.1 | 54.5 | -3.4 |
+| today's fair | easy | all of it | 1,304,000 | 97.3 | 6.3 | 6.68 | 13.62 | 5 | 8 | 93 | 62.7 | -10.5 |
+
+1000 seeds. "Things that break" is three numbers: how often rides are down, how long a repair takes and what damage costs. The parts do not add up to the whole, because one bad season makes the next one harder to survive.
+
+#### What a careless plan costs on each level, first season, with the calendar rule
+
+| fair | plan | level | season 1 net $ | against his own plan $ | visitors | nights with a find of 12 |
+|---|---|---|---|---|---|---|
+| the run-down fair | his own | easy | 179,000 | 0 | 598,000 | 0.69 |
+| the run-down fair | his own | standard | 159,000 | 0 | 598,000 | 1.27 |
+| the run-down fair | his own | hard | 100,000 | 0 | 598,000 | 1.81 |
+| the run-down fair | half his night officers | easy | 210,000 | 31,000 | 598,000 | 2.68 |
+| the run-down fair | half his night officers | standard | 128,000 | -31,000 | 597,000 | 4.69 |
+| the run-down fair | half his night officers | hard | -94,000 | -194,000 | 594,000 | 6.33 |
+| the run-down fair | no night officers | easy | 1,000 | -178,000 | 593,000 | 7.97 |
+| the run-down fair | no night officers | standard | -209,000 | -368,000 | 590,000 | 10.38 |
+| the run-down fair | no night officers | hard | -636,000 | -735,000 | 583,000 | 11.18 |
+| the run-down fair | a price a quarter over the worth | easy | 367,000 | 188,000 | 529,000 | 0.39 |
+| the run-down fair | a price a quarter over the worth | standard | 279,000 | 120,000 | 521,000 | 0.82 |
+| the run-down fair | a price a quarter over the worth | hard | -144,000 | -244,000 | 481,000 | 0.88 |
+| today's fair | his own | easy | 1,325,000 | 0 | 1,047,000 | 1.4 |
+| today's fair | his own | standard | 1,250,000 | 0 | 1,047,000 | 2.53 |
+| today's fair | his own | hard | 1,013,000 | 0 | 1,038,000 | 3.5 |
+| today's fair | half his night officers | easy | 1,175,000 | -150,000 | 1,039,000 | 4.89 |
+| today's fair | half his night officers | standard | 946,000 | -305,000 | 1,035,000 | 7.75 |
+| today's fair | half his night officers | hard | 406,000 | -607,000 | 1,019,000 | 9.22 |
+| today's fair | no night officers | easy | 652,000 | -673,000 | 1,022,000 | 10.27 |
+| today's fair | no night officers | standard | 248,000 | -1,002,000 | 1,011,000 | 11.46 |
+| today's fair | no night officers | hard | -605,000 | -1,618,000 | 984,000 | 11.76 |
+| today's fair | a price a quarter over the worth | easy | 1,821,000 | 496,000 | 973,000 | 1.12 |
+| today's fair | a price a quarter over the worth | standard | 1,766,000 | 516,000 | 973,000 | 2.05 |
+| today's fair | a price a quarter over the worth | hard | 785,000 | -228,000 | 905,000 | 2.27 |
+
+The balanced manager, 300 seeds.
+
+#### What goes wrong on each level, first season, with the calendar rule
+
+| fair | night officers | level | highest tension of a night | incidents in the evening | rides or buildings damaged overnight | paid for finds $ | list empty on Friday % | what the faults cost $ | points off for rides that are down | ride sales $ | satisfaction |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | his own | easy | 10.5 | 0 | 0.27 | 11,000 | 80.3 | 15,000 | 2.48 | 1,077,000 | 59.6 |
+| the run-down fair | his own | standard | 16.5 | 0.01 | 0.47 | 19,000 | 80.3 | 15,000 | 3.3 | 1,046,000 | 58.7 |
+| the run-down fair | his own | hard | 31.3 | 0.07 | 0.68 | 36,000 | 66 | 21,000 | 4.62 | 977,000 | 57.3 |
+| the run-down fair | half his night officers | easy | 24.4 | 0.18 | 1.02 | 42,000 | 79.7 | 17,000 | 2.48 | 1,074,000 | 59.4 |
+| the run-down fair | half his night officers | standard | 33.2 | 0.5 | 1.93 | 80,000 | 79.3 | 18,000 | 3.3 | 1,040,000 | 58.3 |
+| the run-down fair | half his night officers | hard | 49.7 | 1.55 | 2.87 | 152,000 | 66 | 24,000 | 4.62 | 962,000 | 56.4 |
+| the run-down fair | no night officers | easy | 49 | 1.81 | 3.86 | 160,000 | 79.3 | 20,000 | 2.48 | 1,056,000 | 58.4 |
+| the run-down fair | no night officers | standard | 57.4 | 2.96 | 5.95 | 247,000 | 78.7 | 24,000 | 3.3 | 1,013,000 | 56.9 |
+| the run-down fair | no night officers | hard | 70.4 | 5.74 | 6.92 | 368,000 | 65 | 30,000 | 4.62 | 926,000 | 54.4 |
+| today's fair | his own | easy | 33 | 0.12 | 0.54 | 21,000 | 95 | 10,000 | 2.07 | 3,485,000 | 73.1 |
+| today's fair | his own | standard | 43.9 | 0.31 | 0.99 | 40,000 | 95 | 11,000 | 2.76 | 3,393,000 | 72.4 |
+| today's fair | his own | hard | 61.3 | 0.86 | 1.43 | 75,000 | 90.3 | 17,000 | 3.86 | 3,207,000 | 71.2 |
+| today's fair | half his night officers | easy | 49.2 | 1.75 | 2.03 | 84,000 | 95 | 13,000 | 2.07 | 3,434,000 | 72.4 |
+| today's fair | half his night officers | standard | 59.1 | 2.73 | 3.73 | 155,000 | 95 | 15,000 | 2.76 | 3,321,000 | 71.3 |
+| today's fair | half his night officers | hard | 72.7 | 4.92 | 4.88 | 258,000 | 90.3 | 23,000 | 3.86 | 3,088,000 | 69.4 |
+| today's fair | no night officers | easy | 67.6 | 5.37 | 5.8 | 240,000 | 95 | 18,000 | 2.07 | 3,325,000 | 70.8 |
+| today's fair | no night officers | standard | 74.5 | 7.58 | 7.35 | 304,000 | 95 | 20,000 | 2.76 | 3,177,000 | 69.2 |
+| today's fair | no night officers | hard | 83.2 | 11.73 | 7.83 | 415,000 | 90 | 26,000 | 3.86 | 2,899,000 | 66.7 |
+
+The runs of table 92. What the faults cost is the estimate of the fault list, with overnight damage in it and its repair bills left out.
+
+#### The evenings and the rides on each level, first season, with the calendar rule
+
+| fair | night officers | level | nights of 12 with a restless zone | nights of 12 with a tense zone | points off for rides that are down | hours that broken rides stood still |
+|---|---|---|---|---|---|---|
+| the run-down fair | his own | easy | 0.46 | 0.09 | 2.48 | 306 |
+| the run-down fair | his own | standard | 1.3 | 0.24 | 3.3 | 354.9 |
+| the run-down fair | his own | hard | 3.7 | 1.44 | 4.62 | 406.9 |
+| the run-down fair | half his night officers | easy | 2.34 | 0.56 | 2.48 | 305.9 |
+| the run-down fair | half his night officers | standard | 3.95 | 1.37 | 3.3 | 354.8 |
+| the run-down fair | half his night officers | hard | 6.88 | 3.6 | 4.62 | 406.8 |
+| the run-down fair | no night officers | easy | 7.05 | 2.97 | 2.48 | 305.8 |
+| the run-down fair | no night officers | standard | 8.5 | 4.38 | 3.3 | 354.7 |
+| the run-down fair | no night officers | hard | 10.11 | 7.02 | 4.62 | 406.5 |
+| today's fair | his own | easy | 3.98 | 1.71 | 2.07 | not counted |
+| today's fair | his own | standard | 5.63 | 3.07 | 2.76 | not counted |
+| today's fair | his own | hard | 8.19 | 5.54 | 3.86 | not counted |
+| today's fair | half his night officers | easy | 6.61 | 3.64 | 2.07 | not counted |
+| today's fair | half his night officers | standard | 8.09 | 5.05 | 2.76 | not counted |
+| today's fair | half his night officers | hard | 9.74 | 7.54 | 3.86 | not counted |
+| today's fair | no night officers | easy | 9.62 | 6.36 | 2.07 | not counted |
+| today's fair | no night officers | standard | 10.52 | 7.74 | 2.76 | not counted |
+| today's fair | no night officers | hard | 11.22 | 9.49 | 3.86 | not counted |
+
+The balanced manager, 300 seeds. Restless is a tension of 40 or more, tense 70 or more. A tense night is a restless one too. Rides stand still by the hour only at a fair that plays the ride lines, and there a ride breaks once a day at most, so those hours move by less than the level's number. The points follow the share of the time that rides are down.
+
+#### Overcharging on hard, one admission price held for six seasons, with the calendar rule
+
+| fair | how steeply guests stay home | admission | price $ | season 1 net $ | against his own $ | six seasons $M | against his own $M | lender ends it within six % |
+|---|---|---|---|---|---|---|---|---|
+| the run-down fair | before | his own | 10 | 96,000 | 0 | 4.65 | 0 | 22.3 |
+| the run-down fair | before | what the fair is worth | 10 | 96,000 | 0 | 1.94 | -2.72 | 52.6 |
+| the run-down fair | before | 50 cents over the worth | 10.5 | 181,000 | 84,000 | 3.86 | -0.8 | 22.6 |
+| the run-down fair | before | 10% over the worth | 11 | 220,000 | 124,000 | 5.1 | 0.45 | 16.2 |
+| the run-down fair | before | a quarter over the worth | 12.5 | 233,000 | 137,000 | 4.87 | 0.22 | 23.6 |
+| the run-down fair | before | a quarter over his own | 12.5 | 233,000 | 137,000 | 4.87 | 0.22 | 23.6 |
+| the run-down fair | before | half over the worth | 15 | -58,000 | -154,000 | 0.57 | -4.08 | 85.1 |
+| the run-down fair | now | his own | 10 | 96,000 | 0 | 4.65 | 0 | 22.3 |
+| the run-down fair | now | what the fair is worth | 10 | 96,000 | 0 | 1.94 | -2.72 | 52.6 |
+| the run-down fair | now | 50 cents over the worth | 10.5 | 144,000 | 48,000 | 3.78 | -0.87 | 24 |
+| the run-down fair | now | 10% over the worth | 11 | 97,000 | 0 | 4.54 | -0.12 | 23.7 |
+| the run-down fair | now | a quarter over the worth | 12.5 | -144,000 | -240,000 | 1.19 | -3.47 | 75.2 |
+| the run-down fair | now | a quarter over his own | 12.5 | -144,000 | -240,000 | 1.19 | -3.47 | 75.2 |
+| the run-down fair | now | half over the worth | 15 | -787,000 | -883,000 | -1.48 | -6.13 | 100 |
+| today's fair | before | his own | 13.5 | 1,013,000 | 0 | 2.86 | 0 | 36.4 |
+| today's fair | before | what the fair is worth | 13 | 849,000 | -164,000 | 2.69 | -0.17 | 38.1 |
+| today's fair | before | 50 cents over the worth | 13.5 | 1,013,000 | 0 | 2.86 | 0 | 36.4 |
+| today's fair | before | 10% over the worth | 14.5 | 1,208,000 | 194,000 | 2.17 | -0.69 | 44.9 |
+| today's fair | before | a quarter over the worth | 16 | 1,301,000 | 288,000 | -0.61 | -3.47 | 84.9 |
+| today's fair | before | a quarter over his own | 17 | 1,241,000 | 228,000 | -2.51 | -5.37 | 98.6 |
+| today's fair | before | half over the worth | 19.5 | 699,000 | -315,000 | -5.15 | -8.01 | 100 |
+| today's fair | now | his own | 13.5 | 977,000 | 0 | 2.55 | 0 | 40.2 |
+| today's fair | now | what the fair is worth | 13 | 849,000 | -127,000 | 2.69 | 0.14 | 38.1 |
+| today's fair | now | 50 cents over the worth | 13.5 | 977,000 | 0 | 2.55 | 0 | 40.2 |
+| today's fair | now | 10% over the worth | 14.5 | 977,000 | 0 | 0.89 | -1.66 | 64 |
+| today's fair | now | a quarter over the worth | 16 | 770,000 | -207,000 | -2.43 | -4.98 | 99.7 |
+| today's fair | now | a quarter over his own | 17 | 514,000 | -463,000 | -4.02 | -6.57 | 100 |
+| today's fair | now | half over the worth | 19.5 | -447,000 | -1,424,000 | -6.41 | -8.96 | 100 |
+
+The balanced manager on hard, 1000 seeds. "Before" is hard without its number for how steeply guests stay home, and "now" is hard as it is. Prices are in steps of 50 cents, as in the game, and every one but his own is held for good. A fair that improves is soon worth more than a price that is held, which costs money by itself over six seasons: the row for a price at the worth shows how much. At today's fair his own price is 50 cents over the worth.
+
+#### What that number does to each manager on hard, with the calendar rule
+
+| fair | manager | runs with a price past the grace | runs that changed | season 1 net $, before | now | six seasons $M, before | now | lender ends it within ten %, before | now | loan paid by season six %, before | now | next fair within ten %, before | now |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| the run-down fair | balanced | 0 of 1000 | 0 of 1000 | 96,000 | 96,000 | 4.65 | 4.65 | 22.8 | 22.8 | 72.9 | 72.9 | 58.8 | 58.8 |
+| the run-down fair | cautious | 0 of 200 | 0 of 200 | -2,000 | -2,000 | 1.91 | 1.91 | 55 | 55 | 33.5 | 33.5 | 0 | 0 |
+| the run-down fair | default settings | 0 of 200 | 0 of 200 | 136,000 | 136,000 | 0.79 | 0.79 | 85.5 | 85.5 | 12 | 12 | 0 | 0 |
+| the run-down fair | greedy | 200 of 200 | 200 of 200 | 172,000 | -182,000 | -2.48 | -2.78 | 100 | 100 | 0 | 0 | 0 | 0 |
+| the run-down fair | no security | 0 of 200 | 0 of 200 | -686,000 | -686,000 | -1.42 | -1.42 | 100 | 100 | 0 | 0 | 0 | 0 |
+| today's fair | balanced | 1000 of 1000 | 1000 of 1000 | 1,013,000 | 977,000 | 2.86 | 2.55 | 47.7 | 52.1 | 64.9 | 61.2 | 8.6 | 7.8 |
+| today's fair | cautious | 104 of 200 | 104 of 200 | 426,000 | 426,000 | 1.19 | 1.19 | 75 | 75 | 32.5 | 32.5 | 2 | 2 |
+| today's fair | default settings | 40 of 200 | 40 of 200 | 400,000 | 400,000 | 0.36 | 0.36 | 88 | 88 | 20 | 20 | 0.5 | 0.5 |
+| today's fair | greedy | 200 of 200 | 200 of 200 | 991,000 | 411,000 | -12.47 | -13.69 | 100 | 100 | 0 | 0 | 0 | 0 |
+| today's fair | no security | 200 of 200 | 200 of 200 | -664,000 | -676,000 | -4.77 | -4.83 | 100 | 100 | 0 | 0 | 0 | 0 |
 
 Ten seasons, 1000 seeds for the balanced manager and 200 for the others. A run has changed when anything in any of its seasons differs in the last digit.

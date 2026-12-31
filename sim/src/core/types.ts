@@ -10,7 +10,7 @@ export type StartKind = 'today' | 'rundown';
 /** Addendum 12: how hard a fair is, picked when it is started and kept for its whole run. */
 export type Level = 'easy' | 'standard' | 'hard';
 /** The numbers of a level, see `levels` in the tunables. */
-export type LevelNumber = 'moreMisses' | 'interest' | 'unrest' | 'breakdowns' | 'repairHours' | 'repairBill' | 'finds' | 'room' | 'trusted' | 'stayHome';
+export type LevelNumber = 'moreMisses' | 'interest' | 'unrest' | 'breakdowns' | 'repairHours' | 'repairBill' | 'finds' | 'room' | 'trusted' | 'stayHome' | 'themes';
 export type LevelNumbers = Readonly<Record<LevelNumber, number>>;
 export type ProjectId = 'dairy' | 'chairlift' | 'park' | 'hall1' | 'hall2' | 'hall3';
 export type AssetId = 'midway' | 'chairlift' | 'hall' | 'days' | 'packages' | 'stages' | 'gates' | 'kids' | 'drinks' | 'drones' | 'butter';
@@ -337,8 +337,8 @@ export type GroundsParts = Record<GroundsPart, boolean>;
 /** The nine balance switches of Addendum 7, `shakedown` from Addendum 9, `overcharge` from Addendum 10 and `nights` from Addendum 11. All off by default. The game has a label for each. */
 export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
   | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown' | 'overcharge' | 'nights';
-/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, `overcharge`, from Addendum 10, and `nights`, from Addendum 11, are left out while they are off. */
-export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true };
+/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, `overcharge`, from Addendum 10, `nights`, from Addendum 11, and `calendar`, from Addendum 13, are left out while they are off. */
+export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true; calendar?: true };
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }
@@ -359,6 +359,8 @@ export interface ThemeCard {
   readonly bring?: { readonly from: number; readonly to: number; readonly per: number };
   /** The original free morning window. */
   readonly freeMorning?: boolean;
+  /** Its extra visits and the share let in free, where they are not those of `promotions`. */
+  readonly morning?: { readonly more: number; readonly free: number };
   /** Ride price against normal, for some segments and hours. */
   readonly rides?: { readonly price: number; readonly from: number; readonly to: number; readonly segments: readonly number[] };
   /** Rides without lights and sound: thrill riders spend a little less until that hour. */

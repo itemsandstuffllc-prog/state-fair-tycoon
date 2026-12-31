@@ -1,7 +1,7 @@
 /** Experiments 90 to 96 from Addendum 12: the three difficulty levels. No file access. */
 import { createHash } from 'node:crypto';
 import { BOTS } from '../bots.ts';
-import { RULES_BEFORE_LEVELS } from '../core/balance.ts';
+import { CALENDAR_RULE, RULES_BEFORE_LEVELS } from '../core/balance.ts';
 import { fairGatePrice } from '../core/day.ts';
 import { LEVELS, STANDARD } from '../core/levels.ts';
 import { newFair } from '../core/offseason.ts';
@@ -9,7 +9,7 @@ import { runFair } from '../core/run.ts';
 import type { Bot, RunResult } from '../core/run.ts';
 import { simulateSeason } from '../core/season.ts';
 import { foodMarkets } from '../core/vendors.ts';
-import type { FairState, Level, LevelNumber, Policy, SeasonResult, StartKind } from '../core/types.ts';
+import type { BalanceSwitch, FairState, Level, LevelNumber, Policy, SeasonResult, StartKind } from '../core/types.ts';
 import { avg } from './lab.ts';
 import type { Cell, Lab, Table } from './lab.ts';
 import { mean, seeds, share } from './stats.ts';
@@ -22,8 +22,10 @@ const mil = (x: number) => fix(x / 1e6);
 const YEARS = 10, SIX = 6;
 interface Part { tables: Table[]; metrics: Record<string, number> }
 
-/** The game's own fair as it was when this part was written, on a level or with only some of its numbers. */
-const fair = (seed: number, start: StartKind, level?: Level, only?: readonly LevelNumber[]): FairState => newFair(seed, start, undefined, undefined, undefined, RULES_BEFORE_LEVELS, level, only);
+/** The game's own rules as they were when this part was written. `runLevelsLab` can play it by others, to measure the same goals again. */
+let rules: readonly BalanceSwitch[] = RULES_BEFORE_LEVELS;
+/** The game's own fair, on a level or with only some of its numbers. */
+const fair = (seed: number, start: StartKind, level?: Level, only?: readonly LevelNumber[]): FairState => newFair(seed, start, undefined, undefined, undefined, rules, level, only);
 
 const PLACES: [StartKind, string, string][] = [['rundown', 'rd', 'the run-down fair'], ['today', 'td', "today's fair"]];
 export const WHO: readonly [string, string, Bot][] = [['balanced', 'balanced', BOTS.balanced], ['cautious', 'cautious', BOTS.cautious], ['baseline', 'default settings', BOTS.baseline], ['greedy', 'greedy', BOTS.greedy], ['no_security', 'no security', BOTS.no_security]];
@@ -64,7 +66,7 @@ function levelsLab(n: number): Part {
     for (const level of ['hard', 'easy'] as const) {
       const key = (id: string) => `lv_${place}_part_${level}_${id}`, add = (label: string, k: string) => alone.push([name, level, label, ...line(M, k), pc(M[`${k}_end`]! - M[`lv_${place}_balanced_standard_end`]!)]);
       add('nothing (standard)', `lv_${place}_balanced_standard`);
-      for (const [id, label, only] of PARTS[level]) { book(M, key(id), play(n, start, BOTS.balanced, level, only)); add(label, key(id)); }
+      for (const [id, label, only] of [...PARTS[level], ...(level === 'hard' && rules.includes(CALENDAR_RULE) ? [['themes', 'theme cards as they were', ['themes']] as (typeof PARTS)['hard'][number]] : [])]) { book(M, key(id), play(n, start, BOTS.balanced, level, only)); add(label, key(id)); }
       add('all of it', `lv_${place}_balanced_${level}`);
     }
   }
@@ -152,8 +154,9 @@ function hardPricesLab(n: number): Part {
       note: `Ten seasons, ${n} seeds for the balanced manager and ${few} for the others. A run has changed when anything in any of its seasons differs in the last digit.` }] };
 }
 
-/** Everything of Addendum 12. */
-export function runLevelsLab(n: number): Lab {
+/** Everything of Addendum 12, by the rules it was written for unless others are named. */
+export function runLevelsLab(n: number, by: readonly BalanceSwitch[] = RULES_BEFORE_LEVELS): Lab {
+  rules = by;
   const parts = [levelsLab(n), firstSeasonLab(Math.min(n, 300)), eveningsLab(Math.min(n, 300)), hardPricesLab(n)];
   return { tables: parts.flatMap((p) => p.tables), metrics: Object.assign({}, ...parts.map((p) => p.metrics)) };
 }

@@ -29,7 +29,7 @@ const plainRun = (r: RunResult) => ({ final: plain(r.final), years: r.years.map(
 // --- The switch ---
 
 test('the switch is a rule of the game, is off by default in the simulation, and leaves no trace while it is off', () => {
-  assert.ok(GAME_RULES.includes('overcharge')); assert.deepEqual([...GAME_RULES], [...ON, 'nights']); assert.deepEqual([...ALL_SWITCHES], [...SWITCHES, 'shakedown', 'overcharge', 'nights']);
+  assert.ok(GAME_RULES.includes('overcharge')); assert.deepEqual([...GAME_RULES], [...ON, 'nights', 'calendar']); assert.deepEqual([...ALL_SWITCHES], [...SWITCHES, 'shakedown', 'overcharge', 'nights', 'calendar']);
   for (const list of [T.balance.on, SWITCHES, RULES_BEFORE_OVERCHARGE]) assert.ok(!(list as readonly string[]).includes('overcharge'));
   assert.ok(!('overcharge' in someSwitches(true)) && !('overcharge' in newFair(1).balance) && !('overcharge' in fair(false).balance));
   assert.equal(fair(true).balance.overcharge, true);

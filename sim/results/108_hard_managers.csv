@@ -1,0 +1,11 @@
+fair,manager,runs with a price past the grace,runs that changed,"season 1 net $, before",now,"six seasons $M, before",now,"lender ends it within ten %, before",now,"loan paid by season six %, before",now,"next fair within ten %, before",now
+the run-down fair,balanced,0 of 1000,0 of 1000,96000,96000,4.65,4.65,22.8,22.8,72.9,72.9,58.8,58.8
+the run-down fair,cautious,0 of 200,0 of 200,-2000,-2000,1.91,1.91,55,55,33.5,33.5,0,0
+the run-down fair,default settings,0 of 200,0 of 200,136000,136000,0.79,0.79,85.5,85.5,12,12,0,0
+the run-down fair,greedy,200 of 200,200 of 200,172000,-182000,-2.48,-2.78,100,100,0,0,0,0
+the run-down fair,no security,0 of 200,0 of 200,-686000,-686000,-1.42,-1.42,100,100,0,0,0,0
+today's fair,balanced,1000 of 1000,1000 of 1000,1013000,977000,2.86,2.55,47.7,52.1,64.9,61.2,8.6,7.8
+today's fair,cautious,104 of 200,104 of 200,426000,426000,1.19,1.19,75,75,32.5,32.5,2,2
+today's fair,default settings,40 of 200,40 of 200,400000,400000,0.36,0.36,88,88,20,20,0.5,0.5
+today's fair,greedy,200 of 200,200 of 200,991000,411000,-12.47,-13.69,100,100,0,0,0,0
+today's fair,no security,200 of 200,200 of 200,-664000,-676000,-4.77,-4.83,100,100,0,0,0,0

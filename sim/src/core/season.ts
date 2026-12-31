@@ -5,7 +5,7 @@ import { seasonContexts } from './context.ts';
 import { beginDay, dayOver, fairGatePrice, finishDay, playThrough, spareRoom } from './day.ts';
 import type { DayInputs, DayState } from './day.ts';
 import { smallChildChoice } from './rides.ts';
-import { shiftedVisits } from './themes.ts';
+import { cardRules, shiftedVisits } from './themes.ts';
 import { parcelEffects } from './policy.ts';
 import { TIERS, foodMarkets, hookupsRented, meanQuality, settle } from './vendors.ts';
 import { isDealDay } from './events.ts';
@@ -60,7 +60,7 @@ export function beginSeason(state: FairState, p: Policy, forced?: DayContext[]):
   const weights = contexts.map((c) => T.demand.dayOfWeek[c.dow]! * (c.day === 0 ? openingDraw(state) : 1));
   const usual = T.demand.baseDraw * state.reputation * state.novelty * site.draw;
   const moved = p.calendar.some((c) => c !== null)
-    ? shiftedVisits(p, weights, smallChildChoice(state.rides), (d) => spareRoom(usual * weights[d]!, p, e, T.themes.crowdedOut)) : weights.map(() => 0);
+    ? shiftedVisits(p, weights, smallChildChoice(state.rides), (d) => spareRoom(usual * weights[d]!, p, e, T.themes.crowdedOut), cardRules(state)) : weights.map(() => 0);
   if (state.balance.shakedown && T.shakedown.crowd.back > 0) {
     const more = T.shakedown.crowd.back * comingBack(state, contexts[0]!, (s, c) => beginDay(s, p, isDealDay(p, 0) ? dealMarket : market, e, c, site)) / sum(weights.slice(1));
     for (let d = 1; d < moved.length; d++) moved[d]! -= more;

@@ -8,7 +8,7 @@ import { dealEffect, showCost, showPull, showTonight } from './events.ts';
 import { serveRides } from './lines.ts';
 import { hallDay } from './halls.ts';
 import { smallChildChoice } from './rides.ts';
-import { themeFor, themeLift } from './themes.ts';
+import { morningFree, morningLift, themeFor, themeLift } from './themes.ts';
 import { butterLift } from './butter.ts';
 import { liftHour } from './chairlift.ts';
 import { dairyBonus, dairyDayCost, dairyHour } from './dairy.ts';
@@ -237,10 +237,12 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
     const room = spareRoom(sum(want), p, e);
     for (let s = 0; s < S; s++) want[s]! *= 1 + deal.lift[s]! * room;
   }
-  const theme = themeFor(p, ctx.day), card = theme?.card;
+  const rules = { balance: state.balance, level }, theme = themeFor(p, ctx.day, rules), card = theme?.card;
+  let morning = 0;
   if (theme) {
     const room = spareRoom(sum(want), p, e, T.themes.crowdedOut);
     const lift = themeLift(theme, card!.needsKiddieRides ? smallChildChoice(state.rides) : 1);
+    morning = morningLift(theme, room, rules);
     const extra = lift.map((x, s) => want[s]! * x * room);
     for (let s = 0; s < S; s++) want[s]! += extra[s]!;
     if (card!.bring) want[card!.bring.to]! += extra[card!.bring.from]! * card!.bring.per;
@@ -248,7 +250,7 @@ export function beginDay(state: FairState, p: Policy, market: FoodMarkets, e: Pa
   // Free tickets through schools and food banks: some of the people who use them would not have come today.
   if (X?.community === ctx.day) for (let s = 0; s < S; s++) want[s]! += T.later.pledges.community.tickets * T.later.pledges.community.fresh * seg.share[s]!;
   const freeMorning = card?.freeMorning === true;
-  const morningNew = freeMorning ? want.map((x) => x * T.promotions.freeMorningNew) : [0, 0, 0, 0];
+  const morningNew = freeMorning ? want.map((x) => x * morning) : [0, 0, 0, 0];
 
   // --- Concert ---
   const concert = concertOn(state, p, ctx), C = T.concerts;
@@ -437,7 +439,7 @@ function playHour({ inputs, now }: DayState): void {
   const deal = dealEffect(p, ctx.day, market.items);
   const parade = paradeToday(X, ctx, now.closeHour), passing = parade?.hour === h, R = T.later.parade;
   if (passing) now.extras!.parade = true;
-  const card = themeFor(p, ctx.day)?.card, freeMorning = card?.freeMorning === true;
+  const card = themeFor(p, ctx.day, inputs)?.card, freeMorning = card?.freeMorning === true;
   const zone = Array<number>(Z).fill(0), teenZone = Array<number>(Z).fill(0), needZone = Array<number>(Z).fill(0);
   const stationsOn = !p.coolingHotDaysOnly || hot;
   const served = inputs.balance.coolingCapacity ? T.balance.cooling.guestsPerStation : T.cooling.guestsPerStation;
@@ -463,7 +465,7 @@ function playHour({ inputs, now }: DayState): void {
       if (freeMorning) {
         if (h < T.promotions.freeMorningHours) {
           a += (people[s]! * T.promotions.freeMorningShift + mornings[s]!) / T.promotions.freeMorningHours;
-          now.freeEntry += a * T.promotions.freeMorningEligible;
+          now.freeEntry += a * morningFree(card);
         } else a *= 1 - T.promotions.freeMorningShift;
       }
       if (parade && parade.early > 0 && (s === 0 || s === 2)) {
@@ -857,7 +859,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
   const { cars, shifted, carCap, turnedAway, parkedGuests, busRiders, expected } = now.dayAccess;
   const weather = ctx.weather, hot = weather === 'hot';
   const lots = p.parkAndRide[ctx.day]!, px = p.parkingPrice / T.prices.parking - 1;
-  const deal = dealEffect(p, ctx.day, market.items), theme = themeFor(p, ctx.day), card = theme?.card;
+  const deal = dealEffect(p, ctx.day, market.items), theme = themeFor(p, ctx.day, inputs), card = theme?.card;
   const stationsOn = !p.coolingHotDaysOnly || hot;
 
   // --- Money for the day ---

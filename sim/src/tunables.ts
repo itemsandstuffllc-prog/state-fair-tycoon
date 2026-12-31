@@ -1,4 +1,4 @@
-import type { BalanceSwitch } from './core/types.ts';
+import type { BalanceSwitch, CardId, ThemeCard } from './core/types.ts';
 
 /**
  * Every number the simulation uses.
@@ -788,6 +788,25 @@ export const TUNABLES = {
         name: 'Cause Day', discount: false, cost: 1_000, goodwill: 0.5, lift: [0, 0, 0, 0], pays: [1, 1, 1, 1],
       },
     },
+    /**
+     * Addendum 13, only with `balance.calendar`: what takes the place of the numbers above, so that a card on its best weekday does not lose money in its first
+     * season. All are design choices. Most cards bring the guests they always did and cut the price less, because a guest who pays little also costs money to
+     * host, in that season and in the next. A card that is not here was level already. Beside these numbers the rule counts a card's extra guests on a
+     * weekday's crowd, so that a Saturday brings no more of them than a Tuesday, and thins them past six themed days in a season. `levels.themes` says how much of all this a level gets.
+     */
+    now: {
+      freshDays: 6, // themed days a season before each one is less of an event
+      fade: 0.1, // as for deal days and shows: past those, each brings (freshDays / days) to this power of its guests. The gentlest in steps of 0.05 that leaves twelve themed days clearly under the best six. Without it they earned $5,000 more at today's fair
+      cards: {
+        family: { pays: [0.9, 0.95, 0.98, 0.97] }, // were 0.7, 0.88, 0.95 and 0.92, which lost $30,000 at the run-down fair and $61,000 at today's on a Monday
+        senior: { bring: { from: 2, to: 1, per: 1.5 } }, // was 0.25: paying guests for each extra senior. Free stays free, so somebody has to come along who pays. It lost $24,000 and $52,000
+        freeMorning: { morning: { more: 0.07, free: 0.23 } }, // free was 0.35, `promotions.freeMorningEligible`. It lost $12,000 and $23,000. `more` is as it was
+        charity: { pays: [0.91, 0.91, 0.93, 0.92] }, // were 0.87, 0.87, 0.9 and 0.88. It lost $10,000 and $14,000
+        kids: { cost: 1_000 }, // was 6,000. The run-down fair has too few rides for small children to win that back
+        veterans: { cost: 2_000, pays: [0.99, 0.95, 0.92, 1] }, // were 5,000, and 0.98, 0.93, 0.9 and 1. It lost $6,000 at both
+        cause: { lift: [0.003, 0.003, 0.003, 0.003] }, // was 0: the people behind the cause come too, about as many as pay for the booths. With nobody it cost the same on every day, a Saturday too
+      } as Partial<Record<CardId, Partial<ThemeCard>>>,
+    },
     // ANCHOR: Ohio 2026, one card for each named day (the first Thursday also had a kids' day). null is an unnamed day.
     ohio2026: ['kids', 'sensory', 'cause', 'cause', 'veterans', 'family', 'senior', null, 'college', 'charity', 'cause', null],
   },
@@ -1180,8 +1199,9 @@ export const TUNABLES = {
       room: 0.7, // dollars over what the fair is worth that nobody minds, on top of `overcharge.grace`. The designer's "more room". A dollar in all is set here, two steps of the price
       trusted: 0, // added to the name at which guests forgive a high price for the season, `overcharge.trusted`
       stayHome: 1, // times how steeply guests stay home for a price past the grace, `overcharge.steeper`
+      themes: 1, // how much of `themes.now` the theme cards get, from 0 for none of it to 1 for all
     },
-    standard: { moreMisses: 0, interest: 0, unrest: 1, breakdowns: 1, repairHours: 1, repairBill: 1, finds: 1, room: 0, trusted: 0, stayHome: 1 },
+    standard: { moreMisses: 0, interest: 0, unrest: 1, breakdowns: 1, repairHours: 1, repairBill: 1, finds: 1, room: 0, trusted: 0, stayHome: 1, themes: 1 },
     hard: {
       moreMisses: 0,
       interest: 0.04, // the designer's "higher interest": 12% a year and not 8%, which is $54,000 more in each of the five payments
@@ -1196,6 +1216,7 @@ export const TUNABLES = {
       // six. The gentlest in steps of 0.1 with which it loses at least $5,000 at both fairs (table 95): $8,000 at the run-down one and $26,000 at today's. With 2.7
       // it is $1,000 at the run-down fair. It was 2.1 that morning, set so that a quarter over lost money, and a tenth over still gained $40,000 and $51,000
       stayHome: 2.8,
+      themes: 0,
     },
   },
 } as const;

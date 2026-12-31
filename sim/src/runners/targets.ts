@@ -418,6 +418,41 @@ export function checkLevelTargets(m: Record<string, number>): Target[] {
   return out;
 }
 
+/** What a metric of Addendum 12 starts with when it is measured again with the calendar rule on. */
+const AGAIN = 'again_';
+/**
+ * Targets 135 to 171, Addendum 13: the brief's A1 to A4 and B1 to B4. The calendar rule is on, on top of the game's rules as they were before. 144 to 171 are the
+ * goals of Addendum 12 measured again that way, one row for each of the old ones, which stay as they were.
+ */
+export function checkCalendarTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[k]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0), k1 = (x: number) => usd(Math.round(x / 100) * 100, 0);
+  const places = [['rd', 'the run-down fair'], ['td', "today's fair"]] as const, kinder = ['easy', 'standard'] as const, N = T.themes.cards;
+  const cards = (Object.keys(N) as (keyof typeof N)[]).filter((id) => id !== 'seniorMorning'), row = (p: string, l: string, when: string) => cards.map((id) => ({ name: N[id].name, x: v(`ca_${p}_${l}_${id}_${when}`) }));
+  const ends = (xs: { name: string; x: number }[]) => { const s = [...xs].sort((a, b) => a.x - b.x); return `${s[0]!.name} ${k1(s[0]!.x)} to ${s.at(-1)!.name} ${k1(s.at(-1)!.x)}`; };
+  const all = places.flatMap(([p, fair]) => kinder.map((l) => ({ say: `${fair} on ${l}: ${ends(row(p, l, 'now'))}`, xs: row(p, l, 'now').map((c) => c.x), was: row(p, l, 'before').map((c) => c.x) }))), level = (xs: number[]) => xs.filter((x) => x >= -2_000).length;
+  rule('135', 'A1. Easy and standard: each of the nine cards on the Monday, first season against no theme', 'at least level, within $2,000, for all nine at both fairs', `${num(level(all.flatMap((a) => a.xs)))} of ${num(cards.length * 4)}, before ${num(level(all.flatMap((a) => a.was)))}. ${all.map((a) => a.say).join('; ')}`, all.every((a) => level(a.xs) === cards.length));
+  rule('136', 'A2. Hard: two seasons with a full calendar of cards, with the calendar rule and without it', 'nothing changes, so a theme day there costs what it did', `${num(v('cs_hard'))} of ${num(v('cs_hard_of'))} runs changed. ${places.map(([p, fair]) => `${fair}: ${ends(row(p, 'hard', 'now'))}`).join('; ')}`, v('cs_hard') === 0);
+  const sat = places.flatMap(([p]) => kinder.flatMap((l) => cards.map((id) => v(`cd_${p}_${l}_${id}_10`) < v(`cd_${p}_${l}_${id}_5`))));
+  rule('137a', 'A3. The same card on the second Saturday against the Monday, easy and standard, both fairs', 'earns less, for every card', `${num(sat.filter(Boolean).length)} of ${num(sat.length)}`, sat.every(Boolean));
+  const many = places.map(([p]) => [v(`cm_${p}_6`), v(`cm_${p}_12`)] as const);
+  rule('137b', 'A3. The best twelve themed days found against the best six, standard', 'no more money in the first season', places.map(([, fair], i) => `${fair} ${k1(many[i]![1])} against ${k1(many[i]![0])}`).join('; '), many.every(([six, twelve]) => twelve <= six));
+  const second = places.flatMap(([p]) => cards.map((id) => v(`cr_${p}_${id}`)));
+  rule('137c', 'A3. Extra guests of the second run of a card against a first run on the same day', 'fewer, for every card', `${pct(Math.min(...second))} to ${pct(Math.max(...second))}`, second.every((x) => x < 1));
+  const most = places.map(([p, fair]) => { const best = row(p, 'standard', 'now').reduce((a, b) => (b.x > a.x ? b : a)); return { say: `${fair}: ${best.name} ${k1(best.x)}`, x: best.x }; });
+  rule('137d', 'A3. The most that any card earns on the Monday, standard', 'at most $60,000 at either fair', most.map((x) => x.say).join('; '), most.every((x) => x.x <= 60_000));
+  rule('138', 'A4. Two seasons with deal days and shows and no theme, with the calendar rule and without it', 'nothing changes', `${num(v('cs_deals'))} of ${num(v('cs_deals_of'))} runs changed`, v('cs_deals') === 0);
+  const own = (p: string, l: string, f: string, id = 'own') => v(`cb_${p}_${l}_${id}_${f}`), pairs = places.flatMap(([p, fair]) => kinder.map((l) => ({ p, l, at: `${fair} on ${l}` }))), more = (p: string, l: string) => own(p, l, 'net1') - own(p, l, 'net1', 'none');
+  rule('139', 'B1. The balanced manager with his calendar against none, first season, easy and standard', 'more money, and guests no less satisfied', pairs.map(({ p, l, at }) => `${at} ${k0(own(p, l, 'net1'))} against ${k0(own(p, l, 'net1', 'none'))}, satisfaction ${num(own(p, l, 'happy1'), 1)} against ${num(own(p, l, 'happy1', 'none'), 1)}`).join('; '), pairs.every(({ p, l }) => more(p, l) > 0 && own(p, l, 'happy1') >= own(p, l, 'happy1', 'none')));
+  rule('140', "B2. The same over six seasons: money, the fair's name, visitors in season six, how often the lender ends the run", 'none of them worse', pairs.map(({ p, l, at }) => `${at} ${mil(own(p, l, 'six'))} against ${mil(own(p, l, 'six', 'none'))}, name ${pct(own(p, l, 'name'))} against ${pct(own(p, l, 'name', 'none'))}, visitors ${num(own(p, l, 'guests6'))} against ${num(own(p, l, 'guests6', 'none'))}, ended ${pct(own(p, l, 'end6'))} against ${pct(own(p, l, 'end6', 'none'))}`).join('; '),
+    pairs.every(({ p, l }) => ['six', 'name', 'guests6'].every((f) => own(p, l, f) >= own(p, l, f, 'none')) && own(p, l, 'end6') <= own(p, l, 'end6', 'none')));
+  rule('141', 'B3. Six seasons of each manager with his calendar cleared, against the same manager without the calendar rule, every level, both fairs', 'nothing changes', `${num(v('cs_cleared'))} of ${num(v('cs_cleared_of'))} runs changed`, v('cs_cleared') === 0);
+  const old = Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith(AGAIN)).map(([k, x]) => [k.slice(AGAIN.length), x])), lost = old.lv_rd_balanced_hard_end!;
+  rule('142', 'B4. With the calendars: how often the lender ends the balanced manager\'s run on hard, run-down fair, ten seasons', '20% to 30%, about one run in four', pct(lost), lost >= 0.2 && lost <= 0.3);
+  for (const [id, [p, fair]] of [['143a', places[0]], ['143b', places[1]]] as const) rule(id, `B4. Easy: what his calendar adds to the balanced manager's first season, ${fair}`, 'moves it by at most $100,000', k0(more(p, 'easy')), Math.abs(more(p, 'easy')) <= 100_000);
+  checkLevelTargets(old).forEach((t, i) => out.push({ ...t, id: String(144 + i), name: `B4. ${t.id} again, with the calendar rule. ${t.name}` }));
+  return out;
+}
+
 /** Every target, in order. */
 export function allTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
@@ -427,7 +462,7 @@ export function allTargets(m: Record<string, number>): Target[] {
   const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
   const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
   // Left out when only the earlier experiments were run.
-  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m))];
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m))];
 }
 
 /** Targets that gave way, by id, with the reason. An empty list means every target is met. */
@@ -451,4 +486,11 @@ export const KNOWN_MISSES: Record<string, string> = {
   '114a': 'a run that the lender ends keeps the seasons it had. On easy a manager who loses money every year is allowed another year to lose it in, so his six seasons come out lower. The first season, which every run plays, is in order for all ten (114c)',
   '122c': 'a ride breaks once a day at most, and at the run-down fair most of the old ones break on most days on any level. A quarter less wear on the day puts many of those off to a later hour and prevents the rest. The share of the time that the ride sales and the score go by falls by the whole quarter (122b)',
   '120': 'on standard the first payment is already missed in more than one run in eight, so hard could add hardly a run in a hundred. The lender ends a run only after a miss, so this and 117 cannot both hold: hard has to be felt in the money that pays the loan. A first miss does not end the run on any level',
+  // Addendum 13. The goals of Addendum 12 with the calendars on, and no level number changed for them.
+  '143b': 'most of it is the two food deal days, which bring a full fair more guests and cost it nothing. With the themes and the shows and no deal day it is about $70,000',
+  '145': 'the reason of 114a, the same three managers',
+  '155': 'the reason of 120. The calendar brings $6,000 more in a first season on hard, which is not enough to change it',
+  '157': 'at today\'s fair with half the officers the shows and the busier Monday add evenings that are restless on any level, so easy takes 18% off them and not 20%. The other seven of the eight numbers are over a fifth',
+  '159': 'the reason of 122c',
+  '171': 'with the calendars a tenth over the worth comes out level on hard, where it lost $8,000 and $26,000 without them. `levels.hard.stayHome` at 2.9 and not 2.8 would bring the loss back at both fairs',
 };

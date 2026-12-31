@@ -13,7 +13,8 @@ npm run experiments      # writes results/*.csv and results/REPORT.md (about an 
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
 node src/runners/addendum10.ts               # only Addendum 10, put into the results that are there (about 15 minutes)
 node src/runners/addendum11.ts               # the same for Addendum 11 (about 45 minutes). Run it after addendum10.ts, which cuts off the parts that follow its own
-node src/runners/addendum12.ts               # the same for Addendum 12 (about 40 minutes). Run it last
+node src/runners/addendum12.ts               # the same for Addendum 12 (about 40 minutes).
+node src/runners/addendum13.ts               # the same for Addendum 13 (about 80 minutes). Run it last
 npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
@@ -113,6 +114,7 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/core/overcharge.ts` | Addendum 10: who stays home from an overpriced ticket, and the grudge it leaves |
 | `src/core/nights.ts` | Addendum 11: what the morning finds after a night with too few officers, the hour of the chaperone rule, and the teen curfew |
 | `src/core/levels.ts` | Addendum 12: the numbers of the three difficulty levels, and the lender's rate |
+| `src/runners/calendar.ts` | Addendum 13: experiments 97 to 108, theme days and the calendars of the managers. Their numbers are `themes.now` in the tunables and `CALENDARS` in `src/bots.ts` |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |
