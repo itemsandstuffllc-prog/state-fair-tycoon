@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CHOICES, KEPT, graphicsAsked } from '../../../src/crowd/address.ts';
+import { CHOICES, KEPT, graphicsAsked, panelOpen } from '../../../src/crowd/address.ts';
 import { CROWD } from '../../../src/crowd/settings.ts';
 import { DAY } from '../../../src/day/settings.ts';
-import { motionAsked, openChoices } from '../../../src/grounds/choices.ts';
+import { mark, motionAsked, openChoices } from '../../../src/grounds/choices.ts';
 import type { Choice, Choices, Device, Keepers } from '../../../src/grounds/choices.ts';
 import type { Keeper } from '../../../src/keeper.ts';
 import { LivePage } from '../live-dom.ts';
@@ -11,6 +11,8 @@ import type { Live } from '../live-dom.ts';
 
 const source = (path: string): string => readFileSync(new URL(`../../..${path}`, import.meta.url), 'utf8');
 const DESKTOP: Device = { touch: false, calm: false }, PHONE: Device = { touch: true, calm: false }, CALM: Device = { touch: false, calm: true };
+/** The one button in the header that turns motion on and off, where Settings starts closed. */
+const QUICK = 'motion-quick', LIT = ['true', 'false', 'true'], UNLIT = ['false', 'true', 'false'];
 /** An address with everything of a fair in it, and none of the choices. */
 const FAIR = '?seed=8231&start=rundown&level=hard&manager=gambler&inspection=1&plan=n4.5.8.3.3.4&day=9&clock=14&fix=111s2.112p314';
 /** Each choice with every word that can be kept for it, how the address asks for that word, and what the page then starts with. */
@@ -30,15 +32,21 @@ function keepers(held: Partial<Record<Choice, string | null>> = {}): Record<Choi
   const one = (first: string | null): Held => { const k: Held = { held: first, writes: [], read: () => k.held, write: (value) => { k.writes.push(value); k.held = value; } }; return k; };
   return { motion: one(held.motion ?? null), animals: one(held.animals ?? null), guests: one(held.guests ?? null), crowd: one(held.crowd ?? null) };
 }
-/** Opens the page at an address, as main.ts does: the buttons of the four choices, and a page that follows each press. */
+/** Opens the page at an address, as main.ts does: the buttons of the four choices with the quick one for motion, and a page that follows each press and marks what is taken. */
 function visit(search: string, kept?: Keepers, device: Device = DESKTOP) {
-  const page = new LivePage(device.touch), buttons = Object.entries(CHOICES).flatMap(([group, names]) => names.map((n) => `${group}-${n}`));
+  const page = new LivePage(device.touch), buttons = Object.entries(CHOICES).flatMap(([group, names]) => names.map((n) => `${group}-${n}`)).concat(QUICK);
   for (const id of buttons) { const e = new (page.body.constructor as new (tag: string, page: LivePage) => Live)('button', page); e.setAttribute('id', id); page.body.append(e); }
   const { start, listen } = kept ? openChoices(search, device, kept) : openChoices(search, device), now: Choices = { ...start };
-  listen({ motion: (on) => { now.motion = on; }, animals: (to) => { now.animals = to; }, guests: (to) => { now.guests = to; }, crowd: (to) => { now.crowd = to; } });
+  const setMotion = (on: boolean): void => { now.motion = on; mark('motion', on ? 'on' : 'off'); };
+  setMotion(now.motion);
+  listen({ moving: () => now.motion, motion: setMotion, animals: (to) => { now.animals = to; }, guests: (to) => { now.guests = to; }, crowd: (to) => { now.crowd = to; } });
   /** Presses the button of a word once. */
   const press = (choice: Choice, word: string): void => page.get(`${choice}-${word}`).press();
-  return { start, now, press };
+  /** Presses the quick button once. */
+  const quick = (): void => page.get(QUICK).press();
+  /** What each button for motion tells of its state: the two in Settings, and the quick one. */
+  const told = (): (string | undefined)[] => ['motion-on', 'motion-off', QUICK].map((id) => page.get(id).attributes.get('aria-pressed'));
+  return { start, now, press, quick, told };
 }
 const written = (k: Record<Choice, Held>): Record<Choice, string[]> => ({ motion: k.motion.writes, animals: k.animals.writes, guests: k.guests.writes, crowd: k.crowd.writes });
 const NOTHING: Record<Choice, string[]> = { motion: [], animals: [], guests: [], crowd: [] };
@@ -109,6 +117,46 @@ describe('what the page starts with', () => {
   });
 });
 
+describe('the quick motion button', () => {
+  it('turns motion the other way at each press, and marks itself and both words in Settings', () => {
+    const v = visit('', keepers()); expect(v.told()).toEqual(LIT);
+    v.quick(); expect(v.now.motion).toBe(false); expect(v.told()).toEqual(UNLIT);
+    v.quick(); expect(v.now.motion).toBe(true); expect(v.told()).toEqual(LIT);
+  });
+  it('does and keeps just what a press in Settings does, and nothing else', () => {
+    /** Three presses on one page, and what the page and the browser hold after each. */
+    const after = (press: (v: ReturnType<typeof visit>, word: string) => void): unknown[] => { const k = keepers(), v = visit(FAIR, k); return ['off', 'on', 'off'].map((word) => { press(v, word); return structuredClone([v.now, v.told(), written(k)]); }); };
+    const byQuick = after((v) => v.quick());
+    expect(byQuick).toEqual(after((v, word) => v.press('motion', word)));
+    expect(byQuick.at(-1)).toEqual([{ ...today(DESKTOP), motion: false }, UNLIT, { ...NOTHING, motion: ['off', 'on', 'off'] }]);
+  });
+  it('is marked by a press in Settings, and then goes on from there', () => {
+    const k = keepers(), v = visit('', k);
+    v.press('motion', 'off'); expect(v.told()).toEqual(UNLIT); v.press('motion', 'off'); expect(v.told()).toEqual(UNLIT);
+    v.quick(); expect(v.told()).toEqual(LIT); v.press('motion', 'on'); v.quick(); expect(v.told()).toEqual(UNLIT);
+    expect(k.motion.writes).toEqual(['off', 'off', 'on', 'on', 'off']);
+  });
+  it('stays as it is at a press on another choice', () => {
+    for (const on of [1, 0]) for (const choice of EACH) if (choice !== 'motion') {
+      const v = visit(`?motion=${on}`, keepers()), { word } = WORDS[choice][0]!; v.press(choice, word); mark(choice, word);
+      expect(v.told(), `${choice} ${on}`).toEqual(on ? LIT : UNLIT);
+    }
+  });
+  it('starts as the address asks, or else as it was left, or else as the system wishes', () => {
+    for (const device of [DESKTOP, PHONE, CALM]) {
+      const k = keepers(), v = visit('', k, device), first = !device.calm; expect(v.told()).toEqual(first ? LIT : UNLIT); expect(written(k)).toEqual(NOTHING);
+      v.quick(); expect(visit('', k, device).told()).toEqual(first ? UNLIT : LIT);
+      for (const kept of ['on', 'off']) for (const ask of [0, 1]) expect(visit(`?motion=${ask}`, keepers({ motion: kept }), device).told()).toEqual(ask ? LIT : UNLIT);
+    }
+  });
+  it('is kept in the browser under the one name that the Settings row has', () => {
+    const held = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (key: string) => held.get(key) ?? null, setItem: (key: string, value: string) => { held.set(key, value); } });
+    const v = visit(FAIR); v.quick(); expect([...held]).toEqual([[KEPT.motion, 'off']]); expect(visit('').told()).toEqual(UNLIT);
+    v.press('motion', 'on'); expect([...held]).toEqual([[KEPT.motion, 'on']]);
+  });
+});
+
 describe('what is kept in the browser', () => {
   it('is four words of the page under four names of its own, and nothing of a fair', () => {
     const held = new Map<string, string>(), words = new Set(EACH.flatMap((c) => WORDS[c].map((w) => w.word)));
@@ -150,18 +198,33 @@ describe('the page', () => {
     expect(read.filter((text) => /graphics/i.test(text))).toEqual([]);
     for (const path of ['/src/grounds/main.ts', '/src/crowd/address.ts', '/src/labels.ts', '/src/day/view.ts', '/index.html', '/plan.html']) expect(source(path), path).not.toMatch(/Graphics panel|>Graphics</);
   });
-  it('has Motion as a choice in the Settings panel with the words On and Off, and no Motion button in the header', () => {
-    const header = page.slice(page.indexOf('<header'), page.indexOf('</header>')), panel = page.slice(page.indexOf('id="graphics-choices"'), page.indexOf('id="foot"'));
-    expect(header).not.toMatch(/motion/i); expect(page).not.toMatch(/id="motion"/);
+  it('has Motion as a choice in the Settings panel with the words On and Off', () => {
+    const panel = page.slice(page.indexOf('id="graphics-choices"'), page.indexOf('id="foot"'));
     const group = panel.match(/<div role="group" aria-labelledby="motion-title"[^>]*>([\s\S]*?)<\/div>/)![1]!;
     expect(group).toMatch(/<span id="motion-title">Motion<\/span>/);
     expect([...group.matchAll(/<button id="([^"]+)" type="button" aria-pressed="(?:true|false)">([^<]+)<\/button>/g)].map((m) => [m[1], m[2]])).toEqual([['motion-on', 'On'], ['motion-off', 'Off']]);
     expect([...CHOICES.motion]).toEqual(['on', 'off']); expect(KEPT.motion).toBe('state-fair-tycoon.motion');
   });
+  it('has one quick Motion button in the header, a real button that tells its state and is away until the page brings it', () => {
+    const header = page.slice(page.indexOf('<header'), page.indexOf('</header>')), quick = [...page.matchAll(/<button[^>]*id="motion-quick"[^>]*>([^<]*)<\/button>/g)];
+    expect(quick).toHaveLength(1); expect(header).toContain(quick[0]![0]); expect(header.match(/motion/g)).toHaveLength(1); expect(page).not.toMatch(/id="motion"/);
+    expect(quick[0]![1]).toBe('Motion'); for (const part of ['type="button"', 'aria-pressed="true"', ' hidden']) expect(quick[0]![0]).toContain(part);
+    expect(quick[0]![0]).not.toMatch(/tabindex|aria-hidden|aria-label/);
+  });
+  it('brings the quick button just where Settings starts closed, by the same one look at the rule', () => {
+    expect(main).toMatch(/\nif \(panelOpen\(innerWidth, innerHeight, touch\)\) openGraphics\(true\);\nelse get\('motion-quick'\)\.hidden = false;\n/);
+    expect(main.match(/panelOpen\(/g)).toHaveLength(1); expect(main.match(/motion-quick/g)).toHaveLength(1);
+    for (const [wide, high, finger, open] of [[1903, 907, false, true], [1903, 907, true, false], [1024, 600, false, false], [390, 844, true, false], [390, 844, false, false]] as const) expect(panelOpen(wide, high, finger), `${wide} by ${high}`).toBe(open);
+  });
+  it('never makes the quick button lower than 36 pixels', () => {
+    const css = source('/src/grounds/grounds.css'), high = Number(css.match(/\nbutton, input \{[^}]*min-height: (\d+)px/)![1]);
+    expect(high).toBeGreaterThanOrEqual(36);
+    for (const rule of css.matchAll(/[^{}]*#motion-quick[^{}]*\{([^}]*)\}/g)) { expect(rule[1]).not.toMatch(/(?<!-)height|display/); for (const low of rule[1]!.matchAll(/min-height: (\d+)px/g)) expect(Number(low[1])).toBeGreaterThanOrEqual(36); }
+  });
   it('shows on both words which one is taken whenever motion is set, and keeps telling the styles and the drawing', () => {
     const set = main.match(/function setMotion\(on: boolean\): void \{([\s\S]*?)\n\}/)![1]!;
     expect(set).toMatch(/moving = on;/); expect(set).toMatch(/mark\('motion', on \? 'on' : 'off'\)/); expect(set).toMatch(/document\.body\.dataset\.motion = on \? 'on' : 'off'/); expect(set).toMatch(/stale = true/);
-    expect(main).toMatch(/motion: setMotion/); expect(main).not.toMatch(/get\('motion'\)/);
+    expect(main).toMatch(/moving: \(\) => moving, motion: setMotion/); expect(main).not.toMatch(/get\('motion'\)/);
   });
   it('keeps every button of the panel at least 30 pixels high, on every kind of screen', () => {
     const heights = [...source('/src/grounds/grounds.css').matchAll(/#graphics-choices button \{([^}]*)\}/g)].flatMap((m) => [...m[1]!.matchAll(/min-height: (\d+)px/g)].map((n) => Number(n[1])));

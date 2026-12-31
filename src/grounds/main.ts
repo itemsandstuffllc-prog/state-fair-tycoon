@@ -8,7 +8,7 @@ import { DAY } from '../day/settings.ts';
 import { onLevel } from '../labels.ts';
 import { DayView, LEFT } from '../day/view.ts';
 import { cloudGlow, fallingAt, weatherAsked } from '../day/weather.ts';
-import { CHOICES, levelFor, panelOpen } from '../crowd/address.ts';
+import { levelFor, panelOpen } from '../crowd/address.ts';
 import type { Graphics, GuestSetting } from '../crowd/address.ts';
 import { Crowd } from '../crowd/crowd.ts';
 import { folkMaker } from '../crowd/folk.ts';
@@ -21,8 +21,7 @@ import { CROWD } from '../crowd/settings.ts';
 import { Walks, zoneIndex } from '../crowd/walk.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
-import { openChoices } from './choices.ts';
-import type { Choice } from './choices.ts';
+import { mark, openChoices } from './choices.ts';
 import { wayOut, withPlots } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
@@ -101,9 +100,6 @@ function setMotion(on: boolean): void {
   document.body.dataset.motion = on ? 'on' : 'off';
   stale = true;
 }
-
-/** Shows on the buttons of the Settings panel which choice of a group is taken. */
-function mark(group: Choice, taken: string): void { for (const name of CHOICES[group]) get(`${group}-${name}`).setAttribute('aria-pressed', String(name === taken)); }
 
 /** Opens or closes the Settings panel. On a wide screen it shares the left side with the changes panel, so opening one puts the other away. */
 function openGraphics(on: boolean): void {
@@ -200,7 +196,7 @@ get('controls').addEventListener('click', (e) => { const name = (e.target as HTM
 get('day').addEventListener('click', () => setNight(false));
 get('night').addEventListener('click', () => setNight(true));
 choices.listen({
-  motion: setMotion, animals: setAnimals,
+  moving: () => moving, motion: setMotion, animals: setAnimals,
   guests: (to) => { if (guests !== to) void setGuests(to); },
   crowd: (to) => { if (crowd !== to) setCrowd(to); },
 });
@@ -245,6 +241,7 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--head', `$
 const legend = get<HTMLDetailsElement>('legend');
 get('fair-day').addEventListener('sheet', (e) => { const { id, open } = (e as CustomEvent<{ id: string; open: boolean }>).detail; if (open && LEFT.includes(id)) { legend.open = false; openGraphics(false); } });
 if (panelOpen(innerWidth, innerHeight, touch)) openGraphics(true);
+else get('motion-quick').hidden = false;
 legend.addEventListener('toggle', () => { if (legend.open) panels.closeLeft(); });
 
 /** Fills the list under the search box. */
