@@ -1,0 +1,5 @@
+{
+  "rain": { "rain": 0.55, "storm": 1, "ease": 0.35, "off": 0.45 },
+  "wet": { "rain": 0.8, "storm": 1, "soak": 0.4, "dry": 2.5 },
+  "glow": { "every": 11, "chance": 0.6, "long": 5, "least": 0.35, "steepest": 0.5 }
+}

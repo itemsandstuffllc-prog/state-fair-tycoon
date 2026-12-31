@@ -47,7 +47,7 @@ describe('the open barns', () => {
 });
 
 describe('the animals', () => {
-  it('are all five kinds, the same each time, and only a few hundred', () => {
+  it('are all nine kinds, the same each time, and only a few hundred', () => {
     expect(new Set(animals.map((a) => a.kind))).toEqual(new Set(Object.keys(ANIMALS)));
     expect(animalsIn(pens)).toEqual(animals);
     expect(animals.length).toBeLessThan(500);

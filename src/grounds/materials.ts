@@ -4,12 +4,13 @@ import type { Parts } from './buildings.ts';
 import type { Layer } from './ground.ts';
 import type { Hide } from './livestock.ts';
 import type { Model } from './model.ts';
+import { RAIN } from './rain.ts';
 import { MAIN, SECOND } from './rides.ts';
 import { random } from './shapes.ts';
 import { STYLE } from './style.ts';
 
 /** Values every material shares. Night runs from 0 to 1. Away is the side the soft light comes from, across from the sun. */
-export const shared = { night: { value: 0 }, lamps: { value: null as DataTexture | null }, noise: { value: noise() }, size: { value: new Vector2(1, 1) }, pixels: { value: 1 }, fill: { value: new Color() }, away: { value: new Vector3() }, bones: { value: null as DataTexture | null }, looks: { value: null as DataTexture | null }, clock: { value: 0 }, big: { value: 1 }, haze: { value: new Vector4() }, reach: { value: new Vector2(0, 1) } };
+export const shared = { night: { value: 0 }, lamps: { value: null as DataTexture | null }, noise: { value: noise() }, size: { value: new Vector2(1, 1) }, pixels: { value: 1 }, fill: { value: new Color() }, away: { value: new Vector3() }, bones: { value: null as DataTexture | null }, looks: { value: null as DataTexture | null }, clock: { value: 0 }, big: { value: 1 }, haze: { value: new Vector4() }, reach: { value: new Vector2(0, 1) }, wet: { value: 0 }, glow: { value: new Color(0, 0, 0) } };
 
 /** Soft noise that repeats without a seam, in three channels. */
 function noise(): DataTexture {
@@ -35,7 +36,7 @@ function noise(): DataTexture {
 const SURFACES = {
   solid: 'diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vWorld.x + vWorld.z * .7, vWorld.y * .8 + vWorld.z * .2) * .08).r);',
   leaf: 'float lf = texture2D(uNoise, vWorld.xz * .09 + vWorld.y * vec2(.13, .09)).b; diffuseColor.rgb *= .55 + .85 * lf;',
-  glass: 'vec3 pane = diffuseColor.rgb; float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky)); if (diffuseColor.a < .99) diffuseColor.rgb = pane * (.72 + .5 * sky);',
+  glass: 'vec3 pane = diffuseColor.rgb; float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky)); if (diffuseColor.a < .99) diffuseColor.rgb = pane * (.72 + .5 * sky); else if (diffuseColor.a < .998) diffuseColor.rgb *= .42;',
   glow: '',
   // Animals: a little darker toward the ground. The noise is left out, or it would slide over them as they walk.
   beast: 'diffuseColor.rgb *= mix(.8, 1., smoothstep(0., .8, vWorld.y));',
@@ -55,6 +56,12 @@ if (kind == 0) {
     vec2 b = q.yx * vec2(1.1, 2.2); b.x += .5 * mod(floor(b.y), 2.); vec2 f = min(fract(b), 1. - fract(b)); float far = clamp(px * 2.4, 0., 1.);
     float each = fract(sin(dot(floor(b), vec2(12.99, 78.23))) * 43758.5);
     diffuseColor.rgb *= mix((.78 + .44 * each) * mix(.62, 1., smoothstep(0., .1 + px, min(f.x, f.y))), .96, far);
+  } else if (kind == 7) {
+    // Bricks two long and one wide, laid in a zigzag: every step along a row starts the pattern one brick later.
+    vec2 b = vec2(q.x + q.y, q.y - q.x) * 1.45, i = floor(b), f = b - i; float k = mod(i.x - i.y, 4.), far = clamp(px * 2.4, 0., 1.); vec2 g = min(f, 1. - f);
+    float flat_ = step(k, 1.5), seam = min(k < .5 ? f.x : k < 1.5 ? 1. - f.x : g.x, k > 2.5 ? f.y : k > 1.5 ? 1. - f.y : g.y);
+    vec2 own = i - (k < .5 ? vec2(0.) : k < 1.5 ? vec2(1., 0.) : k < 2.5 ? vec2(0., 1.) : vec2(0.)); float each = fract(sin(dot(own, vec2(12.99, 78.23))) * 43758.5);
+    diffuseColor.rgb *= mix((.8 + .3 * each) * mix(.9, 1.12, flat_) * mix(.6, 1., smoothstep(0., .12 + px, seam)), .95 , far);
   } else if (kind == 4) {
     float wave = texture2D(uNoise, q * vec2(.021, .037)).g * .6 + texture2D(uNoise, (q.yx + q * .3) * vec2(.09, .045)).r * .4; diffuseColor.rgb = tint * (.6 + .85 * wave) + smoothstep(.62, .78, wave) * .05;
   } else if (kind == 5) {
@@ -78,8 +85,15 @@ const LIGHT: Record<SurfaceName, string> = {
 
 // Soft light from the side away from the sun and up from the warm ground, so shaded walls keep their colour. Then the haze, which is thicker the further off a thing is.
 const FILL = 'vec3 wn = inverseTransformDirection(normalize(normal), viewMatrix); outgoingLight += diffuseColor.rgb * (uFill * max(0., dot(wn, uAway)) + vec3(.1, .085, .05) * (1. - uNight) * max(0., .5 - wn.y) * smoothstep(7., 0., vWorld.y));';
-const HAZE = 'outgoingLight = mix(outgoingLight, uHaze.rgb, uHaze.a * smoothstep(uReach.x, uReach.y, vViewPosition.z));';
-const AIR = { uFill: shared.fill, uAway: shared.away, uHaze: shared.haze, uReach: shared.reach };
+// The clouds of a storm glow far off, so only the far part of a wide view brightens a little, and never what is near.
+const HAZE = `outgoingLight = mix(outgoingLight, uHaze.rgb, uHaze.a * smoothstep(uReach.x, uReach.y, vViewPosition.z)); outgoingLight += uGlow * smoothstep(${RAIN.glow.from.toFixed(3)}, 1., (vViewPosition.z - uReach.x) / (uReach.y - uReach.x));`;
+
+// Wet ground is darker and shines softly with the light of the sky, more so in the low spots where water stands, and at night with the lamps. The fourth channel of the
+// picture of the lamps says where it stays dry: under eaves and awnings. Roofs get wet too, and nothing below their height does, so no person and no counter is ever wet.
+const G = RAIN.ground, WET_GROUND = `if (uWet > 0. && kind != 4) { vec4 lit = texture2D(uLamps, vWorld.xz / uSize + .5); float wet = uWet * lit.a, low = texture2D(uNoise, q / 11.).g * .55 + n1.b * .3 + n3.r * .15, pool = kind == 0 ? 0. : smoothstep(.59, .66 + px * .06, low), rim = kind == 0 ? 0. : smoothstep(.47, .59, low) - pool;
+  outgoingLight *= 1. - wet * (kind == 0 ? ${G.grass.toFixed(3)} : ${G.dark.toFixed(3)} * (.82 + .22 * rim + .12 * pool)); if (kind != 0) outgoingLight += wet * (.24 + .5 * pool) * (uHaze.rgb * ${G.sheen.toFixed(3)} + lit.rgb * uNight * ${G.lamps.toFixed(3)} * .3); }`;
+const WET_ROOF = `if (uWet > 0.) { float up = uWet * smoothstep(.25, .7, wn.y) * smoothstep(2.2, 2.9, vWorld.y); outgoingLight = outgoingLight * (1. - ${G.roof.toFixed(3)} * up) + uHaze.rgb * ${G.roofSheen.toFixed(3)} * up; }`;
+const AIR = { uGlow: shared.glow,  uFill: shared.fill, uAway: shared.away, uHaze: shared.haze, uReach: shared.reach };
 
 // An animal's corners follow their bones. The picture holds a row for each frame, and for each bone a place and a turn. Each copy says which two rows it is between
 // (x and y), how far it has gone over from one to the other (z), and its look (w). A corner holds to two bones, with its place from each, and says how much it follows the first, in hundredths.
@@ -138,11 +152,11 @@ const TURNS = 'float turn = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.067
 /** How thick the haze is at a view height: none close up, and its most when zoomed well out. */
 export function hazeAt(height: number): number { const { most, from, over } = STYLE.air.haze, t = Math.min(1, Math.max(0, (height - from) / over)); return most * t * t * (3 - 2 * t); }
 
-/** Makes one of the fair's materials: soft matte light, vertex colours, and the shared noise and lamps. `turn` is the part of the pixels that people of this shape take, from 0 to 1. An animal with a `picture` of its hide takes that instead of vertex colours, and is smooth. */
-export function material(kind: SurfaceName, { turn = { value: new Vector2(0, 1) }, picture }: { turn?: { value: Vector2 }; picture?: Texture } = {}): MeshLambertMaterial {
+/** Makes one of the fair's materials: soft matte light, vertex colours, and the shared noise and lamps. `turn` is the part of the pixels that people of this shape take, from 0 to 1. An animal with a `picture` of its hide takes that instead of vertex colours, and is smooth. What can get `wet` is what the rain falls on and is no person. */
+export function material(kind: SurfaceName, { turn = { value: new Vector2(0, 1) }, picture, wet = kind === 'ground' || kind === 'mixed' }: { turn?: { value: Vector2 }; picture?: Texture; wet?: boolean } = {}): MeshLambertMaterial {
   const flat = kind === 'ground', mixed = kind === 'mixed', beast = kind === 'beast', guest = kind === 'guest', folk = guest || kind === 'thing', m = new MeshLambertMaterial({ vertexColors: !picture, flatShading: beast && !picture, ...(picture ? { map: picture } : {}), shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}), transparent: kind === 'glass' });
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, ...(beast ? { uBones: shared.bones } : {}), ...(folk ? { uLooks: shared.looks, uTime: shared.clock, uBig: shared.big, uTurn: turn } : {}), ...AIR });
+    Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, uWet: shared.wet, ...(beast ? { uBones: shared.bones } : {}), ...(folk ? { uLooks: shared.looks, uTime: shared.clock, uBig: shared.big, uTurn: turn } : {}), ...AIR });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}${beast ? BONES : ''}${beast && !picture ? 'attribute vec3 coatB, coatC;' : ''}${folk ? `${FOLK}${guest ? 'varying vec3 vOwn;' : ''}` : ''}`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\nvec4 atWorld = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\natWorld = instanceMatrix * atWorld;\n#endif\nvWorld = (modelMatrix * atWorld).xyz;${flat ? 'vSurface = surface;' : ''}${guest ? 'vOwn = position;' : ''}${mixed ? 'vOwn = position; vPart = mod(part, 4.); vInk = part > 7.5 ? tintB : part > 3.5 ? tintA : vec3(1.);' : ''}`);
     // The light on a painted animal takes the slope of each face as it is drawn. On one with a picture it goes softly from corner to corner.
@@ -150,10 +164,10 @@ export function material(kind: SurfaceName, { turn = { value: new Vector2(0, 1) 
     if (beast && !picture) shader.vertexShader = shader.vertexShader.replace('#include <color_vertex>', COAT);
     if (guest) shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', STANCE).replace('#include <begin_vertex>', PLACED).replace('#include <color_vertex>', DRESSED);
     if (kind === 'thing') shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', 'mat2 RY = rot(iPos.z); vec3 objectNormal = normal; objectNormal.xz = RY * objectNormal.xz;').replace('#include <begin_vertex>', 'vec3 transformed = abs(limb.z - move.y) > .5 ? vec3(0.) : position * move.x; transformed.xz = RY * transformed.xz + iPos.xy;').replace('#include <color_vertex>', CARRIED);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''}${folk ? 'uniform vec2 uTurn;' : ''}${guest ? 'varying vec3 vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize, uReach; uniform vec3 uFill, uAway; uniform vec4 uHaze;`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${folk ? TURNS : ''}${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${LIGHT[kind]}\n${kind === 'solid' || kind === 'leaf' || beast || folk ? FILL : mixed ? `if (part == 0) { ${FILL} }` : ''}\n${HAZE}\n#include <opaque_fragment>`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''}${folk ? 'uniform vec2 uTurn;' : ''}${guest ? 'varying vec3 vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize, uReach; uniform vec3 uFill, uAway, uGlow; uniform vec4 uHaze; uniform float uWet;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${folk ? TURNS : ''}${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${LIGHT[kind]}\n${kind === 'solid' || kind === 'leaf' || beast || folk ? `${FILL}${wet ? WET_ROOF : ''}` : mixed ? `if (part == 0) { ${FILL}${wet ? WET_ROOF : ''} }` : flat && wet ? WET_GROUND : ''}\n${HAZE}\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `grounds-${kind}${picture ? '-hide' : ''}`;
+  m.customProgramCacheKey = () => `grounds-${kind}${picture ? '-hide' : ''}${wet ? '-wet' : ''}`;
   return m;
 }
 
@@ -161,8 +175,8 @@ export function material(kind: SurfaceName, { turn = { value: new Vector2(0, 1) 
 export function signMaterial(picture: Texture): MeshLambertMaterial {
   const m = new MeshLambertMaterial({ map: picture, alphaTest: 0.5, shadowSide: DoubleSide });
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uNight: shared.night, uHaze: shared.haze, uReach: shared.reach });
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; uniform vec2 uReach; uniform vec4 uHaze;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * mix(.3, .85, uNight);\n' + HAZE + '\n#include <opaque_fragment>');
+    Object.assign(shader.uniforms, { uNight: shared.night, uHaze: shared.haze, uReach: shared.reach, uGlow: shared.glow });
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; uniform vec2 uReach; uniform vec3 uGlow; uniform vec4 uHaze;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * mix(.3, .85, uNight);\n' + HAZE + '\n#include <opaque_fragment>');
   };
   return m;
 }
@@ -200,6 +214,9 @@ export function shadeMaterial(power: number): ShaderMaterial {
 }
 
 const paint = new Color();
+
+/** The colour of a pane of tinted glass. By day it is darker than other windows, and at night it lights up like them. The glass shader knows it by a last step short of solid, which nobody can see. */
+export const tinted = (color: string): string => `${color}fe`;
 
 /** Turns models into one piece of geometry with flat normals. Ground layers also carry their surface. A colour written as #rrggbbaa can be seen through, and then every corner carries how much of it shows. */
 export function geometryOf(models: readonly Pick<Model, 'points' | 'colors'>[], layers?: readonly Layer[]): BufferGeometry {

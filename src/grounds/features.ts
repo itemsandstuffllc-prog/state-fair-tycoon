@@ -1,3 +1,4 @@
+import { blocksOf } from '../crowd/theater.ts';
 import { place } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import { drawMainGate, letters } from './gate.ts';
@@ -117,15 +118,26 @@ const SPOTS: Record<string, (p: Parts, i: number, s: Spot) => void> = {
     p.solid.box(3, 1, 0.2, 0, 3, 5.2, i % 2 ? '#7b5aa0' : '#2f66a3');
   },
   'glass-house': (p, _i, s) => drawGlasshouse(p, s.name),
-  gazebo: (p) => { p.solid.round(5, 5, 0.9, 0, 0, 0, '#d9d0bd', 8); for (let k = 0; k < 8; k++) { const a = (k / 8) * 2 * Math.PI; p.solid.box(0.35, 4, 0.35, Math.sin(a) * 4.4, 0.9, Math.cos(a) * 4.4, '#f4f1e8'); if (k) p.solid.bar([Math.sin(a) * 4.4, 1.8, Math.cos(a) * 4.4], [Math.sin(a + 0.785) * 4.4, 1.8, Math.cos(a + 0.785) * 4.4], 0.16, '#f4f1e8'); } p.cover.round(5.6, 1, 2.2, 0, 4.9, 0, '#8c2f2a', 8); p.cover.round(1, 0, 1.4, 0, 7.1, 0, '#8c2f2a', 8); p.glow.ball(0.4, 0, 4.4, 0, '#ffe2a0'); },
+  gazebo: (p) => { p.solid.round(5, 5, 0.9, 0, 0, 0, '#d9d0bd', 8); for (let k = 0; k < 8; k++) { const a = (k / 8) * 2 * Math.PI; p.solid.box(0.35, 4, 0.35, Math.sin(a) * 4.4, 0.9, Math.cos(a) * 4.4, '#f4f1e8'); if (k) p.solid.bar([Math.sin(a) * 4.4, 1.8, Math.cos(a) * 4.4], [Math.sin(a + 0.785) * 4.4, 1.8, Math.cos(a + 0.785) * 4.4], 0.16, '#f4f1e8'); } p.cover.round(5.6, 1, 2.2, 0, 4.9, 0, '#8c2f2a', 8); p.cover.round(1, 0, 1.4, 0, 7.1, 0, '#8c2f2a', 8); p.glow.ball(0.4, 0, 4.4, 0, '#ffe2a0');
+    // Festoon bulbs under the eaves, hanging a little between the posts.
+    for (let k = 0; k < 24; k++) { const a = (k / 24) * 2 * Math.PI, y = 4.62 - 0.3 * Math.abs(Math.sin(k * (Math.PI / 3))) ** 2; p.cover.ball(0.13, Math.sin(a) * 4.75, y, Math.cos(a) * 4.75, `#ffd68a${LIT}`); } },
   amphitheater: (p) => {
     p.solid.box(14, 1.1, 8, 0, 0, -10, '#5a4a3c', '#a5825c'); for (const x of [-7, 7]) for (const z of [-13.4, -6.6]) p.solid.box(0.6, 7, 0.6, x, 0, z, '#4a5058'); p.cover.quad([-8, 8.2, -5.6], [8, 8.2, -5.6], [8, 6.8, -14.4], [-8, 6.8, -14.4], '#2f7f86'); p.cover.box(16, 0.8, 0.4, 0, 7.5, -5.7, '#e9b84a');
-    for (let r = 0; r < 5; r++) for (let k = -4; k <= 4; k++) { const a = k * 0.17, q = 9 + r * 2.4; p.solid.at(Math.sin(a) * q, 0, Math.cos(a) * q - 10, a, () => p.solid.box(q * 0.15, 0.5 + r * 0.35, 0.8, 0, 0, 0, '#b9a888')); }
+    for (const b of blocksOf()) p.solid.at(b.x, b.y, b.z - 10, b.turn, () => p.solid.box(b.wide, b.high, b.deep, 0, 0, 0, b.kind === 'bench' ? '#a5825c' : '#b9a888'));
     for (let k = 0; k < 5; k++) p.glow.box(0.6, 0.5, 0.5, -5 + k * 2.5, 6.9, -6, k % 2 ? '#8fd0ff' : '#ffe08a');
+    // A bar of stage lights between the front posts, and two more on each post.
+    p.solid.bar([-6.8, 7.2, -6.5], [6.8, 7.2, -6.5], 0.14, '#23262b');
+    const can = (x: number, y: number, z: number): void => { p.solid.box(0.5, 0.22, 0.5, x, y + 0.34, z, '#23262b'); p.cover.box(0.42, 0.34, 0.42, x, y, z, `#ffd68a${LIT}`); };
+    for (const x of [-3.75, -1.25, 1.25, 3.75]) can(x, 6.62, -6.5);
+    for (const x of [-6.5, 6.5]) for (const y of [4.2, 5.3]) can(x, y, -6.1);
   },
   'timber-stage': (p) => {
     p.solid.box(14, 0.8, 9, 0, 0, 0, '#6d4f36', '#a07a52'); for (const x of [-5, 5]) for (const z of [-3, 3]) p.solid.box(0.7, 5, 0.7, x, 0.8, z, '#6d4f36');
-    p.cover.quad([-6, 5.6, 4], [0, 8.4, 4], [0, 8.4, -4], [-6, 5.6, -4], '#7d5a3c'); p.cover.quad([6, 5.6, -4], [0, 8.4, -4], [0, 8.4, 4], [6, 5.6, 4], '#7d5a3c'); p.cover.bar([-6, 5.7, 3.9], [6, 5.7, 3.9], 0.5, '#5a402b'); p.cover.box(3, 0.4, 0.4, 0, 5.2, 3.6, `#ffe2a0${LIT}`);
+    p.cover.quad([-6, 5.6, 4], [0, 8.4, 4], [0, 8.4, -4], [-6, 5.6, -4], '#7d5a3c'); p.cover.quad([6, 5.6, -4], [0, 8.4, -4], [0, 8.4, 4], [6, 5.6, 4], '#7d5a3c'); p.cover.bar([-6, 5.7, 3.9], [6, 5.7, 3.9], 0.5, '#5a402b'); p.glow.box(3, 0.4, 0.4, 0, 5.2, 3.6, '#ffe2a0');
+    // A timber rail round three sides at the top of the posts, with lanterns hanging from it.
+    const wood = '#5a402b', lantern = (x: number, z: number): void => { p.solid.box(0.44, 0.12, 0.44, x, 5.02, z, '#23262b'); p.cover.box(0.32, 0.42, 0.32, x, 4.6, z, `#ffd68a${LIT}`); };
+    p.solid.bar([-5, 5.25, 3.45], [5, 5.25, 3.45], 0.2, wood); for (const x of [-5, 5]) { p.solid.bar([x, 5.25, -3], [x, 5.25, 3], 0.2, wood); for (const z of [-1.4, 1.4]) lantern(x, z); }
+    for (let k = 0; k < 5; k++) lantern(-4 + k * 2, 3.45);
   },
   helipad: (p) => {
     p.solid.round(9, 9, 0.12, 0, 0, 0, '#77736b', 20); p.solid.at(0, 0.14, 0, 0, () => { p.solid.sheet([[-2.6, -3], [-1.6, -3], [-1.6, 3], [-2.6, 3]], 0, '#f4f1e8'); p.solid.sheet([[1.6, -3], [2.6, -3], [2.6, 3], [1.6, 3]], 0, '#f4f1e8'); p.solid.sheet([[-1.6, -0.5], [1.6, -0.5], [1.6, 0.5], [-1.6, 0.5]], 0, '#f4f1e8'); });
@@ -133,15 +145,19 @@ const SPOTS: Record<string, (p: Parts, i: number, s: Spot) => void> = {
   },
 };
 
-/** Draws the landmarks, stages and attractions that have a shape of their own. Each looks toward the nearest main way. */
+/** Which way a landmark, a stage or an attraction looks: toward the nearest main way. The timber stage has the pond at its back, and its audience before it. */
+export function spotTurn(map: GroundsMap, s: Spot): number {
+  const near = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)), pond = map.water.map((w) => centroid(w.polygon)).sort((a, b) => Math.hypot(a[0] - s.at[0], a[1] - s.at[1]) - Math.hypot(b[0] - s.at[0], b[1] - s.at[1]))[0];
+  return s.look === 'timber-stage' && pond ? turnTo([s.at[0] - pond[0], s.at[1] - pond[1]]) : turnTo([near.at[0] - s.at[0], near.at[1] - s.at[1]]);
+}
+
+/** Draws the landmarks, stages and attractions that have a shape of their own. */
 export function drawSpots(p: Parts, map: GroundsMap): void {
   const spots: Spot[] = [...map.landmarks.filter((l): l is Landmark & Spot => l.at !== undefined), ...map.stages, ...map.attractions];
   spots.forEach((s, i) => {
     const draw = SPOTS[s.look ?? ''];
     if (!draw || s.building) return;
-    const near = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)), pond = map.water.map((w) => centroid(w.polygon)).sort((a, b) => Math.hypot(a[0] - s.at[0], a[1] - s.at[1]) - Math.hypot(b[0] - s.at[0], b[1] - s.at[1]))[0];
-    const to = s.look === 'timber-stage' && pond ? pond : near.at;
-    place(p, s.at[0], 0, s.at[1], turnTo([to[0] - s.at[0], to[1] - s.at[1]]), () => draw(p, i, s));
+    place(p, s.at[0], 0, s.at[1], spotTurn(map, s), () => draw(p, i, s));
   });
   const slide = slideOf(map);
   if (slide) drawSlide(p, slide);

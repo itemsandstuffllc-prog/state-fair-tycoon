@@ -9,6 +9,8 @@ import { boxOf, grow, inside, intoBox, nearestOn, outward, random } from './shap
 import type { Box } from './shapes.ts';
 import { massOf } from './style.ts';
 import type { Mass } from './style.ts';
+import { drawPlainBrick, drawShowcase } from './showcase.ts';
+import { plainBricksOf, showcasesOf } from './showcase-plan.ts';
 
 /** What the fair is built into: plain surfaces, window glass that warms at night, lights, lettered signs (see signs.ts), and what covers an outdoor stage, which fades when the view is close (see roofs.ts). */
 export interface Parts { solid: Model; glass: Model; glow: Model; signs: Model; cover: Model }
@@ -233,7 +235,14 @@ function drawStage(p: Parts, box: Box, front: 0 | 1 | 2 | 3): void {
 }
 
 /** Draws every building. Doors look toward the nearest walkway, and rather to the food street when it is not much further. */
-export function drawBuildings(p: Parts, map: GroundsMap): void { for (const b of map.buildings) drawBuilding(p, b, doorSide(b, map)); }
+export function drawBuildings(p: Parts, map: GroundsMap): void {
+  const halls = showcasesOf(map), plain = plainBricksOf(map);
+  for (const b of map.buildings) {
+    // These two need more of the map than their own outline.
+    const hall = halls.find((h) => h.id === b.id), brick = plain.find((q) => q.id === b.id);
+    if (hall) drawShowcase(p, hall); else if (brick) drawPlainBrick(p, b, brick); else drawBuilding(p, b, doorSide(b, map));
+  }
+}
 
 /** The point on a walkway that a building's door looks at. */
 export function doorSide(b: Building, map: GroundsMap): Point {

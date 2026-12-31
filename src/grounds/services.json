@@ -1,0 +1,19 @@
+{
+  "note": "The guest service huts. Measures are in metres. Sill and window tell how high the windows sit and how tall they are.",
+  "huts": {
+    "first-aid": { "wide": 5, "deep": 4, "high": 3, "band": "#3f8a55", "wall": "#ece4d0" },
+    "lost-kids": { "wide": 4, "deep": 3.4, "high": 2.8, "band": "#e0a92e", "wall": "#ece4d0" },
+    "rental": { "wide": 3, "deep": 3, "high": 2.7, "band": "#c8402f", "wall": "#ece4d0" },
+    "official-merch": { "wide": 5, "deep": 3.4, "high": 2.9, "band": "#7b5aa0", "wall": "#ece4d0" },
+    "changing-station": { "wide": 3.6, "deep": 3.6, "high": 2.8, "band": "#2f7f86", "wall": "#ece4d0" },
+    "nursing-station": { "wide": 4, "deep": 3.4, "high": 2.7, "band": "#d65f8a", "wall": "#f7f0e6" },
+    "ride-credits": { "wide": 3.2, "deep": 2.8, "high": 2.7, "band": "#c8402f", "wall": "#f6efdd" }
+  },
+  "base": 0.5, "over": 0.35, "fascia": 0.7, "board": 0.42, "post": 0.16, "sign": 0.5, "bar": 0.07,
+  "awning": { "drop": 0.3, "out": 0.38, "strip": 0.34 },
+  "goods": ["#c8402f", "#e0a92e", "#3a72a8", "#3f8a55", "#d65f8a"],
+  "colors": {
+    "stone": "#9a8f7c", "shade": "#5a4a3c", "trim": "#fbf7ea", "roof": "#cfd3d0", "roofIn": "#b3b9b8", "unit": "#dfe3e2", "vent": "#8d9299", "dark": "#33363d", "warm": "#ffd48a", "wood": "#a07a52", "woodLight": "#d8b888", "lamp": "#ffe9bd", "leaf": "#4f7d36", "bloom": ["#e2557c", "#f2c23c", "#f4efe2"],
+    "panel": "#28476b", "panelLine": "#8fa9c4", "roofA": "#e0b13a", "roofB": "#f4e3b0", "barrel": "#7d4a3a", "hoop": "#4a4e54", "cup": "#f6f1e4", "ticket": "#e0a92e", "steel": "#d9dee1", "ready": "#8fe0a0"
+  }
+}

@@ -6,7 +6,7 @@ import { highestRentMix } from './core/halls.ts';
 import { isOpen, unlockCheck } from './core/later.ts';
 import { closedLots, lotRepairCost, projectPrice } from './core/site.ts';
 import { foodMarkets, needsHookup } from './core/vendors.ts';
-import type { BigProjectId, ExtrasPlan, FairState, ParcelId, Policy, ProjectId, SeasonResult, Works } from './core/types.ts';
+import type { BigProjectId, ExtrasPlan, FairState, ParcelId, Policy, ProjectId, SeasonResult, ShakedownPlan, Works } from './core/types.ts';
 
 /** Scripted managers. All of their settings are design choices. */
 
@@ -276,4 +276,22 @@ export const LATER_BOTS: Record<'saver' | 'builder' | 'giver' | 'showman', Bot> 
   saver, builder,
   giver: { ...withEvents(builder, (p, s) => { if (s.loan.balance <= 0) p.extras = { ...p.extras, pledges: { ...ALL_PLEDGES } }; }), name: 'giver' },
   showman: { ...withEvents(builder, (p) => { p.extras = { ...p.extras, parade: { time: 'afternoon', days: [...EVERY_DAY], floats: T.later.parade.floats } }; }), name: 'showman' },
+};
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Addendum 9: the balanced manager with events and cards, and one way each of dealing with opening week. They need `balance.shakedown` on.
+
+const inOpeningWeek = (name: string, plan: ShakedownPlan): Bot => ({ ...withEvents(THEME_BOTS.balanced, (p) => { p.shakedown = { ...plan }; }), name });
+export const SHAKEDOWN_BOTS: Record<'nothing' | 'ignorer' | 'overtime' | 'walker' | 'inspector' | 'all', Bot> = {
+  /** Lets the crews work through the list and pays for nothing extra. */
+  nothing: inOpeningWeek('nothing', {}),
+  /** Leaves every fault alone. The careless one. */
+  ignorer: inOpeningWeek('ignorer', { crews: false }),
+  /** Pays to be done fast: overtime on Wednesday night if anything is open, and the call-in bonus. */
+  overtime: inOpeningWeek('overtime', { overtime: true, callIn: true }),
+  /** Walks the grounds on Tuesday from the second season on. */
+  walker: inOpeningWeek('walker', { walk: true }),
+  /** Has every ride inspected before each opening. */
+  inspector: inOpeningWeek('inspector', { inspection: true }),
+  all: inOpeningWeek('all', { overtime: true, callIn: true, walk: true, inspection: true }),
 };

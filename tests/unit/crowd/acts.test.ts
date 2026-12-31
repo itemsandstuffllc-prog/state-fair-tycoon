@@ -1,4 +1,4 @@
-import { InstancedMesh, Texture, Vector3 } from 'three';
+import { Texture, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { ACTS, SEATED, clipFor, clipsOf, drawFor, keepFor, walkOf } from '../../../src/crowd/acts.ts';
 import type { Act } from '../../../src/crowd/acts.ts';
@@ -6,8 +6,8 @@ import type { Crowd, Figures } from '../../../src/crowd/crowd.ts';
 import type { Folk } from '../../../src/crowd/folk.ts';
 import type { Seen } from '../../../src/grounds/camera.ts';
 import { RealPeople, sharesAt } from '../../../src/grounds/realistic.ts';
-import { CLIP_NAMES, LEVELS, PEOPLE, clipNumber, framePicture, isWalk, paceOf, rowOf, secondsOf } from '../../../src/people/library.ts';
-import { bonesTexture } from '../../../src/people/skin.ts';
+import { CLIP_NAMES, PEOPLE, clipNumber, framePicture, isWalk, paceOf, rowOf, secondsOf } from '../../../src/people/library.ts';
+import { SIDE, TOGETHER, bonesTexture } from '../../../src/people/skin.ts';
 
 const still = ACTS.filter((a) => a !== 'walk') as Exclude<Act, 'walk'>[], names = (act: Exclude<Act, 'walk'>): string[] => clipsOf(act).map((c) => CLIP_NAMES[c]!);
 
@@ -35,8 +35,8 @@ describe('the realistic people of the page', () => {
   const wardrobe = { pictures: PEOPLE.map(() => new Texture()), marks: PEOPLE.map(() => new Texture()), bones: bonesTexture(framePicture()) }, seen: Seen = { x: 0, z: 0, heading: 0, across: 30, along: 30, height: 20 }, SUN = new Vector3(0, 1, 0);
   const folk = (who: number, more: Partial<Folk> = {}): Folk => ({ guest: { who, size: 1, top: 1, bottom: 1, start: 0 }, number: 0, age: 2, tall: 1, wide: 1, thing: null, tint: '#d8402f', arms: 0, hand: 0, right: 0, ahead: 0, skin: '', hair: '', top: '', legs: '', hat: '', wear: 0, ...more });
   /** A crowd of one or more figures that does as it is told. */
-  const fake = (who: Folk[]): { crowd: Crowd; figures: Figures } => { const n = who.length, f = (k = 1): Float32Array => new Float32Array(n * k), figures: Figures = { pose: f(4), move: f(4), speed: f(), pace: f().fill(1.2), act: new Uint8Array(n), many: new Uint8Array(n).fill(1), seat: f(), count: n }; who.forEach((_, i) => { figures.move[i * 4 + 3] = i; figures.pose[i * 4] = i; }); return { crowd: { most: n + 9, who, figures, show: () => figures } as unknown as Crowd, figures }; };
-  const playOf = (p: RealPeople, who: number): number[] => [...(p.drawn.meshes[who * LEVELS.length] as InstancedMesh).geometry.getAttribute('play').array.slice(0, 4)];
+  const fake = (who: Folk[]): { crowd: Crowd; figures: Figures } => { const n = who.length, f = (k = 1): Float32Array => new Float32Array(n * k), figures: Figures = { pose: f(4), move: f(4), speed: f(), pace: f().fill(1.2), act: new Uint8Array(n), many: new Uint8Array(n).fill(1), seat: f(), floor: f(), brolly: new Uint8Array(n), count: n }; who.forEach((_, i) => { figures.move[i * 4 + 3] = i; figures.pose[i * 4] = i; }); return { crowd: { most: n + 9, who, figures, show: () => figures } as unknown as Crowd, figures }; };
+  const playOf = (p: RealPeople, who: number): number[] => [...p.drawn.meshOf(who, 'near').geometry.getAttribute('play').array.slice(0, 4)];
 
   it('steps exactly as far as it goes over the ground', () => {
     for (const who of [0, 8, 13]) for (const speed of [0.7, 1.2, 1.7]) {
@@ -66,12 +66,15 @@ describe('the realistic people of the page', () => {
     p.update(seen, 40, SUN, false, 1); expect(p.drawn.shown).toBe(2);
     figures.count = 1; p.update(seen, 40, SUN, false, 1.1); expect(p.drawn.shown).toBe(1);
     figures.count = 2; who[1] = folk(3); p.update(seen, 40, SUN, false, 1.2);
-    expect(p.drawn.shown).toBe(2); expect(p.drawn.meshes[3 * LEVELS.length]!.count).toBe(1); expect(p.drawn.meshes[2 * LEVELS.length]!.count).toBe(0);
+    expect(p.drawn.shown).toBe(2);
+    // Numbers 1 and 3 are there, and 2 is gone. Nobody else is in their meshes.
+    PEOPLE.forEach((_, who) => { const mesh = p.drawn.meshOf(who, 'near'); expect(mesh.count).toBe([1, 3].filter((k) => p.drawn.meshOf(k, 'near') === mesh).length); });
+    expect(Math.floor(playOf(p, 3)[3]! / SIDE)).toBe(3 % TOGETHER);
   });
   it('takes one draw call for all strollers and balloons', () => {
     const { crowd } = fake([folk(1, { thing: 'stroller' }), folk(2, { thing: 'balloon' }), folk(3)]), p = new RealPeople(crowd, 'high', wardrobe, 1);
     p.update(seen, 40, SUN, false, 1);
-    expect(p.meshes.filter((m) => m.visible)).toHaveLength(3 + 2);
+    expect(p.meshes.filter((m) => m.visible)).toHaveLength(new Set([1, 2, 3].map((who) => p.drawn.meshOf(who, 'near'))).size + 1 + 1);
   });
   it('goes over from one level of detail to the next little by little', () => {
     for (const level of ['low', 'high'] as const) { let last = sharesAt(8, level); expect(last).toEqual([1, 0, 0]); for (let h = 8; h < 2000; h += 0.25) { const s = sharesAt(h, level); expect(s.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9); s.forEach((v, i) => { expect(v).toBeGreaterThanOrEqual(0); expect(Math.abs(v - last[i]!)).toBeLessThan(0.05); }); last = s; } expect(last).toEqual([0, 0, 1]); }

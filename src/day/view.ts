@@ -1,3 +1,4 @@
+import type { Weather } from '@sim/core/types.ts';
 import { weatherText } from '../day-report.ts';
 import { formatDay } from '../format.ts';
 import { CHANGE_LABELS, DAY_LABELS as WORDS } from '../labels.ts';
@@ -5,15 +6,25 @@ import { DayTable, el } from '../page.ts';
 import { FAIR_HOURS } from './clock.ts';
 import { ChangesPanel } from './changes-panel.ts';
 import type { DayController } from './controller.ts';
+import { writeOrders } from './address.ts';
+import { FIX_TITLE, FixPanel } from './fix-panel.ts';
 import { HourPanel, clockText } from './hour-panel.ts';
 import { clockLight } from './light.ts';
 import type { Light, Rgb } from './light.ts';
 import { DAY } from './settings.ts';
+import { ZonePanel } from './zone-panel.ts';
+import type { ZoneChoice } from './zone-panel.ts';
+import { skyOf } from './weather.ts';
+import type { SkyDay } from './weather.ts';
 
 /** What the page round the panels gives and is told. */
 export interface DayHooks {
   /** The names on the map of the simulation's six zones, in its order. */
   places: readonly string[];
+  /** The weather that the address asks to look at. It changes the light and nothing that is written. */
+  weather?: Weather | null;
+  /** The day, the ride inspection or the orders about the list are others now, so the page's address has to follow. */
+  onAddress?(): void;
   /** The day has left 9:00, ended or gone back to 9:00. */
   onPhase(phase: Phase): void;
 }
@@ -22,7 +33,10 @@ export type Phase = 'waiting' | 'running' | 'over';
 const css = (c: Rgb): string => `rgb(${c.map((x) => Math.round(x * 255)).join(' ')})`;
 
 /** A panel that opens beside the grounds, or slides up from the bottom on a small screen. */
-interface Sheet { panel: HTMLElement; button: HTMLButtonElement }
+interface Sheet { panel: HTMLElement; button?: HTMLButtonElement }
+
+/** The panels that stand on the left of a wide screen. */
+export const LEFT: readonly string[] = ['day-changes', 'day-fix'];
 
 /** The clock, the day picker, the hour panel and the day report. It holds no rules: it shows a controller and passes taps on. */
 export class DayView {
@@ -40,11 +54,21 @@ export class DayView {
   private readonly toggles = el('div', { class: 'toggles' });
   private readonly hour = new HourPanel();
   private readonly changes: ChangesPanel;
+  private readonly fix: FixPanel;
+  private readonly fixSheet: Sheet;
+  private readonly fixCount = el('span', { class: 'count' });
+  /** What the page's address tells of the day, as it was last written. */
+  private told: string | null = null;
+  private readonly zone = new ZonePanel();
+  private readonly zoneName = el('h2');
+  private readonly zoneShut = el('button', { type: 'button', class: 'shut' }, WORDS.close);
+  private readonly zoneSheet: Sheet = { panel: el('section', { id: 'day-zone', class: 'card sheet' }, el('header', {}, this.zoneName, this.zoneShut), this.zone.body) };
   private readonly report = el('dialog', { id: 'day-report', class: 'card', 'aria-label': WORDS.report });
   private readonly reopen = el('button', { type: 'button', id: 'day-report-open', hidden: '' }, WORDS.report);
   private readonly sheets: Sheet[] = [];
   private phase: Phase | null = null;
   private waited = Infinity;
+  private glowing = 0;
 
   /** Builds the panels in a host element and shows the day as the controller has it. */
   constructor(host: HTMLElement, day: DayController, hooks: DayHooks) {
@@ -61,7 +85,15 @@ export class DayView {
     this.addSheet('day-hour', WORDS.hour, this.hour.body);
     this.changes = new ChangesPanel(day, hooks.places, () => this.changed());
     this.addSheet('day-changes', CHANGE_LABELS.title, this.changes.body);
+    this.fix = new FixPanel(day, () => this.changed());
+    this.fixSheet = this.addSheet('day-fix', FIX_TITLE, this.fix.body);
+    this.fixSheet.button!.append(this.fixCount);
 
+    // The panel of a zone has no button on the bar: the ground and the list of zones open it.
+    this.sheets.push(this.zoneSheet);
+    host.append(this.zoneSheet.panel);
+    this.zoneShut.addEventListener('click', () => this.showZone(null));
+    this.zoneSheet.panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.showZone(null); });
     this.go.addEventListener('click', () => this.toggle());
     for (const b of this.speeds) b.addEventListener('click', () => { day.speed(Number(b.dataset.speed)); this.refresh(); });
     this.pick.addEventListener('click', () => this.showList(!!this.list.hidden));
@@ -81,7 +113,13 @@ export class DayView {
   }
 
   /** The light of the clock. The page uses it while a day runs. */
-  get light(): Light { return clockLight(this.day.clock.hour, this.day.context); }
+  get light(): Light { return clockLight(this.day.clock.hour, this.skyDay); }
+
+  /** The day whose sky is drawn: this one, or one with the weather that the address asks for. */
+  get skyDay(): SkyDay { return skyOf(this.day.context, this.hooks.weather ?? null); }
+
+  /** Lets the strip of sky over the clock glow with the clouds of a storm, from 0 to 1. */
+  glow(share: number): void { if (share !== this.glowing) this.sky.style.setProperty('--glow', (this.glowing = share).toFixed(3)); }
 
   /** Plays or holds the day. */
   toggle(): void {
@@ -99,7 +137,7 @@ export class DayView {
   }
 
   /** Adds a panel with a button on the bar that opens it and puts it away. */
-  addSheet(id: string, title: string, body: HTMLElement): void {
+  addSheet(id: string, title: string, body: HTMLElement): Sheet {
     const button = el('button', { type: 'button', id: `${id}-open`, 'aria-pressed': 'false', 'aria-controls': id }, title), shut = el('button', { type: 'button', class: 'shut' }, WORDS.close);
     const panel = el('section', { id, class: 'card sheet', 'aria-label': title }, el('header', {}, el('h2', {}, title), shut), body), sheet = { panel, button };
     this.sheets.push(sheet);
@@ -107,10 +145,25 @@ export class DayView {
     this.toggles.append(button);
     button.addEventListener('click', () => this.openSheet(sheet, !panel.classList.contains('open')));
     shut.addEventListener('click', () => { this.openSheet(sheet, false); button.focus({ preventScroll: true }); });
+    return sheet;
+  }
+
+  /** Opens the panel of a zone with its numbers, or puts it away. With focus the keyboard goes along to it. */
+  showZone(choice: ZoneChoice | null, focus = false): void {
+    if (!choice) { this.openSheet(this.zoneSheet, false); return; }
+    this.zoneName.textContent = choice.name;
+    this.zoneSheet.panel.setAttribute('aria-label', choice.name);
+    this.zone.choose(choice);
+    this.zone.update(this.day);
+    this.openSheet(this.zoneSheet, true);
+    if (focus) this.zoneShut.focus({ preventScroll: true });
   }
 
   /** Puts a panel away by its id. */
   closeSheet(id: string): void { const sheet = this.sheets.find((s) => s.panel.id === id); if (sheet) this.openSheet(sheet, false); }
+
+  /** Puts away the panels that stand on the left of a wide screen. */
+  closeLeft(): void { for (const id of LEFT) this.closeSheet(id); }
 
   /** Writes everything again after the day has moved or changed. */
   changed(): void {
@@ -140,6 +193,17 @@ export class DayView {
     this.sky.classList.toggle('moon', this.light.night > 0.9);
     this.hour.update(this.day);
     this.changes.update();
+    this.zone.update(this.day);
+    this.fix.update();
+    const { count } = this.fix, { panel, button } = this.fixSheet;
+    button!.hidden = count === null;
+    this.fixCount.textContent = count ? ` ${count}` : '';
+    // Before the gates open there is a choice to make here.
+    button!.classList.toggle('choice', this.day.canInspect);
+    if (count === null && panel.classList.contains('open')) this.openSheet(this.fixSheet, false);
+    const { day, settings, orders } = this.day, tell = [day, settings.inspection, writeOrders(orders)].join(' ');
+    if (this.told !== null && tell !== this.told) this.hooks.onAddress?.();
+    this.told = tell;
   }
 
   private showList(open: boolean): void {
@@ -150,8 +214,10 @@ export class DayView {
   private openSheet({ panel, button }: Sheet, open: boolean): void {
     // On a small screen there is room for one at a time.
     if (open && matchMedia(`(max-width: ${DAY.sheetWidth}px)`).matches) for (const other of this.sheets) if (other.panel !== panel) this.openSheet(other, false);
+    // On a wide one two of them share the left side.
+    if (open && LEFT.includes(panel.id)) for (const other of this.sheets) if (other.panel !== panel && LEFT.includes(other.panel.id) && other.panel.classList.contains('open')) this.openSheet(other, false);
     panel.classList.toggle('open', open);
-    button.setAttribute('aria-pressed', String(open));
+    button?.setAttribute('aria-pressed', String(open));
     document.body.classList.toggle('sheet-up', this.sheets.some((s) => s.panel.classList.contains('open')));
     panel.dispatchEvent(new CustomEvent('sheet', { bubbles: true, detail: { id: panel.id, open } }));
   }

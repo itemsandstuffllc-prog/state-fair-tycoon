@@ -110,18 +110,21 @@ export function placeYards(map: GroundsMap, taken: Taken): Pen[] {
   });
 }
 
-/** The animals that are built in code, always the same ones. They stand where the modeled ones of the same kinds live, and some pens stand empty. */
+/** True when a round patch of a pen's floor has nothing standing on it. */
+const floorFree = (pen: Pen, u: number, v: number, r: number): boolean => pen.fits.every((f) => (f.round > 0 ? Math.hypot(u - f.u, v - f.v) > f.round + r : Math.abs(u - f.u) > f.wide / 2 + r || Math.abs(v - f.v) > f.deep / 2 + r));
+
+/** The animals that are built in code, always the same ones. They stand where the living ones of the same kinds live, off the troughs and the hutches, and some pens stand empty. Where a pen holds two kinds they take turns. */
 export function animalsIn(pens: readonly Pen[]): Animal[] {
-  const next = random(41), { coats, herd, room } = STYLE.barns, colors = coats as Record<string, string[]>, space = room as Record<string, number>;
+  const next = random(41), { coats, herd, room, crowds } = STYLE.barns, colors = coats as Record<string, string[]>, space = room as Record<string, number>;
   return pens.flatMap((pen) => {
-    const kind = pen.kinds.find((k) => k in colors), out: Animal[] = [];
-    if (!kind) return [];
-    const need = space[kind]!, edge = need * (pen.yard ? 1.7 : 1.1), few = pen.yard ? herd.yard : herd.pen;
+    const { kinds } = pen, out: Animal[] = [], few = pen.yard ? herd.yard : herd.pen;
+    if (!kinds.length) return [];
     if (!pen.yard && next() > herd.full) return [];
-    const count = Math.max(1, Math.round(few * (0.7 + next() * 0.6) * (kind === 'cow' || kind === 'horse' ? 0.6 : 1)));
-    for (let tries = 0; tries < 40 && out.length < count; tries++) {
+    const count = Math.max(1, Math.round(few * (0.7 + next() * 0.6) * ((crowds as Record<string, number>)[kinds[0]!] ?? 1)));
+    for (let tries = 0; tries < 60 && out.length < count; tries++) {
+      const kind = kinds[out.length % kinds.length]!, need = space[kind]!, edge = need * (pen.yard ? 1.7 : 1.1);
       const u = (next() - 0.5) * (pen.wide - edge), v = (next() - 0.5) * (pen.deep - edge), c = Math.cos(pen.turn), s = Math.sin(pen.turn), x = pen.x + u * c + v * s, z = pen.z - u * s + v * c;
-      if (out.some((q) => Math.hypot(q.x - x, q.z - z) < need)) continue;
+      if (out.some((q) => Math.hypot(q.x - x, q.z - z) < Math.max(need, space[q.kind]!)) || !floorFree(pen, u, v, need * 0.35)) continue;
       out.push({ barn: pen.barn, kind, x, z, turn: next() * 2 * Math.PI, scale: 0.92 + next() * 0.16, color: colors[kind]![Math.floor(next() * colors[kind]!.length)]! });
     }
     return out;

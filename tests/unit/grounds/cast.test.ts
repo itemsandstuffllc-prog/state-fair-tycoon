@@ -28,17 +28,17 @@ describe('which bodies play which animals', () => {
     expect(bodies('realistic', 'happy-hog-barn')).toEqual(['pig']);
     expect(bodies('realistic', 'woolly-barn')).toEqual(['sheep']);
     expect(bodies('realistic', 'long-stable-complex')).toEqual(['horse-brown', 'horse-lightbrown']);
-    expect(bodies('realistic', 'hutch-coop-pavilion')).toEqual(['chicken-brown', 'chicken-white', 'duck-female', 'duck-male', 'goat-brown', 'goat-white', 'goose-grey', 'goose-white', 'rabbit', 'rooster']);
-    expect(bodies('realistic', 'cluck-oink-yard')).toEqual(expect.arrayContaining(['donkey', 'modeled-llama', 'pig']));
+    expect(bodies('realistic', 'hutch-coop-pavilion')).toEqual(['chicken-brown', 'chicken-white', 'duck-female', 'duck-male', 'goat-brown', 'goat-white', 'goose-grey', 'goose-white', 'rooster']);
+    expect(bodies('realistic', 'cluck-oink-yard')).toEqual(expect.arrayContaining(['donkey', 'goat-brown', 'pig']));
   });
   it('fills each barn with the modeled bodies there are, and the realistic ones for the rest', () => {
     for (const [barn, body] of [['prairie-stock-center', 'modeled-cow'], ['happy-hog-barn', 'modeled-pig'], ['woolly-barn', 'modeled-sheep'], ['long-stable-complex', 'modeled-horse']] as const) expect(bodies('modeled', barn)).toEqual([body]);
     expect(bodies('modeled', 'hutch-coop-pavilion')).toEqual(bodies('realistic', 'hutch-coop-pavilion'));
     expect(new Set(herds.modeled.beasts.filter((b) => b.kind === 'cow').map((b) => b.look)).size).toBe(3);
   });
-  it('fills each barn with those built in code where that kind has one', () => {
+  it('fills each barn with those built in code', () => {
     const kinds = (barn: string): string[] => [...new Set(animalsIn(pens).filter((a) => a.barn === barn).map((a) => a.kind))].sort();
-    for (const [barn, kind] of [['prairie-stock-center', 'cow'], ['happy-hog-barn', 'pig'], ['woolly-barn', 'sheep'], ['long-stable-complex', 'horse'], ['hutch-coop-pavilion', 'goat']] as const) expect(kinds(barn)).toEqual([kind]);
+    for (const [barn, kind] of [['prairie-stock-center', 'cow'], ['happy-hog-barn', 'pig'], ['woolly-barn', 'sheep'], ['long-stable-complex', 'horse'], ['hutch-coop-pavilion', 'chicken,duck,goat,goose']] as const) expect(kinds(barn).join()).toBe(kind);
   });
   it('has only a few bulls, and a rooster here and there', () => {
     const all = herds.realistic.beasts, share = (body: string, kind: string): number => all.filter((b) => b.body === body).length / all.filter((b) => b.kind === kind).length;

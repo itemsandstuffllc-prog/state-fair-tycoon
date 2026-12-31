@@ -37,7 +37,7 @@ const cameIn = (day: DayState): number => sum(day.now.bySegment);
 /**
  * The day's books as they stand after some hours. The simulation only closes the books at 23:00, so this closes them early and then takes
  * back what has not been earned or spent yet: buses, cooling and attendants are paid by the hour, officers as they stand their shift, the
- * concert when its doors open and the closing show when it starts.
+ * concert when its doors open and the closing show when it starts. Overtime for the crews is worked and paid after closing time.
  */
 export function booksSoFar(states: readonly DayState[], season: SeasonState): DayResult {
   const day = states.at(-1)!, r = bookDay(season, dayOver(day) ? day : { inputs: day.inputs, now: { ...day.now, hour: H } }).played.result;
@@ -56,6 +56,7 @@ export function booksSoFar(states: readonly DayState[], season: SeasonState): Da
     coolingCost: stations > 0 || rooms > 0 ? stationsCost * share + roomsSoFar(states) : 0,
     concertCost: evening ? r.concertCost : 0, concertRevenue: evening ? r.concertRevenue : 0,
     activityCost: evening ? r.activityCost : 0, showCost: h > T.show.hour ? r.showCost : 0, themeCost: r.themeCost * share,
+    ...(now.shake ? { shakedown: { ...r.shakedown!, cost: sum(Object.values(now.shake.spent)) - now.shakeAt!.spent } } : {}),
     ownCost: Math.max(0, r.ownCost - labor * market.ownStands * later),
     ...(g ? { grounds: {
       ...g,
@@ -111,9 +112,9 @@ export function linesIn(before: DayState, after: DayState): WaitLine[] {
 /** The mood that goes with a tension score, by the simulation's own two marks. */
 export const moodOf = (tension: number): Mood => (tension >= T.tension.red ? 'tense' : tension >= T.tension.amber ? 'restless' : 'calm');
 
-/** Reads the last hour played. The states run from 9:00, one for each hour, and the season holds the days before this one. */
-export function readHour(states: readonly DayState[], season: SeasonState): Reading {
-  const after = states.at(-1)!, before = states.at(-2)!, { now } = after, hour = now.hour - 1, books = booksSoFar(states, season);
+/** Reads the last hour played. The states run from 9:00, one for each hour, and the season holds the days before this one. Whoever has the books of the hour already can hand them in. */
+export function readHour(states: readonly DayState[], season: SeasonState, books: DayResult = booksSoFar(states, season)): Reading {
+  const after = states.at(-1)!, before = states.at(-2)!, { now } = after, hour = now.hour - 1;
   const income = total(dayIncome(books)), costs = total(dayCosts(books));
   return {
     hour, guests: now.hourlyCrowd[hour]!, arrivals: cameIn(after) - cameIn(before), income, costs, net: income - costs, satisfaction: books.satisfaction,

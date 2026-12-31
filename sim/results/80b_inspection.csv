@@ -1,0 +1,13 @@
+fair,fewer breakdowns %,rides,price paid $,worth $,after its price $,+-,for each ride $,season score,on the name
+"run-down, first season",0,26,3900,313,-3587,36,12,0,0
+"run-down, first season",10,26,3900,1986,-1914,49,76,0.136,0.0009
+"run-down, first season",25,26,3900,4520,620,84,174,0.339,0.0024
+"run-down, second season",0,30,4500,1008,-3491,273,34,0.008,0.0001
+"run-down, second season",10,30,4500,2912,-1586,283,97,0.134,0.001
+"run-down, second season",25,30,4500,5736,1237,313,191,0.322,0.0023
+"good order, season 11",0,55,8300,268,-7982,47,5,0,0
+"good order, season 11",10,55,8300,3043,-5207,82,55,0.059,0.0004
+"good order, season 11",25,55,8300,7210,-1040,166,131,0.144,0.001
+ten seasons from the run-down start,0,,62000,-36000,-98000,10000,,,0.0001
+ten seasons from the run-down start,10,,62000,91000,29000,21000,,,0.0006
+ten seasons from the run-down start,25,,62000,362000,299000,42000,,,0.0025

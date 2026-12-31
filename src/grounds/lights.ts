@@ -1,4 +1,9 @@
 import { BufferAttribute, BufferGeometry, ShaderMaterial, Vector3 } from 'three';
+import type { DataTexture } from 'three';
+import { actOn } from '../crowd/performers.ts';
+import { DAY } from '../day/settings.ts';
+import { lightField } from './ground.ts';
+import type { Light } from './ground.ts';
 import data from './lights.json';
 import { slideOf } from './layout.ts';
 import type { Ride } from './layout.ts';
@@ -12,7 +17,11 @@ import { slideHeight, slideAlong } from './features.ts';
 import { lengthOf, pointAlong, turnTo } from './shapes.ts';
 import { STYLE } from './style.ts';
 
-/** The light strips on the rides: their colour sets, and how slowly they drift. The numbers live in lights.json: times in seconds. */
+/**
+ * The light strips on the rides: their colour sets, and how slowly they drift. The numbers live in lights.json: times in seconds.
+ * And the stage lights: how long before an act they come up and after it go down, in hours of the fair's clock, how bright a lamp is when they are down, their
+ * colour, and the pools of light on each kind of stage, in metres from its middle with the audience toward +z.
+ */
 export const LIGHTS = data;
 
 /** The name of a set of colours. */
@@ -132,4 +141,52 @@ export function standingLights(map: GroundsMap, rides: readonly Ride[]): Model {
     });
   });
   return m;
+}
+
+/** How far the lights of a stage are up at an hour of the fair's clock, from 0 to 1. They come up just before an act, are full for all of it, and go down after it. The stage is told by its place in the network of ways. */
+export function stageLight(place: number, clock: number): number {
+  const { lead, tail } = data.stage, now = actOn(place, clock), soon = actOn(place, clock + lead), late = actOn(place, clock - tail);
+  if (now) return 1;
+  return Math.max(soon ? Math.min(1, soon.since / DAY.secondsPerHour / lead) : 0, late ? Math.min(1, late.left / DAY.secondsPerHour / tail) : 0);
+}
+
+/** A stage with lights of its own: its kind, where it stands and which way it looks. */
+export interface LitStage { look: string; at: Point; turn: number }
+
+/** The pools of light on a stage, in scene units. A stage of a kind without any gives none. */
+export function stagePools({ look, at, turn }: LitStage): Light[] {
+  const s = Math.sin(turn), c = Math.cos(turn), spots = (data.stage.spots as Record<string, { x: number; z: number; reach: number; power: number }[]>)[look] ?? [];
+  return spots.map(({ x, z, reach, power }) => ({ at: [at[0] + x * c + z * s, at[1] - x * s + z * c], reach, power, color: data.stage.color as unknown as Light['color'] }));
+}
+
+/** Light that comes and goes on the picture of the night's lights, which every surface and everybody reads. Only the few dots round a stage are sent anew. */
+export class StageLights {
+  /** How far the lights of each stage are up. */
+  readonly up: number[];
+  private readonly picture: DataTexture;
+  /** For each stage the dots it lights: where they are in the picture, what they hold without it, and how much its light leaves dark. */
+  private readonly dots: { at: number; base: number; dark: number }[][];
+  /** True once the graphics card has the whole picture. Until then a part of it would leave the rest black. */
+  private sent = false;
+  private readonly rows: { start: number; count: number }[][];
+
+  /** Finds the dots of each stage on a picture that lies over grounds of this size. */
+  constructor(stages: readonly LitStage[], picture: DataTexture, size: { width: number; height: number }) {
+    const { width, height, data: bytes } = picture.image as { width: number; height: number; data: Uint8Array };
+    picture.onUpdate = () => { this.sent = true; };
+    this.picture = picture; this.up = stages.map(() => 0);
+    this.dots = stages.map((stage) => { const own = lightField(stagePools(stage), size, width, height), dots: { at: number; base: number; dark: number }[] = []; own.forEach((v, at) => { if (v > 0 && at % 4 < 3) dots.push({ at, base: bytes[at]!, dark: 1 - v / 255.5 }); }); return dots; });
+    this.rows = this.dots.map((dots) => { const rows = new Map<number, [number, number]>(); for (const { at } of dots) { const row = Math.floor(at / 4 / width), from = at - (at % 4), r = rows.get(row); rows.set(row, r ? [Math.min(r[0], from), Math.max(r[1], from + 4)] : [from, from + 4]); } return [...rows.values()].map(([start, end]) => ({ start, count: end - start })); });
+  }
+
+  /** Sets how far the lights of a stage are up. True when that changed anything. */
+  set(stage: number, up: number): boolean {
+    if (this.up[stage] === up) return false;
+    this.up[stage] = up;
+    const bytes = this.picture.image.data as Uint8Array;
+    for (const { at, base, dark } of this.dots[stage]!) bytes[at] = Math.round(255 - (255 - base) * dark ** up);
+    if (this.sent) for (const { start, count } of this.rows[stage]!) this.picture.addUpdateRange(start, count);
+    this.picture.needsUpdate = true;
+    return true;
+  }
 }

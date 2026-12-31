@@ -6,6 +6,7 @@ import { apportion, openBooths, winterBooths } from './halls.ts';
 import { nextItemAges } from './items.ts';
 import { defaultPolicy } from './policy.ts';
 import { makeLineup, nextContract, todayLineup, winterRides } from './rides.ts';
+import { freshThings } from './shakedown.ts';
 import { NO_WORKS, applyWorks } from './site.ts';
 import { openingDeals, winterDeals } from './sponsors.ts';
 import { openingVendors, rundownVendors, winterVendors } from './vendors.ts';
@@ -116,7 +117,7 @@ export function winter(played: FairState, season: SeasonResult, next: Policy, bu
   const R = T.reputation, N = T.novelty, M = T.midway;
   const target = 1 + R.perPoint * (season.satisfaction - T.satisfaction.reference);
   const name = nameEffects(state, season), adjust = R.adjust + (target > state.reputation ? name.climb : 0);
-  const reputation = clamp(state.reputation + adjust * (target - state.reputation) - season.reputationHit + name.add, R.min, R.max + name.top);
+  const reputation = clamp(state.reputation + adjust * (target - state.reputation) - season.reputationHit + name.add + (season.shakedown?.clean ? T.shakedown.clean.name : 0), R.min, R.max + name.top);
 
   // Acts are signed before anything is built.
   const signed = bookActs(next, state.cash);
@@ -147,16 +148,14 @@ export function winter(played: FairState, season: SeasonResult, next: Policy, bu
     deals: winterDeals(state, next, reputation, season), itemAge: nextItemAges(state.itemAge, v.vendors),
   } : {};
 
-  return {
-    report: { ...v.report, actsDropped: signed.dropped },
-    state: {
-      ...state, ...built, ...live, bookings: signed.bookings, cash, reputation, parcels, underConstruction: building,
-      year: state.year + 1,
-      novelty: clamp(novelty, N.min, N.max),
-      wear: clamp(state.wear + M.wearPerSeason - M.inspectionRestore * next.staff.maintenance, 0, 1),
-      vendors: v.vendors, nextVendorId: v.nextId,
-      ...(later.bought ? { bought: later.bought } : {}),
-      butterAge: !state.parts.butter ? state.butterAge : next.newButterTheme ? 0 : state.butterAge + 1,
-    },
+  const opened: FairState = {
+    ...state, ...built, ...live, bookings: signed.bookings, cash, reputation, parcels, underConstruction: building,
+    year: state.year + 1,
+    novelty: clamp(novelty, N.min, N.max),
+    wear: clamp(state.wear + M.wearPerSeason - M.inspectionRestore * next.staff.maintenance, 0, 1),
+    vendors: v.vendors, nextVendorId: v.nextId,
+    ...(later.bought ? { bought: later.bought } : {}),
+    butterAge: !state.parts.butter ? state.butterAge : next.newButterTheme ? 0 : state.butterAge + 1,
   };
+  return { report: { ...v.report, actsDropped: signed.dropped }, state: state.balance.shakedown ? { ...opened, fresh: freshThings(state, opened) } : opened };
 }

@@ -601,7 +601,7 @@ Targets 73 to 77 are measured with the named switch on. They do not have to hold
 The rules and starting numbers are in `../design/balance/addendum-8-things-to-buy.md`. This section says how the simulation reads them. Everything is a choice of the manager. **With nothing bought or pledged every earlier file must come out byte for byte the same.**
 
 ### I1. The next fair
-On closing day, after the loan payment, the run notes whether the loan is cleared, the name is at 1.10 or better and $5.0 million is in the bank. A manager who asks for it then pays the $5.0 million, once. Nothing carries over. The run notes the season and goes on at Ohio.
+On closing day, after the loan payment, the run notes whether the loan is cleared, the name is at 0.95 or better (1.10 until December 28, 2026) and $5.0 million is in the bank. A manager who asks for it then pays the $5.0 million, once. Nothing carries over. The run notes the season and goes on at Ohio.
 
 ### I2. Projects
 Bought after repairs and before land. A project opens after its winters of building. Each season that follows such a winter has 2% fewer visitors, however many projects are being built. The glasshouse has no such loss. Upkeep starts on opening.
@@ -620,3 +620,79 @@ As in the addendum. Rentals need three repaired halls. Insurance counts any stor
 
 ### Extra targets
 79 nothing bought changes nothing. 80 the builder with fixes 1 to 5 can pay for the next fair in a median of 9 to 11 seasons. 81 no single purchase pays back in under four seasons. 82 the giver ends with a higher name than the builder. 83 a 2 p.m. parade nets more than the other two hours. 84 the evening program lowers incidents in its zone and raises them nowhere. 85 rides pay back in 8 to 12 seasons, and buses pay back at all. 86 every project pays back within 30 seasons. 87 and 88 the two sentences of section 10. A miss is reported and not tuned away.
+
+## Addendum 9: opening Wednesday as a shakedown day (December 28)
+
+The rules are in `../design/balance/addendum-9-shakedown-wednesday.md`. This section says how the simulation reads them. One switch, `balance.shakedown`, off by default and on in the game through `GAME_RULES` since the opening Wednesday screen was built. **With it off every earlier file must come out byte for byte the same,** but for the tables that depend on `later.unlock.name`.
+
+### J1. The day
+Demand on day 0 is multiplied by the opening crowd in place of the old 1.10, and so is the concert hall. A straight line between names of 0.80 and 1.20, flat beyond them. Every visit that the old opening day would have had and this one does not have, times `crowd.back`, is spread over days 1 to 11 in proportion to their usual draw. It is counted in ordinary weather, and then meets the weather and the parking of the day it lands on. People who would have come only for the concert are counted and come as ordinary guests. The tickets missing from the hall stay unsold.
+
+### J2. The faults
+Drawn from the seed and the year alone, so no plan changes them. The count follows the share of the fair that is open. What is new rolls once each and adds a fault of its own kind. Each fault shows itself at its hour and costs nothing before. If the grounds have closed by then it shows the next day.
+
+### J3. The crews
+Whole hours. A crew takes one fault of its trade and stays with it unless the player puts another first. A fault stops costing the hour after its last hour of work. No crew works on a fault that has not shown itself or been found on Tuesday, and none from Friday to Sunday.
+
+Three faults cost money of their own while they are open. Card readers: `unpaid` guests an hour get in without paying, so gate income falls. A dry restroom: `portables` dollars an hour. A no-show: `cover` dollars an hour for agency workers, less when staff have been moved in to fill the gap, and nothing for a gap the player made himself. The last two are on the shakedown cost line. The first two double over the weekend with everything else.
+
+### J4. Friday
+Anything open at 9:00 on day 2 costs double until 9:00 on day 5. Half a point each on Saturday and Sunday. An empty list gives a point on both and 0.005 on the name in winter. Each night from Wednesday to Saturday an open fault may set off one more of its kind.
+
+### J5. Tuesday
+The walk-through needs season two. The ride inspection is open to all and signs off every ride before 9:00.
+
+### J6. The fault list: what a screen can read and order
+All of it is in `src/core/shakedown.ts`, with the shapes in `src/core/types.ts`. Nothing here changes the day it is given.
+
+**Reading: `faultBoard(day, orders?)`** takes the day's state and gives a `FaultBoard`, or null while the switch is off. With `orders` it shows how things would stand once they are given, so a screen can show an order before it takes hold.
+
+| Field | What it is |
+|---|---|
+| `day`, `hour` | the next hour to play, 0 is 9:00 |
+| `faults` | one `FaultView` for each fault the player may know of, in the order they turned up, the finished ones too |
+| `crews` | one `CrewView` for each crew: `trade`, `crew` (its number in the trade, from 0) and `fault`, the id it works on in the coming hour, or null |
+| `weekend` | true from Friday to Sunday: no crew works and everything open costs double |
+| `clean` | whether the list was empty on Friday at 9:00, null before then |
+| `overtime` | `price`, `hours`, `can` (Wednesday, before closing), `booked`, `paid`. It is paid after the gates close, and only if something known is still open |
+| `callIn` | `price` for one no-show, and `can`, the ids it can still be paid for |
+| `walk`, `inspection` | `price`, `booked`. `can` is always false once a day is open |
+| `spent` | dollars this season: `overtime`, `callIn`, `walk`, `inspection`, `cover` (agency workers), `portables` |
+
+A `FaultView` has:
+
+| Field | What it is |
+|---|---|
+| `id`, `kind`, `from` | `kind` is ride, late, check, noshow, water, readers or generator. `from` is the fault that set it off. Do not print an id: a gap in the numbers would give away that more is coming |
+| `zone`, `where` | the zone, 0 to 5, null for a no-show. `where` runs from 0 to 1 and stays the same, so a screen can use it to pick one ride, stand or gate. The simulation knows how many are shut and not which ones |
+| `dept` | the department that is short, for a no-show |
+| `showed`, `early` | when guests met it, null while only the Tuesday walk or the inspection has found it, and whether it was found that way |
+| `state` | `waiting`, `working` (a crew is on it in the coming hour), `called` (bonus paid, people come an hour later), `alone` (ends by itself), `done` |
+| `trade`, `work` | who can fix it and the crew hours still to go |
+| `done` | the day and hour it was gone or will be gone. Worked out by playing the crews on with the real rules, over nights, overtime and the weekend. It holds until something new turns up, an order changes or staff move |
+| `cost`, `lately` | dollars so far and in the last hour. Exact for a no-show and a dry restroom, close for card readers, an estimate for rides and stands. Points off the score are not in it: each open fault takes `weekend.points` off on Saturday and Sunday |
+
+A fault that has not turned up is in none of this. The screen should read `faultBoard` and never `now.shake`.
+
+**Orders between hours: `advanceHour(day, { faults })`** with a `FaultOrders`. Each takes hold in the hour that is played. Ids of faults nobody knows of are passed over.
+
+| Order | What it does |
+|---|---|
+| `first: ids` | the whole order in which crews take the faults. The rest follow in the order they showed. It holds until changed, over nights too |
+| `send: ids` | these go to the front of the present order, so the next crew of the right trade leaves what it is doing. Work done on the other fault is kept |
+| `callIn: ids` | pays the bonus. The people are there an hour later |
+| `overtime: true` or `false` | books it for tonight, or not after all |
+
+With no order crews take the faults in the order they showed and nothing extra is paid.
+
+**Before the season: `openingOffers(state, plan)`** gives `walk` and `inspection` with `price`, `can` and `booked`. Book them as `walk` and `inspection` in `Policy.shakedown` before `beginSeason`. The walk needs season two, so a game that plays only season one can offer the inspection alone.
+
+**Playing it again: `Policy.shakedown.orders`** is a list of `{ day, hour, ...FaultOrders }`. Each is carried out at the top of its hour. A season played by hand is the same, hour for hour, as one played headless with its orders written down. The list carries over from Wednesday to Thursday and Friday, so a game that plays earlier days through again before it opens a later one has to write the orders of those days down here, or the crews will have done something else.
+
+**Afterwards:** `DayResult.shakedown` has `shown`, `fixed`, `open`, `cost` (paid that day, overtime included) and `faults`, what each one cost that day as `{ id, kind, cost }`. The season's `costs.shakedown` holds everything paid, the walk and the inspection too.
+
+### Extra experiments
+75 opening Wednesday, 76 the list and the weekend, 77 what the extras are worth, 78 each kind of fault, 79 ten seasons with the loan, 80 other numbers.
+
+### Extra targets
+89 the switch off changes nothing. 90 to 94 are the addendum's table. 94 asks for Thursday night since December 28, on the simulation's advice. 95 the first payment is missed at most 10 points more often. 96 the walk-through is worth its price. 97 the walk-through and the inspection do not make each other pointless.

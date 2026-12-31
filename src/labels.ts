@@ -1,5 +1,8 @@
 import type { Department } from '@sim/core/day.ts';
-import type { CostLines, IncidentKind, RestroomLine, RevenueLines, SatisfactionLine, Weather } from '@sim/core/types.ts';
+import type { BalanceSwitch, BalanceSwitches, CostLines, FaultLine, IncidentKind, RestroomLine, RevenueLines, SatisfactionLine, Weather } from '@sim/core/types.ts';
+import { TUNABLES } from '@sim/tunables.ts';
+import { formatCount, formatHour, formatMoney, formatPercent } from './format.ts';
+import type { LoanDelay } from './season-run.ts';
 
 // Plain words for the simulation's keys. The types make the build fail if the simulation adds a key that has no words here.
 
@@ -16,14 +19,14 @@ export const TROUBLE_LABELS: Record<IncidentKind, string> = { vandalism: 'Someth
 export const ZONE_LABELS: readonly string[] = ['Gate Plaza', 'Food Row', 'Midway', "Kids' Rides and Park", 'Barns and Exhibits', 'Concert Hall'];
 
 /** Names for the lines of the satisfaction score. */
-export const SATISFACTION_LABELS: Record<SatisfactionLine | RestroomLine, string> = {
+export const SATISFACTION_LABELS: Record<SatisfactionLine | RestroomLine | FaultLine, string> = {
   start: 'Starting score', landmarks: 'Landmarks', shows: 'Concerts', food: 'Food on offer', clean: 'Clean grounds', fineDay: 'Fine weather',
   extras: 'Extras', crowding: 'Crowding', gateQueue: 'Line at the gate', foodQueue: 'Food lines', litter: 'Litter', heat: 'Heat',
   price: 'Gate price', menuPrice: 'Menu prices', parkingPrice: 'Parking price', fullLots: 'Full parking lots', rides: 'Rides out of order',
   patrols: 'Too few day patrols', incidents: 'Trouble', busRide: 'Bus ride in', complaints: 'Complaints', shabby: 'Shabby grounds',
   halls: 'Exhibit halls', ownStands: "The fair's own stands", familyRides: 'Too few family rides', dealDay: 'Food deal day',
   show: 'Closing show', exitQueue: 'Traffic going home', rideQueue: 'Ride lines', restroomLines: 'Restroom lines',
-  restroomCondition: 'Restroom condition',
+  restroomCondition: 'Restroom condition', faults: 'Opening week faults',
 };
 
 /** Names for the season's income lines. */
@@ -39,8 +42,48 @@ export const COST_LABELS: Record<keyof CostLines, string> = {
   marketing: 'Marketing', insurance: 'Insurance', overhead: 'Overhead', premiums: 'Livestock prizes', cooling: 'Cooling stations', policies: 'Safety rules',
   incidents: 'Trouble and heat illness', parcelUpkeep: 'Land upkeep', ownStands: "The fair's own stands", show: 'Closing shows', themes: 'Theme days',
   restrooms: 'Restrooms', chairlift: 'Chairlift crew', butter: 'Butter display', dairy: 'Dairy counter',
-  carnival: 'Carnival guarantee', extras: 'Projects, pledges and parade',
+  carnival: 'Carnival guarantee', extras: 'Projects, pledges and parade', shakedown: 'Opening week repairs and checks',
 };
+
+/** The balance switches as house rules, as they read in the middle of a sentence. */
+export const RULE_LABELS: Record<BalanceSwitch, string> = {
+  costCurve: 'running costs follow the crowd', signatureLimit: 'a limit on signature stands', stormClause: 'a storm clause on the loan',
+  chaperoneNeedsOfficers: 'chaperones need officers', rentVacancy: 'high booth rent leaves booths empty', readouts: 'security coverage is recorded',
+  hallsByCrowd: 'the best booths depend on the crowd', carnivalGuarantee: 'the bigger carnivals want a guarantee', coolingCapacity: 'cooling stations have a limit',
+  shakedown: 'opening Wednesday is a small day with things to fix',
+};
+
+/** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */
+export function stormClauseLines(delay: LoanDelay | null): string[] {
+  if (!delay) return [];
+  const { moved, due, lent, stormDays } = delay, what = due - moved < 0.5 ? `the whole ${formatMoney(due)} payment` : `${formatMoney(moved)} of the ${formatMoney(due)} payment`;
+  return [
+    `The storm clause moved ${what} to next season, after ${formatCount(stormDays)} storm days. There is no penalty.`,
+    `What moved is paid off over the payments from then on, at the usual ${formatPercent(TUNABLES.loan.rate)} interest, and the last one comes a year later.`,
+    ...(lent > 0 ? [`The fair ended the season ${formatMoney(lent)} short of cash. That was added to the loan too.`] : []),
+  ];
+}
+
+/** The ride inspection in words: its price for a fair's rides, and what it buys. */
+export function inspectionText(price: number): { title: string; price: string; buys: string } {
+  const { perRide, fewer } = TUNABLES.shakedown.inspection;
+  return {
+    title: 'Ride inspection', price: `${formatMoney(price)} for this fair's ${formatCount(price / perRide)} rides, ${formatMoney(perRide)} each.`,
+    buys: `An outside inspector signs off every ride before the fair opens. No ride is shut for want of a sign-off, and rides break down ${formatPercent(fewer)} less often through the first Sunday.`,
+  };
+}
+
+/** The Tuesday walk-through in words: when it can be had and for how much, and what it buys. */
+export function walkText(): { title: string; from: string; buys: string } {
+  const { from, price, hours } = TUNABLES.shakedown.walk;
+  return { title: 'Tuesday walk-through', from: `From season ${from} on, for ${formatMoney(price)}.`, buys: `You walk the grounds the day before. Crews start on what you find at ${formatHour(TUNABLES.calendar.firstHour - hours)}, before the gates open.` };
+}
+
+/** One line that names the house rules a fair is played by. */
+export function ruleLine(rules: BalanceSwitches): string {
+  const on = (Object.keys(RULE_LABELS) as BalanceSwitch[]).filter((k) => rules[k]);
+  return `House rules: ${on.length > 0 ? on.map((k) => RULE_LABELS[k]).join(', ') : 'none'}.`;
+}
 
 /** Names for the food lines, outdoors and then in the halls: drinks, meals and snacks. */
 export const FOOD_LINE_LABELS: readonly (readonly string[])[] = [['Drinks, outside', 'Meals, outside', 'Snacks, outside'], ['Drinks, in the halls', 'Meals, in the halls', 'Snacks, in the halls']];

@@ -3,21 +3,26 @@ import { BOTS } from '@sim/bots.ts';
 import { collectLoan, newFair } from '@sim/core/offseason.ts';
 import { runFair } from '@sim/core/run.ts';
 import { simulateSeason } from '@sim/core/season.ts';
+import { ruleLine } from '../../src/labels.ts';
 import { playSeason } from '../../src/season-run.ts';
 import { MANAGERS } from '../../src/settings.ts';
 import type { ManagerId } from '../../src/settings.ts';
 
 const SEEDS = [1, 2, 3, 20260727];
 const STARTS = ['rundown', 'today'] as const;
+/** The game's rules by name, so that a change to them shows up here. */
+const SIX = ['costCurve', 'signatureLimit', 'stormClause', 'chaperoneNeedsOfficers', 'rentVacancy', 'shakedown'] as const;
+/** The fair the game should open: the simulation's own, with the five fixes and the shakedown day named. */
+const fairWithSix = (seed: number, start: (typeof STARTS)[number]) => newFair(seed, start, start === 'rundown', start === 'rundown', start === 'rundown', SIX);
 
 describe('the match test', () => {
   for (const start of STARTS) for (const seed of SEEDS) for (const manager of Object.keys(MANAGERS) as ManagerId[]) {
     it(`plays the same season as the simulation: ${start}, seed ${seed}, ${manager}`, async () => {
-      const state = newFair(seed, start);
+      const state = fairWithSix(seed, start);
       const policy = BOTS[manager].policy(state, null);
       const direct = simulateSeason(state, policy);
       const settled = collectLoan(state, direct, policy);
-      const year = runFair(seed, BOTS[manager], 1, newFair(seed, start)).years[0]!;
+      const year = runFair(seed, BOTS[manager], 1, fairWithSix(seed, start)).years[0]!;
 
       const run = await playSeason({ seed, start, manager });
 
@@ -32,6 +37,22 @@ describe('the match test', () => {
   it('gives a different season for a different seed', async () => {
     const [a, b] = await Promise.all([1, 2].map((seed) => playSeason({ seed, start: 'rundown', manager: 'balanced' })));
     expect(a!.season.visitors).not.toBe(b!.season.visitors);
+  });
+});
+
+describe('the house rules', () => {
+  for (const start of STARTS) it(`are the five balance fixes, the shakedown day and nothing else: ${start}`, async () => {
+    const { opening, season } = await playSeason({ seed: 1, start, manager: 'balanced' });
+    expect(Object.entries(opening.balance).filter(([, on]) => on).map(([k]) => k)).toEqual(SIX);
+    expect(opening).toHaveProperty('balance.shakedown', true);
+    expect(season).toHaveProperty('shakedown');
+  });
+
+  it('are named on the season page in one line, only those that are on', () => {
+    const rules = newFair(1, 'rundown', true, true, true, SIX).balance;
+    expect(ruleLine(rules)).toBe('House rules: running costs follow the crowd, a limit on signature stands, a storm clause on the loan, chaperones need officers, high booth rent leaves booths empty, opening Wednesday is a small day with things to fix.');
+    expect(ruleLine(newFair(1).balance)).toBe('House rules: none.');
+    expect(ruleLine(newFair(1, 'rundown', true, true, true, ['stormClause']).balance)).toBe('House rules: a storm clause on the loan.');
   });
 });
 

@@ -5,9 +5,9 @@ export interface Credit { what: string; text: string }
 export const CREDITS: readonly Credit[] = [
   { what: 'Golf cart', text: '"Golf cart" by Eric Wilson, from Poly Pizza (poly.pizza/m/cHsYy--qKC0). License: Creative Commons Attribution 3.0, CC BY 3.0 (creativecommons.org/licenses/by/3.0). We scaled and recolored it.' },
   { what: 'Realistic animals', text: 'The realistic cattle, pigs, sheep, goats, horses, donkeys, chickens, ducks and geese are from the Microsoft Rocketbox library (github.com/microsoft/Microsoft-Rocketbox). Copyright (c) 2020 Microsoft. License: MIT. We scaled them, made their pictures smaller and changed the files into the game\'s own data.' },
-  { what: 'Modeled animals', text: 'The modeled cow, pig, sheep, horse and llama are from the Farm Animal Pack by Quaternius (quaternius.com). License: CC0 1.0, free for any use. We scaled and recolored them.' },
-  { what: 'How the animals move, and the rabbit', text: '"Low-Poly Animated Farm Animals" by Code-Built Props (leftitrunning.itch.io). License: CC0 1.0, free for any use. The designer bought the pack on December 28, 2026. We carried its walking, resting and calling over to the other animals\' bones. The rabbit is the pack\'s own.' },
-  { what: 'People', text: 'Sixteen people and their movements from the Microsoft Rocketbox avatar library. Copyright (c) 2020 Microsoft. License: MIT. We thinned the models, made their pictures smaller and changed the files into the game\'s own data.' },
+  { what: 'Modeled animals', text: 'The modeled cow, pig, sheep and horse are from the Farm Animal Pack by Quaternius (quaternius.com). License: CC0 1.0, free for any use. We scaled and recolored them.' },
+  { what: 'How the animals move', text: '"Low-Poly Animated Farm Animals" by Code-Built Props (leftitrunning.itch.io). License: CC0 1.0, free for any use. The designer bought the pack on December 28, 2026. Only its movement is used: we carried its walking, resting, eating and calling over to the bones of all the living animals.' },
+  { what: 'People', text: 'Twenty-eight people and their movements from the Microsoft Rocketbox avatar library. Copyright (c) 2020 Microsoft. License: MIT. We thinned the models, made their pictures smaller and changed the files into the game\'s own data.' },
 ];
 
 /** Fills the credits panel of a page and lets its button open it. */

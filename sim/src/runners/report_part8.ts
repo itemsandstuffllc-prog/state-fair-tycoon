@@ -22,6 +22,8 @@ export function partEight(lab: Lab, all: Target[]): string {
 
 Everything in this part is something a manager chooses to buy or pledge. A fair that buys nothing plays exactly as before, and experiments 1 to 65 did not change by a byte. The rules are in \`design/balance/addendum-8-things-to-buy.md\`. Its starting numbers were used as they stand, and none was moved to make a target pass.
 
+**Changed on December 28, 2026: the name for the next fair went from 1.10 to ${L.unlock.name.toFixed(2)},** after this part showed that nobody reaches 1.10. The designer: "the game shouldn't be impossible to beat." Tables 66a and 70a and target 80 moved with it. Tables 66b, 66c, 66d and 70b and every other table are what they were.
+
 "The five fixes" are the first five balance switches of Part 7. The four new managers all start from the balanced manager at the run-down fair:
 
 - **Saver:** buys nothing from the addendum. Pays for the next fair when it can.
@@ -39,8 +41,8 @@ ${miss.map((t) => `- ${t.id} is missed: ${KNOWN_MISSES[t.id] ?? 'not explained y
 
 ### What matters most
 
-1. **Nobody reaches a name of 1.10, so nobody unlocks the next fair.** Not one run in ${v('next_seeds')} for any of the four managers, with the fixes or without. With the five fixes on the builder has the loan paid and $5.0 million in the bank by ${when(five('builder_cash'))} in the middle run, but its name stands near ${five('builder_name').toFixed(2)}. A name of 1.10 needs an average score of about ${(T.satisfaction.reference + (L.unlock.name - 1) / T.reputation.perPoint).toFixed(1)}. These managers score about 73.
-2. **With the bar at ${SUGGESTED_BAR.toFixed(2)} the pace is what the addendum asked for.** The builder then pays for the next fair in ${when(five('builder_low'))}, inside the 9 to 11 asked for. The saver does it in ${when(five('saver_low'))}.
+1. **At a name of 1.10 nobody would unlock the next fair, so the bar is now ${L.unlock.name.toFixed(2)}.** At 1.10 not one run in ${v('next_seeds')} got there for any of the four managers, with the fixes or without. That name needs an average score of about ${(T.satisfaction.reference + 0.1 / T.reputation.perPoint).toFixed(1)}, and these managers score about 73. With the five fixes on the builder has the loan paid and $5.0 million in the bank by ${when(five('builder_cash'))} in the middle run, with a name that ends near ${five('builder_name').toFixed(2)}.
+2. **At ${L.unlock.name.toFixed(2)} the pace is what the addendum asked for.** The builder pays for the next fair in ${when(five('builder_median'))}, inside the 9 to 11 asked for, and ${pct(five('builder_15'))} of its runs get there within 15 seasons. The saver does it in ${when(five('saver_median'))}. **With none of the fixes on most runs still never do it:** ${pct(none('saver_15'))} of the saver's, ${pct(none('builder_15'))} of the builder's.
 3. **Late money has a use, with the five fixes on.** After fifteen seasons the saver holds ${mil(five('saver_left15'))}, the builder ${mil(five('builder_left15'))} and the giver ${mil(five('giver_left15'))}.
 4. **With no fixes on, the list is a trap.** The builder is fired in ${pct(none('builder_fired'))} of runs and the giver in ${pct(none('giver_fired'))}, against ${pct(none('saver_fired'))} for the saver. Money in the bank never lasts long enough.
 5. **Most of the big projects do not pay.** With the five fixes on, Town Square ${back(buy('square'))} and the stage ${back(buy('stage'))}. The parking deck ${back(buy('deck'))} and the Showcase ${back(buy('showcase'))}. The free glasshouse ${back(buy('glasshouse'))}, and with its $2 entry it ${back(buy('glassfee'))}.
@@ -48,7 +50,7 @@ ${miss.map((t) => `- ${t.id} is missed: ${KNOWN_MISSES[t.id] ?? 'not explained y
 
 ### The two sentences in section 10
 
-- *A player who earns what the balanced manager earns with the five fixes can pay for the next fair and about half the list.* **True for the money, not for the name.** After ten seasons ${pct(v('half_five_10_both'))} of runs could pay for both if they bought no land, and ${pct(v('half_five_10_land'))} if they also bought land as the balanced manager does.
+- *A player who earns what the balanced manager earns with the five fixes can pay for the next fair and about half the list.* **True for the money.** After ten seasons ${pct(v('half_five_10_both'))} of runs could pay for both if they bought no land, and ${pct(v('half_five_10_land'))} if they also bought land as the balanced manager does.
 - *A player with no fixes on has to choose between the next fair and the projects.* **It is harder than that.** After ten seasons ${pct(v('half_none_10_both'))} of runs could pay for both, but only ${pct(v('half_none_10_unlock'))} could pay for the next fair at all, even with no land bought.
 
 ### The next fair
@@ -127,7 +129,7 @@ ${md(['what', 'number', 'why'], [
 
 ### Numbers that should move
 
-1. **The name for the next fair: 1.10 to ${SUGGESTED_BAR.toFixed(2)}.** Use 1.00 if the unlock should be a prize for looking after guests. Then the builder gets there in under half of runs.
+1. **The name for the next fair: 1.10 to ${SUGGESTED_BAR.toFixed(2)}. Done on December 28, 2026.** Use 1.00 if the unlock should be a prize for looking after guests. Then the builder gets there in under half of runs.
 2. **The dusk parade: a full point to half a point.** Then 2 p.m. beats dusk by about $52,000 a season with the five fixes on (side test, 40 seeds). A shorter stay at dusk alone does not do it.
 3. **The free community day: the gate of one weekday to the 20,000 tickets themselves,** about $150,000 at the usual price per visit.
 4. **The parking deck: give it something to do or drop it.** One idea: covered spaces at a higher price. 2,400 spaces used as today's are, at $10 more, would bring about $390,000 a season. That is arithmetic and was not run.

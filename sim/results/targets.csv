@@ -145,9 +145,9 @@ id,target,goal,measured,result,gap
 77,"rentVacancy on: any rent from 0.8 to 1.6 against market, six seasons",at most $0.05M better,"0.8: -$0.30M, 0.9: -$0.15M, 1.1: -$0.02M, 1.2: -$0.08M, 1.35: -$0.16M, 1.6: -$1.33M",hit,
 78,readouts on,no result changes,0 of 200 three-season runs changed,hit,
 79,Addendum 8: nothing bought and nothing pledged,no season changes,0 of 200 fairs changed,hit,
-80,"Builder, fixes 1 to 5 on: first season it can pay for the next fair",a median of 9 to 11,"never, 0.0% of runs within 15 seasons. Money and loan alone: 8.0",missed,see measured value
+80,"Builder, fixes 1 to 5 on: first season it can pay for the next fair",a median of 9 to 11,"11.0, 91.5% of runs within 15 seasons. Money and loan alone: 8.0",hit,
 81,"Quickest payback of any single purchase, with or without the fixes",four seasons or more,6.3 seasons,hit,
-82,"Name after 15 seasons, fixes 1 to 5 on: giver against builder",higher,1.002 against 1.001,hit,
+82,"Name after 15 seasons, fixes 1 to 5 on: giver against builder",higher,0.999 against 0.995,hit,
 83,"A 2 p.m. parade against 11 a.m. and dusk, fixes 1 to 5 on: net a season",better than both,"$47,166 over 11 a.m., -$10,913 over dusk (+-$4,698)",missed,see measured value
 84a,"Supervised evening program: incidents a night in its zone, half the officers","fewer, on the Midway and in Food Row","26.1% to 14.8%, 4.5% to 1.5%",hit,
 84b,Supervised evening program: incidents in every other zone,no zone has more,"worst zone 3 more over 2,000 nights",missed,see measured value
@@ -156,3 +156,12 @@ id,target,goal,measured,result,gap
 86,"The five projects, fixes 1 to 5 on: payback of each","slow, but every one within 30 seasons","115.0, 14.4, 35.0, never, never",missed,see measured value
 87,Fixes 1 to 5 on: money for the next fair and half the list after ten seasons,"at least half of runs, buying no land","83.5%, middle run $14.93M. With land bought as well: 19.0%",hit,
 88,No fixes on: the player has to choose after ten seasons,"half of runs can pay for the next fair, at most a tenth for that and half the list","39.5% and 0.0%, buying no land",missed,see measured value
+89,Shakedown off: a plan for opening week,no season changes,0 of 200 two-season runs changed,hit,
+90,"Shakedown on: Day 1 income compared with now, run-down fair",25% to 35% lower,35.6%,missed,see measured value
+91,"Shakedown on: the balanced manager clears the whole list by Thursday night, run-down fair",70% to 85% of seasons,78.5%,hit,
+92,"Shakedown on: a manager who ignores the list, weekend income",3% to 6% lower,3.9%,hit,
+93,"Shakedown on: a clean weekend against ignoring the list, season net","$40,000 to $90,000 better","$102,833",missed,see measured value
+94,Shakedown on: faults at a fair in good order,cleared by Thursday night in 9 seasons of 10,"92.0%, by Wednesday night 76.0%",hit,
+95,"Shakedown on: the first payment missed, balanced and careless against the shakedown off",at most 10 points more often,11.0% and 17.0% against 10.0%,hit,
+96,"The walk-through in a second season, before its price",worth at least its price,"$6,659 for $2,500",hit,
+97,"Walk-through and ride inspection together in a second season, before their price",at least 90% of what they are worth apart,"$12,032 against $6,659 and $5,736",hit,

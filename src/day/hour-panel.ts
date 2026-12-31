@@ -4,6 +4,7 @@ import { weatherText } from '../day-report.ts';
 import { el } from '../page.ts';
 import { FIRST_HOUR } from './clock.ts';
 import type { DayController } from './controller.ts';
+import words from './faults.json';
 import { DAY } from './settings.ts';
 
 /** The time of day to show for an hour counted from opening. */
@@ -48,7 +49,7 @@ export class HourPanel {
     this.told = hour;
     const from = FIRST_HOUR + hour - 1;
     this.hours.textContent = now ? `${formatHour(from)} to ${formatHour(from + 1)}` : '';
-    this.story.replaceChildren(el('p', {}, (day.stories.at(-1) ?? [WORDS.waiting]).join(' ')));
+    this.story.replaceChildren(el('p', {}, (day.stories.at(-1) ?? [WORDS.waiting, ...(day.canInspect ? [words.labels.waiting] : [])]).join(' ')));
     this.lines.replaceChildren(...(now?.lines.length ? now.lines.map((l) => el('div', {}, el('dt', {}, l.label), el('dd', {}, `${formatCount(l.minutes)} ${WORDS.minutes}`))) : [el('div', {}, el('dt', {}, WORDS.noLines))]));
     this.night.hidden = !now?.moods;
     this.moods.replaceChildren(...(now?.moods ?? []).map((m, z) => el('div', { 'data-mood': m }, el('dt', {}, ZONE_LABELS[z]!), el('dd', {}, MOOD_LABELS[m]))));

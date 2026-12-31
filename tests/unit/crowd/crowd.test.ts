@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Crowd } from '../../../src/crowd/crowd.ts';
 import type { Reason } from '../../../src/crowd/crowd.ts';
 import type { HourCrowd } from '../../../src/crowd/numbers.ts';
+import { nextAct } from '../../../src/crowd/performers.ts';
 import { CROWD } from '../../../src/crowd/settings.ts';
 import { arrivalShares } from '../../../src/crowd/share.ts';
 import { DayController } from '../../../src/day/controller.ts';
@@ -139,6 +140,8 @@ describe('the clock', () => {
   it('stands everybody still when it is held', () => {
     const crowd = new Crowd(walks, 1500, 1);
     run(crowd, saturday, 3, 3.1, VIEWS.street, () => crowd.show(VIEWS.street));
+    // The steps add up to a hair less than the hour they end at, so the clock is put right on it before it is held.
+    crowd.advance(3.1, saturday.slice(0, 4), VIEWS.street);
     const before = pictureOf(crowd);
     for (let i = 0; i < 30; i++) crowd.advance(3.1, saturday.slice(0, 4), VIEWS.street);
     expect(pictureOf(crowd)).toEqual(before);
@@ -196,7 +199,7 @@ describe('what people do', () => {
     expect(longest(10, 'ride', 0)).toBeGreaterThan(8);
   }, 30_000);
   it('rest in the shade on a hot day', () => {
-    const shade = (c: Crowd): number => people(c, (p) => p.place?.kind === 'shade' && [0, 1, 2, 3].includes(p.zone)), hot = crowdsOf(10, 'rundown', 0);
+    const shade = (c: Crowd): number => people(c, (p) => (p.place?.kind === 'shade' || p.place?.kind === 'cover') && [0, 1, 2, 3].includes(p.zone)), hot = crowdsOf(10, 'rundown', 0);
     expect(at(hot, 4, shade, [3])).toBeGreaterThan(1.5 * at(saturday, 4, shade, [3]));
   }, 30_000);
   it('go indoors in a storm, and to no barn once those have closed', () => {
@@ -207,10 +210,10 @@ describe('what people do', () => {
     run(late, saturday, 12.4, 13.5, null, undefined, 0.5);
     expect(late.parties.some((p) => p.place?.kind === 'hall' && p.place.zone === 4 && p.doing === 'walk' && !p.through && p.t0 > 12.6 * HOUR)).toBe(false);
   }, 30_000);
-  it('go to a stage only when an act is on', () => {
+  it('go to a stage only when an act is on or about to begin', () => {
     const crowd = new Crowd(walks, 3000, 1);
     let seen = 0;
-    run(crowd, saturday, 2, 9, null, () => { for (const p of crowd.parties) if (p.place?.kind === 'stage' && p.doing === 'stay' && p.t0 > (crowd as unknown as { now: number }).now - 0.3) { seen++; expect(crowd.playing(walks.places.indexOf(p.place))).toBe(true); } }, 0.5);
+    run(crowd, saturday, 2, 9, null, () => { for (const p of crowd.parties) if (p.place?.kind === 'stage' && !p.place.slots[0]!.ways && p.doing === 'stay' && p.t0 > (crowd as unknown as { now: number }).now - 0.3) { seen++; const i = walks.places.indexOf(p.place); expect(crowd.playing(i) || nextAct(i, crowd.hourNow)!.wait < 0.7 * HOUR).toBe(true); } }, 0.5);
     expect(seen).toBeGreaterThan(20);
   }, 30_000);
 });

@@ -8,6 +8,7 @@ import { glasshouseGround } from './glasshouse-plan.ts';
 import { cornersOf, isOpenBarn, pensUnder, placeYards } from './pens.ts';
 import type { Pen } from './pens.ts';
 import { Taken, boxOf, centroid, closed, distanceTo, inside, intoBox, lengthOf, nearestOn, pointAlong, random, spread, turnTo } from './shapes.ts';
+import { showcaseGround } from './showcase-plan.ts';
 import { MOTION, STANDS, STYLE } from './style.ts';
 
 /** One copy of a repeated thing: where it stands, which way it looks, its size and its colour. */
@@ -318,10 +319,10 @@ export function treesOf(map: GroundsMap, taken: Taken): Copy[] {
   return trees;
 }
 
-/** The trees by kind: every fifth is a pine. The ones over the butterfly house's ground and the small paths are left out last, so that every other tree keeps its place and its kind. */
+/** The trees by kind: every fifth is a pine. The ones over the ground of the butterfly house and the showcase hall and over the small paths are left out last, so that every other tree keeps its place and its kind. */
 export function treeKinds(map: GroundsMap, taken: Taken): { oaks: Copy[]; pines: Copy[] } {
-  const trees = treesOf(map, taken), covered = glasshouseGround(map), paths = smallPaths(map), { pathGap } = STYLE.trees;
-  const over = (p: Point): boolean => covered(p) || paths.some((w) => nearestOn(p, w.line).distance < w.width! / 2 + pathGap), keep = (pine: boolean): Copy[] => trees.filter((t, i) => (i % 5 === 0) === pine && !over([t.x, t.z]));
+  const trees = treesOf(map, taken), glass = glasshouseGround(map), hall = showcaseGround(map), paths = smallPaths(map), { pathGap } = STYLE.trees;
+  const over = (p: Point): boolean => glass(p) || hall(p) || paths.some((w) => nearestOn(p, w.line).distance < w.width! / 2 + pathGap), keep = (pine: boolean): Copy[] => trees.filter((t, i) => (i % 5 === 0) === pine && !over([t.x, t.z]));
   return { oaks: keep(false), pines: keep(true) };
 }
 

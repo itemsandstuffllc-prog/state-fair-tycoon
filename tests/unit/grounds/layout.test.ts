@@ -89,7 +89,7 @@ describe('laying out the grounds', () => {
 describe('ground and light', () => {
   it('has a layer for every kind of ground and nothing above or below it', () => {
     const layers = groundLayers(map);
-    expect(new Set(layers.map((l) => l.surface)).size).toBe(7);
+    expect(new Set(layers.map((l) => l.surface)).size).toBe(8);
     for (const l of layers) expect(l.model.points.every((v, i) => i % 3 !== 1 || v === 0)).toBe(true);
   });
   it('mixes colours', () => { expect(mixColors('#000000', '#ff8040', 0.5)).toBe('#804020'); });

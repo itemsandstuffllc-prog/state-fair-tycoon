@@ -23,7 +23,7 @@ const C = data.colors, T = data.tired;
 type Size = { half: number; side: number; floor: number; roof: number; nose: number; window: number[]; wrapped?: number[] };
 
 /** Everything the parts of one truck or trailer have to know about it. The window runs from left to right. */
-interface Rig { p: Parts; look: StandLook; words: string; food: Food; main: string; second: string; tired: boolean; wrap: boolean; side: number; floor: number; roof: number; back: number; front: number; left: number; right: number; index: number }
+export interface Rig { p: Parts; look: StandLook; words: string; food: Food; main: string; second: string; tired: boolean; wrap: boolean; side: number; floor: number; roof: number; back: number; front: number; left: number; right: number; index: number }
 
 function rigOf(p: Parts, kind: RigKind, look: StandLook, words: string): Rig {
   const s = data[kind] as Size, wrap = look.grade > 2, [a, b] = (wrap ? s.wrapped ?? s.window : s.window) as [number, number];
@@ -37,7 +37,7 @@ const box = (p: Parts, w: number, h: number, d: number, x: number, y: number, z:
 function bothWalls(r: Rig, draw: (side: 1 | -1) => void): void { for (const s of [1, -1] as const) place(r.p, 0, 0, s * r.side, s < 0 ? Math.PI : 0, () => draw(s)); }
 
 /** Wheels on both sides under round wells with a mudguard over each. Twin says how much wider a pair that stands two deep is. */
-function wheels(r: Rig, xs: readonly number[], size: number, hub: string, guard: string, wide = 0.24): void {
+export function wheels(r: Rig, xs: readonly number[], size: number, hub: string, guard: string, wide = 0.24): void {
   const { p, side } = r;
   for (const x of xs) for (const s of [-1, 1]) {
     p.solid.at(x, size, s * side, s < 0 ? Math.PI : 0, () => {
@@ -51,7 +51,7 @@ function wheels(r: Rig, xs: readonly number[], size: number, hub: string, guard:
 }
 
 /** What can be seen through the window: a lit back wall, a shelf of goods and a steel bench. */
-function inside(r: Rig, y: number): void {
+export function inside(r: Rig, y: number): void {
   const { p, side, left, right } = r, w = right - left, m = (left + right) / 2;
   p.glow.box(w + 0.4, 1.4, 0.04, m, y - 0.7, -side + 0.14, C.warm);
   box(p, w, 0.05, 0.34, m, y + 0.2, -side + 0.32, C.steel);
@@ -73,7 +73,7 @@ function hatchAndShelf(r: Rig, y: number, shelf: number, cover: string, under: s
 }
 
 /** Printed cards beside the window: a picture of the food over lines that stand for the menu. */
-function menu(r: Rig, x: number, y: number, z: number, w: number, h: number): void {
+export function menu(r: Rig, x: number, y: number, z: number, w: number, h: number): void {
   const { p } = r, dark = !r.tired;
   box(p, w, h, 0.04, x, y, z, dark ? C.board : C.white);
   if (dark) { flat(p.solid, [[-w / 2, h * 0.2], [w / 2, h * 0.2], [w / 2, h / 2], [-w / 2, h / 2]], [x, y, z + 0.022], r.second); paintFood(p.solid, r.food, x, y + h * 0.35, z + 0.024, h * 0.13); }
@@ -128,13 +128,13 @@ function field(r: Rig, [x0, x1]: readonly [number, number], [y0, y1]: readonly [
 }
 
 /** Flat brown spots low on both sides of an old body. */
-function rust(r: Rig): void {
+export function rust(r: Rig): void {
   const next = random(r.index * 31 + Math.round(r.side * 100));
   bothWalls(r, () => { for (let k = 0; k < T.rusts; k++) { const a = 0.08 + next() * 0.16; flat(r.p.solid, oval(0, 0, a, a * (0.4 + next() * 0.5), 6), [r.front + 0.3 + (r.back - r.front - 0.6) * next(), r.floor + 0.12 + next() * next() * 0.7, 0.045 + k * 0.001], T.rust[k % 3]!); } });
 }
 
 /** Hatches propped open along the roof, and a stove pipe. */
-function hatches(r: Rig, n: number, y: number): void {
+export function hatches(r: Rig, n: number, y: number): void {
   const { p } = r, long = r.back - r.front - 0.9;
   for (let k = 0; k < n; k++) {
     const x = r.front + 0.8 + (long * (k + 0.32)) / n, s = k === n - 1 ? -1 : 1, a = 0.5 * s;
@@ -147,10 +147,10 @@ function hatches(r: Rig, n: number, y: number): void {
 }
 
 /** Two bottles of gas on a frame, behind an old one's hitch. */
-function gas(r: Rig, x: number, y: number): void { for (const z of [-0.2, 0.2]) { r.p.solid.round(0.16, 0.16, 0.5, x, y, z, C.gas, 7); r.p.solid.round(0.13, 0.05, 0.14, x, y + 0.5, z, C.gas, 7); } }
+export function gas(r: Rig, x: number, y: number): void { for (const z of [-0.2, 0.2]) { r.p.solid.round(0.16, 0.16, 0.5, x, y, z, C.gas, 7); r.p.solid.round(0.13, 0.05, 0.14, x, y + 0.5, z, C.gas, 7); } }
 
 /** Everything round the window opening: walls either side, below and above. */
-function walls(r: Rig, low: number, sill: number, lintel: number, top: number, thick: number, lower: string, upper = lower, waist = low): void {
+export function walls(r: Rig, low: number, sill: number, lintel: number, top: number, thick: number, lower: string, upper = lower, waist = low): void {
   const { p, side, front, back, left, right } = r, z = side - thick / 2, long = back - front, m = (front + back) / 2;
   const wall = (x0: number, x1: number, y0: number, y1: number, at: number, d: number): void => { for (const [a, b, c] of [[y0, Math.min(y1, waist), lower], [Math.max(y0, waist), y1, upper]] as const) if (b - a > 0.001) box(p, x1 - x0, b - a, d, (x0 + x1) / 2, (a + b) / 2, at, c); };
   wall(front, back, low, top, -z, thick);

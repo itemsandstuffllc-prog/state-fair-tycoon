@@ -1,7 +1,7 @@
 import { dayAddress } from './day/address.ts';
-import { dayCosts, dayIncome, nightNotes, satisfactionItems, total, weatherText } from './day-report.ts';
+import { dayCosts, dayIncome, nightNotes, openingLine, satisfactionItems, total, weatherText } from './day-report.ts';
 import { formatCount, formatDay, formatMoney, formatPercent, formatPoints } from './format.ts';
-import { COST_LABELS, REVENUE_LABELS } from './labels.ts';
+import { COST_LABELS, REVENUE_LABELS, ruleLine, stormClauseLines } from './labels.ts';
 import type { MoneyLine } from './day-report.ts';
 import type { PlayedDay, SeasonRun } from './season-run.ts';
 import type { Settings } from './settings.ts';
@@ -78,10 +78,12 @@ export class DayTable {
 export function seasonSummary(run: SeasonRun): HTMLElement {
   const { season, loan, opening } = run;
   const loanText = loan.ended ? 'Missed. The lender ends the run.' : loan.missed ? `Missed. ${formatMoney(loan.paid)} paid.` : formatMoney(loan.paid);
+  // Why the payment was smaller stands right under it. What that costs follows under all the figures.
+  const storm = stormClauseLines(run.delay);
   const figures = [
     { label: 'Attendance', text: formatCount(season.visitors) },
     { label: 'Net before the loan', text: formatMoney(season.net) },
-    { label: 'Loan payment', text: loanText },
+    { label: 'Loan payment', text: loanText, note: storm[0] },
     { label: 'Cash at the end', text: formatMoney(run.cashAfter), note: `Started with ${formatMoney(opening.cash)}` },
     { label: 'Reputation', text: formatPercent(run.reputationAfter, 1), note: `Started at ${formatPercent(opening.reputation, 1)}` },
     { label: 'Satisfaction', text: season.satisfaction.toFixed(1), note: 'Out of 100' },
@@ -90,5 +92,8 @@ export function seasonSummary(run: SeasonRun): HTMLElement {
   const costs = Object.entries(season.costs).map(([k, amount]) => ({ label: COST_LABELS[k as keyof typeof COST_LABELS], amount }));
   return el('div', {},
     el('dl', { class: 'figures' }, ...figures.map((f) => el('div', {}, el('dt', {}, f.label), el('dd', {}, f.text), ...(f.note ? [el('dd', { class: 'note' }, f.note)] : [])))),
+    ...(storm.length > 1 ? [el('p', { class: 'note' }, storm.slice(1).join(' '))] : []),
+    ...(season.shakedown ? [el('p', { class: 'note', id: 'opening-week' }, openingLine(season.shakedown))] : []),
+    el('p', { class: 'note' }, ruleLine(opening.balance)),
     el('details', {}, el('summary', {}, 'All income and costs for the season'), el('div', { class: 'lists' }, moneyList('Income', revenue), moneyList('Costs', costs))));
 }

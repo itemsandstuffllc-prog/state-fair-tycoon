@@ -8,11 +8,13 @@ import { mainWays } from '../grounds/map.ts';
 import type { GroundsMap, Point } from '../grounds/map.ts';
 import { cornersOf } from '../grounds/pens.ts';
 import { LANDMARK_CAROUSEL } from '../grounds/rides.ts';
+import { plainBricksOf, showcasesOf } from '../grounds/showcase-plan.ts';
 import { closed, grow, inside, nearestOn, pointAlong, lengthOf, turnTo } from '../grounds/shapes.ts';
 import { plainGrade, standGround, standLook } from '../grounds/stands.ts';
 import type { Grade } from '../grounds/stands.ts';
 import { STANDS, STYLE } from '../grounds/style.ts';
 import { CROWD } from './settings.ts';
+import { blocksOf, edgeOf } from './theater.ts';
 
 // Where a guest may stand and walk, as a picture of the ground in square cells. It knows everything that stands on the grounds and nothing about drawing.
 
@@ -36,11 +38,11 @@ const patch = (x: number, z: number, turn: number, wide: number, back: number, f
 /** Everything solid on the grounds: outlines, round things and thin lines, with how much room each needs. */
 export interface Solids { rings: { ring: readonly Point[]; what: string; gap: number }[]; rounds: { at: Point; r: number; what: string }[]; lines: { line: readonly Point[]; r: number; what: string }[] }
 
-/** The benches before the big outdoor stage, by row from the front and place in the row, with the turn that each lies in. The numbers are those that features.ts draws them with. */
-export function benchesOf(deck: Point, turn: number): { row: number; ring: Point[] }[] {
-  const { first, every, across, turn: step, wide, deep, rows } = CROWD.places.benches;
-  return Array.from({ length: rows * across }, (_, i) => { const row = Math.floor(i / across), a = turn + ((i % across) - (across - 1) / 2) * step, r = first + row * every; return { row, ring: patch(deck[0], deck[1], a, r * wide, r - deep / 2, r + deep / 2) }; });
-}
+/** A spot of the bowl before the big outdoor stage, on the ground of the fair. The deck is its middle and turn the way to the audience. */
+const inBowl = (deck: Point, turn: number, [x, z]: Point): Point => { const c = Math.cos(turn), s = Math.sin(turn); return [deck[0] + x * c + z * s, deck[1] - x * s + z * c]; };
+
+/** The outlines of the benches before the big outdoor stage as they are drawn, by row from the front, with how high the ground and the bench on it are. */
+export const benchesOf = (deck: Point, turn: number): { row: number; ring: Point[]; ground: number; high: number }[] => blocksOf().filter((b) => b.kind === 'bench').map((b) => ({ row: b.row, ground: b.y, high: b.high, ring: patch(b.x, b.z, b.turn, b.wide, -b.deep / 2, b.deep / 2).map((p) => inBowl(deck, turn, p)) }));
 
 /** Lists everything that a guest may not walk through. */
 export function solidsOf(map: GroundsMap, gradeOf: (index: number) => Grade = plainGrade): Solids {
@@ -60,13 +62,16 @@ export function solidsOf(map: GroundsMap, gradeOf: (index: number) => Grade = pl
     if (!f.at || ('building' in f && f.building)) continue;
     const look = f.look ?? '', at = f.at, turn = faces(at);
     if (spots[look]) round(at, look === 'carousel' ? (spots[look] * LANDMARK_CAROUSEL) / 9 : spots[look], look);
-    if (look === 'amphitheater') { ring(patch(at[0], at[1], turn, 17, -15, -5), 'stage'); for (const b of benchesOf([at[0] - Math.sin(turn) * 10, at[1] - Math.cos(turn) * 10], turn)) ring(b.ring, 'bench'); }
+    if (look === 'amphitheater') { ring(patch(at[0], at[1], turn, 17, -15, -5), 'stage'); ring(edgeOf().map((p) => inBowl([at[0] - Math.sin(turn) * 10, at[1] - Math.cos(turn) * 10], turn, p)), 'bowl'); }
     if (look === 'timber-stage') round(at, 8.6, 'stage');
     if (look === 'mesh-house') ring(patch(at[0], at[1], turn, 16.6, -5.4, 5.4), 'building');
     if (look === 'timber-arch') for (const x of [-5, 5]) round([at[0] + Math.cos(turn) * x, at[1] - Math.sin(turn) * x], 1.9, 'gate');
   }
   // The tables and bins before the dairy building.
   for (const { at, r } of dairyOutside(map)) round(at, r, 'table');
+  // What the showcase hall and the gallery put on the ground before them. The terrace of the hall is as high as a person, and its steps go with it.
+  for (const h of showcasesOf(map)) { ring(h.terrace, 'terrace', 0.1); ring(h.steps, 'terrace', 0.1); }
+  for (const h of [...showcasesOf(map), ...plainBricksOf(map)]) for (const { kind, at, r } of h.standing) round(at, r, kind);
   for (const g of glasshousesOf(map)) ring(g.house, 'building', 0.3);
   const slide = slideOf(map);
   if (slide) ring(patch(slide.x, slide.z, slide.turn, STYLE.slide.width + 7, -STYLE.slide.length / 2 - 0.5, STYLE.slide.length / 2 + 4), 'ride');
@@ -178,6 +183,7 @@ export class Ground {
     for (const r of map.rideAreas) area(r.polygon);
     for (const b of map.buildings) if (b.public !== false && b.zone) area(grow(b.polygon, STYLE.widths.apron));
     for (const g of glasshousesOf(map)) area(g.yard);
+    for (const h of showcasesOf(map)) { area(h.plaza); area(h.path); }
     const gate = map.gates.find((g) => g.main)!, out = wayOut(gate, map), half = STYLE.gate.span / 2 + 6;
     area([[-half, -34], [half, -34], [half, 16], [-half, 16]].map(([a, b]): Point => [gate.at[0] - out[1] * a! + out[0] * b!, gate.at[1] + out[0] * a! + out[1] * b!]));
     for (const row of [...map.foodLots, ...map.merchandise]) if (row.line) for (let i = 0; i + 1 < row.line.length; i++) { const part = [row.line[i]!, row.line[i + 1]!]; this.near(part, 5.5, (p, k) => { if (nearestOn(p, part).distance < 5.5) paved[k] = 1; }); }

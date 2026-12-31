@@ -18,7 +18,9 @@ This addendum gives that money four uses:
 **Rule.** When three things are true at the end of a season, the player can unlock a second fair:
 
 - the loan is cleared,
-- the fair's name stands at 1.10 or better (it runs from 0.80 to 1.20),
+- the fair's name stands at 0.95 or better (it runs from 0.80 to 1.20). The
+  designer lowered this from 1.10 on December 28: in the simulation no manager
+  ever reached 1.10. Part 9 of the simulation report measures the new bar,
 - there is $5.0 million in the bank.
 
 Unlocking costs the $5.0 million. Agreed by the designer on December 28.

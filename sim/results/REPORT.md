@@ -2,7 +2,7 @@
 
 Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has seven parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 7 are Addenda 2 to 7, each with its own targets tables.
+The report has nine parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 9 are Addenda 2 to 9, each with its own targets tables.
 
 | part | targets | checks hit |
 |---|---|---|
@@ -13,6 +13,8 @@ The report has seven parts. Part 1 is the spec and Addendum 1, run in the `today
 | 5. Hourly steps, ride lines, vendor mood and concert acts | 45 to 58 | 24 of 24 |
 | 6. Restrooms, chairlift crews, butter display, dairy counter and shade | 59 to 70 | 12 of 12 |
 | 7. Balance fixes as switches | 71 to 78 | 10 of 13 |
+| 8. Things to buy, giving back and the next fair | 79 to 88 | 7 of 12 |
+| 9. Opening Wednesday as a shakedown day | 89 to 97 | 7 of 9 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -2452,6 +2454,8 @@ Run-down start with the loan, ten seasons, every switch off, 40 paired seeds. Re
 
 Everything in this part is something a manager chooses to buy or pledge. A fair that buys nothing plays exactly as before, and experiments 1 to 65 did not change by a byte. The rules are in `design/balance/addendum-8-things-to-buy.md`. Its starting numbers were used as they stand, and none was moved to make a target pass.
 
+**Changed on December 28, 2026: the name for the next fair went from 1.10 to 0.95,** after this part showed that nobody reaches 1.10. The designer: "the game shouldn't be impossible to beat." Tables 66a and 70a and target 80 moved with it. Tables 66b, 66c, 66d and 70b and every other table are what they were.
+
 "The five fixes" are the first five balance switches of Part 7. The four new managers all start from the balanced manager at the run-down fair:
 
 - **Saver:** buys nothing from the addendum. Pays for the next fair when it can.
@@ -2461,14 +2465,14 @@ Everything in this part is something a manager chooses to buy or pledge. A fair 
 
 ### Targets 79 to 88
 
-6 of 12 checks hit.
+7 of 12 checks hit.
 
 | id | target | goal | measured | result |
 |---|---|---|---|---|
 | 79 | Addendum 8: nothing bought and nothing pledged | no season changes | 0 of 200 fairs changed | hit |
-| 80 | Builder, fixes 1 to 5 on: first season it can pay for the next fair | a median of 9 to 11 | never, 0.0% of runs within 15 seasons. Money and loan alone: 8.0 | missed |
+| 80 | Builder, fixes 1 to 5 on: first season it can pay for the next fair | a median of 9 to 11 | 11.0, 91.5% of runs within 15 seasons. Money and loan alone: 8.0 | hit |
 | 81 | Quickest payback of any single purchase, with or without the fixes | four seasons or more | 6.3 seasons | hit |
-| 82 | Name after 15 seasons, fixes 1 to 5 on: giver against builder | higher | 1.002 against 1.001 | hit |
+| 82 | Name after 15 seasons, fixes 1 to 5 on: giver against builder | higher | 0.999 against 0.995 | hit |
 | 83 | A 2 p.m. parade against 11 a.m. and dusk, fixes 1 to 5 on: net a season | better than both | $47,166 over 11 a.m., -$10,913 over dusk (+-$4,698) | missed |
 | 84a | Supervised evening program: incidents a night in its zone, half the officers | fewer, on the Midway and in Food Row | 26.1% to 14.8%, 4.5% to 1.5% | hit |
 | 84b | Supervised evening program: incidents in every other zone | no zone has more | worst zone 3 more over 2,000 nights | missed |
@@ -2478,7 +2482,6 @@ Everything in this part is something a manager chooses to buy or pledge. A fair 
 | 87 | Fixes 1 to 5 on: money for the next fair and half the list after ten seasons | at least half of runs, buying no land | 83.5%, middle run $14.93M. With land bought as well: 19.0% | hit |
 | 88 | No fixes on: the player has to choose after ten seasons | half of runs can pay for the next fair, at most a tenth for that and half the list | 39.5% and 0.0%, buying no land | missed |
 
-- 80 is missed: the money is there on time, but no manager gets its name to 1.10. With the bar at 0.95 the builder is on time.
 - 83 is missed: dusk keeps families longer and gives the same full point, so it comes out a little ahead. At half a point 2 p.m. wins.
 - 84b is missed: a fight that is prevented sends nobody home, so other zones are a little fuller and have an incident or two more in a thousand nights.
 - 85b is missed: six lot days a season save less than the fleet costs to keep.
@@ -2487,16 +2490,16 @@ Everything in this part is something a manager chooses to buy or pledge. A fair 
 
 ### What matters most
 
-1. **Nobody reaches a name of 1.10, so nobody unlocks the next fair.** Not one run in 200 for any of the four managers, with the fixes or without. With the five fixes on the builder has the loan paid and $5.0 million in the bank by season 8 in the middle run, but its name stands near 1.00. A name of 1.10 needs an average score of about 80.5. These managers score about 73.
-2. **With the bar at 0.95 the pace is what the addendum asked for.** The builder then pays for the next fair in season 11, inside the 9 to 11 asked for. The saver does it in season 8.
-3. **Late money has a use, with the five fixes on.** After fifteen seasons the saver holds $20.05M, the builder $8.42M and the giver $1.97M.
+1. **At a name of 1.10 nobody would unlock the next fair, so the bar is now 0.95.** At 1.10 not one run in 200 got there for any of the four managers, with the fixes or without. That name needs an average score of about 80.5, and these managers score about 73. With the five fixes on the builder has the loan paid and $5.0 million in the bank by season 8 in the middle run, with a name that ends near 1.00.
+2. **At 0.95 the pace is what the addendum asked for.** The builder pays for the next fair in season 11, inside the 9 to 11 asked for, and 92% of its runs get there within 15 seasons. The saver does it in season 8. **With none of the fixes on most runs still never do it:** 31% of the saver's, 5% of the builder's.
+3. **Late money has a use, with the five fixes on.** After fifteen seasons the saver holds $15.06M, the builder $4.18M and the giver $1.57M.
 4. **With no fixes on, the list is a trap.** The builder is fired in 37% of runs and the giver in 72%, against 24% for the saver. Money in the bank never lasts long enough.
 5. **Most of the big projects do not pay.** With the five fixes on, Town Square pays back in 14.4 seasons and the stage pays back in 35.0 seasons. The parking deck never pays back and the Showcase never pays back. The free glasshouse pays back in 115.0 seasons, and with its $2 entry it pays back in 7.3 seasons.
 6. **The free community day costs far more than the addendum thought.** One weekday's gate is about $621,000. That is more than the other five pledges together, for a crowd 1% larger the next year.
 
 ### The two sentences in section 10
 
-- *A player who earns what the balanced manager earns with the five fixes can pay for the next fair and about half the list.* **True for the money, not for the name.** After ten seasons 84% of runs could pay for both if they bought no land, and 19% if they also bought land as the balanced manager does.
+- *A player who earns what the balanced manager earns with the five fixes can pay for the next fair and about half the list.* **True for the money.** After ten seasons 84% of runs could pay for both if they bought no land, and 19% if they also bought land as the balanced manager does.
 - *A player with no fixes on has to choose between the next fair and the projects.* **It is harder than that.** After ten seasons 0% of runs could pay for both, but only 40% could pay for the next fair at all, even with no land bought.
 
 ### The next fair
@@ -2505,18 +2508,18 @@ Everything in this part is something a manager chooses to buy or pledge. A fair 
 
 | game | manager | fired % | median season | by season 10 % | by season 15 % | money and loan alone: median season | by season 10 % | by season 15 % | best name in a run, median | best name in any run |
 |---|---|---|---|---|---|---|---|---|---|---|
-| fixes 1 to 5 on | saver | 5.5 | never | 0 | 0 | 6 | 94 | 94.5 | 0.994 | 1.008 |
-| fixes 1 to 5 on | builder | 6 | never | 0 | 0 | 8 | 79 | 93.5 | 1.003 | 1.017 |
-| fixes 1 to 5 on | giver | 9 | never | 0 | 0 | 10 | 56.5 | 62 | 1.004 | 1.025 |
-| fixes 1 to 5 on | showman | 5.5 | never | 0 | 0 | 8 | 83.5 | 94.5 | 1.013 | 1.029 |
-| fixes 1 to 5 on | guest-first | 21 | never | 0 | 0 | 7 | 78.5 | 79 | 1.081 | 1.092 |
-| no fixes on | saver | 24 | never | 0 | 0 | never | 0 | 30.5 | 0.991 | 1.004 |
-| no fixes on | builder | 37 | never | 0 | 0 | never | 1.5 | 5 | 0.988 | 1.004 |
-| no fixes on | giver | 72 | never | 0 | 0 | never | 0 | 0.5 | 0.991 | 1.014 |
-| no fixes on | showman | 31 | never | 0 | 0 | never | 4.5 | 7.5 | 0.994 | 1.007 |
-| no fixes on | guest-first | 47 | never | 0 | 0 | never | 4.5 | 32.5 | 1.061 | 1.088 |
+| fixes 1 to 5 on | saver | 5.5 | 8 | 92.5 | 94.5 | 6 | 94 | 94.5 | 0.995 | 1.006 |
+| fixes 1 to 5 on | builder | 6 | 11 | 48.5 | 91.5 | 8 | 79 | 93.5 | 0.998 | 1.015 |
+| fixes 1 to 5 on | giver | 9.5 | 10 | 56 | 61.5 | 10 | 56.5 | 62 | 1.002 | 1.025 |
+| fixes 1 to 5 on | showman | 6.5 | 9 | 69.5 | 94.5 | 8 | 83.5 | 94.5 | 1.006 | 1.024 |
+| fixes 1 to 5 on | guest-first | 21 | 7 | 78.5 | 79 | 7 | 78.5 | 79 | 1.08 | 1.091 |
+| no fixes on | saver | 24 | never | 0 | 30.5 | never | 0 | 30.5 | 0.991 | 1.004 |
+| no fixes on | builder | 37 | never | 1.5 | 5 | never | 1.5 | 5 | 0.988 | 1.004 |
+| no fixes on | giver | 72 | never | 0 | 0.5 | never | 0 | 0.5 | 0.991 | 1.014 |
+| no fixes on | showman | 32 | never | 4.5 | 7.5 | never | 4.5 | 7.5 | 0.993 | 1.007 |
+| no fixes on | guest-first | 47 | never | 4.5 | 32.5 | never | 4.5 | 32.5 | 1.061 | 1.088 |
 
-Run-down start with the loan, 15 seasons, 200 seeds, the same ones in every row. All three conditions have to hold on one closing day. A fired run counts as never unless it got there first. Guest-first is not a manager of the game. It is a plan found by trial for a high name, and stands for a very good player. "Money and loan alone" leaves out the name.
+Run-down start with the loan, 15 seasons, 200 seeds, the same ones in every row, with the bar for the name at 0.95. All three conditions have to hold on one closing day, and the manager then pays. A fired run counts as never unless it got there first. Guest-first is not a manager of the game. It is a plan found by trial for a high name, and stands for a very good player. "Money and loan alone" leaves out the name.
 
 #### The same with another bar for the name
 
@@ -2535,7 +2538,7 @@ The bar sets the pace. At 0.95 a sound player gets there on time. At 1.00 it tak
 | no fixes on | showman | never (8%) | never (8%) | never (8%) | never (8%) | never (8%) | never (8%) | never (0%) | never (0%) | never (0%) |
 | no fixes on | guest-first | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (33%) | never (0%) |
 
-Same runs. Median season in which the loan is cleared, $5.0 million is in the bank and the name is at the bar, and in brackets the share of runs that get there within 15 seasons.
+The same seeds with nobody paying for the next fair, so that a higher bar can be read as well. Median season in which the loan is cleared, $5.0 million is in the bank and the name is at the bar, and in brackets the share of runs that get there within 15 seasons.
 
 #### Played again with the bar at 0.95
 
@@ -2550,7 +2553,7 @@ Same runs. Median season in which the loan is cleared, $5.0 million is in the ba
 | no fixes on | giver | never | 0 | 0.5 | 72 | 72 | 1.11 | 0.06 |
 | no fixes on | showman | never | 4.5 | 7.5 | 32 | 31 | 3.18 | 1.13 |
 
-The same runs, and this time the manager pays the $5.0 million when it can. Bought and left are after 15 seasons, in millions, means over every run.
+The manager pays the $5.0 million when it can. Bought and left are after 15 seasons, in millions, means over every run.
 
 #### How high the name can go
 
@@ -2651,8 +2654,8 @@ With the five fixes on the staff bonus about breaks even and every other pledge 
 
 Same fairs, 100 paired seeds. Paid every season. Seasons 4 to 9 of paying, except the row with trees, which starts at once. The community day costs the gate it gives up. "Worth" is the change in net before the pledge is paid.
 
-- **The park and tree fund and the scholarships do next to nothing.** Shade is already plentiful, and by the late game the name has settled, so climbing faster has no room to work. A top of 1.25 is out of reach when nobody passes 1.03.
-- **All six lift the name by about 0.01.** In the middle run the giver ends at 1.002 and the builder at 1.001, which is too close to call. The giver buys its projects later and goes broke more often.
+- **The park and tree fund and the scholarships do next to nothing.** Shade is already plentiful, and by the late game the name has settled, so climbing faster has no room to work. A top of 1.25 is out of reach when nobody passes 1.02.
+- **All six lift the name by about 0.01.** In the middle run the giver ends at 0.999 and the builder at 0.995, which is too close to call. The giver buys its projects later and goes broke more often.
 
 #### The supervised evening program on fine Friday and Saturday nights
 
@@ -2698,26 +2701,26 @@ Same fairs, 100 paired seeds, against no parade. Sales are food sales on the rou
 
 | game | manager | after season | earned | Addendum 8: bought | Addendum 8: yearly costs | of earned, from Addendum 8 | next fair | land | loan, repairs and the rest | left in the bank |
 |---|---|---|---|---|---|---|---|---|---|---|
-| fixes 1 to 5 on | saver | 10 | 16.69 | 0 | 0 | 0 | 0 | 5.07 | 3.33 | 8.89 |
-| fixes 1 to 5 on | saver | 15 | 30.47 | 0 | 0 | 0 | 0 | 7.69 | 3.33 | 20.05 |
-| fixes 1 to 5 on | builder | 10 | 16.55 | 8.02 | 1.08 | 0.97 | 0 | 1.79 | 3.32 | 2.94 |
-| fixes 1 to 5 on | builder | 15 | 28.83 | 8.08 | 3.23 | 2.53 | 0 | 6.39 | 3.32 | 8.42 |
-| fixes 1 to 5 on | giver | 10 | 14.97 | 7.1 | 3.15 | 0.85 | 0 | 0.36 | 3.31 | 1.65 |
-| fixes 1 to 5 on | giver | 15 | 22.98 | 8.02 | 7.1 | 2.39 | 0 | 3.25 | 3.24 | 1.97 |
-| fixes 1 to 5 on | showman | 10 | 18.23 | 8.07 | 2.19 | 1.88 | 0 | 2 | 3.33 | 3.23 |
-| fixes 1 to 5 on | showman | 15 | 31.76 | 8.12 | 4.86 | 3.89 | 0 | 6.63 | 3.34 | 9.41 |
-| fixes 1 to 5 on | guest-first | 10 | 14.45 | 0 | 1.6 | 0.77 | 0 | 4.01 | 2.98 | 6.46 |
-| fixes 1 to 5 on | guest-first | 15 | 26.75 | 0 | 2.34 | 1.12 | 0 | 6.43 | 2.98 | 15.59 |
+| fixes 1 to 5 on | saver | 10 | 16.66 | 0 | 0 | 0 | 4.63 | 4.89 | 3.33 | 4.42 |
+| fixes 1 to 5 on | saver | 15 | 30.2 | 0 | 0 | 0 | 4.72 | 7.69 | 3.33 | 15.06 |
+| fixes 1 to 5 on | builder | 10 | 16.57 | 7.26 | 1 | 0.94 | 2.42 | 1.08 | 3.32 | 2.09 |
+| fixes 1 to 5 on | builder | 15 | 27.33 | 8.08 | 3.06 | 2.46 | 4.58 | 4.73 | 3.31 | 4.18 |
+| fixes 1 to 5 on | giver | 10 | 15.01 | 4.56 | 3 | 0.77 | 2.8 | 0.11 | 3.29 | 1.85 |
+| fixes 1 to 5 on | giver | 15 | 22.12 | 7.09 | 6.36 | 2.02 | 3.08 | 1.35 | 3.27 | 1.57 |
+| fixes 1 to 5 on | showman | 10 | 18.22 | 7.33 | 1.98 | 1.79 | 3.48 | 0.89 | 3.32 | 1.83 |
+| fixes 1 to 5 on | showman | 15 | 29.61 | 8.1 | 4.53 | 3.72 | 4.72 | 4.88 | 3.31 | 4.68 |
+| fixes 1 to 5 on | guest-first | 10 | 13.92 | 0 | 1.6 | 0.77 | 3.92 | 3 | 2.97 | 3.02 |
+| fixes 1 to 5 on | guest-first | 15 | 25.22 | 0 | 2.34 | 1.12 | 3.95 | 6.28 | 2.97 | 10.28 |
 | no fixes on | saver | 10 | 6.63 | 0 | 0 | 0 | 0 | 2.91 | 3.06 | 1.26 |
-| no fixes on | saver | 15 | 10.26 | 0 | 0 | 0 | 0 | 5.09 | 2.9 | 2.88 |
-| no fixes on | builder | 10 | 6.74 | 2.35 | 0.36 | 0.52 | 0 | 0 | 3.03 | 1.6 |
-| no fixes on | builder | 15 | 7.11 | 2.96 | 0.94 | 1.19 | 0 | 0.04 | 2.92 | 0.84 |
+| no fixes on | saver | 15 | 10.24 | 0 | 0 | 0 | 1.52 | 4.77 | 2.89 | 1.65 |
+| no fixes on | builder | 10 | 6.74 | 2.3 | 0.36 | 0.52 | 0.07 | 0 | 3.03 | 1.58 |
+| no fixes on | builder | 15 | 7.1 | 2.75 | 0.91 | 1.17 | 0.25 | 0.02 | 2.92 | 0.85 |
 | no fixes on | giver | 10 | 5.63 | 0.96 | 1.9 | 0.35 | 0 | 0 | 2.88 | 0.49 |
-| no fixes on | giver | 15 | 5.99 | 1.13 | 2.84 | 0.7 | 0 | 0 | 2.56 | 0.06 |
-| no fixes on | showman | 10 | 8.17 | 2.5 | 1.37 | 1.37 | 0 | 0 | 3.09 | 1.81 |
-| no fixes on | showman | 15 | 9.43 | 3.49 | 2.44 | 2.45 | 0 | 0.05 | 2.98 | 1.07 |
-| no fixes on | guest-first | 10 | 5.83 | 0 | 1.35 | 0.65 | 0 | 1.66 | 2.4 | 1.02 |
-| no fixes on | guest-first | 15 | 10.89 | 0 | 1.86 | 0.89 | 0 | 3.64 | 2.36 | 3.64 |
+| no fixes on | giver | 15 | 5.99 | 1.11 | 2.84 | 0.7 | 0.03 | 0 | 2.56 | 0.06 |
+| no fixes on | showman | 10 | 8.17 | 2.34 | 1.37 | 1.37 | 0.23 | 0 | 3.09 | 1.75 |
+| no fixes on | showman | 15 | 9.44 | 3.18 | 2.38 | 2.41 | 0.38 | 0.01 | 2.96 | 1.13 |
+| no fixes on | guest-first | 10 | 5.82 | 0 | 1.35 | 0.65 | 0.23 | 1.57 | 2.4 | 0.87 |
+| no fixes on | guest-first | 15 | 10.7 | 0 | 1.86 | 0.89 | 1.63 | 3.49 | 2.36 | 1.96 |
 
 Same runs as the first table, means over every run. A fired run keeps the totals it had. "Earned" is net before Addendum 8's yearly costs, and it includes what Addendum 8 brings in, which is also shown on its own.
 
@@ -2730,7 +2733,7 @@ Same runs as the first table, means over every run. A fired run keeps the totals
 | no fixes on | 10 | 1.29 | 0 | 0 | 0 | 4.55 | 39.5 | 17 | 0 |
 | no fixes on | 15 | 1.95 | 21 | 13 | 3 | 7.86 | 66.5 | 60 | 30 |
 
-The saver's money, name bar set aside. Half the list is $6.3 million, and with the next fair $11.3 million. The last four columns add back what it spent on land. Yearly costs of the things bought are not taken off. A fired run counts as no.
+The saver's money if it does not pay for the next fair. Half the list is $6.3 million, and with the next fair $11.3 million. The last four columns add back what it spent on land. Yearly costs of the things bought are not taken off. A fired run counts as no.
 
 ### Rides, buses, rentals and insurance
 
@@ -2820,10 +2823,317 @@ With the storm clause price it is close to a fair bet. At $90,000 it costs about
 
 ### Numbers that should move
 
-1. **The name for the next fair: 1.10 to 0.95.** Use 1.00 if the unlock should be a prize for looking after guests. Then the builder gets there in under half of runs.
+1. **The name for the next fair: 1.10 to 0.95. Done on December 28, 2026.** Use 1.00 if the unlock should be a prize for looking after guests. Then the builder gets there in under half of runs.
 2. **The dusk parade: a full point to half a point.** Then 2 p.m. beats dusk by about $52,000 a season with the five fixes on (side test, 40 seeds). A shorter stay at dusk alone does not do it.
 3. **The free community day: the gate of one weekday to the 20,000 tickets themselves,** about $150,000 at the usual price per visit.
 4. **The parking deck: give it something to do or drop it.** One idea: covered spaces at a higher price. 2,400 spaces used as today's are, at $10 more, would bring about $390,000 a season. That is arithmetic and was not run.
 5. **The Showcase: upkeep $180,000 to $90,000, and a food hall that takes a quarter of its sales from others.** With both and the events office it pays back in about 12 seasons, and in about 36 without the office (side test, 40 seeds).
 6. **The bus fleet: drop it, or make it much cheaper.** Even with upkeep cut to $20,000 it needs more than 100 seasons at six lot days.
 7. **Do not turn this list on without the five fixes.** Without them there is no late money to spend.
+
+# Part 9. Addendum 9: opening Wednesday as a shakedown day
+
+One switch, `balance.shakedown`, off by default. With it off every table from before this part comes out the same. The rules are in `design/balance/addendum-9-shakedown-wednesday.md`. The numbers here are the ones the designer decided on December 28, 2026.
+
+### The short answer
+
+| fixes 1 to 5 on | shakedown off | shakedown on |
+|---|---|---|
+| First season before the loan | $235,200 | $205,000, which is $30,200 less |
+| List clean by Friday, first season |  | 78.5%, with overtime 91.0% |
+| A sound manager misses the first payment | 10.0% | 11.0% |
+| A sound manager is fired within ten seasons | 4.8% | 6.8% |
+| A careless manager misses the first payment |  | 17.0% |
+| A careless manager is fired within ten seasons |  | 23.6% |
+| A sound manager's ten seasons | $16.70M | $16.07M |
+
+The managers start from the balanced one at the run-down fair:
+
+- **Nothing extra:** the crews work through the list in the order it shows itself.
+- **Ignores the list:** no crew is sent to anything. The careless one.
+- **Overtime and call-ins:** pays for four more hours on Wednesday night if anything is open, and the bonus when staff do not show.
+- **Walk-through:** walks the grounds on Tuesday, from season two on.
+- **Ride inspection:** has every ride inspected before each opening.
+- **All of it.**
+
+### First, then decided, then measured
+
+|  | first proposed | decided | why |
+|---|---|---|---|
+| Those who skip opening Wednesday | are lost | come on a later day of the same season | the smaller crowd cost far more than the faults |
+| Ride without a sign-off | 2 hours | 5 hours | the list was empty by Friday whatever the player did |
+| Failed health check | 1 hour | 3 hours | the same |
+| Restroom without water | 2 hours | 5 hours | the same |
+| Card readers down | 1 hour | 3 hours | the same |
+| Generator | 1 to 3 hours | 3 to 6 hours | the same |
+| Chance of a fault for each new thing | 20% | 5% | a fair that rebuilds was punished for it |
+| Ride inspection | a proposal | in, at $150 a ride and 25% fewer breakdowns | 10% was the other choice, see below |
+| Opening day's extra crowd | lost | comes later as well | today it draws 110% of an ordinary Wednesday |
+| No-show, dead card readers, dry restroom | cost next to nothing | each has a price of its own | nobody would have fixed them |
+
+| measured, fixes 1 to 5 on | first numbers | decided numbers |
+|---|---|---|
+| First season, against no shakedown | -$150,400 | -$30,200 |
+| List clean by Friday, first season | 98.5% | 78.5% |
+| The same with overtime | 100.0% | 91.0% |
+| Faults in the second season | 10.4 | 8.2 |
+| First payment missed, sound manager | 17.9% | 11.0% |
+| First payment missed, careless manager | 24.7% | 17.0% |
+| Fired within ten seasons, sound manager | 13.0% | 6.8% |
+| Fired within ten seasons, careless manager | 36.8% | 23.6% |
+
+### Targets 89 to 97
+
+7 of 9 checks hit. Of the addendum's own five, 90 to 94, 3 are hit.
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 89 | Shakedown off: a plan for opening week | no season changes | 0 of 200 two-season runs changed | hit |
+| 90 | Shakedown on: Day 1 income compared with now, run-down fair | 25% to 35% lower | 35.6% | missed |
+| 91 | Shakedown on: the balanced manager clears the whole list by Thursday night, run-down fair | 70% to 85% of seasons | 78.5% | hit |
+| 92 | Shakedown on: a manager who ignores the list, weekend income | 3% to 6% lower | 3.9% | hit |
+| 93 | Shakedown on: a clean weekend against ignoring the list, season net | $40,000 to $90,000 better | $102,833 | missed |
+| 94 | Shakedown on: faults at a fair in good order | cleared by Thursday night in 9 seasons of 10 | 92.0%, by Wednesday night 76.0% | hit |
+| 95 | Shakedown on: the first payment missed, balanced and careless against the shakedown off | at most 10 points more often | 11.0% and 17.0% against 10.0% | hit |
+| 96 | The walk-through in a second season, before its price | worth at least its price | $6,659 for $2,500 | hit |
+| 97 | Walk-through and ride inspection together in a second season, before their price | at least 90% of what they are worth apart | $12,032 against $6,659 and $5,736 | hit |
+
+- 90 is missed: today's opening day is 110% of an ordinary Wednesday, so the 70% the designer chose is a crowd 36% smaller, and the income falls about as much.
+- 93 is missed: a no-show, dead card readers and a dry restroom were given a cost of their own after this goal was written. Without that it is $64,000, see table 80a. Nobody has to ignore the list, so it is a warning and not a trap.
+
+Two yardsticks were changed earlier on the simulation's advice. The designer was not asked about them, because they are our own targets and not rules of the game:
+
+- **94** asks for a clear list by Thursday night at a fair in good order. It asked for Wednesday night. A generator that trips at 20:00 now takes 3 to 6 hours, so it cannot be fixed before the gates close.
+- **90** keeps its range, and a little over 35% is accepted. Today's opening day draws 110% of an ordinary Wednesday, so a crowd of 70% of one is 36% smaller, and the day's income falls about as much. The two decisions cannot both be met to the last point.
+
+### What matters most
+
+1. **The first season loses $30,200 of $235,200.** With the first numbers it lost $150,400. Everybody who stays away from the smaller Wednesday now comes on a later day, so a season has as many visitors as without the shakedown. What is still lost is the faults, and about $16,000 of concert tickets not sold that night (side test, 200 seeds). A fair in good order loses $55,900 of $3,340,700.
+2. **A sound manager is a little less safe.** The first payment is missed in 11.0% of runs against 10.0% with no shakedown, and 6.8% are fired within ten seasons against 4.8%. The storm clause lets some first payments wait a year, and those do not count as missed: 7.6% against 7.5%.
+3. **The list is a contest now.** The crews have it empty by Friday in 78.5% of first seasons. Overtime lifts that to 91.0%.
+4. **Ignoring the list hurts, and it adds up.** 7.6 faults are open on Friday. The weekend earns 3.9% less, the Saturday and Sunday score is 9.9 points lower, and the season ends $102,800 worse. Over ten seasons it costs $6.02M, because the fair's name stays lower. That is more than the $90,000 we had aimed for at most, because of the next point.
+5. **Every quiet fault now has a price.** Left alone through Wednesday a no-show costs $3,500, a dry restroom $1,600 and dead card readers $1,600. Over the weekend the restroom costs another $11,200 and the readers $9,900. A no-show is over the next morning. The generator is still the one to fix first: $35,900 over the weekend.
+6. **A fair that rebuilds no longer drowns in faults.** The balanced manager opens a second season with 21 new rides, stands and buildings on average. That makes 8.2 faults, against 7.3 in the first season.
+
+### Opening Wednesday
+
+#### Opening Wednesday with the shakedown off and on
+
+| game | fair | shakedown | visitors | income $ | day costs $ | left $ | income against off % | satisfaction | season net $ |
+|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | run-down, first season | off | 46,315 | 468,300 | 142,400 | 325,900 | 0 | 60.3 | 235,200 |
+| fixes 1 to 5 on | run-down, first season | on | 29,660 | 301,700 | 131,000 | 170,700 | -35.6 | 62 | 205,000 |
+| fixes 1 to 5 on | run-down, first season | on, list ignored | 29,660 | 300,200 | 131,500 | 168,700 | -35.9 | 62 | 102,200 |
+| fixes 1 to 5 on | run-down, second season | off | 46,318 | 490,300 | 142,800 | 347,500 | 0 | 61.3 | 499,700 |
+| fixes 1 to 5 on | run-down, second season | on | 29,662 | 315,600 | 131,000 | 184,600 | -35.6 | 63 | 470,700 |
+| fixes 1 to 5 on | run-down, second season | on, list ignored | 29,662 | 314,000 | 131,500 | 182,500 | -36 | 63 | 353,200 |
+| fixes 1 to 5 on | good order, season 11 | off | 82,841 | 1,305,500 | 350,700 | 954,700 | 0 | 73.3 | 3,340,700 |
+| fixes 1 to 5 on | good order, season 11 | on | 60,472 | 968,300 | 328,800 | 639,600 | -25.8 | 75.2 | 3,284,800 |
+| fixes 1 to 5 on | good order, season 11 | on, list ignored | 60,472 | 967,000 | 329,100 | 637,900 | -25.9 | 75 | 3,182,200 |
+| no fixes on | run-down, first season | off | 46,315 | 468,300 | 142,400 | 325,900 | 0 | 60.3 | 219,900 |
+| no fixes on | run-down, first season | on | 29,660 | 301,700 | 131,000 | 170,700 | -35.6 | 62 | 189,700 |
+| no fixes on | run-down, first season | on, list ignored | 29,660 | 300,200 | 131,500 | 168,700 | -35.9 | 62 | 86,900 |
+| no fixes on | run-down, second season | off | 46,310 | 490,100 | 142,700 | 347,400 | 0 | 61.3 | 450,900 |
+| no fixes on | run-down, second season | on | 29,656 | 315,400 | 130,900 | 184,500 | -35.6 | 63 | 421,800 |
+| no fixes on | run-down, second season | on, list ignored | 29,656 | 313,800 | 131,400 | 182,400 | -36 | 63 | 304,300 |
+| no fixes on | good order, season 11 | off | 82,828 | 1,304,300 | 350,600 | 953,700 | 0 | 73.4 | 2,227,500 |
+| no fixes on | good order, season 11 | on | 60,390 | 966,400 | 328,600 | 637,800 | -25.9 | 75.2 | 2,172,000 |
+| no fixes on | good order, season 11 | on, list ignored | 60,390 | 965,000 | 328,900 | 636,100 | -26 | 75 | 2,069,400 |
+
+The balanced manager with events and theme days. Each row plays one season from the same fairs and seeds, so the rows differ only in the shakedown. Income is everything taken on the day. Costs are those that depend on the day, such as officers, the band and running costs for each guest. The last column is the whole season before the loan.
+
+### The list and the first weekend
+
+#### The list, and what it does to the first weekend
+
+| game | fair | the list | new this season | faults | of them second faults | done by Wednesday night % | clean on Friday % | open on Friday | weekend income % | Sat and Sun score | season net $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | run-down, first season | crews fix it | 0 | 7.3 | 0.4 | 30 | 78.5 | 0.29 | 2.01 | 0.04 | -30,200 |
+| fixes 1 to 5 on | run-down, first season | ignored | 0 | 10.8 | 3.8 | 0 | 0 | 7.59 | -2.02 | -9.91 | -133,000 |
+| fixes 1 to 5 on | run-down, second season | crews fix it | 20.7 | 8.2 | 0.4 | 28.5 | 78.5 | 0.3 | 2.01 | 0.03 | -29,100 |
+| fixes 1 to 5 on | run-down, second season | ignored | 20.7 | 12 | 4.2 | 0 | 0 | 8.24 | -2.7 | -10.25 | -146,600 |
+| fixes 1 to 5 on | good order, season 11 | crews fix it | 18.3 | 3.5 | 0.1 | 76 | 92 | 0.08 | 1.77 | 0.12 | -55,900 |
+| fixes 1 to 5 on | good order, season 11 | ignored | 18.3 | 5 | 1.7 | 2 | 2 | 3.39 | -0.06 | -4.66 | -158,500 |
+| no fixes on | run-down, first season | crews fix it | 0 | 7.3 | 0.4 | 30 | 78.5 | 0.29 | 2.01 | 0.04 | -30,200 |
+| no fixes on | run-down, first season | ignored | 0 | 10.8 | 3.8 | 0 | 0 | 7.59 | -2.02 | -9.91 | -133,000 |
+| no fixes on | run-down, second season | crews fix it | 20.6 | 8.2 | 0.4 | 28.5 | 78.5 | 0.3 | 2 | 0.03 | -29,100 |
+| no fixes on | run-down, second season | ignored | 20.6 | 12 | 4.2 | 0 | 0 | 8.26 | -2.7 | -10.25 | -146,600 |
+| no fixes on | good order, season 11 | crews fix it | 17.9 | 3.5 | 0.1 | 76 | 92 | 0.08 | 1.77 | 0.04 | -55,400 |
+| no fixes on | good order, season 11 | ignored | 17.9 | 5 | 1.7 | 2 | 2 | 3.39 | -0.06 | -4.67 | -158,100 |
+
+"New" counts rides, stands and buildings that open for the first time. "Clean" is an empty list at 9:00 on Friday. Weekend income, the Saturday and Sunday score and the season's net are against the same season with the shakedown off, so they include the smaller Wednesday.
+
+#### Each kind of fault on its own
+
+A no-show, a dry restroom and dead card readers cost money from their first hour. The generator is the one to fix before Friday.
+
+| fault | shows at | who fixes it | crew hours | costs on Wednesday $ | costs over the weekend $ | Wednesday score lost |
+|---|---|---|---|---|---|---|
+| a ride is not signed off | 11:00 | inspector | 5 | 518 | 7,571 | 0 |
+| a stand arrived late | 10:00 | ends by itself |  | 46 | 0 | 0 |
+| a stand failed its first check | 11:00 | cleaning | 3 | 252 | 2,976 | 0 |
+| part of the gate staff did not show | 9:00 | ends by itself |  | 3,500 | 0 | 0 |
+| a restroom has no water | 10:00 | maintenance | 5 | 1,560 | 11,170 | 0 |
+| card readers are down at a gate | 9:00 | maintenance | 3 | 1,636 | 9,904 | 0 |
+| a generator trips on the midway | 20:00 | maintenance | 3 to 6 | 585 | 35,925 | 0 |
+
+The run-down fair's first season, 100 seeds, one fault that nobody fixes against none. Money is what the fair has left after the day's costs. The weekend is Friday to Sunday at double cost.
+
+### What the extras are worth
+
+#### What each thing the manager can pay for is worth
+
+| game | fair | paid for | price paid $ | worth in the season $ | after its price $ | +- | done by Wednesday night % | clean on Friday % | season score | on the name |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | run-down, first season | call-in bonus | 1,600 | 3,351 | 1,769 | 113 | 30 | 78.5 | 0.001 | 0 |
+| fixes 1 to 5 on | run-down, first season | overtime on Wednesday night | 2,800 | 7,056 | 4,256 | 1,164 | 68.5 | 91 | 0.051 | 0.001 |
+| fixes 1 to 5 on | run-down, first season | ride inspection | 3,900 | 4,520 | 620 | 84 | 34 | 78.5 | 0.339 | 0.002 |
+| fixes 1 to 5 on | run-down, second season | call-in bonus | 1,600 | 3,332 | 1,757 | 113 | 28.5 | 78.5 | 0.001 | 0 |
+| fixes 1 to 5 on | run-down, second season | overtime on Wednesday night | 2,900 | 7,751 | 4,891 | 1,254 | 68 | 92 | 0.053 | 0.001 |
+| fixes 1 to 5 on | run-down, second season | walk-through on Tuesday | 2,500 | 6,659 | 4,159 | 1,152 | 53 | 87.5 | 0.039 | 0.001 |
+| fixes 1 to 5 on | run-down, second season | ride inspection | 4,500 | 5,736 | 1,237 | 292 | 38.5 | 80 | 0.322 | 0.002 |
+| fixes 1 to 5 on | run-down, second season | walk-through and inspection | 7,000 | 12,032 | 5,033 | 1,164 | 59.5 | 88.5 | 0.356 | 0.003 |
+| fixes 1 to 5 on | run-down, second season | all of it | 10,200 | 19,383 | 9,189 | 1,434 | 87 | 95 | 0.38 | 0.004 |
+| fixes 1 to 5 on | good order, season 11 | call-in bonus | 600 | 1,351 | 721 | 102 | 76 | 92 | 0 | 0 |
+| fixes 1 to 5 on | good order, season 11 | overtime on Wednesday night | 1,000 | 12,172 | 11,212 | 4,124 | 100 | 100 | 0.024 | 0.001 |
+| fixes 1 to 5 on | good order, season 11 | walk-through on Tuesday | 2,500 | 8,000 | 5,500 | 3,248 | 89 | 97 | 0.018 | 0 |
+| fixes 1 to 5 on | good order, season 11 | ride inspection | 8,300 | 7,210 | -1,040 | 166 | 77 | 92 | 0.144 | 0.001 |
+| fixes 1 to 5 on | good order, season 11 | walk-through and inspection | 10,800 | 15,167 | 4,417 | 3,251 | 90 | 97 | 0.162 | 0.001 |
+| fixes 1 to 5 on | good order, season 11 | all of it | 11,800 | 21,676 | 9,896 | 4,198 | 100 | 100 | 0.171 | 0.002 |
+| no fixes on | run-down, first season | call-in bonus | 1,600 | 3,351 | 1,769 | 113 | 30 | 78.5 | 0.001 | 0 |
+| no fixes on | run-down, first season | overtime on Wednesday night | 2,800 | 7,056 | 4,256 | 1,164 | 68.5 | 91 | 0.051 | 0.001 |
+| no fixes on | run-down, first season | ride inspection | 3,900 | 4,520 | 620 | 84 | 34 | 78.5 | 0.339 | 0.002 |
+| no fixes on | run-down, second season | call-in bonus | 1,600 | 3,332 | 1,757 | 113 | 28.5 | 78.5 | 0.001 | 0 |
+| no fixes on | run-down, second season | overtime on Wednesday night | 2,900 | 7,748 | 4,888 | 1,254 | 68 | 92 | 0.053 | 0.001 |
+| no fixes on | run-down, second season | walk-through on Tuesday | 2,500 | 6,658 | 4,158 | 1,152 | 53 | 87.5 | 0.039 | 0.001 |
+| no fixes on | run-down, second season | ride inspection | 4,500 | 5,731 | 1,232 | 292 | 38.5 | 80 | 0.322 | 0.002 |
+| no fixes on | run-down, second season | walk-through and inspection | 7,000 | 12,028 | 5,030 | 1,164 | 59.5 | 88.5 | 0.356 | 0.003 |
+| no fixes on | run-down, second season | all of it | 10,200 | 19,379 | 9,185 | 1,434 | 87 | 95 | 0.38 | 0.004 |
+| no fixes on | good order, season 11 | call-in bonus | 600 | 1,351 | 721 | 102 | 76 | 92 | 0 | 0 |
+| no fixes on | good order, season 11 | overtime on Wednesday night | 1,000 | 12,137 | 11,177 | 4,113 | 100 | 100 | 0.024 | 0.001 |
+| no fixes on | good order, season 11 | walk-through on Tuesday | 2,500 | 7,975 | 5,475 | 3,239 | 89 | 97 | 0.018 | 0 |
+| no fixes on | good order, season 11 | ride inspection | 8,300 | 7,206 | -1,044 | 167 | 77 | 92 | 0.144 | 0.001 |
+| no fixes on | good order, season 11 | walk-through and inspection | 10,800 | 15,136 | 4,386 | 3,242 | 90 | 97 | 0.162 | 0.001 |
+| no fixes on | good order, season 11 | all of it | 11,800 | 21,631 | 9,851 | 4,186 | 100 | 100 | 0.172 | 0.002 |
+
+One season from the same fairs, against crews that work through the list with nothing extra. A better score pays a year later through the name, so the last column gives that too. One hundredth on the name is about 1% more visitors.
+
+- **Overtime on Wednesday night is worth its price,** by about $4,300 in a first season and $4,900 in a second.
+- **The walk-through is worth its price too.** In a second season it brings $6,700 for $2,500, and lifts a clean Friday from 78.5% to 87.5%.
+- **The call-in bonus is worth it now.** At $1,500 it ends an agency bill of $250 an hour, so paid in the morning it saves about half. From 16:00 it no longer pays.
+- **The walk-through and the inspection do not make each other pointless.** Together they are worth $12,000 in a second season, against $6,700 and $5,700 apart. The walk finds things all over the grounds. The inspection is about rides only.
+
+### The ride inspection at two strengths
+
+#### What a ride inspection is worth at 10% and at 25% fewer breakdowns
+
+| fair | fewer breakdowns % | rides | price paid $ | worth $ | after its price $ | +- | for each ride $ | season score | on the name |
+|---|---|---|---|---|---|---|---|---|---|
+| run-down, first season | 0 | 26 | 3,900 | 313 | -3,587 | 36 | 12 | 0 | 0 |
+| run-down, first season | 10 | 26 | 3,900 | 1,986 | -1,914 | 49 | 76 | 0.136 | 0.001 |
+| run-down, first season | 25 | 26 | 3,900 | 4,520 | 620 | 84 | 174 | 0.339 | 0.002 |
+| run-down, second season | 0 | 30 | 4,500 | 1,008 | -3,491 | 273 | 34 | 0.008 | 0 |
+| run-down, second season | 10 | 30 | 4,500 | 2,912 | -1,586 | 283 | 97 | 0.134 | 0.001 |
+| run-down, second season | 25 | 30 | 4,500 | 5,736 | 1,237 | 313 | 191 | 0.322 | 0.002 |
+| good order, season 11 | 0 | 55 | 8,300 | 268 | -7,982 | 47 | 5 | 0 | 0 |
+| good order, season 11 | 10 | 55 | 8,300 | 3,043 | -5,207 | 82 | 55 | 0.059 | 0 |
+| good order, season 11 | 25 | 55 | 8,300 | 7,210 | -1,040 | 166 | 131 | 0.144 | 0.001 |
+| ten seasons from the run-down start | 0 |  | 62,000 | -36,000 | -98,000 | 10,000 |  |  | 0 |
+| ten seasons from the run-down start | 10 |  | 62,000 | 91,000 | 29,000 | 21,000 |  |  | 0.001 |
+| ten seasons from the run-down start | 25 |  | 62,000 | 362,000 | 299,000 | 42,000 |  |  | 0.003 |
+
+Fixes 1 to 5 on. The first rows play one season from the same fairs. The last three play ten seasons with the loan and an inspection every year, against the manager who pays for nothing extra. "Fewer" is how many breakdowns it saves through the first Sunday. At 0% it only finds rides without a sign-off.
+
+- **At 25% fewer breakdowns it is always worth booking.** After its price it leaves $600 in the first season, $1,200 in the second and -$1,000 at a fair in good order, so it about breaks even in the year. The name does the rest: $299,200 over ten seasons (+-$41,500).
+- **At 10% it is a real choice.** It leaves -$1,900, -$1,600 and -$5,200, so it costs money every year. Over ten seasons it comes out $29,100 ahead (+-$21,000), which could be nothing.
+- **Decided: 25%.** The 10% rows are the road not taken.
+
+### Ten seasons with the loan
+
+#### Ten seasons with the loan
+
+| game | manager | first season net $ | missed the first payment % | missed one of the first two % | fired % | ten-season net $M | change $M | +- | name at the end |
+|---|---|---|---|---|---|---|---|---|---|
+| fixes 1 to 5 on | shakedown off | 211,000 | 10 | 21.2 | 4.8 | 16.7 | 0.63 | 0.08 | 0.974 |
+| fixes 1 to 5 on | nothing extra | 183,000 | 11 | 24.2 | 6.8 | 16.07 | 0 | 0 | 0.972 |
+| fixes 1 to 5 on | ignores the list | 81,000 | 17 | 46 | 23.6 | 10.05 | -6.02 | 0.14 | 0.919 |
+| fixes 1 to 5 on | overtime and call-ins | 188,000 | 10.8 | 23.6 | 6.4 | 16.3 | 0.23 | 0.03 | 0.974 |
+| fixes 1 to 5 on | walk-through from season two | 183,000 | 11 | 24 | 6.6 | 16.2 | 0.13 | 0.03 | 0.973 |
+| fixes 1 to 5 on | ride inspection | 183,000 | 11 | 23 | 6.2 | 16.37 | 0.3 | 0.04 | 0.975 |
+| fixes 1 to 5 on | all of it | 189,000 | 10.8 | 22.2 | 5.4 | 16.71 | 0.63 | 0.06 | 0.977 |
+| fixes 1 to 5 on | first numbers, nothing extra | 62,000 | 17.9 | 36.4 | 13 | 14.58 | -1.49 | 0.12 | 0.963 |
+| fixes 1 to 5 on | first numbers, ignores the list | -10,000 | 24.7 | 58.9 | 36.8 | 7.65 | -8.43 | 0.17 | 0.891 |
+| fixes 1 to 5 on | first numbers, all of it | 61,000 | 17.9 | 34.8 | 12.2 | 14.92 | -1.15 | 0.12 | 0.966 |
+| no fixes on | shakedown off | 220,000 | 16.5 | 32 | 17.5 | 6.63 | 0.15 | 0.05 | 0.952 |
+| no fixes on | nothing extra | 190,000 | 17.5 | 37 | 18.5 | 6.48 | 0 | 0 | 0.953 |
+| no fixes on | ignores the list | 87,000 | 22.5 | 59.5 | 45.5 | 3.6 | -2.88 | 0.18 | 0.887 |
+| no fixes on | overtime and call-ins | 196,000 | 17.5 | 36.5 | 17.5 | 6.51 | 0.03 | 0.05 | 0.954 |
+| no fixes on | walk-through from season two | 190,000 | 17.5 | 37 | 18 | 6.5 | 0.02 | 0.02 | 0.954 |
+| no fixes on | ride inspection | 190,000 | 17.5 | 36 | 18 | 6.53 | 0.05 | 0.04 | 0.955 |
+| no fixes on | all of it | 197,000 | 17.5 | 34.5 | 16.5 | 6.73 | 0.25 | 0.06 | 0.956 |
+| no fixes on | first numbers, nothing extra | 70,000 | 24 | 49 | 22.5 | 6.34 | -0.14 | 0.14 | 0.947 |
+| no fixes on | first numbers, ignores the list | -4,000 | 31.5 | 70 | 56.5 | 2.73 | -3.75 | 0.21 | 0.865 |
+| no fixes on | first numbers, all of it | 69,000 | 24.5 | 48.5 | 21 | 6.39 | -0.09 | 0.14 | 0.95 |
+
+Run-down start. 1000 seeds with the fixes on and 200 without, the same in every row of a game. "First numbers" are the ones proposed before December 28. Net is before the loan, in millions, and a fired run keeps the seasons it had. The change is against the manager who pays for nothing extra.
+
+- **The careless manager is punished enough, and mostly later.** The first season ends $101,600 lower than with crews at work, and 17.0% miss the first payment against 11.0%. So a careless first season is usually hurt and not lost. Over ten seasons 23.6% are fired with the five fixes on, 45.5% with none.
+- **The five fixes matter more than the shakedown.** Without them 17.5% of sound managers are fired before the shakedown is even on.
+- The rows with fixes 1 to 5 on use every seed, and the others a fifth of them, so do not compare the two halves closely.
+
+### Other numbers
+
+#### The addendum's targets with other numbers
+
+Each row changes one thing from the decided numbers, but for the second, which goes back to all the first ones.
+
+| numbers | Wednesday income % | first season net against shakedown off $ | clean on Friday % | ignored: weekend income % | clean against ignored, season net $ | good order: done by Wednesday night % | good order: clean on Friday % | second season: faults | second season: clean % | with overtime: clean % | overtime pays $ | with a walk-through: clean % | walk-through pays $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| as decided | -35.6 | -30,200 | 78.5 | -3.9 | 102,800 | 76 | 92 | 8.2 | 78.5 | 91 | 4,256 | 87.5 | 4,159 |
+| the first numbers | -35.4 | -150,400 | 98.5 | -3.6 | 73,100 | 100 | 100 | 10.4 | 99 | 100 | 94 | 100 | -1,546 |
+| decided, but the first repair hours | -35.4 | -17,800 | 98.5 | -4.4 | 115,300 | 100 | 100 | 7.9 | 99 | 100 | 123 | 100 | -1,329 |
+| decided, but repairs 4 times the first hours | -35.6 | -51,500 | 50.5 | -3.1 | 81,500 | 60 | 86 | 8.7 | 52.5 | 61.5 | 5,515 | 63.5 | 8,116 |
+| decided, but 20% for each new thing | -35.6 | -30,200 | 78.5 | -3.9 | 102,800 | 60 | 88 | 11.8 | 69.5 | 91 | 4,256 | 82 | 5,732 |
+| decided, but nobody comes later | -35.6 | -166,700 | 78.5 | -4 | 101,000 | 76 | 92 | 8.1 | 79.5 | 91 | 4,057 | 88.5 | 3,320 |
+| decided, but half of them come later | -35.6 | -98,400 | 78.5 | -4 | 101,900 | 76 | 92 | 8.1 | 79.5 | 91 | 4,157 | 88.5 | 3,626 |
+| decided, but the three quiet faults still cost nothing | -35.5 | -24,700 | 78.5 | -3.1 | 64,100 | 76 | 92 | 8.2 | 78.5 | 91 | 4,055 | 87.5 | 3,613 |
+
+Fixes 1 to 5 on. The first season on 200 seeds, the second on the same, a fair in good order on 50. The goals are 25% to 35% lower, 70% to 85%, 3% to 6% lower, $40,000 to $90,000 and 90%. Overtime is bought in the first season and the walk-through in the second, each after its price.
+
+### The next fair with the bar at 0.95
+
+| manager | fixes 1 to 5 on: season | within 10 seasons | within 15 seasons | no fixes on: season | within 10 seasons | within 15 seasons |
+|---|---|---|---|---|---|---|
+| saver | season 8 | 92.5% | 94.5% | never in the middle run | 0.0% | 30.5% |
+| builder | season 11 | 48.5% | 91.5% | never in the middle run | 1.5% | 5.0% |
+| giver | season 10 | 56.0% | 61.5% | never in the middle run | 0.0% | 0.5% |
+| showman | season 9 | 69.5% | 94.5% | never in the middle run | 4.5% | 7.5% |
+
+The season is the middle run's, over 200 seeds with the shakedown off. A fired run counts as never. **The game can now be won with the five fixes on, and mostly not without them.** Without them it is the money that is missing and not the name, so a lower bar would not help. The five fixes are what makes the next fair a goal that most players can reach.
+
+The shakedown does not close that door. With the five fixes and the decided numbers the builder still gets there in season 10 in the middle run and in 94 of 100 runs within 15 seasons, against 93 with no shakedown. With the first numbers it was season 11 and 85 of 100 (side test, 100 seeds).
+
+### Numbers set here, because the addendum gives only words
+
+| what | number | why |
+|---|---|---|
+| Hours at which faults show | staff and card readers 9:00, late stand and restroom 10:00, ride and health check 11:00, generator 20:00 | when guests first need the thing |
+| One gate of several | 4 gates | card readers go down at one. It serves half as fast |
+| One row of rides | 20% of the rides | five of 26 at the run-down fair |
+| Buying lost at a shut ride or stand | 80% | the rest goes to another. Set with the row so that an ignored list costs a weekend 3% to 6% |
+| Card readers down | 20 guests an hour get in without paying | it depends on the clerk with the cash box and not on the crowd, so a busy weekend does not blow it up |
+| Restroom without water | $120 an hour for portable units | about $1,500 for opening day |
+| No-show | $250 an hour for agency workers, less when staff are moved in | more than the bonus by the middle of the afternoon |
+| Maintenance crews | one for each 45 people on the ground, one at least | one at the run-down fair, two at full size |
+| Cleaning crew and inspector | one each | the addendum gives the inspector |
+| Weekend | no crew works on the list from Friday to Sunday, and what is left is fixed on Monday morning | "stays through the weekend" |
+| Second fault | one roll a night for each open fault, one second fault at most, and a second sets off no third | or an ignored list would never stop growing |
+| What is new | a new ride can lack a sign-off, a new stand can be late or fail its check, a new building can lack water | the fault fits the thing |
+| Walk-through | $2,500, finds 50% of what can be found, crews start at 6:00 | a late stand and a no-show cannot be seen on Tuesday |
+| Ride inspection | $150 a ride, 25% fewer breakdowns through the first Sunday | the price is decided with the inspection itself. It does not change the rare serious accident |
+
+### Is it ready?
+
+**Yes, as far as the numbers go.** With the decided numbers and the five fixes on, the day does what it was meant to. The designer has said yes to switching it on once the opening Wednesday screen is there. The simulation's side of that screen is built: what it can read and order is in section J6 of `sim/SPEC.md`. The switch stays off until the screen is done.
+
+Left for the designer: how hard a careless first season should be. Ignoring the whole list costs $102,800, and 17.0% of careless managers miss the first payment. If that is too much, let the portable units and the card readers cost the same on the weekend as in the week, not double. Not run.

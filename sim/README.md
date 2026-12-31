@@ -33,6 +33,8 @@ Food deal days, closing shows, theme cards and the bill of concert acts are off 
 
 Addendum 7 holds nine fixes from the balance review, each with its own switch in `FairState.balance`. All of them are off. `newFair(seed, 'rundown', true, true, true, ['costCurve', 'stormClause'])` turns on the two that it names. To make one part of the game, add its name to `balance.on` in `src/tunables.ts`. Every new fair then starts with it, and the fingerprints in `test/regression.test.ts` have to be taken again.
 
+**The game plays with the first five on, and with `shakedown` from Addendum 9.** They are `GAME_RULES` in `src/core/balance.ts`, which the game hands to `newFair`. Change that list to change the game's rules. The simulation's own default stays empty, so the tables that compare switches keep their meaning.
+
 | Switch | What it does |
 |---|---|
 | `costCurve` | Running costs follow the crowd in a straight line with no cap, and lots and landmarks cost less to keep open |
@@ -46,6 +48,18 @@ Addendum 7 holds nine fixes from the balance review, each with its own switch in
 | `coolingCapacity` | A cooling station serves 3,000 guests in a zone and needs staff |
 
 The numbers behind each are in `../design/balance/fix-pick-list.md` and Part 7 of the report.
+
+A tenth switch, `shakedown`, comes from Addendum 9. It is off by default as well, and on in the game since the opening Wednesday screen was built. It has to be named: `true` means the nine above.
+
+## Opening week
+
+With `shakedown` on, opening Wednesday draws a smaller crowd and some things are not ready. The rules are in `src/core/shakedown.ts`, the numbers in `shakedown` in `src/tunables.ts`, and the results in Part 9 of the report.
+
+- **The list** is read with `faultBoard(day)`, which leaves out whatever has not turned up. What it holds is in section J6 of `SPEC.md`. `day.now.shake` has everything, the hidden faults too, so a screen should not read it.
+- **Before the season,** in `Policy.shakedown`: `walk` for the Tuesday walk-through (second season on), `inspection` for the ride inspection, `overtime` and `callIn` as standing orders, `crews: false` to leave everything alone.
+- **Between hours,** in `faults` in the second argument of `advanceHour`: `first` for the ids to fix first, `send` to send a crew now, `callIn` for the no-shows to pay the bonus for, `overtime` for tonight.
+- **Afterwards,** `shakedown` on the day and on the season, `faults` in the satisfaction lines, and the `shakedown` cost line. All of them are left out while the switch is off.
+- **`SHAKEDOWN_BOTS`** holds the six managers that Part 9 compares.
 
 ## Things to buy
 
@@ -84,6 +98,7 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/core/shade.ts` | Shaded places, who rests in them on a hot day, and trees |
 | `src/core/balance.ts` | Addendum 7: the list of switches, and the commission floor |
 | `src/core/later.ts` | Addendum 8: the next fair, projects, pledges, the parade, owned rides and buses, rentals, insurance |
+| `src/core/shakedown.ts` | Addendum 9: the opening crowd, the faults, the crews, the walk-through and the ride inspection |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |
@@ -92,7 +107,7 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/core/season.ts` | Twelve days and the profit and loss |
 | `src/core/offseason.ts` | Loan, reputation, parcels, ride wear |
 | `src/core/run.ts` | Plays several seasons with a manager |
-| `src/bots.ts` | The five scripted managers. `EVENT_BOTS` adds deal days and shows, `THEME_BOTS` adds theme cards. `moodBot` answers vendor warnings. `LATER_BOTS` buys what Addendum 8 offers |
+| `src/bots.ts` | The five scripted managers. `EVENT_BOTS` adds deal days and shows, `THEME_BOTS` adds theme cards. `moodBot` answers vendor warnings. `LATER_BOTS` buys what Addendum 8 offers. `SHAKEDOWN_BOTS` deals with opening week |
 | `src/runners/` | Experiments, targets and the report. The only code that reads or writes files |
 
 ## Using the core in the game
@@ -133,7 +148,7 @@ const result = finishSeason(state, policy, season);
 
 With no changes this gives exactly what `simulateSeason` gives. For a single day outside a season, use `beginDay`, `advanceHour` and `finishDay`.
 
-`advanceHour` takes a second argument with any of these: `officers` by zone, `moveStaff` between departments, `parkAndRide` lots, `openCoolRooms`, `closeZones`, `closeHour`, `chairliftCrew` (Kiddieland, then the Cardinal Gate). The day passed in is not changed, so keeping it is an undo. `day` and `season` are plain data: save them with `JSON.stringify` between any two hours. Don't edit the policy during the season. The game's mid-day choices go through `advanceHour`.
+`advanceHour` takes a second argument with any of these: `officers` by zone, `moveStaff` between departments, `parkAndRide` lots, `openCoolRooms`, `closeZones`, `closeHour`, `chairliftCrew` (Kiddieland, then the Cardinal Gate), `faults` (see Opening week). The day passed in is not changed, so keeping it is an undo. `day` and `season` are plain data: save them with `JSON.stringify` between any two hours. Don't edit the policy during the season. The game's mid-day choices go through `advanceHour`.
 
 ## Rules for new data
 

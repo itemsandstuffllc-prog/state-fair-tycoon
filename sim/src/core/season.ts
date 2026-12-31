@@ -3,7 +3,7 @@ import { depositsPaid } from './acts.ts';
 import { stream, sum } from './rng.ts';
 import { seasonContexts } from './context.ts';
 import { beginDay, dayOver, finishDay, playThrough, spareRoom } from './day.ts';
-import type { DayState } from './day.ts';
+import type { DayInputs, DayState } from './day.ts';
 import { smallChildChoice } from './rides.ts';
 import { shiftedVisits } from './themes.ts';
 import { parcelEffects } from './policy.ts';
@@ -13,12 +13,13 @@ import { hallRent } from './halls.ts';
 import { butterCost } from './butter.ts';
 import { portableRent } from './restrooms.ts';
 import { laterBooks } from './later.ts';
+import { atNight, atOpening, maintenancePeople, openShakedown, openingDraw } from './shakedown.ts';
 import { siteEffects } from './site.ts';
 import type { SiteEffects } from './site.ts';
 import type { ParcelEffects } from './policy.ts';
 import type { FoodMarkets } from './vendors.ts';
 import { sponsorIncome } from './sponsors.ts';
-import type { CostLines, DayContext, DayResult, FairState, Policy, RevenueLines, SeasonResult } from './types.ts';
+import type { CostLines, DayContext, DayResult, FairState, Policy, RevenueLines, SeasonResult, Shakedown } from './types.ts';
 
 /** A season under way. Plain data, like DayState, so a game can save between days. */
 export interface SeasonState {
@@ -30,6 +31,8 @@ export interface SeasonState {
   /** Share of tomorrow's demand lost to bad press. */
   press: number;
   days: DayResult[];
+  /** The faults of opening week. Left out while `balance.shakedown` is off. */
+  shake?: Shakedown;
 }
 
 /** Opens a season: markets, weather and the season's luck are settled, and no day has been played. */
@@ -48,11 +51,31 @@ export function beginSeason(state: FairState, p: Policy, forced?: DayContext[]):
   const accidentDay = Math.floor(luck() * contexts.length);
 
   // Part of a discount day's crowd would have come on another day.
-  const weights = contexts.map((c) => T.demand.dayOfWeek[c.dow]! * (c.day === 0 ? T.demand.openingDay : 1));
+  const weights = contexts.map((c) => T.demand.dayOfWeek[c.dow]! * (c.day === 0 ? openingDraw(state) : 1));
   const usual = T.demand.baseDraw * state.reputation * state.novelty * site.draw;
   const moved = p.calendar.some((c) => c !== null)
     ? shiftedVisits(p, weights, smallChildChoice(state.rides), (d) => spareRoom(usual * weights[d]!, p, e, T.themes.crowdedOut)) : weights.map(() => 0);
-  return { contexts, summer: drawn.summer, market, dealMarket, parcels: e, site, moved, accident, accidentDay, press: 0, days: [] };
+  if (state.balance.shakedown && T.shakedown.crowd.back > 0) {
+    const more = T.shakedown.crowd.back * comingBack(state, contexts[0]!, (s, c) => beginDay(s, p, isDealDay(p, 0) ? dealMarket : market, e, c, site)) / sum(weights.slice(1));
+    for (let d = 1; d < moved.length; d++) moved[d]! -= more;
+  }
+  return { contexts, summer: drawn.summer, market, dealMarket, parcels: e, site, moved, accident, accidentDay, press: 0, days: [], ...(state.balance.shakedown ? { shake: openShakedown(state, p) } : {}) };
+}
+
+/**
+ * Addendum 9: everybody who would have come on today's opening day and stays away from the smaller one, in days of an ordinary weight of 1.
+ * They come later, spread over the other days as those days usually draw. People who would have come only for the concert are in it, and come as
+ * ordinary guests: the hall's tickets for that night stay unsold. Counted in ordinary weather, so the days they come on bring their own.
+ */
+function comingBack(state: FairState, opening: DayContext, open: (state: FairState, ctx: DayContext) => DayState): number {
+  const plain: DayContext = { ...opening, weather: 'normal', washout: false, demandNoise: 1, concertNoise: 1, press: 0, shifted: 0 }, balance = { ...state.balance };
+  delete balance.shakedown;
+  const small = open(state, plain).inputs, usual = open({ ...state, balance }, plain).inputs, C = T.concerts;
+  const visits = (d: DayInputs) => sum(d.want) + d.concertOnly, lost = visits(usual) - visits(small);
+  // The hall's crowd brings its own friends. What is left of the difference is the ordinary crowd, which gives the visits in a day of weight 1.
+  const each = usual.tickets > 0 ? C.ownDraw + C.companions : C.companions + T.acts.freeOwnDraw;
+  const crowd = lost - (usual.hallGuests - small.hallGuests) * each, weight = (T.demand.openingDay - openingDraw(state)) * T.demand.dayOfWeek[opening.dow]!;
+  return crowd > 0 ? (lost * weight) / crowd : 0;
 }
 
 /** Opens the next day of a season at 9:00. Step it with advanceHour, then hand it to closeDay. */
@@ -60,7 +83,7 @@ export function openDay(state: FairState, p: Policy, season: SeasonState): DaySt
   const c = season.contexts[season.days.length];
   if (!c) throw new Error('every day of this season has been played');
   const ctx = { ...c, press: season.press, shifted: season.moved[c.day] ?? 0 };
-  return beginDay(state, p, isDealDay(p, c.day) ? season.dealMarket : season.market, season.parcels, ctx, season.site);
+  return beginDay(state, p, isDealDay(p, c.day) ? season.dealMarket : season.market, season.parcels, ctx, season.site, season.shake && atOpening(season.shake, c.day));
 }
 
 /** Books a finished day and carries its press into the next one. Returns the season a day later. */
@@ -72,7 +95,12 @@ export function closeDay(season: SeasonState, day: DayState): SeasonState {
   let press = season.press * T.demand.pressDecay;
   for (const i of d.incidents) press += i.kind === 'brawl' ? T.incidents.brawlPress : i.kind === 'panic' ? T.incidents.panicPress : 0;
   if (accident && d.day === accidentDay) press += T.midway.accidentReputation;
-  return { ...season, press: Math.min(0.4, press), days: [...season.days, d] };
+  if (!day.now.shake) return { ...season, press: Math.min(0.4, press), days: [...season.days, d] };
+  // The night after: overtime on the first one, and whatever is open may set off another.
+  const shake = atNight(day.now.shake, d.day, maintenancePeople(day.now.staff.maintenance, day.inputs.site.staff));
+  const paid = shake.spent.overtime - day.now.shake.spent.overtime;
+  if (paid > 0) d = { ...d, contribution: d.contribution - paid, shakedown: { ...d.shakedown!, cost: d.shakedown!.cost + paid } };
+  return { ...season, press: Math.min(0.4, press), days: [...season.days, d], shake };
 }
 
 /** Plays the 12 days and settles the books. Does not change the state. */
@@ -84,7 +112,7 @@ export function simulateSeason(state: FairState, p: Policy, forced?: DayContext[
 
 /** Settles the books once every day has been played. */
 export function finishSeason(state: FairState, p: Policy, season: SeasonState): SeasonResult {
-  const { days, market, parcels: e, site, accident } = season;
+  const { days, market, parcels: e, site, accident, shake } = season;
   if (days.length < season.contexts.length) throw new Error('the season is not over');
   const M = T.money;
   const total = (f: (d: DayResult) => number) => sum(days.map(f));
@@ -142,6 +170,7 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     dairy: site.grounds?.dairy ? total((d) => d.grounds?.dairy?.cost ?? 0) + T.ownStands.setup : 0,
     carnival: state.live && state.balance.carnivalGuarantee ? T.balance.carnival.guarantee[state.carnival as 0] : 0,
     ...(extras ? { extras: sum(Object.values(extras.costs)) } : {}),
+    ...(shake ? { shakedown: sum(Object.values(shake.spent)) } : {}),
   };
   const totalRevenue = sum(Object.values(revenue));
   const totalCost = sum(Object.values(costs));
@@ -158,5 +187,6 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
     reputationHit: total((d) => d.incidentReputation) + (accident ? T.midway.accidentReputation : 0),
     prepaid: deposits.credit,
     ...(extras ? { extras } : {}),
+    ...(shake ? { shakedown: { faults: shake.faults, openFriday: shake.openFriday, clean: shake.clean === true, spent: shake.spent } } : {}),
   };
 }

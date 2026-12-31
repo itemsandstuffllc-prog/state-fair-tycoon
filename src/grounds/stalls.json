@@ -10,7 +10,9 @@
   "three": { "half": 4.7, "front": 1.45, "back": 1.45, "roof": 3.5, "wall": 0.33, "end": 1.75, "stacks": 3, "pegs": 7 },
   "times": {
     "throw": 2.6, "fly": 0.45, "stick": 0.8, "burst": 0.09, "blow": 0.9, "fall": 0.6, "stand": 1, "ring": 6,
-    "race": { "wait": 3.5, "run": 9, "won": 3, "back": 2, "slow": [0.58, 0.93], "wobble": 0.7 }
+    "race": { "wait": 3.5, "run": 9, "won": 3, "back": 2, "slow": [0.58, 0.93], "wobble": 0.7 },
+    "ponies": { "wait": 4, "run": 11, "won": 4, "back": 3, "slow": [0.78, 0.96], "wobble": 0.85, "stride": 0.55, "leap": 0.035, "rock": 0.09 },
+    "ducks": { "speed": 0.24, "side": 0.255, "sway": 0.1, "drift": 0.012, "yaw": 0.2, "bob": 0.014, "rock": 0.05, "slow": [6, 12], "lift": { "every": 6.5, "up": 0.7, "hold": 2, "high": 0.55, "out": 0.42, "grow": 0.7, "wide": 0.9, "roll": 1.4, "flip": 0.4, "raise": 0.09, "come": 1.1 }, "hull": [[0, 0.205], [0.25, 0.096], [-0.2, 0.126]] }
   },
   "near": 170
 }

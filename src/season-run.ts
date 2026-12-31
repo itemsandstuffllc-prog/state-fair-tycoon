@@ -1,10 +1,13 @@
 import { BOTS } from '@sim/bots.ts';
+import { GAME_RULES } from '@sim/core/balance.ts';
 import { advanceHour, dayOver } from '@sim/core/day.ts';
 import { collectLoan, newFair, winter } from '@sim/core/offseason.ts';
 import { beginSeason, closeDay, finishSeason, openDay } from '@sim/core/season.ts';
+import { openingOffers } from '@sim/core/shakedown.ts';
+import { TUNABLES } from '@sim/tunables.ts';
 import type { DayState } from '@sim/core/day.ts';
 import type { SeasonState } from '@sim/core/season.ts';
-import type { DayContext, DayResult, FairState, SeasonResult } from '@sim/core/types.ts';
+import type { BalanceSwitch, DayContext, DayResult, FairState, Policy, SeasonResult } from '@sim/core/types.ts';
 import type { Settings } from './settings.ts';
 
 /** One finished day, with the weather it was dealt. */
@@ -15,6 +18,18 @@ export interface PlayedDay {
   accident: 'none' | 'today' | 'yesterday';
 }
 
+/** What the storm clause did to a loan payment, as the simulation settled it. */
+export interface LoanDelay {
+  /** How much of the payment was not made this season. */
+  moved: number;
+  /** The payment that was due. */
+  due: number;
+  /** What the lender put in because the season ended with less than no cash. It is part of the loan now. */
+  lent: number;
+  /** The days with a storm in the season. */
+  stormDays: number;
+}
+
 /** A finished season one, settled with the lender. */
 export interface SeasonRun {
   settings: Settings;
@@ -22,6 +37,8 @@ export interface SeasonRun {
   opening: FairState;
   season: SeasonResult;
   loan: { paid: number; missed: boolean; /** Still owed. */ balance: number; /** True when the lender ends the run. */ ended: boolean };
+  /** Set when the storm clause moved part of the payment, or all of it. */
+  delay: LoanDelay | null;
   /** Cash on closing day after the loan payment, before any winter spending. */
   cashAfter: number;
   /** Reputation going into the next season. */
@@ -36,17 +53,41 @@ export interface RunHooks {
   pause?(): Promise<void>;
 }
 
+/** The fair a season opens with, under the game's own rules unless others are given. The simulation's defaults for everything else. */
+export function openFair(settings: Settings, rules: readonly BalanceSwitch[] = GAME_RULES): FairState {
+  return newFair(settings.seed, settings.start, undefined, undefined, undefined, rules);
+}
+
+/** What the ride inspection costs the fair of these settings, or null when the rules have none. */
+export function inspectionPriceFor(settings: Settings, rules: readonly BalanceSwitch[] = GAME_RULES): number | null {
+  const { inspection } = openingOffers(openFair(settings, rules));
+  return inspection.can ? inspection.price : null;
+}
+
+/** What the manager does with a fair, with the ride inspection booked if the settings ask for it and the rules have one. */
+export function policyFor(settings: Settings, opening: FairState): Policy {
+  const policy = BOTS[settings.manager].policy(opening, null);
+  return settings.inspection && opening.balance.shakedown ? { ...policy, shakedown: { ...policy.shakedown, inspection: true } } : policy;
+}
+
 /** Books a day whose hours have all been played, and gives the season a day later with the day's report. */
 export function bookDay(progress: SeasonState, day: DayState): { progress: SeasonState; played: PlayedDay } {
   const next = closeDay(progress, day), result = next.days.at(-1)!, since = next.accident ? result.day - next.accidentDay : -1;
   return { progress: next, played: { result, context: next.contexts[result.day]!, accident: since === 0 ? 'today' : since === 1 ? 'yesterday' : 'none' } };
 }
 
-/** Plays season one a day at a time with the simulation's own steps, then settles the loan. */
-export async function playSeason(settings: Settings, hooks: RunHooks = {}): Promise<SeasonRun> {
+/** What the storm clause moved when the loan was settled, or null when it moved nothing. The simulation marks the loan when it uses the clause. */
+function delayOf(opening: FairState, settled: FairState, paid: number, season: SeasonResult): LoanDelay | null {
+  if (!settled.loan.deferred || opening.loan.deferred) return null;
+  const owed = opening.loan.balance * (1 + TUNABLES.loan.rate), due = Math.min(opening.loan.payment, owed), lent = settled.loan.balance - (owed - paid);
+  return { moved: due - paid, due, lent: lent < 0.5 ? 0 : lent, stormDays: season.days.filter((d) => d.weather === 'storm').length };
+}
+
+/** Plays season one a day at a time with the simulation's own steps, then settles the loan. By the game's own rules unless others are given. */
+export async function playSeason(settings: Settings, hooks: RunHooks = {}, rules: readonly BalanceSwitch[] = GAME_RULES): Promise<SeasonRun> {
   const bot = BOTS[settings.manager];
-  const opening = newFair(settings.seed, settings.start);
-  const policy = bot.policy(opening, null);
+  const opening = openFair(settings, rules);
+  const policy = policyFor(settings, opening);
 
   let progress = beginSeason(opening, policy);
   for (let left = progress.contexts.length; left > 0; left--) {
@@ -65,6 +106,7 @@ export async function playSeason(settings: Settings, hooks: RunHooks = {}): Prom
   return {
     settings, opening, season,
     loan: { paid, missed, balance: state.loan.balance, ended: state.fired },
+    delay: delayOf(opening, state, paid, season),
     cashAfter: state.cash,
     reputationAfter: next.reputation,
   };

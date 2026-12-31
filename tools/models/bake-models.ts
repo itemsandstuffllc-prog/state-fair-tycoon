@@ -7,6 +7,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { bakeLivestock } from './bake-bodies.ts';
+import recipes from './bodies.json' with { type: 'json' };
 import { bake, readObj } from './bake.ts';
 import type { Split } from './bake.ts';
 import { fromRigid } from './flesh.ts';
@@ -37,9 +38,9 @@ function write(name: string, data: object): void {
 }
 
 const has = (all: { file: string }[]): boolean => all.some((e) => files.some((f) => join(f.parentPath, f.name).endsWith(`/${e.file}`))), { animals, palettes, ...units } = list.livestock;
-if (has(Object.values(animals))) {
+if (has(Object.values(recipes.bodies))) {
   const looks = palettes.map((p) => readPng(find(p))), { motions, bodies } = await bakeLivestock(find, units, new URL('../../src/grounds/hides/', import.meta.url));
-  // The few that keep the bought pack's own body.
+  // Any that keep the bought pack's own body. There are none now.
   for (const [name, recipe] of Object.entries(animals)) { const own = fromRigid(bakeAnimal(readGlb(find(recipe.file)), looks, recipe, units), name); motions[name] = own.motion; bodies[name] = own.body; }
   write('livestock.json', { unit: units.unit, turn: units.turn, motions, bodies });
 } else console.log('No animals in these folders. They are left as they are.');

@@ -1548,6 +1548,19 @@ natural.
   hair and build come together, so they can no longer be mixed one by one. The
   box figures, kept as a second choice, still mix skin tone, hair and outfit
   independently.
+- **Children, the one exception:** decided December 28, 2026: how many of the
+  guests are children follows the hour and the kind of place, more through the
+  day and in the kid areas, fewer late in the evening. That is the only thing
+  about a guest that may follow time or place. Which child and which adult it
+  is stays an even draw from all the children and from all the adults, by the
+  seed and the guest's number only. A child still walks with an adult, and a
+  person never changes while on screen. As built: a party made for the kid
+  areas has more children in it and keeps to those places, and in the evening
+  parties with children go home first, which is how the share falls with the
+  hour. The shares are data: about 0.28 in the morning falling to 0.07 at
+  22:00, 1.8 times that in the kid areas, never over half, and 1.3 times on
+  Kids Day. When a party rests or sits, its adults take the places that keep
+  every child nearest.
 - **Placement:** slightly off the grid, so nothing looks stamped.
 - **Wear:** the run-down fair shows faded paint, weeds and cracked asphalt, and
   repairs visibly freshen it.
@@ -1876,7 +1889,10 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     first five on, a sound manager is fired in 5.5% of runs instead of 17.5% and
     earns $16.69M over ten seasons instead of $6.63M, which is more money than
     the late game has a use for yet. The full list, with what each one breaks, is in
-    `design/balance/fix-pick-list.md`. Default: none on until you pick.
+    `design/balance/fix-pick-list.md`. **Answered December 28:** the first five
+    are on in the game (item 71). The season page names them in one line. The
+    other four, and the shakedown day of Addendum 9, are off. The simulation's
+    tables still compare every switch on and off.
 42. **Milestone 2:** go ahead with "a day", and with which of four small choices?
     **Answered December 28:** a day takes about 20 minutes at normal speed, with
     pause and faster speeds, so there is time to manage while the fair runs. More
@@ -1916,7 +1932,189 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     the real fair opens on a Wednesday, to finish setting up and work out problems
     before the weekend. **Proposed:** the first day has a small crowd and a few
     first-day problems to fix, such as a ride not yet signed off, a stand that
-    arrives late and staff who do not show. Default: not built until you say yes.
+    arrives late and staff who do not show. **Decided December 28:** yes. The
+    opening crowd at the run-down fair is 70% of a Wednesday; a fault shows up
+    when the first guest reaches it, not on a list at 9:00; from the second
+    season a manager can pay for a Tuesday walk-through that finds some faults
+    a day early; a ride safety inspection is to be tried as a further option
+    ("Maybe even a ride safety inspection"). The proposal is in
+    `design/balance/addendum-9-shakedown-wednesday.md`; it goes into the
+    simulation behind a switch that is off.
+48. **Realistic animals and people:** decided December 28 ("i like the
+    realistic"). The animals and the guests are ready-made realistic models
+    from a free library (MIT licence, see `THIRD-PARTY-NOTICES.md`). The box
+    figures and the earlier animals stay as choices in the Graphics panel.
+49. **Llama and rabbit:** decided December 28: remove them. They came from
+    other packs and do not match the realistic animals.
+50. **More people:** decided December 28: yes, add more, so that faces, hair
+    and headwear repeat less in a crowd.
+51. **Camera zoom:** decided December 28: the closest zoom is good as it is.
+52. **Stands:** decided December 28: bring the older tent, booth and stalls up
+    to the detail of the new trucks, trailer and game stalls. The four new game
+    stall names stay: Burst Barn, Clatter Shelf, Soggy Derby, Three In A Row.
+53. **The name that unlocks the next fair:** decided December 28: 0.95, down
+    from 1.10. In the simulation no manager ever reached 1.10, and "the game
+    shouldn't be impossible to beat". At 0.95 a sound manager gets there in
+    about season 8 to 11. It is one number and can be raised if it proves easy.
+54. **Night light on people:** decided December 28: people are lifted by a cool
+    fill light at night from the usual height ("Good for now") and by a softer
+    one in the close views ("Yes").
+55. **Stages:** decided December 28: a few performers stand on a stage while an
+    act is on; a stage roof fades when the view comes down to it, and so do
+    trees standing in front of it; the theater and the gazebo get stage lights
+    at night.
+56. **Lines and the theater:** decided December 28: people walk round a waiting
+    line, not through it, even if busy spots get tighter; every row of the
+    theater is a bench people can sit on.
+57. **A farm dog:** decided December 28: dropped for now. **Idea for a later
+    fair:** a dog show.
+58. **Pull request 3** was merged into main on December 28 on your word.
+59. **The older games move:** decided December 28: yes. The ponies of Pony Dash
+    and the ducks of Duck Pond move, the way the balloons and the water race
+    of the newer stalls do.
+60. **Wear on game stalls and market booths:** decided December 28: no. They
+    get no grades. Only the food stands wear with their grade.
+61. **The pens after the llama and rabbit:** decided December 28: right as
+    built. Ducks and geese are in the two old rabbit pens, goats stand with
+    the donkeys, and the kids' barn has sheep with goats and chickens with
+    ducks.
+62. **The pony board:** decided December 28: yes, change the stall so all
+    seven lanes show under the awning.
+63. **The duck lift:** decided December 28: yes, make it plainer, with a net
+    that scoops the duck up.
+64. **Ride safety inspection:** decided December 28: it goes in. Its strength
+    was not chosen. It stays at 25% fewer breakdowns through the first Sunday
+    for now, and the simulation measures 10% beside it.
+65. **People who skip opening Wednesday:** decided December 28: they come on a
+    later day of the season.
+66. **Opening week faults:** decided December 28: repairs take about two and a
+    half times as long as first proposed, and each new ride, stand or building
+    has a 5% chance of a fault, not 20%.
+67. **Children among the guests:** decided December 28: 14% all day everywhere
+    is not right. "Children population probably would change through out the
+    day and be more in kid areas." See "Children, the one exception" under the
+    rule for looks.
+68. **Stage lights:** decided December 28: the timber stage gets them too.
+69. **The theater at the start of a show:** decided December 28: fuller.
+70. **The box figures:** decided December 28: they no longer matter. They stay
+    as a choice in the Graphics panel and keep working, but new work is not
+    held up to keep them in step.
+71. **The five balance fixes:** decided December 28: on in the game. They are
+    the running cost curve, the limit on signature stands, the storm clause on
+    the loan, the chaperone rule needing officers, and rent over market leaving
+    booths empty. The shakedown day itself is still off: it has no screen yet,
+    and switching it on was not asked.
+72. **Crowd movement:** decided December 28: fix what is left, walkers cutting
+    through a line where it bends and passers-by bunching.
+73. **Hometown Showcase:** decided December 28: build the hall.
+74. **The pin over the theater:** decided December 28: "it should be there
+    during the event". The gold pin stays visible while an act is on. At
+    first it lifted above the stage roof, which made it float over the grass
+    from the side turns. Since the polish pass (item 82) it steps a little
+    toward the audience and comes down, so it sits over the benches from
+    every turn, clear of the performers, and goes back afterward.
+75. **The lifted duck and its net:** decided December 28: fine that they grow
+    a little while up, so the lift is easy to spot.
+76. **The pony stall's height:** decided December 28: fine that it now stands
+    a little taller than the water race stall beside it.
+77. **Weather you can see, and tap a zone:** decided December 28: build it. It
+    is the last step of Milestone 2. As built that night: each weather has
+    its own light and sky, and lamps come part way up in rain and a storm;
+    rain falls and the ground gets wet, stays dry under roofs and dries over
+    2.5 hours; a storm's clouds glow in one slow swell at a time, far off
+    only, never a flash; on a hot day guests rest in shade up to the
+    simulation's share, in rain those who are only waiting go under cover,
+    and about 42% carry an umbrella, which is a draw of its own by seed and
+    number like clothes colours; a tap or key press on a zone shows its
+    guests, longest line, money this hour, comfort, what hurts it and the
+    night mood. On the designer's older card: 57 frames a second in fine
+    weather, rain and storm, 53 to 56 at the closest view of the food street
+    at lunch in the rain.
+78. **The opening Wednesday screen:** decided December 28: build the fault
+    list with crews, overtime, the Tuesday walk-through and the ride
+    inspection, then switch the shakedown day on. Built that night and
+    switched on: a To fix list on the grounds page from Wednesday to Friday,
+    with what is not ready and where, what is happening to it, when it will
+    be done and what it has cost; orders (send a crew now, fix this next, the
+    call-in bonus, overtime), each shown with its price and effect before it
+    is given; the ride inspection before the gates open on day one, and the
+    walk-through shown as coming from season two; orders and the inspection
+    carried in the address and from day to day; nothing that has not turned
+    up is shown, counted or hinted at. A day played by hand equals the
+    headless season with the same orders, hour for hour.
+79. **Ride inspection strength:** decided December 28: 25% fewer breakdowns
+    through the first Sunday, at $150 a ride.
+80. **Today's bigger opening crowd:** decided December 28: under the shakedown
+    the extra 10% that opening day draws now also comes back later in the
+    season.
+81. **Small faults:** decided December 28: a no-show, dead card readers and a
+    dry restroom cost more than they did. As measured that night: left alone
+    through opening Wednesday they cost a run-down fair about $3,500, $1,600
+    and $1,600, and with items 79 and 80 the opening Wednesday costs a first
+    season about $30,200 before the loan (it was $64,200). See Addendum 9 and
+    Part 9 of the simulation report.
+82. **Polish pass:** decided December 28: yes, on the rough spots reported that
+    day. Done that night: the Showcase's cafe terrace (open hoops, tables
+    show), a smaller and taller plaza umbrella, bigger gallery windows, the
+    planting bed lit at night, a name board on the information post, shade
+    under the ponies and ducks, nine kinds of service hut brought up to the
+    stands' detail, the season page saying why when the storm clause moves
+    part of a loan payment, the theater's marker over the benches during an
+    act (it replaces the lift above the roof of item 74), and stage roofs that no longer
+    glow. Left: the second Pony Dash stall (the map turns it edge on) and
+    the kiddie tents.
+    A crowd follow-up the same night: early arrivals at the outdoor theater
+    sit down and about a third of an audience keeps its seats for the next
+    act; a day opened at a clock time has its stages full; rides have lines
+    of about seven where they had about one; the children's places hold
+    about 8% of guests by day; shade is shared over more trees; in rain,
+    walkers no longer all take one lane across the food street, so the
+    clumps there are gone.
+83. **Milestone 3:** decided December 28: mockups first for the screens for
+    gate and parking price, commission, staff and security. No game code yet.
+84. **Pull request 4:** decided December 28: open it from the working branch
+    once the night's work is joined. The designer merges.
+85. **Jobs at a time:** decided December 28: three, and one of them can wait
+    for the usage reset.
+86. **Open: the price of ignoring the whole list.** With item 81 in, a
+    manager who fixes nothing in a first season loses about $102,800. The
+    goal written before item 81 was $40,000 to $90,000 (it was $64,100
+    without the three new costs). Nobody has to ignore the list, so it reads
+    as a warning. If it is too hard, card readers and portable units could
+    cost the same on the weekend as in the week, not double. Not measured.
+87. **Open: shade at today's fair.** The simulation works out no shade for
+    the fair as it stands today, so on a hot day only guests who are already
+    waiting move into shade there, up to its general share. Switch shade on
+    for today's fair too?
+88. **Open: a second tap.** A tap anywhere closes the zone panel. Should a tap
+    in another zone switch to that zone instead?
+89. **Open: comfort in the rain.** The simulation takes no comfort points for
+    rain. The zone panel never calls an outdoor zone better than "Fair" in
+    the rain. Right?
+90. **Open: zone money.** It is the fair's own income, so the food street
+    shows about $1,000 an hour while the gate shows over $50,000. Say so on
+    the panel, or show what guests spend there?
+91. **Open: open-air shows in the rain.** Audiences stay seated in the rain.
+    Should they thin out?
+92. **Open: looks from the polish pass.** Is the large name board on the plaza
+    welcome, or should it be smaller? Are the taller umbrella and the
+    open-topped terrace right? Should the second Pony Dash stall be turned
+    on the map so its board shows from more sides?
+93. **Open: what carries from day to day.** Orders from the To fix list hold
+    on later days. Staff moved on Wednesday are forgotten when Thursday is
+    opened. Should staff moves and other changes carry over too?
+94. **Open: the season report and the player's orders.** The season page
+    plays its own manager, with the inspection if booked. Should it use the
+    orders given on the grounds?
+95. **Open: going back.** Opening an earlier day, or starting a day again,
+    drops the orders of that day and later ones without a word. Warn first?
+96. **Open: streams of walkers on dry days.** Dry days have the streams that
+    made the clumps in the rain, up to about 70 people within 5 m on the
+    path by the children's area. The rain fix would thin them, and streets
+    would look emptier. Apply it every day?
+97. **Open: the plaza seats in the rain.** The umbrella is smaller now and
+    its seats stand outside it, so people leave them when it rains. A wider
+    umbrella, tables closer in, or as it is?
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
