@@ -20,6 +20,8 @@ export default defineConfig({
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],
+    // Many tests play whole days and seasons. On a busy machine those run past the usual five seconds, and the limit holds nothing about the game.
+    testTimeout: 30_000,
     // The saved cache does not notice new files, so the import check would miss them.
     fsModuleCache: false,
   },
