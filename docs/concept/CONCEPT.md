@@ -2840,6 +2840,38 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     shade trees.
     Open for Alex: whether restrooms and shade should count at today's
     fair too.
+134. **The books of every food stand on the season page (December 31,
+    overnight).** Alex asked on December 30 to "see sales of each
+    vendor and game booth", with a profit and loss statement. Item 132
+    put that on the grounds, a day at a time. This puts the whole
+    season on the season page, so no day has to be played to read it.
+    A part named "The stands this season" sits under the season's
+    income and costs. It is shut until it is opened, and its code and
+    figures are fetched only then, so the page opens and runs a season
+    as fast as before.
+    One row for each stand: what it sells, its grade, its lot, sales,
+    the fair's share, what it takes home, what it needs to come back,
+    the difference, its mood, how likely it is back next season, and
+    the largest thing that weighs on it. Any column sorts the table.
+    Pressing a row opens the stand's statement for the season, what
+    the fair has from it, every cause with its points, any night it
+    was broken into, and a link that opens the last day on the grounds
+    with the view on the stand. The totals are the season's own food
+    lines to the cent, at both fairs and on all three levels.
+    Nothing here is a projection. The simulation has settled every day
+    of the season, so "takes home" is the real figure, unlike the
+    grounds' "at this pace" column of item 132.
+    My calls, Alex can reverse: the part itself, which he did not ask
+    for by name; a narrow window shows four columns (stand, sales, the
+    fair's share, difference) and the rest in the opened row; where a
+    stand's own books take away more than any named cause, the row
+    says so; a break-in names the stand, as the grounds do, while the
+    season's day list names only a zone.
+    Known and left: opening the part fetches about 560 KB once, most
+    of it drawing code the stand modules share with the grounds page.
+    The link shows the stand but cannot open its panel. The fair's own
+    stands have one line together, as the simulation counts them. The
+    game stalls have a line saying they have no books yet.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
