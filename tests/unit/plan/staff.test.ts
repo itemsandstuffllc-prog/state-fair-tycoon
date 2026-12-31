@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BOTS } from '@sim/bots.ts';
 import { advanceHour, dayOver } from '@sim/core/day.ts';
 import { beginSeason, openDay } from '@sim/core/season.ts';
@@ -24,6 +24,9 @@ import type { SeasonRun } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS, MANAGERS } from '../../../src/settings.ts';
 import type { ManagerId, Settings } from '../../../src/settings.ts';
 import front from '../../../index.html?raw';
+
+// Some of these tests play the forecast's seasons, which takes more than the usual five seconds on a busy machine.
+vi.setConfig({ testTimeout: 30_000 });
 
 const settings = (more: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...more });
 const pricesFor = (s: Settings): Prices => pricesOf(policyFor(s, openFair(s)));

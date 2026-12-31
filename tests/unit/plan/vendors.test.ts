@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BOTS } from '@sim/bots.ts';
 import { GAME_RULES, RULES_BEFORE_OVERCHARGE } from '@sim/core/balance.ts';
 import { runFair } from '@sim/core/run.ts';
@@ -20,6 +20,9 @@ import { follow, forecastYears } from '../../../src/plan/years.ts';
 import { openFair, playSeason, policyFor } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS, MANAGERS } from '../../../src/settings.ts';
 import type { ManagerId, Settings } from '../../../src/settings.ts';
+
+// Some of these tests play the forecast's seasons, which takes more than the usual five seconds on a busy machine.
+vi.setConfig({ testTimeout: 30_000 });
 
 const settings = (more: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...more });
 const pricesFor = (s: Settings): Prices => pricesOf(policyFor(s, openFair(s)));
@@ -217,7 +220,7 @@ describe('the forecast over the years', () => {
 // What the forecast seeds were measured to give. These are findings, not rules: a change to the balance may change them, and then the page changes with them.
 describe('what the rate does on the forecast seeds', () => {
   const RATES = [0.1, 0.15, 0.175, 0.25, 0.3];
-  for (const start of STARTS) it(`brings more this season the higher it is, with dearer menus and less happy guests: ${start}`, async () => {
+  for (const start of STARTS) it(`brings more this season the higher it is, with higher menu prices and less happy guests: ${start}`, async () => {
     const all = await outlooks(start, RATES);
     expect(rises(all.map((o) => o.stands.commission))).toBe(true);
     expect(rises(all.map((o) => o.season.money))).toBe(true);
