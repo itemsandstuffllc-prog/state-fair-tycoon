@@ -334,11 +334,11 @@ export interface ChairliftPlan { oneWay: number; roundTrip: number; crew: [numbe
 export type GroundsPart = 'restrooms' | 'chairlift' | 'butter' | 'dairy' | 'shade';
 export type GroundsParts = Record<GroundsPart, boolean>;
 
-/** The nine balance switches of Addendum 7, `shakedown` from Addendum 9, `overcharge` from Addendum 10 and `nights` from Addendum 11. All off by default. The game has a label for each. */
+/** The nine balance switches of Addendum 7, `shakedown` from Addendum 9, `overcharge` from Addendum 10, `nights` from Addendum 11, `calendar` from Addendum 13 and `games` from Addendum 14. All off by default. The game has a label for each. */
 export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
-  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown' | 'overcharge' | 'nights' | 'calendar';
+  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown' | 'overcharge' | 'nights' | 'calendar' | 'games';
 /** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, `overcharge`, from Addendum 10, `nights`, from Addendum 11, `calendar`, from Addendum 13, and `games`, from Addendum 14, are left out while they are off. */
-export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights' | 'calendar'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true; calendar?: true; games?: true };
+export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights' | 'calendar' | 'games'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true; calendar?: true; games?: true };
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }
@@ -668,6 +668,8 @@ export interface RevenueLines {
   chairlift: number; dairy: number;
   /** Everything Addendum 8 earns. Left out when none of it is in use. */
   extras?: number;
+  /** The fair's share of the sales of the game stalls. Only there with `balance.games` on. */
+  games?: number;
 }
 export interface CostLines {
   wages: number; security: number; sanitation: number; entertainment: number; buses: number; utilities: number;
@@ -695,8 +697,7 @@ export interface SeasonResult {
   satisfaction: number;
   foodSpend: number;
   rideSpend: number;
-  /** `games`, the fair's share of the sales of the game stalls, is only there with `balance.games` on. It is not in `RevenueLines` yet because the game has a label for every name in that. */
-  revenue: RevenueLines & { games?: number };
+  revenue: RevenueLines;
   costs: CostLines;
   totalRevenue: number;
   totalCost: number;

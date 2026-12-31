@@ -1,4 +1,5 @@
 import type { DayState } from '@sim/core/day.ts';
+import { gamesShare } from '@sim/core/games.ts';
 import { shadeRelief } from '@sim/core/shade.ts';
 import type { DayResult } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
@@ -49,11 +50,14 @@ function foodShares(before: DayState, after: DayState, guests: readonly number[]
   return out;
 }
 
+/** The fair's share of what the game stalls of each zone took during an hour. */
+const stallShares = ({ before, after }: { before: DayResult | null; after: DayResult }): number[] => Array.from({ length: Z }, (_, z) => { const till = (books: DayResult | null): number => gamesShare((books?.games ?? []).filter((g) => g.zone === z)); return till(after) - till(before); });
+
 /** What the fair took in each zone during an hour, in dollars. The books are those at the end of the hour before and of this one. */
 export function moneyIn(before: DayState, after: DayState, crowd: HourCrowd, books: { before: DayResult | null; after: DayResult }): number[] {
   const guests = crowd.zones.map(sum), resting = guests.map((n, z) => n * crowd.resting[z]!), now = dayIncome(books.after), was = books.before && dayIncome(books.before), food = foodShares(before, after, guests, resting), gate = only(0);
-  // In the order of the day's income: gate, parking, food, rides, concerts, rain gear, the fair's own stands, the chairlift and the dairy counter.
-  const by = [gate, gate, food, only(2), only(5), guests, food, only(...T.chairlift.stations), only(4)], out = Array<number>(Z).fill(0);
+  // In the order of the day's income: gate, parking, food, rides, concerts, rain gear, the fair's own stands, the chairlift, the dairy counter and the game stalls, whose zones the simulation tells itself.
+  const by = [gate, gate, food, only(2), only(5), guests, food, only(...T.chairlift.stations), only(4), stallShares(books)], out = Array<number>(Z).fill(0);
   now.forEach((line, i) => {
     const took = line.amount - (was ? was[i]!.amount : 0), share = by[i] ?? guests, all = sum(share), part = all > 0 ? share : guests, whole = all > 0 ? all : sum(guests);
     part.forEach((n, z) => { out[z]! += whole > 0 ? (took * n) / whole : z ? 0 : took; });

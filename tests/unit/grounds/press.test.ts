@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { groundAt, pixelOf } from '../../../src/grounds/camera.ts';
 import type { View } from '../../../src/grounds/camera.ts';
 import { roofTop } from '../../../src/grounds/buildings.ts';
-import { standsOf, stallsOf } from '../../../src/grounds/layout.ts';
+import { stallPlacesOf, standsOf, stallsOf, withStalls } from '../../../src/grounds/layout.ts';
 import { placesOf, searchPlaces } from '../../../src/grounds/places.ts';
 import { pressedAt, ringOf, targetsOf } from '../../../src/grounds/press.ts';
 import type { Target } from '../../../src/grounds/press.ts';
@@ -10,6 +10,7 @@ import { centroid, inside } from '../../../src/grounds/shapes.ts';
 import { gradesOn } from '../../../src/grounds/stands.ts';
 import { STANDS, STYLE } from '../../../src/grounds/style.ts';
 import { placeStands } from '../../../src/day/stand-lots.ts';
+import { stallsIn } from '../../../src/day/stalls.ts';
 import { openFair } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 import { map } from '../crowd/grounds.ts';
@@ -73,5 +74,20 @@ describe('finding a stand', () => {
       const names = new Set(stands.map((s) => s.name));
       for (const p of places) if (p.kind.startsWith('Food stand')) expect(names.has(p.name), p.name).toBe(true);
     }
+  });
+});
+
+describe('the game stalls of a fair on the map', () => {
+  for (const start of ['rundown', 'today'] as const) it(`are pressed and found by their names at the ${start} fair, and no others`, () => {
+    const stalls = stallsIn(openFair({ ...DEFAULT_SETTINGS, start })), here = withStalls(map, stalls.map((s) => s.id)), all = targetsOf(here, gradesOn(lotsAt(start).onLot), halls), screen = screens[0]!, places = placesOf(here, lotsAt(start).stands, stalls);
+    expect(all.filter((t) => t.kind === 'stall').map((t) => t.key)).toEqual(stalls.map((s) => s.id));
+    for (const p of stallPlacesOf(map)) {
+      const s = stalls.find((x) => x.id === p.id), found = places.filter((q) => q.stall === p.id);
+      const seen = [0, 1, 2, 3].map((turn) => { const view = over([p.x, p.z], turn); return name(pressedAt(all, view, pixelOf(view, [p.x, 1, p.z], screen, cam), screen, cam)); });
+      expect(seen.includes(`stall ${p.id}`), p.id).toBe(!!s);
+      expect(found.map((q) => [q.name, q.at])).toEqual(s ? [[s.name, [p.x, p.z]]] : []);
+      if (s) expect(searchPlaces(places, s.name, 3)[0]!.stall).toBe(p.id);
+    }
+    expect(places.filter((q) => q.kind.startsWith('Game stand'))).toHaveLength(stalls.length);
   });
 });

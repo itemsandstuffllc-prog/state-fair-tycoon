@@ -28,13 +28,27 @@
     "moodNote": "Worked out from the whole season.", "backNote": "On this season's terms. The winter decides.",
     "link": "See it on the grounds"
   },
+  "stalls": {
+    "title": "Game stalls", "at": "Lot {lot}, {place}.", "price": "A play costs {price}. {places} can play at once.",
+    "state": { "open": "Open this hour, with room for more players.", "full": "Full this hour. Every place is taken.", "storm": "A storm is over the grounds. The crew waits, and nobody can play until it has passed.", "shut": "Shut this hour." },
+    "plays": "Plays", "lost": "Plays lost", "lostNote": "Plays lost are those that guests wanted while every place was taken.",
+    "prizes": "Prizes", "crew": "Crew", "keeps": "What the carnival keeps", "fair": "What the fair has from it",
+    "note": "The day so far is in the season so far. The crew is paid for every hour the stall is staffed, busy or not.",
+    "columns": { "name": "Stall", "plays": "Plays today", "today": "Sales today", "dayShare": "The fair's share today", "season": "Sales this season", "share": "The fair's share this season", "keeps": "The carnival keeps this season" },
+    "total": "All {count} stalls", "booksNote": "Everything is counted up to now. The carnival keeps what is left of the sales after prizes, crew and the fair's share.",
+    "season": {
+      "note": "Every figure is for the whole season. Press a stall for its statement.", "keeps": "The carnival keeps", "full": "Hours full", "fullOf": "{full} of {open}",
+      "open": "Hours it could be played", "fullHours": "Hours it was full", "crewNote": "The crew is paid for every hour the stall is staffed, busy or not."
+    }
+  },
   "labels": {
     "title": "Stands", "all": "All stands", "order": "Order", "grade": "grade {grade} of 4", "owner": "Its owner runs it, not the fair.",
     "intro": "Every food stand of the fair. Pick one here, or press it on the map.",
-    "games": "The game stalls are run by the carnival and have no books of their own yet.",
+    "games": "The carnival runs the game stalls under its contract, and the fair takes a share of their sales.", "gamesIn": "Their sales are under The books.",
+    "twice": "{name} ({place}, lot {lot})",
     "views": "What to show", "view": { "list": "The list", "books": "The books" },
     "at": "Lot {number}, {row}.", "inside": "In {building}, {row}.", "nowhere": "The map has no lot left for it.", "sign": "Its sign reads {sign}.",
-    "show": "Show on the map", "hall": "In {building}", "nobody": "No food stand is in here this season.", "stall": "A game stall.",
+    "show": "Show on the map", "hall": "In {building}", "nobody": "No food stand is in here this season.",
     "listed": "The To fix list names this one as shut. The books do not tell which stand is shut, so it still has its part of the sales here.",
     "own": "The fair runs {count} more of its own. The books count those all together: {sales} today.",
     "brokenNow": "broken into overnight",

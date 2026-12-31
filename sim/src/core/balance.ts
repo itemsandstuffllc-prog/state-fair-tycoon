@@ -10,8 +10,8 @@ export const SWITCHES: readonly BalanceSwitch[] = [
  * its name is told here instead. Once the game has the sentence, 'calendar' belongs in `BalanceSwitch` and this is a plain string.
  */
 export const CALENDAR_RULE = 'calendar' as const;
-/** The switch of Addendum 14, told here and not in `BalanceSwitch` for the same reason: with 'games' in that type the game needs a sentence for it in RULE_LABELS before it passes its type check. */
-export const GAMES_RULE = 'games' as BalanceSwitch;
+/** The switch of Addendum 14. */
+export const GAMES_RULE = 'games' as const;
 /** Those nine, the shakedown day of Addendum 9, the overcharging rule of Addendum 10, the night rules of Addendum 11, the calendar rule of Addendum 13 and the game stalls of Addendum 14. The last five stay out of the list above so that no table of Addendum 7 gains a row. */
 export const ALL_SWITCHES: readonly BalanceSwitch[] = [...SWITCHES, 'shakedown', 'overcharge', 'nights', CALENDAR_RULE, GAMES_RULE];
 /** The five fixes from the balance audit. */

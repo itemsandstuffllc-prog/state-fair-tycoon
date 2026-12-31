@@ -1,5 +1,5 @@
 import { setUpCredits } from '../credits.ts';
-import { followDay, keepAddress, planAddress, readDay, seasonAddress, standAsked, withoutStand } from '../day/address.ts';
+import { followDay, keepAddress, planAddress, readDay, seasonAddress, stallAsked, standAsked, withoutStand } from '../day/address.ts';
 import { DayController } from '../day/controller.ts';
 import { setUpNews } from '../day/news.ts';
 import { showNow, showShare } from '../day/show.ts';
@@ -24,11 +24,9 @@ import { Walks, zoneIndex } from '../crowd/walk.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
 import { mark, openChoices } from './choices.ts';
-import { wayOut, withPlots } from './layout.ts';
+import { wayOut, withPlots, withStalls } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
-import { stallName } from './games.ts';
-import { stallsOf } from './layout.ts';
 import { pressedAt, targetsOf } from './press.ts';
 import type { Target } from './press.ts';
 import { gradesOn } from './stands.ts';
@@ -44,10 +42,10 @@ import data from './map.json';
 
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const canvas = get<HTMLCanvasElement>('view'), labels = get('labels'), tip = get('tip'), found = get('found'), find = get<HTMLInputElement>('find');
-const settings = STYLE.camera, map = withPlots(sceneMap(readMap(data))), { frame } = map.bounds;
-// The day comes first, since it knows the fair: what stands on the food lots, and what each stand is called.
+// The day comes first, since it knows the fair: what stands on the food lots, and what each stand is called, and which game stalls the carnival has brought.
 const asked = readDay(location.search), day = new DayController(asked.settings, undefined, { orders: asked.orders }), { stands: fairStands, onLot } = day.lots;
-const gradeOf = gradesOn(onLot, location.search), places = placesOf(map, fairStands), stalls = stallsOf(map);
+const settings = STYLE.camera, map = withStalls(withPlots(sceneMap(readMap(data))), day.stalls.map((s) => s.id)), { frame } = map.bounds;
+const gradeOf = gradesOn(onLot, location.search), places = placesOf(map, fairStands, day.stalls);
 const targets = targetsOf(map, gradeOf, [...new Set(map.foodLots.flatMap((row) => row.building ?? []))]);
 const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const screen: Screen = { width: innerWidth, height: innerHeight };
@@ -159,7 +157,7 @@ function setCrowd(level: Graphics['crowd']): void {
 function hideTip(): void { tip.hidden = true; }
 
 /** What a thing on the map is called when it is pointed at. */
-const targetName = ({ kind, key }: Target): string => (kind === 'stand' ? onLot[key as number]!.name : kind === 'empty' ? `Lot ${Number(key) + 1}, empty` : kind === 'stall' ? stallName(stalls[key as number]!.kind, map.signs?.games) : map.buildings.find((b) => b.id === key)!.name);
+const targetName = ({ kind, key }: Target): string => (kind === 'stand' ? onLot[key as number]!.name : kind === 'empty' ? `Lot ${Number(key) + 1}, empty` : kind === 'stall' ? day.stalls.find((s) => s.id === key)!.name : map.buildings.find((b) => b.id === key)!.name);
 
 /** The marker that is nearest to a pixel, when it is near enough. */
 function markerAt(at: Point, slack: number): { name: string; at: Point; spot: Point } | null {
@@ -272,7 +270,7 @@ legend.addEventListener('toggle', () => { if (legend.open) panels.closeLeft(); }
 function targetOf(pick: StandPick | null): Target | null {
   const lot = pick?.kind === 'stand' ? fairStands.find((s) => s.id === pick.id)?.lot : null;
   const is = (kind: Target['kind'], key: number | string | null | undefined): Target | null => targets.find((t) => t.kind === kind && t.key === key) ?? null;
-  return !pick ? null : pick.kind === 'stall' ? is('stall', pick.stall) : pick.kind === 'hall' ? is('hall', pick.building) : lot?.index != null ? is('stand', lot.index) : is('hall', lot?.building);
+  return !pick ? null : pick.kind === 'stall' ? is('stall', pick.id) : pick.kind === 'hall' ? is('hall', pick.building) : lot?.index != null ? is('stand', lot.index) : is('hall', lot?.building);
 }
 
 /** The middle of the part of the screen that the open panel of the stands leaves free, and whether a pixel is behind the panel. */
@@ -297,7 +295,7 @@ function pressThing(at: Point, slack: number): boolean {
   // The mark and the panel say what it is from here on.
   hideTip();
   if (zoneOpen >= 0) panels.showZone(null);
-  panels.showStand(t.kind === 'stand' ? { kind: 'stand', id: onLot[t.key as number]!.id } : t.kind === 'hall' ? { kind: 'hall', building: t.key as string } : { kind: 'stall', stall: t.key as number, name: targetName(t) });
+  panels.showStand(t.kind === 'stand' ? { kind: 'stand', id: onLot[t.key as number]!.id } : t.kind === 'hall' ? { kind: 'hall', building: t.key as string } : { kind: 'stall', id: t.key as string });
   // What was pressed may be behind the panel now.
   if (clearOf().covers(pixelOf(goal, [t.x, 2, t.z], screen, settings))) showTarget(t);
   return true;
@@ -321,20 +319,24 @@ function showFound(): Place[] {
   return list;
 }
 
-/** Opens the panel of the stands on a food stand and brings the stand into view. With `now` the view is there at once. */
-function openStand(id: number, keys: boolean, now = false): void {
-  const pick: StandPick = { kind: 'stand', id }, target = targetOf(pick);
+/** What the panel of the stands opens on for a place that was found, or null for a place that has no books. */
+const pickOf = (p: Place): StandPick | null => (p.stand !== undefined ? { kind: 'stand', id: p.stand } : p.stall !== undefined ? { kind: 'stall', id: p.stall } : null);
+
+/** Opens the panel of the stands on a food stand or a game stall and brings it into view. With `now` the view is there at once. */
+function openStand(pick: StandPick, keys: boolean, now = false): void {
+  const target = targetOf(pick);
   if (zoneOpen >= 0) panels.showZone(null);
   panels.showStand(pick, keys);
   if (target) showTarget(target, now);
 }
 
-/** Flies to a place that was found. A food stand opens its panel too, and the keyboard goes there when it made the choice. */
+/** Flies to a place that was found. A food stand and a game stall open their panel too, and the keyboard goes there when it made the choice. */
 function choose(p: Place, keys: boolean): void {
   find.value = p.name;
   found.hidden = true;
-  if (p.stand !== undefined) {
-    openStand(p.stand, keys);
+  const pick = pickOf(p);
+  if (pick) {
+    openStand(pick, keys);
     if (!keys) canvas.focus({ preventScroll: true });
     return;
   }
@@ -427,7 +429,8 @@ function stepShow(passed: number): boolean {
 /** Moves the camera and the light a little, and draws if anything changed. */
 function tick(now: number): void {
   running = requestAnimationFrame(tick);
-  const before = last, passed = Math.min(100, now - last), share = 1 - Math.exp(-passed * 0.009);
+  // The first picture can carry a time from before the loop began. Nothing on the grounds runs backwards for it.
+  const before = last, passed = Math.max(0, Math.min(100, now - last)), share = 1 - Math.exp(-passed * 0.009);
   last = now;
   if (frames.length === 0) drawn = now - passed;
   if (view !== goal) { view = easeView(view, goal, share); stale = true; }
@@ -487,15 +490,15 @@ function open(): void {
 }
 
 /**
- * Opens the stand that the page's address asks for, as Find a place does, and takes it off the address, so that it is read this once. A stand that is not on
- * the map is passed over. It comes after the news of the night and the lists that open by themselves: the player asked for this one. The keyboard stays where it is.
+ * Opens the stand or the game stall that the page's address asks for, as Find a place does, and takes it off the address, so that it is read this once. One that
+ * is not on the map is passed over. It comes after the news of the night and the lists that open by themselves: the player asked for this one. The keyboard stays where it is.
  */
 function arriveAtStand(): void {
-  const query = location.search, id = standAsked(query), place = id === null ? undefined : places.find((p) => p.stand === id), rest = withoutStand(query);
+  const query = location.search, id = standAsked(query), stall = stallAsked(query), place = places.find((p) => (id !== null && p.stand === id) || (stall !== null && p.stall === stall)), rest = withoutStand(query);
   if (rest !== query) keepAddress(rest);
   if (!place) return;
   find.value = place.name;
-  openStand(place.stand!, false, true);
+  openStand(pickOf(place)!, false, true);
 }
 
 /** Runs the loop, but only while the page can be seen. The clock carries on from where it stood. */

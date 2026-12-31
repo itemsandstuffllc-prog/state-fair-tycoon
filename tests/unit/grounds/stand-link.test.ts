@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dayAddress, followDay, openingStand, planAddress, readDay, seasonAddress, standAsked, withoutStand } from '../../../src/day/address.ts';
+import { dayAddress, followDay, openingStall, openingStand, planAddress, readDay, seasonAddress, stallAsked, standAsked, withoutStand } from '../../../src/day/address.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import { placeText } from '../../../src/day/stand-panel.ts';
-import { lookingAt, spotOf } from '../../../src/day/stand-spot.ts';
+import { lookingAt, spotOf, stallSpot } from '../../../src/day/stand-spot.ts';
 import words from '../../../src/day/stands.json';
 import { pixelOf } from '../../../src/grounds/camera.ts';
 import type { Screen, View } from '../../../src/grounds/camera.ts';
@@ -12,13 +12,13 @@ import { LivePage } from '../live-dom.ts';
 import { Live } from '../live-dom.ts';
 
 // The page itself is run here, main.ts with its markup and all of its panels. Only the drawing is left out: this stands in for it, and keeps what it was asked to mark and to draw.
-const drawn = vi.hoisted(() => ({ marks: [] as unknown[], views: [] as unknown[] }));
+const drawn = vi.hoisted(() => ({ marks: [] as unknown[], views: [] as unknown[], seconds: [] as number[] }));
 vi.mock('../../../src/grounds/world.ts', () => ({ World: class {
   markers = []; peopleTime = 0;
   mark(target: unknown): void { drawn.marks.push(target); }
   draw(view: unknown): object { drawn.views.push(view); return { calls: 0, triangles: 0 }; }
   watchStages(): boolean { return false; }
-  resize(): void {} setPeople(): void {} setAnimals(): void {} outline(): void {} setLight(): void {} setWeather(): void {} setShow(): void {} pose(): void {}
+  resize(): void {} setPeople(): void {} setAnimals(): void {} outline(): void {} setLight(): void {} setWeather(): void {} setShow(): void {} pose(seconds: number): void { drawn.seconds.push(seconds); }
 } }));
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); drawn.marks = []; drawn.views = []; });
 
@@ -61,10 +61,12 @@ async function arrive(query: string, { phone = false, calm = false } = {}) {
   await vi.waitFor(() => { expect(pictures.length).toBeGreaterThan(0); }, { timeout: 20_000 });
   /** Lets the next picture be drawn. */
   const picture = (): View => { pictures.at(-1)!(performance.now()); return drawn.views.at(-1) as View; };
+  /** The same with the time of a frame that began long ago. */
+  const early = (): void => { pictures.at(-1)!(performance.now() - 5000); };
   const isOpen = (id: string): boolean => page.get(id).classList.contains('open'), panel = page.get('day-stands');
   /** What the player does to find a place by its name: types it and presses the one that is found. */
   const search = (name: string): void => { page.get('find').value = name; page.get('find').dispatchEvent({ type: 'input' }); page.get('found').querySelectorAll('button').find((b) => b.children[0] === name)!.press(); };
-  return { page, screen, kept, place, picture, isOpen, panel, search, marked: (): Target | null => (drawn.marks.at(-1) ?? null) as Target | null };
+  return { page, screen, kept, place, picture, early, isOpen, panel, search, marked: (): Target | null => (drawn.marks.at(-1) ?? null) as Target | null };
 }
 Object.assign(Live.prototype, { getBoundingClientRect: () => ({}) });
 
@@ -189,5 +191,44 @@ describe('a stand that is asked for on a morning with news', () => {
     const query = morning(), s = standsOf(query).find(outdoors)!, { settings, day } = readDay(`?${query}`), plain = dayAddress(settings, day), more = [...new URLSearchParams(linkTo(query, s)).keys()].filter((k) => !new URLSearchParams(plain.split('?')[1]).has(k));
     expect(more).toEqual(['at', 'height', 'stand', 'people']);
     expect(followDay(`?${plain.split('?')[1]!}`, settings, day, [])).not.toContain('stand');
+  });
+});
+
+describe('a game stall in the address of the grounds', () => {
+  const dayOf = (query: string): DayController => { const asked = readDay(`?${query}`), day = new DayController(asked.settings); day.open(asked.day, true); return day; };
+  const link = (query: string, id: string, screen = WIDE): string => { const { settings, day } = readDay(`?${query}`), s = dayOf(query).stalls.find((x) => x.id === id)!; return `?${openingStall(lookingAt(dayAddress(settings, day), stallSpot(s)!, screen.width / screen.height), id).split('?')[1]!}${QUIET}`; };
+  const RUNDOWN = 'seed=4&start=rundown&level=hard&day=12';
+  it('is read back, changes nothing else that the address says, and is none for text that is no id', () => {
+    const plain = dayAddress(readDay(`?${FAIR}`).settings, 11), with_ = `?${openingStall(plain, 'midway-main-2').split('?')[1]!}`;
+    expect(stallAsked(with_)).toBe('midway-main-2'); expect(standAsked(with_)).toBeNull();
+    expect(readDay(with_)).toEqual(readDay(`?${plain.split('?')[1]!}`)); expect(withoutStand(with_)).toBe(`?${plain.split('?')[1]!}`);
+    for (const text of ['', 'x', '4', 'midway-main', 'midway-main-0', 'midway-main-02', 'Midway-main-1', 'midway-main-1 ', '-1']) expect(stallAsked(`?stall=${encodeURIComponent(text)}`), text).toBeNull();
+  });
+  for (const phone of [false, true]) it(`opens on it as Find a place does, ${phone ? 'on a phone' : 'on a wide screen'}`, async () => {
+    for (const s of [dayOf(FAIR).stalls[1]!, dayOf(FAIR).stalls.at(-1)!]) {
+      const query = link(FAIR, s.id, phone ? PHONE : WIDE), v = await arrive(query, { phone }), first = v.picture(), mark = v.marked()!, said = v.panel.whole;
+      expect(v.isOpen('day-stands')).toBe(true); expect(v.panel.querySelector('h3').textContent).toBe(s.name); expect(v.panel.textContent).toContain(words.labels.statement);
+      expect([mark.kind, mark.key]).toEqual(['stall', s.id]); expect(v.place.search).toBe(withoutStand(query)); expect(v.page.focused).toEqual([]);
+      const [x, y] = pixel(first, mark, v.screen) as [number, number], box = boxOn(phone, 'day-stands') as { right: number; top: number };
+      expect(x).toBeGreaterThan(phone ? 0 : box.right); expect(x).toBeLessThan(v.screen.width); expect(y).toBeGreaterThan(0); expect(y).toBeLessThan(phone ? box.top : v.screen.height);
+      const other = await arrive(withoutStand(query), { phone, calm: true }); expect(other.isOpen('day-stands')).toBe(false);
+      other.search(s.name); const found = other.picture();
+      expect(other.panel.whole).toEqual(said); expect(other.marked()).toEqual(mark);
+      for (const key of ['x', 'z', 'height', 'turn'] as const) expect(first[key], key).toBeCloseTo(found[key], 6);
+    }
+  });
+  it('moves nothing backwards when the first picture carries a time from before the page was ready', async () => {
+    // A slow browser stamps a picture with the moment its frame began. The games on a stall have no second before the first.
+    const v = await arrive(link(FAIR, 'midway-main-2'), {}); drawn.seconds = [];
+    v.early(); expect(drawn.seconds.length).toBeGreaterThan(0); expect(Math.min(...drawn.seconds)).toBeGreaterThanOrEqual(0);
+  });
+  it('is passed over where the fair has no such stall, and the search finds none by its name', async () => {
+    const gone = dayOf(FAIR).stalls.filter((s) => !dayOf(RUNDOWN).stalls.some((r) => r.id === s.id)), names = new Set(dayOf(RUNDOWN).stalls.map((s) => s.name));
+    expect(gone.length).toBeGreaterThan(0);
+    const v = await arrive(`?${RUNDOWN}${QUIET}&stall=${gone[0]!.id}`); v.picture();
+    expect(v.isOpen('day-stands')).toBe(false); expect(v.marked()).toBeNull(); expect(v.place.search).not.toMatch(/[?&]stall=/);
+    const found = (name: string): (string | undefined)[] => { v.page.get('find').value = name; v.page.get('find').dispatchEvent({ type: 'input' }); return v.page.get('found').querySelectorAll('button').filter((b) => b.textContent.includes('Game stand')).map((b) => b.children[0] as string); };
+    for (const s of gone) for (const name of found(s.name.split(' (')[0]!)) expect(names.has(name!), name).toBe(true);
+    expect(found('Three In A Row')).toEqual([]); expect(found('Duck Pond')).toEqual(['Duck Pond']);
   });
 });

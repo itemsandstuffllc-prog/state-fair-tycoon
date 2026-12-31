@@ -168,7 +168,7 @@ describe('the panel of the stands', () => {
     expect(v.rows().map((r) => Number(r.dataset.stand)).sort((a, b) => a - b)).toEqual(inside.map((s) => s.id));
     expect(v.panel.textContent).toContain('In Red Brick Marketplace');
     if (inside.length > 0) { v.rows()[0]!.press(); expect(v.back().textContent).toBe('Red Brick Marketplace'); v.back().press(); expect(v.rows()).toHaveLength(inside.length); }
-    v.view.showStand({ kind: 'stall', stall: 0, name: 'Duck Pond' }, true);
+    v.view.showStand({ kind: 'stall', id: v.day.stalls.find((s) => s.name === 'Duck Pond')!.id }, true);
     expect(v.panel.textContent).toContain('Duck Pond'); expect(v.panel.textContent).toContain(words.labels.games); expect(v.page.active).toBe(v.back());
     v.back().press(); expect(v.told.at(-1)).toEqual([null, false]); expect(v.rows()).toHaveLength(67);
     v.pick(9); v.escape(v.page.active!); expect(v.told.at(-1)).toEqual([null, false]);

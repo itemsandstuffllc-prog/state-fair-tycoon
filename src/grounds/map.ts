@@ -31,6 +31,8 @@ export interface GroundsMap {
   gates: Gate[]; zones: Zone[]; buildings: Building[]; landmarks: Landmark[]; rideAreas: Area[]; stages: Spot[]; attractions: Spot[];
   water: Area[]; foodSpine: Path & Area; walkways: Path[]; parking: Parking[]; guestServices: Service[]; foodLots: Row[]; merchandise: Row[]; parcels: Parcel[];
   signs?: Signs;
+  /** The ids of the game stalls that the fair's carnival has brought. Left out, every place for one has its stall. */
+  stalls?: readonly string[];
   transport?: { shuttles?: Line[]; trolley?: Line };
 }
 

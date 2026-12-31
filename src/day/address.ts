@@ -67,8 +67,8 @@ export const runAsked = (query: string): boolean => new URLSearchParams(query).g
 /** A page's address without the wish to run, so that a reload or a saved address waits for the player. */
 export function withoutRun(query: string): string { const q = new URLSearchParams(query); q.delete(RUN); return `?${q}`; }
 
-// The season page's link to a food stand puts its number in the address of the grounds page, which takes it off again as it arrives.
-const STAND = 'stand';
+// The season page's link to a food stand puts its number in the address of the grounds page, and that to a game stall the stall's id. The page takes either off again as it arrives.
+const STAND = 'stand', STALL = 'stall';
 
 /** An address of the grounds page that also opens the books of one food stand, by its number in the fair. */
 export const openingStand = (address: string, id: number): string => `${address}&${STAND}=${id}`;
@@ -79,8 +79,14 @@ export function standAsked(query: string): number | null {
   return Number.isSafeInteger(id) ? id : null;
 }
 
-/** A page's address without the stand to open, so that a reload or a saved address does not bring back what the player has put away. One that asks for none stays as it is, letter for letter. */
-export function withoutStand(query: string): string { const q = new URLSearchParams(query); if (!q.has(STAND)) return query; q.delete(STAND); return `?${q}`; }
+/** An address of the grounds page that also opens the books of one game stall, by its id. */
+export const openingStall = (address: string, id: string): string => `${address}&${STALL}=${id}`;
+
+/** The id of the game stall that the page's address asks to open, or null when it names none. Whether the fair has such a stall is for the page to see. */
+export function stallAsked(query: string): string | null { const said = new URLSearchParams(query).get(STALL) ?? ''; return /^[a-z]+(-[a-z]+)*-[1-9]\d?$/.test(said) ? said : null; }
+
+/** A page's address without the stand or the game stall to open, so that a reload or a saved address does not bring back what the player has put away. One that asks for none stays as it is, letter for letter. */
+export function withoutStand(query: string): string { const q = new URLSearchParams(query); if (!q.has(STAND) && !q.has(STALL)) return query; q.delete(STAND); q.delete(STALL); return `?${q}`; }
 
 /** The address of the planning page with the settings of a season and the orders given in it. */
 export const planAddress = (settings: Settings, orders: readonly KeptOrder[] = []): string => seasonAddress(settings, orders).replace('./index.html', './plan.html');

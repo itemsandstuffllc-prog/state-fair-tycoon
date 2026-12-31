@@ -4,23 +4,24 @@ import { ownStandCount } from '@sim/core/site.ts';
 import { rateFor } from '@sim/core/vendors.ts';
 import { houseRules } from '@sim/core/balance.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
-import { readDay, standAsked } from '../../src/day/address.ts';
+import { readDay, stallAsked, standAsked } from '../../src/day/address.ts';
 import { DayController } from '../../src/day/controller.ts';
 import type { KeptOrder } from '../../src/day/faults.ts';
 import { linesOf, sortRows, termsOf } from '../../src/day/stand-books.ts';
 import { backText, moodText, placeText } from '../../src/day/stand-panel.ts';
-import { lookingAt, spotOf } from '../../src/day/stand-spot.ts';
+import { seasonStalls, stallTotal } from '../../src/day/stalls.ts';
+import { lookingAt, spotOf, stallSpot } from '../../src/day/stand-spot.ts';
 import words from '../../src/day/stands.json';
 import { DayView } from '../../src/day/view.ts';
 import { formatDay, formatMoney } from '../../src/format.ts';
 import { readAddress } from '../../src/grounds/camera.ts';
 import map from '../../src/grounds/map.json';
-import { SEASON_STANDS, brokenText } from '../../src/labels.ts';
+import { REVENUE_LABELS, SEASON_STANDS, brokenText } from '../../src/labels.ts';
 import { DayTable, seasonSummary } from '../../src/page.ts';
 import { playSeason, policyFor } from '../../src/season-run.ts';
 import type { PlayedDay, SeasonRun } from '../../src/season-run.ts';
-import { SEASON_COLUMNS, heaviest, ownText, seasonStands, standsPart } from '../../src/season-stands.ts';
-import type { SeasonColumn, SeasonStand } from '../../src/season-stands.ts';
+import { SEASON_COLUMNS, SEASON_STALL_COLUMNS, heaviest, ownText, seasonStands, standsPart } from '../../src/season-stands.ts';
+import type { SeasonColumn, SeasonStallColumn, SeasonStand } from '../../src/season-stands.ts';
 import { DEFAULT_SETTINGS } from '../../src/settings.ts';
 import type { Settings } from '../../src/settings.ts';
 import { LivePage } from './live-dom.ts';
@@ -145,7 +146,7 @@ describe('the part on the season page', () => {
       const down = first ? false : !text;
       expect(order(), c).toEqual(sortRows(stands, SEASON_COLUMNS[c], down).map((s) => s.id));
       expect(v.sorts(c).parent!.attributes.get('aria-sort')).toBe(down ? 'descending' : 'ascending');
-      expect(v.part.querySelectorAll('[aria-sort]')).toHaveLength(1);
+      expect(v.part.querySelector('table').querySelectorAll('[aria-sort]')).toHaveLength(1);
       v.sorts(c).press();
       expect(order(), c).toEqual(sortRows(stands, SEASON_COLUMNS[c], !down).map((s) => s.id));
       const body = v.part.querySelector('tbody').children as Live[];
@@ -278,5 +279,54 @@ describe('the season page with the part on it', () => {
     const files = import.meta.glob<string>('/src/*.ts', { query: '?raw', import: 'default', eager: true });
     for (const [file, source] of Object.entries(files)) if (file !== '/src/season-stands.ts') expect(source, file).not.toMatch(/from '\.\/(season-stands|day\/stand-(books|lots|panel|spot)|day\/stands)\.ts'/);
     expect(files['/src/page.ts']).toContain("import('./season-stands.ts')");
+  });
+});
+
+describe('the game stalls on the season page', () => {
+  const G = words.stalls;
+  /** The part on a page, with what is asked of its table of game stalls. */
+  function games(run: SeasonRun, orders: readonly KeptOrder[] = []) {
+    const v = onPage(run, orders), table = v.part.querySelectorAll('table').at(-1)!, rows = (): Live[] => table.querySelectorAll('[data-stall]'), row = (id: string): Live => rows().find((r) => r.dataset.stall === id)!;
+    return { ...v, table, rows, row, sorts: (c: string): Live => table.querySelectorAll('[data-sort]').find((b) => b.dataset.sort === c)!, detail: (id: string): Live => v.part.querySelectorAll('.stand-detail').find((d) => d.id === `season-stall-${id}`)!, open: (id: string): void => row(id).querySelector('button').press() };
+  }
+  for (const start of FAIRS) for (const level of LEVELS) it(`have a row each and a total that is the season's games line to the cent, at the ${start} fair on ${level}`, async () => {
+    const run = await season(`seed=4&start=${start}&level=${level}`), stalls = seasonStalls(run.opening, run.season.games), v = games(run), total = stallTotal(stalls), foot = v.table.querySelector('tfoot');
+    expect(total.fairShare).toBeCloseTo(run.season.revenue.games!, 2); expect(v.cell(foot, 'share')).toBe(formatMoney(run.season.revenue.games!));
+    expect(v.rows().map((r) => r.dataset.stall)).toEqual(sortRows(stalls, (s) => s.sales, true).map((s) => s.id));
+    for (const s of stalls) {
+      const raw = run.season.games!.find((g) => g.id === s.id)!;
+      expect(['name', 'plays', 'sales', 'prizes', 'crew', 'share', 'keeps', 'full'].map((c) => v.cell(v.row(s.id), c))).toEqual([s.name, Math.round(raw.plays).toLocaleString('en-US'), ...[raw.sales, raw.prizes, raw.crew, raw.fairShare, raw.keeps].map(formatMoney), `${raw.fullHours} of ${raw.openHours}`]);
+    }
+    expect(['sales', 'prizes', 'crew', 'keeps'].map((c) => v.cell(foot, c))).toEqual([total.sales, total.prizes, total.crew, total.keeps].map(formatMoney));
+    // The fair's list of income has the same line by its name.
+    const page = new LivePage(); page.body.append(seasonSummary(run) as unknown as Live);
+    expect(page.body.textContent).toContain(`${REVENUE_LABELS.games}${formatMoney(run.season.revenue.games!)}`);
+  });
+  it('sort by any column, up and down, without the other table', async () => {
+    const run = await season('seed=4&start=today'), stalls = seasonStalls(run.opening, run.season.games), v = games(run), above = v.rows, other = (): string[] => v.part.querySelectorAll('[data-stand]').map((r) => r.dataset.stand!), was = other();
+    for (const c of Object.keys(SEASON_STALL_COLUMNS) as SeasonStallColumn[]) {
+      const first = c === 'sales' ? v.sorts(c).parent!.attributes.get('aria-sort') !== 'descending' : c !== 'name';
+      for (const down of [first, !first]) { v.sorts(c).press(); expect(above().map((r) => r.dataset.stall), c).toEqual(sortRows(stalls, SEASON_STALL_COLUMNS[c], down).map((s) => s.id)); }
+    }
+    expect(v.table.querySelectorAll('[aria-sort]')).toHaveLength(1); expect(other()).toEqual(was);
+  });
+  it('open a statement with the very figures of the grounds page once the last day is over, and a link to the stall there', async () => {
+    for (const start of FAIRS) {
+      const run = await season(`seed=4&start=${start}&level=hard`), v = games(run), day = new DayController(run.settings); day.open(LAST, true); day.goTo(T.calendar.hours);
+      const stalls = seasonStalls(run.opening, run.season.games), said = stalls.map((s) => {
+        v.open(s.id); const d = v.detail(s.id); expect(d.hidden).toBe(false);
+        const query = `?${d.querySelector('a').attributes.get('href')!.split('?')[1]!}`, asked = readDay(query), { at } = readAddress(query);
+        expect(d.querySelector('a').textContent).toBe(words.season.link); expect(stallAsked(query)).toBe(s.id); expect([asked.settings, asked.day]).toEqual([run.settings, LAST]); expect(at).toEqual(stallSpot(s)!.at);
+        return d.querySelectorAll('[data-line]').map((c) => [c.dataset.line, (c.parent!.children[0] as Live).textContent, c.textContent]);
+      });
+      expect(new Set(stalls.map((s) => JSON.stringify(stallSpot(s)!.at))).size).toBe(stalls.length);
+      const page = new LivePage(), view = new DayView(page.host as unknown as HTMLElement, day, { places: [], onPhase() {} }), panel = page.get('day-stands');
+      stalls.forEach((s, i) => { view.showStand({ kind: 'stall', id: s.id }); expect(panel.querySelectorAll('[data-line]').map((c) => [c.dataset.line, (c.parent!.children[0] as Live).textContent, c.textContent])).toEqual(said[i]); expect(said[i]).toHaveLength(6); });
+    }
+  });
+  it('say that the carnival runs them, and nothing of a mood, a next season or a reason for a shut hour', async () => {
+    const run = await season('seed=4&start=rundown'), v = games(run); for (const r of v.rows()) r.querySelector('button').press();
+    const text = v.rows().map((r) => v.detail(r.dataset.stall!).textContent).join(' ') + JSON.stringify(G);
+    expect(v.part.textContent).toContain(W.games); expect(W.games).toMatch(/carnival runs .* contract/); expect(text).not.toMatch(/mood|next season|come back|accident|\u2014|\bdear\b/i);
   });
 });

@@ -12,6 +12,8 @@ import { STYLE } from './style.ts';
 
 /** A game stall: which design it is, the ride area it belongs to, where it stands and which way its counter looks. */
 export interface Stall extends Copy { kind: string; area: string }
+/** A game stall on the map. Its id is its ride area and its place in the count there, as the simulation has it. */
+export interface PlacedStall extends Stall { id: string }
 
 /** The measures and colours of the game stalls. They live in games.json. */
 export const GAMES = data;
@@ -26,13 +28,13 @@ export function stallGround(kind: string): { wide: number; back: number; front: 
 export const lotsIn = (area: string): readonly string[] => { const lots = data.place.lots as Record<string, string[]>; return lots[area] ?? lots.other!; };
 
 /** Puts a few game stalls along the edge of each ride area, with their counters toward the nearest path, on ground that nothing else has. Marks them as taken. */
-export function placeStalls(map: GroundsMap, taken: Taken): Stall[] {
+export function placeStalls(map: GroundsMap, taken: Taken): PlacedStall[] {
   const { apart, insets, front, step } = data.place;
   return map.rideAreas.flatMap((area) => {
-    const mine: Stall[] = [];
+    const mine: PlacedStall[] = [];
     for (const kind of lotsIn(area.id)) {
       const { wide, deep } = stallSize(kind);
-      let best: Stall | null = null, least = Infinity;
+      let best: PlacedStall | null = null, least = Infinity;
       // Where stands already line the edge, a stall goes into a second row behind them.
       for (const inset of insets) if (!best) for (const e of edgesOf(area.polygon)) for (let s = wide / 2 + 1; s < e.long - wide / 2; s += step) {
         const { at } = pointAlong([e.a, e.b], s), off = inset + deep / 2, p: Point = [at[0] - e.out[0] * off, at[1] - e.out[1] * off], way = map.walkways.map((w) => nearestOn(p, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a));
@@ -42,7 +44,7 @@ export function placeStalls(map: GroundsMap, taken: Taken): Stall[] {
         const ground = { x: p[0] + (e.out[0] * front) / 2, z: p[1] + (e.out[1] * front) / 2, turn: turnTo(e.out), wide, deep: deep + front };
         if (!cornersOf({ ...ground, x: p[0], z: p[1], deep }).every((q) => inside(q, area.polygon)) || !patchFree(ground, map, taken, STYLE.widths.path / 2)) continue;
         least = way.distance;
-        best = { kind, area: area.id, x: p[0], z: p[1], turn: turnTo(e.out) };
+        best = { id: `${area.id}-${mine.length + 1}`, kind, area: area.id, x: p[0], z: p[1], turn: turnTo(e.out) };
       }
       if (!best) continue;
       mine.push(best);

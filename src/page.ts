@@ -91,7 +91,7 @@ export function dayReport(day: PlayedDay): HTMLElement {
   return el('div', { class: 'scroll' }, table.element, ...(calendar.length > 0 ? [el('p', { class: 'soft', id: 'day-report-calendar' }, calendar.join(' '))] : []), ...(day.bill ? [el('p', { class: 'soft', id: 'day-report-morning' }, morningBillText(day.bill))] : []), ...(day.result.day === TUNABLES.calendar.seasonDays - 1 ? [el('p', { class: 'soft', id: 'day-report-last' }, LAST_NIGHT)] : []));
 }
 
-/** The books of every food stand, shut until the player opens them. Only then are they fetched and worked out, so that the page opens and runs a season as fast as without them. */
+/** The books of every food stand and game stall, shut until the player opens them. Only then are they fetched and worked out, so that the page opens and runs a season as fast as without them. */
 function standBooks(run: SeasonRun, orders: readonly KeptOrder[]): HTMLElement {
   const body = el('div'), part = el('details', { id: 'season-stands' }, el('summary', {}, SEASON_STANDS.title), body);
   let asked = false;

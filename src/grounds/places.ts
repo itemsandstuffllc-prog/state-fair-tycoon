@@ -5,20 +5,23 @@ import type { Building, GroundsMap, Point } from './map.ts';
 import { plainGrade, spokenSign, standName } from './stands.ts';
 import type { Grade } from './stands.ts';
 
-/** A named place that can be searched for. Size is how many metres of view show it well. A food stand of the fair has its number there, and `also` has other words that find it. */
-export interface Place { id: string; name: string; kind: string; at: Point; size: number; stand?: number; also?: string }
+/** A named place that can be searched for. Size is how many metres of view show it well. A food stand of the fair has its number there, a game stall of the fair its id, and `also` has other words that find it. */
+export interface Place { id: string; name: string; kind: string; at: Point; size: number; stand?: number; stall?: string; also?: string }
 
 /** A stand of the fair as the search needs it: what it is called, its sign, what it sells and its lot. */
 export interface NamedStand { id: number; name: string; sign: string; food: string; lot: { index: number | null; building: string | null } | null }
 
+/** A game stall of the fair as the search needs it. */
+export interface NamedStall { id: string; name: string }
+
 const reach = (rings: readonly (readonly Point[])[]): number => { const b = boxOf(rings.flat()); return Math.max(b.length, b.width); };
 const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-/** Every place on the map that has a spot, zones first. A name that turns up twice in one zone is listed once. Guest services in a building are told apart by its name. Game stalls go by the names drawn on them. Food stands are those of a fair, each where it stands, or without a fair one on every lot, by the names drawn on them, which follow the grade that `fair` gives. */
-export function placesOf(map: GroundsMap, fair: readonly NamedStand[] | ((index: number) => Grade) = plainGrade): Place[] {
+/** Every place on the map that has a spot, zones first. A name that turns up twice in one zone is listed once. Guest services in a building are told apart by its name. Game stalls are those of a fair by the names it has for them, or without a fair all that are on the map by the names drawn on them. Food stands are those of a fair, each where it stands, or without a fair one on every lot, by the names drawn on them, which follow the grade that `fair` gives. */
+export function placesOf(map: GroundsMap, fair: readonly NamedStand[] | ((index: number) => Grade) = plainGrade, games?: readonly NamedStall[]): Place[] {
   const buildingName = new Map(map.buildings.map((b) => [b.id, b.name])), zoneName = new Map(map.zones.map((z) => [z.id, z.name]));
   const all: (Place & { zone: string })[] = [];
-  const add = (f: { id: string; name: string; zone?: string | null }, kind: string, at: Point, size: number, inside?: string, more: Pick<Place, 'stand' | 'also'> = {}): void => { all.push({ id: f.id, name: f.name, kind, at, size, zone: inside ?? zoneName.get(f.zone ?? '') ?? '', ...more }); };
+  const add = (f: { id: string; name: string; zone?: string | null }, kind: string, at: Point, size: number, inside?: string, more: Pick<Place, 'stand' | 'stall' | 'also'> = {}): void => { all.push({ id: f.id, name: f.name, kind, at, size, zone: inside ?? zoneName.get(f.zone ?? '') ?? '', ...more }); };
   const middle = (line: readonly Point[]): Point => pointAlong(line, lengthOf(line) / 2).at;
   for (const f of map.zones) add(f, 'Zone', centroid(f.polygons[0]!), reach(f.polygons.slice(0, 1)) * 1.1);
   for (const f of map.gates) add(f, f.main ? 'Main gate' : 'Gate', f.at, 90);
@@ -42,7 +45,7 @@ export function placesOf(map: GroundsMap, fair: readonly NamedStand[] | ((index:
   const gradeOf = typeof fair === 'function' ? fair : null;
   let number = 0;
   if (gradeOf) for (const row of map.foodLots) for (const s of standsOf(row, map)) { const i = number++, sign = standName(i, gradeOf(i), map.signs?.stands ?? []); if (sign) add({ id: `${row.id}-${i + 1}`, name: spokenSign(sign), zone: row.zone ?? null }, 'Food stand', [s.x, s.z], 60); }
-  stallsOf(map).forEach((s, i) => { const name = stallName(s.kind, map.signs?.games); if (name) add({ id: `stall-${i + 1}`, name, zone: map.rideAreas.find((a) => a.id === s.area)?.zone ?? null }, 'Game stand', [s.x, s.z], 60); });
+  stallsOf(map).forEach((s, i) => { const mine = games?.find((g) => g.id === s.id), name = games ? mine?.name : stallName(s.kind, map.signs?.games); if (name) add({ id: `stall-${i + 1}`, name, zone: map.rideAreas.find((a) => a.id === s.area)?.zone ?? null }, 'Game stand', [s.x, s.z], 60, undefined, mine ? { stall: s.id } : {}); });
   const services = servicesOf(map), beside = (at: Point): string => map.buildings.map((b) => ({ name: b.name, far: Math.hypot(centroid(b.polygon)[0] - at[0], centroid(b.polygon)[1] - at[1]) })).reduce((a, b) => (b.far < a.far ? b : a)).name;
   // Huts that share a name and a zone are told apart by the building they are near.
   for (const f of services) add(f, 'Guest service', f.at, 60, buildingName.get(f.building ?? '') ?? (services.filter((s) => !s.indoors && s.name === f.name && s.zone === f.zone).length > 1 ? `near ${beside(f.at)}` : undefined));

@@ -1,5 +1,5 @@
 import data from './carts.json';
-import { boothsOf, furnitureOf, servicesOf, stallsOf, standsOf, trolleyRoute, wayOut, yardsOf } from './layout.ts';
+import { boothsOf, furnitureOf, servicesOf, stallPlacesOf, standsOf, trolleyRoute, wayOut, yardsOf } from './layout.ts';
 import { stallSize } from './games.ts';
 import type { GroundsMap, Point } from './map.ts';
 import type { Model } from './model.ts';
@@ -40,7 +40,7 @@ function aimOf(spot: (typeof data.spots)[number], map: GroundsMap): { at: Point;
 export function cartsOf(map: GroundsMap, things: readonly Point[]): Cart[] {
   const { size: { wide, long }, clear: { way, thing, serving, hut }, bodies } = CARTS, reach = Math.hypot(wide, long) / 2, path = STYLE.widths.path / 2 + way, { room } = STANDS, stands = map.foodLots.flatMap((r) => standsOf(r, map)), route = trolleyRoute(map), carts: Cart[] = [];
   const solid = [...map.buildings, ...map.water].map((b) => b.polygon), huts = servicesOf(map).filter((s) => !s.indoors), spots = [...map.landmarks, ...map.stages, ...map.attractions].flatMap((f) => (f.at && !f.building ? [f.at] : []));
-  const pens = [...yardsOf(map).map((y) => cornersOf(y, thing)), ...stallsOf(map).map((s) => cornersOf({ ...s, ...stallSize(s.kind) }, thing))], round: [Point, number][] = [...things.map((t): [Point, number] => [t, thing]), ...map.merchandise.flatMap((r) => boothsOf(r, map)).map((b): [Point, number] => [[b.x, b.z], 2.4]), ...spots.map((s): [Point, number] => [s, 9])];
+  const pens = [...yardsOf(map).map((y) => cornersOf(y, thing)), ...stallPlacesOf(map).map((s) => cornersOf({ ...s, ...stallSize(s.kind) }, thing))], round: [Point, number][] = [...things.map((t): [Point, number] => [t, thing]), ...map.merchandise.flatMap((r) => boothsOf(r, map)).map((b): [Point, number] => [[b.x, b.z], 2.4]), ...spots.map((s): [Point, number] => [s, 9])];
   const lines = [...map.walkways, map.foodSpine].map((w): [readonly Point[], number] => [w.line, path]).concat(map.bounds.streets.map((s): [readonly Point[], number] => [s.line, STYLE.widths.street / 2 + way]), route ? [[route.line, MOTION.trolley.lane / 2 + way]] : []);
   // A stand or a hut keeps its own ground, and the ground before its counter where its guests wait.
   const keeps = (x: number, z: number, turn: number, w: number, d: number, front: number): Point[] => cornersOf({ x: x + (Math.sin(turn) * front) / 2, z: z + (Math.cos(turn) * front) / 2, turn, wide: w, deep: d + front });

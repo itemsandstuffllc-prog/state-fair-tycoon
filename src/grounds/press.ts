@@ -13,7 +13,7 @@ import { STANDS } from './style.ts';
 // What a press on the map meets. The camera looks down on the grounds, so the line of sight through a pixel first passes over what stands nearer and ends on
 // the ground behind it. The first thing it goes into is the one that is seen there.
 
-/** Something on the map that a press can meet: a stand or an empty lot by its place in the count of lots, a game stall by its own, or a hall by the id of its building. */
+/** Something on the map that a press can meet: a stand or an empty lot by its place in the count of lots, a game stall by its id, or a hall by the id of its building. */
 export interface Target { kind: 'stand' | 'empty' | 'stall' | 'hall'; key: number | string; x: number; z: number; ring: readonly Point[]; high: number }
 
 /** The outline of a target on the ground, with some room round it. */
@@ -27,7 +27,7 @@ export function targetsOf(map: GroundsMap, gradeOf: GradeOf, halls: readonly str
       const grade = gradeOf(i), k = s.scale ?? 1, { wide, back, front } = grade === null ? { wide: STANDS.empty.wide, back: -STANDS.empty.deep / 2, front: STANDS.empty.deep / 2 } : standGround(standLook(i, grade).type);
       return { kind: grade === null ? 'empty' : 'stand', key: i, x: s.x, z: s.z, ring: patch(s.x, s.z, s.turn, wide * k, back * k, front * k), high: grade === null ? 0 : high * k };
     }),
-    ...stallsOf(map).map((s, i): Target => { const { wide, back, front } = stallGround(s.kind); return { kind: 'stall', key: i, x: s.x, z: s.z, ring: patch(s.x, s.z, s.turn, wide, back, front), high: stall }; }),
+    ...stallsOf(map).map((s): Target => { const { wide, back, front } = stallGround(s.kind); return { kind: 'stall', key: s.id, x: s.x, z: s.z, ring: patch(s.x, s.z, s.turn, wide, back, front), high: stall }; }),
     ...map.buildings.filter((b) => halls.includes(b.id)).map((b): Target => { const [x, z] = centroid(b.polygon); return { kind: 'hall', key: b.id, x, z, ring: b.polygon, high: roofTop(b) }; }),
   ];
 }

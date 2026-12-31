@@ -28,6 +28,8 @@ import { placeStands } from './stand-lots.ts';
 import type { PlacedStand, StandLots } from './stand-lots.ts';
 import { standBook } from './stands.ts';
 import type { StandBook } from './stands.ts';
+import { stallsIn, stallsNow } from './stalls.ts';
+import type { StallInfo, StallNow } from './stalls.ts';
 import { storyOf } from './story.ts';
 import { effectsOf } from './weather-effects.ts';
 import { easeZone, zonesIn } from './zone-hour.ts';
@@ -85,6 +87,10 @@ export class DayController {
   private booksWere: DayResult | null = null;
   /** The stands as they were last worked out, until an hour is played or the day ends. */
   private standsNow: { over: boolean; book: StandBook } | null = null;
+  /** The game stalls as they were last worked out, until an hour is played. */
+  private stallsAt: { hours: number; stalls: StallNow[] } | null = null;
+  /** The game stalls of this fair, for whoever draws them. */
+  readonly stalls: readonly StallInfo[];
   private readonly step: typeof advanceHour;
 
   /** Sets up the season the settings give. `step` plays an hour, and is there so a test can watch it. */
@@ -94,6 +100,7 @@ export class DayController {
     this.kept = [...orders];
     this.opening = openFair(settings, rules);
     this.lots = placeStands(this.opening);
+    this.stalls = stallsIn(this.opening);
     this.standZones = standsInZones(this.lots);
     this.policy = policyFor(settings, this.opening);
     this.before = [beginSeason(this.opening, this.policy)];
@@ -130,6 +137,13 @@ export class DayController {
     const { over } = this;
     if (this.standsNow?.over !== over) this.standsNow = { over, book: standBook({ opening: this.opening, policy: this.policy, days: this.before[this.day]!.days, books: this.books, was: this.booksWere, crowd: this.crowds.at(-1) ?? null, over, board: boardOf(this.state), lots: this.lots }) };
     return this.standsNow.book;
+  }
+
+  /** Every game stall of the fair as the player may know it after the last hour played. It is worked out when somebody asks, and stays the same until the next hour. */
+  get gameStalls(): StallNow[] {
+    const hours = this.readings.length;
+    if (this.stallsAt?.hours !== hours) this.stallsAt = { hours, stalls: stallsNow({ opening: this.opening, days: this.before[this.day]!.days, books: this.books, hours }) };
+    return this.stallsAt.stalls;
   }
 
   /** The list of opening week as it will stand with the orders that are waiting, or null when the rules have none. */
@@ -217,7 +231,7 @@ export class DayController {
     this.crowds = [];
     this.zones = [];
     this.books = this.booksWere = null;
-    this.standsNow = null;
+    this.standsNow = this.stallsAt = null;
     this.stories = [];
     this.queue = [];
     this.done = [];

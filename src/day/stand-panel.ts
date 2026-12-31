@@ -12,6 +12,9 @@ import type { BookRow, Column, StandLines } from './stand-books.ts';
 import data from './stands.json';
 import { easeMoney } from './stands.ts';
 import type { StandBook, StandCause, StandNow } from './stands.ts';
+import { stallBooks, stallPage } from './stall-panel.ts';
+import type { Counted, StallSort } from './stall-panel.ts';
+import type { StallColumn } from './stalls.ts';
 
 const W = data.labels;
 /** The name of the panel and of its button. */
@@ -48,8 +51,8 @@ export function restText({ mood, causes }: StandNow): string | null {
   return causes.length > 0 ? null : fill(W.nothing, { always: formatCount(ALWAYS) });
 }
 
-/** What the panel can be on beside its list: a stand by its number, the stands in a hall by the id of the building, or a game stall by its place in the count and its name. */
-export type StandPick = { kind: 'stand'; id: number } | { kind: 'hall'; building: string } | { kind: 'stall'; stall: number; name: string };
+/** What the panel can be on beside its list: a stand by its number, the stands in a hall by the id of the building, or a game stall by its id. */
+export type StandPick = { kind: 'stand'; id: number } | { kind: 'hall'; building: string } | { kind: 'stall'; id: string };
 
 const hallName = (id: string): string => map.buildings.find((b) => b.id === id)?.name ?? '';
 /** Where a stand is on the map, in words: the number on its lot and the row, or the hall it is in. The sign is told where it says something else than the name. */
@@ -64,10 +67,7 @@ export function orderStands(stands: readonly StandNow[], order: StandOrder): Sta
   return order === 'food' ? named.sort((a, b) => a.food.localeCompare(b.food)) : order === 'mood' ? named.sort((a, b) => (a.mood ?? 0) - (b.mood ?? 0)) : order === 'sales' ? named.sort((a, b) => b.today.sales - a.today.sales) : named;
 }
 
-/** A cell of money that counts along with the clock. */
-interface Counted { cell: HTMLElement; text(share: number): string }
-
-/** The panel of the food stands: a list of all of them, their books, and what is known of the one that is picked. It holds no rules. */
+/** The panel of the food stands and the game stalls: a list of the stands, the books of all, and what is known of the one that is picked. It holds no rules. */
 export class StandPanel {
   readonly body = el('div', { class: 'scroll' });
   private readonly day: DayController;
@@ -80,6 +80,7 @@ export class StandPanel {
   private readonly list = el('div', {}, this.note, el('div', { class: 'views', role: 'group', 'aria-label': W.views }, ...this.views), this.order, this.rows, this.table);
   private view: 'list' | 'books' = 'list';
   private sort: { column: Column; down: boolean } = { column: 'season', down: true };
+  private stallSort: StallSort = { column: 'season', down: true };
   private picked: StandPick | null = null;
   /** The hall that a stand was picked from, to go back to. */
   private from: StandPick | null = null;
@@ -94,11 +95,12 @@ export class StandPanel {
     this.order.value = 'name';
     this.order.addEventListener('change', () => this.write());
     this.body.addEventListener('click', (e) => {
-      const at = e.target as HTMLElement, data = (name: string): string | undefined => at.closest<HTMLElement>(`[data-${name}]`)?.dataset[name], chosen = data('stand'), view = data('view'), column = data('sort') as Column | undefined;
-      if (chosen !== undefined) this.pick({ kind: 'stand', id: Number(chosen) }); else if (data('back') !== undefined) this.pick(this.picked?.kind === 'stand' ? this.from : null);
+      const at = e.target as HTMLElement, data = (name: string): string | undefined => at.closest<HTMLElement>(`[data-${name}]`)?.dataset[name], chosen = data('stand'), stall = data('stall'), games = data('gamesort') as StallColumn | undefined, view = data('view'), column = data('sort') as Column | undefined;
+      if (chosen !== undefined) this.pick({ kind: 'stand', id: Number(chosen) }); else if (stall !== undefined) this.pick({ kind: 'stall', id: stall }); else if (data('back') !== undefined) this.pick(this.picked?.kind === 'stand' ? this.from : null);
       else if (data('show') !== undefined) this.onPick(this.picked, true);
       else if (view) { this.view = view as 'list' | 'books'; this.write(); this.body.scrollTop = 0; }
       // Numbers start with the largest, names with the first.
+      else if (games) { this.stallSort = { column: games, down: this.stallSort.column === games ? !this.stallSort.down : games !== 'name' }; this.write(); }
       else if (column) { this.sort = { column, down: this.sort.column === column ? !this.sort.down : column !== 'name' }; this.write(); }
     });
   }
@@ -125,26 +127,27 @@ export class StandPanel {
     this.picked = to;
     this.write();
     this.tell();
-    if (to?.kind !== 'stand' && last?.kind === 'stand') this.focusRow(last.id);
+    if (to?.kind !== 'stand' && last?.kind === 'stand') this.focusRow('stand', String(last.id));
+    else if (!to && last?.kind === 'stall' && this.view === 'books') this.focusRow('stall', last.id);
     else { this.body.scrollTop = 0; this.focus(); }
   }
 
-  private focusRow(id: number | null): void {
-    const row = [...this.body.querySelectorAll<HTMLElement>('[data-stand]')].find((r) => r.dataset.stand === String(id));
+  private focusRow(kind: 'stand' | 'stall', id: string): void {
+    const row = [...this.body.querySelectorAll<HTMLElement>(`[data-${kind}]`)].find((r) => r.dataset[kind] === id);
     row?.focus({ preventScroll: true });
     row?.scrollIntoView({ block: 'nearest' });
   }
 
   private write(): void {
-    const { body, picked } = this, book = this.day.foodStands, stand = picked?.kind === 'stand' ? book.stands.find((s) => s.id === picked.id) : undefined, top = body.scrollTop;
+    const { body, picked } = this, book = this.day.foodStands, stand = picked?.kind === 'stand' ? book.stands.find((s) => s.id === picked.id) : undefined, stall = picked?.kind === 'stall' ? this.day.gameStalls.find((s) => s.id === picked.id) : undefined, top = body.scrollTop;
     // What was written anew takes the keyboard back.
-    const held = body.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null, key = (['stand', 'back', 'show', 'sort'] as const).find((k) => held?.dataset[k] !== undefined), value = key && held!.dataset[key];
+    const held = body.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null, key = (['stand', 'stall', 'back', 'show', 'sort', 'gamesort'] as const).find((k) => held?.dataset[k] !== undefined), value = key && held!.dataset[key];
     this.seen = book;
     this.cells = [];
     body.classList.toggle('books', !picked && this.view === 'books');
     if (stand) body.replaceChildren(...this.one(stand, book));
     else if (picked?.kind === 'hall') { const inside = book.stands.filter((s) => s.at?.building === picked.building); this.fillRows(inside); this.rows.hidden = false; body.replaceChildren(this.back(), el('h3', { class: 'who' }, fill(W.hall, { building: hallName(picked.building) })), ...(inside.length === 0 ? [el('p', {}, W.nobody)] : []), this.rows); }
-    else if (picked?.kind === 'stall') body.replaceChildren(this.back(), el('h3', { class: 'who' }, picked.name), el('p', {}, `${W.stall} ${W.games}`));
+    else if (stall) body.replaceChildren(this.back(), ...stallPage(stall, this.day, (c) => this.cells.push(c)));
     else this.all(book);
     body.scrollTop = top;
     if (key) [...body.querySelectorAll<HTMLElement>(`[data-${key}]`)].find((r) => r.dataset[key] === value)?.focus({ preventScroll: true });
@@ -157,7 +160,7 @@ export class StandPanel {
     for (const { cell, text } of this.cells) { const now = text(share); if (cell.textContent !== now) cell.textContent = now; }
   }
 
-  private back = (): HTMLElement => el('button', { type: 'button', class: 'back', 'data-back': '' }, this.picked?.kind === 'stand' && this.from?.kind === 'hall' ? hallName(this.from.building) : this.picked?.kind === 'stand' && this.view === 'books' ? W.view.books : W.all);
+  private back = (): HTMLElement => el('button', { type: 'button', class: 'back', 'data-back': '' }, this.picked?.kind === 'stand' && this.from?.kind === 'hall' ? hallName(this.from.building) : (this.picked?.kind === 'stand' || this.picked?.kind === 'stall') && this.view === 'books' ? W.view.books : W.all);
 
   private fillRows(stands: readonly StandNow[]): void {
     const order = this.order.value as StandOrder;
@@ -168,11 +171,11 @@ export class StandPanel {
 
   private all({ stands, own }: StandBook): void {
     const books = this.view === 'books';
-    this.note.textContent = [W.intro, W.games, own.count > 0 && fill(W.own, { count: formatCount(own.count), sales: formatMoney(own.today) })].filter(Boolean).join(' ');
+    this.note.textContent = [W.intro, ...(books ? [] : [W.games, W.gamesIn]), own.count > 0 && fill(W.own, { count: formatCount(own.count), sales: formatMoney(own.today) })].filter(Boolean).join(' ');
     for (const b of this.views) b.setAttribute('aria-pressed', String(b.dataset.view === this.view));
     this.order.hidden = this.rows.hidden = books;
     this.table.hidden = !books;
-    if (books) { this.rows.replaceChildren(); this.table.replaceChildren(...this.books(stands)); } else { this.table.replaceChildren(); this.fillRows(stands); }
+    if (books) { this.rows.replaceChildren(); this.table.replaceChildren(...this.books(stands), ...stallBooks(this.day.gameStalls, this.stallSort, (c) => this.cells.push(c))); } else { this.table.replaceChildren(); this.fillRows(stands); }
     // The list stays in its place, so that an open choice of order is not shut by the clock.
     if (this.list.parentNode !== this.body || this.body.childNodes?.length !== 1) this.body.replaceChildren(this.list);
   }

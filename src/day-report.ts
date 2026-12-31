@@ -1,3 +1,4 @@
+import { gamesShare } from '@sim/core/games.ts';
 import { TUNABLES } from '@sim/tunables.ts';
 import type { CostLines, DayContext, DayResult, SatisfactionLine, SeasonResult } from '@sim/core/types.ts';
 import { formatCount, formatHour, formatMoney } from './format.ts';
@@ -24,6 +25,7 @@ export function dayIncome(day: DayResult): MoneyLine[] {
     { label: "The fair's own stands", amount: day.ownSales },
     { label: 'Chairlift', amount: day.grounds?.chairlift?.sales ?? 0 },
     { label: 'Dairy counter', amount: day.grounds?.dairy?.sales ?? 0 },
+    { label: 'Game stalls', amount: gamesShare(day.games ?? []) },
   ];
 }
 

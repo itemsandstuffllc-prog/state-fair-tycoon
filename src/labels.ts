@@ -108,7 +108,7 @@ export function shortText(short: readonly ShortZone[], quiet = false, found: rea
 /** Under the report of the last day on the grounds. That night has no morning there, so it says where the season has it. It says the same whatever will be found. */
 export const LAST_NIGHT = 'This was the last night of the fair. If anything is found after closing, the season page has it under this day.';
 
-/** The part of the season page with the books of every food stand: its name, what it says while they are worked out, and what it says when they cannot be fetched. */
+/** The part of the season page with the books of every food stand and game stall: its name, what it says while they are worked out, and what it says when they cannot be fetched. */
 export const SEASON_STANDS = { title: 'The stands this season', wait: 'Working out the books.', failed: 'The books could not be fetched. Close this part and open it again to try once more.' };
 
 /** The same bills in the report of a day on the grounds, which has them on the morning they are found. */
@@ -132,7 +132,7 @@ export const SATISFACTION_LABELS: Record<SatisfactionLine | RestroomLine | Fault
 export const REVENUE_LABELS: Record<keyof RevenueLines, string> = {
   gate: 'Gate', parking: 'Parking', foodCommission: 'Food commission', boothRent: 'Booth rent', rainGear: 'Rain gear', midwayShare: 'Share of rides',
   concerts: 'Concert tickets', sponsorship: 'Sponsors', rentals: 'Rentals', camping: 'Camping', rvFees: 'Vendor RV fees', ownStands: "The fair's own stands",
-  chairlift: 'Chairlift', dairy: 'Dairy counter', extras: 'Parade floats, projects and rentals',
+  chairlift: 'Chairlift', dairy: 'Dairy counter', extras: 'Parade floats, projects and rentals', games: 'Share of game stalls',
 };
 
 /** Names for the season's cost lines. */
@@ -151,6 +151,7 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
   hallsByCrowd: 'the best booths depend on the crowd', carnivalGuarantee: 'the bigger carnivals want a guarantee', coolingCapacity: 'cooling stations have a limit',
   shakedown: 'opening Wednesday is a small day with things to fix', overcharge: 'overcharging keeps guests away', nights: 'too few night officers can mean theft and damage after closing',
   calendar: 'most theme days cost more on hard and most managers run a calendar of their own',
+  games: 'the carnival gives the fair a share of what its game stalls sell',
 };
 
 /** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */
