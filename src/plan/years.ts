@@ -43,7 +43,7 @@ export interface Years {
 
 /** Follows one fair on from a season that has been played, with the simulation's own steps: the lender, the winter, the next season. `own` is held in every one. */
 export async function follow(first: SeasonRun, own: Plan | undefined, pause?: () => Promise<void>, signal?: AbortSignal, seasons = PLAN.years.seasons): Promise<Course> {
-  const bot = BOTS[first.settings.manager], held = (state: FairState, last: SeasonResult): Policy => withPlan(bot.policy(state, last), own);
+  const bot = BOTS[first.settings.manager], held = (state: FairState, last: SeasonResult): Policy => withPlan(bot.policy(state, last), own, state);
   const course: Course = { seasons: [first.season], names: [], ended: false, back: null, backByGrade: TIERS.map(() => null), dropped: 0 };
   let state = first.opening, season = first.season, policy = policyFor(first.settings, state);
   for (;;) {

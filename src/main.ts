@@ -3,7 +3,8 @@ import { dayAddress, keepAddress, planAddress, readDay, runAsked, seasonAddress,
 import { fairName } from './fair-name.ts';
 import { DayTable, el, seasonSummary } from './page.ts';
 import { HAND_LABELS, fairText, handLine, inspectionText, levelLine, planLine, walkText } from './labels.ts';
-import { inspectionPriceFor, playSeason } from './season-run.ts';
+import { fitted } from './plan/relief.ts';
+import { inspectionPriceFor, openFair, playSeason } from './season-run.ts';
 import { DEFAULT_SETTINGS, LEVEL_NAMES, MANAGERS, MAX_SEED, STARTS, inspectionFromUrl, levelSetting, parseSeed, sameSeason, startFromUrl } from './settings.ts';
 import { formatCount, formatMoney } from './format.ts';
 import type { Level } from '@sim/core/types.ts';
@@ -51,7 +52,7 @@ function showSettings(): void {
     get<HTMLAnchorElement>('grounds-link').href = dayAddress(settings, orders.at(-1)?.day ?? 0, orders);
     get<HTMLAnchorElement>('plan-link').href = planAddress(settings, orders);
   }
-  const own = planLine(plan, manager.value as ManagerId);
+  const own = planLine(fitted(plan, openFair({ ...DEFAULT_SETTINGS, ...fairPicked() })), manager.value as ManagerId);
   get('plan-note').textContent = own ?? '';
   get('plan-note').hidden = own === null;
   const note = get('hand-note');

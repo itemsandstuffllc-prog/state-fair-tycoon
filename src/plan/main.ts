@@ -11,6 +11,9 @@ import { busBill, busLot, gateWorth, otherTickets, parkingSpaces, scaleOf } from
 import type { Deal } from './facts.ts';
 import type { RateOutlook } from '../labels.ts';
 import { calendarTab } from './calendar.ts';
+import { comfortSeason } from './care.ts';
+import type { ComfortSeason } from './care.ts';
+import { comfortTab } from './comfort.ts';
 import { crewSeason } from './crews.ts';
 import type { CrewSeason } from './crews.ts';
 import { averageOf, ideasFor, inSlices, keyOf, playForecast } from './forecast.ts';
@@ -25,6 +28,7 @@ import { securityTab } from './security.ts';
 import { staffTab } from './staff.ts';
 import { PLAN, filled, ownParts, pricesOf, samePlan, stepLots, stepPrice, withPlan } from './plan.ts';
 import type { Plan, PricePart, Prices } from './plan.ts';
+import { fitted } from './relief.ts';
 import { menuPrices, standSeason } from './stands.ts';
 import type { StandSeason } from './stands.ts';
 import { setUpTabs, tabIn, withTab } from './tabs.ts';
@@ -35,10 +39,11 @@ import type { Years } from './years.ts';
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 const asked = readDay(location.search), given = asked.orders ?? [], base = asked.settings;
-const { plan: _, ...unplanned } = base;
-const opening = openFair(base), policy = policyFor(unplanned, opening), managers = pricesOf(policy), lot = busLot(opening);
-let prices = filled(base.plan, managers);
-const OPEN_TABS = ['prices', 'vendors', 'staff', 'security', 'calendar'];
+const { plan: asWritten, ...unplanned } = base;
+// What the fair has no use for is left out, so that nothing is shown as a choice that changes nothing.
+const opening = openFair(base), planned = fitted(asWritten, opening), policy = policyFor(unplanned, opening), managers = pricesOf(policy), lot = busLot(opening);
+let prices = filled(planned, managers);
+const OPEN_TABS = ['prices', 'vendors', 'staff', 'security', 'calendar', 'comfort'];
 let tab = tabIn(location.search, OPEN_TABS);
 
 /** What guests think the gate is worth. Concerts are part of it, so a bill of the player's counts. The rest of his plan is as it was before opening. */
@@ -47,7 +52,7 @@ const worthWith = ({ bill }: Prices['calendar']): number => gateWorth(opening, b
 /** The season with the prices as they stand. */
 const settings = (): Settings => { const plan = ownParts(prices, managers); return { ...unplanned, ...(plan ? { plan } : {}) }; };
 // The orders of the grounds page were given under the prices the page was opened with, so they are for no others.
-const same = (): boolean => samePlan(prices, base.plan, managers);
+const same = (): boolean => samePlan(prices, planned, managers);
 
 /** Sets some prices, and brings the page, its address and its links up to date. */
 function set(changed: Partial<Prices>): void {
@@ -70,13 +75,17 @@ const security = securityTab({
   look: (now) => look({ ...prices, security: now }, work.signal), years: async (now) => (await ahead({ ...prices, security: now }, work.signal)).years,
 });
 const calendar = calendarTab({
-  opening, manager: base.manager, managers: managers.calendar, policy: () => withPlan(policy, prices), set: (now) => set({ calendar: now }), orders: () => given.length > 0 && same(), shown,
+  opening, manager: base.manager, managers: managers.calendar, policy: () => withPlan(policy, prices, opening), set: (now) => set({ calendar: now }), orders: () => given.length > 0 && same(), shown,
   look: (now) => look({ ...prices, calendar: now }, work.signal), years: async (now) => (await ahead({ ...prices, calendar: now }, work.signal)).years,
   concerts: policy.concerts, worth: () => ({ mine: worthWith(prices.calendar), theirs: worthWith(managers.calendar) }), evenings: () => eveningsOf(base, prices), pause: () => pause(), again: () => expectSoon(0),
 });
+const comfort = comfortTab({
+  opening, policy, manager: base.manager, managers: managers.comfort, set: (now) => set({ comfort: now }), orders: () => given.length > 0 && same(), shown,
+  look: (now) => look({ ...prices, comfort: now }, work.signal), years: async (now) => (await ahead({ ...prices, comfort: now }, work.signal)).years,
+});
 
-/** The player's own prices, without the share of food sales, the crews, security and the calendar, which are the other tabs'. */
-const ownPrices = (): Plan | undefined => ownParts({ ...prices, commission: managers.commission, staff: managers.staff, security: managers.security, calendar: managers.calendar }, managers);
+/** The player's own prices, without the share of food sales, the crews, security, the calendar and comfort, which are the other tabs'. */
+const ownPrices = (): Plan | undefined => ownParts({ ...prices, commission: managers.commission, staff: managers.staff, security: managers.security, calendar: managers.calendar, comfort: managers.comfort }, managers);
 
 /** Builds the minus, the price and the plus of one part, and gives what brings them up to date. */
 function stepper(part: PricePart, note?: string): () => void {
@@ -121,6 +130,7 @@ function show(): void {
   staff.show(prices.staff);
   security.show(prices.security);
   calendar.show(prices.calendar);
+  comfort.show(prices.comfort);
   const worth = worthWith(prices.calendar), scale = scaleOf(prices.gatePrice, worth, levelOf(opening)), bars = get('scale');
   bars.style.setProperty('--at', String(scale.at));
   (bars.querySelector('[data-deal="good"]') as HTMLElement).style.width = `${scale.band[0] * 100}%`;
@@ -135,14 +145,14 @@ function show(): void {
   get('reset').setAttribute('aria-disabled', String(ownPrices() === undefined));
   get('orders').textContent = given.length === 0 ? '' : same() ? W.ordersKept : W.ordersLeft;
   const now = settings(), orders = same() ? given : [];
-  for (const id of ['run-link', 'rate-run-link', 'crew-run-link', 'guard-run-link', 'cal-run-link']) get<HTMLAnchorElement>(id).href = runAddress(now, orders);
-  for (const id of ['grounds-link', 'rate-grounds-link', 'crew-grounds-link', 'cal-grounds-link']) get<HTMLAnchorElement>(id).href = dayAddress(now, orders.at(-1)?.day ?? 0, orders);
+  for (const id of ['run-link', 'rate-run-link', 'crew-run-link', 'guard-run-link', 'cal-run-link', 'com-run-link']) get<HTMLAnchorElement>(id).href = runAddress(now, orders);
+  for (const id of ['grounds-link', 'rate-grounds-link', 'crew-grounds-link', 'cal-grounds-link', 'com-grounds-link']) get<HTMLAnchorElement>(id).href = dayAddress(now, orders.at(-1)?.day ?? 0, orders);
   // This one always opens the first day.
   get<HTMLAnchorElement>('guard-open').href = dayAddress(now, 0, orders);
 }
 
 /** What has been worked out for one plan. The seasons that were played are kept only until they have been followed over the years. */
-interface Known { season: Forecast; stands: StandSeason; crews: CrewSeason; nights: NightSeason; calendar: CalendarSeason; stage: StageSeason; runs: SeasonRun[] | null; years?: Years }
+interface Known { season: Forecast; stands: StandSeason; crews: CrewSeason; nights: NightSeason; calendar: CalendarSeason; stage: StageSeason; comfort: ComfortSeason; runs: SeasonRun[] | null; years?: Years }
 
 // By the prices of the plan. The seasons of a forecast are always the same, so it holds for as long as the page is open.
 const known = new Map<string, Known>();
@@ -152,7 +162,7 @@ let work = new AbortController(), waiting = 0, pause = inSlices(), first = true;
 async function look(at: Prices, signal: AbortSignal): Promise<Known> {
   const key = keyOf(at), had = known.get(key);
   if (had) return had;
-  const runs = await playForecast(base, at, pause, signal), found: Known = { season: averageOf(runs), stands: standSeason(runs), crews: crewSeason(runs), nights: nightSeason(runs), calendar: calendarSeason(runs), stage: stageSeason(runs), runs };
+  const runs = await playForecast(base, at, pause, signal), found: Known = { season: averageOf(runs), stands: standSeason(runs), crews: crewSeason(runs), nights: nightSeason(runs), calendar: calendarSeason(runs), stage: stageSeason(runs), comfort: comfortSeason(runs), runs };
   known.set(key, found);
   return found;
 }
@@ -184,14 +194,15 @@ function expectSoon(wait = PLAN.forecast.pause): void {
   else if (tab === 'staff') staff.busy(say);
   else if (tab === 'security') security.busy(say);
   else if (tab === 'calendar') calendar.busy(say);
+  else if (tab === 'comfort') comfort.busy(say);
   else { for (const id of ['forecast', 'years', 'idea-list']) get(id).setAttribute('aria-busy', 'true'); get('forecast-note').textContent = say; }
   waiting = window.setTimeout(() => {
     const began = performance.now();
     pause = inSlices();
     // For whoever times the page: the milliseconds until everything on the open tab was worked out.
-    (tab === 'vendors' ? vendors.expect(prices.commission) : tab === 'staff' ? staff.expect(prices.staff, signal) : tab === 'security' ? security.expect(prices.security, signal) : tab === 'calendar' ? calendar.expect(prices.calendar, signal) : expect(signal)).then(() => { page.dataset.all = (performance.now() - began).toFixed(0); }).catch((error: unknown) => {
+    (tab === 'vendors' ? vendors.expect(prices.commission) : tab === 'staff' ? staff.expect(prices.staff, signal) : tab === 'security' ? security.expect(prices.security, signal) : tab === 'calendar' ? calendar.expect(prices.calendar, signal) : tab === 'comfort' ? comfort.expect(prices.comfort, signal) : expect(signal)).then(() => { page.dataset.all = (performance.now() - began).toFixed(0); }).catch((error: unknown) => {
       if (signal.aborted) return;
-      get(tab === 'vendors' ? 'rate-expect-title' : tab === 'staff' ? 'crew-forecast-note' : tab === 'security' ? 'guard-forecast-note' : tab === 'calendar' ? 'cal-forecast-note' : 'forecast-note').textContent = W.failed;
+      get(tab === 'vendors' ? 'rate-expect-title' : tab === 'staff' ? 'crew-forecast-note' : tab === 'security' ? 'guard-forecast-note' : tab === 'calendar' ? 'cal-forecast-note' : tab === 'comfort' ? 'com-forecast-note' : 'forecast-note').textContent = W.failed;
       console.error(error);
     });
   }, wait);
@@ -199,7 +210,7 @@ function expectSoon(wait = PLAN.forecast.pause): void {
 
 /** Works out the forecast for the prices as they stand and shows it, then the years after it, and then does the same for the changes the player might make. */
 async function expect(signal: AbortSignal): Promise<void> {
-  const began = performance.now(), at = prices, parts = ownParts(at, managers), own = parts !== undefined, others = parts?.staff !== undefined || parts?.security !== undefined || parts?.calendar !== undefined, than = others ? W.theirPlan : at.commission === managers.commission ? W.theirPrices : W.theirAll;
+  const began = performance.now(), at = prices, parts = ownParts(at, managers), own = parts !== undefined, others = parts?.staff !== undefined || parts?.security !== undefined || parts?.calendar !== undefined || parts?.comfort !== undefined, than = others ? W.theirPlan : at.commission === managers.commission ? W.theirPrices : W.theirAll;
   const theirs = await look(managers, signal), mine = await look(at, signal);
   signal.throwIfAborted();
   const lines = forecastLines(mine.season, theirs.season, own, than), box = get('forecast'), took = (): string => (performance.now() - began).toFixed(0);
@@ -227,8 +238,8 @@ get('season-line').textContent = `${W.season} · ${fairText(base)} · ${W.seed} 
 get('standing').append(...[[W.cash, formatMoney(opening.cash)], [W.loan, formatMoney(opening.loan.payment)], [W.name, formatPercent(opening.reputation)]].map(([name, value]) => el('div', {}, el('dt', {}, name!), el('dd', {}, value!))));
 get('spaces').textContent = `${formatCount(parkingSpaces(opening, policy))} spaces.`;
 get('wristband-note').textContent = W.wristbandNote;
-for (const [id, text] of [['expect-title', W.expect], ['ideas-title', W.ideas], ['buses-title', W.buses], ['buses-note', W.busesNote], ['run-link', W.run], ['grounds-link', W.grounds], ['rate-run-link', W.run], ['rate-grounds-link', W.grounds], ['crew-run-link', W.run], ['crew-grounds-link', W.grounds], ['cal-run-link', W.run], ['cal-grounds-link', W.grounds], ['reset', W.reset]] as const) get(id).textContent = text;
-get('reset').addEventListener('click', () => { if (ownPrices()) set({ ...managers, commission: prices.commission, staff: prices.staff, security: prices.security, calendar: prices.calendar }); });
-setUpTabs(get('tabs'), [{ id: 'prices', name: W.tabs.prices, panel: get('prices') }, { id: 'vendors', name: W.tabs.vendors, panel: get('vendors') }, { id: 'staff', name: W.tabs.staff, panel: get('staff') }, { id: 'security', name: W.tabs.security, panel: get('security') }, { id: 'calendar', name: W.tabs.calendar, panel: get('calendar') }], tab, (id) => { tab = id; keep(); expectSoon(0); });
+for (const [id, text] of [['expect-title', W.expect], ['ideas-title', W.ideas], ['buses-title', W.buses], ['buses-note', W.busesNote], ['run-link', W.run], ['grounds-link', W.grounds], ['rate-run-link', W.run], ['rate-grounds-link', W.grounds], ['crew-run-link', W.run], ['crew-grounds-link', W.grounds], ['cal-run-link', W.run], ['cal-grounds-link', W.grounds], ['com-run-link', W.run], ['com-grounds-link', W.grounds], ['reset', W.reset]] as const) get(id).textContent = text;
+get('reset').addEventListener('click', () => { if (ownPrices()) set({ ...managers, commission: prices.commission, staff: prices.staff, security: prices.security, calendar: prices.calendar, comfort: prices.comfort }); });
+setUpTabs(get('tabs'), [{ id: 'prices', name: W.tabs.prices, panel: get('prices') }, { id: 'vendors', name: W.tabs.vendors, panel: get('vendors') }, { id: 'staff', name: W.tabs.staff, panel: get('staff') }, { id: 'security', name: W.tabs.security, panel: get('security') }, { id: 'calendar', name: W.tabs.calendar, panel: get('calendar') }, { id: 'comfort', name: W.tabs.comfort, panel: get('comfort') }], tab, (id) => { tab = id; keep(); expectSoon(0); });
 show();
 expectSoon(0);

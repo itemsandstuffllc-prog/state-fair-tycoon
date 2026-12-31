@@ -2,15 +2,17 @@ import { BOTS } from '@sim/bots.ts';
 import { ruleCosts, teenHours } from '@sim/core/nights.ts';
 import { newFair } from '@sim/core/offseason.ts';
 import { defaultPolicy } from '@sim/core/policy.ts';
-import type { Policy, StaffDepartment } from '@sim/core/types.ts';
+import type { FairState, Policy, StaffDepartment } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { DAY } from '../day/settings.ts';
 import data from './plan.json';
 import { SCHEDULE, calendarOf, fullCalendar, ownCalendar, readCalendar, scheduled, writeCalendar } from './schedule.ts';
 import type { Calendar, FullCalendar } from './schedule.ts';
+import { RELIEF, comforted, comfortOf, fullComfort, ownComfort, readComfort, writeComfort } from './relief.ts';
+import type { Comfort, FullComfort } from './relief.ts';
 import { stepped } from './step.ts';
 
-/** Every step, range and size of the planning page. The numbers live in plan.json: `steps` in dollars, `rate` in points of a food sale, `scale` as shares of what the gate is worth, `pause` and `slice` in milliseconds, `crews` as shares of the manager's own crew and as the figures from which a day is tight or short, `security` in officers, with `early` for the hours, counted from opening, at which beer and the fair stop when the player has them stop early. `lots`, the most bus lots on a day, is the limit of the changes panel on the grounds. The lowest rate is the simulation's own floor. `calendar` is told of in schedule.ts. */
+/** Every step, range and size of the planning page. The numbers live in plan.json: `steps` in dollars, `rate` in points of a food sale, `scale` as shares of what the gate is worth, `pause` and `slice` in milliseconds, `crews` as shares of the manager's own crew and as the figures from which a day is tight or short, `security` in officers, with `early` for the hours, counted from opening, at which beer and the fair stop when the player has them stop early. `lots`, the most bus lots on a day, is the limit of the changes panel on the grounds. The lowest rate is the simulation's own floor. `calendar` is told of in schedule.ts and `comfort` in relief.ts. */
 export const PLAN = { ...data, rate: { ...data.rate, least: T.balance.commissionFloor * 100 }, calendar: SCHEDULE, lots: DAY.steps.lots };
 
 /** One of the seasonal crews whose size the player sets, by the simulation's own name for it. */
@@ -79,10 +81,12 @@ export interface Plan {
   security?: Security;
   /** Theme days, food deal days, the closing show, the concerts and the parade. */
   calendar?: Calendar;
+  /** Cooling stations, portable restroom units and restroom attendants. */
+  comfort?: Comfort;
 }
 
 /** A plan with nothing left to the manager, as the page shows it. */
-export type Prices = Required<Omit<Plan, 'security' | 'calendar'>> & { security: FullSecurity; calendar: FullCalendar };
+export type Prices = Required<Omit<Plan, 'security' | 'calendar' | 'comfort'>> & { security: FullSecurity; calendar: FullCalendar; comfort: FullComfort };
 
 /** The parts of a plan that are one price for the season. */
 export type PricePart = keyof typeof PLAN.steps;
@@ -219,24 +223,28 @@ export const stepNight = (officers: number, way: -1 | 1): number => stepped(PLAN
 /** The price of a food deal one step down or up. It stops at the manager's own as the prices do. */
 export const stepDeal = (price: number, way: -1 | 1, managers: number): number => stepped(PLAN.calendar.deal, price, way, managers);
 
+/** The cooling stations of a zone one step down or up, and its portable restroom units. */
+export const stepStations = (stations: number, way: -1 | 1): number => stepped(RELIEF.stations, stations, way, stations);
+export const stepUnits = (units: number, way: -1 | 1, managers: number): number => stepped(RELIEF.units, units, way, managers);
+
 /** The things of this plan as a manager's own policy has them. His crews are the normal ones, so none has a size of the player's. */
 export const pricesOf = (policy: Policy): Prices => {
   const { gatePrice, parkingPrice, wristband, parkAndRide, commission } = policy;
-  return { gatePrice, parkingPrice, wristband, parkAndRide: [...parkAndRide], commission, staff: {}, security: securityOf(policy), calendar: calendarOf(policy) };
+  return { gatePrice, parkingPrice, wristband, parkAndRide: [...parkAndRide], commission, staff: {}, security: securityOf(policy), calendar: calendarOf(policy), comfort: comfortOf(policy) };
 };
 
 /** The manager's crews with the player's sizes over them. The simulation counts a crew as a share of a full-size fair's. */
 const sized = (managers: Policy['staff'], staff: Crews): Policy['staff'] => ({ ...managers, ...Object.fromEntries(CREWS.map((crew) => [crew, managers[crew] * PLAN.crews.share[sizeOf(staff, crew)]])) });
 
-/** A policy with the player's parts over it. Nothing else in it changes, and without a plan it is the same policy. */
-export function withPlan(policy: Policy, plan: Plan | undefined): Policy {
+/** A policy with the player's parts over it. Nothing else in it changes, and without a plan it is the same policy. A plan with attendants of the player's needs the `fair` too, whose open restrooms they are counted by. */
+export function withPlan(policy: Policy, plan: Plan | undefined, fair?: Pick<FairState, 'restrooms'>): Policy {
   if (!plan) return policy;
-  const { parkAndRide, staff, security, calendar, ...prices } = plan, set = Object.fromEntries(Object.entries(prices).filter(([, v]) => v !== undefined));
-  return { ...policy, ...set, ...(parkAndRide ? { parkAndRide: [...parkAndRide] } : {}), ...(staff ? { staff: sized(policy.staff, staff) } : {}), ...(security ? guarded(policy, security) : {}), ...(calendar ? scheduled(policy, calendar) : {}) };
+  const { parkAndRide, staff, security, calendar, comfort, ...prices } = plan, set = Object.fromEntries(Object.entries(prices).filter(([, v]) => v !== undefined));
+  return { ...policy, ...set, ...(parkAndRide ? { parkAndRide: [...parkAndRide] } : {}), ...(staff ? { staff: sized(policy.staff, staff) } : {}), ...(security ? guarded(policy, security) : {}), ...(calendar ? scheduled(policy, calendar) : {}), ...(comfort ? comforted(policy, comfort, fair) : {}) };
 }
 
 /** What a plan comes to with the manager's prices in the gaps. */
-export const filled = (plan: Plan | undefined, managers: Prices): Prices => ({ ...managers, ...plan, security: fullSecurity(plan?.security, managers.security), calendar: fullCalendar(plan?.calendar, managers.calendar) });
+export const filled = (plan: Plan | undefined, managers: Prices): Prices => ({ ...managers, ...plan, security: fullSecurity(plan?.security, managers.security), calendar: fullCalendar(plan?.calendar, managers.calendar), comfort: fullComfort(plan?.comfort, managers.comfort) });
 
 /** The parts of some prices that are not the manager's own, or nothing when they all are. */
 export function ownParts(prices: Prices, managers: Prices): Plan | undefined {
@@ -249,17 +257,19 @@ export function ownParts(prices: Prices, managers: Prices): Plan | undefined {
   if (security) own.security = security;
   const calendar = ownCalendar(prices.calendar, managers.calendar);
   if (calendar) own.calendar = calendar;
+  const comfort = ownComfort(prices.comfort, managers.comfort);
+  if (comfort) own.comfort = comfort;
   return Object.keys(own).length > 0 ? own : undefined;
 }
 
 /** Whether two plans come to the same prices under a manager. */
 export const samePlan = (a: Plan | undefined, b: Plan | undefined, managers: Prices): boolean => ownParts(filled(a, managers), filled(b, managers)) === undefined;
 
-/** Writes a plan for a page's address: a letter and a number for each part, such as g11-p12-w38-b000200000020-c12.5, and s with a letter for the size of each crew, such as slnf. Security follows in up to four parts: d14 for the day patrol, n3.x.20.x.x.0 for the night officers by zone, ke, kb or kh for an even weighting, the balanced manager's or the heavier one and rxx1xxx0 for the rules, 1 for on and 0 for off, with an x wherever the manager decides. h20 has the chaperone rule start at 20:00, and t21 is a teen curfew from 21:00, with t0 for none. Without them the chaperone rule starts at 18:00 and there is no curfew. The calendar comes last, as writeCalendar has it. Empty when there is none. */
+/** Writes a plan for a page's address: a letter and a number for each part, such as g11-p12-w38-b000200000020-c12.5, and s with a letter for the size of each crew, such as slnf. Security follows in up to four parts: d14 for the day patrol, n3.x.20.x.x.0 for the night officers by zone, ke, kb or kh for an even weighting, the balanced manager's or the heavier one and rxx1xxx0 for the rules, 1 for on and 0 for off, with an x wherever the manager decides. h20 has the chaperone rule start at 20:00, and t21 is a teen curfew from 21:00, with t0 for none. Without them the chaperone rule starts at 18:00 and there is no curfew. The calendar follows, as writeCalendar has it, and comfort comes last, as writeComfort does. Empty when there is none. */
 export function writePlan(plan: Plan | undefined): string {
   if (!plan) return '';
   const parts = PRICE_PARTS.flatMap((part) => (plan[part] === undefined ? [] : [`${LETTERS[part]}${plan[part]}`]));
-  return [...parts, ...(plan.parkAndRide ? [`${LETTERS.parkAndRide}${plan.parkAndRide.join('')}`] : []), ...(plan.commission === undefined ? [] : [`${LETTERS.commission}${pointsOf(plan.commission)}`]), ...(Object.keys(ownCrews(plan.staff)).length === 0 ? [] : [`${LETTERS.staff}${CREWS.map((crew) => SIZE_LETTERS[sizeOf(plan.staff, crew)]).join('')}`]), ...writeSecurity(plan.security), ...writeCalendar(plan.calendar)].join('-');
+  return [...parts, ...(plan.parkAndRide ? [`${LETTERS.parkAndRide}${plan.parkAndRide.join('')}`] : []), ...(plan.commission === undefined ? [] : [`${LETTERS.commission}${pointsOf(plan.commission)}`]), ...(Object.keys(ownCrews(plan.staff)).length === 0 ? [] : [`${LETTERS.staff}${CREWS.map((crew) => SIZE_LETTERS[sizeOf(plan.staff, crew)]).join('')}`]), ...writeSecurity(plan.security), ...writeCalendar(plan.calendar), ...writeComfort(plan.comfort)].join('-');
 }
 
 function writeSecurity({ day, night, weight, rules, chaperoneHour, curfew }: Security = {}): string[] {
@@ -294,7 +304,7 @@ function readSecurity(security: Security, letter: string | undefined, rest: stri
 
 /** Reads a plan back from an address. What makes no sense is left out, and what is out of range or between two steps is held to them. */
 export function readPlan(text: string): Plan | undefined {
-  const plan: Plan = {}, security: Security = {}, calendar: Calendar = {};
+  const plan: Plan = {}, security: Security = {}, calendar: Calendar = {}, comfort: Comfort = {};
   for (const said of text.split('-')) {
     const letter = said[0], rest = said.slice(1), part = PRICE_PARTS.find((p) => LETTERS[p] === letter), number = /^\d{1,6}(\.\d{1,2})?$/.test(rest);
     if (part && plan[part] === undefined && number) plan[part] = heldPrice(part, Number(rest));
@@ -303,10 +313,11 @@ export function readPlan(text: string): Plan | undefined {
     else if (letter === LETTERS.staff && !plan.staff && rest.length === CREWS.length) {
       const sizes = [...rest].map((l) => SIZES.find((size) => SIZE_LETTERS[size] === l));
       if (sizes.every((size) => size !== undefined)) plan.staff = ownCrews(Object.fromEntries(CREWS.map((crew, i) => [crew, sizes[i]!])));
-    } else { readSecurity(security, letter, rest); readCalendar(calendar, letter, rest); }
+    } else { readSecurity(security, letter, rest); readCalendar(calendar, letter, rest); readComfort(comfort, letter, rest); }
   }
   if (Object.keys(security).length > 0) plan.security = security;
   if (Object.keys(calendar).length > 0) plan.calendar = calendar;
+  if (Object.keys(comfort).length > 0) plan.comfort = comfort;
   if (plan.staff && Object.keys(plan.staff).length === 0) delete plan.staff;
   return Object.keys(plan).length > 0 ? plan : undefined;
 }

@@ -34,8 +34,8 @@ describe('the address of the planning page\'s button', () => {
     for (const other of [seasonAddress(S, ORDERS), planAddress(S, ORDERS)]) expect(runAsked(query(other))).toBe(false);
     for (const no of ['', '?run', '?run=0', '?run=yes']) expect(runAsked(no), no).toBe(false);
   });
-  it('is on all five of its buttons, and on no other page', () => {
-    expect(source('/src/plan/main.ts')).toContain("for (const id of ['run-link', 'rate-run-link', 'crew-run-link', 'guard-run-link', 'cal-run-link']) get<HTMLAnchorElement>(id).href = runAddress(now, orders);");
+  it('is on all six of its buttons, and on no other page', () => {
+    expect(source('/src/plan/main.ts')).toContain("for (const id of ['run-link', 'rate-run-link', 'crew-run-link', 'guard-run-link', 'cal-run-link', 'com-run-link']) get<HTMLAnchorElement>(id).href = runAddress(now, orders);");
     expect(source('/src/grounds/main.ts')).not.toMatch(/runAddress|run=1/);
   });
 });

@@ -19,6 +19,10 @@ import { SCHEDULE } from './plan/schedule.ts';
 import { sold, ticketFacts } from './plan/stage.ts';
 import type { Evening, StageIdea, StageSeason } from './plan/stage.ts';
 import type { Calendar, Card, FullCalendar, OnTheDay } from './plan/schedule.ts';
+import { RELIEF } from './plan/relief.ts';
+import type { Comfort, DayKind, FullComfort } from './plan/relief.ts';
+import { waitMark } from './plan/care.ts';
+import type { ComfortBill, ComfortFacts, ComfortIdea, ComfortSeason, ZoneWait } from './plan/care.ts';
 import type { CalendarBill, CalendarIdea, CalendarSeason, CardFacts, DealFacts, ShowFacts } from './plan/events.ts';
 import type { Crew, FullSecurity, NightRule, Plan, PricePart, Security, Size, TeenRules, Weighting } from './plan/plan.ts';
 import type { FoodRow, GradeList, RateRules, StandSeason } from './plan/stands.ts';
@@ -259,7 +263,7 @@ export const CHANGE_LABELS = {
 /** The words on the planning page. */
 export const PLAN_LABELS = {
   title: 'Before opening', season: 'Season one', seed: 'Seed', cash: 'Cash', loan: 'Loan payment after day 12', name: "The fair's name", later: 'later',
-  tabs: { prices: 'Prices', vendors: 'Vendors', staff: 'Staff', security: 'Security', calendar: 'Calendar' },
+  tabs: { prices: 'Prices', vendors: 'Vendors', staff: 'Staff', security: 'Security', calendar: 'Calendar', comfort: 'Comfort' },
   parts: { gatePrice: 'Gate price', parkingPrice: 'Parking', wristband: 'Ride wristband' } satisfies Record<PricePart, string>,
   /** How a stepper's buttons name the price they change. */
   spoken: { gatePrice: 'Gate price', parkingPrice: 'Parking price', wristband: 'Wristband price' } satisfies Record<PricePart, string>,
@@ -269,7 +273,7 @@ export const PLAN_LABELS = {
   buses: 'Park and ride', busesNote: 'Guests park free and ride a bus in. Press a day to change its lots.', off: 'Off', lot: 'lot', lots: 'lots',
   expect: 'What to expect', visitors: 'Visitors this season', money: 'Money before the loan payment', satisfaction: 'Guest satisfaction', nameAfter: "The fair's name after the season", fullDays: 'Days the parking lots fill', notCounted: 'Your orders on the grounds are not counted.', none: 'None', hardly: 'Hardly ever',
   working: 'Working it out.', again: 'Working it out again.', failed: 'The forecast stopped because of an error.', ideas: 'If you change it',
-  reset: "Use the manager's prices", theirPrices: "with the manager's prices", theirAll: "with the manager's prices and rate", theirSizes: "with the manager's sizes", theirSecurity: "with the manager's security", theirCalendar: "with the manager's calendar", theirPlan: 'with everything left to the manager', these: 'at these prices', yourPlan: 'with your plan', run: 'Run the season', grounds: 'See the grounds',
+  reset: "Use the manager's prices", theirPrices: "with the manager's prices", theirAll: "with the manager's prices and rate", theirSizes: "with the manager's sizes", theirSecurity: "with the manager's security", theirCalendar: "with the manager's calendar", theirComfort: "with the manager's comfort plan", theirPlan: 'with everything left to the manager', these: 'at these prices', yourPlan: 'with your plan', run: 'Run the season', grounds: 'See the grounds',
   ordersKept: 'The orders you gave on the grounds are part of this season.',
   ordersLeft: 'The orders you gave on the grounds belong to other choices than these, so this season leaves them out. Set them back and they return.',
 };
@@ -392,13 +396,13 @@ export const forecastSpoken = (lines: readonly Line[]): string => lines.map(({ l
 /** Which choices of a season are the player's own, or null when the manager has set them all. */
 export function planLine(plan: Plan | undefined, manager: ManagerId): string | null {
   if (!plan) return null;
-  const { gatePrice, parkingPrice, wristband, parkAndRide, commission, staff, security, calendar }: Plan = plan, days = parkAndRide?.filter((n) => n > 0).length;
+  const { gatePrice, parkingPrice, wristband, parkAndRide, commission, staff, security, calendar, comfort }: Plan = plan, days = parkAndRide?.filter((n) => n > 0).length;
   const said = [
     ...(gatePrice === undefined ? [] : [`gate ${formatPrice(gatePrice)}`]), ...(parkingPrice === undefined ? [] : [parkingPrice === 0 ? 'free parking' : `parking ${formatMoney(parkingPrice)}`]),
     ...(wristband === undefined ? [] : [`wristband ${formatMoney(wristband)}`]), ...(days === undefined ? [] : [days === 0 ? 'no bus lots' : `bus lots on ${days} ${days === 1 ? 'day' : 'days'}`]),
     ...(commission === undefined ? [] : [`${rateText(commission)} of food sales`]),
     ...CREWS.flatMap((crew) => (sizeOf(staff, crew) === 'normal' ? [] : [crewName(crew, sizeOf(staff, crew))])),
-    ...securityChoices(security), ...calendarChoices(calendar),
+    ...securityChoices(security), ...calendarChoices(calendar), ...comfortChoices(comfort),
   ];
   return said.length === 0 ? null : `Your choices: ${said.join(', ')}. The ${MANAGERS[manager].toLowerCase()} manager decides the rest.`;
 }
@@ -1202,4 +1206,164 @@ export function seasonConcertLine({ days }: Pick<SeasonResult, 'days'>): string 
 export function seasonParadeLine({ days, extras }: Pick<SeasonResult, 'days' | 'extras'>): string | null {
   const booked = days.filter((d) => (d.extras?.paradeCost ?? 0) > 0), floats = extras?.income.floats ?? 0;
   return booked.length === 0 ? null : `The parade went out on ${booked.filter((d) => d.extras!.parade).length} of ${times(booked.length, 'day')}. It cost ${formatMoney(extras!.costs.parade)}${floats === 0 ? '' : `, and the sponsors of its floats paid ${formatMoney(floats)}`}.`;
+}
+
+const { cooling: COOL, restrooms: ROOMS, shade: SHADE, weather: { hotShiftHours: HEAT } } = TUNABLES;
+
+/** The words on the Comfort tab. The heat is told plainly: how long guests stay, and how many needed help. */
+export const COMFORT_LABELS = {
+  cooling: 'Cooling stations', coolingNote: 'A misting tent with free water. Set how many each zone has.', runs: 'When the stations run', hotOnly: 'Hot days only', daily: 'Every day', station: 'station', stations: 'stations',
+  less: 'One cooling station fewer', more: 'One cooling station more', indoors: 'Indoors', outdoors: 'Outdoors', managers: 'manager',
+  restrooms: 'Restrooms', restroomsNote: 'Portable units are rented for the whole season.', zone: 'Zone', units: 'Portable units', week: 'Weekdays', weekend: 'Weekend days', peak: 'Longest wait', fewerUnits: 'Fewer portable units', moreUnits: 'More portable units', noWait: 'No wait',
+  marks: { short: 'Short', some: 'Slow', long: 'Long' } satisfies Record<ReturnType<typeof waitMark>, string>,
+  attendants: 'Restroom attendants', kinds: { week: 'Weekdays, Monday to Friday', weekend: 'Saturdays and Sundays' } satisfies Record<DayKind, string>, fewer: 'fewer attendants', extra: 'more attendants',
+  hotDays: 'Hot days in a season', stay: 'How long a guest stays on a hot day', heat: 'Points off for the heat on a hot day', help: 'Guests who needed help in the heat', wait: 'Longest restroom wait at weekends', left: 'Guests who go home over restroom lines', clean: 'How clean the restrooms are',
+  bill: 'Comfort this season', setup: 'Setting up the stations', running: 'Running the stations', all: 'All of it', ideasNote: 'This season only. What you choose is followed over the years under What to expect.', these: 'with this comfort plan', reset: "Use the manager's comfort plan",
+};
+
+/** What a cooling station costs and does, and what the shade of a fair does beside it, in the simulation's own numbers. */
+export function coolingLines({ shade }: Pick<ComfortFacts, 'shade'>): string[] {
+  const places = shade ? shade.reduce((a, b) => a + b, 0) : 0, most = shade ? shade.indexOf(Math.max(...shade)) : 0;
+  return [
+    `A station costs ${formatMoney(COOL.setup)} to set up for the season and ${formatMoney(COOL.dailyCost)} for each day it runs.`,
+    `On a hot day it takes about ${hundred(COOL.maxRelief)}% of the heat off up to ${formatCount(COOL.guestsPerStation)} guests in its zone at a time. They stay longer, fewer need help in the heat, and they take fewer points off. A second station in a zone helps only while more guests than that are there.`,
+    `Its water is free, so on a hot day the guests it serves buy about ${hundred(COOL.drinkLoss)}% fewer drinks.`,
+    'On any other day it does nothing for guests, so stations that run every day only cost more.',
+    ...(shade ? [`Shade does part of the same work for nothing. This fair has ${formatCount(places)} shaded places, most of them in ${ZONE_LABELS[most]!}, and from ${atHour(HEAT[0])} to ${atHour(HEAT[1])} on a hot day about ${inTen(SHADE.seek)} guests outdoors look for one. They feel less of the heat but buy less while they rest. Shade and a station in the same zone help less than the two would apart.`] : []),
+  ];
+}
+
+/** What stands under the name of a zone in the list of stations: whether it is indoors, and its shaded places where the simulation counts them. */
+export function zoneCover(zone: number, { shade }: Pick<ComfortFacts, 'shade'>): string {
+  if (TUNABLES.zones.indoor[zone]) return COMFORT_LABELS.indoors;
+  return shade ? `${COMFORT_LABELS.outdoors}, ${formatCount(shade[zone]!)} shaded places` : COMFORT_LABELS.outdoors;
+}
+
+/** The hot days that the forecast seasons had. */
+export const hotDaysLine = ({ hot: { days, seasons, least, most } }: Pick<ComfortSeason, 'hot'>): string =>
+  `The ${seasons} forecast seasons had ${formatCount(days)} hot days between them, from ${least === 0 ? 'none' : least} to ${most} in a season.`;
+
+/** Whose the stations, the units or the attendants are. */
+export const whoseComfort = (own: boolean, what: 'stations' | 'units' | 'attendants', manager: ManagerId): string => (own ? `Your ${what}.` : `${managerOf(manager)} ${what}.`);
+
+/** The restroom buildings of a zone. */
+export const buildingsText = ({ open, all }: { open: number; all: number }): string => (all === 0 ? 'No restroom building' : `${open} of ${all} restroom ${all === 1 ? 'building' : 'buildings'} open`);
+
+/** What a portable unit costs and does, how the lines go and how they are read, in the simulation's own numbers. */
+export function restroomLines({ open, all }: Pick<ComfortFacts, 'open' | 'all'>): string[] {
+  const { some: slow, long } = RELIEF.wait;
+  return [
+    ...(open < all ? [`${formatCount(all - open)} of the fair's ${formatCount(all)} restroom buildings are closed. Reopening one is work for a winter.`] : []),
+    `A portable unit costs ${formatMoney(ROOMS.unitRent)} for the season. In each zone at least one in ${Math.round(1 / ROOMS.accessibleShare)} has to be an accessible unit, at ${formatMoney(ROOMS.accessibleRent)}. Those are counted in your number.`,
+    `A unit serves about ${ROOMS.visitsPerPortable} visits an hour, and a restroom building about ${formatCount(ROOMS.fixtures * ROOMS.visitsPerFixture)}. Guests like a clean building better than any unit, so more units than the lines need cost points as well as money.`,
+    `When a zone is full, guests walk to the zones next to it, so units in one zone can shorten the lines in others. They stand in line for up to ${ROOMS.patience} minutes. Then they give up, and about ${hundred(ROOMS.goHome)} in 100 of those go home.`,
+    `A wait is the walk to another zone and the line, in the worst hour of a day, on average over the forecast seasons with your whole plan. The last column is the day and hour at which it is longest. A wait is slow from ${slow} minutes and long from ${long}.`,
+  ];
+}
+
+/** At a fair whose restrooms the simulation does not look at: that they are all open, and that there is nothing to set. */
+export const noRestroomsText = ({ open, all }: Pick<ComfortFacts, 'open' | 'all'>): string =>
+  `${open === all ? 'All' : `${formatCount(open)} of the`} ${formatCount(all)} restroom buildings of this fair are open. The game counts no restroom lines here, so there are no units to rent and no attendants to set.`;
+
+/** How many units are rented in all, and for how much. */
+export const unitsText = ({ units, accessible, rent }: { units: number; accessible: number; rent: number }): string => (units === 0 ? 'No portable units.' : `${formatCount(units)} units, ${accessible} of them accessible: ${formatMoney(rent)} for the season.`);
+
+const waitMinutes = (x: number): string => (Math.round(x) === 0 ? COMFORT_LABELS.noWait : `${Math.round(x)} min`);
+
+/** The waits of a zone as its cells have them: on a weekday, on a weekend day, and the longest of the season with its day and hour. */
+export function waitCells({ week, weekend, peak }: ZoneWait): { minutes: number; text: string; when: string }[] {
+  return [{ minutes: week, when: '' }, { minutes: weekend, when: '' }, { minutes: peak.minutes, when: Math.round(peak.minutes) === 0 ? '' : `${dayText(peak.day).short}, ${atHour(peak.hour)}` }].map((cell) => ({ ...cell, text: waitMinutes(cell.minutes) }));
+}
+
+/** What an attendant costs and does. */
+export const attendantLines = (): string[] => [
+  `An attendant costs ${formatMoney(TUNABLES.staff.wage * TUNABLES.staff.hoursPerDay)} a day. Together they keep all the open restroom buildings clean, not those of one zone. Units are cleaned as part of their rent.`,
+  'With too few the buildings get dirty, and guests take points off. Once every building stays clean, more attendants do nothing.',
+];
+
+const cleanText = (clean: number): string => `about ${hundred(clean)} of 100`;
+
+/** How clean the restrooms were in the forecast seasons on each kind of day. */
+export const conditionLine = ({ condition: { week, weekend } }: NonNullable<ComfortSeason['restrooms']>): string => `In the forecast the buildings are at ${cleanText(week)} on weekdays and ${cleanText(weekend)} on weekend days, where 100 is spotless. That is counted for the whole fair.`;
+
+/** How many attendants work on a day, and what they cost. */
+export const attendantsText = (people: number, pay: number): string => `${formatMoney(pay)} a day${people === 0 ? '. Nobody cleans the restrooms' : ''}.`;
+
+/** Hours as people say them, to the nearest five minutes, for example about 3 hours 45 minutes. */
+export function hoursText(hours: number): string {
+  const all = Math.round(hours * 12) * 5, h = Math.floor(all / 60), m = all % 60;
+  return `about ${h} ${h === 1 ? 'hour' : 'hours'}${m === 0 ? '' : ` ${m} minutes`}`;
+}
+
+/** What the player set of comfort, for the line on the season page. */
+function comfortChoices({ stations, daily, units, attendants }: Comfort = {}): string[] {
+  const zones = (list: readonly (number | null)[]): string => times(list.filter((n) => n !== null).length, 'zone'), people = (kind: DayKind, when: string): string[] => { const n = attendants?.[kind]; return n ? [`${formatCount(Math.abs(n))} ${n > 0 ? 'more' : 'fewer'} restroom ${Math.abs(n) === 1 ? 'attendant' : 'attendants'} ${when}`] : []; };
+  const said = [
+    ...(stations ? [`cooling stations set in ${zones(stations)}`] : []), ...(daily === undefined ? [] : [daily ? 'cooling every day' : 'cooling on hot days only']),
+    ...(units ? [`portable restroom units set in ${zones(units)}`] : []), ...people('week', 'on weekdays'), ...people('weekend', 'at weekends'),
+  ];
+  return said.length === 0 ? [] : [`comfort (${said.join(', ')})`];
+}
+
+/** What the Comfort tab needs of a forecast. */
+export interface ComfortOutlook { season: Forecast; comfort: ComfortSeason }
+
+const waitText = (x: number): string => (Math.round(x) === 0 ? 'none' : `about ${Math.round(x)} ${Math.round(x) === 1 ? 'minute' : 'minutes'}`);
+const helpText = (n: number): string => (n < 0.5 ? 'hardly any' : `about ${formatCount(n)}`);
+
+/** What to expect with comfort as it is: the hot days, what the heat does on them, the restrooms where the simulation counts them, and then the score and the money as the other tabs have them. */
+export function comfortLines(mine: ComfortOutlook, theirs: ComfortOutlook, own: boolean): Line[] {
+  const C = COMFORT_LABELS, than = PLAN_LABELS.theirComfort, a = mine.comfort, b = theirs.comfort, rooms = a.restrooms, others = b.restrooms, shared = forecastLines(mine.season, theirs.season, own, than), size = RELIEF.round.left;
+  const line = (label: string, text: string, other: string, note = ''): Line => ({ label, text, note: [note, !own ? '' : text === other ? `The same as ${than}.` : `${capital(than)}: ${other}.`].filter((n) => n !== '').join(' ') }), leftText = (n: number): string => (near(n, size) === 0 ? 'hardly any' : `about ${formatCount(near(n, size))}`);
+  return [
+    { label: C.hotDays, text: `about ${(a.hot.days / a.hot.seasons).toFixed(1).replace('.0', '')}`, note: `From ${a.hot.least === 0 ? 'none' : a.hot.least} to ${a.hot.most} in the forecast seasons.` },
+    line(C.stay, hoursText(a.stay), hoursText(b.stay)), line(C.heat, pointsText(a.heat), pointsText(b.heat)), line(C.help, `${helpText(a.help)} a season`, `${helpText(b.help)} a season`, `Each time costs the fair about ${formatMoney(COOL.illnessCost)}.`),
+    ...(rooms && others ? [
+      line(C.wait, waitText(rooms.zones[rooms.worst]!.weekend), waitText(others.zones[others.worst]!.weekend), Math.round(rooms.zones[rooms.worst]!.weekend) === 0 ? '' : `${capital(ZONE_NAMES[rooms.worst]!.in)}, in the worst hour.`), line(C.left, leftText(rooms.left), leftText(others.left)),
+      line(C.clean, cleanText(rooms.condition.all), cleanText(others.condition.all), `Worst on ${dayText(rooms.condition.low.day).long}: ${cleanText(rooms.condition.low.clean)}.`),
+    ] : []),
+    ...[PLAN_LABELS.satisfaction, PLAN_LABELS.money].map((label) => shared.find((l) => l.label === label)!),
+  ];
+}
+
+/** Where the Comfort tab's forecast comes from, and what happens to the plan over the years. */
+export const comfortNote = (season: Forecast, manager: ManagerId, orders = false): string => `${forecastNote(season, manager, orders)} Over the years a number you set stays as it is. The rest is the manager's to change.`;
+
+/** What comfort costs the season, line by line, on average as the books of the forecast seasons have it. */
+export function comfortBill(mine: ComfortBill, theirs: ComfortBill, { daily, stations }: Pick<FullComfort, 'daily' | 'stations'>, own: boolean): Line[] {
+  const C = COMFORT_LABELS, note = (a: number, b: number): string => { const by = Math.round(a - b); return !own || by === 0 ? '' : `${formatMoney(Math.abs(by))} ${by > 0 ? 'more' : 'less'} than ${PLAN_LABELS.theirComfort}.`; };
+  return [
+    { label: C.setup, text: formatMoney(mine.setup), note: note(mine.setup, theirs.setup) },
+    { label: C.running, text: formatMoney(mine.running), note: [stations.every((n) => n === 0) ? '' : daily ? `On all ${NIGHTS} days.` : 'It follows the number of hot days.', note(mine.running, theirs.running)].filter((n) => n !== '').join(' ') },
+    ...(mine.units === null || mine.attendants === null ? [] : [{ label: C.units, text: formatMoney(mine.units), note: note(mine.units, theirs.units ?? 0) }, { label: C.attendants, text: formatMoney(mine.attendants), note: note(mine.attendants, theirs.attendants ?? 0) }]),
+    { label: C.all, text: formatMoney(mine.all), note: note(mine.all, theirs.all) },
+  ];
+}
+
+/** What one change to comfort would do this season, against the plan as it stands: visitors, money and score, and then the figure that it is there to move. */
+export function comfortIdeaText({ id, zone, more }: ComfortIdea, changed: ComfortOutlook, now: ComfortOutlook): { title: string; lines: string[] } {
+  const a = changed.comfort, b = now.comfort, goes = (from: string, to: string): string => (from === to ? `${to}, as now` : `from ${from} to ${to}`), where = ZONE_NAMES[zone]!.in;
+  const heat = `${COMFORT_LABELS.heat}: ${goes(pointsText(b.heat), pointsText(a.heat))}.`;
+  const title = { every: 'A cooling station in every zone.', none: 'No cooling stations.', units: `${more} more portable units ${where}.`, attendants: `${more} more attendants on weekend days.` }[id];
+  const moved = { every: () => heat, none: () => heat, units: () => `Longest wait there on a weekend day: ${goes(waitText(b.restrooms!.zones[zone]!.weekend), waitText(a.restrooms!.zones[zone]!.weekend))}.`, attendants: () => `How clean the restrooms are then: ${goes(cleanText(b.restrooms!.condition.weekend).replace(' of 100', ''), cleanText(a.restrooms!.condition.weekend))}.` }[id]();
+  return { title, lines: [seasonChange(changed.season, now.season), moved] };
+}
+
+/** What the report of a day says of the heat and of the restrooms, from the day's own figures. Each only where the simulation counts it. */
+export function dayComfortLines({ weather, heatEvents, coolingCost, satisfactionLines: { heat }, grounds }: DayResult): string[] {
+  const { left: size, exits } = RELIEF.round, rooms = grounds?.restrooms, waits = rooms?.waits.map((hours) => Math.max(...hours)) ?? [], minutes = Math.max(0, ...waits), zone = waits.indexOf(minutes);
+  const early = near(grounds?.heatExits ?? 0, exits), left = near(rooms?.leftEarly ?? 0, size);
+  return [
+    ...(weather === 'hot' ? [`It was a hot day. ${early > 0 ? `About ${formatCount(early)} guests went home early because of the heat. ` : ''}Guests who needed help in the heat: ${helpText(heatEvents)}. ${coolingCost > 0 ? `Cooling cost ${formatMoney(coolingCost)}. ` : ''}The day's score lost ${pointsText(-heat)} for the heat.`] : []),
+    ...(!rooms ? [] : [`${minutes < RELIEF.wait.some ? 'No long lines at the restrooms.' : `The longest wait for a restroom was about ${Math.round(minutes)} minutes, ${ZONE_NAMES[zone]!.in} at ${atHour(rooms.waits[zone]!.indexOf(minutes))}.`}${left > 0 ? ` About ${formatCount(left)} guests went home over the restroom lines.` : ''} The restroom buildings were at ${cleanText(rooms.condition)}, where 100 is spotless.`]),
+  ];
+}
+
+/** What a season's heat and restrooms came to, for the season page. */
+export function seasonComfortLine({ days, costs }: Pick<SeasonResult, 'days' | 'costs'>): string {
+  const hot = days.filter((d) => d.weather === 'hot'), left = near(days.reduce((sum, d) => sum + (d.grounds?.restrooms?.leftEarly ?? 0), 0), RELIEF.round.left);
+  return [
+    hot.length === 0 ? 'No day was hot.' : `${times(hot.length, 'hot day')}. Guests who needed help in the heat: ${helpText(hot.reduce((sum, d) => sum + d.heatEvents, 0))}.`, ...(costs.cooling > 0 ? [`Cooling cost ${formatMoney(costs.cooling)}.`] : []), ...(costs.restrooms > 0 ? [`Restroom units and attendants cost ${formatMoney(costs.restrooms)}.`] : []),
+    ...(left > 0 ? [`About ${formatCount(left)} guests went home over restroom lines.`] : []),
+  ].join(' ');
 }

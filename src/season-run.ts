@@ -90,7 +90,7 @@ export const repairCrewsOf = (people: number): { crews: number; next: number } =
 
 /** What the manager does with a fair, with the player's own plan over it and the ride inspection booked if the settings ask for it and the rules have one. */
 export function policyFor(settings: Settings, opening: FairState): Policy {
-  const policy = withPlan(BOTS[settings.manager].policy(opening, null), settings.plan);
+  const policy = withPlan(BOTS[settings.manager].policy(opening, null), settings.plan, opening);
   return settings.inspection && opening.balance.shakedown ? { ...policy, shakedown: { ...policy.shakedown, inspection: true } } : policy;
 }
 

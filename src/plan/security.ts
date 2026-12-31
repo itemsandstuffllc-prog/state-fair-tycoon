@@ -39,7 +39,7 @@ export interface SecurityTab {
 }
 
 /** A minus, a number and a plus. Gives them, and what shows a number in them. */
-function stepper(name: string, less: string, more: string, step: (way: -1 | 1) => void): { hand: HTMLElement; show(n: number, own: boolean, least: number, most: number): void } {
+export function stepper(name: string, less: string, more: string, step: (way: -1 | 1) => void): { hand: HTMLElement; show(n: number, own: boolean, least: number, most: number): void } {
   const button = (way: -1 | 1): HTMLButtonElement => { const b = el('button', { type: 'button', 'aria-label': way < 0 ? less : more }, way < 0 ? '\u2212' : '+'); b.addEventListener('click', () => step(way)); return b; };
   const fewer = button(-1), extra = button(1), output = el('output', { 'aria-label': name });
   return { hand: el('div', { class: 'hand' }, fewer, output, extra), show(n, own, least, most) {
