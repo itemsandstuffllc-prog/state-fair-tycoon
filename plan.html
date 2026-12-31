@@ -184,6 +184,62 @@
     </nav>
   </div>
 </div>
+<div id="calendar" class="panel" hidden>
+  <div class="side">
+    <section id="cal-season" class="card" aria-labelledby="cal-title">
+      <h2 id="cal-title"></h2>
+      <p id="cal-note" class="soft"></p>
+      <p id="cal-whose" class="whose"></p>
+      <div id="cal-days" role="group" aria-labelledby="cal-title"></div>
+      <div id="cal-themes" hidden>
+        <h3 id="cal-day"></h3>
+        <div id="cal-cards" role="group" aria-labelledby="cal-day"></div>
+        <ul id="cal-theme-notes" class="soft"></ul>
+      </div>
+    </section>
+    <section id="cal-deal" class="card" aria-labelledby="deal-title">
+      <h2 id="deal-title"></h2>
+      <p id="deal-note" class="soft"></p>
+      <div id="deal-days" class="twelve" role="group" aria-labelledby="deal-title"></div>
+      <div id="deal-price" class="price"></div>
+      <ul id="deal-lines" class="soft"></ul>
+    </section>
+    <section id="cal-show" class="card" aria-labelledby="show-title">
+      <h2 id="show-title"></h2>
+      <div id="show-kinds" class="picks" role="group"></div>
+      <div id="show-set">
+        <h3 id="show-nights-title"></h3>
+        <div id="show-days" class="twelve" role="group" aria-labelledby="show-nights-title"></div>
+        <h3 id="show-crew-title"></h3>
+        <div id="show-crew" class="picks" role="group" aria-labelledby="show-crew-title"></div>
+      </div>
+      <p id="no-show" role="status"></p>
+      <ul id="show-lines" class="soft"></ul>
+    </section>
+    <section id="cal-ideas" class="card" aria-labelledby="cal-ideas-title">
+      <h2 id="cal-ideas-title"></h2>
+      <p id="cal-ideas-note" class="soft"></p>
+      <dl id="cal-idea-list" class="ideas"></dl>
+    </section>
+  </div>
+  <div class="side">
+    <section id="cal-expect" class="card" aria-labelledby="cal-expect-title">
+      <h2 id="cal-expect-title"></h2>
+      <dl id="cal-forecast" class="forecast"></dl>
+      <div id="cal-years" class="years"></div>
+      <p id="cal-forecast-note" class="soft"></p>
+    </section>
+    <section id="cal-bill" class="card" aria-labelledby="cal-bill-title">
+      <h2 id="cal-bill-title"></h2>
+      <dl id="cal-bill-list" class="forecast"></dl>
+    </section>
+    <nav id="cal-go" aria-label="Go on">
+      <a id="cal-run-link" class="main" href="./index.html"></a>
+      <a id="cal-grounds-link" href="./grounds.html"></a>
+      <button id="cal-reset" type="button"></button>
+    </nav>
+  </div>
+</div>
 </main>
 <p id="spoken" class="unseen" role="status"></p>
 <noscript><p>This page needs JavaScript.</p></noscript>

@@ -63,6 +63,7 @@ body[data-phase="running"] header .pair { display: none; }
 #day-report thead { display: none; }
 #day-report .day { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
 #day-report .day th { font-size: 17px; text-align: left; }
+#day-report .day .on { display: block; font-size: 14px; font-weight: 500; }
 #day-report .day td { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; font-variant-numeric: tabular-nums; border-top: 1px solid var(--line); }
 #day-report .day td::before { content: attr(data-label); color: var(--soft); }
 #day-report .day td:nth-child(2) { justify-content: flex-end; border: 0; color: var(--trim); font-weight: 700; }

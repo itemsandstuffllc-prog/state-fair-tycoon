@@ -35,6 +35,8 @@ dt { color: var(--soft); }
 .figures dd:not(.note) { font-size: 1.3rem; font-weight: 600; }
 details { margin-top: .75rem; }
 summary { cursor: pointer; padding: .5rem 0; }
+.day .on { display: block; font-weight: 500; white-space: normal; }
+.detail .calendar { max-width: 60rem; padding-bottom: .5rem; }
 .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem 2.5rem; padding: .5rem 0; }
 .pairs div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding: .15rem 0; }
 .pairs div:last-child { font-weight: 600; border: 0; }

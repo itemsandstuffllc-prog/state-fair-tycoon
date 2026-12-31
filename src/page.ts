@@ -1,10 +1,11 @@
 import { dayAddress } from './day/address.ts';
 import { dayIncome, nightNotes, openingLine, reportCosts, reportNet, satisfactionItems, seasonCosts, total, weatherText } from './day-report.ts';
 import { formatCount, formatDay, formatMoney, formatPercent, formatPoints } from './format.ts';
-import { LAST_NIGHT, REVENUE_LABELS, morningBillText, ruleLine, stormClauseLines } from './labels.ts';
+import { LAST_NIGHT, REVENUE_LABELS, dayCalendarLines, morningBillText, onText, ruleLine, seasonCalendarLine, stormClauseLines } from './labels.ts';
 import { TUNABLES } from '@sim/tunables.ts';
 import type { KeptOrder } from './day/faults.ts';
 import type { MoneyLine } from './day-report.ts';
+import { policyFor } from './season-run.ts';
 import type { PlayedDay, SeasonRun } from './season-run.ts';
 import type { Settings } from './settings.ts';
 
@@ -63,12 +64,14 @@ export class DayTable {
       el('ul', {}, ...nightNotes(day).map((note) => el('li', {}, note))),
     ];
     const row = el('tr', { role: 'row', class: 'day' }, ...cells.map((cell, i) => i === 0
-      ? el('th', { scope: 'row', role: 'rowheader' }, cell)
+      ? el('th', { scope: 'row', role: 'rowheader' }, cell, ...(day.on ? [el('small', { class: 'on' }, onText(day.on))] : []))
       : el('td', { role: 'cell', 'data-label': names[i]!, ...(i >= 2 && i < names.length - 1 ? { class: 'number' } : {}) }, cell)));
+    const calendar = this.settings ? dayCalendarLines(result, day.on) : [];
     const detail = el('tr', { role: 'row', class: 'detail', id: detailId, hidden: '' }, el('td', { role: 'cell', colspan: String(names.length) },
       el('div', { class: 'lists' },
         el('section', {}, el('h3', {}, 'What made the score'), pairs([...satisfactionItems(result).map((s) => ({ label: s.label, text: formatPoints(s.points) })), { label: 'Score out of 100', text: result.satisfaction.toFixed(1) }])),
-        moneyList('Income', income), moneyList('Day costs', costs))));
+        moneyList('Income', income), moneyList('Day costs', costs)),
+      ...(calendar.length > 0 ? [el('p', { class: 'calendar' }, calendar.join(' '))] : [])));
     score.addEventListener('click', () => {
       detail.hidden = !detail.hidden;
       score.setAttribute('aria-expanded', String(!detail.hidden));
@@ -77,11 +80,12 @@ export class DayTable {
   }
 }
 
-/** The report of one day on the grounds: its row with the details, and a line on what its morning found if the fair paid for any of it. The report of the last day says where the season has what is found after it. */
+/** The report of one day on the grounds: its row with the details, and a line on its theme, food deal and closing show, and one on what its morning found if the fair paid for any of it. The report of the last day says where the season has what is found after it. */
 export function dayReport(day: PlayedDay): HTMLElement {
   const table = new DayTable();
   table.add(day);
-  return el('div', { class: 'scroll' }, table.element, ...(day.bill ? [el('p', { class: 'soft', id: 'day-report-morning' }, morningBillText(day.bill))] : []), ...(day.result.day === TUNABLES.calendar.seasonDays - 1 ? [el('p', { class: 'soft', id: 'day-report-last' }, LAST_NIGHT)] : []));
+  const calendar = dayCalendarLines(day.result, day.on);
+  return el('div', { class: 'scroll' }, table.element, ...(calendar.length > 0 ? [el('p', { class: 'soft', id: 'day-report-calendar' }, calendar.join(' '))] : []), ...(day.bill ? [el('p', { class: 'soft', id: 'day-report-morning' }, morningBillText(day.bill))] : []), ...(day.result.day === TUNABLES.calendar.seasonDays - 1 ? [el('p', { class: 'soft', id: 'day-report-last' }, LAST_NIGHT)] : []));
 }
 
 /** The season summary: the main figures, then the full books on demand. */
@@ -89,7 +93,7 @@ export function seasonSummary(run: SeasonRun): HTMLElement {
   const { season, loan, opening } = run;
   const loanText = loan.ended ? 'Missed. The lender ends the run.' : loan.missed ? `Missed. ${formatMoney(loan.paid)} paid.` : formatMoney(loan.paid);
   // Why the payment was smaller stands right under it. What that costs follows under all the figures.
-  const storm = stormClauseLines(run.delay);
+  const storm = stormClauseLines(run.delay), calendar = seasonCalendarLine(season, policyFor(run.settings, opening));
   const figures = [
     { label: 'Attendance', text: formatCount(season.visitors) },
     { label: 'Net before the loan', text: formatMoney(season.net) },
@@ -103,6 +107,7 @@ export function seasonSummary(run: SeasonRun): HTMLElement {
     el('dl', { class: 'figures' }, ...figures.map((f) => el('div', {}, el('dt', {}, f.label), el('dd', {}, f.text), ...(f.note ? [el('dd', { class: 'note' }, f.note)] : [])))),
     ...(storm.length > 1 ? [el('p', { class: 'note' }, storm.slice(1).join(' '))] : []),
     ...(season.shakedown ? [el('p', { class: 'note', id: 'opening-week' }, openingLine(season.shakedown))] : []),
+    ...(calendar ? [el('p', { class: 'note', id: 'season-calendar' }, calendar)] : []),
     el('p', { class: 'note' }, ruleLine(opening.balance)),
     el('details', {}, el('summary', {}, 'All income and costs for the season'), el('div', { class: 'lists' }, moneyList('Income', revenue), moneyList('Costs', seasonCosts(season)))));
 }

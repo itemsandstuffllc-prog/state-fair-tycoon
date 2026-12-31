@@ -34,8 +34,8 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
 #rate-expect { grid-area: 1 / 2 / 4 / 3; align-self: stretch; }
 #stands { grid-area: 3 / 1 / 5 / 2; }
 #rate-go { grid-area: 4 / 2 / 5 / 3; }
-/* On the Staff and Security tabs each side is a column of its own, so neither waits for the other. */
-:is(#staff, #security) { grid-template-rows: auto; }
+/* On the Staff, Security and Calendar tabs each side is a column of its own, so neither waits for the other. */
+:is(#staff, #security, #calendar) { grid-template-rows: auto; }
 .side { display: grid; gap: 12px; align-content: start; }
 .panel section { padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
 
@@ -89,7 +89,7 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
 .forecast { display: grid; gap: 8px; }
 #rate-forecast { display: grid; gap: 8px; }
 #rate-forecast h3 { margin: 4px 0 0; padding-bottom: 3px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--trim); }
-#crews-note, #crew-ideas-note, #rules-note, #guard-ideas-note { font-size: 13px; line-height: 1.35; }
+#crews-note, #crew-ideas-note, #rules-note, #guard-ideas-note, #cal-note, #deal-note, #cal-ideas-note { font-size: 13px; line-height: 1.35; }
 .crew { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 4px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
 .crew:first-child { border-top: 0; padding-top: 0; }
 .crew:last-child { padding-bottom: 0; }
@@ -176,15 +176,49 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
 #wrong :is(ol, ul) { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
 #wrong ul { padding: 0; list-style: none; }
 
+#calendar h3 { margin: 0; font-size: 15px; }
+#calendar small { display: block; font-size: 13px; font-weight: 500; line-height: 1.35; }
+#cal-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+#cal-days button { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-height: 112px; padding: 7px; text-align: left; line-height: 1.2; }
+#cal-days button[aria-expanded="true"] { border-color: var(--trim); box-shadow: inset 0 0 0 1px var(--trim); }
+#cal-days .marks { display: grid; gap: 3px; align-content: start; flex: 1; font-size: 12px; font-weight: 700; }
+#cal-days .marks span { padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; color: #1d1d1d; }
+#cal-days [data-mark="theme"] { background: var(--trim); }
+#cal-days [data-mark="deal"] { background: #8fc6a4; }
+#cal-days [data-mark="show"] { background: #a9c1f0; }
+#cal-days .guests { color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+#cal-days .guests b { color: var(--ink); white-space: nowrap; }
+#cal-themes { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+#cal-themes[hidden], #show-set[hidden], #deal-price[hidden] { display: none; }
+#cal-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#cal-cards button { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 3px 10px; padding: 8px 10px; text-align: left; line-height: 1.3; }
+#cal-cards small { grid-column: 1 / -1; }
+#cal-cards .cost { font-variant-numeric: tabular-nums; }
+#cal-cards button:first-child { grid-column: 1 / -1; }
+#calendar :is(.picks, .twelve, #cal-cards) button[aria-pressed="true"] { background: var(--trim); border-color: var(--trim); color: #1d1d1d; }
+.twelve { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.twelve button { min-height: 48px; padding: 0 4px; line-height: 1.25; }
+.twelve span { display: block; font-size: 13px; font-weight: 500; }
+.picks { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.picks button { min-height: 48px; padding: 4px; line-height: 1.25; }
+#show-set { display: grid; gap: 8px; }
+#deal-price output { min-width: 78px; }
+#no-show:empty { display: none; }
+#no-show { padding-left: 10px; border-left: 3px solid var(--trim); font-size: 14px; line-height: 1.35; }
+#calendar ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.4; }
+#calendar li { padding-left: 14px; position: relative; }
+#calendar li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 5px; height: 5px; border-radius: 50%; background: var(--trim); }
+#cal-idea-list { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; }
+
 .years { display: grid; gap: 4px; font-size: 14px; line-height: 1.35; }
 .years:not(:empty) { padding-top: 8px; border-top: 1px solid var(--line); }
-:is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list, #guard-forecast, #guard-bill-list, #night-table :is(.mark, .packed small), #patrol-need) { transition: opacity .2s; }
-:is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list, #guard-forecast, #guard-bill-list, #night-table :is(.mark, .packed small), #patrol-need)[aria-busy="true"], #night-table[aria-busy="true"] :is(.mark, .packed small) { opacity: .65; }
+:is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list, #guard-forecast, #guard-bill-list, #cal-forecast, #cal-bill-list, #cal-days .guests, #night-table :is(.mark, .packed small), #patrol-need) { transition: opacity .2s; }
+:is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list, #guard-forecast, #guard-bill-list, #cal-forecast, #cal-bill-list, #cal-days .guests, #night-table :is(.mark, .packed small), #patrol-need)[aria-busy="true"], #night-table[aria-busy="true"] :is(.mark, .packed small), #cal-days[aria-busy="true"] .guests { opacity: .65; }
 .forecast > div { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; }
 .forecast dd { font-weight: 700; }
 .forecast .soft { grid-column: 1 / -1; font-weight: 500; font-size: 13px; }
 .ideas, #trap { font-size: 14px; line-height: 1.35; }
-#forecast-note, #rate-forecast-note, #crew-forecast-note, #guard-forecast-note { font-size: 13px; line-height: 1.35; }
+#forecast-note, #rate-forecast-note, #crew-forecast-note, #guard-forecast-note, #cal-forecast-note { font-size: 13px; line-height: 1.35; }
 .ideas { display: grid; gap: 8px; }
 #rate-idea-list { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 20px; }
 .ideas dt { font-weight: 700; }
@@ -198,8 +232,8 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
   .panel, #vendors { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   /* One column: what to expect comes before the other sizes, which nothing can be pressed in. */
   .side { display: contents; }
-  :is(#crew-ideas, #guard-ideas, #wrong) { order: 1; }
-  :is(#crew-go, #guard-go) { order: 2; }
+  :is(#crew-ideas, #guard-ideas, #cal-ideas, #wrong) { order: 1; }
+  :is(#crew-go, #guard-go, #cal-go) { order: 2; }
   #set, #expect, #buses, #after, #rate, #rate-more, #rate-expect, #stands, #rate-go { grid-area: auto; }
 }
 @media (max-width: 640px) {
@@ -213,8 +247,8 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
   #standing { gap: 2px 12px; }
   #standing dt { font-size: 12px; }
   #standing dd { font-size: 16px; }
-  #tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  #tabs button { padding: 0 2px; font-size: 14px; line-height: 1.15; }
+  #tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  #tabs button { min-width: 0; padding: 0; font-size: 14px; line-height: 1.15; }
   #tabs small { display: block; margin: 0; font-size: 12px; }
   .panel section { padding: 12px; gap: 8px; }
   :is(#gate, #rate) output { min-width: 92px; font-size: 26px; }
@@ -253,8 +287,11 @@ html:has(.plan) { height: auto; overflow: auto; background: #1b1d22; }
   #night-table tfoot th { grid-column: 1 / -1; }
   #night-table tfoot td { text-align: left; padding: 0; }
   #night-table .none { display: none; }
-  #days { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #days, .twelve { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #cal-days { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  #cal-days button { min-height: 96px; }
+  #cal-cards { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { :is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list, #guard-forecast, #guard-bill-list, #night-table :is(.mark, .packed small), #patrol-need) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :is(#forecast, .years, .ideas, #rate-forecast, #trap, #crew-forecast, #crew-marks, #pay-list, #guard-forecast, #guard-bill-list, #cal-forecast, #cal-bill-list, #cal-days .guests, #night-table :is(.mark, .packed small), #patrol-need) { transition: none; } }
 /* The smallest phones: one price under the other. */
 @media (max-width: 370px) { #set { grid-template-columns: 1fr; } }

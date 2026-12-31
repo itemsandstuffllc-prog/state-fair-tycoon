@@ -15,7 +15,7 @@ import type { ManagerId, Settings } from '../../../src/settings.ts';
 const settings = (more: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...more });
 const LOTS = [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0];
 /** One of each part, none of them a price that any manager asks. */
-const WHOLE: Omit<Required<Plan>, 'commission' | 'staff' | 'security'> = { gatePrice: 11.5, parkingPrice: 7, wristband: 41, parkAndRide: LOTS };
+const WHOLE: Omit<Required<Plan>, 'commission' | 'staff' | 'security' | 'calendar'> = { gatePrice: 11.5, parkingPrice: 7, wristband: 41, parkAndRide: LOTS };
 const PARTS = Object.keys(WHOLE) as (keyof typeof WHOLE)[];
 const ORDERS: readonly KeptOrder[] = [{ day: 0, hour: 0, order: { kind: 'lots', to: 1 } }, { day: 1, hour: 3, order: { kind: 'officers', zone: 2, to: 17 } }];
 const query = (address: string): string => `?${address.split('?')[1]!}`;
