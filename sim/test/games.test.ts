@@ -31,7 +31,7 @@ const weather = (s: FairState, w: Weather): DayContext[] => seasonContexts(s.see
 // --- The rule ---
 
 test('the game stalls are a rule of the game, are off by default in the simulation, and are in no older list', () => {
-  assert.deepEqual([...GAME_RULES], [...RULES_BEFORE_GAMES, 'games']); assert.deepEqual([...RULES_BEFORE_GAMES], [...RULES_BEFORE_CALENDAR, 'calendar']); assert.equal(ALL_SWITCHES.at(-1), GAMES_RULE);
+  assert.deepEqual([...GAME_RULES], [...RULES_BEFORE_GAMES, 'games', 'todaysGrounds']); assert.deepEqual([...RULES_BEFORE_GAMES], [...RULES_BEFORE_CALENDAR, 'calendar']); assert.equal(ALL_SWITCHES.at(-2), GAMES_RULE);
   for (const list of [T.balance.on, SWITCHES, RULES_BEFORE_GAMES]) assert.ok(!(list as readonly string[]).includes('games'));
   assert.ok(!('games' in someSwitches(true)) && !('games' in newFair(1).balance) && !('games' in fair(false).balance)); assert.equal(fair().balance.games, true);
 });

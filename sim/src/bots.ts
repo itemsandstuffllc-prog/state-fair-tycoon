@@ -1,9 +1,12 @@
 import { TUNABLES as T } from './tunables.ts';
 import { defaultPolicy } from './core/policy.ts';
 import type { Bot } from './core/run.ts';
+import { dayOfWeek } from './core/context.ts';
 import { fairGatePrice } from './core/day.ts';
 import { highestRentMix } from './core/halls.ts';
+import { todaysGrounds } from './core/grounds.ts';
 import { isOpen, unlockCheck } from './core/later.ts';
+import { restroomPlan } from './core/restrooms.ts';
 import { closedLots, lotRepairCost, projectPrice } from './core/site.ts';
 import { foodMarkets, needsHookup } from './core/vendors.ts';
 import type { BigProjectId, ExtrasPlan, FairState, ParcelId, Policy, ProjectId, SeasonResult, ShakedownPlan, ShowKind, Works } from './core/types.ts';
@@ -134,6 +137,23 @@ function running({ calendar, dealDays, show, showDays }: SeasonCalendar, state: 
   return state.balance.calendar ? { ...p, calendar: [...calendar], dealDays: [...dealDays], show, showDays: [...showDays] } : p;
 }
 
+/** Addendum 16: what a manager does about restrooms and shade at today's fair. The numbers are `todaysGrounds.plans` in the tunables. */
+type ReliefPlan = keyof typeof T.todaysGrounds.plans;
+const isWeekend = (day: number): boolean => dayOfWeek(day) >= 5;
+/** The policy with a manager's restroom plan in it, at a fair that plays by that rule. Everywhere else he does what he always did. */
+function relieving(who: ReliefPlan, state: FairState, p: Policy): Policy {
+  if (!todaysGrounds(state)) return p;
+  const { units, attendants } = T.todaysGrounds.plans[who], crew = restroomPlan(state, p).complement;
+  return { ...p, portables: [...units], attendants: p.attendants.map((_, day) => (isWeekend(day) ? attendants.weekend : attendants.week) / crew) };
+}
+/** A manager's winter works, with the next zone of his plan planted with trees once what is left covers his reserve and the next loan payment. */
+const planting = (who: ReliefPlan, works: NonNullable<Bot['works']>): NonNullable<Bot['works']> => (state, last) => {
+  const order = works(state, last);
+  if (!todaysGrounds(state)) return order;
+  const { trees, reserve }: { trees: readonly number[]; reserve: number } = T.todaysGrounds.plans[who], zone = trees.find((z) => !state.trees.some((t) => t.zone === z));
+  return zone === undefined || state.cash - T.shade.trees.price < reserve + state.loan.payment ? order : { ...order, plantTrees: zone };
+};
+
 const LAND: ParcelId[] = ['shuttle', 'campground', 'frontage', 'farm', 'southmidway', 'village', 'armory', 'grandstand'];
 
 export const BOTS: Record<'baseline' | 'cautious' | 'balanced' | 'greedy' | 'no_security', Bot> = {
@@ -147,12 +167,12 @@ export const BOTS: Record<'baseline' | 'cautious' | 'balanced' | 'greedy' | 'no_
       // No headliner risk.
       p.concerts = ['mid', 'mid', 'mid', 'local', 'local', 'none', 'mid', 'mid', 'mid', 'mid', 'local', 'none'];
       if (state.live) { rebuildPolicy(p, state, last, 0.95); p.carnival = 1; }
-      return running(CALENDARS.cautious, state, p);
+      return relieving('cautious', state, running(CALENDARS.cautious, state, p));
     },
-    works: repairInOrder(REBUILD, 700_000),
+    works: planting('cautious', repairInOrder(REBUILD, 700_000)),
     buy: onceRebuilt(buyInOrder(['shuttle', 'campground', 'frontage'], 1_200_000)),
   },
-  balanced: { name: 'balanced', policy: (state, last) => running(CALENDARS.balanced, state, balancedPolicy(state, last)), works: repairInOrder(REBUILD, 150_000), buy: onceRebuilt(buyInOrder(LAND, 800_000)) },
+  balanced: { name: 'balanced', policy: (state, last) => relieving('balanced', state, running(CALENDARS.balanced, state, balancedPolicy(state, last))), works: planting('balanced', repairInOrder(REBUILD, 150_000)), buy: onceRebuilt(buyInOrder(LAND, 800_000)) },
   greedy: {
     name: 'greedy',
     policy: (state) => {
@@ -164,7 +184,7 @@ export const BOTS: Record<'baseline' | 'cautious' | 'balanced' | 'greedy' | 'no_
       p.security.dayOfficers = 0;
       p.security.night = [0, 0, 0, 0, 0, 0];
       p.acceptCounters = 'none';
-      return running(CALENDARS.greedy, state, p);
+      return relieving('greedy', state, running(CALENDARS.greedy, state, p));
     },
     buy: () => [],
   },
@@ -174,10 +194,10 @@ export const BOTS: Record<'baseline' | 'cautious' | 'balanced' | 'greedy' | 'no_
       const p = balancedPolicy(state, last);
       p.security.dayOfficers = 0;
       p.security.night = [0, 0, 0, 0, 0, 0];
-      // The balanced manager's calendar: only his security is different.
-      return running(CALENDARS.balanced, state, p);
+      // The balanced manager's calendar and restrooms: only his security is different.
+      return relieving('balanced', state, running(CALENDARS.balanced, state, p));
     },
-    works: repairInOrder(REBUILD, 150_000),
+    works: planting('balanced', repairInOrder(REBUILD, 150_000)),
     buy: onceRebuilt(buyInOrder(LAND, 800_000)),
   },
 };

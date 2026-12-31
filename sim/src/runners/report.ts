@@ -13,6 +13,7 @@ import { partEleven } from './report_part11.ts';
 import { partTwelve } from './report_part12.ts';
 import { partThirteen } from './report_part13.ts';
 import { partFourteen } from './report_part14.ts';
+import { partSixteen } from './report_part16.ts';
 
 export const show = (c: Cell): string => (typeof c !== 'number' ? c : c < 0 ? `-${Math.abs(c).toLocaleString('en-US')}` : c.toLocaleString('en-US'));
 export const md = (columns: string[], rows: Cell[][]): string => [`| ${columns.join(' | ')} |`, `|${columns.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(show).join(' | ')} |`)].join('\n');
@@ -20,8 +21,8 @@ export const md = (columns: string[], rows: Cell[][]): string => [`| ${columns.j
 /** Target rows that belong to the spec and Addendum 1. */
 const FIRST_TARGETS = 34;
 
-/** `again` is table 116, the older goals measured again, which a runner of its own writes. */
-export function buildReport(lab: Lab, all: Target[], n: number, again?: Table): string {
+/** `again` is table 116 and `todays` table 136, the older goals measured again, which runners of their own write. */
+export function buildReport(lab: Lab, all: Target[], n: number, again?: Table, todays?: Table): string {
   // The first part of the report covers the spec and Addendum 1. Each later addendum has its own section and targets.
   const targets = all.slice(0, FIRST_TARGETS);
   const m = lab.metrics;
@@ -39,7 +40,7 @@ export function buildReport(lab: Lab, all: Target[], n: number, again?: Table): 
   const block = (t: Table, text = '') => `### ${t.title}\n\n${text ? `${text}\n\n` : ''}${md(t.columns, t.rows)}\n${t.note ? `\n${t.note}\n` : ''}`;
   const hits = targets.filter((t) => t.hit).length;
   const group = (lo: number, hi: number) => all.filter((t) => { const k = parseInt(t.id, 10); return k >= lo && k <= hi; });
-  const parts: Cell[][] = [['1. Spec and Addendum 1', 1, 14], ['2. Growth: run-down start, grades, variety, halls, own stands, sponsors', 15, 24], ['3. Food deal day and closing show', 25, 33], ['4. Themed days', 34, 44], ['5. Hourly steps, ride lines, vendor mood and concert acts', 45, 58], ['6. Restrooms, chairlift crews, butter display, dairy counter and shade', 59, 70], ['7. Balance fixes as switches', 71, 78], ['8. Things to buy, giving back and the next fair', 79, 88], ['9. Opening Wednesday as a shakedown day', 89, 97], ['10. Charging more than the fair is worth', 98, 103], ['11. The nights after closing, and the rules about teens', 104, 112], ['12. Three difficulty levels', 113, 134], ['13. Theme days that pay their way, and managers with a calendar', 135, 171], ['14. Game stalls with books of their own', 172, 175]]
+  const parts: Cell[][] = [['1. Spec and Addendum 1', 1, 14], ['2. Growth: run-down start, grades, variety, halls, own stands, sponsors', 15, 24], ['3. Food deal day and closing show', 25, 33], ['4. Themed days', 34, 44], ['5. Hourly steps, ride lines, vendor mood and concert acts', 45, 58], ['6. Restrooms, chairlift crews, butter display, dairy counter and shade', 59, 70], ['7. Balance fixes as switches', 71, 78], ['8. Things to buy, giving back and the next fair', 79, 88], ['9. Opening Wednesday as a shakedown day', 89, 97], ['10. Charging more than the fair is worth', 98, 103], ['11. The nights after closing, and the rules about teens', 104, 112], ['12. Three difficulty levels', 113, 134], ['13. Theme days that pay their way, and managers with a calendar', 135, 171], ['14. Game stalls with books of their own', 172, 175], ['16. Restrooms and shade at today\'s fair', 186, 192]]
     .map(([name, lo, hi]) => { const g = group(Number(lo), Number(hi)); return [name!, `${lo} to ${hi}`, `${g.filter((t) => t.hit).length} of ${g.length}`]; });
   const sec = table('06_security').rows;
   const cheapest = (night: string) => sec.filter((r) => r[0] === night).reduce((a, b) => (Number(b[12]) < Number(a[12]) ? b : a));
@@ -49,7 +50,7 @@ export function buildReport(lab: Lab, all: Target[], n: number, again?: Table): 
 
 Written by \`npm run experiments\` from ${n.toLocaleString('en-US')} seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has fourteen parts. Part 1 is the spec and Addendum 1, run in the \`today\` start with every later system neutral. Parts 2 to 14 are Addenda 2 to 14, each with its own targets tables.
+The report has fifteen parts. Part 1 is the spec and Addendum 1, run in the \`today\` start with every later system neutral. Parts 2 to 14 are Addenda 2 to 14 and Part 16 is Addendum 16, each with its own targets tables.
 
 ${md(['part', 'targets', 'checks hit'], parts)}
 
@@ -167,5 +168,6 @@ ${partTen(lab, all)}
 ${partEleven(lab, all)}
 ${partTwelve(lab, all)}
 ${partThirteen(lab, all, lab.tables)}
-${partFourteen(lab, all, again)}`;
+${partFourteen(lab, all, again)}
+${partSixteen(lab, all, todays)}`;
 }

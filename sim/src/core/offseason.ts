@@ -12,7 +12,7 @@ import { NO_WORKS, applyWorks } from './site.ts';
 import { grudgeAfter } from './overcharge.ts';
 import { openingDeals, winterDeals } from './sponsors.ts';
 import { openingVendors, rundownVendors, winterVendors } from './vendors.ts';
-import { someParts } from './grounds.ts';
+import { someParts, todaysGrounds } from './grounds.ts';
 import { nameEffects, payUnlock, winterPurchases } from './later.ts';
 import { RESTROOMS_CLOSED, RESTROOM_BUILDINGS } from '../data/ohio_restrooms.ts';
 import type { BalanceSwitch, FairState, GroundsPart, Level, LevelNumber, Loan, ParcelId, Policy, SeasonResult, StartKind, WinterReport, Works } from './types.ts';
@@ -44,7 +44,12 @@ export function newFair(seed: number, start: StartKind = T.starts.default, live 
     // The display's theme is in its second year at the start, which neither adds nor takes away.
     parts: someParts(grounds), restrooms: { open: [...RESTROOM_BUILDINGS], built: RESTROOM_BUILDINGS.map(() => 0) }, butterAge: 1, trees: [], balance: someSwitches(balance), ...marked,
   };
-  if (start === 'today') return base;
+  if (start === 'today') {
+    if (!todaysGrounds(base)) return base;
+    // Addendum 16: restrooms and shade count here too, by the rules of the run-down fair. The other parts stay as they were asked for.
+    const G = T.todaysGrounds;
+    return { ...base, parts: { ...base.parts, ...Object.fromEntries(G.parts.map((k) => [k, true])) }, restrooms: { open: RESTROOM_BUILDINGS.map((n, z) => n - G.shut[z]!), built: [...base.restrooms.built] } };
+  }
   const vendors = rundownVendors(seed, opening.perWeight);
   const c = T.rides.contracts[R.carnival];
   return {

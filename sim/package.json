@@ -6,11 +6,12 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsc --noEmit && node --max-old-space-size=1200 --test --test-reporter=spec test/*.test.ts && echo \"The goals are not in this run. Play them one at a time: npm run goals:1, npm run goals:2a, npm run goals:2b, npm run goals:3\"",
+    "test": "tsc --noEmit && node --max-old-space-size=1200 --test --test-reporter=spec test/*.test.ts && echo \"The goals are not in this run. Play them one at a time: npm run goals:1, npm run goals:2a, npm run goals:2b, npm run goals:3, npm run goals:5\"",
     "goals:1": "node --max-old-space-size=2500 --test --test-reporter=spec test/goals/part1.test.ts",
     "goals:2a": "node --max-old-space-size=2500 --test --test-reporter=spec test/goals/part2a.test.ts",
     "goals:2b": "node --max-old-space-size=2500 --test --test-reporter=spec test/goals/part2b.test.ts",
     "goals:3": "node --max-old-space-size=2500 --test --test-reporter=spec test/goals/part3.test.ts",
+    "goals:5": "node --max-old-space-size=2500 --test --test-reporter=spec test/goals/part5.test.ts",
     "experiments": "node --max-old-space-size=1200 src/runners/experiments.ts",
     "calibrate": "node src/runners/calibrate.ts"
   },

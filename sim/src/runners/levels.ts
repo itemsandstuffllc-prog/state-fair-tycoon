@@ -27,7 +27,9 @@ let rules: readonly BalanceSwitch[] = RULES_BEFORE_LEVELS;
 /** The game's own fair, on a level or with only some of its numbers. */
 const fair = (seed: number, start: StartKind, level?: Level, only?: readonly LevelNumber[]): FairState => newFair(seed, start, undefined, undefined, undefined, rules, level, only);
 
-const PLACES: [StartKind, string, string][] = [['rundown', 'rd', 'the run-down fair'], ['today', 'td', "today's fair"]];
+const BOTH: readonly [StartKind, string, string][] = [['rundown', 'rd', 'the run-down fair'], ['today', 'td', "today's fair"]];
+/** Both fairs, unless `runLevelsLab` is asked for one. */
+let PLACES = BOTH;
 export const WHO: readonly [string, string, Bot][] = [['balanced', 'balanced', BOTS.balanced], ['cautious', 'cautious', BOTS.cautious], ['baseline', 'default settings', BOTS.baseline], ['greedy', 'greedy', BOTS.greedy], ['no_security', 'no security', BOTS.no_security]];
 /** What the designer asked for on each level, and the numbers that are behind it. */
 const PARTS: Record<'easy' | 'hard', readonly [string, string, readonly LevelNumber[]][]> = {
@@ -154,9 +156,9 @@ function hardPricesLab(n: number): Part {
       note: `Ten seasons, ${n} seeds for the balanced manager and ${few} for the others. A run has changed when anything in any of its seasons differs in the last digit.` }] };
 }
 
-/** Everything of Addendum 12, by the rules it was written for unless others are named. */
-export function runLevelsLab(n: number, by: readonly BalanceSwitch[] = RULES_BEFORE_LEVELS): Lab {
-  rules = by;
+/** Everything of Addendum 12, by the rules it was written for unless others are named, and at both fairs unless `only` names one. */
+export function runLevelsLab(n: number, by: readonly BalanceSwitch[] = RULES_BEFORE_LEVELS, only?: StartKind): Lab {
+  rules = by; PLACES = BOTH.filter(([start]) => only === undefined || start === only);
   const parts = [levelsLab(n), firstSeasonLab(Math.min(n, 300)), eveningsLab(Math.min(n, 300)), hardPricesLab(n)];
   return { tables: parts.flatMap((p) => p.tables), metrics: Object.assign({}, ...parts.map((p) => p.metrics)) };
 }

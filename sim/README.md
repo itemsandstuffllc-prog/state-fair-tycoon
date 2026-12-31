@@ -9,22 +9,24 @@ Needs Node 22.18 or newer, which runs TypeScript directly.
 ```
 npm install
 npm test                 # type check and unit tests (about 6 minutes on two cores)
-npm run goals:1          # one test per balance target, part 1. The others are 2a, 2b and 3 (about 21 minutes on a free core)
+npm run goals:1          # one test per balance target, part 1. The others are 2a, 2b, 3 and 5 (about 21 minutes on a free core)
 npm run goals:2a         # part 2a (about 27 minutes)
 npm run goals:2b         # part 2b (about 27 minutes)
 npm run goals:3          # part 3 (about 37 minutes)
+npm run goals:5          # part 5, Addendum 16 (about 5 minutes)
 npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
 node src/runners/addendum10.ts               # only Addendum 10, put into the results that are there (about 15 minutes)
 node src/runners/addendum11.ts               # the same for Addendum 11 (about 45 minutes). Run it after addendum10.ts, which cuts off the parts that follow its own
 node src/runners/addendum12.ts               # the same for Addendum 12 (about 40 minutes).
 node src/runners/addendum13.ts               # the same for Addendum 13 (about 80 minutes).
-node src/runners/addendum14.ts               # the same for Addendum 14 (about 85 minutes, nearly all of it for the older goals). Run it last
+node src/runners/addendum14.ts               # the same for Addendum 14 (about 85 minutes, nearly all of it for the older goals).
+node src/runners/addendum16.ts               # the same for Addendum 16, nearly all of it for the older goals, which its first lines say how to play in two commands. Run it last
 npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
 
-`npm test` leaves the goals out. They are the long part, over two hours in all, so they are in four parts. **Run the parts one at a time, each as a command of its own, and all four before a change is done.** Each takes up to 2 GB of memory, and twice the time when other jobs hold the cores. What is in each is in `src/runners/goal_parts.ts`, and the fast `test/goal_parts.test.ts` fails if a row of `results/targets.csv` is in no part or in two. `TARGET_SEEDS=1000 npm run goals:1` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB, and at 2.6 GB for the goals. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
+`npm test` leaves the goals out. They are the long part, over two hours in all, so they are in five parts. **Run the parts one at a time, each as a command of its own, and all five before a change is done.** Each takes up to 2 GB of memory, and twice the time when other jobs hold the cores. What is in each is in `src/runners/goal_parts.ts`, and the fast `test/goal_parts.test.ts` fails if a row of `results/targets.csv` is in no part or in two. `TARGET_SEEDS=1000 npm run goals:1` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB, and at 2.6 GB for the goals. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
 
 ## Two starts
 
@@ -65,6 +67,8 @@ An eleventh, `overcharge`, comes from Addendum 10: a ticket priced over what the
 A twelfth, `nights`, comes from Addendum 11: theft and damage after closing where a zone had too few officers, an hour to choose for the chaperone rule (`Policy.chaperoneHour`) and a teen curfew (`Policy.curfew`). It is off by default, and on in the game since December 29, 2026. It has to be named as well. Its tables play it off and on over `RULES_BEFORE_NIGHTS`. The rules are in `src/core/nights.ts` and section L of `SPEC.md`, the results in Part 11 of the report.
 
 A thirteenth, `calendar`, comes from Addendum 13 and a fourteenth, `games`, from Addendum 14. Both are off by default, are on in the game, and have to be named, by `CALENDAR_RULE` and `GAMES_RULE`. With `games` on the carnival's game stalls take plays and money, `games` on each day and on the season has the books of every stall, and `revenue.games` is the fair's share. `src/core/games.ts` has the functions that read them. Its tables play it off and on over `RULES_BEFORE_GAMES`. The rules are in section O of `SPEC.md`, the results in Part 14 of the report.
+
+A sixteenth, `todaysGrounds`, comes from Addendum 16: restrooms and shade count at a fair that starts as today's has. It is off by default, is on in the game, and has to be named, by `TODAYS_GROUNDS_RULE`. `newFair` then switches those two parts of Addendum 6 on for a `today` start and does nothing at a `rundown` one, where they count already. The managers' plans for them are `todaysGrounds.plans` in the tunables. Its tables play it off and on over `RULES_BEFORE_TODAYS_GROUNDS`. The rules are in section Q of `SPEC.md`, the results in Part 16 of the report.
 
 ## Difficulty levels
 
@@ -125,6 +129,8 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/core/games.ts` | Addendum 14: the game stalls, their plays by the hour and their books |
 | `src/runners/games.ts` | Addendum 14: experiments 109 to 115, the stalls and closing shows called off |
 | `src/runners/goals_again.ts` | Addendum 14: table 116, the goals of Addenda 12 and 13 with the game stalls on. Only `addendum14.ts` plays it |
+| `src/runners/todays_grounds.ts` | Addendum 16: experiments 127 to 135, restrooms and shade at today's fair |
+| `src/runners/goals_today.ts` | Addendum 16: table 136, those of the same goals that speak of today's fair, with its restrooms and shade counted. Only `addendum16.ts` plays it |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |

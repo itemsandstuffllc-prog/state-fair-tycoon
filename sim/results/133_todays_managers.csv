@@ -1,0 +1,6 @@
+manager,units and attendants $,"longest wait of any zone, Monday to Friday",at weekends,guests gone home,of all visitors,state of the buildings %,points for the lines,points for their state,"satisfaction, without the rule",with it,"season 1 net $, without",with,the rule $,against the balanced manager $
+balanced,81200,3.6,11.4,4759,1 in 220,93,-0.68,-0.62,72.3,71.2,1274500,1170100,-104400,0
+cautious,56600,4.9,11.8,4920,1 in 208,82,-0.7,-1.01,74,72.4,483700,403000,-80700,-767100
+greedy,0,3.3,10.3,2577,1 in 350,11,-0.5,-4.16,50.3,45.7,1983100,1959900,-23200,789900
+no security,81200,3.4,10.1,4004,1 in 249,93,-0.59,-0.61,64.5,63.4,226700,149100,-77600,-1021000
+default settings,49900,5.5,12.1,6242,1 in 164,81,-0.77,-1,73.5,71.9,496600,429600,-66900,-740400
