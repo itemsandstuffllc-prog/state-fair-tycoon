@@ -2893,6 +2893,58 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     My call, Alex can reverse: doing this at all, and the choices above.
     Also held by a test now: finding a stand by name shuts an open
     zone panel, which the page did already but nothing checked.
+136. **Theme days that pay their way, and managers with a calendar
+    (December 30 and 31, overnight).** Alex was asked two things on
+    December 30 and answered: should the manager run a calendar of
+    its own, "yes"; is it right that most theme days lose money in
+    season one, "No, especially for easy and medium mode. Hard mode
+    maybe". Both are one new rule of the game, `calendar`, in
+    `design/balance/addendum-13-calendar.md`. It is off in every
+    older run, and every older table is byte for byte the same.
+    The cards. On easy and standard a card on its best weekday no
+    longer costs its first season more than $2,000 at either fair:
+    36 of 36 cases, where 14 were. Most cards cut the ticket less
+    and bring the guests they always did, because a guest who pays
+    little also costs money to host. Senior Day stays free and
+    brings more paying company. Kids Day and Veterans and Military
+    Day cost less to put on. A card's extra guests come for the
+    card, so a Saturday brings no more of them than a Tuesday, and
+    past six theme days in a season each brings a little fewer.
+    Hard keeps every card as it was, through one level number.
+    The calendars. Balanced: five cheap theme days, food deals on
+    both Thursdays, fireworks on both Fridays and Saturdays.
+    Cautious: three cards and one deal day. Greedy: a food deal
+    every day. No security: the balanced one. The default settings
+    have none. The balanced manager's first season on standard goes
+    from $128,000 to $158,000 at the run-down fair and from
+    $1,055,000 to $1,225,000 at today's. On hard at the run-down
+    fair 22.8% of runs are lost, where 23.6% were.
+    The game. The Calendar tab and every sentence about a card read
+    the card this fair plays. The tab opens with the manager's own
+    calendar, and a new button clears themes, deals and shows. An
+    address without calendar letters now means the manager's own
+    calendar, so older addresses play differently; a cleared one is
+    written in full. The house rules line has a sentence for the
+    rule. Tests that held a figure of a manager's season as a
+    written number hold it against the simulation's own figure now.
+    Also fixed: somebody coming into view in a moving line was
+    drawn on top of people still waiting.
+    Missed aims and open for Alex. Easy at today's fair gained
+    $196,000 in season one, where the aim was at most $100,000,
+    mostly from the two food deal days. On hard a price a tenth
+    over the worth no longer loses money in season one, which he
+    had decided it should (items on overcharging); 2.9 for 2.8 in
+    hard's stay-home number brings it back and is his to decide.
+    On hard the next fair is reached in 59% of runs, where it was
+    39%. In the forecast's twelve fairs a price a quarter over at
+    the run-down fair now ends six seasons about $150,000 ahead,
+    while 200 seeds still show a loss of $0.51M (it was $1.02M).
+    Senior Day still loses about $176,000 over six seasons at the
+    run-down fair. The shows cost the run-down fair about $15,000
+    in season one and pay over six.
+    Left out: a cleared plan lists the days it clears, so changing
+    manager on the season page can bring back that manager's themes
+    on other days.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
