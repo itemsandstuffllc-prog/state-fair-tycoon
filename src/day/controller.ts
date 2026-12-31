@@ -22,6 +22,7 @@ import { faultsIn, queued, toChange } from './orders.ts';
 import type { Given, Order } from './orders.ts';
 import { booksSoFar, easeReading, readHour } from './readings.ts';
 import type { Reading } from './readings.ts';
+import { calledOff } from './show.ts';
 import { standBook } from './stands.ts';
 import type { StandBook } from './stands.ts';
 import { storyOf } from './story.ts';
@@ -289,7 +290,7 @@ export class DayController {
       this.books = books;
       this.standsNow = null;
       this.stories.push(storyOf({
-        reading, before: this.readings.at(-2) ?? null, weather: this.context, concert: inputs.hallGuests, show: now.show, closeHour: now.closeHour,
+        reading, before: this.readings.at(-2) ?? null, weather: this.context, concert: inputs.hallGuests, show: now.show, kind: inputs.policy.show, off: calledOff(this.state), closeHour: now.closeHour,
         changes: orders, incidents: now.incidents.filter((i) => i.hour === reading.hour), effects: effectsOf(was, this.state, crowd, change),
         news: now.shake ? newsOf(boardOf(was)!, boardOf(this.state)!) : null,
       }));

@@ -220,6 +220,15 @@ export const DAY_LABELS = {
   waiting: 'The gates open at 9:00. Press play to start the day.', minutes: 'min',
 };
 
+/** What the hour of the closing show tells: that it is in the sky, by its kind, or what called it off. No earlier hour says a word of it. */
+export const SHOW_NEWS = {
+  on: { fireworks: 'The fireworks are going up, and guests stop to watch the closing show.', drones: 'The drone show is in the air, and guests stop to watch the closing show.' },
+  off: {
+    rain: 'The closing show was called off because of the rain.', storm: 'The closing show was called off because of the storm.',
+    wind: 'The closing show was called off because the wind is too strong for the drones.', closed: 'The closing show was called off because the grounds closed early.',
+  },
+};
+
 /** The words of the choice about the news of the night, in the panel of the page's choices. */
 export const NEWS_LABELS = { title: 'Morning news', opens: 'Opens by itself', closed: 'Stays closed' };
 

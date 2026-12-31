@@ -2,6 +2,7 @@ import { setUpCredits } from '../credits.ts';
 import { followDay, keepAddress, planAddress, readDay, seasonAddress } from '../day/address.ts';
 import { DayController } from '../day/controller.ts';
 import { setUpNews } from '../day/news.ts';
+import { showNow, showShare } from '../day/show.ts';
 import { openSpeed } from '../day/speed.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
@@ -30,6 +31,7 @@ import type { AnimalSetting } from './pens.ts';
 import { placesOf, searchPlaces } from './places.ts';
 import type { Place } from './places.ts';
 import { centroid, inside } from './shapes.ts';
+import { ClosingShow } from './show.ts';
 import { STYLE } from './style.ts';
 import { World } from './world.ts';
 import type { Cost } from './world.ts';
@@ -59,6 +61,7 @@ const choices = openChoices(location.search, { touch, calm });
 let { motion: moving, animals, guests, crowd } = choices.start;
 let seconds = address.time ?? 0, labelled: View | null = null;
 let people: Guests | null = null, spent = 0;
+const closing = new ClosingShow(), moment = { seed: 0, day: 0, share: 0, speed: 1, moving: false };
 let walks: Walks | null = null, wardrobe: Wardrobe | null = null;
 // How far the light has gone over from the Day and Night buttons to the clock of a running day.
 let onClock = 0, clockGoal = 0, lit = -1;
@@ -342,6 +345,15 @@ function showCost(resting: boolean): void {
   if (people) Object.assign(canvas.dataset, { people: people.crowd.figures.count, on: people.crowd.total, spent: spent.toFixed(2) });
 }
 
+/** Brings the closing show to where the day's clock stands. True when it has come or gone. */
+function stepShow(passed: number): boolean {
+  const kind = showNow(day);
+  // The last lights go out by themselves when a quicker clock has ended the hour under them.
+  if (!kind && day.over && moving && closing.kind) { closing.fade(passed); return true; }
+  moment.seed = asked.settings.seed; moment.day = day.day; moment.share = showShare(day.clock); moment.speed = day.clock.speed; moment.moving = moving;
+  return closing.step(kind, moment);
+}
+
 /** Moves the camera and the light a little, and draws if anything changed. */
 function tick(now: number): void {
   running = requestAnimationFrame(tick);
@@ -356,6 +368,7 @@ function tick(now: number): void {
   const step = Math.floor((day.clock.hour * 60) / DAY.clockStep);
   if (step !== lit) { lit = step; stale = true; }
   if (moving) { seconds += passed / 1000; stale = true; }
+  if (stepShow(passed / 1000)) stale = true;
   if (world?.watchStages(view, screen, calm ? Infinity : passed / 1000)) stale = true;
   if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
@@ -365,6 +378,7 @@ function tick(now: number): void {
   const falling = fallingAt(day.clock.hour, panels.skyDay), part = look ? 1 : onClock, glow = cloudGlow(seconds, falling.storm * part, moving);
   world.setWeather({ rain: falling.rain * part, wet: falling.wet * part }, glow);
   panels.glow(glow);
+  world.setShow(closing, crowd === 'low' || crowd === 'none');
   world.pose(seconds, !moving);
   const from = performance.now();
   // The people live by the day's clock, so they stand still when it does and hurry when it is quick.

@@ -10,7 +10,7 @@ const calm = (): Mood[] => Array<Mood>(6).fill('calm');
 const reading = (hour: number, change: Partial<Reading> = {}): Reading => ({ hour, guests: 10_000, arrivals: 2_000, income: 0, costs: 0, net: 0, satisfaction: 60, lines: [], moods: hour >= 9 ? calm() : null, ...change });
 const facts = (hour: number, change: Partial<HourFacts> = {}): HourFacts => ({
   reading: reading(hour), before: reading(hour - 1, { guests: 9_000 }), weather: { weather: 'normal', stormFrom: 99, stormTo: 99 } as DayContext,
-  concert: 0, show: 'none', closeHour: 14, incidents: [], ...change,
+  concert: 0, show: 'none', kind: 'fireworks', off: 'rain', closeHour: 14, incidents: [], ...change,
 });
 const says = (f: HourFacts): string => storyOf(f).join(' ');
 

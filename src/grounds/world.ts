@@ -33,6 +33,8 @@ import { drawRides } from './rides.ts';
 import { StageRoofs, roofedStages } from './roofs.ts';
 import { StageTrees } from './stage-trees.ts';
 import type { StageTree } from './stage-trees.ts';
+import { ShowLights } from './show-lights.ts';
+import type { ClosingShow } from './show.ts';
 import { drawServices, drawStops, serviceMarks } from './services.ts';
 import { signSheet } from './signs.ts';
 import { drawLotCards, lotsOf } from './lots.ts';
@@ -104,6 +106,8 @@ export class World {
   private readonly rain = new Rain();
   /** How hard it rains now, from 0 to 1. */
   private raining = 0;
+  /** The closing show, from the first night that has one. */
+  private showLights: ShowLights | null = null;
   /** The line round the zone whose numbers are open. */
   private zoneLine: Mesh | null = null;
 
@@ -304,6 +308,13 @@ export class World {
     shared.glow.value.set(RAIN.glow.color).multiplyScalar(RAIN.glow.power * glow);
   }
 
+  /** Draws the closing show as it stands, with fewer points when asked. Nothing is made for it until there is one. */
+  setShow(show: ClosingShow, few: boolean): void {
+    if (!show.kind && !this.showLights) return;
+    if (!this.showLights) { this.showLights = new ShowLights(); this.scene.add(...this.showLights.meshes); }
+    this.showLights.show(show, few);
+  }
+
   /** Draws a line round the pieces of ground of a zone, in one draw call, or takes it away. It is wide enough to see at a view height. */
   outline(rings: readonly (readonly Point[])[] | null, color = '#ffffff', height = 0): void {
     if (this.zoneLine) { this.scene.remove(this.zoneLine); this.zoneLine.geometry.dispose(); (this.zoneLine.material as Material).dispose(); this.zoneLine = null; }
@@ -376,6 +387,7 @@ export class World {
     shared.reach.value.set(far + view.height * STYLE.air.haze.near, far + view.height * STYLE.air.haze.far);
     this.fitShadow(view, Math.hypot(w, h / Math.sin(pitch)));
     this.rain.fall(this.raining, view, a, pitch, screen, this.seconds, shared.night.value);
+    this.showLights?.place(view, screen.width / screen.height, screen.height * this.renderer.getPixelRatio());
     this.renderer.render(this.scene, cam);
     return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
   }
