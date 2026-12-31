@@ -2705,6 +2705,27 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     at 10 PM" on, the tab says no show runs.
     Open for Alex: whether theme days should lose money in season one,
     and whether the managers should run a calendar of their own.
+130. **The closing show in the sky (December 30, overnight).** My
+    call, Alex can reverse: the show a player books on the Calendar tab
+    is now drawn on the grounds. On a night with a show that goes up,
+    the sky shows it for the show's hour, 10 PM to 11 PM: fireworks that
+    rise, open and fade one after another, with a soft glow on the
+    ground, or a drone show that lifts off, holds a star, a wheel, an
+    ear of corn and a tent in turn, and comes down.
+    The art bible's rule on gentle light is held by numbers and tests:
+    a burst rises over 1.1 seconds and falls over 2.7, new bursts are at
+    least 1.15 seconds apart at every clock speed, a burst changes by at
+    most 3% between two pictures a sixtieth of a second apart, and the
+    whole screen brightens by under 2%. With Motion off the show is a
+    still picture. Nothing shows before its hour. A show the weather
+    called off is not drawn, and the hour's news says why. The same
+    address shows the same show. A night without one costs nothing:
+    two draw calls for fireworks, one for drones, none otherwise.
+    Left out: sound, and any glow under the drones.
+    Seen, for a later simulation job: if a crowd panic or closing every
+    zone shuts the grounds before 10 PM, the simulation still books the
+    show as gone up. The grounds draw nothing then, and a test holds
+    that, but the day report would still say it went up.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
