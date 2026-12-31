@@ -2653,6 +2653,58 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     tab, and a panel for every stand during the day. That work goes on
     in pull request 5, which is his to merge. Choices made overnight
     are marked "my call" in the items that follow, for him to reverse.
+128. **A panel for every food stand during the day (December 30,
+    overnight).** The third of the three parts Alex asked for at 20:04.
+    A Stands button on the bar opens a list of the food stands, by
+    name, by lowest mood or by most sold today. Picking one shows what
+    the simulation has on it: grade, kind of lot and the rate it pays;
+    its sales and the fair's share for the hour, the day and the
+    season; the line for its kind of food; its mood, what weighs on it
+    with a hint where the game offers something; and how likely it is
+    back next season.
+    Seen while building. The simulation counts food by kind and splits
+    it over the stands by one rule, so each stand's sales are that
+    split, and they add up to the season's books. The line is the one
+    for all stands of that kind. The mood is a whole day's: it changes
+    at closing, and there is none on day 1 until then. A break-in shows
+    only from the morning that found it.
+    Left out, because the simulation does not have it: pressing or
+    marking a stand on the map (a stand has a kind of lot and no place,
+    so stands go by what they sell with a number, such as Fries 2),
+    game stalls, and which stand an opening-week fault shut. Find a
+    place now finds the drawn food and game stands by their signs.
+    My call, Alex can reverse: the mood words are Ready to leave, Very
+    unhappy, Unhappy and Settled, on the simulation's own bands, so
+    that every stand the Vendors tab counts as unhappy reads as some
+    kind of unhappy here. The first draft said Uneasy for 65 to 86.
+    Open for Alex: whether each stand should get a place on the map.
+129. **The Calendar tab, part one: theme days, food deal days and the
+    closing show (December 30, overnight).** The first of the three
+    parts Alex asked for at 20:04. A fifth tab on the planning page.
+    The twelve days show what is on each and the guests the forecast
+    seasons had. A day takes one of nine theme cards, each told by the
+    simulation's own numbers. Food deal days are picked by day, with a
+    price from $2 to $5 in half dollars. The closing show is none,
+    fireworks ($12,000 a night) or drones ($30,000), with the traffic
+    crew at none, half or full ($2,500 a night).
+    The calendar rides in the address in up to five short parts:
+    `a6f-e29-ff4b` is Family Discount Day on day 6, deals on days 2 and
+    9, and fireworks on days 4 and 11. The manager's own writes
+    nothing. The season page and the day reports say what was on.
+    Seen while building. The manager's own calendar is empty for all
+    five managers: no theme, no deal day, no show. At the run-down fair
+    on standard, a family day, two deal days and fireworks on both
+    Saturdays forecast about 12,000 more visitors and about $20,000
+    more before the loan payment, with the six-season money the same.
+    Most theme days alone lose money in their first season; deal days
+    earn, since the stands carry their cost. A second run of the same
+    card brings 60% of the first.
+    My calls, Alex can reverse: the card "Senior Day with a free
+    morning" is left out, since the simulation keeps it for an
+    experiment; picking a show starts it on both Saturdays; with "Close
+    at 10 PM" on, the tab says no show runs.
+    Open for Alex: whether theme days should lose money in season one,
+    and whether the managers should run a calendar of their own.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
