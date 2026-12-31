@@ -9,9 +9,10 @@ Needs Node 22.18 or newer, which runs TypeScript directly.
 ```
 npm install
 npm test                 # type check and unit tests (about 6 minutes on two cores)
-npm run goals:1          # one test per balance target, part 1 of 3 (about @1 minutes)
-npm run goals:2          # part 2 (about @2 minutes)
-npm run goals:3          # part 3 (about @3 minutes)
+npm run goals:1          # one test per balance target, part 1. The others are 2a, 2b and 3 (about 21 minutes on a free core)
+npm run goals:2a         # part 2a (about 27 minutes)
+npm run goals:2b         # part 2b (about 27 minutes)
+npm run goals:3          # part 3 (about 37 minutes)
 npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
 node src/runners/addendum10.ts               # only Addendum 10, put into the results that are there (about 15 minutes)
@@ -23,7 +24,7 @@ npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
 
-`npm test` leaves the goals out. They are the long part, over two hours in all, so they are in three parts. **Run the parts one at a time, each as a command of its own, and all three before a change is done.** Each takes up to 2 GB of memory. What is in each is in `src/runners/goal_parts.ts`, and the fast `test/goal_parts.test.ts` fails if a row of `results/targets.csv` is in no part or in two. `TARGET_SEEDS=1000 npm run goals:1` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
+`npm test` leaves the goals out. They are the long part, over two hours in all, so they are in four parts. **Run the parts one at a time, each as a command of its own, and all four before a change is done.** Each takes up to 2 GB of memory, and twice the time when other jobs hold the cores. What is in each is in `src/runners/goal_parts.ts`, and the fast `test/goal_parts.test.ts` fails if a row of `results/targets.csv` is in no part or in two. `TARGET_SEEDS=1000 npm run goals:1` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB, and at 2.6 GB for the goals. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
 
 ## Two starts
 

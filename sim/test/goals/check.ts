@@ -9,9 +9,11 @@ import { GOAL_PARTS, playPart } from '../../src/runners/goal_parts.ts';
 import { KNOWN_MISSES } from '../../src/runners/targets.ts';
 
 const seeds = Number(process.env.TARGET_SEEDS ?? 500);
-/** Plays and checks a part, counted from 1. */
-export function checkPart(number: number): void {
-  const part = GOAL_PARTS[number - 1]!, targets = part.check(playPart(part, seeds));
+/** Plays and checks a part, by its id. */
+export function checkPart(id: string | number): void {
+  const part = GOAL_PARTS.find((p) => p.id === String(id));
+  if (!part) throw new Error(`no part of the goals called ${id}`);
+  const targets = part.check(playPart(part, seeds));
   if (process.env.GOALS_OUT) writeFileSync(process.env.GOALS_OUT, JSON.stringify(targets));
   for (const t of targets) {
     const known = KNOWN_MISSES[t.id];

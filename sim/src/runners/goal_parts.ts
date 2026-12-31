@@ -22,17 +22,16 @@ import { checkBalanceTargets, checkCalendarTargets, checkGamesTargets, checkLate
 import type { Target } from './targets.ts';
 
 type Metrics = Record<string, number>;
-export interface GoalPart { name: string; labs: readonly ((n: number) => Lab)[]; check: (m: Metrics) => Target[] }
+/** `id` is the part's name in its file and its command: part 2a is test/goals/part2a.test.ts and goals:2a. */
+export interface GoalPart { id: string; name: string; labs: readonly ((n: number) => Lab)[]; check: (m: Metrics) => Target[] }
 export const GOAL_PARTS: readonly GoalPart[] = [
   {
-    name: 'the spec and Addenda 1 to 7', labs: [runEarlierLab, runHoursLab, runLinesLab, runMoodLab, runActsLab, runGroundsLab, runBalanceLab],
+    id: '1', name: 'the spec and Addenda 1 to 7', labs: [runEarlierLab, runHoursLab, runLinesLab, runMoodLab, runActsLab, runGroundsLab, runBalanceLab],
     check: (m) => { const early = earlyTargets(m); return [...early, ...checkBalanceTargets(m, early)]; },
   },
-  {
-    name: 'Addenda 8 to 12', labs: [runLaterLab, runShakedownLab, runOverchargeLab, runNightsLab, runLevelsLab],
-    check: (m) => [checkLaterTargets, checkShakedownTargets, checkOverchargeTargets, checkNightTargets, checkLevelTargets].flatMap((f) => f(m)),
-  },
-  { name: 'Addenda 13 and 14', labs: [runCalendarLab, runGamesLab], check: (m) => [...checkCalendarTargets(m), ...checkGamesTargets(m)] },
+  { id: '2a', name: 'Addenda 8 to 10', labs: [runLaterLab, runShakedownLab, runOverchargeLab], check: (m) => [checkLaterTargets, checkShakedownTargets, checkOverchargeTargets].flatMap((f) => f(m)) },
+  { id: '2b', name: 'Addenda 11 and 12', labs: [runNightsLab, runLevelsLab], check: (m) => [...checkNightTargets(m), ...checkLevelTargets(m)] },
+  { id: '3', name: 'Addenda 13 and 14', labs: [runCalendarLab, runGamesLab], check: (m) => [...checkCalendarTargets(m), ...checkGamesTargets(m)] },
 ];
 /** Plays a part's labs one after the other, keeping only their numbers. */
 export const playPart = (part: GoalPart, n: number): Metrics => { const m: Metrics = {}; for (const lab of part.labs) Object.assign(m, lab(n).metrics); return m; };

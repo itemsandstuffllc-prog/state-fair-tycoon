@@ -18,14 +18,14 @@ function goalsOf(part: GoalPart): { id: string; name: string; goal: string }[] {
 }
 
 test('every row of targets.csv is checked by one part of the goals and by no other, by the same name and the same goal, in the same order', () => {
-  const parts = GOAL_PARTS.map(goalsOf), by = (id: string) => parts.flatMap((p, i) => p.filter((t) => t.id === id).map(() => i + 1));
+  const parts = GOAL_PARTS.map(goalsOf), by = (id: string) => parts.flatMap((p, i) => p.filter((t) => t.id === id).map(() => GOAL_PARTS[i]!.id));
   for (const [id] of rows) assert.equal(by(id!).length, 1, `row ${id} is checked by ${by(id!).length === 0 ? 'no part' : `parts ${by(id!).join(' and ')}`}`);
   assert.equal(new Set(rows.map((r) => r[0])).size, rows.length); assert.deepEqual(parts.flat(), rows.map(([id, name, goal]) => ({ id, name, goal })));
   for (const id of Object.keys(KNOWN_MISSES)) assert.equal(by(id).length, 1, `known miss ${id}`);
 });
 test('every part has a file that plays it, and only that one, and a command of its own', () => {
   const dir = new URL('./goals/', import.meta.url), files = readdirSync(dir).filter((f) => f.endsWith('.test.ts')).sort(), { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { scripts: Record<string, string> };
-  assert.deepEqual(files, GOAL_PARTS.map((_, i) => `part${i + 1}.test.ts`));
-  files.forEach((f, i) => { assert.deepEqual([...readFileSync(new URL(f, dir), 'utf8').matchAll(/checkPart\((\d+)\)/g)].map((m) => Number(m[1])), [i + 1]); assert.ok(scripts[`goals:${i + 1}`]?.endsWith(` test/goals/${f}`)); });
-  assert.deepEqual(Object.keys(scripts).filter((k) => k.startsWith('goals:')), files.map((_, i) => `goals:${i + 1}`));
+  const ids = GOAL_PARTS.map((p) => p.id); assert.equal(new Set(ids).size, ids.length); assert.deepEqual(files, ids.map((id) => `part${id}.test.ts`).sort());
+  for (const id of ids) { assert.deepEqual([...readFileSync(new URL(`part${id}.test.ts`, dir), 'utf8').matchAll(/checkPart\(([^)]*)\)/g)].map((m) => m[1]!.replaceAll("'", '')), [id]); assert.ok(scripts[`goals:${id}`]?.endsWith(` test/goals/part${id}.test.ts`)); assert.ok(scripts.test!.includes(`npm run goals:${id}`)); }
+  assert.deepEqual(Object.keys(scripts).filter((k) => k.startsWith('goals:')).sort(), ids.map((id) => `goals:${id}`).sort());
 });
