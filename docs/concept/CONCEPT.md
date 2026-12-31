@@ -2637,6 +2637,22 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     $13.50 there is 20 cents past the grace. On easy at the run-down
     fair, half the night officers still earns $55,000 more in the first
     season than the manager's own number.
+127. **A quick Motion button where Settings starts closed, and the
+    overnight order (December 30).** Alex's "Yes and yes" at 19:54:
+    keep a quick Motion button in the header on phones and small
+    windows, and leave half the night officers on easy as it is.
+    On a phone, a touch screen or a small window the Settings panel
+    starts closed, so the header carries one Motion button there. It is
+    the same choice as the row in Settings: one press, one word kept
+    under the same name, and both places lit together. On a wide screen
+    with Settings open the header is as it was. Once shown, the button
+    stays for the whole visit.
+    At 20:04 Alex said pull request 4 could be merged, which was done,
+    and asked for the three remaining parts of Milestone 3 to be built
+    overnight without waiting for him: the Calendar tab, the Comfort
+    tab, and a panel for every stand during the day. That work goes on
+    in pull request 5, which is his to merge. Choices made overnight
+    are marked "my call" in the items that follow, for him to reverse.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
