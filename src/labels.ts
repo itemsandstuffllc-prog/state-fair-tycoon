@@ -41,6 +41,12 @@ export const LEVEL_LINES: Record<Level, string> = {
 };
 
 /** The line under the choice of a level: its name and what it means. */
+/** What a fair has on the day it is taken over, for the first page. */
+export const opensWith = (cash: number, loan: number): string => `Opens with ${formatMoney(cash)} in cash and ${loan > 0 ? `a ${formatMoney(loan)} loan to pay back` : 'no loan'}.`;
+
+/** The first page's way to the map: into the fair, or back to one that the player has given orders in. */
+export const TO_GROUNDS = { first: 'Open the gates', back: 'Back to the grounds' };
+
 export const levelLine = (level: Level): string => `${LEVEL_NAMES[level]}. ${LEVEL_LINES[level]}`;
 
 /** The level behind the name of a fair, for example on hard. Empty on standard, which needs no word. */
