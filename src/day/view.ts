@@ -244,7 +244,7 @@ export class DayView {
     // Before the gates open there is a choice to make here.
     button!.classList.toggle('choice', this.day.canInspect);
     if (count === null && panel.classList.contains('open')) this.openSheet(this.fixSheet, false);
-    const { day, settings, orders } = this.day, tell = [day, settings.inspection, writeOrders(orders)].join(' ');
+    const { day, settings, orders, hoursDone } = this.day, tell = [day, hoursDone, settings.inspection, writeOrders(orders)].join(' ');
     this.fresh.hidden = orders.length === 0;
     if (this.told !== null && tell !== this.told) this.hooks.onAddress?.();
     this.told = tell;

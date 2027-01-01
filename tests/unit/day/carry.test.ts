@@ -221,6 +221,9 @@ describe('the address with every kind of order', () => {
     expect(link).toBe(`./index.html?seed=4&start=rundown&fix=${writeOrders(all)}`);
     expect(readDay(link.split('?')[1]!)).toEqual({ settings: s, day: 0, hour: null, orders: all });
     expect(followDay('?seed=4&day=1&crowd=low', s, 1, all)).toBe(`?seed=4&day=2&crowd=low&fix=${writeOrders(all)}`);
+    // The hour that the day has reached is kept too, so that a reload does not start the day again. 9:00 needs no word.
+    for (const hour of [1, 6, 14]) expect(readDay(followDay('?seed=4&day=2', s, 1, all, hour))).toMatchObject({ day: 1, hour });
+    expect(followDay('?seed=4&day=2&clock=15', s, 1, [], 0)).toBe('?seed=4&day=2');
   });
   it('keeps the orders of later days while an earlier one is only looked at', () => {
     const c = new DayController(settings(), undefined, { orders: EVERY });

@@ -256,7 +256,7 @@ mark('animals', animals); mark('guests', guests); mark('crowd', crowd);
 const panels = new DayView(get('fair-day'), day, {
   weather: look,
   places: DAY.zones.map((id) => map.zones.find((z) => z.id === id)?.name ?? ''),
-  onAddress: () => { keepAddress(followDay(location.search, day.settings, day.day, day.orders)); linkSeason(); },
+  onAddress: () => { keepAddress(followDay(location.search, day.settings, day.day, day.orders, day.hoursDone)); linkSeason(); },
   newsOpens: () => news.opens,
   onSpeed: pace.remember,
   onStand: (pick, show) => { const target = targetOf(pick); world?.mark(target, goal.height); picked = target; stale = true; if (target && show) showTarget(target); },
