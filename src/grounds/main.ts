@@ -547,6 +547,6 @@ addEventListener('resize', () => { Object.assign(screen, { width: innerWidth, he
 get('fair-name').textContent = map.fair;
 get('fair-level').textContent = onLevel(day.settings.level);
 document.title = `The grounds of the ${map.fair}: State Fair Tycoon`;
-get<HTMLDetailsElement>('legend').open = innerWidth > 900 && innerHeight > 620;
+get<HTMLDetailsElement>('legend').open = innerWidth > 900 && innerHeight > 650;
 arriveAtStand();
 setTimeout(open, 30);

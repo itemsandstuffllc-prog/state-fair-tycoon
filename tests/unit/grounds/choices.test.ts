@@ -226,6 +226,12 @@ describe('the page', () => {
     expect(set).toMatch(/moving = on;/); expect(set).toMatch(/mark\('motion', on \? 'on' : 'off'\)/); expect(set).toMatch(/document\.body\.dataset\.motion = on \? 'on' : 'off'/); expect(set).toMatch(/stale = true/);
     expect(main).toMatch(/moving: \(\) => moving, motion: setMotion/); expect(main).not.toMatch(/get\('motion'\)/);
   });
+  it('makes room for the open list of light switches, which would push the zones under the top bar', () => {
+    const css = source('/src/grounds/grounds.css');
+    expect(css).toContain('aside:has(#graphics-choices:not([hidden]) #effects[open]) #legend { display: none; }');
+    // Both leave the same room for the rows round them, so neither may grow without the other.
+    expect(css).toContain('(max-height: 650px)'); expect(main).toContain('innerHeight > 650'); expect(css).toMatch(/#effects\[open\] \{ max-height: calc\(100vh - 560px\); min-height: 60px;/); expect(css).toMatch(/#zones \{[^}]*max-height: max\(44px, calc\(100vh - 632px\)\)/);
+  });
   it('keeps every button of the panel at least 30 pixels high, on every kind of screen', () => {
     const heights = [...source('/src/grounds/grounds.css').matchAll(/#graphics-choices button \{([^}]*)\}/g)].flatMap((m) => [...m[1]!.matchAll(/min-height: (\d+)px/g)].map((n) => Number(n[1])));
     expect(heights.length).toBeGreaterThan(0); for (const high of heights) expect(high).toBeGreaterThanOrEqual(30);

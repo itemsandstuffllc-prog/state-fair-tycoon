@@ -32,8 +32,8 @@ header a { color: var(--trim); padding: 10px 0; white-space: nowrap; }
 aside { position: fixed; left: var(--l); bottom: var(--b); display: grid; gap: 8px; justify-items: start; pointer-events: none; }
 aside > * { pointer-events: auto; }
 summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
-/* On a low screen the list scrolls, so it never reaches the header. The 600 pixels are the open panel with its five rows, the numbers under it and the header. */
-#zones { padding: 0 6px 6px; max-height: max(44px, calc(100vh - 600px)); overflow: auto; }
+/* On a low screen the list scrolls, so it never reaches the header. The 632 pixels are the open panel with its six rows, the numbers under it and the header. */
+#zones { padding: 0 6px 6px; max-height: max(44px, calc(100vh - 632px)); overflow: auto; }
 aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
 #zones button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; text-align: left; background: none; border-color: transparent; font-weight: 500; }
 #zones button:hover { background: #3f434d; }
@@ -50,7 +50,9 @@ aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
 #effects summary { padding: 7px 6px; border-radius: 8px; font-size: 14px; cursor: pointer; }
 #effects summary:hover { background: #3f434d; }
 #effects p { max-width: 15rem; margin: 2px 6px 7px; font-size: 12.5px; line-height: 1.3; color: var(--soft); }
-#effects[open] { max-height: calc(100vh - 560px); min-height: 150px; overflow: auto; }
+#effects[open] { max-height: calc(100vh - 560px); min-height: 60px; overflow: auto; }
+/* The open list of switches needs the room of the zones above it, which would slide under the top bar. */
+aside:has(#graphics-choices:not([hidden]) #effects[open]) #legend { display: none; }
 #graphics-choices span { flex-basis: 100%; padding-left: 6px; font-size: 13px; line-height: 1.2; color: var(--soft); }
 #graphics-choices button { min-height: 34px; padding: 0 10px; font-size: 14px; }
 #foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -95,7 +97,7 @@ aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
 }
 
 /* On a small screen the open panel has the left side to itself, keeps beside the camera buttons and below the clock, and scrolls when it must. */
-@media (max-width: 900px), (max-height: 620px) {
+@media (max-width: 900px), (max-height: 650px) {
   aside:has(#graphics-choices:not([hidden])) :is(#legend, #foot) { display: none; }
   #graphics-choices { max-height: calc(100vh - var(--head, 63px) - 262px); overflow: auto; }
   #graphics-choices button { min-height: 36px; }
