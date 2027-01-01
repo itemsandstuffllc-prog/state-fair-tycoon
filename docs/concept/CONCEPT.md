@@ -3090,6 +3090,13 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     people fewer. The balanced manager's first season on standard is 4.1%
     down against the fair without the rule, and no older goal turned. This
     closes the open question of item 133.
+143. **Foot traffic on a game stall's panel (January 1, 2027):** the panel
+    says how many more or fewer guests walk past the stall than past a
+    usual one, from the same number that decides its sales. It also tells
+    the plays that went on to another stall while this one was full, and
+    those that came here from a full one. The season page says the same
+    under each stall. "Plays lost" are now told as what they are: those
+    that were not played at another stall either.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

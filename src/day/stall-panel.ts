@@ -23,6 +23,11 @@ export interface StallSort { column: StallColumn; down: boolean }
 export const stallPlace = ({ lot, place }: Pick<StallInfo, 'lot' | 'place'>): string => fill(G.at, { lot: String(lot), place });
 /** What a play costs and how many can play at once. */
 export const stallFacts = ({ price, places }: Pick<StallInfo, 'price' | 'places'>): string => fill(G.price, { price: formatMoney(price), places: formatCount(places) });
+/** How many guests walk past a stall, against a usual one. */
+export function stallTraffic({ traffic }: Pick<StallInfo, 'traffic'>): string {
+  const percent = Math.round((traffic - 1) * 100);
+  return fill(G.traffic[percent > 0 ? 'more' : percent < 0 ? 'fewer' : 'usual'], { percent: String(Math.abs(percent)) });
+}
 
 /** The lines of a stall's statement, with their names. Costs are below zero. The last is what the fair has from it and stands on its own. */
 export const stallLines = (m: StallMoney): { name: string; label: string; amount: number }[] => [
@@ -44,16 +49,19 @@ export function stallPage(s: StallNow, day: DayController, count: Count): HTMLEl
   const row = (key: 'hour' | 'today'): HTMLElement => el('tr', {}, el('th', { scope: 'row' }, W[key]), cell({ 'data-plays': key }, (m) => formatCount(m[key].plays)), cell({ 'data-sold': key }, (m) => formatMoney(m[key].sales)), cell({ 'data-lost': key }, (m) => formatCount(m[key].lost)));
   const line = (i: number, { name, label }: { name: string; label: string }): HTMLElement => el('tr', name === 'keeps' || name === 'fair' ? { class: 'sum' } : {}, el('th', { scope: 'row' }, label),
     cell({ 'data-line': name }, (m) => formatMoney(stallLines(m.season)[i]!.amount)), cell({ 'data-now': name }, (m) => formatMoney(stallLines(m.today)[i]!.amount)));
+  const moved = (key: 'wentOn' | 'cameOver'): HTMLElement => el('tr', {}, el('th', { scope: 'row' }, G[key]), cell({ 'data-moved': key }, (m) => formatCount(m.today[key])));
   const lines = stallLines(s.season).map((l, i) => line(i, l));
   return [
     el('h3', { class: 'who' }, s.name),
     el('p', {}, stallFacts(s)),
     soft(stallPlace(s)),
+    el('p', {}, stallTraffic(s)),
     el('button', { type: 'button', class: 'show', 'data-show': '' }, W.show),
     el('p', { 'data-state': s.state ?? '' }, stallState(s, day)),
     // Once the day is over the hour is gone, and it is the whole day that counts.
     el('table', {}, el('thead', {}, el('tr', {}, el('td', {}), ...[G.plays, W.sales, G.lost].map((name) => el('th', { scope: 'col' }, name)))), el('tbody', {}, ...(day.over ? [] : [row('hour')]), row('today'))),
     el('p', { class: 'soft fine' }, G.lostNote),
+    el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, G.moved), el('th', { scope: 'col' }, W.today))), el('tbody', {}, moved('wentOn'), moved('cameOver'))),
     el('section', { class: 'statement' }, el('h3', {}, W.statement),
       el('table', {}, el('thead', {}, el('tr', {}, el('td', {}), el('th', { scope: 'col' }, W.soFar), el('th', { scope: 'col' }, W.today))),
         el('tbody', {}, ...lines.slice(0, -1)),

@@ -5,7 +5,7 @@ import { readDay } from '../../../src/day/address.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import { DAY } from '../../../src/day/settings.ts';
 import { sortRows } from '../../../src/day/stand-books.ts';
-import { stallState } from '../../../src/day/stall-panel.ts';
+import { stallState, stallTraffic } from '../../../src/day/stall-panel.ts';
 import { STALL_COLUMNS, stallTotal } from '../../../src/day/stalls.ts';
 import type { StallColumn } from '../../../src/day/stalls.ts';
 import words from '../../../src/day/stands.json';
@@ -41,6 +41,19 @@ describe('the panel of a game stall', () => {
       expect(v.panel.textContent).toContain(`The fair's ${T.midway.fairShare * 100}%`);
       expect(v.panel.textContent).not.toMatch(/mood|next season|owner|grade/i);
     }
+  });
+  it('says how many guests walk past it, against a usual stall', () => {
+    expect(stallTraffic({ traffic: 1.25 })).toBe('About 25% more guests walk past it than past a usual stall.');
+    expect(stallTraffic({ traffic: 0.55 })).toBe('About 45% fewer guests walk past it than past a usual stall.');
+    expect(stallTraffic({ traffic: 1 })).toBe('About as many guests walk past it as past a usual stall.');
+    const v = visit('seed=3&start=today&day=4&clock=20');
+    for (const s of v.day.gameStalls) { expect(s.traffic).toBe(T.games.traffic[s.id as 'midway-main-1']); v.view.showStand({ kind: 'stall', id: s.id }); expect(v.panel.textContent).toContain(stallTraffic(s)); }
+  });
+  it('tells the plays that went on to another stall from those that came over, and a zone loses none on the way', () => {
+    const v = visit('seed=3&start=today&day=4&clock=23'), stalls = v.day.gameStalls;
+    for (const s of stalls) { v.view.showStand({ kind: 'stall', id: s.id }); for (const key of ['wentOn', 'cameOver'] as const) expect(v.cell('moved', key), s.id).toBe(formatCount(s.today[key])); }
+    for (const zone of new Set(stalls.map((s) => s.zone))) { const here = stallTotal(stalls.filter((s) => s.zone === zone).map((s) => s.today)); expect(here.cameOver).toBeCloseTo(here.wentOn, 6); }
+    expect(stallTotal(stalls.map((s) => s.today)).wentOn).toBeGreaterThan(0);
   });
   it('says how the hour stands: waiting, open, full, shut, in a storm, and over', () => {
     const v = visit('seed=1&start=today&day=4'), id = v.day.stalls[0]!.id; v.view.showStand({ kind: 'stall', id }); expect(v.state()).toBe(W.waiting);

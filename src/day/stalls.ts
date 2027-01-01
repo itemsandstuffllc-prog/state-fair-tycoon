@@ -20,10 +20,12 @@ export interface StallInfo {
   place: string; lot: number; zone: number;
   /** Dollars a play, and how many can play at once. */
   price: number; places: number;
+  /** The foot traffic past it, 1 for a usual stall. */
+  traffic: number;
 }
 
-/** The books of a stall for some time, with the plays that were wanted while it was full. */
-export type StallMoney = StallBooks & { lost: number };
+/** The books of a stall for some time, with the plays that were wanted while it was full: those that were lost and those that went on to another stall. `cameOver` are those of its plays that came from a full one. */
+export type StallMoney = StallBooks & { lost: number; wentOn: number; cameOver: number };
 /** The books of a stall for the last hour played, for the day and for the season so far. */
 export interface StallSums { hour: StallMoney; today: StallMoney; season: StallMoney }
 
@@ -36,7 +38,7 @@ export interface StallNow extends StallInfo, StallSums {
 /** A game stall with its books of a whole season. */
 export type SeasonStall = StallInfo & StallSeason;
 
-const LINES = ['plays', 'sales', 'prizes', 'crew', 'fairShare', 'keeps', 'lost'] as const;
+const LINES = ['plays', 'sales', 'prizes', 'crew', 'fairShare', 'keeps', 'lost', 'wentOn', 'cameOver'] as const;
 const moneyOf = (of: (line: (typeof LINES)[number]) => number): StallMoney => Object.fromEntries(LINES.map((k) => [k, of(k)])) as unknown as StallMoney;
 const NONE = moneyOf(() => 0);
 
@@ -48,7 +50,7 @@ export function stallsIn(opening: Pick<FairState, 'rides'>): StallInfo[] {
   const here = gameStalls(opening), called = (s: GameStall): string => stallName(s.kind, map.signs.games);
   return here.map((s): StallInfo => {
     const { price, places } = T.games.kinds[s.kind], place = map.rideAreas.find((a) => a.id === s.area)!.name, lot = FOOD_LOTS + PLACES.indexOf(s.id) + 1, twice = here.some((o) => o !== s && called(o) === called(s));
-    return { id: s.id, name: twice ? data.labels.twice.replace('{name}', called(s)).replace('{place}', place).replace('{lot}', String(lot)) : called(s), kind: s.kind, place, lot, zone: s.zone, price, places };
+    return { id: s.id, name: twice ? data.labels.twice.replace('{name}', called(s)).replace('{place}', place).replace('{lot}', String(lot)) : called(s), kind: s.kind, place, lot, zone: s.zone, price, places, traffic: s.traffic };
   });
 }
 
