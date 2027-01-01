@@ -63,6 +63,6 @@ describe('what the app imports', () => {
     expect(importsOf(files[KEEPER]!)).toEqual([]);
     // Only a choice about how the page behaves is handed to it between visits, and its names are in the page's own data. The address module hands it the tab's address.
     const users = app.filter(([file, source]) => file !== KEEPER && importsOf(source).some((i) => resolve(file, i) === KEEPER)).map(([file]) => file);
-    expect(users).toEqual(['/src/day/address.ts', '/src/day/news.ts', '/src/day/speed.ts', '/src/grounds/choices.ts', '/src/season-memory.ts']);
+    expect(users).toEqual(['/src/day/address.ts', '/src/day/news.ts', '/src/day/speed.ts', '/src/grounds/choices.ts', '/src/grounds/effects.ts', '/src/season-memory.ts']);
   });
 });

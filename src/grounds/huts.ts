@@ -5,6 +5,7 @@ import type { Canopy } from './canvas.ts';
 import { foodOf, paintFood } from './foods.ts';
 import { mixColors } from './ground.ts';
 import data from './huts.json';
+import { thin } from './model.ts';
 import type { Vec } from './model.ts';
 import { flat, lean, oval } from './pieces.ts';
 import { gas, hatches, inside, menu, rust, walls, wheels } from './rigs.ts';
@@ -165,7 +166,7 @@ const DRAW: Record<HutKind, (h: Hut) => void> = {
     m.round(0.08, 0.08, 0.6, -1.2 * side, eave + 0.2, b + 0.5, C.metal, 6); m.round(0.14, 0.1, 0.08, -1.2 * side, eave + 0.8, b + 0.5, C.metal, 6);
     // The flap over the counter, on two struts.
     const [ay, az, by, bz] = awning as [number, number, number, number], flap: Canopy = { wide: w - 0.02, deep: bz, eave: by, rise: 0, ridge: 0, stripes: 1 }, n = 9;
-    for (let i = 0; i < n; i++) { const a = flap.wide * ((2 * i) / n - 1), c = flap.wide * ((2 * i + 2) / n - 1); m.quad([a, by, bz], [c, by, bz], [c, ay, az], [a, ay, az], cloth(h, i)); }
+    for (let i = 0; i < n; i++) { const a = flap.wide * ((2 * i) / n - 1), c = flap.wide * ((2 * i + 2) / n - 1); m.quad([a, by, bz], [c, by, bz], [c, ay, az], [a, ay, az], thin(cloth(h, i))); }
     hem(m, flap, { high: 0.15, pieces: n, scallops: has.has('scallops'), torn: worn ? 0.12 : 0, front: true, next }, (i) => cloth(h, i + 1));
     for (const s of [-1, 1]) m.bar([s * (w - 0.1), 1.75, f + 0.04], [s * (w - 0.1), by, bz - 0.06], 0.045, C.metal);
     // Counter, goods, menu, and a lit shelf of cups behind.
@@ -212,7 +213,7 @@ const DRAW: Record<HutKind, (h: Hut) => void> = {
     });
     const [ay, az, by, bz] = awning as [number, number, number, number], n = 11, w = ow / 2 + 0.28, flap: Canopy = { wide: w, deep: bz, eave: by, rise: 0, ridge: 0, stripes: 1 };
     m.at(om, 0, 0, 0, () => {
-      for (let i = 0; i < n; i++) { const a = w * ((2 * i) / n - 1), c = w * ((2 * i + 2) / n - 1); m.quad([a, by, bz], [c, by, bz], [c, ay, az], [a, ay, az], cloth(h, i)); }
+      for (let i = 0; i < n; i++) { const a = w * ((2 * i) / n - 1), c = w * ((2 * i + 2) / n - 1); m.quad([a, by, bz], [c, by, bz], [c, ay, az], [a, ay, az], thin(cloth(h, i))); }
       hem(m, flap, { high: 0.18, pieces: n, scallops: has.has('scallops'), torn: worn ? 0.12 : 0, front: true, next }, (i) => cloth(h, i + 1));
       for (const s of [-1, 1]) m.bar([s * (w - 0.1), 1.9, az + 0.01], [s * (w - 0.1), by, bz - 0.06], 0.045, C.metal);
     });

@@ -3,6 +3,7 @@ import type { Parts } from './buildings.ts';
 import first from './games.json';
 import { mixColors } from './ground.ts';
 import type { Point } from './map.ts';
+import { thin } from './model.ts';
 import type { Vec } from './model.ts';
 import { drawNumber } from './lots.ts';
 import { flat, lean, oval, rod, slab, starRing } from './pieces.ts';
@@ -132,7 +133,7 @@ export function tentTop(p: Parts, w: number, d: number, low: number, high: numbe
   let k = 0;
   corners.forEach(([a, b], side) => {
     const [c, e] = corners[(side + 1) % 4]!, parts = side % 2 ? Math.max(2, Math.round((n * d) / w)) : n, at = (t: number, r: number, y: number): Vec => [x + ((a + (c - a) * t) * w * r) / 2, y, z + ((b + (e - b) * t) * d * r) / 2];
-    for (let i = 0; i < parts; i++, k++) { const s = i / parts, t = (i + 1) / parts, color = colors[k % colors.length]!; m.quad(at(s, 1, low), at(t, 1, low), at(t, 0.52, mid), at(s, 0.52, mid), color); m.tri(at(s, 0.52, mid), at(t, 0.52, mid), peak, color); }
+    for (let i = 0; i < parts; i++, k++) { const s = i / parts, t = (i + 1) / parts, color = thin(colors[k % colors.length]!); m.quad(at(s, 1, low), at(t, 1, low), at(t, 0.52, mid), at(s, 0.52, mid), color); m.tri(at(s, 0.52, mid), at(t, 0.52, mid), peak, color); }
   });
   for (const s of [-1, 1]) { box(p, w + 0.04, 0.26, 0.05, x, low - 0.11, z + (s * d) / 2, band); box(p, 0.05, 0.26, d + 0.04, x + (s * w) / 2, low - 0.11, z, band); }
   // A small pennant at the top.

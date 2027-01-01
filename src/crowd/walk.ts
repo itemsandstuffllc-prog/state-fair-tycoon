@@ -11,6 +11,8 @@ import { boxOf, centroid, closed, inside, intoBox, lengthOf, nearestOn, pointAlo
 import { glasshousesOf } from '../grounds/glasshouse-plan.ts';
 import { plainGrade } from '../grounds/stands.ts';
 import type { GradeOf } from '../grounds/stands.ts';
+import { fenceRides } from '../grounds/midway.ts';
+import type { Rail } from '../grounds/midway.ts';
 import { SHOWCASE, inFront, plainBricksOf, showcasesOf } from '../grounds/showcase-plan.ts';
 import type { Standing } from '../grounds/showcase-plan.ts';
 import { STYLE } from '../grounds/style.ts';
@@ -33,7 +35,7 @@ export interface Slot { x: number; z: number; turn: number; seat?: number; /** W
 /** The deck of a stage: its middle, the way to its audience, how high it is and how far it reaches. */
 export interface Deck { x: number; z: number; turn: number; high: number; wide: number; deep: number }
 /** Somewhere to go: its zone in the simulation's order, the knot of the network it hangs on, the first spot, and a spot for everybody else. A line's spots run from its head. */
-export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number; /** Of a stage: where its performers stand. */ deck?: Deck; /** Of a stage: the part of its spots that its fullest audience takes. */ fill?: number; /** Made for children, by the map. */ kids?: boolean; /** Keeps the rain off: a roof, an awning or the big umbrella. A tree only gives shade. */ dry?: boolean }
+export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number; /** Of a stage: where its performers stand. */ deck?: Deck; /** Of a stage: the part of its spots that its fullest audience takes. */ fill?: number; /** Made for children, by the map. */ kids?: boolean; /** Keeps the rain off: a roof, an awning or the big umbrella. A tree only gives shade. */ dry?: boolean; /** Of a ride with a fence round it: the fence, and the way in and out of it. */ rail?: Rail }
 /** A knot: a spot with its zone, or -1 outside the gates. */
 export interface Knot { x: number; z: number; zone: number }
 /** A way from one knot to another, with how far to either side it is clear. */
@@ -94,6 +96,7 @@ export class Walks {
     this.layPlaces();
     this.own = this.knots.length;
     this.layCovers();
+    fenceRides(map, this);
     this.young = kidGround(map);
     this.knots.forEach((k, i) => { if (i < this.own && k.zone >= 0 && onKidGround(this.young, [k.x, k.z])) this.kidKnots.add(i); });
     for (const p of this.places) if (onKidGround(this.young, [p.at.x, p.at.z])) p.kids = true;

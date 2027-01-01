@@ -5,6 +5,7 @@ import { mixColors } from './ground.ts';
 import type { Light } from './ground.ts';
 import type { Copy } from './layout.ts';
 import type { Point } from './map.ts';
+import { thin } from './model.ts';
 import type { Model, Vec } from './model.ts';
 import { random } from './shapes.ts';
 import { STYLE } from './style.ts';
@@ -19,7 +20,7 @@ interface Look { i: number; tone: (color: string) => string; worn: boolean; next
 const DRAW: Record<Prop, (m: Model, l: Look) => void> = {
   // A picnic table with its two benches, and on most of them an umbrella.
   table: (m, { i, tone, worn }) => {
-    const wood = tone(C.wood), dark = tone(C.woodDark), cloth = tone(pick(C.cloth, i * 5 + (i >> 2))), second = tone(C.second), open = i % 5 !== 4, tip = worn && i % 7 === 2 ? 0.35 : 0;
+    const wood = tone(C.wood), dark = tone(C.woodDark), cloth = thin(tone(pick(C.cloth, i * 5 + (i >> 2)))), second = thin(tone(C.second)), open = i % 5 !== 4, tip = worn && i % 7 === 2 ? 0.35 : 0;
     m.box(1.95, 0.09, 0.95, 0, 0.74, 0, wood);
     for (const s of [-1, 1]) { m.box(1.95, 0.08, 0.32, 0, 0.42, s * 0.82, wood); m.box(0.1, 0.42, 1.5, s * 0.7, 0, 0, dark); }
     m.box(0.9, 0.34, 0.12, 0, 0.4, 0, dark);
@@ -94,7 +95,7 @@ export function drawFine(p: Parts, things: Things, hung: Hung, lamps: readonly P
     let out = false;
     for (let k = 1; k < count; k++) {
       const [x, y, z] = at(k / count);
-      if (cloth) { if (worn && next() < dead) continue; const w = 0.22, ink = tone(pick(C.cloth, k)), l: Vec = [x - dx * w, y, z - dz * w], r: Vec = [x + dx * w, y, z + dz * w], low: Vec = [x, y - 0.6, z]; m.tri(low, r, l, ink); m.tri(low, l, r, ink); continue; }
+      if (cloth) { if (worn && next() < dead) continue; const w = 0.22, ink = thin(tone(pick(C.cloth, k))), l: Vec = [x - dx * w, y, z - dz * w], r: Vec = [x + dx * w, y, z + dz * w], low: Vec = [x, y - 0.6, z]; m.tri(low, r, l, ink); m.tri(low, l, r, ink); continue; }
       // Bulbs go out a few at a time, side by side.
       if (k % S.patch === 1) out = next() < dead;
       (out ? p.solid : p.glow).ball(S.size, x, y - 0.13, z, out ? C.out : C.bulb);
@@ -105,7 +106,7 @@ export function drawFine(p: Parts, things: Things, hung: Hung, lamps: readonly P
     m.at(x, 0, z, i % 2 ? 0 : Math.PI / 2, () => {
       m.box(w + u, 0.05, 0.05, (w + u) / 2, F.top, 0, C.iron);
       const low = F.top - F.high * (worn && i % 3 === 0 ? 0.6 : 1), x0 = u * 0.5, x1 = x0 + w, cloth = (a: number, b: number, ink: string): void => { m.quad([x0, a, 0], [x1, a, 0], [x1, b, 0], [x0, b, 0], ink); m.quad([x1, a, 0], [x0, a, 0], [x0, b, 0], [x1, b, 0], ink); };
-      cloth(low, low + 0.28, tone(second)); cloth(low + 0.28, F.top, tone(main));
+      cloth(low, low + 0.28, thin(tone(second))); cloth(low + 0.28, F.top, thin(tone(main)));
     });
   }
 }

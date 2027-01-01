@@ -4,7 +4,10 @@ import { DAY } from '../day/settings.ts';
 import { CROWD as SET } from '../people/settings.ts';
 import { inView } from '../grounds/camera.ts';
 import type { Seen } from '../grounds/camera.ts';
-import { lengthOf, random } from '../grounds/shapes.ts';
+import { boarding, leaving, middleOf, railsOf } from '../grounds/midway.ts';
+import type { Rail } from '../grounds/midway.ts';
+import { lengthOf, nearestOn, random } from '../grounds/shapes.ts';
+import { STYLE } from '../grounds/style.ts';
 import { ACTS } from './acts.ts';
 import type { Act } from './acts.ts';
 import { brollyFor } from './brolly.ts';
@@ -65,14 +68,18 @@ export interface Party {
   row: number[];
   /** Where it has yet to walk by on this piece of its way, round those who wait in lines, and whether it goes one behind another now. */
   via: Turn[]; file: boolean;
+  /** Whether this piece of its way goes by the fence of a ride. */
+  fenced: boolean;
   /** How far it has stepped to the right of its straight piece to keep clear of others, in metres. For how long it has been held up by them, or has waited for its own. */
   side: number; held: number; stayed: number;
   /** How fast it steps to the right now, in metres a second, and the part of its pace that others leave it. */
   drift: number; keep: number;
   /** Its place at the end of a line is kept while it walks the last steps. */
   due: boolean;
-  /** On its way out of a row of benches. */
+  /** On its way out of a row of benches, or off a ride. */
   rising: boolean;
+  /** The fence of the ride that it is on, for as long as it is inside. */
+  rail: Rail | null;
   /** It has come for the places made for children. That is drawn before anybody in it is, and never asks who they are. */
   young: boolean; children: number;
   /** On its way out after an act, so that it goes on without a chat where everybody comes out. */
@@ -168,6 +175,8 @@ export class Crowd {
   private readonly queues = new Map<number, Queue>();
   private readonly taken = new Map<number, Uint8Array>();
   private readonly places: readonly Place[];
+  /** The middles of the rides with a fence. */
+  private readonly fences: readonly Point[];
   private readonly stages: number[];
   /** The places with seats that are not before a stage. */
   private readonly tables: number[];
@@ -227,7 +236,7 @@ export class Crowd {
   /** Sets up the people of a network of ways. Maker says who comes, one party after another. Left out, it is the box figures. */
   constructor(walks: Walks, most: number, seed: number, maker: () => Maker = () => (serial, kind) => makeParty(seed, serial, kind)) {
     this.start = maker; this.make = maker();
-    this.walks = walks; this.most = most; this.seed = seed; this.next = random(seed * 6151 + 17); this.places = walks.places; this.stages = walks.places.flatMap((p, i) => (p.kind === 'stage' ? [i] : [])); this.tables = walks.places.flatMap((p, i) => (p.kind !== 'stage' && p.slots[0]?.ways ? [i] : []));
+    this.walks = walks; this.most = most; this.seed = seed; this.next = random(seed * 6151 + 17); this.places = walks.places; this.fences = railsOf(walks).map(middleOf); this.stages = walks.places.flatMap((p, i) => (p.kind === 'stage' ? [i] : [])); this.tables = walks.places.flatMap((p, i) => (p.kind !== 'stage' && p.slots[0]?.ways ? [i] : []));
     this.toSeat = new Map(this.stages.map((i) => { const { slots, at } = this.places[i]!; return [i, slots.reduce((n, s) => n + (s.ways ? Math.min(...s.ways.map(lengthOf)) : Math.hypot(s.x - at.x, s.z - at.z)), 0) / slots.length]; }));
     this.who = Array<Person | null>(most).fill(null);
     this.came = walks.doors.map(() => 0);
@@ -455,7 +464,7 @@ export class Crowd {
     const slow = people.some((p) => p.thing === 'stroller') ? 0.92 : 1, young = people.some((p) => p.age === 0) ? 1.08 : 9;
     const p: Party = {
       id: this.serial, kind: k, people, folk, zone: -1, doing: 'walk', x0: 0, z0: 0, x1: 0, z1: 0, t0: this.now, t1: this.now, turn: 0, pace: Math.min(young, between(W.pace[k]!, this.next())) * slow, lane: between(W.lane, this.next()), half: Math.max(...people.map((q) => Math.abs(q.right))) + 0.25,
-      knot: 0, next: -1, goal: -1, place: null, door: null, leaving: false, bound: -1, spots: [], queued: false, through: false, entering: false, coming: false, busy: 'talk', row: rowOf(folk, people), via: [], file: false, side: 0, held: 0, stayed: 0, drift: 0, keep: 1, due: false, rising: false, young: forKids, children: people.reduce((n, q) => n + (q.age === 0 ? 1 : 0), 0), show: -1, seen: 0, again: false, done: false, out: false, fed: false, at: this.parties.length, cell: -1,
+      knot: 0, next: -1, goal: -1, place: null, door: null, leaving: false, bound: -1, spots: [], queued: false, through: false, entering: false, coming: false, busy: 'talk', row: rowOf(folk, people), via: [], file: false, fenced: false, side: 0, held: 0, stayed: 0, drift: 0, keep: 1, due: false, rising: false, rail: null, young: forKids, children: people.reduce((n, q) => n + (q.age === 0 ? 1 : 0), 0), show: -1, seen: 0, again: false, done: false, out: false, fed: false, at: this.parties.length, cell: -1,
     };
     this.parties.push(p);
     this.looks++;
@@ -597,8 +606,8 @@ export class Crowd {
   /** Sends a party home, out through a gate. One that is indoors or out of sight just goes, unless the gate it would take can be seen: then it is let go from where it comes into view. */
   private goHome(p: Party): boolean {
     if (p.entering || p.coming) return false;
-    // Whoever is between the benches gets up in their own time.
-    if (p.doing === 'stay' && p.spots.length && p.place?.slots[p.spots[0]!]!.ways && !this.hidden(p)) return false;
+    // Whoever is between the benches gets up in their own time, and whoever is on a ride stays to its end.
+    if (p.doing === 'stay' && (p.rail || (p.spots.length && p.place?.slots[p.spots[0]!]!.ways)) && !this.hidden(p)) return false;
     const { doors } = this.walks, hidden = this.hidden(p), out = doors.filter((d) => d.kind === 'gate');
     let at = this.next() * out.reduce((n, d) => n + d.share / (150 + this.toGate(d, p.knot)), 0), door = out[0]!;
     for (const d of out) { at -= d.share / (150 + this.toGate(d, p.knot)); if (at <= 0) { door = d; break; } }
@@ -980,6 +989,7 @@ export class Crowd {
   /** Gives back whatever a party holds at a place: its spots, or its place in a line. */
   private letGo(p: Party): void {
     const { place } = p;
+    if (p.rail) { p.rail = null; p.rising = false; }
     // Whoever stood and talked has no place, but a spot in the ring that they leave now.
     if (!place) { for (const f of p.folk) { this.own[f] = 0; this.route[f] = null; } return; }
     const i = this.indexOf.get(place)!, q = this.queues.get(i), used = this.taken.get(i);
@@ -1113,6 +1123,7 @@ export class Crowd {
     if (p.t0 > this.now) p.t0 = this.now;
     p.t1 = p.t0 + Math.max(0.05, long / p.pace);
     if (long > 0.2) p.turn = Math.atan2(x - fromX, z - fromZ);
+    p.fenced = this.inSight(fromX, fromZ) && this.fences.some((at) => nearestOn(at, [[fromX, fromZ], [x, z]]).distance < STYLE.rideReach / 2);
   }
 
   /** Goes on to whatever comes after what a party has just finished. */
@@ -1217,20 +1228,20 @@ export class Crowd {
     return p.spots.every((s) => { const come = this.now + Math.min(...(place.slots[s]!.ways ?? [[]]).map(lengthOf)) / p.pace - WANT.show.seats.room; return this.parties.every((o) => o === p || o.place !== place || o.rising || !o.spots.includes(s) || (o.doing === 'stay' && !o.again && o.t1 < come)); });
   }
 
-  /** Gets up from between the benches and goes out round the end of the row. False when there is nothing to go round, or nobody to see it. */
+  /** Gets up from between the benches and goes out round the end of the row, or leaves a ride by the way out of its fence. False when there is nothing to go round, or nobody to see it. */
   private rise(p: Party): boolean {
-    const { place } = p, ways = place && p.spots.length ? place.slots[p.spots[0]!]!.ways : undefined;
+    const { place, rail } = p, ring = rail?.ring, ways = place && p.spots.length ? place.slots[p.spots[0]!]!.ways : undefined;
     if (p.rising) {
-      // From the end of the row it goes back to the way it came by, and on from there.
-      const [x, z] = this.route[p.folk[0]!]?.at(-1) ?? [p.x1, p.z1], back = place!;
-      this.letGo(p); p.rising = false; this.setDoing(p, 'walk'); p.knot = p.next = p.goal = back.knot; p.done = true;
-      this.toward(p, this.walks.knots[back.knot]!.x, this.walks.knots[back.knot]!.z, x, z);
+      // From the end of the row, or from outside the fence, it goes back to the way it came by, and on from there.
+      const [x, z] = this.route[p.folk[0]!]?.at(-1) ?? [p.x1, p.z1], back = rail ? rail.knot : place!.knot;
+      this.letGo(p); p.rising = false; this.setDoing(p, 'walk'); p.knot = p.next = p.goal = back; p.done = true;
+      this.toward(p, this.walks.knots[back]!.x, this.walks.knots[back]!.z, x, z);
       return true;
     }
-    if (!ways || this.hidden(p)) return false;
+    if (!(ways || ring) || this.hidden(p)) return false;
     let far = 0;
     const way = p.spots.reduce((n, s) => n + lengthOf(place!.slots[s]!.ways![0]) - lengthOf(place!.slots[s]!.ways![1]), 0) > 0 ? 1 : 0;
-    p.folk.forEach((f, n) => { const out = [...place!.slots[p.spots[n] ?? 0]!.ways![way]!].reverse(), [x, z] = out.at(-1)!; this.route[f] = out; this.turnAt[f] = 0; this.stand(f, { x, z, turn: this.th[f]! }); far = Math.max(far, lengthOf(out)); });
+    p.folk.forEach((f, n) => { const out = ring ? leaving(ring, [this.tx[f]!, this.tz[f]!], n, p.folk.length) : [...place!.slots[p.spots[n] ?? 0]!.ways![way]!].reverse(), [x, z] = out.at(-1)!; this.route[f] = out; this.turnAt[f] = 0; this.stand(f, { x, z, turn: this.th[f]! }); far = Math.max(far, lengthOf(out)); });
     // Their seats are free as soon as they are up.
     const used = this.taken.get(this.indexOf.get(place!)!)!;
     for (const s of p.spots) used[s]!--;
@@ -1251,8 +1262,8 @@ export class Crowd {
 
   /** Comes out through the door of the place a party is in. */
   private comeOut(p: Party): void {
-    const place = p.place!.inside ? p.place! : this.places[this.nearest(p.knot)]!, s = place.at;
-    p.knot = place.knot; p.next = place.knot;
+    const place = p.place!.inside ? p.place! : this.places[this.nearest(p.knot)]!, s = place.rail?.out ?? place.at;
+    p.knot = p.next = place.rail?.knot ?? place.knot;
     p.x0 = p.x1 = s.x + Math.sin(s.turn) * 2.6; p.z0 = p.z1 = s.z + Math.cos(s.turn) * 2.6; p.t0 = p.t1 = this.now;
     this.toward(p, s.x, s.z, p.x0, p.z0);
     p.coming = true; p.entering = false;
@@ -1388,15 +1399,20 @@ export class Crowd {
       if (place.inside) { this.goIn(p); continue; }
       p.place = null; this.setDoing(p, 'stay'); p.busy = BUSY[place.kind] ?? 'talk';
       const s = place.slots[0]!, at = this.walks.knots[place.knot]!;
-      const over = (this.next() - 0.5) * 7;
-      if (place.kind === 'ride' || place.kind === 'lift') p.folk.forEach((f, i) => {
+      const over = (this.next() - 0.5) * 7, ring = place.rail?.ring;
+      if (ring) p.folk.forEach((f, i) => {
+        // Riders go in by the one opening of the fence, stand together inside it, and go out by the other.
+        const { at: spot, way } = boarding(ring, [s.x, s.z], over / 7 + 0.5, i, p.folk.length, this.next());
+        this.stand(f, { ...spot, turn: spot.turn + (this.next() - 0.5) }); this.route[f] = way; this.turnAt[f] = 0;
+      }); else if (place.kind === 'ride' || place.kind === 'lift') p.folk.forEach((f, i) => {
         // Riders wait on the ride's own ground, a party together.
         const side = over + i * 0.7, deep = 0.9 + this.next() * 0.7;
         this.stand(f, { x: s.x + Math.sin(s.turn) * deep + Math.cos(s.turn) * side, z: s.z + Math.cos(s.turn) * deep - Math.sin(s.turn) * side, turn: s.turn + (this.next() - 0.5) });
       }); else this.aside(p, s);
       // From where they stand now, and not from the head of the line, they go on.
-      const by = place.kind === 'ride' || place.kind === 'lift' ? this.besideHead(place, [s.x + Math.cos(s.turn) * over, s.z - Math.sin(s.turn) * over]) : p.folk.length ? { x: p.folk.reduce((n, f) => n + this.tx[f]!, 0) / p.folk.length, z: p.folk.reduce((n, f) => n + this.tz[f]!, 0) / p.folk.length } : at;
+      const by = ring ? place.rail!.out : place.kind === 'ride' || place.kind === 'lift' ? this.besideHead(place, [s.x + Math.cos(s.turn) * over, s.z - Math.sin(s.turn) * over]) : p.folk.length ? { x: p.folk.reduce((n, f) => n + this.tx[f]!, 0) / p.folk.length, z: p.folk.reduce((n, f) => n + this.tz[f]!, 0) / p.folk.length } : at;
       p.x1 = by.x; p.z1 = by.z;
+      if (ring) { p.rail = place.rail!; p.knot = p.rail.knot; }
       this.hold(p, between((STAY as Record<string, number[]>)[place.kind]!, this.next()));
     }
   }
@@ -1458,6 +1474,8 @@ export class Crowd {
         const f = p.folk[m]!, who = p.people[m]!, own = this.own[f] === 1;
         const back = file ? -m * W.behind : who.ahead, way = own ? this.route[f]! : null;
         let gx = own ? this.tx[f]! : cx - c * who.right * tight + s * back, gz = own ? this.tz[f]! : cz + s * who.right * tight + c * back;
+        // Whoever is behind at the start of a piece waits at the corner when straight back from it is the fence of a ride.
+        if (walking && p.fenced && !own && back < 0 && -back > Math.hypot(cx - p.x0, cz - p.z0) && this.walks.ground.roomAt(gx, gz) < CROWD.ground.body) { gx = p.x0; gz = p.z0; }
         if (apart && !inView(seen, { x: gx, z: gz }, W.edge)) { this.shown[f] = 0; continue; }
         let x = this.x[f]!, z = this.z[f]!, h = this.h[f]!, y = this.y[f]!, speed = 0;
         const fresh = !this.shown[f] || first || still;
@@ -1601,6 +1619,8 @@ export class Crowd {
         const drift = Math.min(1, Math.max(-1, ease.side)) * S.over, on = drift * S.every, x = m.x - m.c * on, z = m.z + m.s * on, least = p.half * 0.7 + 0.2, room = ground.roomAt(x, z);
         if (Math.abs(p.side + on) < S.most && (room > least || room > ground.roomAt(m.x, m.z)) && !this.amongLines(x, z)) p.drift = drift;
       }
+      // By a ride whoever has stepped aside comes back before that leads them into its fence.
+      if (p.side && p.fenced) { const back = -Math.sign(p.side), near = (side: number): number => Math.min(...[0, S.ahead / 2, S.ahead].map((on) => ground.roomAt(m.x + m.s * on - m.c * side, m.z + m.c * on + m.s * side))), room = near(0); if (room < p.half + S.gap && near(back * S.gap) > room) p.drift = back * S.back; }
       if (ease.keep < 1 && p.held >= 0) { p.keep = ease.keep; p.held += dt; if (p.held > S.patience) p.held = -S.patience * 0.5; } else p.held = p.held < 0 ? Math.min(0, p.held + dt) : Math.max(0, p.held - dt);
     }
     // Nobody is kept alive by a list that is not used any more.

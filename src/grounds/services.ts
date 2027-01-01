@@ -6,6 +6,7 @@ import { mixColors } from './ground.ts';
 import { dropOffOf, nearestWay, trolleyStop } from './layout.ts';
 import type { PlacedService } from './layout.ts';
 import type { Building, GroundsMap, Point } from './map.ts';
+import { thin } from './model.ts';
 import type { Model } from './model.ts';
 import { flat, slab, starRing } from './pieces.ts';
 import { drawRestroom } from './restroom.ts';
@@ -49,7 +50,7 @@ function pane(p: Parts, x: number, y: number, w: number, h: number, z: number, s
 /** A short striped awning over a window: strips that slope out from the wall, and the drop along their edge. */
 function awning(p: Parts, x: number, y: number, w: number, z: number, color: string): void {
   const { drop, out, strip } = data.awning, n = Math.max(3, Math.round(w / strip)), u = w / n, m = p.solid;
-  for (let k = 0; k < n; k++) { const a = x - w / 2 + u * k, c = k % 2 ? C.trim : color; m.quad([a, y - drop, z + out], [a + u, y - drop, z + out], [a + u, y, z + 0.02], [a, y, z + 0.02], c); m.quad([a, y - drop - 0.12, z + out], [a + u, y - drop - 0.12, z + out], [a + u, y - drop, z + out], [a, y - drop, z + out], c); }
+  for (let k = 0; k < n; k++) { const a = x - w / 2 + u * k, c = thin(k % 2 ? C.trim : color); m.quad([a, y - drop, z + out], [a + u, y - drop, z + out], [a + u, y, z + 0.02], [a, y, z + 0.02], c); m.quad([a, y - drop - 0.12, z + out], [a + u, y - drop - 0.12, z + out], [a + u, y - drop, z + out], [a, y - drop, z + out], c); }
 }
 
 /** A door in a pale frame, with a small window and a handle. */

@@ -1,0 +1,24 @@
+{
+  "switches": ["surfaces", "sky", "shadows", "contact", "cloth", "grade"],
+  "kept": { "surfaces": "state-fair-tycoon.surfaces", "sky": "state-fair-tycoon.sky-light", "shadows": "state-fair-tycoon.soft-shadows", "contact": "state-fair-tycoon.contact-shade", "cloth": "state-fair-tycoon.cloth-light", "grade": "state-fair-tycoon.color-tone" },
+  "always": { "medium": ["PAINT", "GREENS", "LAMPS"], "high": ["PAINT", "GREENS", "LAMPS"] },
+  "medium": { "surfaces": ["GRAIN"], "sky": ["SKY"], "shadows": [], "contact": ["CONTACT"], "cloth": ["THIN"], "grade": ["GRADE"] },
+  "high": { "surfaces": ["GRAIN", "FINE"], "sky": ["SKY", "MIRROR"], "shadows": ["SOFT"], "contact": ["CONTACT"], "cloth": ["THIN"], "grade": ["GRADE"] },
+  "lamps": { "plain": { "power": 1, "color": 1 }, "warm": { "power": 0.84, "color": 1.4 }, "worn": 0.86 },
+  "grain": { "size": 128, "seed": 77, "slope": 7, "octaves": [[8, 0.3], [16, 0.3], [32, 0.25], [64, 0.15]] },
+  "sky": {
+    "size": 64, "most": 2, "horizon": 0.55, "glow": [[6, 0.35], [60, 1.2]], "tint": 0.6,
+    "clouds": { "high": 0.35, "scale": 0.11, "clear": 0.3, "edge": 0.22, "bright": 0.75, "dark": 0.45, "drift": 0.045 }
+  },
+  "shadow": { "spread": 0.055, "widest": 0.8, "weather": 0.5 },
+  "contact": {
+    "power": 0.62, "blur": 1,
+    "kinds": { "building": 1, "stage": 0.9, "stand": 1, "booth": 0.9, "stall": 1, "hut": 1, "gate": 1, "terrace": 0.8, "table": 0.6, "tree": 0.75, "island": 0.8, "cart": 0.7, "tower": 0.7, "lamp": 0.35, "board": 0.35, "fence": 0.3 },
+    "others": 0.6, "round": 1.1, "line": 0.9
+  },
+  "grade": {
+    "worn": { "color": 0.84, "tint": [1.02, 1, 0.965] }, "tidy": { "color": 1.08, "tint": [1, 1, 1] },
+    "low": { "color": 1.05, "tint": [1.05, 1, 0.93] }, "thick": { "color": 0.86, "tint": [0.97, 1, 1.03] }, "night": { "color": 1.06, "tint": [1, 1, 1.02] },
+    "contrast": 1.06, "about": 0.18
+  }
+}

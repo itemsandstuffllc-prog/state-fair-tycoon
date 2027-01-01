@@ -121,7 +121,9 @@ export function shadeMaterial(): ShaderMaterial {
 
 /** The bones of everybody in every frame, as a picture the graphics card can read. */
 export function bonesTexture({ width, height, values }: { width: number; height: number; values: Float32Array }): DataTexture {
-  const t = new DataTexture(Uint16Array.from(values, (v) => DataUtils.toHalfFloat(v)), width, height, RGBAFormat, HalfFloatType);
+  const half = new Uint16Array(values.length);
+  for (let i = 0; i < half.length; i++) half[i] = DataUtils.toHalfFloat(values[i]!);
+  const t = new DataTexture(half, width, height, RGBAFormat, HalfFloatType);
   t.minFilter = t.magFilter = NearestFilter;
   t.needsUpdate = true;
   return t;

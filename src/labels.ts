@@ -36,6 +36,9 @@ import type { ManagerId, Settings } from './settings.ts';
 /** The words on the board of a food lot that nobody has taken. */
 export const EMPTY_LOT = { name: 'OPEN LOT', line: 'ROOM FOR A STAND' };
 
+/** The word on every side of a ticket booth between the rides. */
+export const TICKETS = 'TICKETS';
+
 /** What each difficulty level means, in a line under the choice. */
 export const LEVEL_LINES: Record<Level, string> = {
   easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',
@@ -260,6 +263,18 @@ export const SHOW_NEWS = {
     rain: 'The closing show was called off because of the rain.', storm: 'The closing show was called off because of the storm.',
     wind: 'The closing show was called off because the wind is too strong for the drones.', closed: 'The closing show was called off because the grounds closed early.',
   },
+};
+
+/** The words of the switches for the light and the surfaces, in the panel of the page's choices, each with a line that says what it does. */
+export const EFFECT_LABELS = {
+  title: 'Light and surfaces', on: 'On', off: 'Off',
+  low: 'With Crowd size on Low, all of these are left out.',
+  surfaces: { name: 'Surface detail', tells: 'Grain in grass, paving, walls and roofs, and a shine on wet ground' },
+  sky: { name: 'Light from the sky', tells: 'Light that follows the sky, and the sky in water and wet paving' },
+  shadows: { name: 'Soft shadows', tells: 'Shadows that get softer the further they fall. Needs Crowd size on High or Top' },
+  contact: { name: 'Shade under things', tells: 'Soft shade on the ground round buildings, stands and tables' },
+  cloth: { name: 'Light through cloth', tells: 'Tents, umbrellas and leaves that let some light through' },
+  grade: { name: 'Color by hour', tells: 'Colors that shift a little with the hour, the weather and the state of the fair' },
 };
 
 /** The words of the choice about the news of the night, in the panel of the page's choices. */

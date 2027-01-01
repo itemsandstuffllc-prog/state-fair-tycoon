@@ -6,7 +6,7 @@ import { showNow, showShare } from '../day/show.ts';
 import { openSpeed } from '../day/speed.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
-import { onLevel } from '../labels.ts';
+import { EFFECT_LABELS, onLevel } from '../labels.ts';
 import { arriveAt } from '../season-memory.ts';
 import { DayView, LEFT } from '../day/view.ts';
 import type { StandPick } from '../day/stand-panel.ts';
@@ -26,10 +26,12 @@ import { Walks, zoneIndex } from '../crowd/walk.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
 import { mark, openChoices } from './choices.ts';
+import { SWITCHES, setUpSwitches } from './effects.ts';
 import { furnish, hang, standIn } from './furnish.ts';
 import { furnitureOf, wayOut, withPlots, withStalls } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
+import { fillMidway, railsOf } from './midway.ts';
 import { pressedAt, targetsOf } from './press.ts';
 import type { Target } from './press.ts';
 import { gradesOn } from './stands.ts';
@@ -141,8 +143,10 @@ function layNetwork(): void {
   if (walks || !world || !ground) return;
   walks = new Walks(map, gradeOf, (i) => onLot[i]?.category ?? 0, ground);
   const things = furnish(map, walks, CROWD.ground.body, worn, lotsWorn(map, gradeOf));
-  world.settle(map, things, tracksOf(walks));
   standIn(ground, things);
+  const booths = fillMidway(map, walks, things, worn);
+  world.settle(map, things, tracksOf(walks));
+  world.raise(railsOf(walks), booths);
   stale = true;
 }
 
@@ -240,6 +244,7 @@ choices.listen({
   guests: (to) => { if (guests !== to) void setGuests(to); },
   crowd: (to) => { if (crowd !== to) setCrowd(to); },
 });
+const switches = setUpSwitches(location.search, (s, on) => { world?.turn(s, on); stale = true; }, EFFECT_LABELS);
 get('graphics-open').addEventListener('click', () => openGraphics(get('graphics-open').ariaExpanded !== 'true'));
 setUpCredits(get('credits-open'), get<HTMLDialogElement>('credits'));
 
@@ -465,7 +470,7 @@ function tick(now: number): void {
   if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
   const dark = night * night * (3 - 2 * night), still = look ? stillUnder(dark, look) : stillLight(dark);
-  world.setLight(onClock > 0 ? mixLight(still, panels.light, onClock) : still);
+  world.setLight(onClock > 0 ? mixLight(still, panels.light, onClock) : still, day.clock.hour);
   // The weather comes with the clock of the day. One asked for by the address is there from the start.
   const falling = fallingAt(day.clock.hour, panels.skyDay), part = look ? 1 : onClock, glow = cloudGlow(seconds, falling.storm * part, moving);
   world.setWeather({ rain: falling.rain * part, wet: falling.wet * part }, glow);
@@ -492,8 +497,9 @@ function fail(text: string): void { get('notice').textContent = text; get('notic
 /** Builds the fair once the page has had a chance to draw. */
 function open(): void {
   try {
-    ground = new Ground(map, solidsOf(map, gradeOf));
-    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeOf, onLot, { worn, hung: hang(map, ground, worn, furnitureOf(map).lamps) });
+    const solids = solidsOf(map, gradeOf);
+    ground = new Ground(map, solids);
+    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeOf, onLot, { worn, solids, hung: hang(map, ground, worn, furnitureOf(map).lamps) });
   } catch (error) {
     console.error(error);
     labels.hidden = true;
@@ -503,7 +509,9 @@ function open(): void {
   world.onChange = () => { stale = true; };
   world.resize(screen);
   world.mark(picked, goal.height);
+  for (const s of SWITCHES) if (!switches[s]) world.turn(s, false);
   setCrowd(crowd);
+  world.warm();
   get('notice').hidden = true;
   setNight(nightGoal === 1);
   setMotion(moving);
