@@ -1,6 +1,6 @@
 # What the game studio template can do for this project
 
-Written December 27, 2026, because Alex asked: "see what else the video game skill i downloaded can help improve on (like balanced game)".
+Written December 27, 2026, because the designer asked: "see what else the video game skill i downloaded can help improve on (like balanced game)".
 
 ## What the template is
 

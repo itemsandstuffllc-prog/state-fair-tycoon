@@ -12,6 +12,8 @@ export function partFourteen(lab: Lab, all: Target[], again?: Table): string {
 
 One rule, \`balance.games\`, off in every older run and part of the game's rules. The carnival brings game stalls. Guests in their zones play, and each stall has books by the hour, the day and the season. The fair gets the share of their sales that its contract gives it for rides, on a line of its own, \`revenue.games\`. A stall does nothing else. The numbers are in \`games\` in \`src/tunables.ts\`, and every one is a design choice, overseer's proposal of December 30. The reasons are in \`design/balance/addendum-14-games.md\`.
 
+**The numbers of the stalls were set anew on December 31, in Addendum 15,** so that stalls get full. The tables and targets of this part were measured again with them. The goals for the size of the games were for the quieter stalls, and three of them are missed on purpose: Part 15 has the ones that took their place, and what was measured before.
+
 The same rule calls off a closing show when the crowd is sent home, or every zone is closed, before the show's hour. Until now it was booked as gone up, at the full price.
 
 ### Targets 172 to 175

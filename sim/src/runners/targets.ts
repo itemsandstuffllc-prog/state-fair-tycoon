@@ -465,16 +465,39 @@ export function checkGamesTargets(m: Record<string, number>): Target[] {
   return out;
 }
 
-/** Every target, in order. */
-export function allTargets(m: Record<string, number>): Target[] {
+/** Targets 176 to 185, Addendum 15: the aims F1 to F7. F8, the older goals measured again, is a result table of its own (126) and no row here. */
+export function checkStallTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, pct, rule } = checker(m), v = (k: string) => m[k]!, k0 = (x: number) => usd(Math.round(x / 100) * 100, 0), places = [['rd', 'the run-down fair', 0.08, 0.25, 25_000, 40_000], ['td', "today's fair", 0.15, 0.35, 90_000, 140_000]] as const, within = (x: number, lo: number, hi: number) => x >= lo && x <= hi;
+  for (const [id, [p, fair, lo, hi]] of [['176a', places[0]], ['176b', places[1]]] as const) rule(id, `F1. Open hours in which the stalls were full, all of them together, first season, the balanced manager on standard, ${fair}`, `${pct(lo)} to ${pct(hi)}`, pct(v(`sf_${p}_full`)), within(v(`sf_${p}_full`), lo, hi));
+  rule('177a', 'F1. The stall that is full the most, share of its open hours', 'at most 60% at either fair', places.map(([p, fair]) => `${fair} ${pct(v(`sf_${p}_full_most`))}`).join('; '), places.every(([p]) => v(`sf_${p}_full_most`) <= 0.6));
+  rule('177b', "F1. The stall that is full the least at today's fair, share of its open hours", 'at least 3%', pct(v('sf_td_full_least')), v('sf_td_full_least') >= 0.03);
+  rule('178', "F2. Stalls at today's fair that are full in at least two hours of a Saturday evening, 18:00 to 22:00", 'at least half of the 13', `${num(v('sf_td_sat'), 1)} on an average Saturday, and half of them or more on ${pct(v('sf_td_sat_half'))} of Saturdays, ${pct(v('sf_td_dry_half'))} of the dry ones`, v('sf_td_sat') >= v('sf_td_stalls') / 2);
+  rule('179', "F2. Full stalls at today's fair on the Tuesday before noon", 'at most one in any hour', `at most ${num(v('sf_td_tue_most'))} in any hour of ${num(v('sf_seeds'))} Tuesdays`, v('sf_td_tue_over') === 0);
+  rule('180', 'F3. Two stalls of the same game in one zone: how much more the one with more foot traffic sells in a season', '10% to 60%, in at least 95% of seasons', `${pct(v('sf_td_twin_mean'))} on average, ${pct(v('sf_td_twin_low'))} to ${pct(v('sf_td_twin_high'))}, inside in ${pct(v('sf_td_twin_in'))} of seasons`, v('sf_td_twin_pairs') > 0 && v('sf_td_twin_in') >= 0.95);
+  rule('181', "F3. Two stalls of a kind anywhere at today's fair: the one with more foot traffic has more plays wanted", 'every pair', `${num(v('sf_td_order'))} of ${num(v('sf_td_order_of'))} pairs`, v('sf_td_order_of') > 0 && v('sf_td_order') === v('sf_td_order_of'));
+  for (const [id, [p, fair, , , lo, hi]] of [['182a', places[0]], ['182b', places[1]]] as const) rule(id, `F4. The fair's share of game sales in a first season, ${fair}, the balanced manager on standard`, `${k0(lo)} to ${k0(hi)}`, k0(v(`sf_${p}_share`)), within(v(`sf_${p}_share`), lo, hi));
+  rule('182c', 'F4. The stall with the most sales, share of all game sales', 'at most a quarter at either fair', places.map(([p, fair]) => `${fair} ${pct(v(`sf_${p}_top`))}`).join('; '), places.every(([p]) => v(`sf_${p}_top`) <= 0.25));
+  rule('183', "F5. The books of all stalls against the fair's line, and every play that went on to another stall, by the hour, the day and the season, every manager and level at both fairs", 'the same to the cent', `${num(v('sb_seasons'))} seasons, ${Math.max(v('sb_gap'), v('sb_went')) < 0.005 ? 'no gap of half a cent' : `a gap of ${usd(Math.max(v('sb_gap'), v('sb_went')))}`}`, Math.max(v('sb_gap'), v('sb_went')) < 0.005);
+  rule('184', 'F6. A first season against the code from before Addendum 15, every manager and level at both fairs, twenty seeds each, less the stalls, their line and the totals that hold it', 'nothing changes', `${num(v('sb_firsts'))} of ${num(v('sb_prints'))} groups of runs changed`, v('sb_firsts') === 0);
+  rule('185', 'F7. Three seasons without the rule against the code from before the stalls were there, every manager and level at both fairs, five seeds each', 'nothing changes', `${num(v('sb_moved'))} of ${num(v('sb_prints'))} groups of runs changed`, v('sb_moved') === 0);
+  return out;
+}
+
+/** Targets 1 to 70: the spec and Addenda 1 to 6. Some of them look at the ones before. */
+export function earlyTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
   const second = [...first, ...checkGrowthTargets(m, first)];
   const third = [...second, ...checkEventTargets(m, second)];
   const fourth = [...third, ...checkThemeTargets(m, third)];
   const fifth = [...fourth, ...checkHourAndLineTargets(m, fourth), ...checkMoodTargets(m), ...checkActTargets(m, first)];
-  const sixth = [...fifth, ...checkGroundsTargets(m, fifth)];
+  return [...fifth, ...checkGroundsTargets(m, fifth)];
+}
+
+/** Every target, in order. */
+export function allTargets(m: Record<string, number>): Target[] {
+  const sixth = earlyTargets(m);
   // Left out when only the earlier experiments were run.
-  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m)), ...(m.gm_seeds === undefined ? [] : checkGamesTargets(m))];
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m)), ...(m.gm_seeds === undefined ? [] : checkGamesTargets(m)), ...(m.sf_seeds === undefined ? [] : checkStallTargets(m))];
 }
 
 /** Targets that gave way, by id, with the reason. An empty list means every target is met. */
@@ -505,4 +528,8 @@ export const KNOWN_MISSES: Record<string, string> = {
   '157': 'at today\'s fair with half the officers the shows and the busier Monday add evenings that are restless on any level, so easy takes 18% off them and not 20%. The other seven of the eight numbers are over a fifth',
   '159': 'the reason of 122c',
   '171': 'with the calendars a tenth over the worth comes out level on hard, where it lost $8,000 and $26,000 without them. `levels.hard.stayHome` at 2.9 and not 2.8 would bring the loss back at both fairs',
+  // Addendum 14, its goals for the size of the games. The designer then asked for stalls that get full, and Addendum 15 set new goals in their place.
+  '172a': 'the designer asked for busier stalls on December 31. The goal is now $25,000 to $40,000, row 182a',
+  '172b': 'the designer asked for busier stalls on December 31. The goal is now $90,000 to $140,000, row 182b',
+  '172d': 'the designer said of the stalls that "they should get full probably". The goal is now at most 60% of its open hours, row 177a',
 };

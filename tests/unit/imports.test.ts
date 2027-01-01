@@ -50,17 +50,19 @@ describe('what the app imports', () => {
   it('has no outside address, and no browser storage but the one keeper of a choice of the player', () => {
     const app = Object.entries(files).filter(([f]) => f.startsWith('/src/')), KEEPER = '/src/keeper.ts';
     for (const [file, source] of app) {
-      expect(source, file).not.toMatch(/https?:\/\/|sessionStorage|indexedDB|document\.cookie/);
-      if (file !== KEEPER) expect(source, file).not.toMatch(/localStorage/);
+      expect(source, file).not.toMatch(/https?:\/\/|indexedDB|document\.cookie/);
+      if (file !== KEEPER) expect(source, file).not.toMatch(/localStorage|sessionStorage/);
     }
-    // The keeper reads one named choice and writes one, each inside a try, and does nothing else with the browser's storage. The season, the plan and every
-    // order stay in the address, so the same address still plays the same fair for anybody.
+    // The keeper reads one named thing and writes one, each inside a try, and does nothing else with the browser's storage. The season, the plan and every
+    // order stay in the address, so the same address still plays the same fair for anybody. Only the tab's own storage, gone when it is closed, holds that address too.
     const keeper = files[KEEPER]!.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     expect(keeper.match(/localStorage\S*/g)).toEqual(['localStorage.getItem(name);', 'localStorage.setItem(name,']);
-    expect(keeper.match(/\btry \{/g)).toHaveLength(2);
+    expect(keeper.match(/sessionStorage\S*/g)).toEqual(['sessionStorage.getItem(name);', 'sessionStorage.setItem(name,']);
+    expect(keeper.match(/\btry \{/g)).toHaveLength(4);
+    expect(app.filter(([, source]) => /tabKeeper\(/.test(source)).map(([file]) => file)).toEqual(['/src/day/address.ts', KEEPER]);
     expect(importsOf(files[KEEPER]!)).toEqual([]);
-    // Only a choice about how the page behaves is handed to it: its names are in the page's own data, and no module of the simulation or of the season knows it.
+    // Only a choice about how the page behaves is handed to it between visits, and its names are in the page's own data. The address module hands it the tab's address.
     const users = app.filter(([file, source]) => file !== KEEPER && importsOf(source).some((i) => resolve(file, i) === KEEPER)).map(([file]) => file);
-    expect(users).toEqual(['/src/day/news.ts', '/src/day/speed.ts', '/src/grounds/choices.ts']);
+    expect(users).toEqual(['/src/day/address.ts', '/src/day/news.ts', '/src/day/speed.ts', '/src/grounds/choices.ts', '/src/season-memory.ts']);
   });
 });

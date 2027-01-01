@@ -47,6 +47,7 @@ export function fakePage(search = ''): { get(id: string): Fake; kept: string[] }
   vi.stubGlobal('document', { createElement: (tag: string) => new Fake(tag), getElementById: get, title: '', body: new Fake('body') });
   vi.stubGlobal('window', { setTimeout: (go: () => void, wait: number) => setTimeout(go, wait) });
   vi.stubGlobal('location', { search });
+  vi.stubGlobal('addEventListener', () => {});
   vi.stubGlobal('history', { replaceState: (_state: unknown, _title: string, address: string) => { kept.push(address); } });
   return { get, kept };
 }

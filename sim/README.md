@@ -4,23 +4,31 @@ A headless simulation of one season-by-season state fair, starting with Ohio. It
 
 ## Run it
 
-Needs Node 22.18 or newer, which runs TypeScript directly.
+Needs Node 22.18 or newer, which runs TypeScript directly. Run `npm install` in the main folder of the repo too: some tests read the map with the game's own code, which needs its packages.
 
 ```
 npm install
-npm test                 # type check, unit tests, then one test per balance target
+npm test                 # type check and unit tests (about 6 minutes on two cores)
+npm run goals:1          # one test per balance target, part 1. The others are 2a, 2b, 3 and 4 (about 21 minutes on a free core)
+npm run goals:2a         # part 2a (about 27 minutes)
+npm run goals:2b         # part 2b (about 27 minutes)
+npm run goals:3          # part 3 (about 37 minutes)
+npm run goals:4          # part 4 (about 1 minute)
 npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
 node src/runners/addendum10.ts               # only Addendum 10, put into the results that are there (about 15 minutes)
 node src/runners/addendum11.ts               # the same for Addendum 11 (about 45 minutes). Run it after addendum10.ts, which cuts off the parts that follow its own
 node src/runners/addendum12.ts               # the same for Addendum 12 (about 40 minutes).
 node src/runners/addendum13.ts               # the same for Addendum 13 (about 80 minutes).
-node src/runners/addendum14.ts               # the same for Addendum 14 (about 85 minutes, nearly all of it for the older goals). Run it last
+node src/runners/addendum14.ts               # the same for Addendum 14 (about 85 minutes, nearly all of it for the older goals)
+node src/runners/addendum15.ts               # the same for Addendum 15, and as long unless it is handed the older goals. Run it last
+node src/runners/goal_pieces.ts 1000 goals.json levels   # those older goals in pieces, then again with prices, cards and calendars. Hand goals.json to both of the two above, as in addendum15.ts 1000 goals.json
+node src/runners/foot_traffic.ts             # what the map gives for the foot traffic past each game stall, beside the numbers in use
 npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
 
-`npm test` takes about 30 minutes. `TARGET_SEEDS=1000 npm test` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
+`npm test` leaves the goals out. They are the long part, over two hours in all, so they are in five parts. **Run the parts one at a time, each as a command of its own, and all five before a change is done.** Each takes up to 2 GB of memory, and twice the time when other jobs hold the cores. What is in each is in `src/runners/goal_parts.ts`, and the fast `test/goal_parts.test.ts` fails if a row of `results/targets.csv` is in no part or in two. `TARGET_SEEDS=1000 npm run goals:1` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB, and at 2.6 GB for the goals. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
 
 ## Two starts
 
@@ -120,7 +128,9 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/runners/calendar.ts` | Addendum 13: experiments 97 to 108, theme days and the calendars of the managers. Their numbers are `themes.now` in the tunables and `CALENDARS` in `src/bots.ts` |
 | `src/core/games.ts` | Addendum 14: the game stalls, their plays by the hour and their books |
 | `src/runners/games.ts` | Addendum 14: experiments 109 to 115, the stalls and closing shows called off |
-| `src/runners/goals_again.ts` | Addendum 14: table 116, the goals of Addenda 12 and 13 with the game stalls on. Only `addendum14.ts` plays it |
+| `src/runners/goals_again.ts` | Addenda 14 and 15: tables 116 and 126, the goals of Addenda 12 and 13 with the game stalls on. Only `addendum14.ts`, `addendum15.ts` and `goal_pieces.ts` play it |
+| `src/runners/stalls_full.ts` | Addendum 15: experiments 117 and 119 to 125, stalls that get full and differ by where they stand |
+| `src/runners/foot_traffic.ts` | Addendum 15: table 118, the foot traffic past each stall, from the page's own map |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |

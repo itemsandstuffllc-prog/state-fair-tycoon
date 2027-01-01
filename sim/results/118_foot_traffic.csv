@@ -1,0 +1,14 @@
+stall,kind,to the middle of the main walk,behind food stands,to a wristband hut,ride beside it,to the edge of that ride,from the walk,from the hut,from the ride,foot traffic
+midway-main-1,water-race,17,no,32,wheel,22,0.72,0.29,0.23,1.25
+midway-main-2,balloons,27,yes,15,tents,10,0.22,0.38,0.2,0.8
+midway-main-3,bottles,27,yes,32,tents,13,0.23,0.29,0.17,0.7
+midway-main-4,three-games,27,yes,49,tents,26,0.23,0.21,0.11,0.55
+midway-main-5,duck-pond,27,yes,67,tents,11,0.23,0.16,0.19,0.55
+midway-main-6,star-toss,17,no,48,wheel,25,0.71,0.22,0.21,1.15
+midway-small-1,pony-dash,16,no,51,funhouse,17,0.76,0.21,0.16,1.15
+midway-small-2,balloons,17,no,45,funhouse,19,0.72,0.23,0.16,1.1
+midway-small-3,prize-patch,18,no,44,funhouse,29,0.7,0.23,0.11,1.05
+little-acorn-land-1,duck-pond,11,no,76,carousel,24,0.96,0.13,0.13,1.25
+little-acorn-land-2,star-toss,11,no,174,small,20,0.95,0.02,0.1,1.1
+little-acorn-land-3,bottles,13,no,34,small,23,0.89,0.28,0.09,1.25
+little-acorn-land-4,pony-dash,22,no,148,small,14,0.58,0.04,0.12,0.75

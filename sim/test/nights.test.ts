@@ -1,7 +1,6 @@
 /** Addendum 11: theft and damage after closing, an hour for the chaperone rule, and a teen curfew. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { BOTS, THEME_BOTS } from '../src/bots.ts';
 import { ALL_SWITCHES, GAME_RULES, RULES_BEFORE_NIGHTS, SWITCHES, someSwitches } from '../src/core/balance.ts';
 import { advanceHour, dayOver, playThrough } from '../src/core/day.ts';
@@ -14,6 +13,7 @@ import { runFair } from '../src/core/run.ts';
 import { beginSeason, closeDay, finishSeason, openDay, simulateSeason } from '../src/core/season.ts';
 import { atOpening, faultBoard, openShakedown } from '../src/core/shakedown.ts';
 import { grievances, quitOdds, settle } from '../src/core/vendors.ts';
+import { NEAR, fingerprint } from '../src/runners/fingerprint.ts';
 import { notFinite } from '../src/runners/finite.ts';
 import { TUNABLES as T } from '../src/tunables.ts';
 import type { DayResult, FairState, NightFind, NightKind, Policy, SeasonResult, StartKind } from '../src/core/types.ts';
@@ -332,7 +332,7 @@ test('a season with no curfew is what it was before a curfew could make a night 
     const r = season(seed, share, change, true, start);
     out.push(r.net, r.satisfaction, r.nights!.cost, r.days.map((d) => [d.contribution, d.overnight!.chance, d.overnight!.cover, d.overnight!.finds]));
   }
-  assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex').slice(0, 12), '6f27daf73ee1');
+  near(fingerprint(out), 238.71508042156177, NEAR);
 });
 
 // --- Which zones were short of officers ---

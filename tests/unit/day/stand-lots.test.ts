@@ -72,7 +72,10 @@ describe('every stand of the fair on a lot of its own', () => {
 
 describe('the name and the sign of a stand', () => {
   const known = new Map(names.food_stands.map((n) => [n.name, n]));
-  const every = FAIRS.flatMap((start) => SEEDS.map((seed): StandLots => placeStands(fair({ start, seed }))));
+  // The file names every stand of an ordinary fair, so a fair with each stand many times over is what runs out of names.
+  const most = Math.max(...names.food_stands.map((n) => count(names.food_stands, (o) => o.item === n.item && o.grade === n.grade)));
+  const crowded = FAIRS.map((start): StandLots => { const opening = fair({ start }); return placeStands({ ...opening, vendors: Array.from({ length: most + 1 }, (_, k) => opening.vendors.map((v) => ({ ...v, id: v.id + k * 1000 }))).flat() }); });
+  const every = [...FAIRS.flatMap((start) => SEEDS.map((seed): StandLots => placeStands(fair({ start, seed })))), ...crowded];
   it('come from the names file and sell what the stand sells, at its grade', () => {
     for (const { stands } of every) for (const s of stands) if (s.named) { const n = known.get(s.name)!; expect([n.sign, n.item, n.grade]).toEqual([s.sign, s.food, s.grade]); }
   });
