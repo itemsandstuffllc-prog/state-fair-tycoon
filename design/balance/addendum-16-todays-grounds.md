@@ -16,8 +16,11 @@ Status: built into the balance simulation on December 31, 2026, and measured. Th
 | Six seasons, without and with | $7.38M, $6.99M | $6.19M, $5.83M | $3.19M, $2.90M |
 | Lender ends the run, without and with | 6.5%, 7.8% | 14.2%, 16.6% | 44.9%, 48.7% |
 | Loan paid by season six, without and with | 94.6%, 93.7% | 90.9%, 89.3% | 68.2%, 65.6% |
+| Next fair within ten, without and with | 70.8%, 66.4% | 56.7%, 51.6% | 13.0%, 10.1% |
 
-The aim of under 3% for the first season is still missed. What is left is the rent of his 45 portable units, about $28,000, and what guests spend less while they rest in the shade, about $24,000. **The two warnings above and every table from section 3 on are from before the correction.** They are being measured again.
+The aim of under 3% for the first season is still missed. What is left is the rent of his 45 portable units, about $28,000, and what guests spend less while they rest in the shade, about $24,000. Of the 26 older goals that speak of today's fair 22 are hit, the same ones as without the rule. The greedy manager, who pays no attendants, now ends his first season $26,500 better off than without the rule, because the wages he saves were counted before.
+
+**The two warnings above and the money in the sections below are from before the correction,** and tell why it was made. What holds now is in Part 16 of `sim/results/REPORT.md` and in tables 127 to 136, all measured again with the correction.
 
 ## Where it comes from
 

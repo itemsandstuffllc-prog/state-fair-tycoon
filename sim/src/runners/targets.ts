@@ -556,6 +556,6 @@ export const KNOWN_MISSES: Record<string, string> = {
   '172b': 'the designer asked for busier stalls on December 31. The goal is now $90,000 to $140,000, row 182b',
   '172d': 'the designer said of the stalls that "they should get full probably". The goal is now at most 60% of its open hours, row 177a',
   // Addendum 16.
-  '186a': 'the rules of the run-down fair cost today\'s fair about 8% of its first season, and no sensible plan is much cheaper. Guests who rest in the shade spend less, his attendants earn their wages in the fair\'s name and not in the first season, and the units are what keeps guests from going home. Table 130 has each by itself: the least that meets goal 187 costs over 3% before a single attendant is paid',
+  '186a': 'about 4% is left after today\'s fair was corrected for the attendants it already had. It is the rent of his portable units, which keep guests from going home, and what guests spend less while they rest in the shade. Table 130 has each by itself',
   '188b': 'he has a cooling station in every zone but one, and a station does what shade does. What is left is that guests on their way to the shade crowd into fewer zones, where the lines for food and restrooms grow by about as much',
 };
