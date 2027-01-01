@@ -68,7 +68,7 @@ export interface Party {
   row: number[];
   /** Where it has yet to walk by on this piece of its way, round those who wait in lines, and whether it goes one behind another now. */
   via: Turn[]; file: boolean;
-  /** Whether this piece of its way goes by the fence of a ride. */
+  /** Whether this piece of its way goes by the fence of a ride or by scenery. */
   fenced: boolean;
   /** How far it has stepped to the right of its straight piece to keep clear of others, in metres. For how long it has been held up by them, or has waited for its own. */
   side: number; held: number; stayed: number;
@@ -175,7 +175,7 @@ export class Crowd {
   private readonly queues = new Map<number, Queue>();
   private readonly taken = new Map<number, Uint8Array>();
   private readonly places: readonly Place[];
-  /** The middles of the rides with a fence. */
+  /** The middles of the rides with a fence and of the scenery between them. */
   private readonly fences: readonly Point[];
   private readonly stages: number[];
   /** The places with seats that are not before a stage. */
@@ -236,7 +236,7 @@ export class Crowd {
   /** Sets up the people of a network of ways. Maker says who comes, one party after another. Left out, it is the box figures. */
   constructor(walks: Walks, most: number, seed: number, maker: () => Maker = () => (serial, kind) => makeParty(seed, serial, kind)) {
     this.start = maker; this.make = maker();
-    this.walks = walks; this.most = most; this.seed = seed; this.next = random(seed * 6151 + 17); this.places = walks.places; this.fences = railsOf(walks).map(middleOf); this.stages = walks.places.flatMap((p, i) => (p.kind === 'stage' ? [i] : [])); this.tables = walks.places.flatMap((p, i) => (p.kind !== 'stage' && p.slots[0]?.ways ? [i] : []));
+    this.walks = walks; this.most = most; this.seed = seed; this.next = random(seed * 6151 + 17); this.places = walks.places; this.fences = [...railsOf(walks).map(middleOf), ...walks.stood]; this.stages = walks.places.flatMap((p, i) => (p.kind === 'stage' ? [i] : [])); this.tables = walks.places.flatMap((p, i) => (p.kind !== 'stage' && p.slots[0]?.ways ? [i] : []));
     this.toSeat = new Map(this.stages.map((i) => { const { slots, at } = this.places[i]!; return [i, slots.reduce((n, s) => n + (s.ways ? Math.min(...s.ways.map(lengthOf)) : Math.hypot(s.x - at.x, s.z - at.z)), 0) / slots.length]; }));
     this.who = Array<Person | null>(most).fill(null);
     this.came = walks.doors.map(() => 0);
@@ -1619,7 +1619,7 @@ export class Crowd {
         const drift = Math.min(1, Math.max(-1, ease.side)) * S.over, on = drift * S.every, x = m.x - m.c * on, z = m.z + m.s * on, least = p.half * 0.7 + 0.2, room = ground.roomAt(x, z);
         if (Math.abs(p.side + on) < S.most && (room > least || room > ground.roomAt(m.x, m.z)) && !this.amongLines(x, z)) p.drift = drift;
       }
-      // By a ride whoever has stepped aside comes back before that leads them into its fence.
+      // By a ride or a group of tents whoever has stepped aside comes back before that leads them into it.
       if (p.side && p.fenced) { const back = -Math.sign(p.side), near = (side: number): number => Math.min(...[0, S.ahead / 2, S.ahead].map((on) => ground.roomAt(m.x + m.s * on - m.c * side, m.z + m.c * on + m.s * side))), room = near(0); if (room < p.half + S.gap && near(back * S.gap) > room) p.drift = back * S.back; }
       if (ease.keep < 1 && p.held >= 0) { p.keep = ease.keep; p.held += dt; if (p.held > S.patience) p.held = -S.patience * 0.5; } else p.held = p.held < 0 ? Math.min(0, p.held + dt) : Math.max(0, p.held - dt);
     }

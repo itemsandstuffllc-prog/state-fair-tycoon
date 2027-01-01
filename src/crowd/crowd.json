@@ -7,7 +7,7 @@
   "tractor": 0.12,
   "ground": {
     "cell": 1, "unsure": 0.12, "body": 0.35, "margin": 0.45, "least": 0.25, "slim": -0.45, "tight": -0.8, "most": 4,
-    "step": 9, "mesh": 11, "link": 17, "cross": 26, "direct": 30, "rough": 1.7, "far": 320,
+    "step": 9, "mesh": 11, "link": 17, "cross": 26, "direct": 30, "rough": 1.7, "far": 320, "steps": 9, "beside": 1,
     "gate": 10, "toll": 400, "beyond": [82, 60, 44, 30]
   },
   "blocks": {

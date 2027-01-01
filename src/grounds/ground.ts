@@ -101,6 +101,15 @@ export function lightField(lights: readonly Light[], size: { width: number; heig
   return bytes;
 }
 
+/** Adds a few lights to a picture that lightField has made. Two lights on one spot add up as they do there. */
+export function addLights(bytes: Uint8Array, lights: readonly Light[], size: { width: number; height: number }, columns: number, rows: number): void {
+  const cw = size.width / columns, ch = size.height / rows;
+  for (const { at: [x, z], reach, color, power } of lights) for (let row = Math.max(0, Math.floor((z - reach + size.height / 2) / ch)); row <= Math.min(rows - 1, Math.floor((z + reach + size.height / 2) / ch)); row++) for (let column = Math.max(0, Math.floor((x - reach + size.width / 2) / cw)); column <= Math.min(columns - 1, Math.floor((x + reach + size.width / 2) / cw)); column++) {
+    const far = Math.hypot((column + 0.5) * cw - size.width / 2 - x, (row + 0.5) * ch - size.height / 2 - z) / reach, i = (row * columns + column) * 4;
+    if (far < 1) for (let j = 0; j < 3; j++) bytes[i + j] = Math.round(255 - (255 - bytes[i + j]!) * Math.exp(-power * (1 - far) ** 2 * color[j]!));
+  }
+}
+
 /** Where the night's lights stand: at the lamps, the stands, the rides, the main gate and the walls of buildings guests can enter. */
 export function nightLights(map: GroundsMap, lamps: readonly Point[], stands: readonly { x: number; z: number }[], rides: readonly { at: Point }[]): Light[] {
   const warm = [1, 0.72, 0.36] as const, { reach } = STYLE.lamps, gate = map.gates.find((g) => g.main)!, edges = map.buildings.filter((b) => b.public !== false && b.zone);

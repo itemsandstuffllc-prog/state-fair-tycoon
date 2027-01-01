@@ -32,6 +32,7 @@ import { furnitureOf, wayOut, withPlots, withStalls } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
 import { fillMidway, railsOf } from './midway.ts';
+import { plantMidway } from './midway-fill.ts';
 import { pressedAt, targetsOf } from './press.ts';
 import type { Target } from './press.ts';
 import { gradesOn } from './stands.ts';
@@ -147,6 +148,7 @@ function layNetwork(): void {
   const booths = fillMidway(map, walks, things, worn);
   world.settle(map, things, tracksOf(walks));
   world.raise(railsOf(walks), booths);
+  world.dress(plantMidway(map, walks, things, booths, worn));
   stale = true;
 }
 

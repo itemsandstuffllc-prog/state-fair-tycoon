@@ -20,8 +20,8 @@ interface Place extends Pose { spin?: number; scale?: number }
 /** One kind of moving thing: a mesh with a copy for each, and where each copy is at any second. */
 interface Mover { mesh: InstancedMesh; at: (index: number, seconds: number) => Place }
 
-/** A soft patch of shade under a moving thing: how wide and deep it is. */
-interface Shade { size: readonly [number, number]; at: (seconds: number) => Pose }
+/** A soft patch of shade under a moving thing: how wide and deep it is, and from what height up it is gone. */
+interface Shade { size: readonly [number, number]; at: (seconds: number) => Pose; gone?: number }
 
 /** Everything that moves. Each picture only sets where the copies are. No shape is ever built or sent again. */
 export class Movers {
@@ -58,7 +58,7 @@ export class Movers {
       const at = (behind: number) => (t: number): Pose => { const p = trolleyAt(route, t, behind); return { x: p.at[0], y: 0, z: p.at[1], turn: p.turn }; };
       for (const [shape, behind, size] of [[tractor(), 0, [3.6, 5.4]], [wagon(), MOTION.trolley.hitch, [4, 7.6]]] as const) { this.add(shape, skin, 1, (_, t) => at(behind)(t)); this.shades.push({ size, at: (t) => ({ ...at(behind)(t), y: 0.6 }) }); }
     }
-    for (const t of turners.filter((q) => q.kind === 'tower')) this.shades.push({ size: [8, 8], at: (s) => ({ x: t.at[0], y: dropHeight(s, t.share), z: t.at[1], turn: 0 }) });
+    for (const t of turners.filter((q) => q.kind === 'tower')) this.shades.push({ size: [8, 8], gone: MOTION.shadow.gone, at: (s) => ({ x: t.at[0], y: dropHeight(s, t.share), z: t.at[1], turn: 0 }) });
     this.shade = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shadeMaterial(MOTION.shadow.power), this.shades.length);
     this.meshes = [...this.movers.map((m) => m.mesh), this.shade];
     for (const mesh of [...this.meshes, ...this.lights]) { mesh.instanceMatrix.setUsage(DynamicDrawUsage); mesh.frustumCulled = mesh.boundingSphere !== null; }
@@ -140,11 +140,12 @@ export class Movers {
       mesh.instanceMatrix.needsUpdate = true;
     }
     const [east, south] = MOTION.shadow.sun as [number, number];
-    this.shades.forEach(({ size, at }, i) => {
+    this.shades.forEach(({ size, at, gone }, i) => {
       const p = at(seconds);
       o.position.set(p.x + east * p.y, 0.07, p.z + south * p.y);
       o.rotation.set(0, p.turn, 0);
-      o.scale.set(size[0], 1, size[1]);
+      // The patch is flat, so its height carries how dark it is.
+      o.scale.set(size[0], gone ? Math.max(0, 1 - p.y / gone) : 1, size[1]);
       o.updateMatrix();
       this.shade.setMatrixAt(i, o.matrix);
     });

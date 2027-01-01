@@ -1,0 +1,26 @@
+{
+  "seed": 907,
+  "walk": 6,
+  "line": 1.2,
+  "elbow": 0.8,
+  "tries": 150,
+  "worn": 0.5,
+  "areas": { "midway-main": 43, "midway-small": 11, "little-acorn-land": 20 },
+  "rooms": { "tent": 3.95, "tree": 2.15 },
+  "groups": {
+    "row": { "tents": [[-5.8, 0], [0, 0], [5.8, 0]], "trees": [[11.9, 0]], "grass": [], "poles": [[-8.9, 2.3], [8.9, -2.3], [13.9, 0]] },
+    "pair": { "tents": [[-2.9, 0], [2.9, 0]], "trees": [[9, 0]], "grass": [], "poles": [[-6, -2.3], [6, 2.3]] },
+    "corner": { "tents": [[0, 0], [5.8, 0], [0, 5.8]], "trees": [[6.1, 6.1]], "grass": [], "poles": [[-2.75, -2.75], [8.55, 2.75], [2.75, 8.55]] },
+    "garden": { "tents": [], "trees": [], "grass": [[-2.6, 0, 3.7], [2.4, 0.8, 4.3]], "poles": [[-5.6, 0.8], [5.9, -0.4]] },
+    "bed": { "tents": [], "trees": [], "grass": [[0, 0, 3.4]], "poles": [[2.6, 0.6]] },
+    "planter": { "tents": [], "trees": [[0, 0]], "grass": [], "poles": [[0.6, 0.6]] }
+  },
+  "order": ["row", "pair", "garden", "corner", "row", "pair", "bed", "corner", "pair", "planter"],
+  "small": ["pair", "bed", "planter", "planter"],
+  "paths": { "wide": 6, "most": 62, "each": 3, "clear": 0.6, "start": -0.4, "pad": 1.5, "corners": 20, "tidy": "#b7aa8c", "worn": "#9d9482" },
+  "pole": { "high": 4.9, "thick": 0.16 },
+  "kerb": { "wide": 0.35, "high": 0.24 },
+  "light": { "tent": { "reach": 11, "power": 0.45 }, "pole": { "reach": 16, "power": 0.55 }, "color": [1, 0.76, 0.42] },
+  "tree": { "scale": [0.8, 1.15], "tints": ["#ffffff", "#e2efb0", "#c4dba4", "#f2e3a0"], "tired": ["#c9b98a", "#d6c79a"] },
+  "colors": { "post": "#f4efe2", "kerb": "#cfc4ae", "grass": ["#6f9a45", "#7da54d"], "dry": "#a59a5e", "pole": "#26282d", "knob": "#e9b84a", "glow": "#ffe08a", "prize": ["#e77fa4", "#f2c230", "#6fa8d8", "#d8402f", "#8fc46a"] }
+}

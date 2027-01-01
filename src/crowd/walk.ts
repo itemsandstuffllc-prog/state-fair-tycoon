@@ -61,6 +61,8 @@ export class Walks {
   /** The ground that the map gives to children, and the knots on it. */
   readonly young: KidGround;
   readonly kidKnots = new Set<number>();
+  /** The middles of what the net gave way to. */
+  readonly stood: Point[] = [];
   /** How many knots there are without those that only lead to a cover, which come last. Nobody strolls to these. */
   readonly own: number;
   private readonly map: GroundsMap;
@@ -75,6 +77,8 @@ export class Walks {
   private readonly spent: Float64Array;
   private readonly came: Int32Array;
   private searches = 0;
+  /** The longest way between two knots, once it has been asked for. */
+  private longest = 0;
   /** For each knot that is a goal, the next knot from everywhere. Worked out when first asked for, and then shared by everybody. */
   private readonly ways = new Map<number, Int16Array>();
   private readonly far = new Map<number, Float32Array>();
@@ -488,6 +492,37 @@ export class Walks {
       if (!this.link(at, knot, 1.2, G.slim)) continue;
       this.places.push({ kind: 'cover', id: c.id, zone, knot, at: middle, slots, line: false, inside: false, sort: 0, dry: c.kind !== 'tree' });
     }
+  }
+
+  /**
+   * Lets the loose net give way to round things that are about to be put down after it was laid: a way beside them gets narrower, and one that runs through them is taken out. Nothing
+   * moves. It changes nothing and gives false when a door or a place would lose a way, or when somebody would be cut off.
+   */
+  giveWay(discs: readonly { x: number; z: number; r: number }[]): boolean {
+    const held = new Set([...this.places.map((p) => p.knot), ...this.doors.flatMap((d) => d.knots)]), old = new Map<number, Link[]>();
+    const undo = (): false => { for (const [i, list] of old) this.links[i] = list; return false; };
+    this.longest ||= this.links.flat().reduce((n, l) => Math.max(n, l.long), 0);
+    for (const i of this.about(discs[0]!.x, discs[0]!.z, this.longest + Math.max(...discs.map((d) => Math.hypot(d.x - discs[0]!.x, d.z - discs[0]!.z) + d.r)) + G.most + 1)) {
+      const a = this.knots[i]!, list = this.links[i]!;
+      let reach = Infinity;
+      for (const d of discs) reach = Math.min(reach, Math.hypot(a.x - d.x, a.z - d.z) - d.r - G.most - G.body - G.margin);
+      // Most ways are too short to come near.
+      if (list.every((l) => l.long <= reach)) continue;
+      const left = list.flatMap((l): Link[] => {
+        const b = this.knots[l.to]!, room = Math.min(...discs.map((d) => nearestOn([d.x, d.z], [[a.x, a.z], [b.x, b.z]]).distance - d.r)) - G.body - G.margin;
+        return room >= l.room ? [l] : room < G.beside ? [] : [{ ...l, room }];
+      });
+      if (left.every((l, k) => l === list[k]) && left.length === list.length) continue;
+      old.set(i, list); this.links[i] = left;
+      if (list.some((l) => (held.has(i) || held.has(l.to)) && !left.some((q) => q.to === l.to))) return undo();
+    }
+    // Whoever has lost a way must still come to all the others who have, in a few steps.
+    const lost = new Set([...old].filter(([i, list]) => this.links[i]!.length && this.links[i]!.length < list.length).map(([i]) => i)), seen = new Set([...lost].slice(0, 1));
+    for (let n = 0, edge = [...seen]; lost.size && n <= G.steps; n++) { const next: number[] = []; for (const k of edge) { lost.delete(k); for (const l of this.links[k]!) if (!seen.has(l.to)) { seen.add(l.to); next.push(l.to); } } edge = next; }
+    if (lost.size || this.places.some((p) => p.rail && !this.links[p.rail.knot]!.length)) return undo();
+    this.ways.clear(); this.far.clear();
+    this.stood.push(...discs.map(({ x, z }): Point => [x, z]));
+    return true;
   }
 
   /** The next knot on the way to a goal, from every knot. The first time it is asked for it is worked out from the goal outward. */

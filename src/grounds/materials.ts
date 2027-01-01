@@ -1,4 +1,4 @@
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, FloatType, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RGBAFormat, RepeatWrapping, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, FloatType, LinearFilter, LinearMipmapLinearFilter, MeshDepthMaterial, MeshLambertMaterial, RGBADepthPacking, RGBAFormat, RepeatWrapping, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import type { Texture } from 'three';
 import type { Parts } from './buildings.ts';
 import { EFFECTS } from './effects.ts';
@@ -365,12 +365,22 @@ gl_FragColor = vec4(.03, .04, .055, a * vDark * uPower); }`,
 export function shadeMaterial(power: number): ShaderMaterial {
   return new ShaderMaterial({
     uniforms: { uNight: shared.night, uPower: { value: power } }, transparent: true, depthWrite: false,
-    vertexShader: 'varying vec2 vSpot; void main() { vSpot = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
-    fragmentShader: 'uniform float uNight, uPower; varying vec2 vSpot; void main() { gl_FragColor = vec4(.03, .05, .06, uPower * (1. - .75 * uNight) * smoothstep(1., .55, length(vSpot))); }',
+    vertexShader: 'varying vec2 vSpot; varying float vDark; void main() { vSpot = uv * 2. - 1.; vDark = instanceMatrix[1][1]; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform float uNight, uPower; varying vec2 vSpot; varying float vDark; void main() { gl_FragColor = vec4(.03, .05, .06, uPower * vDark * (1. - .75 * uNight) * smoothstep(1., .55, length(vSpot))); }',
   });
 }
 
 const paint = new Color();
+
+/** How things are drawn into the picture of the shadows when what is higher than so many metres shall throw none at night: from up there the moon's low light lays a hard dark patch far off on open ground. */
+export function lowShade(high: number): MeshDepthMaterial {
+  const m = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight = shared.night;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <project_vertex>', `#include <project_vertex>\nif (uNight > .5 && position.y > ${high.toFixed(2)}) gl_Position.z = gl_Position.w * 2.;`);
+  };
+  return m;
+}
 
 /** The colour of a pane of tinted glass. By day it is darker than other windows, and at night it lights up like them. The glass shader knows it by a last step short of solid, which nobody can see. */
 export const tinted = (color: string): string => `${color}fe`;
@@ -417,10 +427,12 @@ export function hideGeometry(h: Hide): BufferGeometry {
   return g;
 }
 
-/** Turns a set of parts into one piece of geometry for the mixed material. The words for a copy's own colours are kept as a mark on the corner. */
-export function kitGeometry(p: Parts): BufferGeometry {
-  const models = [p.solid, p.glow, p.glass], own = models.map((m) => m.colors.map((c) => (c === MAIN ? 4 : c === SECOND ? 8 : 0)));
-  const g = geometryOf(models.map((m, k) => ({ points: m.points, colors: m.colors.map((c, i) => (own[k]![i] ? '#ffffff' : c)) })));
-  g.setAttribute('part', new BufferAttribute(new Float32Array(own.flatMap((list, k) => list.map((mark) => mark + k))), 1));
+/** Turns sets of parts, one after another, into one piece of geometry for the mixed material. The words for a copy's own colours are kept as a mark on the corner. */
+export function kitGeometry(...kits: Parts[]): BufferGeometry {
+  const models = kits.flatMap((p) => [p.solid, p.glow, p.glass]), own = (c: string): number => (c === MAIN ? 4 : c === SECOND ? 8 : 0), parts = new Float32Array(models.reduce((n, m) => n + m.colors.length, 0));
+  let i = 0;
+  models.forEach((m, k) => { for (const c of m.colors) parts[i++] = own(c) + (k % 3); });
+  const g = geometryOf(models.map((m) => (m.colors.some(own) ? { points: m.points, colors: m.colors.map((c) => (own(c) ? '#ffffff' : c)) } : m)));
+  g.setAttribute('part', new BufferAttribute(parts, 1));
   return g;
 }
