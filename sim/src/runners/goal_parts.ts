@@ -19,7 +19,8 @@ import { runNightsLab } from './nights.ts';
 import { runOverchargeLab } from './overcharge.ts';
 import { runShakedownLab } from './shakedown.ts';
 import { runStallsLab } from './stalls_full.ts';
-import { checkBalanceTargets, checkCalendarTargets, checkGamesTargets, checkLaterTargets, checkLevelTargets, checkNightTargets, checkOverchargeTargets, checkShakedownTargets, checkStallTargets, earlyTargets } from './targets.ts';
+import { runTodaysGroundsLab } from './todays_grounds.ts';
+import { checkBalanceTargets, checkCalendarTargets, checkGamesTargets, checkLaterTargets, checkLevelTargets, checkNightTargets, checkOverchargeTargets, checkShakedownTargets, checkStallTargets, checkTodaysGroundsTargets, earlyTargets } from './targets.ts';
 import type { Target } from './targets.ts';
 
 type Metrics = Record<string, number>;
@@ -34,6 +35,7 @@ export const GOAL_PARTS: readonly GoalPart[] = [
   { id: '2b', name: 'Addenda 11 and 12', labs: [runNightsLab, runLevelsLab], check: (m) => [...checkNightTargets(m), ...checkLevelTargets(m)] },
   { id: '3', name: 'Addenda 13 and 14', labs: [runCalendarLab, runGamesLab], check: (m) => [...checkCalendarTargets(m), ...checkGamesTargets(m)] },
   { id: '4', name: 'Addendum 15', labs: [runStallsLab], check: checkStallTargets },
+  { id: '5', name: 'Addendum 16', labs: [runTodaysGroundsLab], check: checkTodaysGroundsTargets },
 ];
 /** Plays a part's labs one after the other, keeping only their numbers. */
 export const playPart = (part: GoalPart, n: number): Metrics => { const m: Metrics = {}; for (const lab of part.labs) Object.assign(m, lab(n).metrics); return m; };

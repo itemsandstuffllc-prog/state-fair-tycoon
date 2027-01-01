@@ -1044,3 +1044,40 @@ Every field is as it was. New: `traffic` on a `GameStall`, and `wentOn` and `cam
 
 ### Extra targets
 176 to 185 are the brief's F1 to F7, and part 4 of the long test of the goals. F8 is table 126 and has no rows in `targets.csv`. Rows 172a, 172b and 172d, the sizes that Addendum 14 asked for, are missed on purpose and are listed in `KNOWN_MISSES`: 182a, 182b and 177a take their place.
+
+## Addendum 16: restrooms and shade that count at today's fair (December 31)
+
+The designer's words, the measurements and the reasons are in `../design/balance/addendum-16-todays-grounds.md`. This section says how the simulation does it. One switch, `balance.todaysGrounds`, off in the simulation and part of `GAME_RULES`. **With it off every earlier file must come out byte for byte the same,** and the tables of this addendum play it off and on over `RULES_BEFORE_TODAYS_GROUNDS`, the game's ten rules as they were. Its name is `TODAYS_GROUNDS_RULE` in `src/core/balance.ts`. The numbers are in `todaysGrounds` in `src/tunables.ts`. **Every one is a design choice.**
+
+### Q1. The rule
+`todaysGrounds(state)` in `src/core/grounds.ts` says whether it acts: the fair started as `today` and the switch is on. Then `newFair` switches on the parts in `todaysGrounds.parts`, restrooms and shade, whatever `grounds` asks for, and shuts the buildings in `todaysGrounds.shut`, of which there are none. The other three parts follow `grounds` as before. At a fair that started as `rundown` the switch does nothing, because both parts count there already.
+
+**Nothing is paid for twice.** Today's fair was tuned to real figures before the two parts counted, so it had its attendants and its shade already. The designer decided on December 31, 2026 to correct it for that first. With the switch on, the wages of `todaysGrounds.onPayroll` attendants, a full crew of 46 every day, come off the line `wages` of the season, whoever works in the restrooms now, and the line `restrooms` has what the player pays. And every day's score starts `todaysGrounds.startsAt` points higher, 1.2, which is what the new lines and the shade take from the balanced manager's first season on standard.
+
+From there on F1 and F5 hold as they stand: the same visits, lines, walks, patience, attendants, units and rents, and the same shade, seeking and resting. No number of theirs is another one. So:
+
+- the two satisfaction lines `restroomLines` and `restroomCondition` are there, and can only take points off;
+- attendants and units are on the cost line `restrooms`, and the usual full crew of the default settings is paid now;
+- a restroom without water (N in Addendum 9) and one damaged overnight (Addendum 11) take a building away there too, until they are fixed;
+- trees can be planted in winter.
+
+### Q2. What the fair has
+23 buildings of 23, by zone 3, 0, 0, 3, 15 and 2. A building has no state of its own from season to season: each starts the day clean. The shade is `shade.value` and `shade.places` as they are. With its park project done the park has all 4,500 places, where the run-down fair has 2,250.
+
+### Q3. The managers
+`todaysGrounds.plans` has `units` by zone, `attendants` in people for Monday to Friday and for weekends, the zones to plant with `trees`, and a `reserve`. A policy keeps attendants as a share of a full crew, so they are divided by `restroomPlan(state, policy).complement`, 46 here.
+
+| Manager | Units | Attendants, weekdays and weekends | Trees |
+|---|---|---|---|
+| balanced, and no security | 0, 20, 20, 5, 0, 0 | 46 and 55 | Food Row, Gate Plaza, Midway, one a winter |
+| cautious | 0, 5, 5, 0, 0, 0 | 46 and 46 | none |
+| greedy | none | none | none |
+| default settings | none | 46 and 46, as before | none |
+
+A zone is planted when `cash - shade.trees.price >= reserve + loan payment`. Everywhere else, and without the switch, the managers do what they always did.
+
+### Extra experiments
+127 what the fair has by zone, 128 the plans, 129 a first season with the rule and without it, 130 what each part costs, 131 the waits, 132 a hot Saturday with the shade and without it, 133 the managers, 134 six seasons, 135 the plans that were weighed, 136 the goals of Addenda 12 and 13 that speak of today's fair again. `node src/runners/addendum16.ts` runs only these and puts them into `results/`. Run it after `addendum14.ts`, never before.
+
+### Extra targets
+186 to 192 are the brief's T1 to T6. T7 is table 136 and has no rows in `targets.csv`. The goals are part 5 of the long test. Part 4 is kept for Addendum 15.

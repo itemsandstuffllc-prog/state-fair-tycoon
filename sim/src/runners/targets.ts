@@ -483,6 +483,29 @@ export function checkStallTargets(m: Record<string, number>): Target[] {
   return out;
 }
 
+/** Targets 186 to 192, Addendum 16: the aims T1 to T6. T7, the older goals measured again, is a result table of its own (136) and no row here. */
+export function checkTodaysGroundsTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[k]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0), levels = ['standard', 'easy'] as const;
+  const change = (l: string, on: string, off: string) => v(`tg_${l}_${on}`) / v(`tg_${l}_${off}`) - 1, oneIn = (x: number) => `1 in ${num(1 / x)}`;
+  rule('186a', "T1. Today's fair with the balanced manager's restroom plan, against the same fair without the rule: money in the first season, standard and easy", 'within 3%', levels.map((l) => `${k0(v(`tg_${l}_on`))} against ${k0(v(`tg_${l}_off`))} on ${l}, ${pct(change(l, 'on', 'off'))}`).join('; '), levels.every((l) => Math.abs(change(l, 'on', 'off')) <= 0.03));
+  rule('186b', 'T1. The same in visitors', 'within 2%', levels.map((l) => `${num(v(`tg_${l}_von`))} against ${num(v(`tg_${l}_voff`))} on ${l}, ${pct(change(l, 'von', 'voff'))}`).join('; '), levels.every((l) => Math.abs(change(l, 'von', 'voff')) <= 0.02));
+  const home = v('tg_standard_home') / v('tg_standard_von');
+  rule('187', "T2. Guests who go home over restroom lines at today's fair with his plan, standard", 'fewer than 1 in 200', `${num(v('tg_standard_home'))} of ${num(v('tg_standard_von'))}, ${oneIn(home)}`, home < 1 / 200);
+  const wait = v('tg_sat_bare_wait'), lost = v('tg_sat_own_sat') - v('tg_sat_bare_sat');
+  rule('188a', 'T3. The two Saturdays with no units and no attendants, against his plan, standard', 'a wait of at least 8 minutes in some zone, more guests gone home, and at least 1 point less satisfaction', `the longest wait ${num(wait, 1)} minutes against ${num(v('tg_sat_own_wait'), 1)}, gone home ${num(v('tg_sat_bare_home'))} a day against ${num(v('tg_sat_own_home'))}, ${num(lost, 1)} points less`, wait >= 8 && v('tg_sat_bare_home') > v('tg_sat_own_home') && lost >= 1);
+  for (const [id, k, how] of [['188b', 'cool', 'with his cooling stations'], ['188c', 'bare', 'with no cooling station']] as const) {
+    const at = (f: string) => [v(`th_${k}_has_${f}`), v(`th_${k}_none_${f}`)] as const, [a, b] = at('points');
+    rule(id, `T3. A hot Saturday with the shade today's fair has, against none, ${how}`, 'more satisfied guests', `${num(a, 2)} points against ${num(b, 2)}; points for the heat ${at('heat').map((x) => num(x, 2)).join(' against ')}; ${at('exits').map((x) => num(x)).join(' against ')} leave for the heat; money ${at('money').map(k0).join(' against ')}`, a > b);
+  }
+  const three = ['balanced', 'cautious', 'greedy'] as const, of = (f: string) => three.map((w) => v(`tg_${w}_${f}`)), falls = (xs: number[]) => xs.every((x, i) => i === 0 || x < xs[i - 1]!);
+  rule('189', 'T4. The balanced, the cautious and the greedy manager: what they spend on units and attendants, and the points their guests take off for restrooms', 'each spends less than the one before and loses more points', `${of('spent').map(k0).join(', ')}; ${of('points').map((x) => num(x, 1)).join(', ')} points; gone home ${three.map((w) => oneIn(1 / v(`tg_${w}_in`))).join(', ')}; longest wait at weekends ${of('wait').map((x) => num(x, 1)).join(', ')} minutes; first season ${of('on').map(k0).join(', ')}, without the rule ${of('off').map(k0).join(', ')}`, falls(of('spent')) && falls(of('points')));
+  const long = (f: string, say: (x: number) => string) => `${say(v(`ty_balanced_on_${f}`))} against ${say(v(`ty_balanced_off_${f}`))}`;
+  rule('190', "T5. Six seasons of the balanced manager at today's fair on standard, with the rule against without it", 'no goal, so it always counts as hit', `money ${long('six', mil)}; the fair's name ${long('name', pct)}; visitors in season six ${long('guests', (x) => num(x))}; ended by the lender ${long('end', pct)}`, true);
+  rule('191', 'T6. Three seasons without the rule against the code from before it, every manager and level at both fairs, five seeds each', 'nothing changes', `${num(v('ts_moved'))} of ${num(v('ts_prints'))} groups of runs changed`, v('ts_moved') === 0);
+  rule('192', 'T6. Six seasons of the run-down fair with the rule and without it, every manager and level', 'nothing changes', `${num(v('ts_changed'))} of ${num(v('ts_runs'))} runs changed, ${num(v('ts_seasons'))} seasons`, v('ts_changed') === 0);
+  return out;
+}
+
 /** Targets 1 to 70: the spec and Addenda 1 to 6. Some of them look at the ones before. */
 export function earlyTargets(m: Record<string, number>): Target[] {
   const first = checkTargets(m);
@@ -497,7 +520,7 @@ export function earlyTargets(m: Record<string, number>): Target[] {
 export function allTargets(m: Record<string, number>): Target[] {
   const sixth = earlyTargets(m);
   // Left out when only the earlier experiments were run.
-  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m)), ...(m.gm_seeds === undefined ? [] : checkGamesTargets(m)), ...(m.sf_seeds === undefined ? [] : checkStallTargets(m))];
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m)), ...(m.gm_seeds === undefined ? [] : checkGamesTargets(m)), ...(m.sf_seeds === undefined ? [] : checkStallTargets(m)), ...(m.tg_seeds === undefined ? [] : checkTodaysGroundsTargets(m))];
 }
 
 /** Targets that gave way, by id, with the reason. An empty list means every target is met. */
@@ -532,4 +555,7 @@ export const KNOWN_MISSES: Record<string, string> = {
   '172a': 'the designer asked for busier stalls on December 31. The goal is now $25,000 to $40,000, row 182a',
   '172b': 'the designer asked for busier stalls on December 31. The goal is now $90,000 to $140,000, row 182b',
   '172d': 'the designer said of the stalls that "they should get full probably". The goal is now at most 60% of its open hours, row 177a',
+  // Addendum 16.
+  '186a': 'about 4% is left after today\'s fair was corrected for the attendants it already had. It is the rent of his portable units, which keep guests from going home, and what guests spend less while they rest in the shade. Table 130 has each by itself',
+  '188b': 'he has a cooling station in every zone but one, and a station does what shade does. What is left is that guests on their way to the shade crowd into fewer zones, where the lines for food and restrooms grow by about as much',
 };

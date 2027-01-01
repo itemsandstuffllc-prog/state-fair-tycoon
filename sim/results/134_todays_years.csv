@@ -1,0 +1,11 @@
+manager,the rule,six seasons $M,the fair's name after them %,visitors in season six,satisfaction in season six,lender ends it within six %,loan paid by season six %
+balanced,without the rule,6.32,100.4,1011000,74,9.5,92
+balanced,with it,5.93,100.5,1011000,74,12,88.5
+cautious,without the rule,2.91,101.4,1018000,74.1,33,62.5
+cautious,with it,2.41,101,1011000,73.8,36,56.5
+greedy,without the rule,-11.32,80,no run,no run,100,0
+greedy,with it,-11.25,80,no run,no run,100,0
+no security,without the rule,-3.66,81.8,no run,no run,100,0.5
+no security,with it,-3.77,82.1,no run,no run,100,0.5
+default settings,without the rule,2.48,100,1012000,73.3,34.5,57.5
+default settings,with it,2.14,99.8,1007000,73,38.5,52.5

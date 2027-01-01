@@ -26,7 +26,9 @@ const DAYS = T.calendar.seasonDays, NAMES = ['Wed 1', 'Thu 2', 'Fri 3', 'Sat 4',
 /** The weekday every card is measured on. It has the most room and no concert, and table 98 says how the others compare. */
 export const BEST_DAY = 5;
 const WEEKDAYS = [0, 1, 2, 5, 6, 7, 8, 9], SECOND_SATURDAY = 10;
-const PLACES: [StartKind, string, string][] = [['rundown', 'rd', 'the run-down fair'], ['today', 'td', "today's fair"]];
+const BOTH: readonly [StartKind, string, string][] = [['rundown', 'rd', 'the run-down fair'], ['today', 'td', "today's fair"]];
+/** Both fairs, unless `runCalendarGoals` is asked for one. */
+let PLACES = BOTH;
 /** The cards a player can pick, in the order of the Calendar tab. */
 export const PICKS: readonly CardId[] = ['family', 'senior', 'kids', 'college', 'veterans', 'charity', 'freeMorning', 'sensory', 'cause'];
 const NONE: Calendar = Array<null>(DAYS).fill(null);
@@ -175,12 +177,12 @@ export function runCalendarLab(n: number): Lab {
 /** The older goals can be measured in four pieces, one command each, because all of them together take over an hour, and several on a busy machine. Their numbers put together are those of a whole run. */
 export const GOAL_PIECES = ['levels', 'prices', 'cards', 'calendars'] as const;
 export type GoalPiece = (typeof GOAL_PIECES)[number];
-/** What the goals of Addenda 12 and 13 read, played by other rules, which have to hold the calendar rule. The tables stay as this addendum left them. */
-export function runCalendarGoals(n: number, rules: readonly BalanceSwitch[], pieces: readonly GoalPiece[] = GOAL_PIECES): Record<string, number> {
+/** What the goals of Addenda 12 and 13 read, played by other rules, which have to hold the calendar rule, at both fairs unless `only` names one. The tables stay as this addendum left them. */
+export function runCalendarGoals(n: number, rules: readonly BalanceSwitch[], pieces: readonly GoalPiece[] = GOAL_PIECES, only?: StartKind): Record<string, number> {
   const kept = [ON, OFF] as const;
-  [ON, OFF] = [rules, rules.filter((r) => r !== CALENDAR_RULE)];
+  [ON, OFF] = [rules, rules.filter((r) => r !== CALENDAR_RULE)]; PLACES = BOTH.filter(([start]) => only === undefined || start === only);
   try {
-    const parts = [...(pieces.includes('cards') ? [cardsLab(n)] : []), ...(pieces.includes('calendars') ? [daysLab(Math.min(n, 300)), choiceLab(Math.min(n, 300)), calendarsLab(n, TRIED.filter(([id]) => id === 'none' || id === 'own')), stillLab(Math.min(n, 40))] : [])], again = runLevelsLab(n, ON, pieces.filter((x) => x === 'levels' || x === 'prices')).metrics;
+    const parts = [...(pieces.includes('cards') ? [cardsLab(n)] : []), ...(pieces.includes('calendars') ? [daysLab(Math.min(n, 300)), choiceLab(Math.min(n, 300)), calendarsLab(n, TRIED.filter(([id]) => id === 'none' || id === 'own')), stillLab(Math.min(n, 40))] : [])], again = runLevelsLab(n, ON, pieces.filter((x) => x === 'levels' || x === 'prices'), only).metrics;
     return Object.assign({}, ...parts.map((p) => p.metrics), Object.fromEntries(Object.entries(again).map(([k, v]) => [`${AGAIN_MARK}${k}`, v])));
-  } finally { [ON, OFF] = kept; }
+  } finally { [ON, OFF] = kept; PLACES = BOTH; }
 }

@@ -926,6 +926,7 @@ export const TUNABLES = {
 
   // ---------------------------------------------------------------------------------------------
   // Addendum 6. None of it acts in the `today` start with the later systems neutral. Each part has its own switch in FairState.parts.
+  // Addendum 16 counts restrooms and shade there too, behind `balance.todaysGrounds`.
   // ---------------------------------------------------------------------------------------------
 
   grounds: {
@@ -1269,6 +1270,35 @@ export const TUNABLES = {
       // it is $1,000 at the run-down fair. It was 2.1 that morning, set so that a quarter over lost money, and a tenth over still gained $40,000 and $51,000
       stayHome: 2.8,
       themes: 0,
+    },
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  // Addendum 16. The designer, on December 31, 2026, asked whether restrooms and shade should count at today's fair too: "Yes". They count by the rules and numbers
+  // of `restrooms` and `shade` above, behind `balance.todaysGrounds`. Everything here is a design choice, overseer's job of December 31.
+  // ---------------------------------------------------------------------------------------------
+  todaysGrounds: {
+    parts: ['restrooms', 'shade'], // the two he was asked about. The chairlift, the butter display and the dairy counter stay as they were
+    // Buildings shut, by zone. None: today's fair does well, so all 23 of the map in src/data/ohio_restrooms.ts are open. At the run-down fair 8 are shut.
+    // A building's state is not a number of its own: every one starts each day clean, and use and attendants do the rest.
+    // Its shade needs no number here. `shade.value` and `shade.places` are today's already, and with the park in good order all 4,500 of its places count.
+    shut: [0, 0, 0, 0, 0, 0],
+    // The fair was tuned to real figures before its restrooms and shade counted, so it had both already. The designer, on December 31, 2026: correct it for that first.
+    onPayroll: 46, // attendants a day who were among the staff all along: a full crew for 23 buildings. Their wages come off the line `wages`, and the line `restrooms` has whoever works there now
+    startsAt: 1.2, // points on top of `satisfaction.start`, as many as the two new lines and the shade take from the balanced manager's first season on standard, so that a fair that was right stays right
+    // What the managers do about it. `units` is portable units by zone, in the steps of five that the page has. `attendants` is people a day, on Monday to Friday and
+    // at weekends. 46 make a full crew for 23 buildings. `trees` is the zones to plant, one a winter in this order, once `reserve` and the next loan payment are covered.
+    plans: {
+      // Sensible, and also the plan of the manager with no security. Units go where no building stands, on Food Row and the Midway, and a few to Kiddieland: with 40 one
+      // guest in 206 goes home over the lines, with 45 one in 220. A full crew, and nine more at weekends, where it raises the score the most. 55 on weekdays too would
+      // bring him about $0.1M over six seasons and take $6,000 from the first.
+      // Then trees in the three zones with thin shade. The reserve is the one he keeps for land.
+      balanced: { units: [0, 20, 20, 5, 0, 0], attendants: { week: 46, weekend: 55 }, trees: [1, 0, 2], reserve: 800_000 },
+      // Thrifty: ten units, the full crew and nobody more, no trees. With 37 people on weekdays he saves $7,000 a season and is
+      // about $0.3M behind over six, through the fair's name (100 seeds).
+      cautious: { units: [0, 5, 5, 0, 0, 0], attendants: { week: 46, weekend: 46 }, trees: [], reserve: 0 },
+      // Stingy: he pays for none of it.
+      greedy: { units: [0, 0, 0, 0, 0, 0], attendants: { week: 0, weekend: 0 }, trees: [], reserve: 0 },
     },
   },
 } as const;

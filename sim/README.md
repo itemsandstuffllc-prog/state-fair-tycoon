@@ -9,11 +9,12 @@ Needs Node 22.18 or newer, which runs TypeScript directly. Run `npm install` in 
 ```
 npm install
 npm test                 # type check and unit tests (about 6 minutes on two cores)
-npm run goals:1          # one test per balance target, part 1. The others are 2a, 2b, 3 and 4 (about 21 minutes on a free core)
+npm run goals:1          # one test per balance target, part 1. The others are 2a, 2b, 3, 4 and 5 (about 21 minutes on a free core)
 npm run goals:2a         # part 2a (about 27 minutes)
 npm run goals:2b         # part 2b (about 27 minutes)
 npm run goals:3          # part 3 (about 37 minutes)
 npm run goals:4          # part 4 (about 1 minute)
+npm run goals:5          # part 5, Addendum 16 (about 5 minutes)
 npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
 node src/runners/addendum10.ts               # only Addendum 10, put into the results that are there (about 15 minutes)
@@ -24,6 +25,7 @@ node src/runners/addendum14.ts               # the same for Addendum 14 (about 8
 node src/runners/addendum15.ts               # the same for Addendum 15, and as long unless it is handed the older goals. Run it last
 node src/runners/goal_pieces.ts 1000 goals.json levels   # those older goals in pieces, then again with prices, cards and calendars. Hand goals.json to both of the two above, as in addendum15.ts 1000 goals.json
 node src/runners/foot_traffic.ts             # what the map gives for the foot traffic past each game stall, beside the numbers in use
+node src/runners/addendum16.ts               # the same for Addendum 16, nearly all of it for the older goals, which its first lines say how to play in two commands. Run it last
 npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
@@ -69,6 +71,8 @@ An eleventh, `overcharge`, comes from Addendum 10: a ticket priced over what the
 A twelfth, `nights`, comes from Addendum 11: theft and damage after closing where a zone had too few officers, an hour to choose for the chaperone rule (`Policy.chaperoneHour`) and a teen curfew (`Policy.curfew`). It is off by default, and on in the game since December 29, 2026. It has to be named as well. Its tables play it off and on over `RULES_BEFORE_NIGHTS`. The rules are in `src/core/nights.ts` and section L of `SPEC.md`, the results in Part 11 of the report.
 
 A thirteenth, `calendar`, comes from Addendum 13 and a fourteenth, `games`, from Addendum 14. Both are off by default, are on in the game, and have to be named, by `CALENDAR_RULE` and `GAMES_RULE`. With `games` on the carnival's game stalls take plays and money, `games` on each day and on the season has the books of every stall, and `revenue.games` is the fair's share. `src/core/games.ts` has the functions that read them. Its tables play it off and on over `RULES_BEFORE_GAMES`. The rules are in section O of `SPEC.md`, the results in Part 14 of the report.
+
+A sixteenth, `todaysGrounds`, comes from Addendum 16: restrooms and shade count at a fair that starts as today's has. It is off by default, is on in the game, and has to be named, by `TODAYS_GROUNDS_RULE`. `newFair` then switches those two parts of Addendum 6 on for a `today` start and does nothing at a `rundown` one, where they count already. The managers' plans for them are `todaysGrounds.plans` in the tunables. Its tables play it off and on over `RULES_BEFORE_TODAYS_GROUNDS`. The rules are in section Q of `SPEC.md`, the results in Part 16 of the report.
 
 ## Difficulty levels
 
@@ -131,6 +135,9 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/runners/goals_again.ts` | Addenda 14 and 15: tables 116 and 126, the goals of Addenda 12 and 13 with the game stalls on. Only `addendum14.ts`, `addendum15.ts` and `goal_pieces.ts` play it |
 | `src/runners/stalls_full.ts` | Addendum 15: experiments 117 and 119 to 125, stalls that get full and differ by where they stand |
 | `src/runners/foot_traffic.ts` | Addendum 15: table 118, the foot traffic past each stall, from the page's own map |
+
+| `src/runners/todays_grounds.ts` | Addendum 16: experiments 127 to 135, restrooms and shade at today's fair |
+| `src/runners/goals_today.ts` | Addendum 16: table 136, those of the same goals that speak of today's fair, with its restrooms and shade counted. Only `addendum16.ts` plays it |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |

@@ -2,7 +2,7 @@
 
 Written by `npm run experiments` from 1,000 seeds per distribution. Longer side tests use 300 to 600 seeds. Every table is also a CSV in this folder. With 1,000 seeds, a percentage near 50% carries about 1.6 points of sampling error and one near 20% about 1.3.
 
-The report has fifteen parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 15 are Addenda 2 to 15, each with its own targets tables.
+The report has sixteen parts. Part 1 is the spec and Addendum 1, run in the `today` start with every later system neutral. Parts 2 to 16 are Addenda 2 to 16, each with its own targets tables.
 
 | part | targets | checks hit |
 |---|---|---|
@@ -21,6 +21,7 @@ The report has fifteen parts. Part 1 is the spec and Addendum 1, run in the `tod
 | 13. Theme days that pay their way, and managers with a calendar | 135 to 171 | 35 of 41 |
 | 14. Game stalls with books of their own | 172 to 175 | 4 of 7 |
 | 15. Game stalls that get full, and differ by where they stand | 176 to 185 | 14 of 14 |
+| 16. Restrooms and shade at today's fair | 186 to 192 | 8 of 10 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -4929,3 +4930,188 @@ The run-down fair has no two of a kind in one zone.
 | 171 | 134 | H7. Hard: a price a tenth over the worth, first season against his own price, run-down and today's fair | at least $5,000 less at both | -$1,000 and -$2,000, before $123,000 and $193,000 | -$2,000 and -$3,000, before $123,000 and $192,000 | missed | missed | -$1,000 to -$2,000; -$2,000 to -$3,000 |
 
 Measured on the same seeds. The rows of targets.csv stay as they are.
+
+# Part 16. Addendum 16: restrooms and shade that count at today's fair
+
+One rule, `balance.todaysGrounds`, off in every older run and part of the game's rules. With it restrooms and shade count at a fair that starts as today's has, by the rules of the run-down fair. Until now nobody waited for a restroom there and its shade did nothing. The chairlift, the butter display and the dairy counter stay as they were. The managers have a restroom plan for that fair, and the default settings keep the full crew of attendants they always had. The numbers are in `todaysGrounds` in `src/tunables.ts`, and the reasons are in `design/balance/addendum-16-todays-grounds.md`.
+
+### Targets 186 to 192
+
+| id | target | goal | measured | result |
+|---|---|---|---|---|
+| 186a | T1. Today's fair with the balanced manager's restroom plan, against the same fair without the rule: money in the first season, standard and easy | within 3% | $1,282,000 against $1,337,000 on standard, -4.1%; $1,358,000 against $1,416,000 on easy, -4.1% | missed |
+| 186b | T1. The same in visitors | within 2% | 1,044,990 against 1,044,741 on standard, 0.0%; 1,045,923 against 1,045,788 on easy, 0.0% | hit |
+| 187 | T2. Guests who go home over restroom lines at today's fair with his plan, standard | fewer than 1 in 200 | 4,759 of 1,044,990, 1 in 220 | hit |
+| 188a | T3. The two Saturdays with no units and no attendants, against his plan, standard | a wait of at least 8 minutes in some zone, more guests gone home, and at least 1 point less satisfaction | the longest wait 13.1 minutes against 12.6, gone home 2,905 a day against 1,935, 3.9 points less | hit |
+| 188b | T3. A hot Saturday with the shade today's fair has, against none, with his cooling stations | more satisfied guests | 72.05 points against 72.08; points for the heat -1.98 against -2.00; 2,622 against 2,665 leave for the heat; money $1,086,000 against $1,100,000 | missed |
+| 188c | T3. A hot Saturday with the shade today's fair has, against none, with no cooling station | more satisfied guests | 69.08 points against 68.92; points for the heat -5.68 against -6.00; 7,733 against 8,557 leave for the heat; money $1,076,000 against $1,086,000 | hit |
+| 189 | T4. The balanced, the cautious and the greedy manager: what they spend on units and attendants, and the points their guests take off for restrooms | each spends less than the one before and loses more points | $81,000, $57,000, $0; -1.3, -1.7, -4.7 points; gone home 1 in 220, 1 in 208, 1 in 350; longest wait at weekends 11.4, 11.8, 10.3 minutes; first season $1,282,000, $516,000, $2,067,000, without the rule $1,337,000, $547,000, $2,041,000 | hit |
+| 190 | T5. Six seasons of the balanced manager at today's fair on standard, with the rule against without it | no goal, so it always counts as hit | money $5.93M against $6.32M; the fair's name 100.5% against 100.4%; visitors in season six 1,010,873 against 1,010,558; ended by the lender 12.0% against 9.5% | hit |
+| 191 | T6. Three seasons without the rule against the code from before it, every manager and level at both fairs, five seeds each | nothing changes | 0 of 30 groups of runs changed | hit |
+| 192 | T6. Six seasons of the run-down fair with the rule and without it, every manager and level | nothing changes | 0 of 600 runs changed, 2,832 seasons | hit |
+
+- 186a is missed: about 4% is left after today's fair was corrected for the attendants it already had. It is the rent of his portable units, which keep guests from going home, and what guests spend less while they rest in the shade. Table 130 has each by itself.
+- 188b is missed: he has a cooling station in every zone but one, and a station does what shade does. What is left is that guests on their way to the shade crowd into fewer zones, where the lines for food and restrooms grow by about as much.
+
+### What the fair has and what the managers do
+
+#### Restrooms and shade at today's fair by zone
+
+| zone | buildings | open | visits an hour they can serve | open at the run-down fair | depth of shade, 0 to 1 | shaded places | at the run-down fair |
+|---|---|---|---|---|---|---|---|
+| Gate Plaza | 3 | 3 | 1,296 | 2 | 0.35 | 700 | 700 |
+| Food Row | 0 | 0 | 0 | 0 | 0.25 | 500 | 500 |
+| Midway | 0 | 0 | 0 | 0 | 0.2 | 300 | 300 |
+| Kiddieland and Park | 3 | 3 | 1,296 | 2 | 0.9 | 4,500 | 2,250 |
+| Barns and Exhibits | 15 | 15 | 6,480 | 10 | indoors | indoors | indoors |
+| Concert Hall | 2 | 2 | 864 | 1 | indoors | indoors | indoors |
+
+#### What each manager does about restrooms and shade at today's fair
+
+| manager | portable units | where | rent $ | attendants, Monday to Friday | at weekends | their wages for the season $ | rent and wages $ | trees, a zone each winter |
+|---|---|---|---|---|---|---|---|---|
+| balanced, and no security | 45 | 20 in Food Row, 20 in Midway, 5 in Kiddieland and Park | 28,100 | 46 | 55 | 53,200 | 81,200 | Food Row, then Gate Plaza, then Midway |
+| cautious | 10 | 5 in Food Row, 5 in Midway | 6,700 | 46 | 46 | 49,900 | 56,600 | none |
+| greedy | 0 | none | 0 | 0 | 0 | 0 | 0 | none |
+| default settings | 0 | none | 0 | 46 | 46 | 49,900 | 49,900 | none |
+
+One unit in twenty in each zone is accessible. 46 attendants are a full crew for 23 buildings. The default settings have no plan of their own: a full crew every day is what they always had, and it counts here now.
+
+### A first season
+
+#### Today's fair with the rule and without it, first season
+
+| level | season 1 net $, without | with | the rule $ | the rule % | visitors, without | with | the rule % | satisfaction, without | with | guests gone home over the lines | of all visitors |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| easy | 1,416,400 | 1,358,200 | -58,200 | -4.1 | 1,045,788 | 1,045,923 | 0.01 | 73.1 | 73.2 | 4,693 | 1 in 223 |
+| standard | 1,337,000 | 1,282,300 | -54,700 | -4.1 | 1,044,741 | 1,044,990 | 0.02 | 72.3 | 72.4 | 4,759 | 1 in 220 |
+| hard | 1,088,100 | 1,036,100 | -52,000 | -4.8 | 1,036,203 | 1,036,512 | 0.03 | 71.1 | 71.2 | 4,557 | 1 in 227 |
+
+The balanced manager with his plan, 1000 seeds.
+
+#### What each part costs today's fair, first season on standard
+
+| what counts and what he does | season 1 net $ | against the fair without the rule $ | % | units $ | attendants $ | gone home | points for the lines | points for the state of the buildings | satisfaction |
+|---|---|---|---|---|---|---|---|---|---|
+| neither counts: the fair without the rule | 1,337,000 | 0 | 0 | 0 | 0 | none | 0 | 0 | 72.3 |
+| only the shade counts | 1,362,900 | 25,900 | 1.9 | 0 | 0 | none | 0 | 0 | 73.6 |
+| both count, no units and no attendants | 1,361,700 | 24,700 | 1.8 | 0 | 0 | 1 in 123 | -0.92 | -4.24 | 68.6 |
+| his units and no attendants | 1,335,400 | -1,600 | -0.1 | 28,100 | 0 | 1 in 220 | -0.68 | -4 | 69 |
+| the least that keeps it under 1 in 200: 40 units and no attendants | 1,338,800 | 1,800 | 0.1 | 24,700 | 0 | 1 in 206 | -0.71 | -4.02 | 69 |
+| his attendants and no units | 1,308,500 | -28,500 | -2.1 | 0 | 53,200 | 1 in 123 | -0.92 | -0.5 | 72.3 |
+| his own plan | 1,282,300 | -54,700 | -4.1 | 28,100 | 53,200 | 1 in 220 | -0.68 | -0.62 | 72.4 |
+
+The balanced manager, 1000 seeds. The shade costs money because guests who rest in it spend 65% of what the others do.
+
+#### The wait for a restroom at today's fair, first season on standard
+
+| what the balanced manager does | zone | Monday to Friday, minutes | weekends | the two Saturdays |
+|---|---|---|---|---|
+| his own plan | Gate Plaza | 0.5 | 5.7 | 8.9 |
+| his own plan | Food Row | 3.4 | 11.3 | 12.5 |
+| his own plan | Midway | 3.6 | 11.4 | 12.6 |
+| his own plan | Kiddieland and Park | 1.2 | 9 | 11.1 |
+| his own plan | Barns and Exhibits | 0 | 0 | 0 |
+| his own plan | Concert Hall | 2.7 | 8.7 | 12 |
+| no units and no attendants | Gate Plaza | 0.6 | 6.2 | 9.1 |
+| no units and no attendants | Food Row | 5.8 | 12.7 | 13.1 |
+| no units and no attendants | Midway | 6.1 | 12.6 | 13.1 |
+| no units and no attendants | Kiddieland and Park | 2.4 | 10.4 | 11.8 |
+| no units and no attendants | Barns and Exhibits | 0 | 0 | 0 |
+| no units and no attendants | Concert Hall | 4 | 9.2 | 12 |
+
+The longest hour of a day, on average over the days, 1000 seeds. A wait is the walk to another zone and the line. A guest gives up after 12 minutes in line.
+
+#### A hot Saturday at today's fair with its shade and with none
+
+| cooling | shade | hours that guests rest in it | points for the heat | satisfaction | guests who need help | guests who leave for the heat | hours a guest stays | the day's money $ |
+|---|---|---|---|---|---|---|---|---|
+| his cooling stations | the shade today's fair has | 38,689 | -1.98 | 72.05 | 1 | 2,622 | 4.14 | 1,085,900 |
+| his cooling stations | none | 0 | -2 | 72.08 | 1 | 2,665 | 4.13 | 1,099,900 |
+| no cooling station | the shade today's fair has | 37,212 | -5.68 | 69.08 | 3 | 7,733 | 3.93 | 1,075,600 |
+| no cooling station | none | 0 | -6 | 68.92 | 3.1 | 8,557 | 3.9 | 1,086,400 |
+
+The second Saturday by itself, the balanced manager on standard, 300 seeds. He has a cooling station in every zone but the Concert Hall, and a station does what shade does.
+
+#### Each manager at today's fair, first season on standard
+
+| manager | units and attendants $ | longest wait of any zone, Monday to Friday | at weekends | guests gone home | of all visitors | state of the buildings % | points for the lines | points for their state | satisfaction, without the rule | with it | season 1 net $, without | with | the rule $ | against the balanced manager $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| balanced | 81,200 | 3.6 | 11.4 | 4,759 | 1 in 220 | 93 | -0.68 | -0.62 | 72.3 | 72.4 | 1,337,000 | 1,282,300 | -54,700 | 0 |
+| cautious | 56,600 | 4.9 | 11.8 | 4,920 | 1 in 208 | 82 | -0.7 | -1.01 | 74 | 73.6 | 547,000 | 516,000 | -31,100 | -766,300 |
+| greedy | 0 | 3.3 | 10.3 | 2,577 | 1 in 350 | 11 | -0.5 | -4.16 | 50.3 | 46.9 | 2,040,700 | 2,067,300 | 26,500 | 785,000 |
+| no security | 81,200 | 3.4 | 10.1 | 4,004 | 1 in 249 | 93 | -0.59 | -0.61 | 64.5 | 64.6 | 285,900 | 258,000 | -27,900 | -1,024,300 |
+| default settings | 49,900 | 5.5 | 12.1 | 6,242 | 1 in 164 | 81 | -0.77 | -1 | 73.5 | 73.1 | 559,600 | 542,400 | -17,200 | -739,900 |
+
+1000 seeds.
+
+### Six seasons
+
+#### Six seasons at today's fair with the rule and without it, on standard
+
+| manager | the rule | six seasons $M | the fair's name after them % | visitors in season six | satisfaction in season six | lender ends it within six % | loan paid by season six % |
+|---|---|---|---|---|---|---|---|
+| balanced | without the rule | 6.32 | 100.4 | 1,011,000 | 74 | 9.5 | 92 |
+| balanced | with it | 5.93 | 100.5 | 1,011,000 | 74 | 12 | 88.5 |
+| cautious | without the rule | 2.91 | 101.4 | 1,018,000 | 74.1 | 33 | 62.5 |
+| cautious | with it | 2.41 | 101 | 1,011,000 | 73.8 | 36 | 56.5 |
+| greedy | without the rule | -11.32 | 80 | no run | no run | 100 | 0 |
+| greedy | with it | -11.25 | 80 | no run | no run | 100 | 0 |
+| no security | without the rule | -3.66 | 81.8 | no run | no run | 100 | 0.5 |
+| no security | with it | -3.77 | 82.1 | no run | no run | 100 | 0.5 |
+| default settings | without the rule | 2.48 | 100 | 1,012,000 | 73.3 | 34.5 | 57.5 |
+| default settings | with it | 2.14 | 99.8 | 1,007,000 | 73 | 38.5 | 52.5 |
+
+200 seeds. A run that the lender ends keeps the seasons it had. Visitors and satisfaction are of the runs that reached season six.
+
+#### Restroom plans weighed for the balanced manager at today's fair, on standard
+
+| plan | season 1 net $ | gone home | season 1 satisfaction | six seasons $M | the fair's name after them % | visitors in season six | satisfaction in season six | lender ends it within six % | loan paid by season six % |
+|---|---|---|---|---|---|---|---|---|---|
+| nothing at all | 1,437,000 | 1 in 122 | 68.6 | 3.67 | 95.9 | 961,000 | 70.4 | 23.5 | 81.5 |
+| half a crew, 23 every day, and his units | 1,384,000 | 1 in 219 | 69.9 | 4.33 | 97.6 | 979,000 | 71.9 | 20 | 85 |
+| a full crew, 46 every day, and no units | 1,387,000 | 1 in 122 | 71.7 | 5.61 | 99.8 | 1,002,000 | 73.4 | 12.5 | 89 |
+| a full crew and his units | 1,359,000 | 1 in 219 | 71.9 | 5.57 | 100 | 1,004,000 | 73.6 | 13 | 88.5 |
+| 55 every day and his units | 1,350,000 | 1 in 219 | 72.6 | 6.06 | 100.7 | 1,014,000 | 74.2 | 12 | 88.5 |
+| his own without the trees | 1,356,000 | 1 in 219 | 72.4 | 5.92 | 100.5 | 1,011,000 | 74 | 12 | 88.5 |
+| his own | 1,356,000 | 1 in 219 | 72.4 | 5.93 | 100.5 | 1,011,000 | 74 | 12 | 88.5 |
+| his own with 100 units | 1,324,000 | 1 in 516 | 72.5 | 5.75 | 100.5 | 1,011,000 | 74 | 13.5 | 88 |
+
+200 seeds.
+
+### The older goals that speak of today's fair
+
+#### The goals of Addenda 12 and 13 that speak of today's fair, with its restrooms and shade counted, beside what they were
+
+22 of 26 are hit, where 22 were. None went from hit to missed or the other way.
+
+| row it measures again | first measured as | goal | asked | before | now | before | now | moved by over a tenth of its value |
+|---|---|---|---|---|---|---|---|---|
+| 135 |  | A1. Easy and standard: each of the nine cards on the Monday, first season against no theme | at least level, within $2,000, for all nine at both fairs | 36 of 36, before 14. the run-down fair on easy: Sensory Friendly Morning -$1,600 to Family Discount Day $2,600; the run-down fair on standard: Sensory Friendly Morning -$1,600 to Family Discount Day $2,300; today's fair on easy: Sensory Friendly Morning -$400 to Kids Day $22,600; today's fair on standard: Sensory Friendly Morning -$400 to Kids Day $22,600 | 36 of 36, before 14. the run-down fair on easy: Sensory Friendly Morning -$1,600 to Family Discount Day $2,600; the run-down fair on standard: Sensory Friendly Morning -$1,600 to Family Discount Day $2,300; today's fair on easy: Sensory Friendly Morning -$400 to Kids Day $22,600; today's fair on standard: Sensory Friendly Morning -$400 to Kids Day $22,500 | hit | hit |  |
+| 136 |  | A2. Hard: two seasons with a full calendar of cards, with the calendar rule and without it | nothing changes, so a theme day there costs what it did | 0 of 80 runs changed. the run-down fair: Family Discount Day -$30,800 to Cause Day -$1,000; today's fair: Family Discount Day -$61,700 to Kids Day $16,000 | 0 of 80 runs changed. the run-down fair: Family Discount Day -$30,800 to Cause Day -$1,000; today's fair: Family Discount Day -$61,300 to Kids Day $15,900 | hit | hit |  |
+| 137a |  | A3. The same card on the second Saturday against the Monday, easy and standard, both fairs | earns less, for every card | 36 of 36 | 36 of 36 | hit | hit |  |
+| 137b |  | A3. The best twelve themed days found against the best six, standard | no more money in the first season | the run-down fair -$7,900 against $3,300; today's fair $52,300 against $62,800 | the run-down fair -$7,900 against $3,300; today's fair $52,100 against $62,300 | hit | hit |  |
+| 137c |  | A3. Extra guests of the second run of a card against a first run on the same day | fewer, for every card | 59.7% to 69.6% | 59.7% to 69.6% | hit | hit |  |
+| 137d |  | A3. The most that any card earns on the Monday, standard | at most $60,000 at either fair | the run-down fair: Family Discount Day $2,300; today's fair: Kids Day $22,600 | the run-down fair: Family Discount Day $2,300; today's fair: Kids Day $22,500 | hit | hit |  |
+| 138 |  | A4. Two seasons with deal days and shows and no theme, with the calendar rule and without it | nothing changes | 0 of 240 runs changed | 0 of 240 runs changed | hit | hit |  |
+| 139 |  | B1. The balanced manager with his calendar against none, first season, easy and standard | more money, and guests no less satisfied | the run-down fair on easy $217,000 against $183,000, satisfaction 59.6 against 58.3; the run-down fair on standard $196,000 against $165,000, satisfaction 58.7 against 57.5; today's fair on easy $1,416,000 against $1,219,000, satisfaction 73.1 against 71.8; today's fair on standard $1,337,000 against $1,165,000, satisfaction 72.3 against 71.0 | the run-down fair on easy $217,000 against $183,000, satisfaction 59.6 against 58.3; the run-down fair on standard $196,000 against $165,000, satisfaction 58.7 against 57.5; today's fair on easy $1,358,000 against $1,158,000, satisfaction 73.2 against 71.9; today's fair on standard $1,282,000 against $1,105,000, satisfaction 72.4 against 71.1 | hit | hit |  |
+| 140 |  | B2. The same over six seasons: money, the fair's name, visitors in season six, how often the lender ends the run | none of them worse | the run-down fair on easy $9.03M against $8.31M, name 95.0% against 92.2%, visitors 900,083 against 835,747, ended 0.2% against 0.3%; the run-down fair on standard $7.96M against $7.21M, name 92.9% against 90.2%, visitors 879,896 against 818,727, ended 5.1% against 8.3%; today's fair on easy $7.38M against $5.29M, name 101.4% against 99.6%, visitors 1,024,968 against 979,208, ended 3.4% against 6.8%; today's fair on standard $6.19M against $4.43M, name 100.3% against 98.9%, visitors 1,012,706 against 973,113, ended 10.1% against 17.6% | the run-down fair on easy $9.03M against $8.31M, name 95.0% against 92.2%, visitors 900,083 against 835,747, ended 0.2% against 0.3%; the run-down fair on standard $7.96M against $7.21M, name 92.9% against 90.2%, visitors 879,896 against 818,727, ended 5.1% against 8.3%; today's fair on easy $6.99M against $4.92M, name 101.5% against 99.8%, visitors 1,023,769 against 979,637, ended 4.8% against 9.0%; today's fair on standard $5.83M against $4.03M, name 100.4% against 99.1%, visitors 1,012,159 against 972,300, ended 12.1% against 21.0% | hit | hit | 3.4% to 4.8%; 6.8% to 9.0%; 10.1% to 12.1%; 17.6% to 21.0% |
+| 141 |  | B3. Six seasons of each manager with his calendar cleared, against the same manager without the calendar rule, every level, both fairs | nothing changes | 0 of 1,200 runs changed | 0 of 1,200 runs changed | hit | hit |  |
+| 143b |  | B4. Easy: what his calendar adds to the balanced manager's first season, today's fair | moves it by at most $100,000 | $197,000 | $200,000 | missed | missed |  |
+| 144 | 113 | L1. Standard named against no level said, both fairs, six seasons | nothing changes | 0 of 200 seeds changed | 0 of 200 seeds changed | hit | hit |  |
+| 145 | 114a | L2. Money over six seasons on easy, standard and hard, five managers at both fairs | falls from level to level for all ten | 7 of 10. Not for greedy at the run-down fair -$2.94M, -$2.09M, -$2.77M; greedy at today's fair -$17.20M, -$11.32M, -$13.78M; no security at today's fair -$4.35M, -$3.66M, -$4.83M | 7 of 10. Not for greedy at the run-down fair -$2.94M, -$2.09M, -$2.77M; greedy at today's fair -$17.19M, -$11.25M, -$13.71M; no security at today's fair -$4.48M, -$3.77M, -$4.82M | missed | missed |  |
+| 146 | 114b | L2. How often the lender ends the run within ten seasons, the same | does not fall from level to level for any of the ten | 10 of 10 | 10 of 10 | hit | hit |  |
+| 147 | 114c | L2. Money in the first season, which every run plays, the same | falls from level to level for all ten | 10 of 10 | 10 of 10 | hit | hit |  |
+| 156 | 121 | L9. Today's fair on easy, standard and hard | no goal, so it always counts as hit | first season $1,416,000, $1,337,000, $1,088,000; six seasons $7.38M, $6.19M, $3.19M; ended 6.5%, 14.2%, 44.9%; loan paid by season six 94.6%, 90.9%, 68.2%; next fair 70.8%, 56.7%, 13.0% | first season $1,358,000, $1,282,000, $1,036,000; six seasons $6.99M, $5.83M, $2.90M; ended 7.8%, 16.6%, 48.7%; loan paid by season six 93.7%, 89.3%, 65.6%; next fair 66.4%, 51.6%, 10.1% | hit | hit | 6.5% to 7.8%; 14.2% to 16.6%; 13.0% to 10.1% |
+| 157 | 122a | E1. Easy: nights of 12 on which a zone turns restless and turns tense, first season, against standard | each at least a fifth fewer at both fairs, with his own officers and with half | the run-down fair, his own officers: restless 1.30 to 0.46, tense 0.24 to 0.09; the run-down fair, half: restless 3.95 to 2.34, tense 1.37 to 0.56; today's fair, his own officers: restless 5.63 to 3.98, tense 3.07 to 1.71; today's fair, half: restless 8.09 to 6.61, tense 5.05 to 3.64 | the run-down fair, his own officers: restless 1.30 to 0.46, tense 0.24 to 0.09; the run-down fair, half: restless 3.95 to 2.34, tense 1.37 to 0.56; today's fair, his own officers: restless 5.63 to 3.91, tense 3.00 to 1.62; today's fair, half: restless 8.10 to 6.62, tense 5.02 to 3.60 | missed | missed |  |
+| 158 | 122b | E1. Easy: how long rides are down, first season, against standard | about 25.0% less, in the points off for it at both fairs | 25.0% and 25.0% | 25.0% and 25.0% | hit | hit |  |
+| 161 | 124 | E3. Goals 114b, 114c, 115a and 115b, and the known miss 114a | the four stay hit, and 114a stays at 7 of 10 or better | 4 of 4 hit, 114a 7 of 10 | 4 of 4 hit, 114a 7 of 10 | hit | hit |  |
+| 162 | 125 | E4. Today's fair on easy, five managers | no goal, so it always counts as hit | balanced: first season $1,416,000, six seasons $7.38M, ended 6.5%, loan paid by season six 94.6%, next fair 70.8%; cautious: first season $653,000, six seasons $3.76M, ended 25.0%, loan paid by season six 70.5%, next fair 28.0%; default settings: first season $686,000, six seasons $3.61M, ended 27.5%, loan paid by season six 70.0%, next fair 36.0%; greedy: first season $2,518,000, six seasons -$17.20M, ended 100.0%, loan paid by season six 0.0%, next fair 0.0%; no security: first season $802,000, six seasons -$4.35M, ended 100.0%, loan paid by season six 2.0%, next fair 0.0% | balanced: first season $1,358,000, six seasons $6.99M, ended 7.8%, loan paid by season six 93.7%, next fair 66.4%; cautious: first season $622,000, six seasons $3.20M, ended 30.5%, loan paid by season six 64.0%, next fair 20.0%; default settings: first season $670,000, six seasons $3.17M, ended 31.0%, loan paid by season six 65.5%, next fair 26.5%; greedy: first season $2,540,000, six seasons -$17.19M, ended 100.0%, loan paid by season six 0.0%, next fair 0.0%; no security: first season $769,000, six seasons -$4.48M, ended 100.0%, loan paid by season six 2.0%, next fair 0.0% | hit | hit | 6.5% to 7.8%; $3.76M to $3.20M; 25.0% to 30.5%; 28.0% to 20.0%; $3.61M to $3.17M; 27.5% to 31.0%; 36.0% to 26.5% |
+| 163 | 126 | H1. Hard, today's fair, a price a quarter over the worth, first season against his own price | between $50,000 and $300,000 less | -$216,000, before $281,000. A quarter over his own price -$477,000, before $218,000 | -$216,000, before $281,000. A quarter over his own price -$476,000, before $216,000 | hit | hit |  |
+| 165 | 128 | H3. Hard: one 50 cent step over the worth, first season, run-down and today's fair | costs under $40,000 | it still earns $47,000 and $126,000 more than a price at the worth. The steeper number took $36,000 and $37,000 of that | it still earns $47,000 and $122,000 more than a price at the worth. The steeper number took $36,000 and $38,000 of that | hit | hit |  |
+| 166 | 129 | H4. Hard: 10%, a quarter and half over the worth, against his own price | each higher price ends worse than the lower one, in the first season and over six, at both fairs | first season -$2,000, -$247,000, -$897,000 and -$3,000, -$216,000, -$1,450,000; six seasons -$0.33M, -$3.82M, -$6.85M and -$1.80M, -$5.47M, -$9.74M | first season -$2,000, -$247,000, -$897,000 and -$3,000, -$216,000, -$1,445,000; six seasons -$0.33M, -$3.82M, -$6.85M and -$1.67M, -$5.20M, -$9.32M | hit | hit |  |
+| 167 | 130 | H5. The greedy manager on hard: first season, six seasons, how often the lender ends the run | no goal, so it always counts as hit | the run-down fair -$153,000, -$2.77M, 100.0%, before $203,000, -$2.46M, 100.0%; today's fair $501,000, -$13.78M, 100.0%, before $1,085,000, -$12.35M, 100.0% | the run-down fair -$153,000, -$2.77M, 100.0%, before $203,000, -$2.46M, 100.0%; today's fair $533,000, -$13.71M, 100.0%, before $1,112,000, -$12.27M, 100.0% | hit | hit |  |
+| 168 | 131 | H6. Hard: runs that changed for managers whose price never passes the grace | none, and the balanced manager at the run-down fair is one of them | balanced at the run-down fair 0 of 1,000; cautious at the run-down fair 0 of 200; default settings at the run-down fair 0 of 200; no security at the run-down fair 0 of 200. The balanced manager at today's fair does pass it: $1,088,000, $3.19M, 44.9%, before $1,125,000, $3.48M, 41.0% | balanced at the run-down fair 0 of 1,000; cautious at the run-down fair 0 of 200; default settings at the run-down fair 0 of 200; no security at the run-down fair 0 of 200. The balanced manager at today's fair does pass it: $1,036,000, $2.90M, 48.7%, before $1,074,000, $3.22M, 43.4% | hit | hit |  |
+| 171 | 134 | H7. Hard: a price a tenth over the worth, first season against his own price, run-down and today's fair | at least $5,000 less at both | -$2,000 and -$3,000, before $123,000 and $192,000 | -$2,000 and -$3,000, before $123,000 and $192,000 | missed | missed |  |
+
+"Before" is table 126, with the game stalls that get full. The rows of targets.csv stay as they are.

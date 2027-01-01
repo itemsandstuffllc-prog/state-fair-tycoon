@@ -1,3 +1,4 @@
+import { todaysGrounds } from '@sim/core/grounds.ts';
 import { siteEffects } from '@sim/core/site.ts';
 import type { DayResult, FairState, Policy } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
@@ -25,7 +26,8 @@ export interface Payroll extends Record<Crew, number> {
 /** The season's payroll by crew, as the simulation books it: everybody is paid for every day. */
 export function payrollOf(opening: FairState, policy: Policy): Payroll {
   const [gate, sanitation, maintenance] = CREWS.map((crew) => crewSize(opening, policy, crew).day * DAYS) as [number, number, number];
-  const otherPeople = T.staff.other * siteEffects(opening, policy).staff, others = otherPeople * DAY_PAY * DAYS;
+  // The restroom attendants that today's fair always had among these are on the Comfort tab, with a line of their own in the books.
+  const otherPeople = T.staff.other * siteEffects(opening, policy).staff - (todaysGrounds(opening) ? T.todaysGrounds.onPayroll : 0), others = otherPeople * DAY_PAY * DAYS;
   return { gate, sanitation, maintenance, others, otherPeople, all: gate + sanitation + maintenance + others };
 }
 

@@ -34,7 +34,7 @@ const ruled = cardRules(fair(true)), hard = cardRules(fair(true, 1, 'rundown', '
 // --- The rule ---
 
 test('the calendar rule is a rule of the game, is off by default in the simulation, and is in no older list', () => {
-  assert.deepEqual([...GAME_RULES], [...RULES_BEFORE_CALENDAR, 'calendar', 'games']); assert.deepEqual([...RULES_BEFORE_CALENDAR], [...RULES_BEFORE_LEVELS]); assert.deepEqual(ALL_SWITCHES.slice(-2), ['calendar', 'games']);
+  assert.deepEqual([...GAME_RULES], [...RULES_BEFORE_CALENDAR, 'calendar', 'games', 'todaysGrounds']); assert.deepEqual([...RULES_BEFORE_CALENDAR], [...RULES_BEFORE_LEVELS]); assert.deepEqual(ALL_SWITCHES.slice(-3), ['calendar', 'games', 'todaysGrounds']);
   for (const list of [T.balance.on, SWITCHES, RULES_BEFORE_CALENDAR]) assert.ok(!(list as readonly string[]).includes('calendar'));
   assert.ok(!('calendar' in someSwitches(true)) && !('calendar' in newFair(1).balance) && !('calendar' in fair(false).balance)); assert.equal(fair(true).balance.calendar, true);
 });

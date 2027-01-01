@@ -46,7 +46,7 @@
     "note": "Stations and units are for one zone. Attendants are people a day against the manager's: a tap moves one, or as many as jump. A wait is some or long from so many minutes.",
     "stations": { "by": 1, "least": 0, "most": 2 },
     "units": { "by": 5, "least": 0, "most": 60 },
-    "attendants": { "by": 1, "jump": 5, "fewer": 30, "more": 30 },
+    "attendants": { "by": 1, "jump": 5, "fewer": 60, "more": 60 },
     "wait": { "some": 3, "long": 8 },
     "round": { "left": 100, "exits": 100 },
     "ideas": { "units": 20, "attendants": 10 }
