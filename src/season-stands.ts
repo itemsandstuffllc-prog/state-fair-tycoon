@@ -4,7 +4,7 @@ import type { KeptOrder } from './day/faults.ts';
 import { linesOf, sortRows, totalsOf } from './day/stand-books.ts';
 import type { StandLines } from './day/stand-books.ts';
 import { backText, causeText, moodText, placeText, restText } from './day/stand-panel.ts';
-import { stallFacts, stallLines, stallPlace } from './day/stall-panel.ts';
+import { stallFacts, stallLines, stallPlace, stallTraffic } from './day/stall-panel.ts';
 import { seasonStalls, stallTotal } from './day/stalls.ts';
 import type { SeasonStall } from './day/stalls.ts';
 import { lookingAt, spotOf, stallSpot } from './day/stand-spot.ts';
@@ -171,10 +171,11 @@ function stallDetail(s: SeasonStall, { settings, season: { days } }: SeasonRun, 
   return [
     el('p', {}, stallFacts(s)),
     note(stallPlace(s)),
+    el('p', {}, stallTraffic(s)),
     ...(spot ? [el('p', {}, el('a', { href: openingStall(lookingAt(dayAddress(settings, days.at(-1)!.day, orders), spot, innerWidth / innerHeight), s.id) }, S.link))] : []),
     el('div', { class: 'lists' },
       el('section', {}, el('h3', {}, W.statement), el('table', { class: 'statement' }, el('tbody', {}, ...lines.slice(0, -1).map(row)), el('tbody', {}, el('tr', {}, el('th', { scope: 'rowgroup', colspan: '2', class: 'head' }, G.fair)), row(lines.at(-1)!))), note(G.season.crewNote)),
-      el('section', {}, el('dl', { class: 'ends' }, pair(G.plays, s.plays), pair(G.lost, s.lost), pair(G.season.open, s.openHours), pair(G.season.fullHours, s.fullHours)), note(G.lostNote))),
+      el('section', {}, el('dl', { class: 'ends' }, pair(G.plays, s.plays), pair(G.lost, s.lost), pair(G.wentOn, s.wentOn), pair(G.cameOver, s.cameOver), pair(G.season.open, s.openHours), pair(G.season.fullHours, s.fullHours)), note(G.lostNote))),
   ];
 }
 

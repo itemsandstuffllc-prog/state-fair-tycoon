@@ -1,4 +1,5 @@
 // npm run build writes a static site to dist/. Vitest reads the test block.
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -6,7 +7,7 @@ export default defineConfig({
   base: './',
   publicDir: false,
   // The one way into the simulation. It stays in sim/ as its own package.
-  resolve: { alias: { '@sim': new URL('./sim/src', import.meta.url).pathname } },
+  resolve: { alias: { '@sim': fileURLToPath(new URL('./sim/src', import.meta.url)) } },
   // Only the game's pages are scanned, not the other pages in the repo.
   optimizeDeps: { entries: ['index.html', 'grounds.html', 'plan.html', 'people.html'] },
   build: {

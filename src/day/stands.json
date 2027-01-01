@@ -31,7 +31,9 @@
   "stalls": {
     "title": "Game stalls", "at": "Lot {lot}, {place}.", "price": "A play costs {price}. {places} can play at once.",
     "state": { "open": "Open this hour, with room for more players.", "full": "Full this hour. Every place is taken.", "storm": "A storm is over the grounds. The crew waits, and nobody can play until it has passed.", "shut": "Shut this hour." },
-    "plays": "Plays", "lost": "Plays lost", "lostNote": "Plays lost are those that guests wanted while every place was taken.",
+    "plays": "Plays", "lost": "Plays lost", "lostNote": "Plays lost are those that guests wanted while every place was taken, and did not play at another stall.",
+    "traffic": { "more": "About {percent}% more guests walk past it than past a usual stall.", "fewer": "About {percent}% fewer guests walk past it than past a usual stall.", "usual": "About as many guests walk past it as past a usual stall." },
+    "moved": "When a stall is full", "wentOn": "Went on from here to another stall", "cameOver": "Came here from a full stall",
     "prizes": "Prizes", "crew": "Crew", "keeps": "What the carnival keeps", "fair": "What the fair has from it",
     "note": "The day so far is in the season so far. The crew is paid for every hour the stall is staffed, busy or not.",
     "columns": { "name": "Stall", "plays": "Plays today", "today": "Sales today", "dayShare": "The fair's share today", "season": "Sales this season", "share": "The fair's share this season", "keeps": "The carnival keeps this season" },

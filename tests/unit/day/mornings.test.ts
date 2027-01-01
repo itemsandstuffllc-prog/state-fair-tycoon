@@ -11,7 +11,7 @@ import type { FixItem, KeptOrder } from '../../../src/day/faults.ts';
 import { HourPanel } from '../../../src/day/hour-panel.ts';
 import { dayCosts, dayIncome, reportCosts, reportNet, total } from '../../../src/day-report.ts';
 import { formatMoney } from '../../../src/format.ts';
-import { MORNING_COST_LABEL, NIGHT_COST_LABEL, foundText, shortText } from '../../../src/labels.ts';
+import { ACCIDENT_YESTERDAY, MORNING_COST_LABEL, NIGHT_COST_LABEL, foundText, shortText } from '../../../src/labels.ts';
 import { DayTable, dayReport } from '../../../src/page.ts';
 import { openFair, playSeason, policyFor } from '../../../src/season-run.ts';
 import type { PlayedDay } from '../../../src/season-run.ts';
@@ -178,5 +178,20 @@ describe('damage found overnight, at 9:00', () => {
     let some = 0;
     for (const s of FAIRS) { const c = new DayController(s); for (let d = FRIDAY; d < MONDAY; d++) { c.open(d); for (const i of open(c).filter((x) => x.met.startsWith('Found this morning'))) { expect(i.state).toBe('Not repaired yet. Fixed on Monday morning.'); some++; } expect(c.list !== null).toBe(matters(faultBoard(c.state)!)); } }
     expect(some).toBeGreaterThan(2);
+  });
+});
+
+describe('the morning after a serious ride accident', () => {
+  it('tells of it first and does not call the night quiet, and the mornings around it say nothing of one', () => {
+    // It is rare, so the test looks for the first season that has one early enough to have a morning on either side.
+    for (let seed = 1; seed < 4000; seed++) {
+      const settings = { ...DEFAULT_SETTINGS, seed }, opening = openFair(settings), season = beginSeason(opening, policyFor(settings, opening));
+      if (!season.accident || season.accidentDay < 1 || season.accidentDay > 9) continue;
+      const day = new DayController(settings), on = season.accidentDay, at = (d: number): string[] => { day.open(d, true); return day.morning; };
+      expect(at(on + 1)[0]).toBe(ACCIDENT_YESTERDAY); expect(at(on + 1).join(' ')).not.toContain(QUIET); expect(at(on + 1).length).toBeGreaterThan(1);
+      for (const d of [on, on + 2]) expect(at(d)).not.toContain(ACCIDENT_YESTERDAY);
+      return;
+    }
+    throw new Error('no accident');
   });
 });

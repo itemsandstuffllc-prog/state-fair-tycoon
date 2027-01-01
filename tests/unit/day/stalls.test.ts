@@ -70,7 +70,7 @@ describe('the books of the game stalls', () => {
   });
   it('know nothing of an hour that has not come', () => {
     const day = new DayController({ ...DEFAULT_SETTINGS });
-    for (const s of day.gameStalls) { expect(s.state).toBeNull(); expect([s.hour, s.today, s.season].flatMap((m) => Object.values(m))).toEqual(Array(21).fill(0)); }
+    for (const s of day.gameStalls) { expect(s.state).toBeNull(); expect([s.hour, s.today, s.season].flatMap((m) => Object.values(m))).toEqual(Array(27).fill(0)); }
     day.goTo(3); const early = day.gameStalls; expect(day.gameStalls).toBe(early); day.goTo(4); expect(day.gameStalls).not.toBe(early);
   });
   it('take no more in an hour than a stall can, and lose plays only while it is full', () => {
