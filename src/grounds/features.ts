@@ -182,6 +182,8 @@ export function drawPlots(p: Parts, map: GroundsMap): void {
 export const COPIES = {
   booth(): Model { const m = new Model(); for (const x of [-1.4, 1.4]) for (const z of [-1.4, 1.4]) m.box(0.12, 2.3, 0.12, x, 0, z, '#d9dee1'); m.box(2.8, 0.85, 0.8, 0, 0, 0.9, '#efe6d0'); m.at(0, 0, 0, Math.PI / 4, () => m.round(2.25, 0, 1.2, 0, 2.3, 0, '#ffffff', 4)); m.box(3.2, 0.3, 3.2, 0, 2.1, 0, '#ffffff'); return m; },
   oak(): Model { const m = new Model(); m.round(0.45, 0.24, 3, 0, 0, 0, '#6d5442', 5); ([[0, 4.6, 0, 2.3], [1.5, 3.9, 0.7, 1.6], [-1.4, 4, 0.2, 1.7], [0.1, 3.9, -1.5, 1.5]] as const).forEach(([x, y, z, r], i) => m.ball(r, x, y, z, ['#5d8a3c', '#447030', '#4c7331', '#416729'][i]!, { tall: 0.86, rough: 0.14 })); return m; },
+  // More lobes for the same crown, lighter toward the top. Only the high settings show them.
+  oakLobes(): Model { const m = new Model(); ([[-0.6, 5.5, 0.9, 1.35, '#6e9a47'], [0.9, 5.3, -0.7, 1.3, '#628f40'], [0.3, 3.5, 1.7, 1.25, '#55813a']] as const).forEach(([x, y, z, r, c]) => m.ball(r, x, y, z, c, { tall: 0.84, rough: 0.16 })); return m; },
   pine(): Model { const m = new Model(); m.round(0.3, 0.2, 1.4, 0, 0, 0, '#5a4434', 5); ['#2f5a3c', '#376843', '#42774d', '#4a8054'].forEach((c, k) => m.round(2.2 - k * 0.45, 0.1, 2.6, 0, 1.2 + k * 1.5, 0, c, 8)); return m; },
   lamp(): Model { const m = new Model(), h = STYLE.lamps.high; m.round(0.26, 0.2, 0.6, 0, 0, 0, '#23252b', 6); m.round(0.1, 0.08, h, 0, 0, 0, '#23252b', 5); m.round(0.45, 0.1, 0.35, 0, h + 0.55, 0, '#e9b84a', 6); return m; },
   lampLight(): Model { const m = new Model(); m.round(0.2, 0.32, 0.55, 0, STYLE.lamps.high, 0, '#ffe6b0', 6); return m; },

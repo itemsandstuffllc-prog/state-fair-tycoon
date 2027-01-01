@@ -33,6 +33,9 @@ import type { ManagerId, Settings } from './settings.ts';
 
 // Plain words for the simulation's keys. The types make the build fail if the simulation adds a key that has no words here.
 
+/** The words on the board of a food lot that nobody has taken. */
+export const EMPTY_LOT = { name: 'OPEN LOT', line: 'ROOM FOR A STAND' };
+
 /** What each difficulty level means, in a line under the choice. */
 export const LEVEL_LINES: Record<Level, string> = {
   easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',
@@ -93,6 +96,9 @@ export const QUIET_NIGHT = 'A quiet night. Everything is where it was.';
 
 /** What a morning says instead when the evening before had trouble: that was no quiet night, so the morning says only that nothing was found. */
 export const NOTHING_FOUND = 'Nothing was found after closing.';
+
+/** What a morning says first on the day after a serious ride accident. */
+export const ACCIDENT_YESTERDAY = 'There was a serious ride accident yesterday. The rides and game stalls bring in nothing today.';
 
 /**
  * What a morning says of the zones that were short of officers the evening before: by name, with about how many they had, and how many more there were. The

@@ -5,7 +5,7 @@ import { readDay } from '../../../src/day/address.ts';
 import { DayController } from '../../../src/day/controller.ts';
 import { DAY } from '../../../src/day/settings.ts';
 import { sortRows } from '../../../src/day/stand-books.ts';
-import { stallState } from '../../../src/day/stall-panel.ts';
+import { stallState, stallTraffic } from '../../../src/day/stall-panel.ts';
 import { STALL_COLUMNS, stallTotal } from '../../../src/day/stalls.ts';
 import type { StallColumn } from '../../../src/day/stalls.ts';
 import words from '../../../src/day/stands.json';
@@ -42,6 +42,19 @@ describe('the panel of a game stall', () => {
       expect(v.panel.textContent).not.toMatch(/mood|next season|owner|grade/i);
     }
   });
+  it('says how many guests walk past it, against a usual stall', () => {
+    expect(stallTraffic({ traffic: 1.25 })).toBe('About 25% more guests walk past it than past a usual stall.');
+    expect(stallTraffic({ traffic: 0.55 })).toBe('About 45% fewer guests walk past it than past a usual stall.');
+    expect(stallTraffic({ traffic: 1 })).toBe('About as many guests walk past it as past a usual stall.');
+    const v = visit('seed=3&start=today&day=4&clock=20');
+    for (const s of v.day.gameStalls) { expect(s.traffic).toBe(T.games.traffic[s.id as 'midway-main-1']); v.view.showStand({ kind: 'stall', id: s.id }); expect(v.panel.textContent).toContain(stallTraffic(s)); }
+  });
+  it('tells the plays that went on to another stall from those that came over, and a zone loses none on the way', () => {
+    const v = visit('seed=3&start=today&day=4&clock=23'), stalls = v.day.gameStalls;
+    for (const s of stalls) { v.view.showStand({ kind: 'stall', id: s.id }); for (const key of ['wentOn', 'cameOver'] as const) expect(v.cell('moved', key), s.id).toBe(formatCount(s.today[key])); }
+    for (const zone of new Set(stalls.map((s) => s.zone))) { const here = stallTotal(stalls.filter((s) => s.zone === zone).map((s) => s.today)); expect(here.cameOver).toBeCloseTo(here.wentOn, 6); }
+    expect(stallTotal(stalls.map((s) => s.today)).wentOn).toBeGreaterThan(0);
+  });
   it('says how the hour stands: waiting, open, full, shut, in a storm, and over', () => {
     const v = visit('seed=1&start=today&day=4'), id = v.day.stalls[0]!.id; v.view.showStand({ kind: 'stall', id }); expect(v.state()).toBe(W.waiting);
     const seen = new Set<string>(), look = (): void => { v.view.changed(); const s = v.day.gameStalls.find((x) => x.id === (v.told.at(-1) as [{ id: string }])[0].id)!; seen.add(v.state()); if (!v.day.over && s.state !== 'shut') expect(v.state()).toBe(G.state[s.state!]); };
@@ -64,6 +77,15 @@ describe('the panel of a game stall', () => {
     const v = visit('seed=1&start=today&day=3'); v.view.showStand({ kind: 'stall', id: v.day.stalls[0]!.id }); v.day.play();
     const seen = new Set<string>(); while (!v.day.over) { v.view.tick(1); seen.add(v.cell('sold', 'today')); }
     expect(seen.size).toBeGreaterThan(50); expect(v.cell('sold', 'today')).toBe(formatMoney(v.day.gameStalls[0]!.today.sales)); expect(v.panel.textContent).not.toContain(W.hour);
+  });
+});
+
+describe('the hour in the address', () => {
+  it('is the start of the hour on the clock, from 9:00 to the end of the day, and never one that is still to come', () => {
+    const page = new LivePage(), day = new DayController(readDay('?seed=1&start=today').settings), seen: number[] = []; day.open(1, true);
+    const view = new DayView(page.host as unknown as HTMLElement, day, { places: DAY.zones, onPhase() {}, onAddress() { expect(day.hoursDone).toBeLessThanOrEqual(day.clock.hour); seen.push(day.hoursDone); } });
+    day.play(); while (!day.over) view.tick(1); view.tick(1);
+    expect(seen).toEqual(Array.from({ length: HOURS }, (_, h) => h + 1));
   });
 });
 

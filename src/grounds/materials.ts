@@ -9,8 +9,8 @@ import { MAIN, SECOND } from './rides.ts';
 import { random } from './shapes.ts';
 import { STYLE } from './style.ts';
 
-/** Values every material shares. Night runs from 0 to 1. Away is the side the soft light comes from, across from the sun. */
-export const shared = { night: { value: 0 }, lamps: { value: null as DataTexture | null }, noise: { value: noise() }, size: { value: new Vector2(1, 1) }, pixels: { value: 1 }, fill: { value: new Color() }, away: { value: new Vector3() }, bones: { value: null as DataTexture | null }, looks: { value: null as DataTexture | null }, clock: { value: 0 }, big: { value: 1 }, haze: { value: new Vector4() }, reach: { value: new Vector2(0, 1) }, wet: { value: 0 }, glow: { value: new Color(0, 0, 0) } };
+/** Values every material shares. Night runs from 0 to 1. Worn is 1 at a fair in poor repair, 0 at a tidy one, and below zero where there is no picture of the ground's wear. Away is the side the soft light comes from, across from the sun. */
+export const shared = { night: { value: 0 }, lamps: { value: null as DataTexture | null }, noise: { value: noise() }, size: { value: new Vector2(1, 1) }, pixels: { value: 1 }, fill: { value: new Color() }, away: { value: new Vector3() }, bones: { value: null as DataTexture | null }, looks: { value: null as DataTexture | null }, clock: { value: 0 }, big: { value: 1 }, haze: { value: new Vector4() }, reach: { value: new Vector2(0, 1) }, wet: { value: 0 }, glow: { value: new Color(0, 0, 0) }, wear: { value: null as DataTexture | null }, cracks: { value: null as DataTexture | null }, worn: { value: -1 }, fine: { value: 1 } };
 
 /** Soft noise that repeats without a seam, in three channels. */
 function noise(): DataTexture {
@@ -46,16 +46,42 @@ const SURFACES = {
   // Everything in one: plain (0), light (1) and window (2) surfaces, told apart corner by corner. A stand or a ride then takes one draw call.
   mixed: 'diffuseColor.rgb *= vInk; vec3 pane = diffuseColor.rgb; int part = int(vPart + .5); float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; if (part == 0) diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vOwn.x + vOwn.z * .7, vOwn.y * .8 + vOwn.z * .2) * .08).r); else if (part == 2) diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky));',
   ground: `vec2 q = vWorld.xz; vec3 n1 = texture2D(uNoise, q / 23.).rgb, n2 = texture2D(uNoise, vec2(q.y, -q.x) / 190. + .37).rgb, n3 = texture2D(uNoise, q.yx / 5.).rgb; int kind = int(vSurface + .5); vec3 tint = diffuseColor.rgb; float px = max(fwidth(q.x), fwidth(q.y)); n3 = mix(n3, vec3(.5), clamp(px * .9 - .3, 0., 1.));
+// How the spot is worn: paved, bare, spilled on and dry. Past the edge of the map there is no picture of it.
+vec4 wear = texture2D(uWear, q / uSize + .5); float old = max(uWorn, 0.); if (uWorn < 0. || max(abs(q.x) / uSize.x, abs(q.y) / uSize.y) > .499) wear = vec4(kind == 0 ? 0. : 1., 0., 0., uWorn < 0. ? 0. : .45);
+vec3 n4 = texture2D(uNoise, (q + q.yx * vec2(.4, -.4)) / 71.).rgb, n5 = texture2D(uNoise, (q.yx + q * vec2(.3, -.3)) / 9.).rgb; float edge = wear.r + (n5.r - .5) * .5 + (n1.b - .5) * .3 + (n3.r - .5) * .14;
+vec3 dirt = mix(vec3(.266, .178, .08), vec3(.392, .275, .133), n5.g) * (.78 + .44 * n3.b); float bare = smoothstep(.36, .6, wear.g + (n5.g - .5) * .5 + (n3.r - .5) * .24);
 if (kind == 0) {
   vec3 grass = mix(vec3(.062, .122, .023), vec3(.159, .262, .045), clamp(n1.r * .8 + n2.g * .6 - .2, 0., 1.));
   grass = mix(grass, vec3(.29, .29, .078), smoothstep(.5, .8, n2.r * .6 + n1.b * .4) * .4) * (.78 + .44 * n3.r);
-  diffuseColor.rgb = grass * tint * 1.1 / dot(tint, vec3(.3, .6, .1));
+  grass = grass * tint * 1.1 / dot(tint, vec3(.3, .6, .1));
+  // Dry where nobody waters it, and at a fair in poor repair faded all over, with bald spots.
+  grass = mix(grass, mix(vec3(.258, .238, .061), vec3(.397, .323, .107), n3.r), smoothstep(.3, .9, wear.a + (n1.r - .5) * .7) * .7);
+  grass = mix(grass, mix(vec3(.309, .25, .078), vec3(.205, .212, .054), n5.g) * (.75 + .5 * n3.b), old * .5);
+  grass = mix(grass, dirt, old * .78 * smoothstep(.53, .61, n4.g * .55 + n1.r * .33 + n5.b * .12 + (n3.g - .5) * .06));
+  grass = mix(grass, dirt, bare * .88);
+  diffuseColor.rgb = mix(grass, dirt * .9, smoothstep(.16, .44, edge) * .75);
 } else {
+  // Paving has no straight edge: dirt and grass have come in over it.
+  bool loose = kind == 1 || kind == 2 || kind == 6; if (loose && edge < .5) discard;
   diffuseColor.rgb = tint * (.84 + .2 * n1.r + .14 * n3.b) * (.9 + .2 * n2.b);
+  if (loose) {
+    float blot = smoothstep(.56, .66, n1.r * .5 + n5.r * .34 + n3.g * .16); diffuseColor.rgb *= mix(1.06, .86, blot);
+    diffuseColor.rgb = mix(diffuseColor.rgb, dirt, (1. - smoothstep(.56, .86, edge)) * .55);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.56, .52, .47), smoothstep(.3, .62, wear.b + (n5.r - .5) * .3));
+    diffuseColor.rgb = mix(diffuseColor.rgb, dirt, smoothstep(.56, .74, wear.g + (n5.g - .5) * .3 + (n3.r - .5) * .2) * .86);
+    diffuseColor.rgb *= 1. - old * .34 * smoothstep(.6, .68, n1.b * .55 + n4.r * .45 + (n3.r - .5) * .15);
+    if (uFine > .5 && kind != 6) {
+      // Cracks, here and there at a tidy fair and nearly everywhere at a worn one, where grass has come up in them.
+      float crack = texture2D(uCracks, q.yx / 29. + (n5.rb - .5) * .012).r * smoothstep(.56 - .28 * old, .72 - .24 * old, n4.b * .6 + n2.g * .4);
+      diffuseColor.rgb *= 1. - crack * mix(.3, .62, old);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.11, .175, .04), old * crack * smoothstep(.42, .56, n4.r + (n3.r - .5) * .4) * .8);
+    }
+  }
   if (kind == 3) {
     vec2 b = q.yx * vec2(1.1, 2.2); b.x += .5 * mod(floor(b.y), 2.); vec2 f = min(fract(b), 1. - fract(b)); float far = clamp(px * 2.4, 0., 1.);
     float each = fract(sin(dot(floor(b), vec2(12.99, 78.23))) * 43758.5);
     diffuseColor.rgb *= mix((.78 + .44 * each) * mix(.62, 1., smoothstep(0., .1 + px, min(f.x, f.y))), .96, far);
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.115, .165, .045), dirt, n5.b * .6), old * smoothstep(.55, .68, n4.g * .55 + n1.r * .35 + n3.r * .1) * mix(.85, .4, smoothstep(0., .1 + px, min(f.x, f.y))) * .7);
   } else if (kind == 7) {
     // Bricks two long and one wide, laid in a zigzag: every step along a row starts the pattern one brick later.
     vec2 b = vec2(q.x + q.y, q.y - q.x) * 1.45, i = floor(b), f = b - i; float k = mod(i.x - i.y, 4.), far = clamp(px * 2.4, 0., 1.); vec2 g = min(f, 1. - f);
@@ -156,7 +182,7 @@ export function hazeAt(height: number): number { const { most, from, over } = ST
 export function material(kind: SurfaceName, { turn = { value: new Vector2(0, 1) }, picture, wet = kind === 'ground' || kind === 'mixed' }: { turn?: { value: Vector2 }; picture?: Texture; wet?: boolean } = {}): MeshLambertMaterial {
   const flat = kind === 'ground', mixed = kind === 'mixed', beast = kind === 'beast', guest = kind === 'guest', folk = guest || kind === 'thing', m = new MeshLambertMaterial({ vertexColors: !picture, flatShading: beast && !picture, ...(picture ? { map: picture } : {}), shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}), transparent: kind === 'glass' });
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, uWet: shared.wet, ...(beast ? { uBones: shared.bones } : {}), ...(folk ? { uLooks: shared.looks, uTime: shared.clock, uBig: shared.big, uTurn: turn } : {}), ...AIR });
+    Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, uWet: shared.wet, ...(flat ? { uWear: shared.wear, uCracks: shared.cracks, uWorn: shared.worn, uFine: shared.fine } : {}), ...(beast ? { uBones: shared.bones } : {}), ...(folk ? { uLooks: shared.looks, uTime: shared.clock, uBig: shared.big, uTurn: turn } : {}), ...AIR });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}${beast ? BONES : ''}${beast && !picture ? 'attribute vec3 coatB, coatC;' : ''}${folk ? `${FOLK}${guest ? 'varying vec3 vOwn;' : ''}` : ''}`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\nvec4 atWorld = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\natWorld = instanceMatrix * atWorld;\n#endif\nvWorld = (modelMatrix * atWorld).xyz;${flat ? 'vSurface = surface;' : ''}${guest ? 'vOwn = position;' : ''}${mixed ? 'vOwn = position; vPart = mod(part, 4.); vInk = part > 7.5 ? tintB : part > 3.5 ? tintA : vec3(1.);' : ''}`);
     // The light on a painted animal takes the slope of each face as it is drawn. On one with a picture it goes softly from corner to corner.
@@ -164,7 +190,7 @@ export function material(kind: SurfaceName, { turn = { value: new Vector2(0, 1) 
     if (beast && !picture) shader.vertexShader = shader.vertexShader.replace('#include <color_vertex>', COAT);
     if (guest) shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', STANCE).replace('#include <begin_vertex>', PLACED).replace('#include <color_vertex>', DRESSED);
     if (kind === 'thing') shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', 'mat2 RY = rot(iPos.z); vec3 objectNormal = normal; objectNormal.xz = RY * objectNormal.xz;').replace('#include <begin_vertex>', 'vec3 transformed = abs(limb.z - move.y) > .5 ? vec3(0.) : position * move.x; transformed.xz = RY * transformed.xz + iPos.xy;').replace('#include <color_vertex>', CARRIED);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''}${folk ? 'uniform vec2 uTurn;' : ''}${guest ? 'varying vec3 vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize, uReach; uniform vec3 uFill, uAway, uGlow; uniform vec4 uHaze; uniform float uWet;`)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''}${folk ? 'uniform vec2 uTurn;' : ''}${guest ? 'varying vec3 vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize, uReach; uniform vec3 uFill, uAway, uGlow; uniform vec4 uHaze; uniform float uWet;${flat ? 'uniform sampler2D uWear, uCracks; uniform float uWorn, uFine;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${folk ? TURNS : ''}${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${LIGHT[kind]}\n${kind === 'solid' || kind === 'leaf' || beast || folk ? `${FILL}${wet ? WET_ROOF : ''}` : mixed ? `if (part == 0) { ${FILL}${wet ? WET_ROOF : ''} }` : flat && wet ? WET_GROUND : ''}\n${HAZE}\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `grounds-${kind}${picture ? '-hide' : ''}${wet ? '-wet' : ''}`;

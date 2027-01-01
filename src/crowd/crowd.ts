@@ -1004,8 +1004,10 @@ export class Crowd {
     // A knot where people stand in a line now is passed over for the one after it.
     for (let k = 0; k < 4 && next !== p.goal && this.amongLines(walks.knots[next]!.x, walks.knots[next]!.z); k++) { const on = walks.wayTo(p.goal)[next]!, to = walks.knots[on]!; if (walks.ground.roomAlong([x, z], [to.x, to.z]) < 0.3) break; next = on; }
     if (this.hour?.sky === 'rain') next = this.anotherWay(p, next);
-    p.next = next;
     const a = walks.knots[next]!;
+    // From a spot off the way, such as a seat, straight on may lead through something that stands there. Then it is back to the way first.
+    if (Math.hypot(here.x - x, here.z - z) > 2 && walks.ground.roomAlong([x, z], [a.x, a.z]) < CROWD.ground.body) { p.next = p.knot; this.go(p, here.x, here.z, x, z); return; }
+    p.next = next;
     if (next === p.goal) { this.go(p, a.x, a.z, x, z); return; }
     // On the right hand side of the way, as far over as it is clear both on this piece and on the next.
     const after = walks.wayTo(p.goal)[next]!, room = Math.max(0, Math.min(walks.roomOf(p.knot, next), walks.roomOf(next, after)) - p.half * 0.7) * (this.gateKnots.has(next) ? p.lane * 1.8 - 0.85 : p.leaving ? p.lane * 1.25 - 0.3 : p.lane), b = walks.knots[after]!, dx = b.x - here.x, dz = b.z - here.z, long = Math.hypot(dx, dz) || 1;
