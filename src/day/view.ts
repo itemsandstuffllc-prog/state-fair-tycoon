@@ -155,9 +155,9 @@ export class DayView {
   /** Lets the strip of sky over the clock glow with the clouds of a storm, from 0 to 1. */
   glow(share: number): void { if (share !== this.glowing) this.sky.style.setProperty('--glow', (this.glowing = share).toFixed(3)); }
 
-  /** Plays or holds the day. */
+  /** Plays or holds the day. One that is over stays so: starting it again drops its changes, which takes a button that says it. */
   toggle(): void {
-    if (this.day.over) this.again();
+    if (this.day.over) return;
     if (this.day.clock.playing) this.day.pause(); else this.day.play();
     this.changed();
   }
@@ -272,7 +272,7 @@ export class DayView {
   private showReport(): void {
     const { report } = this.day;
     if (!report) return;
-    const again = el('button', { type: 'button' }, WORDS.again), close = el('button', { type: 'button', class: 'shut' }, WORDS.close);
+    const again = el('button', { type: 'button' }, WORDS.again, el('small', {}, WORDS.againNote)), close = el('button', { type: 'button', class: 'shut' }, WORDS.close);
     again.addEventListener('click', () => { this.report.close(); this.again(); this.changed(); });
     close.addEventListener('click', () => this.report.close());
     this.report.setAttribute('aria-label', reportTitle(this.day.settings.level));

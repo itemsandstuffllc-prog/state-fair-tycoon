@@ -12,15 +12,16 @@ import { LivePage } from '../live-dom.ts';
 import { Live } from '../live-dom.ts';
 
 // The page itself is run here, main.ts with its markup and all of its panels. Only the drawing is left out: this stands in for it, and keeps what it was asked to mark and to draw.
-const drawn = vi.hoisted(() => ({ marks: [] as unknown[], views: [] as unknown[], seconds: [] as number[] }));
+const drawn = vi.hoisted(() => ({ marks: [] as unknown[], views: [] as unknown[], seconds: [] as number[], broken: false }));
 vi.mock('../../../src/grounds/world.ts', () => ({ World: class {
   markers = []; peopleTime = 0;
+  constructor() { if (drawn.broken) throw new Error('no WebGL'); }
   mark(target: unknown): void { drawn.marks.push(target); }
   draw(view: unknown): object { drawn.views.push(view); return { calls: 0, triangles: 0 }; }
   watchStages(): boolean { return false; }
   resize(): void {} setPeople(): void {} setAnimals(): void {} outline(): void {} setLight(): void {} setWeather(): void {} setShow(): void {} pose(seconds: number): void { drawn.seconds.push(seconds); }
 } }));
-afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); drawn.marks = []; drawn.views = []; });
+afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); drawn.marks = []; drawn.views = []; drawn.broken = false; });
 
 const markup = Object.values(import.meta.glob<string>('/grounds.html', { query: '?raw', import: 'default', eager: true }))[0]!;
 /** Builds the page's own markup out of the elements of a test. */
@@ -230,5 +231,19 @@ describe('a game stall in the address of the grounds', () => {
     const found = (name: string): (string | undefined)[] => { v.page.get('find').value = name; v.page.get('find').dispatchEvent({ type: 'input' }); return v.page.get('found').querySelectorAll('button').filter((b) => b.textContent.includes('Game stand')).map((b) => b.children[0] as string); };
     for (const s of gone) for (const name of found(s.name.split(' (')[0]!)) expect(names.has(name!), name).toBe(true);
     expect(found('Three In A Row')).toEqual([]); expect(found('Duck Pond')).toEqual(['Duck Pond']);
+  });
+});
+
+describe('the grounds page where the 3D view cannot start', () => {
+  it('says so, and the day still runs to its end', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    drawn.broken = true;
+    const { page, picture } = await arrive(`?${FAIR}${QUIET}`);
+    expect(page.get('notice').hidden).toBe(false); expect(page.get('notice').textContent).toMatch(/cannot show the 3D view.*day still runs/);
+    let now = performance.now(); const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
+    page.get('day-play').press();
+    for (let i = 0; i < 20_000 && page.body.dataset.phase !== 'over'; i++) { now += 100; picture(); }
+    clock.mockRestore();
+    expect(page.body.dataset.phase).toBe('over');
   });
 });

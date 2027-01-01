@@ -20,7 +20,7 @@ body[data-phase="running"] header .pair { display: none; }
 #day-sky.moon b { background: #dfe8f6; }
 #day-list { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: min(26rem, 100vw - 24px); max-height: min(60vh, 30.5rem); overflow: auto; padding: 8px; }
 #day-list button { text-align: left; padding: 6px 12px; }
-#day-list small { display: block; }
+#day-list small, #day-report footer small { display: block; }
 #day-list p { grid-column: 1 / -1; margin: 0; padding: 4px 12px; font-size: .85rem; }
 #change-carried { margin-bottom: 10px; }
 #change-carried p { margin: 2px 0; }

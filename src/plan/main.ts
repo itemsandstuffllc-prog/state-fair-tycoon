@@ -5,6 +5,7 @@ import { fairName } from '../fair-name.ts';
 import { formatCount, formatMoney, formatPercent } from '../format.ts';
 import { PLAN_LABELS as W, busLine, dayText, fairText, forecastLines, forecastNote, forecastSpoken, ideaText, lotsText, priceText, stepText, ticketLine, whoseBuses, whoseLine, worthLine, worthText, yearsLines } from '../labels.ts';
 import { el } from '../page.ts';
+import { arriveAt } from '../season-memory.ts';
 import { openFair, policyFor } from '../season-run.ts';
 import type { Settings } from '../settings.ts';
 import { busBill, busLot, gateWorth, otherTickets, parkingSpaces, scaleOf } from './facts.ts';
@@ -38,6 +39,7 @@ import type { Years } from './years.ts';
 
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
+arriveAt();
 const asked = readDay(location.search), given = asked.orders ?? [], base = asked.settings;
 const { plan: asWritten, ...unplanned } = base;
 // What the fair has no use for is left out, so that nothing is shown as a choice that changes nothing.

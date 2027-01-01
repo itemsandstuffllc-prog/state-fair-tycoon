@@ -3053,6 +3053,22 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     figures by themselves. Showing a stall's foot traffic on its panel
     is left for a small page job.
 
+140. **Progress that was lost, as built on December 31:** three ways to lose
+    it are gone, after the designer's "Yes to all". (a) Going back closes
+    items 95 and 99: starting a day again, or picking an earlier one, drops
+    the orders of that day alone. Those of every other day stay, and going on
+    to a later day drops nothing. Later orders for the To fix list go only
+    when the day itself had some, because they name a place on a list that
+    is another list then. Both buttons say so, and the space bar no longer
+    starts a finished day again. (b) The Back button keeps the plan, the
+    inspection and the orders of the same season. For that the address of
+    the season is kept for as long as the tab is open, which the designer
+    allowed. A link, a typed address and a reload still play exactly what
+    they say. (c) Where the 3D view cannot start, the day still runs and the
+    page says so. The exact checks of the simulation against older code now
+    hold on any computer: they compare one number with a small margin, not a
+    hash of every digit (sim/src/runners/fingerprint.ts).
+
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
 

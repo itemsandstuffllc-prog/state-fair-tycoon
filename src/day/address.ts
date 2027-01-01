@@ -5,6 +5,7 @@ import { FAIR_HOURS, FIRST_HOUR } from './clock.ts';
 import type { KeptOrder } from './faults.ts';
 import type { Order } from './orders.ts';
 import { PLAN, heavyWeights } from '../plan/plan.ts';
+import { tabKeeper } from '../keeper.ts';
 import { DAY } from './settings.ts';
 
 /** What the page's address asks of a day: `seed` and `start` as the season page has them, `day` from 1 to 12, `clock` on the 24 hour clock, where the day is held, `level` for easy or hard, `manager` for anyone but the usual one, `inspection` for the ride inspection, `plan` for what the player set before opening and `fix` for every order given on the grounds, which began with those about the list of opening week. */
@@ -49,8 +50,11 @@ export function followDay(query: string, settings: Settings, day: number, orders
   return `?${q}`;
 }
 
+/** Keeps the address of the tab's season, for the way back through its history. */
+export const seasonKeeper = tabKeeper('state-fair-tycoon.season');
+
 /** Writes a query into the page's own address, with no step in the history. A frame that forbids it only loses the way to open the same page again. */
-export function keepAddress(query: string): void { try { history.replaceState(null, '', query); } catch (error) { console.warn(error); } }
+export function keepAddress(query: string): void { seasonKeeper.write(query); try { history.replaceState(null, '', query); } catch (error) { console.warn(error); } }
 
 /** The address of the season page with the settings of a day's season and the orders given in it. */
 export const seasonAddress = (settings: Settings, orders: readonly KeptOrder[] = []): string => `./index.html?${new URLSearchParams({ ...settingsQuery(settings), ...(orders.length > 0 ? { fix: writeOrders(orders) } : {}) })}`;

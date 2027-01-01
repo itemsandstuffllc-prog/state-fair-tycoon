@@ -152,7 +152,8 @@ describe('where people stand', () => {
     const c = played(EVERY, 1);
     c.open(0); c.goTo(14); c.open(1);
     expect(standing(c.state)).toEqual(standing(played([], 1).state));
-    expect(c.orders).toEqual([]);
+    // Those of the other days are still to come.
+    expect(c.orders).toEqual(EVERY.filter((o) => o.day !== 0));
     expect(c.carried).toEqual([]);
   });
   it('leaves out what was ordered for one day', () => {
