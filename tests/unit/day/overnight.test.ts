@@ -1,3 +1,4 @@
+import { RULES_BEFORE_TODAYS_GROUNDS } from '@sim/core/balance.ts';
 import { describe, expect, it } from 'vitest';
 import type { FaultBoard, FaultView } from '@sim/core/types.ts';
 import { faultBoard } from '@sim/core/shakedown.ts';
@@ -63,8 +64,7 @@ describe('damage found overnight, on the list', () => {
         const shut = played[d - 1]!.found.filter((f) => f.shut);
         c.open(d); c.goTo(1);
         const fresh = now(c).faults.filter((f) => f.overnight && f.showed!.day === d);
-        // The simulation does not say where a restroom without water is at today's fair, as in opening week.
-        expect(fresh.map((f) => [f.kind === 'ride', f.zone])).toEqual(shut.map((f) => [f.what === 'ride', s.start === 'today' && f.what !== 'ride' ? null : f.zone]));
+        expect(fresh.map((f) => [f.kind === 'ride', f.zone])).toEqual(shut.map((f) => [f.what === 'ride', f.zone]));
         if (shut.length === 0) continue;
         expect(open(c).length).toBeGreaterThanOrEqual(shut.length); expect(open(c).filter((i) => /damaged overnight$/.test(i.title) && i.met.startsWith('Found this morning'))).toHaveLength(shut.length);
         if (d >= MONDAY) late++; else if (d >= FRIDAY) weekend++;
@@ -106,9 +106,9 @@ describe('damage found overnight, on the list', () => {
     expect(asked.orders).toEqual(c.orders); expect(c.orders).toHaveLength(1); again.open(8, true); again.goTo(14);
     expect(again.done).toEqual(c.done); expect(again.report).toStrictEqual(c.report);
   });
-  it('names the zone on the list at today\'s fair too, where the simulation\'s own list has none', () => {
-    const c = at(fair(17, NONE, { start: 'today', plan: { security: { night: NONE }, staff: { maintenance: 'lean' } } }), 8, 1), zones = now(c).faults.filter((f) => f.overnight && f.showed!.day === 8).map((f) => f.zone);
-    expect(zones).toEqual([null, null]);
+  it('names the zone on the list at today\'s fair too, also by rules whose own list has none', () => {
+    const s = fair(17, NONE, { start: 'today', plan: { security: { night: NONE }, staff: { maintenance: 'lean' } } }), zones = (c: DayController) => now(c).faults.filter((f) => f.overnight && f.showed!.day === 8).map((f) => f.zone), c = new DayController(s, undefined, { rules: RULES_BEFORE_TODAYS_GROUNDS });
+    c.open(8); c.goTo(1); expect(zones(at(s, 8, 1))).toEqual([4, 5]); expect(zones(c)).toEqual([null, null]);
     expect(open(c).map((i) => i.where.split(', ').at(-1))).toEqual(['Barns and Exhibits', 'Concert Hall']);
   });
   it('has its orders in the address on any day, and those of opening week only then', () => {

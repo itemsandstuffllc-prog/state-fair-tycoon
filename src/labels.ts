@@ -158,6 +158,7 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
   shakedown: 'opening Wednesday is a small day with things to fix', overcharge: 'overcharging keeps guests away', nights: 'too few night officers can mean theft and damage after closing',
   calendar: 'most theme days cost more on hard and most managers run a calendar of their own',
   games: 'the carnival gives the fair a share of what its game stalls sell',
+  todaysGrounds: "restrooms and shade count at today's fair too",
 };
 
 /** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */
@@ -1316,6 +1317,7 @@ export function waitCells({ week, weekend, peak }: ZoneWait): { minutes: number;
 /** What an attendant costs and does. */
 export const attendantLines = (): string[] => [
   `An attendant costs ${formatMoney(TUNABLES.staff.wage * TUNABLES.staff.hoursPerDay)} a day. Together they keep all the open restroom buildings clean, not those of one zone. Units are cleaned as part of their rent.`,
+  'Their pay is in the books under Restrooms, not under Wages.',
   'With too few the buildings get dirty, and guests take points off. Once every building stays clean, more attendants do nothing.',
 ];
 

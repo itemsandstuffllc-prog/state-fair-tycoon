@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOTS } from '@sim/bots.ts';
+import { RULES_BEFORE_TODAYS_GROUNDS } from '@sim/core/balance.ts';
 import type { StartKind } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { dayAddress, planAddress, readDay, seasonAddress } from '../../../src/day/address.ts';
@@ -21,13 +22,14 @@ const query = (address: string): string => `?${address.split('?')[1]!}`, X = nul
 const OWN: Comfort = { stations: [X, 2, 0, X, X, X], daily: true, units: [X, X, 20, X, X, X], attendants: { week: -5, weekend: 1 } }, NONE: FullComfort = { stations: [0, 0, 0, 0, 0, 0], daily: false, units: [0, 0, 0, 0, 0, 0], attendants: { week: 0, weekend: 0 } };
 
 describe("the manager's own comfort", () => {
-  it('is a station on Food Row and one on the Midway at the run-down fair, five at today\'s, on hot days only, no units and a full crew', () => {
+  it('is a station on Food Row and one on the Midway at the run-down fair, five at today\'s, on hot days only, and units and attendants to match the fair', () => {
     const at = (start: StartKind, manager: ManagerId = 'balanced') => pricesFor(settings({ start, manager })).comfort;
-    expect(at('rundown')).toEqual({ ...NONE, stations: [0, 1, 1, 0, 0, 0] }); expect(at('today')).toEqual({ ...NONE, stations: [1, 1, 1, 1, 1, 0] });
-    expect(at('rundown', 'cautious')).toEqual(NONE);
+    expect(at('rundown')).toEqual({ ...NONE, stations: [0, 1, 1, 0, 0, 0] }); expect(at('today')).toEqual({ ...NONE, stations: [1, 1, 1, 1, 1, 0], units: [0, 20, 20, 5, 0, 0] });
+    expect(at('rundown', 'cautious')).toEqual(NONE); expect(at('today', 'cautious').units).toEqual([0, 5, 5, 0, 0, 0]); expect(at('today', 'greedy').units).toEqual(NONE.units);
+    const TODAY: Record<ManagerId, [number, number]> = { balanced: [46, 55], cautious: [46, 46], greedy: [0, 0], no_security: [46, 55], baseline: [46, 46] };
     for (const manager of MANAGER_IDS) for (const start of STARTS) {
       const s = settings({ manager, start }), opening = openFair(s), policy = policyFor(s, opening);
-      expect(policy.attendants).toEqual(Array(12).fill(1)); expect(fullCrew(opening, policy)).toBe(start === 'rundown' ? 30 : 46); expect(attendantsOn(opening, policy, 0)).toBe(start === 'rundown' ? 30 : 46);
+      expect(fullCrew(opening, policy)).toBe(start === 'rundown' ? 30 : 46); expect([0, 3].map((day) => attendantsOn(opening, policy, day)), `${manager}, ${start}`).toEqual(start === 'rundown' ? [30, 30] : TODAY[manager]);
     }
   });
 });
@@ -38,10 +40,10 @@ describe("comfort in the manager's policy", () => {
     for (const more of [{}, { gatePrice: 11.5 }] as Plan[]) {
       expect(at({ stations: [X, 2, X, X, X, 1] }, more)).toStrictEqual({ ...without, ...more, cooling: without.cooling.map((n, z) => (z === 1 ? 2 : z === 5 ? 1 : n)) });
       expect(at({ daily: true }, more)).toStrictEqual({ ...without, ...more, coolingHotDaysOnly: false });
-      expect(at({ units: [X, X, 20, X, X, X] }, more)).toStrictEqual({ ...without, ...more, portables: [0, 0, 20, 0, 0, 0] });
+      expect(at({ units: [X, X, 20, X, X, X] }, more)).toStrictEqual({ ...without, ...more, portables: without.portables.map((n, z) => (z === 2 ? 20 : n)) });
       const { attendants, ...rest } = at({ attendants: { week: -5, weekend: 1 } }, more), { attendants: _, ...theirs } = { ...without, ...more };
       expect(rest).toStrictEqual(theirs);
-      attendants.forEach((share, day) => { expect(share * crew).toBeCloseTo(crew + ([3, 4, 10, 11].includes(day) ? 1 : -5), 9); });
+      attendants.forEach((share, day) => { expect(share * crew).toBeCloseTo(Math.max(0, without.attendants[day]! * crew + ([3, 4, 10, 11].includes(day) ? 1 : -5)), 9); });
     }
     for (const nothing of [undefined, {}, { attendants: { week: 0 } }]) expect(at(nothing)).toStrictEqual(without);
     expect(policyFor({ ...s, plan: pricesFor(s) }, opening)).toStrictEqual(without);
@@ -63,8 +65,8 @@ describe("comfort in the manager's policy", () => {
     expect([stepStations(0, -1), stepStations(0, 1), stepStations(stations.most, 1)]).toEqual([0, 1, stations.most]); expect([stepUnits(0, -1, 0), stepUnits(0, 1, 0), stepUnits(units.most, 1, 0)]).toEqual([0, 5, units.most]);
   });
   it('leaves out units and attendants at a fair where the simulation counts no restrooms', () => {
-    const today = openFair(settings({ start: 'today' })), old = openFair(settings());
-    expect(today.parts.restrooms).toBe(false); expect(old.parts.restrooms).toBe(true);
+    const s = settings({ start: 'today' }), today = openFair(s, RULES_BEFORE_TODAYS_GROUNDS), old = openFair(settings());
+    expect(today.parts.restrooms).toBe(false); expect(old.parts.restrooms).toBe(true); expect(fitted({ comfort: OWN }, openFair(s))).toEqual({ comfort: OWN });
     expect(fitted({ gatePrice: 9, comfort: OWN }, old)).toEqual({ gatePrice: 9, comfort: OWN }); expect(fitted({ gatePrice: 9, comfort: OWN }, today)).toEqual({ gatePrice: 9, comfort: { stations: OWN.stations, daily: true } });
     expect(fitted({ comfort: { units: OWN.units! } }, today)).toBeUndefined(); expect(fitted(undefined, today)).toBeUndefined(); expect(fitted({ gatePrice: 9 } as Plan, today)).toEqual({ gatePrice: 9 });
   });
@@ -86,7 +88,7 @@ describe('comfort in the address', () => {
   });
   it('is left out where it makes no sense, or is there already, and is held to its limits', () => {
     for (const bad of ['i', 'ixxxxxx', 'i12345', 'i1234567', 'i12x4y6', 'j', 'j2', 'jx', 'u', 'u1.2.3', 'ux.x.x.x.x.x', 'u1.2.3.4.5.6.7', 'u-5.x.x.x.x.x', 'q', 'q0.0', 'q1', 'qx.1', 'ql.1', 'q1.2.3']) expect(readPlan(bad)?.comfort, bad).toBeUndefined();
-    expect(readPlan('i9xxxxx-i1xxxxx-j1-j0-u7.999.x.x.x.x-u5.5.5.5.5.5-ql99.99-q1.1')).toEqual({ comfort: { stations: [2, X, X, X, X, X], daily: true, units: [5, 60, X, X, X, X], attendants: { week: -30, weekend: 30 } } });
+    expect(readPlan('i9xxxxx-i1xxxxx-j1-j0-u7.999.x.x.x.x-u5.5.5.5.5.5-ql99.99-q1.1')).toEqual({ comfort: { stations: [2, X, X, X, X, X], daily: true, units: [5, 60, X, X, X, X], attendants: { week: -60, weekend: 60 } } });
   });
   it('goes between all three pages, and is a changed plan until it is set back', () => {
     const s = settings({ plan: { comfort: OWN } }), managers = pricesFor(settings());

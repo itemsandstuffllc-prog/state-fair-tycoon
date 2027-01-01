@@ -334,11 +334,11 @@ export interface ChairliftPlan { oneWay: number; roundTrip: number; crew: [numbe
 export type GroundsPart = 'restrooms' | 'chairlift' | 'butter' | 'dairy' | 'shade';
 export type GroundsParts = Record<GroundsPart, boolean>;
 
-/** The nine balance switches of Addendum 7, `shakedown` from Addendum 9, `overcharge` from Addendum 10, `nights` from Addendum 11, `calendar` from Addendum 13 and `games` from Addendum 14. All off by default. The game has a label for each. */
+/** The nine balance switches of Addendum 7, `shakedown` from Addendum 9, `overcharge` from Addendum 10, `nights` from Addendum 11, `calendar` from Addendum 13, `games` from Addendum 14 and `todaysGrounds` from Addendum 16. All off by default. The game has a label for each. */
 export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
-  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown' | 'overcharge' | 'nights' | 'calendar' | 'games';
-/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, `overcharge`, from Addendum 10, `nights`, from Addendum 11, `calendar`, from Addendum 13, and `games`, from Addendum 14, are left out while they are off. */
-export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights' | 'calendar' | 'games'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true; calendar?: true; games?: true; /** Addendum 16. Not a `BalanceSwitch` yet, because the game has a sentence for every name in that. */ todaysGrounds?: true };
+  | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown' | 'overcharge' | 'nights' | 'calendar' | 'games' | 'todaysGrounds';
+/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, `overcharge`, from Addendum 10, `nights`, from Addendum 11, `calendar`, from Addendum 13, `games`, from Addendum 14, and `todaysGrounds`, from Addendum 16, are left out while they are off. */
+export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights' | 'calendar' | 'games' | 'todaysGrounds'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true; calendar?: true; games?: true; todaysGrounds?: true };
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }

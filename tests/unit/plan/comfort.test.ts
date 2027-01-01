@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { RULES_BEFORE_TODAYS_GROUNDS } from '@sim/core/balance.ts';
 import { LEVELS } from '@sim/core/levels.ts';
 import type { DayResult, Level, StartKind } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
@@ -53,7 +54,12 @@ describe('what a cooling station says, held against the seasons', () => {
     expect(left).toBeGreaterThan(1 - T.cooling.maxRelief - 0.05); expect(left).toBeLessThan(0.35);
     // Every other day is the same day with stations and without, but for what they cost.
     const same = (d: DayResult) => [d.guestHours, d.satisfactionLines.heat, drinks(d), d.heatEvents, d.gate];
-    if (none.runs.every((r, i) => r.season.incidents.length === one.runs[i]!.season.incidents.length)) one.other.forEach((d, i) => { same(d).forEach((x, k) => { expect(x).toBeCloseTo(same(none.other[i]!)[k]!, 3); }); });
+    // A fuller evening can bring damage in the night, which the days after have to do with, so a season is held up to the first morning that differs.
+    none.runs.forEach((r, i) => {
+      const with_ = one.runs[i]!.season, apart = r.season.days.findIndex((d, k) => JSON.stringify(d.overnight) !== JSON.stringify(with_.days[k]!.overnight));
+      if (r.season.incidents.length !== with_.incidents.length) return;
+      r.season.days.forEach((d, k) => { if (d.weather !== 'hot' && (apart < 0 || k <= apart)) same(d).forEach((x, n) => { expect(same(with_.days[k]!)[n]).toBeCloseTo(x, 3); }); });
+    });
     expect(one.other.every((d) => d.coolingCost === 0)).toBe(true); expect(daily.other.every((d) => d.coolingCost === 6 * T.cooling.dailyCost)).toBe(true);
     expect(daily.season.satisfaction).toBe(one.season.satisfaction); expect(daily.comfort.stay).toBe(one.comfort.stay); expect(daily.season.money).toBeLessThan(one.season.money);
   });
@@ -62,8 +68,8 @@ describe('what a cooling station says, held against the seasons', () => {
     expect(two.comfort.heat).toBeLessThanOrEqual(one.comfort.heat + 1e-9); expect(one.comfort.heat - two.comfort.heat).toBeLessThan(0.3); expect(two.season.money).toBeLessThan(one.season.money);
   });
   it('is told in full, with the shade only where the simulation has some', () => {
-    const facts = comfortFacts(openFair(settings())), today = comfortFacts(openFair(settings({ start: 'today' })));
-    expect(facts.shade).toEqual([700, 500, 300, 2_250, 0, 0]); expect(today.shade).toBeNull();
+    const facts = comfortFacts(openFair(settings())), without = comfortFacts(openFair(settings({ start: 'today' }), RULES_BEFORE_TODAYS_GROUNDS));
+    expect(facts.shade).toEqual([700, 500, 300, 2_250, 0, 0]); expect(comfortFacts(openFair(settings({ start: 'today' }))).shade).toEqual([700, 500, 300, 4_500, 0, 0]); expect(without.shade).toBeNull();
     const lines = coolingLines(facts);
     expect(lines.slice(0, 4)).toEqual([
       'A station costs $6,000 to set up for the season and $2,000 for each day it runs.',
@@ -71,11 +77,11 @@ describe('what a cooling station says, held against the seasons', () => {
       'Its water is free, so on a hot day the guests it serves buy about 7% fewer drinks.',
       'On any other day it does nothing for guests, so stations that run every day only cost more.',
     ]);
-    expect(lines[4]).toContain("This fair has 3,750 shaded places, most of them in Kids' Rides and Park, and from 11 AM to 6 PM"); expect(coolingLines(today)).toEqual(lines.slice(0, 4));
-    expect([zoneCover(0, facts), zoneCover(0, today), zoneCover(4, facts)]).toEqual(['Outdoors, 700 shaded places', 'Outdoors', 'Indoors']);
+    expect(lines[4]).toContain("This fair has 3,750 shaded places, most of them in Kids' Rides and Park, and from 11 AM to 6 PM"); expect(coolingLines(without)).toEqual(lines.slice(0, 4));
+    expect([zoneCover(0, facts), zoneCover(0, without), zoneCover(4, facts)]).toEqual(['Outdoors, 700 shaded places', 'Outdoors', 'Indoors']);
   });
   it('keeps the guests who rest in the shade from buying as much', async () => {
-    for (const fair of OLD) for (const d of (await told(fair)).hot) { const { restHours, restSpend, otherSpend } = d.grounds!.shade!; expect(restHours).toBeGreaterThan(0); expect(restSpend).toBeLessThan(otherSpend); }
+    for (const fair of FAIRS) for (const d of (await told(fair)).hot) { const { restHours, restSpend, otherSpend } = d.grounds!.shade!; expect(restHours).toBeGreaterThan(0); expect(restSpend).toBeLessThan(otherSpend); }
   });
 });
 
@@ -100,12 +106,13 @@ describe('what the restrooms say, held against the seasons', () => {
     const { day: at, hour, minutes } = restrooms!.zones[1]!.peak; expect(minutes).toBeCloseTo(mean(runs.map((r) => day(r, at).waits[1]![hour]!)), 9); expect(at).toBe(10);
     expect(restrooms!.zones[restrooms!.worst]!.weekend).toBe(Math.max(...restrooms!.zones.map((z) => z.weekend)));
     expect(restrooms!.condition.low).toEqual({ day: 10, clean: expect.closeTo(mean(runs.map((r) => day(r, 10).condition)), 9) });
-    expect((await told({ start: 'today', level: 'standard' })).comfort.restrooms).toBeNull();
+    expect(comfortSeason([await playSeason(settings({ start: 'today' }), {}, RULES_BEFORE_TODAYS_GROUNDS)]).restrooms).toBeNull();
   });
   it('is told in full', () => {
-    const facts = comfortFacts(openFair(settings())), today = comfortFacts(openFair(settings({ start: 'today' })));
+    const facts = comfortFacts(openFair(settings())), today = comfortFacts(openFair(settings({ start: 'today' }))), without = comfortFacts(openFair(settings({ start: 'today' }), RULES_BEFORE_TODAYS_GROUNDS));
     expect(facts.buildings!.map(buildingsText)).toEqual(['2 of 3 restroom buildings open', 'No restroom building', 'No restroom building', '2 of 3 restroom buildings open', '10 of 15 restroom buildings open', '1 of 2 restroom buildings open']);
-    expect(today).toMatchObject({ buildings: null, open: 23, all: 23 }); expect(noRestroomsText(today)).toBe('All 23 restroom buildings of this fair are open. The game counts no restroom lines here, so there are no units to rent and no attendants to set.');
+    expect(today.buildings!.map(buildingsText)[4]).toBe('15 of 15 restroom buildings open'); expect(restroomLines(today)[0]).toMatch(/^A portable unit costs/);
+    expect(without).toMatchObject({ buildings: null, open: 23, all: 23 }); expect(noRestroomsText(without)).toBe('All 23 restroom buildings of this fair are open. The game counts no restroom lines here, so there are no units to rent and no attendants to set.');
     expect(restroomLines(facts).slice(0, 3)).toEqual([
       "8 of the fair's 23 restroom buildings are closed. Reopening one is work for a winter.",
       'A portable unit costs $600 for the season. In each zone at least one in 20 has to be an accessible unit, at $950. Those are counted in your number.',
@@ -116,7 +123,7 @@ describe('what the restrooms say, held against the seasons', () => {
     expect(attendantLines()[0]).toContain('An attendant costs $90 a day.'); expect(attendantsText(31, attendantPay(31))).toBe('$2,802 a day.'); expect(attendantsText(0, 0)).toContain('Nobody cleans');
     expect([0, 2.9, 3, 7.9, 8].map(waitMark)).toEqual(['short', 'short', 'some', 'some', 'long']);
     expect(waitCells({ week: 0.2, weekend: 8.6, peak: { day: 10, hour: 4, minutes: 13.5 } }).map((c) => [c.text, c.when])).toEqual([['No wait', ''], ['9 min', ''], ['14 min', 'Sat 11, 1 PM']]);
-    expect([heldAttendants(-99, 30), heldAttendants(99, 30), heldAttendants(-30, 12)]).toEqual([-30, 30, -12]);
+    expect([heldAttendants(-99, 30), heldAttendants(99, 30), heldAttendants(-30, 12)]).toEqual([-30, 60, -12]);
   });
 });
 
@@ -124,15 +131,16 @@ describe('the forecast of comfort', () => {
   for (const fair of FAIRS) it(`has the bill as the books have it, and what the heat did: ${name(fair)}`, async () => {
     const { runs, comfort, hot } = await told(fair, OWN), { bill } = comfort, books = (k: 'cooling' | 'restrooms'): number => mean(runs.map((r) => r.season.costs[k])), stations = total(filled({ comfort: OWN }, pricesFor(settings(fair))).comfort.stations);
     expect(bill.all).toBeCloseTo(books('cooling') + books('restrooms'), 6); expect(bill.setup).toBe(stations * T.cooling.setup); expect(bill.running).toBeCloseTo((hot.length / 12) * stations * T.cooling.dailyCost, 6);
-    if (fair.start === 'rundown') { expect(bill.units).toBe(12_350); expect(bill.attendants).toBeCloseTo((8 * 30 + 4 * 31) * 11.3 * 8, 6); } else expect([bill.units, bill.attendants]).toEqual([null, null]);
+    // At today's fair he has 20 units on the Midway and five in Kids' Rides and Park too, and nine attendants more at weekends.
+    const [units, people] = fair.start === 'rundown' ? [12_350, 8 * 30 + 4 * 31] : [12_350 + 12_350 + 3_350, 8 * 46 + 4 * 56]; expect(bill.units).toBe(units); expect(bill.attendants).toBeCloseTo(people * 11.3 * 8, 6);
     expect(comfort.hot).toMatchObject({ days: hot.length, seasons: 12, least: 0, most: 6 }); expect(comfort.help).toBeCloseTo(total(hot.map((d) => d.heatEvents)) / 12, 9);
   });
   it("is told beside the manager's", async () => {
     const mine = await told(STANDARD, OWN), theirs = await told(STANDARD), lines = comfortLines(mine, theirs, true), now = fullComfort(OWN, pricesFor(settings()).comfort);
     expect(lines.map((l) => l.label)).toEqual(['Hot days in a season', 'How long a guest stays on a hot day', 'Points off for the heat on a hot day', 'Guests who needed help in the heat', 'Longest restroom wait at weekends', 'Guests who go home over restroom lines', 'How clean the restrooms are', 'Guest satisfaction', 'Money before the loan payment']);
     expect(lines[0]).toEqual({ label: 'Hot days in a season', text: 'about 2.5', note: 'From none to 6 in the forecast seasons.' }); expect(lines[2]!.note).toMatch(/^With the manager's comfort plan: \d\.\d points\.$/);
-    expect(comfortLines(theirs, theirs, false).every((l) => !l.note.includes('manager'))).toBe(true); const today = await told({ start: 'today', level: 'standard' }); expect(comfortLines(today, today, false)).toHaveLength(6);
-    expect(comfortBill(mine.comfort.bill, theirs.comfort.bill, now, true).map((l) => l.label)).toEqual(['Setting up the stations', 'Running the stations', 'Portable units', 'Restroom attendants', 'All of it']); expect(comfortBill(today.comfort.bill, today.comfort.bill, now, false)).toHaveLength(3);
+    expect(comfortLines(theirs, theirs, false).every((l) => !l.note.includes('manager'))).toBe(true); const today = await told({ start: 'today', level: 'standard' }); expect(comfortLines(today, today, false)).toHaveLength(9);
+    expect(comfortBill(mine.comfort.bill, theirs.comfort.bill, now, true).map((l) => l.label)).toEqual(['Setting up the stations', 'Running the stations', 'Portable units', 'Restroom attendants', 'All of it']); expect(comfortBill(today.comfort.bill, today.comfort.bill, now, false)).toHaveLength(5);
     expect(hotDaysLine(mine.comfort)).toBe('The 12 forecast seasons had 30 hot days between them, from none to 6 in a season.'); expect(conditionLine(mine.comfort.restrooms!)).toMatch(/at about \d+ of 100 on weekdays and about \d+ of 100 on weekend days/);
     expect([3.78, 3.99, 1].map(hoursText)).toEqual(['about 3 hours 45 minutes', 'about 4 hours', 'about 1 hour']);
     expect(comfortNote(mine.season, 'balanced')).toMatch(/Over the years a number you set stays as it is\./);
@@ -144,13 +152,13 @@ describe('the forecast of comfort', () => {
   it('tells about two to four changes, none of them the plan as it stands', async () => {
     for (const fair of FAIRS) {
       const now = await told(fair), at = pricesFor(settings(fair)).comfort, ideas = comfortIdeas(at, now.comfort.restrooms);
-      expect(ideas.map((i) => i.id)).toEqual(fair.start === 'rundown' ? ['every', 'none', 'units', 'attendants'] : ['every', 'none']);
+      expect(ideas.map((i) => i.id)).toEqual(['every', 'none', 'units', 'attendants']);
       for (const idea of ideas) {
         expect(idea.comfort).not.toEqual(at); const { title, lines } = comfortIdeaText(idea, await told(fair, idea.comfort), now);
         expect(title).not.toBe(''); expect(lines).toHaveLength(2); expect(lines.join(' ')).not.toMatch(/undefined|NaN/); expect(lines[0]).toMatch(/visitors and about .* Satisfaction: /);
       }
     }
-    const { restrooms } = (await told(STANDARD)).comfort, full = { stations: each(1), daily: false, units: each(60), attendants: { week: 0, weekend: 30 } }; expect(comfortIdeas(full, restrooms).map((i) => i.id)).toEqual(['none']);
+    const { restrooms } = (await told(STANDARD)).comfort, full = { stations: each(1), daily: false, units: each(60), attendants: { week: 0, weekend: 60 } }; expect(comfortIdeas(full, restrooms).map((i) => i.id)).toEqual(['none']);
     expect(comfortIdeas({ ...full, units: each(50) }, restrooms)[1]).toMatchObject({ id: 'units', more: 10 });
   });
 });
@@ -164,11 +172,11 @@ describe('what the season page and the day reports say', () => {
   it("tells of the heat and the lines with the day's own figures, at both fairs and every level", async () => {
     fakePage();
     for (const fair of FAIRS) {
-      const { hot, other } = await told(fair), old = fair.start === 'rundown';
+      const { hot, other } = await told(fair);
       for (const d of [...hot, ...other]) {
-        const lines = dayComfortLines(d); expect(lines).toHaveLength(Number(d.weather === 'hot') + Number(old)); expect(lines.join(' ')).not.toMatch(/undefined|NaN|Infinity/);
-        if (d.weather === 'hot') { expect(lines[0]).toMatch(/^It was a hot day\. .*Guests who needed help in the heat: (hardly any|about \d+)\. Cooling cost \$[\d,]+\. The day's score lost \d\.\d points? for the heat\.$/); expect(lines[0]!.includes('went home early')).toBe(old); }
-        if (old) { const longest = Math.max(...d.grounds!.restrooms!.waits.flat()); expect(lines.at(-1)!.startsWith('No long lines')).toBe(longest < 3); if (longest >= 3) expect(lines.at(-1)).toContain(`about ${Math.round(longest)} minutes`); }
+        const lines = dayComfortLines(d); expect(lines).toHaveLength(Number(d.weather === 'hot') + 1); expect(lines.join(' ')).not.toMatch(/undefined|NaN|Infinity/);
+        if (d.weather === 'hot') { expect(lines[0]).toMatch(/^It was a hot day\. .*Guests who needed help in the heat: (hardly any|about \d+)\. Cooling cost \$[\d,]+\. The day's score lost \d\.\d points? for the heat\.$/); expect(lines[0]).toContain('went home early'); }
+        { const longest = Math.max(...d.grounds!.restrooms!.waits.flat()); expect(lines.at(-1)!.startsWith('No long lines')).toBe(longest < 3); if (longest >= 3) expect(lines.at(-1)).toContain(`about ${Math.round(longest)} minutes`); }
       }
     }
     const days: PlayedDay[] = [], run = await playSeason(settings({ plan: { comfort: OWN } }), { onDay: (d) => days.push(d) });
@@ -177,7 +185,7 @@ describe('what the season page and the day reports say', () => {
   it('sums up the season', async () => {
     const { runs } = await told(STANDARD), none = runs.find((r) => r.season.days.every((d) => d.weather !== 'hot'))!, six = runs.find((r) => r.season.days.filter((d) => d.weather === 'hot').length === 6)!;
     expect(seasonComfortLine(none.season)).toMatch(/^No day was hot\. Cooling cost \$12,000\. Restroom units and attendants cost \$32,544\./); expect(seasonComfortLine(six.season)).toMatch(/^6 hot days\. Guests who needed help in the heat: about \d+\. Cooling cost \$36,000\./);
-    expect(seasonComfortLine((await told({ start: 'today', level: 'standard' }, { stations: each(0) })).runs[0]!.season)).not.toMatch(/cost|Restroom/);
+    const without = await playSeason(settings({ start: 'today', plan: { comfort: { stations: each(0) } } }), {}, RULES_BEFORE_TODAYS_GROUNDS); expect(seasonComfortLine(without.season)).not.toMatch(/cost|Restroom/);
   });
 });
 
@@ -215,8 +223,10 @@ describe('the Comfort tab on its page', () => {
     expect(get('room-table').textContent).toContain(waitCells(comfort.restrooms!.zones[1]!)[1]!.text); expect(get('cool-hot').textContent).toBe(hotDaysLine(comfort)); expect(get('com-years').textContent).toContain('After six seasons with this comfort plan'); expect(get('com-idea-list').textContent).toContain('A cooling station in every zone.');
     for (const id of ['com-forecast', 'com-years', 'cool-hot', 'room-table', 'room-clean', 'com-bill-list', 'com-idea-list']) expect(get(id).attributes.get('aria-busy')).toBe('false');
   });
-  it("offers no units and no attendants at today's fair, and takes them off its links", async () => {
-    const { get } = await open('?seed=1&start=today&plan=i0xxxxx-ux.20.x.x.x.x-q0.1&tab=comfort');
-    expect(get('room-table').hidden).toBe(true); expect(get('com-attendants').hidden).toBe(true); expect(get('room-note').textContent).toContain('All 23 restroom buildings'); expect(readDay(`?${get('com-run-link').href.split('?')[1]!}`).settings.plan).toEqual({ comfort: { stations: [0, null, null, null, null, null] } });
+  it("offers units and attendants at today's fair too, counted from his own there", async () => {
+    const { get, press, plan } = await open('?seed=1&start=today&plan=i0xxxxx-ux.25.x.x.x.x-q0.1&tab=comfort'), own = { stations: [0, null, null, null, null, null], units: [null, 25, null, null, null, null] };
+    expect(get('room-table').hidden).toBe(false); expect(get('com-attendants').hidden).toBe(false); expect(get('room-table').textContent).toContain('15 of 15 restroom buildings open'); expect(get('tend-days').textContent).toContain('manager 55');
+    expect(get('room-all').textContent).toBe('50 units, 4 of them accessible: $31,400 for the season.'); expect(readDay(`?${get('com-run-link').href.split('?')[1]!}`).settings.plan).toEqual({ comfort: { ...own, attendants: { weekend: 1 } } });
+    for (let i = 0; i < 12; i++) await press('tend-days', 0); expect(plan()!.comfort!.attendants).toEqual({ week: -46, weekend: 1 }); expect(get('tend-days').textContent).toContain('Nobody cleans the restrooms');
   });
 });

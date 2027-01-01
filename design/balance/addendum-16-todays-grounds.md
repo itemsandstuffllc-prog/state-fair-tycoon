@@ -184,6 +184,8 @@ On easy the lender now ends 51% of the cautious manager's runs, where it was 28%
 
 ## 7. What the page needs
 
+**Done on January 1, 2027** (item 142 of the concept). The Staff tab needed a change too: its "Everyone else" counted the 46 attendants.
+
 - **The Comfort tab follows by itself.** It reads whether a fair counts its restrooms and its shade, so at today's fair it shows the table of restrooms with the buildings, the waits and the units by zone, the attendants, the shaded places, and the rent and wages. "The game counts no restroom lines here" is gone.
 - **The house rules line** needs a sentence for `todaysGrounds`. When it has one, the name belongs in the type `BalanceSwitch`, and `TODAYS_GROUNDS_RULE` in `sim/src/core/balance.ts` can become a plain string.
 - **A plan saved for today's fair** keeps its units and attendants now, where they were dropped before.

@@ -3079,6 +3079,18 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     test. "Run the whole season" is a quiet link that says what it does. The
     page tells what each fair opens with. The report has the same look.
 
+142. **Restrooms and shade at today's fair, in the game (January 1, 2027):**
+    the designer said yes to both after the fair was corrected for the 46
+    attendants and the shade it already had. The Comfort tab offers units
+    and attendants there as at the run-down fair, counted from the
+    manager's own: 45 units, 46 attendants on weekdays and 55 at weekends
+    for the balanced one. A player can now go 60 attendants under or over
+    the manager, and not 30, so that the 46 can all be let go. Their pay is
+    in the books under Restrooms, so "Everyone else" on the Staff tab is 46
+    people fewer. The balanced manager's first season on standard is 4.1%
+    down against the fair without the rule, and no older goal turned. This
+    closes the open question of item 133.
+
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
 
