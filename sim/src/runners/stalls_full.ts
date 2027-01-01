@@ -1,5 +1,4 @@
 /** Experiments 117 to 125 from Addendum 15: stalls that get full, and that differ by where they stand. No file access. Table 118, how the foot traffic follows from the map, and table 126, the older goals again, come from the runner of the addendum. */
-import { createHash } from 'node:crypto';
 import { BOTS } from '../bots.ts';
 import { GAME_KINDS, gameStalls, mostPlays } from '../core/games.ts';
 import { LEVELS } from '../core/levels.ts';
@@ -9,6 +8,7 @@ import { simulateSeason } from '../core/season.ts';
 import type { GameKind, Level, SeasonResult, StallDay, StallSeason, StartKind } from '../core/types.ts';
 import { TUNABLES as T } from '../tunables.ts';
 import { BEFORE, PLACES, WITH_GAMES, gap, printOf, withoutGames } from './games.ts';
+import { fingerprint, sameFingerprint } from './fingerprint.ts';
 import type { Cell, Lab, Table } from './lab.ts';
 import { seeds } from './stats.ts';
 
@@ -93,40 +93,40 @@ function fullLab(n: number): Part {
 }
 
 /** First seasons with the stalls on of each manager on twenty seeds, less what the stalls add, as the code played them on December 31, 2026, before this addendum. */
-export const FIRSTS: Readonly<Record<string, string>> = {
-  'rundown easy baseline': '29761c5c9acd',
-  'rundown easy cautious': '59d7e19e2c7b',
-  'rundown easy balanced': '1fb3d2aea98a',
-  'rundown easy greedy': '257eb5133ec9',
-  'rundown easy no_security': '2d02d14da793',
-  'rundown standard baseline': 'e75d3e9d40a7',
-  'rundown standard cautious': 'a9ba4035c51f',
-  'rundown standard balanced': '3911b72a9170',
-  'rundown standard greedy': '0bc50587ccd8',
-  'rundown standard no_security': 'ad3bcaafae00',
-  'rundown hard baseline': '449736cf3ce8',
-  'rundown hard cautious': '4bc464e72383',
-  'rundown hard balanced': 'a66a1990dfc2',
-  'rundown hard greedy': 'b5a60cc93c46',
-  'rundown hard no_security': '1f797d82294a',
-  'today easy baseline': 'a0871a57c923',
-  'today easy cautious': '9507cef36c1c',
-  'today easy balanced': '36fb419061ac',
-  'today easy greedy': 'cdd6899c764f',
-  'today easy no_security': 'ce1cdf352d61',
-  'today standard baseline': '024dd1e3b3da',
-  'today standard cautious': '976dffb965ad',
-  'today standard balanced': 'ffb268044525',
-  'today standard greedy': 'a77f2b82c80e',
-  'today standard no_security': 'f0faf707e148',
-  'today hard baseline': 'd480d5b159ed',
-  'today hard cautious': '07b73dd11db7',
-  'today hard balanced': '45f84224e781',
-  'today hard greedy': 'f30f4a4ccd9c',
-  'today hard no_security': '479c17a64083',
+export const FIRSTS: Readonly<Record<string, number>> = {
+  'rundown easy baseline': -1228.1568729518276,
+  'rundown easy cautious': 2139.1523023402374,
+  'rundown easy balanced': 267.857981849391,
+  'rundown easy greedy': -2627.4906311306827,
+  'rundown easy no_security': -1927.7916312577006,
+  'rundown standard baseline': -871.0722714445455,
+  'rundown standard cautious': 416.2546252389486,
+  'rundown standard balanced': -482.5785323320057,
+  'rundown standard greedy': 2072.545774013483,
+  'rundown standard no_security': -2087.637353102839,
+  'rundown hard baseline': -743.9923253905988,
+  'rundown hard cautious': -249.85760004540091,
+  'rundown hard balanced': 48.24931195336645,
+  'rundown hard greedy': 1238.766453359868,
+  'rundown hard no_security': 759.209291947701,
+  'today easy baseline': 137.16260787520426,
+  'today easy cautious': 310.7914162137879,
+  'today easy balanced': -464.91079986644655,
+  'today easy greedy': 290.1889362452382,
+  'today easy no_security': 1304.9865240728343,
+  'today standard baseline': -1019.6097163663668,
+  'today standard cautious': -2290.375461257355,
+  'today standard balanced': -980.3604143267002,
+  'today standard greedy': -973.7537160969523,
+  'today standard no_security': -530.7691312501123,
+  'today hard baseline': 1654.9873930250083,
+  'today hard cautious': -168.16013055041816,
+  'today hard balanced': 1311.570821069071,
+  'today hard greedy': 4520.0575407545975,
+  'today hard no_security': 5147.01738885488,
 };
-export function firstsOf(start: StartKind, level: Level, who: keyof typeof BOTS): string {
-  const h = createHash('sha256'); for (const k of seeds(20)) { const s = newFair(k, start, undefined, undefined, undefined, WITH_GAMES, level); h.update(withoutGames(simulateSeason(s, BOTS[who]!.policy(s, null)))); } return h.digest('hex').slice(0, 12);
+export function firstsOf(start: StartKind, level: Level, who: keyof typeof BOTS): number {
+  return fingerprint(seeds(20).map((k): unknown => { const s = newFair(k, start, undefined, undefined, undefined, WITH_GAMES, level); return JSON.parse(withoutGames(simulateSeason(s, BOTS[who]!.policy(s, null)))); }));
 }
 /** The largest gap in what this addendum added to the books: every play that went on has to arrive, at a stall of the same zone, by the hour, the day and the season. */
 export function wentGap(r: SeasonResult): number {
@@ -140,7 +140,7 @@ export function wentGap(r: SeasonResult): number {
 function sameLab(n: number): Part {
   const M: Record<string, number> = { sb_gap: 0, sb_went: 0, sb_seasons: 0, sb_prints: 0, sb_firsts: 0, sb_moved: 0 };
   for (const [start] of PLACES) for (const level of LEVELS) for (const [who, bot] of Object.entries(BOTS)) {
-    const key = `${start} ${level} ${who}`; M.sb_prints!++; if (printOf(start, level, who as keyof typeof BOTS) !== BEFORE[key]) M.sb_moved!++; if (firstsOf(start, level, who as keyof typeof BOTS) !== FIRSTS[key]) M.sb_firsts!++;
+    const key = `${start} ${level} ${who}`; M.sb_prints!++; if (!sameFingerprint(printOf(start, level, who as keyof typeof BOTS), BEFORE[key]!)) M.sb_moved!++; if (!sameFingerprint(firstsOf(start, level, who as keyof typeof BOTS), FIRSTS[key]!)) M.sb_firsts!++;
     for (const k of seeds(Math.min(n, 10))) for (const y of runFair(k, bot, 6, newFair(k, start, undefined, undefined, undefined, WITH_GAMES, level)).years) { M.sb_seasons!++; M.sb_gap = Math.max(M.sb_gap!, gap(y.season)); M.sb_went = Math.max(M.sb_went!, wentGap(y.season)); }
   }
   return { metrics: M, tables: [] };

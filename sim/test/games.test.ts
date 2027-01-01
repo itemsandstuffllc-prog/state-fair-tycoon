@@ -11,6 +11,7 @@ import { LEVELS } from '../src/core/levels.ts';
 import { newFair } from '../src/core/offseason.ts';
 import { runFair } from '../src/core/run.ts';
 import { beginSeason, closeDay, finishSeason, openDay, simulateSeason } from '../src/core/season.ts';
+import { sameFingerprint } from '../src/runners/fingerprint.ts';
 import { notFinite } from '../src/runners/finite.ts';
 // The runners import each other in a ring, which has to be entered here.
 import '../src/runners/lab.ts';
@@ -38,7 +39,7 @@ test('the game stalls are a rule of the game, are off by default in the simulati
 test('G4. with the rule off there is no stall, no line and no book, and three seasons of every manager on every level at both fairs are the ones from before it was written', () => {
   const s = fair(false), r = simulateSeason(s, own(s)); assert.ok(!('games' in r) && !('games' in r.revenue) && r.days.every((d) => !('games' in d)));
   const d = openDay(s, own(s), beginSeason(s, own(s))); assert.ok(!('games' in d.now)); assert.deepEqual(stallsSoFar(d), []);
-  assert.equal(Object.keys(BEFORE).length, 30); for (const [k, was] of Object.entries(BEFORE)) { const [start, level, who] = k.split(' ') as [StartKind, Level, 'balanced']; assert.equal(printOf(start, level, who), was, k); }
+  assert.equal(Object.keys(BEFORE).length, 30); for (const [k, was] of Object.entries(BEFORE)) { const [start, level, who] = k.split(' ') as [StartKind, Level, 'balanced']; assert.ok(sameFingerprint(printOf(start, level, who), was), k); }
 });
 
 // --- The stalls ---

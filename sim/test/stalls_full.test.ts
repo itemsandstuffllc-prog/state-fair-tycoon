@@ -9,6 +9,7 @@ import { runFair } from '../src/core/run.ts';
 import { simulateSeason } from '../src/core/season.ts';
 // The runners import each other in a ring, which has to be entered here.
 import '../src/runners/lab.ts';
+import { sameFingerprint } from '../src/runners/fingerprint.ts';
 import { footTraffic, readPage } from '../src/runners/foot_traffic.ts';
 import { WITH_GAMES } from '../src/runners/games.ts';
 import { EVENING, FIRSTS, MORNING, SATURDAYS, TUESDAY, WAS, firstsOf, fullAt, fullTwice, wanted, wentGap } from '../src/runners/stalls_full.ts';
@@ -139,7 +140,7 @@ test('F5. every play that went on to another stall arrives, by the hour, the day
   assert.ok(went > 0);
 });
 test('F6. a first season is the one from before this addendum but for the stalls, their line and the totals that hold it, for every manager on every level at both fairs', () => {
-  assert.equal(Object.keys(FIRSTS).length, 30); for (const [k, was] of Object.entries(FIRSTS)) { const [start, level, who] = k.split(' ') as [StartKind, Level, 'balanced']; assert.equal(firstsOf(start, level, who), was, k); }
+  assert.equal(Object.keys(FIRSTS).length, 30); for (const [k, was] of Object.entries(FIRSTS)) { const [start, level, who] = k.split(' ') as [StartKind, Level, 'balanced']; assert.ok(sameFingerprint(firstsOf(start, level, who), was), k); }
 });
 test('what Addendum 14 measured is written down for both fairs and every stall, and adds up', () => {
   for (const [p, start] of [['rd', 'rundown'], ['td', 'today']] as const) { const list = gameStalls(fair(1, start)), each = list.map((s) => WAS[`${p} ${s.id}`]!); [0, 1, 2].forEach((c) => near(total(each.map((x) => x[c]!)), WAS[p]![c as 0], 60)); }

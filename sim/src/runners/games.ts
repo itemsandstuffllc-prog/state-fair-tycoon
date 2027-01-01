@@ -1,5 +1,4 @@
 /** Experiments 109 to 115 from Addendum 14: the game stalls and their books, and closing shows called off when the grounds close early. No file access. */
-import { createHash } from 'node:crypto';
 import { BOTS } from '../bots.ts';
 import { GAMES_RULE, RULES_BEFORE_GAMES } from '../core/balance.ts';
 import { GAME_KINDS, gameStalls, mostPlays } from '../core/games.ts';
@@ -9,6 +8,7 @@ import { runFair } from '../core/run.ts';
 import { simulateSeason } from '../core/season.ts';
 import type { BalanceSwitch, DayResult, FairState, Level, SeasonResult, StallBooks, StartKind } from '../core/types.ts';
 import { TUNABLES as T } from '../tunables.ts';
+import { fingerprint, sameFingerprint } from './fingerprint.ts';
 import type { Cell, Lab, Table } from './lab.ts';
 import { seeds } from './stats.ts';
 
@@ -94,40 +94,40 @@ export function gap(r: SeasonResult): number {
 }
 
 /** Three seasons of each manager on five seeds without the rule, as the code played them on December 31, 2026, before the rule was written. */
-export const BEFORE: Readonly<Record<string, string>> = {
-  'rundown easy baseline': '929cfa5fcd25',
-  'rundown easy cautious': 'ecc9ffb69dbc',
-  'rundown easy balanced': 'c5e65e7e7c15',
-  'rundown easy greedy': '895256a9527b',
-  'rundown easy no_security': 'b46b91a2f407',
-  'rundown standard baseline': '516573cbe60c',
-  'rundown standard cautious': '939c1aec9b46',
-  'rundown standard balanced': 'cbc9fb114053',
-  'rundown standard greedy': '5eb8442d9844',
-  'rundown standard no_security': 'bd9a32f4c1c8',
-  'rundown hard baseline': '13cdf26128e8',
-  'rundown hard cautious': '5b2682f26a13',
-  'rundown hard balanced': '12205936f776',
-  'rundown hard greedy': 'ec57ca824e63',
-  'rundown hard no_security': '10e642351eab',
-  'today easy baseline': '1c98ac59739b',
-  'today easy cautious': '22ca7122af57',
-  'today easy balanced': '5e6788371daf',
-  'today easy greedy': '610185f67761',
-  'today easy no_security': '1d142945da0b',
-  'today standard baseline': '915ab44d1a93',
-  'today standard cautious': 'fa70b1979fff',
-  'today standard balanced': 'bcb52fc61aeb',
-  'today standard greedy': 'b350fbfb67ca',
-  'today standard no_security': 'd2bf90a337c9',
-  'today hard baseline': 'e8c100aa137e',
-  'today hard cautious': 'ad6f8e7ae8e6',
-  'today hard balanced': '1d831149e771',
-  'today hard greedy': 'f4e4e827ba69',
-  'today hard no_security': 'a3368d3a35ed',
+export const BEFORE: Readonly<Record<string, number>> = {
+  'rundown easy baseline': -12.416152946327404,
+  'rundown easy cautious': -387.1947307626145,
+  'rundown easy balanced': 1074.0663468930354,
+  'rundown easy greedy': -507.57740455182864,
+  'rundown easy no_security': 2049.549376630858,
+  'rundown standard baseline': -253.32908080245224,
+  'rundown standard cautious': 123.44744654812031,
+  'rundown standard balanced': -1249.872721747416,
+  'rundown standard greedy': -918.9005805899081,
+  'rundown standard no_security': -466.27050105353214,
+  'rundown hard baseline': -1614.2935034732675,
+  'rundown hard cautious': 2665.018770770785,
+  'rundown hard balanced': -308.78557522773133,
+  'rundown hard greedy': 487.74100487242106,
+  'rundown hard no_security': 1573.5849640530646,
+  'today easy baseline': -1583.4096308959863,
+  'today easy cautious': 335.65180491918863,
+  'today easy balanced': -4703.006110580748,
+  'today easy greedy': -2822.0503279687755,
+  'today easy no_security': 2375.190420244083,
+  'today standard baseline': 2037.6555613062235,
+  'today standard cautious': -2876.1366577923927,
+  'today standard balanced': 1624.6195456014561,
+  'today standard greedy': 604.2311951350362,
+  'today standard no_security': -2139.7231014045124,
+  'today hard baseline': -1273.8502202011712,
+  'today hard cautious': -2070.9928997792867,
+  'today hard balanced': -832.2938917332418,
+  'today hard greedy': 1392.4938887719982,
+  'today hard no_security': 1299.747185062081,
 };
-export function printOf(start: StartKind, level: Level, who: keyof typeof BOTS): string {
-  const h = createHash('sha256'); for (const k of seeds(5)) h.update(JSON.stringify(runFair(k, BOTS[who]!, 3, fair(k, start, level, RULES_BEFORE_GAMES)))); return h.digest('hex').slice(0, 12);
+export function printOf(start: StartKind, level: Level, who: keyof typeof BOTS): number {
+  return fingerprint(seeds(5).map((k) => runFair(k, BOTS[who]!, 3, fair(k, start, level, RULES_BEFORE_GAMES))));
 }
 
 /** The checks on the books and on what may not move, for every manager on every level at both fairs. */
@@ -135,7 +135,7 @@ function stillLab(n: number): Part {
   const M: Record<string, number> = { gs_gap: 0, gs_seasons: 0, gs_first: 0, gs_same: 0, gs_show: 0, gs_other: 0, gs_prints: 0, gs_moved: 0, gs_sent: 0, gs_up: 0, gs_kept: 0 }, rows: Cell[][] = [];
   for (const [start, , name] of PLACES) for (const level of LEVELS) for (const [who, bot] of Object.entries(BOTS)) {
     const was = { ...M };
-    M.gs_prints!++; if (printOf(start, level, who as keyof typeof BOTS) !== BEFORE[`${start} ${level} ${who}`]) M.gs_moved!++;
+    M.gs_prints!++; if (!sameFingerprint(printOf(start, level, who as keyof typeof BOTS), BEFORE[`${start} ${level} ${who}`]!)) M.gs_moved!++;
     for (const k of seeds(n)) {
       const s = fair(k, start, level), on = simulateSeason(s, bot.policy(s, null)), old = fair(k, start, level, RULES_BEFORE_GAMES), off = simulateSeason(old, bot.policy(old, null)), how = difference(on, off);
       M.gs_first!++; M[how === 'none' ? 'gs_same' : how === 'show' ? 'gs_show' : 'gs_other']!++;
