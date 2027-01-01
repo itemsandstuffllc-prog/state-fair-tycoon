@@ -45,7 +45,7 @@ test('easy is kinder in the five things the designer named and hard is harsher i
 });
 test('a fair on standard, or with no level said, carries no mark of it and has the numbers of standard', () => {
   assert.deepEqual(fair('standard'), fair()); assert.ok(!('level' in fair()) && !('level' in openDay(fair(), plan(fair()), beginSeason(fair(), plan(fair()))).inputs));
-  assert.deepEqual([...RULES_BEFORE_LEVELS], [...RULES_BEFORE_NIGHTS, 'nights']); assert.deepEqual([...GAME_RULES], [...RULES_BEFORE_LEVELS, 'calendar', 'games', 'todaysGrounds']);
+  assert.deepEqual([...RULES_BEFORE_LEVELS], [...RULES_BEFORE_NIGHTS, 'nights']); assert.deepEqual([...GAME_RULES], [...RULES_BEFORE_LEVELS, 'calendar', 'games', 'todaysGrounds', 'levelsAgain']);
   assert.equal(levelOf({}), STANDARD); assert.equal(levelOf({ level: 'standard' }), STANDARD); assert.equal(levelOf(fair('hard')), HARD); assert.equal(levelOf(fair('easy')), EASY);
   assert.deepEqual(levelOf(only(['interest'])), { ...STANDARD, interest: HARD.interest }); assert.equal(only(['interest']).loan.payment, fair('hard').loan.payment); assert.equal(only(['finds']).loan.payment, fair().loan.payment);
   for (const bad of ['Hard', 'constructor', '']) assert.throws(() => fair(bad as Level), /no level called/);

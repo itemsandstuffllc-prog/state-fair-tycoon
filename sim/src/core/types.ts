@@ -337,8 +337,8 @@ export type GroundsParts = Record<GroundsPart, boolean>;
 /** The nine balance switches of Addendum 7, `shakedown` from Addendum 9, `overcharge` from Addendum 10, `nights` from Addendum 11, `calendar` from Addendum 13, `games` from Addendum 14 and `todaysGrounds` from Addendum 16. All off by default. The game has a label for each. */
 export type BalanceSwitch = 'costCurve' | 'signatureLimit' | 'stormClause' | 'chaperoneNeedsOfficers' | 'rentVacancy'
   | 'readouts' | 'hallsByCrowd' | 'carnivalGuarantee' | 'coolingCapacity' | 'shakedown' | 'overcharge' | 'nights' | 'calendar' | 'games' | 'todaysGrounds';
-/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, `overcharge`, from Addendum 10, `nights`, from Addendum 11, `calendar`, from Addendum 13, `games`, from Addendum 14, and `todaysGrounds`, from Addendum 16, are left out while they are off. */
-export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights' | 'calendar' | 'games' | 'todaysGrounds'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true; calendar?: true; games?: true; todaysGrounds?: true };
+/** The nine of Addendum 7 are always there. `shakedown`, from Addendum 9, `overcharge`, from Addendum 10, `nights`, from Addendum 11, `calendar`, from Addendum 13, `games`, from Addendum 14, `todaysGrounds`, from Addendum 16, and `levelsAgain`, from Addendum 17, are left out while they are off. */
+export type BalanceSwitches = Record<Exclude<BalanceSwitch, 'shakedown' | 'overcharge' | 'nights' | 'calendar' | 'games' | 'todaysGrounds'>, boolean> & { shakedown?: true; overcharge?: true; nights?: true; calendar?: true; games?: true; todaysGrounds?: true; levelsAgain?: true };
 
 /** A price of 0 makes the show free with admission. */
 export interface Booking { act: string; price: number }

@@ -9,12 +9,13 @@ Needs Node 22.18 or newer, which runs TypeScript directly. Run `npm install` in 
 ```
 npm install
 npm test                 # type check and unit tests (about 6 minutes on two cores)
-npm run goals:1          # one test per balance target, part 1. The others are 2a, 2b, 3, 4 and 5 (about 21 minutes on a free core)
+npm run goals:1          # one test per balance target, part 1. The others are 2a, 2b, 3, 4, 5 and 6 (about 21 minutes on a free core)
 npm run goals:2a         # part 2a (about 27 minutes)
 npm run goals:2b         # part 2b (about 27 minutes)
 npm run goals:3          # part 3 (about 37 minutes)
 npm run goals:4          # part 4 (about 1 minute)
 npm run goals:5          # part 5, Addendum 16 (about 5 minutes)
+npm run goals:6          # part 6, Addendum 17 (about 30 minutes)
 npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
 node src/runners/addendum10.ts               # only Addendum 10, put into the results that are there (about 15 minutes)
@@ -25,12 +26,13 @@ node src/runners/addendum14.ts               # the same for Addendum 14 (about 8
 node src/runners/addendum15.ts               # the same for Addendum 15, and as long unless it is handed the older goals. Run it last
 node src/runners/goal_pieces.ts 1000 goals.json levels   # those older goals in pieces, then again with prices, cards and calendars. Hand goals.json to both of the two above, as in addendum15.ts 1000 goals.json
 node src/runners/foot_traffic.ts             # what the map gives for the foot traffic past each game stall, beside the numbers in use
-node src/runners/addendum16.ts               # the same for Addendum 16, nearly all of it for the older goals, which its first lines say how to play in two commands. Run it last
+node src/runners/addendum16.ts               # the same for Addendum 16, nearly all of it for the older goals, which its first lines say how to play in two commands. Run it before addendum17.ts
+node src/runners/addendum17.ts               # Addendum 17, in pieces that can run side by side. Its first lines say how (about 2 hours on three cores). Run it last
 npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
 ```
 
-`npm test` leaves the goals out. They are the long part, over two hours in all, so they are in five parts. **Run the parts one at a time, each as a command of its own, and all five before a change is done.** Each takes up to 2 GB of memory, and twice the time when other jobs hold the cores. What is in each is in `src/runners/goal_parts.ts`, and the fast `test/goal_parts.test.ts` fails if a row of `results/targets.csv` is in no part or in two. `TARGET_SEEDS=1000 npm run goals:1` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB, and at 2.6 GB for the goals. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
+`npm test` leaves the goals out. They are the long part, over two hours in all, so they are in seven parts. **Run the parts one at a time, each as a command of its own, and all seven before a change is done.** Each takes up to 2 GB of memory, and twice the time when other jobs hold the cores. What is in each is in `src/runners/goal_parts.ts`, and the fast `test/goal_parts.test.ts` fails if a row of `results/targets.csv` is in no part or in two. `TARGET_SEEDS=1000 npm run goals:1` checks the targets with as many seeds as the report. The default is 500. The scripts cap memory at about 1.3 GB, and at 2.6 GB for the goals. A target that misses fails the test unless its reason is listed in `KNOWN_MISSES` in `src/runners/targets.ts`.
 
 ## Two starts
 
@@ -73,6 +75,8 @@ A twelfth, `nights`, comes from Addendum 11: theft and damage after closing wher
 A thirteenth, `calendar`, comes from Addendum 13 and a fourteenth, `games`, from Addendum 14. Both are off by default, are on in the game, and have to be named, by `CALENDAR_RULE` and `GAMES_RULE`. With `games` on the carnival's game stalls take plays and money, `games` on each day and on the season has the books of every stall, and `revenue.games` is the fair's share. `src/core/games.ts` has the functions that read them. Its tables play it off and on over `RULES_BEFORE_GAMES`. The rules are in section O of `SPEC.md`, the results in Part 14 of the report.
 
 A sixteenth, `todaysGrounds`, comes from Addendum 16: restrooms and shade count at a fair that starts as today's has. It is off by default, is on in the game, and has to be named, by `TODAYS_GROUNDS_RULE`. `newFair` then switches those two parts of Addendum 6 on for a `today` start and does nothing at a `rundown` one, where they count already. The managers' plans for them are `todaysGrounds.plans` in the tunables. Its tables play it off and on over `RULES_BEFORE_TODAYS_GROUNDS`. The rules are in section Q of `SPEC.md`, the results in Part 16 of the report.
+
+A seventeenth, `levelsAgain`, comes from Addendum 17: some numbers of the levels standard and hard set again. It is off by default, is on in the game, and has to be named, by `LEVELS_AGAIN_RULE`. `levelOf` then puts the numbers of `levelsAgain` in the tunables in the place of the older ones in `levels`. Its tables play it off and on over `RULES_BEFORE_LEVELS_AGAIN`. The rules are in section R of `SPEC.md`, the results in Part 17 of the report.
 
 ## Difficulty levels
 
@@ -138,6 +142,8 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 
 | `src/runners/todays_grounds.ts` | Addendum 16: experiments 127 to 135, restrooms and shade at today's fair |
 | `src/runners/goals_today.ts` | Addendum 16: table 136, those of the same goals that speak of today's fair, with its restrooms and shade counted. Only `addendum16.ts` plays it |
+| `src/runners/levels_again.ts` | Addendum 17: experiments 137 to 140, overcharging and hard with the new level numbers |
+| `src/runners/addendum17.ts` | Addendum 17: puts those into the results, and measures the older goals again for table 141 |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |
 | `src/core/landmarks.ts` | Condition of one landmark, before and after its project |
 | `src/data/ohio_restrooms.ts` | Restroom buildings by zone, which are shut in `rundown`, and which zones are neighbors. Swappable |

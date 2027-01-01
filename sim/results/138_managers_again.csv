@@ -1,0 +1,25 @@
+fair,level,manager,numbers,season 1 net $,first payment not missed %,six seasons $M,lender ends it within six %,within ten %,loan paid by season six %,next fair reached within ten %
+the run-down fair,standard,balanced,before,196000,89.3,7.96,5.1,5.1,94.2,93.7
+the run-down fair,standard,balanced,now,196000,89.3,7.96,5.1,5.1,94.2,93.7
+the run-down fair,hard,balanced,before,134000,82.2,5.42,17,17.1,79.7,67.6
+the run-down fair,hard,balanced,now,117000,78.9,4.41,25.3,25.6,69.6,44
+the run-down fair,hard,cautious,before,36000,74.5,2.37,42.5,44,44.5,0
+the run-down fair,hard,cautious,now,19000,71,1.81,58,60.5,29.5,0
+the run-down fair,hard,default settings,before,173000,84.5,1.05,78,79.5,17.5,0
+the run-down fair,hard,default settings,now,156000,81,0.75,85.5,87.5,10.5,0
+the run-down fair,hard,greedy,before,-153000,48,-2.77,100,100,0,0
+the run-down fair,hard,greedy,now,-186000,43,-2.76,100,100,0,0
+the run-down fair,hard,no security,before,-649000,12,-1.34,100,100,0,0
+the run-down fair,hard,no security,now,-665000,11.5,-1.38,100,100,0,0
+today's fair,standard,balanced,before,1282000,97.4,5.83,12.1,16.6,89.3,51.6
+today's fair,standard,balanced,now,1282000,97.4,5.83,12.1,16.6,89.3,51.7
+today's fair,hard,balanced,before,1036000,94.7,2.9,36.5,48.7,65.6,10.1
+today's fair,hard,balanced,now,987000,93.4,2.09,48.2,61.4,53.2,4.1
+today's fair,hard,cautious,before,508000,86,1.35,56.5,72,34.5,2
+today's fair,hard,cautious,now,461000,84,0.61,74.5,85,19.5,0
+today's fair,hard,default settings,before,499000,87,0.6,71,86.5,24,1.5
+today's fair,hard,default settings,now,453000,83.5,0.07,84,93,12,0
+today's fair,hard,greedy,before,533000,82,-13.71,100,100,0,0
+today's fair,hard,greedy,now,465000,79,-13.66,100,100,0,0
+today's fair,hard,no security,before,-609000,31.5,-4.82,100,100,0,0
+today's fair,hard,no security,now,-652000,27,-4.78,100,100,0,0

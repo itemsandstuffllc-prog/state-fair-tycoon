@@ -1,0 +1,5 @@
+level,number,what it does,before,now
+standard,stayHome,times how steeply guests stay home for a price past the grace,1,1.2
+hard,stayHome,times how steeply guests stay home for a price past the grace,2.8,2.9
+hard,interest,added to the lender's 8% a year,0.04,0.06
+hard,breakdowns,times the share of the time that rides are down,1.4,1.8
