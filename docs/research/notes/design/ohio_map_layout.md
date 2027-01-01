@@ -392,11 +392,11 @@ Spare parcel: the open pink strip between the three halls and 11th Avenue (J3 / 
 
 ## 8. Addendum: the 2022 map and the Giant Slide (December 27)
 
-**Source.** A phone screenshot from Alex of the grounds map shown with an NBC4 article about the 2022 fair (July 27 to August 7, 2022): https://www.nbc4i.com/news/local-news/columbus/ohio-state-fair-one-week-away-what-you-need-to-know/ . The screenshot covers the middle of the grounds only. The image itself is not kept in the repository.
+**Source.** A phone screenshot from the designer of the grounds map shown with an NBC4 article about the 2022 fair (July 27 to August 7, 2022): https://www.nbc4i.com/news/local-news/columbus/ohio-state-fair-one-week-away-what-you-need-to-know/ . The screenshot covers the middle of the grounds only. The image itself is not kept in the repository.
 
-**Orientation.** The 2022 map is drawn north-up. The 2026 official map has north on the left. Turn the 2022 map 90 degrees counter-clockwise to line it up with the 2026 one (Alex's note, and it agrees with part 1).
+**Orientation.** The 2022 map is drawn north-up. The 2026 official map has north on the left. Turn the 2022 map 90 degrees counter-clockwise to line it up with the 2026 one (the designer's note, and it agrees with part 1).
 
-**Giant Slide: shown and labeled in 2022.** It stands at the north edge of Kiddieland, directly beside the Ohio Lottery SkyGlider's south station. Central Park is just to the north and a kids' farm area ("Little Farmers") to the west. A ride ticket booth is drawn next to it. This matches the 2026 south station, which sits where Town Square, Central Park and Kiddieland meet (part 5). An older stock photograph, also from Alex, shows the slide from the chairlift: a wide yellow slide with several lanes and humps, a pink edge stripe, a covered platform at the top, stairs up one side, a matted run-out and bleachers at the bottom, with food stands at its foot. The chairlift ticket sign in it reads $3.00 one way, so the photo is well before 2026.
+**Giant Slide: shown and labeled in 2022.** It stands at the north edge of Kiddieland, directly beside the Ohio Lottery SkyGlider's south station. Central Park is just to the north and a kids' farm area ("Little Farmers") to the west. A ride ticket booth is drawn next to it. This matches the 2026 south station, which sits where Town Square, Central Park and Kiddieland meet (part 5). An older stock photograph, also from the designer, shows the slide from the chairlift: a wide yellow slide with several lanes and humps, a pink edge stripe, a covered platform at the top, stairs up one side, a matted run-out and bleachers at the bottom, with food stands at its foot. The chairlift ticket sign in it reads $3.00 one way, so the photo is well before 2026.
 
 **What this does and does not settle.** The slide was on the grounds in 2022, and its place is known. Whether it was still there in 2026, after the rebuild, is not shown by either map.
 
@@ -417,7 +417,7 @@ Spare parcel: the open pink strip between the three halls and 11th Avenue (J3 / 
 
 **2022 prices from the same article,** for comparison with 2026: adults $10 (2026: $13), youth and seniors $8 (2026: $10), parking free (2026: $10), ride wristband $30 or $25 in advance (2026: $38), rides $1 a credit with at least 3 credits a ride. Midway rides ran to 11 p.m., midnight on Fridays.
 
-## 9. Answers from Alex, who knows the grounds (December 27)
+## 9. Answers from the designer, who knows the grounds (December 27)
 
 Asked after he saw the north-up sketch built from this note.
 

@@ -1,6 +1,6 @@
 # State Fair Tycoon: design decisions
 
-Last updated December 27, 2026. This is the running log of what has been decided, what Alex has proposed, and what is still open. The research behind it is in "State Fair Tycoon design research.md" and the Research notes folder.
+Last updated December 27, 2026. This is the running log of what has been decided, what the designer has proposed, and what is still open. The research behind it is in "State Fair Tycoon design research.md" and the Research notes folder.
 
 ## The game
 
@@ -21,7 +21,7 @@ A management game where you run a state fair. Browser first, then mobile. About 
 | Art direction | Overhead 3D, rotated in 90 degree steps, not free 360. The look follows the Trot Spot trailer render: clean models, marquee signs, awnings, soft light, mannequin guests. The five flat 2D style boards were rejected. |
 | Platform order | Desktop browser first. A desktop app only if a browser cannot handle the load. Phones later. |
 
-## Alex's ideas to build in
+## The designer's ideas to build in
 
 - **Startup loan.** Take a loan for startup money, then make the fair better each year with what you save.
 - **Buy land.** Keep the fixed map, but unlock more plots by buying them.

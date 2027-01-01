@@ -28,7 +28,7 @@ Three cautions before anything else:
 | Sim | From the balance simulation, 1,000 seeds, or 300 to 600 for some longer tests. The CSV is named above each table and sits in `state-fair-tycoon/sim/results/` with `REPORT.md` |
 | Real, with a year | From `State Fair Tycoon design research.md`, `Top state fairs rides and vendors.md` or the research notes behind them |
 | Design choice | A value we picked, listed in `sim/src/tunables.ts`. Change it freely |
-| **Proposed** | Not decided by Alex yet |
+| **Proposed** | Not decided by the designer yet |
 
 "Net" is before the loan payment.
 Multi-season price tables change one setting and hold it, with no loan.
@@ -137,7 +137,7 @@ holds a written reading of the official 2026 map with relative positions. **Nort
 is on the left of the printed map,** so turn it 90 degrees clockwise for a
 north-up game map. It has no scale bar, so check sizes against aerial images.
 17th Avenue is closed to traffic during the fair, so guests walk across it between
-the two halves of the grounds (Alex). A north-up layout built from this reading is
+the two halves of the grounds (the designer). A north-up layout built from this reading is
 in `assets/data/ohio/map.json`, with a sketch in `design/maps/`.
 
 **Building sizes were fixed on December 27.** The map's building footprints were
@@ -171,11 +171,11 @@ Players cannot move or sell these.
 | Landmark | Real facts | Status |
 |---|---|---|
 | Butter cow, Dairy Building | Shown since 1903; more than 2,200 lb of butter; about 500,000 visitors a year | Confirmed |
-| SkyGlider | Half-mile ride from 1969; $5 one way, $8 round trip (2026). North end in the Cardinal District, between Cardinal Stage and Rhodes Center. South end where Town Square, Central Park and Kiddieland meet. Riders board at ground level, and the line slopes up after each station and back down into the next (Alex) | **A chairlift, not a gondola.** Owner needs checking |
+| SkyGlider | Half-mile ride from 1969; $5 one way, $8 round trip (2026). North end in the Cardinal District, between Cardinal Stage and Rhodes Center. South end where Town Square, Central Park and Kiddieland meet. Riders board at ground level, and the line slopes up after each station and back down into the next (the designer) | **A chairlift, not a gondola.** Owner needs checking |
 | Smokey Bear, Natural Resources Park | At the fair since 1959; 14 feet tall; 8-acre park | Confirmed. A protected real character, so **not used in the game.** Its place in the park is taken by the game's own landmark, The Giant Ear of Corn |
 | Carousel, Carousel District | Near OHIO Gate on 11th Avenue. New in 2026; 32 figures; $3; about 26,000 rides | Confirmed |
 | Celeste Center | 10,200 seats, indoor | Confirmed |
-| Giant Slide | Opened in 1969. On the 2022 map it stands at the north edge of Kiddieland, beside the SkyGlider's south station | **In the game, by Alex's decision,** at its 2022 spot. Whether it still stood in 2026 is unconfirmed: it is not on the 2026 map, which names no individual midway rides, or on the carnival's 2026 list, which covers only the carnival's own 55 rides |
+| Giant Slide | Opened in 1969. On the 2022 map it stands at the north edge of Kiddieland, beside the SkyGlider's south station | **In the game, by the designer's decision,** at its 2022 spot. Whether it still stood in 2026 is unconfirmed: it is not on the 2026 map, which names no individual midway rides, or on the carnival's 2026 list, which covers only the carnival's own 55 rides |
 
 In the sim, fully restored landmarks add a flat 7 satisfaction points. The
 run-down fair starts with them at 40% condition. Chairlift, carousel and slide
@@ -226,7 +226,7 @@ that fits this parcel lies east of the midway, along Clara Street, not south of
 it. The other names fit the map well enough, with one exception: the Armory Lot
 cannot be located on it (question 12).
 
-**Three parcels sit on land the real fair already uses** (Alex). The Clara Street
+**Three parcels sit on land the real fair already uses** (the designer). The Clara Street
 land is where the helicopter rides take off. The fair also uses the lot by the
 History Center (the North Shuttle Lot parcel) and the land west of Korbel Avenue
 (the Bluebell Campground parcel). Whether they stay land to buy in the game is
@@ -244,7 +244,7 @@ simulated.
   eight stops and runs every 15 to 20 minutes.
 - **Parking lot tractor trolley.** A tractor pulls a hay wagon around the paid
   lot so guests do not have to walk far. The real one runs in the north lot and
-  drops guests by the main gate (Alex).
+  drops guests by the main gate (the designer).
   Effects to try: the far rows fill more willingly, arrival and exit moods
   improve, the rush after a closing show clears faster, and seniors and families
   gain most. It costs a driver and fuel for each tractor each day, and it is a
@@ -755,7 +755,7 @@ audience.
 **Proposed: give headliners a season-long lift** to reputation and press. Not
 simulated (question 15).
 
-**Decided: named acts with booking prices** (Alex, December 27). The three tiers
+**Decided: named acts with booking prices** (the designer, December 27). The three tiers
 become a roster of acts. Each has a draw, a booking price that rises with it and a
 ticket price its fans will bear. The fair pays to book the act and hopes to recoup
 that from tickets plus what the audience spends inside. Display names are parodies
@@ -1310,7 +1310,7 @@ hot Saturday they barely notice.
 **Player decides:** open or closed, and the price level.
 
 **Real anchors.** The real dairy building sells ice cream and milk beside the
-display (Alex). New York's 25 cent milk bar poured nearly 300,000 cups in 2026.
+display (the designer). New York's 25 cent milk bar poured nearly 300,000 cups in 2026.
 
 ### 3.23 Shade and the nature park
 
@@ -1347,7 +1347,7 @@ and $22,569 ahead after season eight, against no trees.
 
 **Player decides:** where to plant shade trees, and when.
 
-**Real anchors.** None. Alex's photos show the real nature park in deep shade,
+**Real anchors.** None. The designer's photos show the real nature park in deep shade,
 with long benches facing a pond.
 
 **What the first results say.** The chairlift clears $250,793 in a season, and
@@ -1505,7 +1505,7 @@ and whole days differed in 0 values over 3,600 days, 300 seeds in each of 12 set
 - **Proposed:** marquee signs stay readable from all four headings, by facing
   the camera or repeating on each side. Settle this in the style test.
 
-**The look: approved, with more detail to come.** Alex approved the overhead 3D
+**The look: approved, with more detail to come.** The designer approved the overhead 3D
 direction on December 27, with one request: more detail, so the fair looks more
 natural.
 
@@ -1515,15 +1515,15 @@ natural.
 - **Planting and props:** trees, benches, bins, light poles, string lights, banners.
 - **Stands:** menus, coolers, a line at the counter, small differences between
   neighbors.
-- **Every kind of vendor** (Alex, December 27): food trucks, trailers, tents, carts
+- **Every kind of vendor** (the designer, December 27): food trucks, trailers, tents, carts
   and permanent stands, each with its own shape, plus game stalls on the midway.
   Two stands of the same kind should still not look alike.
-- **Signs vary** (Alex): the marquee sign wrapped in bulbs is for a few headline
+- **Signs vary** (the designer): the marquee sign wrapped in bulbs is for a few headline
   stands and landmarks only. The rest use painted boards, banners, awning
   lettering, chalkboards and plain panels.
-- **Shadows on people** (Alex): guests cast real shadows, and so does anything
+- **Shadows on people** (the designer): guests cast real shadows, and so does anything
   they push or ride, such as a stroller or a scooter.
-- **A grand main gate** (Alex, from a photo of the real one): a row of tall open
+- **A grand main gate** (the designer, from a photo of the real one): a row of tall open
   steel towers, a long pale canopy carrying the fair's name in big separate
   letters that guests walk under, ticket booths with windows between the towers,
   an iron fence either side and a paved plaza. The letters come from the fair's
@@ -1533,7 +1533,7 @@ natural.
   crew you hired, shut windows show a short crew, and the line outside is the
   gate line the simulation already measures. Reason: the player sees an
   understaffed gate without opening a panel.
-- **Guests:** clothed, not mannequins (Alex, December 27). Children, teens,
+- **Guests:** clothed, not mannequins (the designer, December 27). Children, teens,
   adults and older adults in summer clothes, in groups and with strollers.
 - **Theme day outfits:** the crowd shows the day's card. Veterans and Military Day
   brings caps and uniform colors, College Student Day matching school shirts,
@@ -1586,7 +1586,7 @@ A 60 fps frame allows 16.7 ms.
   session with its heat and battery drain, and a full-screen run on the RX 5500.
 
 **Decided: design for a mid-grade graphics card, with a setting to turn graphics
-down** (Alex, December 27). The game has a Graphics setting with three levels.
+down** (the designer, December 27). The game has a Graphics setting with three levels.
 High is what the art is built for. Medium and Low drop props, shadow quality and
 guest detail for weaker machines.
 
@@ -1766,7 +1766,7 @@ No calendar dates until phase 1 gives a basis for them.
 | Phase | What gets built | Exit test |
 |---|---|---|
 | **0. Research and simulation** (done) | Reports, rosters, balance model | 142 of 145 balance target checks hit, and the three misses belong to fixes that are switched off; 281 of 284 tests pass and the other 3 mark those misses |
-| **1. 3D style test and art rules** | Test scene, stand kit, one ride, one landmark, day and night, four headings | Benchmark results recorded, done on three machines, with a laptop on integrated graphics still to run. Browser chosen on those results. Alex approved the look on December 27 and asked for more detail; the detail pass and a benchmark rerun are still to do. Art rules on one page |
+| **1. 3D style test and art rules** | Test scene, stand kit, one ride, one landmark, day and night, four headings | Benchmark results recorded, done on three machines, with a laptop on integrated graphics still to run. Browser chosen on those results. The designer approved the look on December 27 and asked for more detail; the detail pass and a benchmark rerun are still to do. Art rules on one page |
 | **2. A playable Ohio season** | Twelve days on the real map, prices, vendors, staff, security, daily report, save export | A default season in the game matches the headless core exactly for the same seed. A new player can say why attendance moved, from the report alone |
 | **3. The multi-year loop** | Winter, repairs, contracts, loan, board, parcels, storm protection, warnings | A ten-season run finishes. All 120 target checks are rerun and any change is explained. No tester is fired without having seen a warning |
 | **4. Content and polish** | Event deck, sound, full rosters, relaxed setting, endless play | Strangers finish year one without help. The legal read is done and every name is cleared or swapped |
@@ -1782,7 +1782,7 @@ many ride owners and 24-day run would test the data format hardest.
 
 ---
 
-## 8. Open questions for Alex
+## 8. Open questions for the designer
 
 One line each. The default applies if you skip it.
 
@@ -2522,7 +2522,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Open: are 60% and 30% the right points for the line?
 122. **The night's news opens by itself (decided and built December
     30).** Asked whether the "This hour" panel should open by itself on
-    a morning when something was found, Alex said: "Yes and make a
+    a morning when something was found, the designer said: "Yes and make a
     setting for this". When a day arrives at 9:00 after a night with a
     find, the panel is open without a press, on a wide screen and on a
     phone. It stays as it was on a quiet morning, on day 1 and at any
@@ -2546,7 +2546,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
 123. **The panel is called Settings and remembers its choices (decided
     and built December 30).** Asked whether the Graphics panel should
     be renamed Settings, and whether Motion and the graphics choices
-    should be remembered between visits like Morning news, Alex said:
+    should be remembered between visits like Morning news, the designer said:
     "Both yes". The panel's title is "Settings". Motion, Animals, Guests
     and Crowd size are each kept in the browser under their own name
     when the player presses them. A choice opens as the address asks,
@@ -2562,7 +2562,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Open: should the clock's speed be remembered too? Should the Motion
     button move from the header into Settings?
 124. **A kinder easy, and overcharging that loses on hard (Addendum 12,
-    section 8, measured December 30).** Alex's four answers: hard at
+    section 8, measured December 30).** The designer's four answers: hard at
     about one run in four lost is right; easy should be kinder in more
     ways, "like calmer evenings and fewer breakdowns"; hard stays
     offered at today's fair; and on hard, overcharging at a fair with a
@@ -2587,20 +2587,20 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     lender ends 3% of its runs. At today's fair on hard the balanced
     manager's own $13.50 is 20 cents past the grace (that fair is worth
     $13.00), so the lender now ends 64.1% of those runs and not the
-    60.3% that Alex was told. One new known miss, 122c: the hours that
+    60.3% that the designer was told. One new known miss, 122c: the hours that
     broken rides stand still fall 14% on easy, not a quarter.
     Open: on easy, should evenings be a little less calm (0.85 for
     0.8), which leaves a fair with no security level with a well-run
     one in season one and $2.7M behind over six? Is 64% at today's fair
     on hard fine, or should the manager charge what that fair is worth
     there? Should a tenth over lose at once on hard too (2.7 does it)?
-    Alex answered all three at 12:55 the same day: yes to the less calm
+    The designer answered all three at 12:55 the same day: yes to the less calm
     easy, 64% is fine, and yes, a tenth over should lose at once. See
     126 once it is measured.
 125. **The clock's speed is remembered and Motion sits in Settings
     (decided and built December 30).** Asked whether the clock's speed
     should be remembered and whether the Motion button should move from
-    the header into Settings, Alex said yes to both. A press on 1x, 2x
+    the header into Settings, the designer said yes to both. A press on 1x, 2x
     or 4x is kept in the browser and the page opens at that speed, or
     else at 1x. A remembered speed never starts the clock. Motion is
     the first row of the Settings panel, "On" and "Off", remembered as
@@ -2613,7 +2613,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     windows), Motion now takes two presses. The People test page keeps
     its own Motion button.
 126. **Easy a little less calm, and a tenth over loses on hard
-    (Addendum 12, section 9, measured December 30).** Alex's "Yes to
+    (Addendum 12, section 9, measured December 30).** The designer's "Yes to
     all" at 12:55: easy should be a little less calm so that no
     security does not out-earn a well-run fair, 64% lost at today's
     fair on hard is fine, and a tenth over should lose at once on hard.
@@ -2638,7 +2638,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     fair, half the night officers still earns $55,000 more in the first
     season than the manager's own number.
 127. **A quick Motion button where Settings starts closed, and the
-    overnight order (December 30).** Alex's "Yes and yes" at 19:54:
+    overnight order (December 30).** The designer's "Yes and yes" at 19:54:
     keep a quick Motion button in the header on phones and small
     windows, and leave half the night officers on easy as it is.
     On a phone, a touch screen or a small window the Settings panel
@@ -2647,14 +2647,14 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     under the same name, and both places lit together. On a wide screen
     with Settings open the header is as it was. Once shown, the button
     stays for the whole visit.
-    At 20:04 Alex said pull request 4 could be merged, which was done,
+    At 20:04 the designer said pull request 4 could be merged, which was done,
     and asked for the three remaining parts of Milestone 3 to be built
     overnight without waiting for him: the Calendar tab, the Comfort
     tab, and a panel for every stand during the day. That work goes on
     in pull request 5, which is his to merge. Choices made overnight
     are marked "my call" in the items that follow, for him to reverse.
 128. **A panel for every food stand during the day (December 30,
-    overnight).** The third of the three parts Alex asked for at 20:04.
+    overnight).** The third of the three parts the designer asked for at 20:04.
     A Stands button on the bar opens a list of the food stands, by
     name, by lowest mood or by most sold today. Picking one shows what
     the simulation has on it: grade, kind of lot and the rate it pays;
@@ -2673,14 +2673,14 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     so stands go by what they sell with a number, such as Fries 2),
     game stalls, and which stand an opening-week fault shut. Find a
     place now finds the drawn food and game stands by their signs.
-    My call, Alex can reverse: the mood words are Ready to leave, Very
+    My call, the designer can reverse: the mood words are Ready to leave, Very
     unhappy, Unhappy and Settled, on the simulation's own bands, so
     that every stand the Vendors tab counts as unhappy reads as some
     kind of unhappy here. The first draft said Uneasy for 65 to 86.
-    Open for Alex: whether each stand should get a place on the map.
+    Open for the designer: whether each stand should get a place on the map.
 129. **The Calendar tab, part one: theme days, food deal days and the
     closing show (December 30, overnight).** The first of the three
-    parts Alex asked for at 20:04. A fifth tab on the planning page.
+    parts the designer asked for at 20:04. A fifth tab on the planning page.
     The twelve days show what is on each and the guests the forecast
     seasons had. A day takes one of nine theme cards, each told by the
     simulation's own numbers. Food deal days are picked by day, with a
@@ -2699,14 +2699,14 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Most theme days alone lose money in their first season; deal days
     earn, since the stands carry their cost. A second run of the same
     card brings 60% of the first.
-    My calls, Alex can reverse: the card "Senior Day with a free
+    My calls, the designer can reverse: the card "Senior Day with a free
     morning" is left out, since the simulation keeps it for an
     experiment; picking a show starts it on both Saturdays; with "Close
     at 10 PM" on, the tab says no show runs.
-    Open for Alex: whether theme days should lose money in season one,
+    Open for the designer: whether theme days should lose money in season one,
     and whether the managers should run a calendar of their own.
 130. **The closing show in the sky (December 30, overnight).** My
-    call, Alex can reverse: the show a player books on the Calendar tab
+    call, the designer can reverse: the show a player books on the Calendar tab
     is now drawn on the grounds. On a night with a show that goes up,
     the sky shows it for the show's hour, 10 PM to 11 PM: fireworks that
     rise, open and fade one after another, with a soft glow on the
@@ -2727,7 +2727,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     show as gone up. The grounds draw nothing then, and a test holds
     that, but the day report would still say it went up.
 131. **The Calendar tab, part two: the concert bill and the parade
-    (December 30, overnight).** The rest of the Calendar tab Alex asked
+    (December 30, overnight).** The rest of the Calendar tab the designer asked
     for at 20:04.
     Concerts. The manager's nights show as the sizes they are (a small,
     a mid-size or a big act, or a dark night) until the player presses
@@ -2743,7 +2743,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     other seasons. A ticket includes admission, and the hall has 10,200
     seats.
     Acts go by their parody names where they have one and by their
-    invented names where not, as Alex asked on December 27. One line of
+    invented names where not, as the designer asked on December 27. One line of
     src/plan/plan.json (`actNames`) switches to invented names only.
     The parade. None, morning, afternoon (2 PM, the default) or dusk, on
     the days picked, with up to six floats. A parade costs $9,000 a
@@ -2759,14 +2759,14 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     a dark hall. Floats only bring money, so six are always best. A
     dusk parade plays slightly busier in the evening, so the screen
     says busier.
-    My calls, Alex can reverse: tickets step by the act's level;
+    My calls, the designer can reverse: tickets step by the act's level;
     picking a parade starts it on both Saturdays with six floats; the
     Prices tab's "what the gate is worth" now follows the bill.
-    Open for Alex: whether a headliner should lose money when it fills
+    Open for the designer: whether a headliner should lose money when it fills
     the hall, whether the manager's concerts should need deposits as a
     player's do, and whether floats should cost something.
 132. **Every food stand on its own lot, with a statement for each
-    (December 30 and 31, overnight).** Alex's answer of 21:46 on
+    (December 30 and 31, overnight).** The designer's answer of 21:46 on
     December 30, to "Should each stand get a real place on the map, so
     you can press it?": "Yes, could we see sales of each vendor and
     game booth - p and l statement."
@@ -2797,7 +2797,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     so the zone on the season page can differ from the stand's lot. On
     the grounds the morning news now names the stand and leaves the
     zone out.
-    My calls, Alex can reverse: in "The books" a stand's take-home is
+    My calls, the designer can reverse: in "The books" a stand's take-home is
     the one at this pace, since so far every stand has paid a season's
     fixed costs out of a few days' sales and would read as a loss; the
     panel says "grade 3 of 4" for a stand's grade.
@@ -2807,9 +2807,9 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Also here: every test now has thirty seconds, where it had five.
     Many play whole days and seasons and ran just past five whenever
     several jobs shared the machine.
-    Open for Alex: more names for the foods and grades that run short.
+    Open for the designer: more names for the foods and grades that run short.
 133. **The Comfort tab: cooling stations and restrooms (December 30
-    and 31, overnight).** The second of the three parts Alex asked for
+    and 31, overnight).** The second of the three parts the designer asked for
     at 20:04. A sixth tab on the planning page.
     Cooling stations are set by zone, up to two, to run on hot days
     only or every day. A station costs $6,000 to set up for the season
@@ -2830,7 +2830,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     zone but the Concert Hall. The simulation counts no restrooms and
     no shade at today's fair, so the tab offers only cooling there and
     says so. A second station in a zone does almost nothing.
-    My calls, Alex can reverse: up to two stations and sixty units a
+    My calls, the designer can reverse: up to two stations and sixty units a
     zone, and thirty attendants more or fewer; on a phone the six tabs
     wrap into two rows of three.
     Left out: the trolley, which has no part in the simulation. Park
@@ -2838,10 +2838,10 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Left for later: the chairlift's crew and ticket prices, the dairy
     counter, and in winter reopening restroom buildings and planting
     shade trees.
-    Open for Alex: whether restrooms and shade should count at today's
+    Open for the designer: whether restrooms and shade should count at today's
     fair too.
 134. **The books of every food stand on the season page (December 31,
-    overnight).** Alex asked on December 30 to "see sales of each
+    overnight).** The designer asked on December 30 to "see sales of each
     vendor and game booth", with a profit and loss statement. Item 132
     put that on the grounds, a day at a time. This puts the whole
     season on the season page, so no day has to be played to read it.
@@ -2861,7 +2861,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Nothing here is a projection. The simulation has settled every day
     of the season, so "takes home" is the real figure, unlike the
     grounds' "at this pace" column of item 132.
-    My calls, Alex can reverse: the part itself, which he did not ask
+    My calls, the designer can reverse: the part itself, which he did not ask
     for by name; a narrow window shows four columns (stand, sales, the
     fair's share, difference) and the rest in the opened row; where a
     stand's own books take away more than any named cause, the row
@@ -2890,11 +2890,11 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     On a morning with news a wide screen shows both panels. A phone
     shows the stand, with the news one press away under "This hour".
     The news keeps its own rule and setting.
-    My call, Alex can reverse: doing this at all, and the choices above.
+    My call, the designer can reverse: doing this at all, and the choices above.
     Also held by a test now: finding a stand by name shuts an open
     zone panel, which the page did already but nothing checked.
 136. **Theme days that pay their way, and managers with a calendar
-    (December 30 and 31, overnight).** Alex was asked two things on
+    (December 30 and 31, overnight).** The designer was asked two things on
     December 30 and answered: should the manager run a calendar of
     its own, "yes"; is it right that most theme days lose money in
     season one, "No, especially for easy and medium mode. Hard mode
@@ -2929,7 +2929,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     written number hold it against the simulation's own figure now.
     Also fixed: somebody coming into view in a moving line was
     drawn on top of people still waiting.
-    Missed aims and open for Alex. Easy at today's fair gained
+    Missed aims and open for the designer. Easy at today's fair gained
     $196,000 in season one, where the aim was at most $100,000,
     mostly from the two food deal days. On hard a price a tenth
     over the worth no longer loses money in season one, which he
@@ -2946,7 +2946,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     manager on the season page can bring back that manager's themes
     on other days.
 137. **Game stalls with books of their own (December 31, overnight
-    and morning).** Alex asked on December 30 to "see sales of each
+    and morning).** The designer asked on December 30 to "see sales of each
     vendor and game booth - p and l statement". Food stands had
     that since item 132. The page drew game stalls, but the
     simulation had none, so they needed rules first:
@@ -2965,7 +2965,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     The stalls. Today's fair has the 13 the page drew. The run-down
     fair's smaller carnival has 6, and the others are bare ground.
     Eight kinds with their own price, places, round, prizes and
-    crew. Every number is my proposal and Alex's to change.
+    crew. Every number is my proposal and the designer's to change.
     The size, first season, balanced manager on standard, 1,000
     seeds: the fair's share is $13,800 at the run-down fair and
     $49,400 at today's, inside the $10,000 to $15,000 and $45,000
@@ -2988,7 +2988,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     stalls on: the same 35 of 41 are hit. Hard got a little easier:
     the lender ends 20.4% of the balanced manager's runs at the
     run-down fair, where it was 22.8%; the goal is 20% to 30%.
-    Open for Alex. Whether this is the right size, or the stalls
+    Open for the designer. Whether this is the right size, or the stalls
     should look busier in their books. Whether hard should be
     brought back up. Two stalls of the same game in one zone always
     have identical books, because plays are split by kind. Two
@@ -2996,7 +2996,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     get a say over stalls, and whether guests should like them.
     Known and left: on a phone the season page is 7 pixels too wide
     from the food table.
-138. **More invented names for food stands (December 31).** Alex was
+138. **More invented names for food stands (December 31).** The designer was
     asked in the morning report whether he wanted more invented names
     for the stands that still read "Pizza 1", and answered "Yes".
     Counted over 80 seeds, both fairs and all three levels, 28 foods
@@ -3015,7 +3015,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     Each sign is tied to the picture of its food, and the map's list
     of signs was made again.
 139. **Game stalls that get full, and differ by where they stand
-    (December 31).** Alex was asked in the morning report whether the
+    (December 31).** The designer was asked in the morning report whether the
     game booths were the right size, since stalls were almost never
     full, and answered "they should get full probably". Asked whether
     two stalls of the same game should sell differently, he answered
@@ -3044,7 +3044,7 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     noticed by a test, and the tenth was the share who try another
     stall, a design number that the tests follow.
     One older goal turned: on hard at the run-down fair the lender now
-    ends 17.1% of runs within ten seasons, under the 20% to 30% Alex
+    ends 17.1% of runs within ten seasons, under the 20% to 30% the designer
     asked for, because the fair has more money. The levels are tuned
     again in a later job, as planned.
     The long test of the goals now runs in parts 1, 2a, 2b, 3 and 4,
