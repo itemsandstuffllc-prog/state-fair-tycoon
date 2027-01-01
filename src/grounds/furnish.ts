@@ -33,7 +33,7 @@ export class Quiet {
     this.walks = walks;
     this.lane = trolleyRoute(map)?.line ?? null;
     walks.links.forEach((list, i) => { const a = walks.knots[i]!; for (const l of list) if (l.to > i) { const b = walks.knots[l.to]!; this.keep(a.x, a.z, b.x, b.z, l.room + body); } });
-    for (const p of walks.places) { const k = walks.knots[p.knot]!; p.slots.forEach((s, i) => { const from = p.line && i ? p.slots[i - 1]! : p.line ? k : p.at; this.keep(from.x, from.z, s.x, s.z, data.slot); this.keep(k.x, k.z, s.x, s.z, data.party); }); this.keep(k.x, k.z, p.at.x, p.at.z, data.party); }
+    for (const p of walks.places) { const k = walks.knots[p.knot]!; p.slots.forEach((s, i) => { const from = p.line && i ? p.slots[i - 1]! : p.line ? k : p.at; this.keep(from.x, from.z, s.x, s.z, data.slot); this.keep(k.x, k.z, s.x, s.z, data.party); }); this.keep(k.x, k.z, p.at.x, p.at.z, data.party); if (p.rail) { const { out, knot } = p.rail, to = walks.knots[knot]!; this.keep(out.x, out.z, to.x, to.z, data.party); } }
   }
 
   private keep(x: number, z: number, u: number, w: number, wide: number): void {

@@ -30,6 +30,7 @@ import { furnish, hang, standIn } from './furnish.ts';
 import { furnitureOf, wayOut, withPlots, withStalls } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
+import { fillMidway, railsOf } from './midway.ts';
 import { pressedAt, targetsOf } from './press.ts';
 import type { Target } from './press.ts';
 import { gradesOn } from './stands.ts';
@@ -141,8 +142,10 @@ function layNetwork(): void {
   if (walks || !world || !ground) return;
   walks = new Walks(map, gradeOf, (i) => onLot[i]?.category ?? 0, ground);
   const things = furnish(map, walks, CROWD.ground.body, worn, lotsWorn(map, gradeOf));
-  world.settle(map, things, tracksOf(walks));
   standIn(ground, things);
+  const booths = fillMidway(map, walks, things, worn);
+  world.settle(map, things, tracksOf(walks));
+  world.raise(railsOf(walks), booths);
   stale = true;
 }
 

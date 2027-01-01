@@ -22,6 +22,9 @@ import type { Guests } from './people.ts';
 import { StageLights, driftLights, stageLight, standingLights, stripGeometry, stripMaterial } from './lights.ts';
 import { drawBooths } from './market.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
+import { drawRails, drawTicketBooths } from './midway-draw.ts';
+import { MIDWAY } from './midway.ts';
+import type { Rail } from './midway.ts';
 import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
 import { EMPTY_LOT } from '../labels.ts';
 import type { Hung, Things } from './furnish.ts';
@@ -308,6 +311,23 @@ export class World {
     wear.needsUpdate = true;
     this.shadow = { x: Infinity, z: 0, reach: 0 };
     this.level();
+  }
+
+  /** Puts up the fences round the rides and the ticket booths, which every level shows, since the crowd walks round them. The page calls it once, with the rest of what waits for the network. */
+  raise(rails: readonly Rail[], booths: readonly Copy[]): void {
+    const kit = newParts(), { worn } = this.scenery;
+    drawRails(kit.solid, rails, worn);
+    drawTicketBooths(kit, booths, worn);
+    const mesh = new Mesh(kitGeometry(kit), material('mixed')), { geometry, texture } = signSheet(kit.signs, false, this.renderer.capabilities.getMaxAnisotropy()), words = new Mesh(geometry, signMaterial(texture));
+    mesh.castShadow = mesh.receiveShadow = words.receiveShadow = true;
+    mesh.frustumCulled = words.frustumCulled = false;
+    this.scene.add(mesh, words);
+    // The bulbs of the booths light the ground round them. Two lights on one spot add up as they do in lightField.
+    const lamps = shared.lamps.value!, { width, height, data: lit } = lamps.image as { width: number; height: number; data: Uint8Array }, { reach, power, color } = MIDWAY.booths.light;
+    lightField(booths.map((b) => ({ at: [b.x, b.z], reach, power, color: color as [number, number, number] })), this.map.bounds.frame, width, height).forEach((v, i) => { if (v && i % 4 < 3) lit[i] = 255 - ((255 - lit[i]!) * (255 - v)) / 255; });
+    lamps.clearUpdateRanges();
+    lamps.needsUpdate = true;
+    this.shadow = { x: Infinity, z: 0, reach: 0 };
   }
 
   /** Sets how much detail is drawn: 0 leaves out the cards on the lots, all that stands between the stands and the cracks in the paving, and 1 the small and hanging things. */

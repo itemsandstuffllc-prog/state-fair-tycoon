@@ -36,6 +36,9 @@ import type { ManagerId, Settings } from './settings.ts';
 /** The words on the board of a food lot that nobody has taken. */
 export const EMPTY_LOT = { name: 'OPEN LOT', line: 'ROOM FOR A STAND' };
 
+/** The word on every side of a ticket booth between the rides. */
+export const TICKETS = 'TICKETS';
+
 /** What each difficulty level means, in a line under the choice. */
 export const LEVEL_LINES: Record<Level, string> = {
   easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',
