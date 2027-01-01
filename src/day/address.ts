@@ -40,10 +40,11 @@ export function dayAddress(settings: Settings, day: number, orders: readonly Kep
   return `./grounds.html?${new URLSearchParams({ seed: seed!, start: start!, day: String(day + 1), ...more, ...(orders.length > 0 ? { fix: writeOrders(orders) } : {}) })}`;
 }
 
-/** A page's address brought up to date with the day: the day, the inspection and the orders. Whatever else it asks for stays, but for the time of another day. */
-export function followDay(query: string, settings: Settings, day: number, orders: readonly KeptOrder[]): string {
+/** A page's address brought up to date with the day: the day, the inspection, the orders and, when given, the hours played, so that a reload goes on from there. Whatever else it asks for stays, but for the time of another day. */
+export function followDay(query: string, settings: Settings, day: number, orders: readonly KeptOrder[], hour: number | null = null): string {
   const q = new URLSearchParams(query), set = (key: string, value: string | null): void => { if (value) q.set(key, value); else q.delete(key); };
   if (readDay(query).day !== day) q.delete('clock');
+  if (hour !== null) set('clock', hour > 0 ? String(FIRST_HOUR + hour) : null);
   set('day', String(day + 1));
   set('inspection', settings.inspection ? '1' : null);
   set('fix', writeOrders(orders));

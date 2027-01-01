@@ -7,7 +7,7 @@ import type { BalanceSwitch, DayContext, DayResult, FairState, FaultBoard, Polic
 import { crowdIn } from '../crowd/numbers.ts';
 import type { HourCrowd } from '../crowd/numbers.ts';
 import { beforeMorning, morningBill } from '../day-report.ts';
-import { NOTHING_FOUND, QUIET_NIGHT, brokenText, foundText, shortText } from '../labels.ts';
+import { ACCIDENT_YESTERDAY, NOTHING_FOUND, QUIET_NIGHT, brokenText, foundText, shortText } from '../labels.ts';
 import { bookDay, foundAfter, openFair, policyFor } from '../season-run.ts';
 import type { PlayedDay } from '../season-run.ts';
 import type { Settings } from '../settings.ts';
@@ -117,6 +117,9 @@ export class DayController {
   /** True from the moment the day leaves 9:00 until it ends, paused or not. */
   get started(): boolean { return this.clock.hour > 0 && !this.over; }
 
+  /** The hours that the clock has passed whole. The numbers of the hour that is under way are known already, so those count one more. */
+  get hoursDone(): number { return Math.floor(this.clock.hour); }
+
   /** The day as the simulation has it now. */
   get state(): DayState { return this.states.at(-1)!; }
 
@@ -173,12 +176,12 @@ export class DayController {
   /** What the night before left, in a sentence for each thing, at 9:00 and through the first hour. Empty after a quiet night and later in the day. */
   get found(): string[] { return this.readings.length > 1 ? [] : foundAfter(this.before[this.day]!).map((f) => { const stand = f.kind === 'stand' && this.lots.stands.find((s) => s.id === f.stand); return stand ? brokenText(stand.name, f.cost) : foundText(f); }); }
 
-  /** What the morning tells of the night before, at 9:00 and through the first hour: what was found, or that nothing was. After an evening with trouble it does not call the night quiet. Last come the zones that were short of officers that evening, those in which something was found first. Empty on day one, later in the day and where the rules have no nights. */
+  /** What the morning tells of the night before, at 9:00 and through the first hour: what was found, or that nothing was. After an evening with trouble or a ride accident it does not call the night quiet, and the accident comes first. Last come the zones that were short of officers that evening, those in which something was found first. Empty on day one, later in the day and where the rules have no nights. */
   get morning(): string[] {
-    const last = this.before[this.day]!.days.at(-1);
+    const { days, accident, accidentDay } = this.before[this.day]!, last = days.at(-1), hurt = accident && accidentDay === this.day - 1;
     if (this.readings.length > 1 || !last?.overnight) return [];
     const { found } = this, short = shortText(last.overnight.short, found.length === 0, last.overnight.finds.map((f) => f.zone));
-    return [...(found.length > 0 ? found : [last.incidents.length > 0 ? NOTHING_FOUND : QUIET_NIGHT]), ...(short ? [short] : [])];
+    return [...(hurt ? [ACCIDENT_YESTERDAY] : []), ...(found.length > 0 ? found : [hurt || last.incidents.length > 0 ? NOTHING_FOUND : QUIET_NIGHT]), ...(short ? [short] : [])];
   }
 
   /** Every order up to now, with its day and hour, the waiting ones too, and those of the address for later. This is what the page's address carries. */

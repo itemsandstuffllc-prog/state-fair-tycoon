@@ -61,7 +61,7 @@ export function stallPage(s: StallNow, day: DayController, count: Count): HTMLEl
     // Once the day is over the hour is gone, and it is the whole day that counts.
     el('table', {}, el('thead', {}, el('tr', {}, el('td', {}), ...[G.plays, W.sales, G.lost].map((name) => el('th', { scope: 'col' }, name)))), el('tbody', {}, ...(day.over ? [] : [row('hour')]), row('today'))),
     el('p', { class: 'soft fine' }, G.lostNote),
-    el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, G.moved), el('th', { scope: 'col' }, W.today))), el('tbody', {}, moved('wentOn'), moved('cameOver'))),
+    el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col', style: 'text-align: start' }, G.moved), el('th', { scope: 'col' }, W.today))), el('tbody', {}, moved('wentOn'), moved('cameOver'))),
     el('section', { class: 'statement' }, el('h3', {}, W.statement),
       el('table', {}, el('thead', {}, el('tr', {}, el('td', {}), el('th', { scope: 'col' }, W.soFar), el('th', { scope: 'col' }, W.today))),
         el('tbody', {}, ...lines.slice(0, -1)),

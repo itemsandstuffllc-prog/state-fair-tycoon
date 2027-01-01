@@ -3097,6 +3097,12 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     those that came here from a full one. The season page says the same
     under each stall. "Plays lost" are now told as what they are: those
     that were not played at another stall either.
+144. **Three small repairs (January 1, 2027):** the morning after a serious
+    ride accident tells of it and no longer calls the night quiet. A
+    reload of the grounds page goes back to the start of the hour on the
+    clock, and not to 9:00. The build works in a folder with a space in
+    its name. Still open: on the day after an accident the map shows the
+    rides turning, although they bring in nothing.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

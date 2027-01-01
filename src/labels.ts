@@ -94,6 +94,9 @@ export const QUIET_NIGHT = 'A quiet night. Everything is where it was.';
 /** What a morning says instead when the evening before had trouble: that was no quiet night, so the morning says only that nothing was found. */
 export const NOTHING_FOUND = 'Nothing was found after closing.';
 
+/** What a morning says first on the day after a serious ride accident. */
+export const ACCIDENT_YESTERDAY = 'There was a serious ride accident yesterday. The rides and game stalls bring in nothing today.';
+
 /**
  * What a morning says of the zones that were short of officers the evening before: by name, with about how many they had, and how many more there were. The
  * zones in which something was `found` come first, and they are named from a smaller share missing, so that a find is followed by what there is to know of

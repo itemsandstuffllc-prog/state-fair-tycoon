@@ -80,6 +80,15 @@ describe('the panel of a game stall', () => {
   });
 });
 
+describe('the hour in the address', () => {
+  it('is the start of the hour on the clock, from 9:00 to the end of the day, and never one that is still to come', () => {
+    const page = new LivePage(), day = new DayController(readDay('?seed=1&start=today').settings), seen: number[] = []; day.open(1, true);
+    const view = new DayView(page.host as unknown as HTMLElement, day, { places: DAY.zones, onPhase() {}, onAddress() { expect(day.hoursDone).toBeLessThanOrEqual(day.clock.hour); seen.push(day.hoursDone); } });
+    day.play(); while (!day.over) view.tick(1); view.tick(1);
+    expect(seen).toEqual(Array.from({ length: HOURS }, (_, h) => h + 1));
+  });
+});
+
 describe('the game stalls in the books', () => {
   for (const start of ['rundown', 'today']) it(`have a row each and a total that is the day's games line, at the ${start} fair`, () => {
     const v = visit(`seed=1&start=${start}&day=3&clock=23`); v.page.get('day-stands-open').press(); expect(v.rows()).toHaveLength(0); expect(v.panel.textContent).toContain(W.gamesIn); v.page.get('day-stands-open').press(); v.books();
