@@ -68,20 +68,18 @@ describe('the realistic crowd on the grounds', () => {
   const start = (seed = 1, most = 6000): Crowd => new Crowd(walks, most, seed, () => folkMaker(seed));
 
   it('has who somebody is know nothing of where they are, what they do or how they do it', () => {
-    const zone: [number, string][] = [], act: [number, string][] = [], place: [number, string][] = [];
+    const zone: [number, string][] = [], act: [number, string][] = [], place: [number, string][] = [], at = Array.from({ length: 6 }, () => ({ all: 0, young: 0 }));
     // Children walk with adults, so an adult can be alone and a child cannot. That is the one thing that may show, so adults and children are looked at apart.
     for (let seed = 1; seed <= 6; seed++) {
       const crowd = start(seed, 10000);
       crowd.advance(4, crowds.slice(0, 4), null);
-      for (const p of crowd.parties) for (const q of p.people as Folk[]) { if (isChild(q.guest.who)) continue; zone.push([q.guest.who, `${p.zone}`]); act.push([q.guest.who, p.doing === 'stay' ? p.busy : p.doing]); place.push([q.guest.who, p.place?.kind ?? 'none']); }
+      for (const p of crowd.parties) for (const q of p.people as Folk[]) { const here = at[p.zone]; if (here) { here.all++; if (isChild(q.guest.who)) here.young++; } if (isChild(q.guest.who)) continue; zone.push([q.guest.who, `${p.zone}`]); act.push([q.guest.who, p.doing === 'stay' ? p.busy : p.doing]); place.push([q.guest.who, p.place?.kind ?? 'none']); }
     }
     for (const pairs of [zone, act, place]) { expect(pairs.length).toBeGreaterThan(20000); expect(tied(pairs)).toBeLessThan(1.5); }
-    const everyone = start(3, 10000);
-    everyone.advance(4, crowds.slice(0, 4), null);
-    // How many are children follows the hour, and is higher in the two zones with places for them.
-    const young = childShare(4), kids = (test: (p: Crowd['parties'][number]) => boolean): number => { const list = everyone.parties.filter(test).flatMap((p) => p.people as Folk[]); return list.filter((p) => isChild(p.guest.who)).length / list.length; };
-    for (const z of [1, 2, 4, 5]) expect(Math.abs(kids((p) => p.zone === z) - young), `zone ${z}`).toBeLessThan(0.05);
-    for (const z of [0, 3]) { expect(kids((p) => p.zone === z), `zone ${z}`).toBeGreaterThan(young - 0.02); expect(kids((p) => p.zone === z), `zone ${z}`).toBeLessThan(young * SET.young.area); }
+    // How many are children follows the hour, and is higher in the two zones with places for them. All six crowds count together: a small zone holds under 300 people in one of them, too few to tell chance from a rule.
+    const young = childShare(4), kids = (z: number): number => at[z]!.young / at[z]!.all;
+    for (const z of [1, 2, 4, 5]) expect(Math.abs(kids(z) - young), `zone ${z}`).toBeLessThan(0.035);
+    for (const z of [0, 3]) { expect(kids(z), `zone ${z}`).toBeGreaterThan(young - 0.02); expect(kids(z), `zone ${z}`).toBeLessThan(young * SET.young.area); }
   }, 30_000);
   it('keeps every child in reach of an adult of its party', () => {
     const crowd = start();

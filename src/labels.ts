@@ -33,6 +33,9 @@ import type { ManagerId, Settings } from './settings.ts';
 
 // Plain words for the simulation's keys. The types make the build fail if the simulation adds a key that has no words here.
 
+/** The words on the board of a food lot that nobody has taken. */
+export const EMPTY_LOT = { name: 'OPEN LOT', line: 'ROOM FOR A STAND' };
+
 /** What each difficulty level means, in a line under the choice. */
 export const LEVEL_LINES: Record<Level, string> = {
   easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',

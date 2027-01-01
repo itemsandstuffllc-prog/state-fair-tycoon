@@ -1,0 +1,31 @@
+{
+  "seed": 731,
+  "gap": 0.25,
+  "offLot": 5.6,
+  "front": { "wide": 8.4, "deep": 5.6 },
+  "slot": 0.55,
+  "drive": 1.2,
+  "kinds": {
+    "table": { "room": 1.7, "apart": 6.5, "worn": 110, "tidy": 210 },
+    "bench": { "room": 1.05, "apart": 9, "worn": 150, "tidy": 300 },
+    "bin": { "room": 0.45, "apart": 15, "worn": 110, "tidy": 230 },
+    "planter": { "room": 1, "apart": 13, "worn": 26, "tidy": 130 },
+    "crates": { "room": 0.8, "apart": 4, "worn": 110, "tidy": 60 },
+    "bales": { "room": 1, "apart": 7, "worn": 24, "tidy": 40 },
+    "pallet": { "room": 0.9, "apart": 11, "worn": 46, "tidy": 0 },
+    "plank": { "room": 0.8, "apart": 2.2, "worn": 170, "tidy": 0 },
+    "weeds": { "room": 0.12, "apart": 0.7, "worn": 9000, "tidy": 900 }
+  },
+  "fields": { "lawn": [2.4, 11], "side": [0.8, 1.9], "edge": [0.2, 1.5], "wall": [0.25, 0.9], "tries": 60000 },
+  "strings": { "zones": ["food-row", "midway", "painted-pony-district", "clocktower-square-district", "gate-plaza"], "least": 11, "most": 37, "room": 1, "ends": 3.4, "each": 3, "worn": 0.6, "tidy": 1, "sag": 1.15, "bulb": 0.95, "size": 0.155, "light": { "every": 9, "reach": 11, "power": 0.55, "color": [1, 0.76, 0.42] }, "pieces": 9, "pennants": 0.28, "pennant": 0.9, "dead": { "worn": 0.3, "tidy": 0 }, "patch": 5 },
+  "islands": { "room": 2.15, "apart": 24, "clear": 8.4, "wall": 1.15, "high": 0.5, "seat": 1.72, "sides": 8 },
+  "lamps": { "dead": { "worn": 5, "tidy": 0 }, "at": 1 },
+  "flags": { "worn": 0.35, "tidy": 1, "wide": 0.62, "high": 1.25, "top": 3.75, "off": 0.5 },
+  "fade": 0.5,
+  "colors": {
+    "faded": "#a8a08f", "wood": "#a0703f", "woodDark": "#7a5330", "iron": "#26282d", "pole": "#eee7d8", "bin": "#2f5558", "lid": "#e2ad3a", "hole": "#17181b", "soil": "#4a3323", "stone": "#b5aa95", "rim": "#cfc4ae", "leaf": ["#4d7a34", "#5a8a3b"],
+    "bloom": ["#d8402f", "#f2c230", "#e77fa4", "#f4f0e2", "#a678d0"], "cloth": ["#e2ad3a", "#c4553f", "#6fa8a0", "#efe6d2", "#d8743a", "#3f7a8a"], "second": "#f6efde",
+    "crate": ["#a57d50", "#b98f5e"], "cooler": ["#c8402f", "#2f6aa0", "#e9e6dc"], "hay": "#cfaa55", "band": "#a07c34", "plank": ["#8d6a4a", "#a08663", "#75573d"], "pallet": ["#9a7a55", "#86684a"],
+    "weeds": ["#7f9446", "#99954c", "#6a8638"], "tuft": ["#8a8d45", "#a39a52"], "wire": "#2b2d32", "bulb": "#ffe3a0", "out": "#6e675a", "flag": [["#b8402f", "#f2dba6"], ["#24507a", "#f4d35e"], ["#3a7442", "#f6e9b8"], ["#7b5aa0", "#f2c1d3"]]
+  }
+}

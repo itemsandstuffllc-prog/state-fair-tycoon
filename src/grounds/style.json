@@ -72,5 +72,16 @@
     "tower": { "wide": 6, "high": 3.6, "y": 36.4 }, "slide": { "wide": 11.4, "high": 2.8, "over": 4.6, "ahead": 1.2 }
   },
   "lamps": { "every": 30, "side": 6.2, "high": 4.6, "reach": 15 },
+  "roofs": {
+    "seam": { "every": 2.6, "wide": 0.14, "ink": "#3c434a", "share": 0.34 },
+    "cap": { "wide": 0.7, "piece": 6 },
+    "light": { "every": 11, "wide": 2.2, "deep": 5, "color": "#e9dcae", "plain": "#a9c3c8" },
+    "vent": { "every": 14, "color": "#8b9297" },
+    "patch": { "every": 420, "colors": ["#b9bec1", "#7f8588", "#a3643f", "#c9c4b6", "#6f6a63"] },
+    "rust": { "every": 150, "color": "#8f5230" },
+    "monitor": { "wide": 5, "high": 1.9, "share": 0.72 },
+    "bays": { "count": 4, "rise": 2.2, "in": 1.4 },
+    "porch": { "wide": 7, "deep": 2.6, "at": 3.5, "door": 3.6, "high": 2.8, "color": "#f1ede2", "dark": "#4b4038" }
+  },
   "fence": { "every": 4, "high": 1.7, "gateGap": 9, "color": "#3a4048" }
 }

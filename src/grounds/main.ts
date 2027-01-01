@@ -25,7 +25,8 @@ import { Walks, zoneIndex } from '../crowd/walk.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
 import { mark, openChoices } from './choices.ts';
-import { wayOut, withPlots, withStalls } from './layout.ts';
+import { furnish } from './furnish.ts';
+import { furnitureOf, wayOut, withPlots, withStalls } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
 import { pressedAt, targetsOf } from './press.ts';
@@ -37,6 +38,7 @@ import type { Place } from './places.ts';
 import { boxOf, centroid, inside } from './shapes.ts';
 import { ClosingShow } from './show.ts';
 import { STANDS, STYLE } from './style.ts';
+import { lotsWorn, tracksOf } from './wear.ts';
 import { World } from './world.ts';
 import type { Cost } from './world.ts';
 import data from './map.json';
@@ -142,8 +144,7 @@ async function setGuests(setting: GuestSetting): Promise<void> {
     if (guests !== setting) return;
   }
   const level = crowd, most = CROWD.levels[level], { seed } = asked.settings;
-  walks ??= new Walks(map, gradeOf, (i) => onLot[i]?.category ?? 0);
-  people = setting === 'realistic' ? new RealPeople(new Crowd(walks, most, seed, () => folkMaker(seed)), level, wardrobe!, seed) : new People(new Crowd(walks, most, seed), level);
+  people = setting === 'realistic' ? new RealPeople(new Crowd(walks!, most, seed, () => folkMaker(seed)), level, wardrobe!, seed) : new People(new Crowd(walks!, most, seed), level);
   world.setPeople(people);
   stale = true;
 }
@@ -152,7 +153,8 @@ async function setGuests(setting: GuestSetting): Promise<void> {
 function setCrowd(level: Graphics['crowd']): void {
   crowd = level;
   mark('crowd', level);
-  if (world) world.lotCards = (level === 'none' ? levelFor(touch) : level) !== 'low';
+  const shown = level === 'none' ? levelFor(touch) : level;
+  if (world) world.detail = shown === 'low' ? 0 : shown === 'medium' ? 1 : 2;
   void setGuests(guests);
 }
 
@@ -475,7 +477,10 @@ function fail(text: string): void { get('notice').textContent = text; get('notic
 /** Builds the fair once the page has had a chance to draw. */
 function open(): void {
   try {
-    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeOf, onLot);
+    // Where people walk decides where the ground is worn and where things may stand, so it is worked out first.
+    walks = new Walks(map, gradeOf, (i) => onLot[i]?.category ?? 0);
+    const worn = asked.settings.start === 'rundown';
+    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeOf, onLot, { worn, tracks: tracksOf(walks), plan: furnish(map, walks, CROWD.ground.body, worn, lotsWorn(map, gradeOf), furnitureOf(map).lamps) });
   } catch (error) {
     console.error(error);
     labels.hidden = true;

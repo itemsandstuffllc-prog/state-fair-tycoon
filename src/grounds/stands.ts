@@ -1,6 +1,7 @@
 import { place } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import { mixColors } from './ground.ts';
+import type { Point } from './map.ts';
 import type { Copy } from './layout.ts';
 import { bothSides, signFace, signQuad } from './signs.ts';
 import { drawHut, isHut } from './huts.ts';
@@ -138,6 +139,13 @@ function stepFor(length: number): number {
   return step;
 }
 
+/** What lies before the counter: nothing at a stand in poor repair, a plain mat at a fair one, stripes at a good one and a tiled floor at the best. It is flat, so people stand on it. */
+function drawMat(p: Pick<Parts, 'solid'>, { type, grade, main }: StandLook): void {
+  if (grade === 1) return;
+  const { from, deep, share, tiles, high, pale } = STANDS.mats, { wide } = (STANDS.ground as Record<string, { wide: number }>)[type]!, z = (STANDS.cards as unknown as Record<string, number[]>)[type]![2]! + from, w = wide * share, across = grade === 2 ? 1 : tiles, down = grade === 4 ? 2 : 1;
+  for (let i = 0; i < across; i++) for (let k = 0; k < down; k++) { const a = -w / 2 + (w * i) / across, b = a + w / across, c = z + (deep * k) / down, d = c + deep / down; p.solid.sheet([[a, c], [b, c], [b, d], [a, d]], high, (i + k) % 2 ? pale : mixColors(main, '#1c1a1a', 0.12)); }
+}
+
 /** Draws one stand of any type, sign and grade round its own middle, with its counter toward +z and its name on its sign. */
 export function drawStand(p: Parts, look: StandLook, size = 1, words = ''): void {
   const spot = (STANDS.types as unknown as Record<string, SignSpot>)[look.type]!, { type } = look;
@@ -147,18 +155,52 @@ export function drawStand(p: Parts, look: StandLook, size = 1, words = ''): void
   }, STANDS.scale * size);
 }
 
-/** Marks out a lot that nobody has taken: worn ground with a line round it and a peg at each corner. */
+/** Marks out a lot that nobody has taken: a broken line round its bare ground, worn thin by feet, and a peg at each corner. The bare ground itself is in wear.ts. */
 export function drawEmptyLot(p: Pick<Parts, 'solid'>, size = 1): void {
-  const { wide, deep, line, peg, high, ground, ink, wood } = STANDS.empty, w = (wide * size) / 2, d = (deep * size) / 2, m = p.solid;
-  m.sheet([[-w, -d], [w, -d], [w, d], [-w, d]], high, ground);
-  for (const s of [-1, 1]) { m.sheet([[-w, s * d - line], [w, s * d - line], [w, s * d + line], [-w, s * d + line]], high * 1.5, ink); m.sheet([[s * w - line, -d], [s * w + line, -d], [s * w + line, d], [s * w - line, d]], high * 1.5, ink); }
+  const { wide, deep, line, peg, high, dashes, gap, ink, wood } = STANDS.empty, w = (wide * size) / 2, d = (deep * size) / 2, m = p.solid;
+  const dash = (half: number, k: number): [number, number] => { const step = (half * 2) / dashes, from = -half + step * k; return [from + step * gap * 0.5, from + step * (1 - gap * 0.5)]; };
+  for (const s of [-1, 1]) for (let k = 0; k < dashes; k++) { const [a, b] = dash(w, k), [e, f] = dash(d, k); m.sheet([[a, s * d - line], [b, s * d - line], [b, s * d + line], [a, s * d + line]], high, ink); m.sheet([[s * w - line, e], [s * w + line, e], [s * w + line, f], [s * w - line, f]], high, ink); }
   for (const x of [-w, w]) for (const z of [-d, d]) m.box(peg, peg * 4, peg, x, 0, z, wood);
 }
 
-/** Draws all the stands. Their number in the list picks their looks, and their names where `signs` gives none. A lot without a grade stands empty. */
-export function drawStands(p: Parts, stands: readonly Copy[], names: readonly { sign: string; grade: number }[] = [], gradeOf: GradeOf = plainGrade, signs?: OnLot): void {
+/** Where the board of an empty lot stands, in the lot's own terms, and its turn: at the back, or down one side where its words would else look away from the camera, which starts from the south or the north. */
+function boardSpot(turn: number): { u: number; v: number; turn: number } { const { wide, deep, board } = STANDS.empty; return Math.abs(Math.cos(turn)) > 0.7 ? { u: 0, v: board.in - deep / 2, turn: 0 } : { u: (board.in - wide / 2) * Math.sign(Math.sin(turn)), v: 0, turn: Math.PI / 2 }; }
+
+/** The foot of the board on an empty lot, from one end to the other, on the ground of the fair. */
+export function boardOn({ x, z, turn, scale = 1 }: Copy): [Point, Point] {
+  const at = boardSpot(turn), half = (STANDS.empty.board.wide / 2) * scale, c = Math.cos(turn), s = Math.sin(turn), u = at.u * scale, v = at.v * scale, a = Math.cos(turn + at.turn) * half, b = Math.sin(turn + at.turn) * half, mx = x + u * c + v * s, mz = z - u * s + v * c;
+  return [[mx - a, mz + b], [mx + a, mz - b]];
+}
+
+/** What the board on an empty lot says: its name and a line under it. The words live in labels.ts. */
+export interface BoardWords { name: string; line: string }
+
+/** Draws the board of an empty lot round the board's own foot: that it is open, what it is for and its number, the same on both sides. */
+export function drawLotBoard(p: Pick<Parts, 'solid' | 'signs'>, number: number, size = 1, words: BoardWords = { name: '', line: '' }): void {
+  const { board } = STANDS.empty, { wide, high, low, thick, frame, face, ink, small, post, edge, share } = board, m = p.solid, k = size;
+  p.signs.at(0, 0, 0, 0, () => m.at(0, 0, 0, 0, () => {
+    const z = 0, tall = high - edge * 2, w = wide - edge * 2, side = tall * share, figures = [...String(number)], each = Math.min(0.62 * side, (side * 1.2) / figures.length), room = side * 1.3, x = -room / 2;
+    for (const u of [-0.34, 0.34]) m.box(post, low + high * 0.9, post, u * wide, 0, z - thick, STANDS.wood);
+    m.box(wide, high, thick, 0, low, z, frame);
+    bothSides(p, ' ', { wide: w, high: tall, y: low + edge, z, off: thick / 2 + 0.012, ink, ground: face, lines: 1 });
+    for (const back of [false, true]) {
+      const f = back ? -1 : 1, at = { z: z + f * (thick / 2 + 0.03), ground: face, lines: 1, back };
+      if (words.name) signFace(p, words.name, { ...at, wide: w - room - 0.1, high: tall * 0.54, x: f * x, y: low + edge + tall * 0.42, ink });
+      if (words.line) signFace(p, words.line, { ...at, wide: w - room - 0.1, high: tall * 0.3, x: f * x, y: low + edge + tall * 0.08, ink: small });
+      figures.forEach((n, i) => signFace(p, n, { ...at, wide: each, high: side, x: f * (w / 2 - room / 2 + (i - (figures.length - 1) / 2) * each), y: low + edge + (tall - side) / 2, ink: face, ground: frame }));
+    }
+  }, k), k);
+}
+
+/** Lays the mats before the counters of all the stands. An open lot has none. */
+export function drawMats(p: Parts, stands: readonly Copy[], gradeOf: GradeOf = plainGrade): void {
+  stands.forEach((s, i) => { const grade = gradeOf(i); if (grade !== null) place(p, s.x, 0, s.z, s.turn, () => drawMat(p, standLook(i, grade)), STANDS.scale * (s.scale ?? 1)); });
+}
+
+/** Draws all the stands. Their number in the list picks their looks, and their names where `signs` gives none. A lot without a grade stands empty, with a board that carries the given words. */
+export function drawStands(p: Parts, stands: readonly Copy[], names: readonly { sign: string; grade: number }[] = [], gradeOf: GradeOf = plainGrade, signs?: OnLot, board?: BoardWords): void {
   stands.forEach((s, i) => {
     const grade = gradeOf(i);
-    place(p, s.x, 0, s.z, s.turn, () => { if (grade === null) drawEmptyLot(p, s.scale); else drawStand(p, standLook(i, grade), s.scale, signs ? signs[i]?.sign : standName(i, grade, names)); });
+    place(p, s.x, 0, s.z, s.turn, () => { if (grade === null) { const b = boardSpot(s.turn), k = s.scale ?? 1; drawEmptyLot(p, k); place(p, b.u * k, 0, b.v * k, b.turn, () => drawLotBoard(p, i + 1, k, board)); } else drawStand(p, standLook(i, grade), s.scale, signs ? signs[i]?.sign : standName(i, grade, names)); });
   });
 }

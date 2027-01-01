@@ -2,7 +2,8 @@ import { parkedCarts } from '../grounds/carts.ts';
 import { stallGround } from '../grounds/games.ts';
 import { dairyOutside } from '../grounds/dairy-plan.ts';
 import { glasshousesOf } from '../grounds/glasshouse-plan.ts';
-import { boothsOf, furnitureOf, servicesOf, slideOf, stallsOf, standsOf, wayOut, yardsOf } from '../grounds/layout.ts';
+import furnishing from '../grounds/furnish.json';
+import { boothsOf, furnitureOf, islandsOf, servicesOf, slideOf, stallsOf, standsOf, wayOut, yardsOf } from '../grounds/layout.ts';
 import type { Copy } from '../grounds/layout.ts';
 import { mainWays } from '../grounds/map.ts';
 import type { GroundsMap, Point } from '../grounds/map.ts';
@@ -10,7 +11,7 @@ import { cornersOf } from '../grounds/pens.ts';
 import { LANDMARK_CAROUSEL } from '../grounds/rides.ts';
 import { plainBricksOf, showcasesOf } from '../grounds/showcase-plan.ts';
 import { closed, grow, inside, nearestOn, pointAlong, lengthOf, turnTo } from '../grounds/shapes.ts';
-import { plainGrade, standGround, standLook } from '../grounds/stands.ts';
+import { boardOn, plainGrade, standGround, standLook } from '../grounds/stands.ts';
 import type { Grade, GradeOf } from '../grounds/stands.ts';
 import { STANDS, STYLE } from '../grounds/style.ts';
 import { CROWD } from './settings.ts';
@@ -28,7 +29,7 @@ export function standsIn(map: GroundsMap, gradeOf: GradeOf = plainGrade): Stand[
   let index = 0;
   return map.foodLots.flatMap((row) => standsOf(row, map).flatMap((s): Stand[] => {
     const at = index++, grade = gradeOf(at);
-    // Guests may walk over an empty lot.
+    // Guests may walk over an empty lot, but not through its board.
     if (grade === null) return [];
     const k = s.scale ?? 1, { wide, back, front } = standGround(standLook(at, grade).type);
     return [{ x: s.x, z: s.z, turn: s.turn, scale: STANDS.scale * k, row: row.id, zone: row.zone ?? '', wide: wide * k, back: back * k, front: front * k, index: at, grade }];
@@ -54,6 +55,8 @@ export function solidsOf(map: GroundsMap, gradeOf: GradeOf = plainGrade): Solids
   for (const b of map.buildings) ring(b.polygon, b.kind === 'stage' ? 'stage' : 'building', 0.2);
   for (const w of map.water) ring(w.polygon, 'water', B.water);
   for (const t of standsIn(map, gradeOf)) ring(patch(t.x, t.z, t.turn, t.wide, t.back, t.front), 'stand');
+  let lot = 0;
+  for (const row of map.foodLots) for (const t of standsOf(row, map)) if (gradeOf(lot++) === null) s.lines.push({ line: boardOn(t), r: B.board, what: 'board' });
   for (const row of map.merchandise) for (const b of boothsOf(row, map)) ring(patch(b.x, b.z, b.turn, B.booth, -B.booth / 2, B.booth / 2), 'booth');
   for (const t of stallsOf(map)) { const { wide, back, front } = stallGround(t.kind); ring(patch(t.x, t.z, t.turn, wide, back, front), 'stall'); }
   for (const h of servicesOf(map)) if (!h.indoors) ring(h.kind === 'restroom' ? patch(h.at[0], h.at[1], h.turn, B.restroom.wide, B.restroom.back, B.restroom.front) : patch(h.at[0], h.at[1], h.turn, B.hut, -B.hut / 2, B.hut / 2), 'hut');
@@ -99,6 +102,7 @@ export function solidsOf(map: GroundsMap, gradeOf: GradeOf = plainGrade): Solids
   for (const f of [...fences.fair, ...fences.plots]) s.lines.push({ line: panel(f), r: B.fence, what: 'fence' });
   for (const t of [...trees.oaks, ...trees.pines]) round([t.x, t.z], B.tree, 'tree');
   for (const l of lamps) round(l, B.lamp, 'lamp');
+  for (const l of islandsOf(map)) round(l, furnishing.islands.room, 'island');
   for (const c of parkedCarts(map)) round([c.x, c.z], B.cart, 'cart');
   return s;
 }

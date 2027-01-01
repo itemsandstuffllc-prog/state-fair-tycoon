@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, Mesh, MeshBasicMaterial, Object3D, OrthographicCamera, PCFShadowMap, Points, SRGBColorSpace, Scene, Vector3, WebGLRenderer } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, Object3D, OrthographicCamera, PCFShadowMap, Points, RedFormat, RepeatWrapping, SRGBColorSpace, Scene, Vector3, WebGLRenderer } from 'three';
 import type { Material } from 'three';
 import { coversOf, dryInto } from '../crowd/cover.ts';
 import { stillLight } from '../day/light.ts';
@@ -15,7 +15,7 @@ import { drawStalls } from './games.ts';
 import { glasshouseLights } from './glasshouse-plan.ts';
 import { Flock } from './flock.ts';
 import { groundLayers, lightField, nightLights, strip } from './ground.ts';
-import { boothsOf, furnitureOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
+import { boothsOf, furnitureOf, islandsOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
 import type { Guests } from './people.ts';
@@ -23,12 +23,15 @@ import { StageLights, driftLights, stageLight, standingLights, stripGeometry, st
 import { drawBooths } from './market.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
 import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
+import { EMPTY_LOT } from '../labels.ts';
+import type { Plan } from './furnish.ts';
 import { Model } from './model.ts';
 import { Movers } from './movers.ts';
 import { animalsIn } from './pens.ts';
 import type { AnimalSetting } from './pens.ts';
 import { markersOf } from './places.ts';
 import { RAIN, Rain } from './rain.ts';
+import { drawFine, drawIslands, drawProps, spanLights } from './props.ts';
 import { drawRides } from './rides.ts';
 import { StageRoofs, roofedStages } from './roofs.ts';
 import { StageTrees } from './stage-trees.ts';
@@ -43,9 +46,14 @@ import { ringOf } from './press.ts';
 import type { Target } from './press.ts';
 import { closed } from './shapes.ts';
 import { showcaseLamps, showcaseLights } from './showcase-plan.ts';
-import { drawStands, plainGrade } from './stands.ts';
+import { drawMats, drawStands, plainGrade } from './stands.ts';
 import type { GradeOf, OnLot } from './stands.ts';
 import { STANDS, STYLE } from './style.ts';
+import { WEAR, crackPicture, flawsOf, lotsWorn, wearField, withFlaws } from './wear.ts';
+import type { Trodden } from './wear.ts';
+
+/** What a page knows of the fair's state: whether it is in poor repair, where feet have made tracks, and what stands between the stands. */
+export interface Scenery { worn: boolean; tracks: Trodden['tracks']; plan?: Plan }
 
 /** What the last drawing took. */
 export interface Cost { calls: number; triangles: number }
@@ -82,8 +90,9 @@ export class World {
   private readonly play: StallPlay;
   /** The painted signs, and how much of them there is without the lot cards, which come last. */
   private readonly signs: { geometry: BufferGeometry; plain: number };
-  /** Whether the lot number cards may show. They are too small to read at the low setting. */
-  lotCards = true;
+  /** What stands between the stands, and the small and hanging things, which only the high settings show. */
+  private things: { props: Mesh | null; large: number; fine: Mesh[] } = { props: null, large: 0, fine: [] };
+  private shown = 2;
   private shadow = { x: Infinity, z: 0, reach: 0 };
   /** Where the sun stands, one long. */
   private readonly from = new Vector3(0, 1, 0);
@@ -121,7 +130,7 @@ export class World {
   private readonly changed = (): void => this.onChange();
 
   /** Builds everything from a map in scene units, with the stands of a fair on their lots when it is given them. Throws when the browser has no WebGL. */
-  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'realistic', seed?: number, gradeOf: GradeOf = plainGrade, onLot?: OnLot) {
+  constructor(canvas: HTMLCanvasElement, map: GroundsMap, touch: boolean, setting: AnimalSetting = 'realistic', seed?: number, gradeOf: GradeOf = plainGrade, onLot?: OnLot, scene: Scenery = { worn: false, tracks: [] }) {
     this.map = map;
     this.seed = seed;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -135,7 +144,7 @@ export class World {
 
     const { rides, lamps, trees, fences } = furnitureOf(map);
     const parts = newParts();
-    drawBuildings(parts, map);
+    drawBuildings(parts, map, scene.worn);
     drawGates(parts, map);
     drawSpots(parts, map);
     drawRides(parts, rides);
@@ -147,10 +156,17 @@ export class World {
     const stalls = stallsOf(map);
     drawStalls(parts, stalls, map.signs?.games);
     drawYards(parts, yardsOf(map));
+    drawIslands(parts, islandsOf(map), scene.worn);
     drawMarquees(parts, marqueesOf(map, rides));
     for (const c of parkedCarts(map)) parts.solid.at(c.x, 0, c.z, c.turn, () => drawCart(parts.solid, c));
 
-    const layers = groundLayers(map), ground = this.add([...layers.map((l) => l.model)], material('ground'), false, layers);
+    const plain = groundLayers(map), layers = withFlaws(plain, flawsOf(map, scene.worn)), ground = this.add([...layers.map((l) => l.model)], material('ground'), false, layers);
+    const wear = wearField(map, plain, { ...scene, lots: lotsWorn(map, gradeOf), trees: [...trees.oaks, ...trees.pines] });
+    const worn = shared.wear.value = new DataTexture(wear.bytes, wear.columns, wear.rows), cracks = shared.cracks.value = new DataTexture(crackPicture(), WEAR.cracks.size, WEAR.cracks.size, RedFormat);
+    worn.magFilter = worn.minFilter = LinearFilter;
+    Object.assign(cracks, { wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4 });
+    worn.needsUpdate = cracks.needsUpdate = true;
+    shared.worn.value = scene.worn ? 1 : 0;
     ground.renderOrder = -1;
     const solid = this.solid = material('solid', { wet: true }), glow = material('glow');
     this.add([parts.solid], solid);
@@ -163,7 +179,8 @@ export class World {
     const stands = map.foodLots.flatMap((r) => standsOf(r, map)), booths = map.merchandise.flatMap((r) => boothsOf(r, map)), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
     // The stands are a mesh of their own, so a change of grade will only build them again.
     const kit = newParts();
-    drawStands(kit, stands, map.signs?.stands, gradeOf, onLot);
+    drawStands(kit, stands, map.signs?.stands, gradeOf, onLot, EMPTY_LOT);
+    drawMats(kit, stands, gradeOf);
     drawBooths(kit, booths, gradeOf, stands.length);
     const row = new Mesh(kitGeometry(kit), material('mixed'));
     row.castShadow = row.receiveShadow = true;
@@ -172,10 +189,10 @@ export class World {
     // Every lettered sign shares one picture.
     parts.signs.points.push(...kit.signs.points);
     parts.signs.colors.push(...kit.signs.colors);
-    const plain = parts.signs.colors.length;
+    const unnumbered = parts.signs.colors.length;
     drawLotCards(parts, lotsOf(map, gradeOf));
     const { geometry, texture: painted } = signSheet(parts.signs, touch, this.renderer.capabilities.getMaxAnisotropy()), signs = new Mesh(geometry, signMaterial(painted));
-    this.signs = { geometry, plain };
+    this.signs = { geometry, plain: unnumbered };
     // The boards behind the words are solid and cast the shadow.
     signs.receiveShadow = true;
     signs.frustumCulled = false;
@@ -185,8 +202,18 @@ export class World {
     this.groves = { oak: this.copy(COPIES.oak(), leaf, trees.oaks), pine: this.copy(COPIES.pine(), leaf, trees.pines) };
     this.stageTrees = new StageTrees(roofedStages(map), { oak: trees.oaks, pine: trees.pines }, STYLE.camera);
     this.scene.add(this.stageTrees.mesh);
+    // A tree that can fade before a stage keeps its plain crown.
+    const fading = new Set(this.stageTrees.trees.flatMap((q) => (q.kind === 'oak' ? [q.index] : []))), lobes = this.copy(COPIES.oakLobes(), leaf, trees.oaks.filter((_, i) => !fading.has(i)));
     this.copy(COPIES.lamp(), solid, posts);
-    this.copy(COPIES.lampLight(), glow, posts, false);
+    const dark = scene.plan?.dark ?? new Set<number>();
+    this.copy(COPIES.lampLight(), glow, posts.filter((_, i) => !dark.has(i)), false);
+    if (scene.plan) {
+      const props = newParts(), fine = newParts();
+      drawProps(props, scene.plan, scene.worn);
+      drawFine(fine, scene.plan, lamps, scene.worn);
+      // The small things come last in one mesh with the larger ones, so a level can stop before them.
+      this.things = { props: this.add([props.solid, fine.solid], solid), large: props.solid.triangles * 3, fine: [this.add([fine.glow], glow, false), lobes] };
+    }
     this.copy(COPIES.fence(), solid, fences.fair);
     this.copy(COPIES.rail(), solid, fences.plots);
     const named = markersOf(map, roofTop, STYLE.markerHeights, STYLE.markerHeights.low), served = serviceMarks(map, services, roofTop), { mark, markSize } = STYLE.services;
@@ -203,13 +230,13 @@ export class World {
     this.pose(0);
 
     const spots = new BufferGeometry();
-    spots.setAttribute('position', new BufferAttribute(new Float32Array([...lamps.map(([x, z]) => [x, STYLE.lamps.high + 0.3, z]), ...showcaseLamps(map)].flat()), 3));
+    spots.setAttribute('position', new BufferAttribute(new Float32Array([...lamps.filter((_, i) => !dark.has(i)).map(([x, z]) => [x, STYLE.lamps.high + 0.3, z]), ...showcaseLamps(map)].flat()), 3));
     this.halos = new Points(spots, haloMaterial());
     this.halos.frustumCulled = false;
     this.scene.add(this.halos);
 
     const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
-    const field = lightField([...glasshouseLights(map), ...showcaseLights(map), ...nightLights(map, lamps, [...stands.filter((_, i) => gradeOf(i) !== null), ...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows);
+    const field = lightField([...glasshouseLights(map), ...showcaseLights(map), ...spanLights(scene.plan, lamps, scene.worn), ...nightLights(map, lamps.filter((_, i) => !dark.has(i)), [...stands.filter((_, i) => gradeOf(i) !== null), ...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows);
     dryInto(field, coversOf(map, gradeOf).flatMap((c) => (c.dry ? [c.dry] : [])), { width, height }, columns, rows);
     const texture = new DataTexture(field, columns, rows);
     texture.magFilter = texture.minFilter = LinearFilter;
@@ -272,6 +299,16 @@ export class World {
     if (this.people) { this.scene.remove(...this.people.meshes); this.people.dispose(); }
     this.people = people;
     this.scene.add(...people.meshes);
+  }
+
+  /** Sets how much detail is drawn: 0 leaves out the cards on the lots, all that stands between the stands and the cracks in the paving, and 1 the small and hanging things. */
+  set detail(detail: 0 | 1 | 2) {
+    if (this.shown !== detail) this.shadow = { x: Infinity, z: 0, reach: 0 };
+    this.shown = detail;
+    const { props, large } = this.things;
+    if (props) { props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large); }
+    for (const mesh of this.things.fine) mesh.visible = detail > 1;
+    shared.fine.value = detail > 0 ? 1 : 0;
   }
 
   /** Puts everything that moves where it is at a second. The still parts of the fair are not touched. Held still, the animals stand or eat instead of stopping in mid step. */
@@ -396,7 +433,7 @@ export class World {
     if (close) this.flock?.pose(this.seconds, seenBy(view, screen, s), this.from, shared.night.value > 0.5, this.still);
     else this.flock?.hide();
     this.play.pose(this.seconds, this.still, seenBy(view, screen, s));
-    this.signs.geometry.setDrawRange(0, this.lotCards && view.height < STANDS.card.near ? Infinity : this.signs.plain);
+    this.signs.geometry.setDrawRange(0, this.shown > 0 && view.height < STANDS.card.near ? Infinity : this.signs.plain);
     this.lightStages();
     const start = performance.now();
     this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds, this.seconds);

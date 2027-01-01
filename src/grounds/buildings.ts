@@ -5,8 +5,10 @@ import type { Building, GroundsMap, Point } from './map.ts';
 import { Model, foldedRing, heightIn } from './model.ts';
 import type { Profile } from './model.ts';
 import { isOpenBarn } from './pens.ts';
+import { bays, dressRoof, monitors, porch } from './roof-dress.ts';
 import { boxOf, grow, inside, intoBox, nearestOn, outward, random } from './shapes.ts';
 import type { Box } from './shapes.ts';
+import { signFace } from './signs.ts';
 import { massOf } from './style.ts';
 import type { Mass } from './style.ts';
 import { drawPlainBrick, drawShowcase } from './showcase.ts';
@@ -100,7 +102,7 @@ export function sideFacing(box: Box, to: Point): 0 | 1 | 2 | 3 {
   return Math.abs(v) / box.width > Math.abs(u) / box.length ? (v > 0 ? 0 : 2) : u > 0 ? 1 : 3;
 }
 
-const EXTRAS: Record<string, (p: Parts, box: Box, m: Mass, front: 0 | 1 | 2 | 3) => void> = {
+const EXTRAS: Record<string, (p: Parts, box: Box, m: Mass, front: 0 | 1 | 2 | 3, name: string) => void> = {
   // Three red caps along the ridge and a white canopy at the doors.
   'concert-hall': (p, box, m, front) => {
     for (const k of [-0.3, 0, 0.3]) cupola(p, box.length * k, m.height + m.rise - 0.8, 0, 4.4, '#d9dcdd', '#c2352b', '#c2352b');
@@ -129,7 +131,7 @@ const EXTRAS: Record<string, (p: Parts, box: Box, m: Mass, front: 0 | 1 | 2 | 3)
       p.glow.box(27, 0.35, 0.25, 0, 9.2, 9.05, '#ffe6b0');
     });
     const r = random(5);
-    for (let i = 0; i < 22; i++) p.solid.box(2 + r() * 4, 1.2 + r() * 1.6, 2 + r() * 3, (r() - 0.5) * box.length * 0.86, m.height + 0.6, (r() - 0.5) * box.width * 0.86, i % 3 ? '#a8adb0' : '#8d9296');
+    for (let i = 0; i < 22; i++) p.solid.box(2 + r() * 4, 1.2 + r() * 1.6, 2 + r() * 3, (r() - 0.5) * box.length * 0.86, m.height + 1.7, (r() - 0.5) * box.width * 0.86, i % 3 ? '#a8adb0' : '#8d9296');
   },
   // Two square brick piers with stepped tops either side of a tall doorway.
   'brick-arena': (p, box, m, front) => {
@@ -148,12 +150,13 @@ const EXTRAS: Record<string, (p: Parts, box: Box, m: Mass, front: 0 | 1 | 2 | 3)
     for (const side of [1, 3] as const) onSide(p, box, side, () => { p.solid.box(6, 4.6, 0.3, 0, 0, 0.1, m.doors ?? m.wall); p.solid.box(6.8, 0.4, 0.5, 0, 4.6, 0.15, m.trim ?? m.wall); });
   },
   // Open sides on posts, a row of turrets along the roof, and an entrance block with two towers.
-  'historic-open-pavilion': (p, box, m) => {
+  'historic-open-pavilion': (p, box, m, _front, name) => {
     for (let x = -box.length / 2 + 7; x < box.length / 2 - 4; x += 10.5) if (Math.abs(x) > 11) cupola(p, x, m.height + m.rise - 0.7, 0, 1.9, '#f1ede2', '#1f5a5c', '#c2352b');
     onSide(p, box, 0, () => {
       p.solid.box(18, 4.2, 8, 0, 4.2, 1, '#f1ede2');
       for (const x of [-8.4, -3, 3, 8.4]) p.solid.box(0.7, 4.2, 0.7, x, 0, 4.6, '#1f5a5c');
       p.solid.box(18.3, 0.5, 8.3, 0, 4, 1, '#1f5a5c');
+      signFace(p, name, { wide: 11, high: 1.5, y: 8.75, z: 5.47, ink: '#f1ede2', ground: '#1f5a5c', edge: '#f1ede2', lines: 1 });
       for (let i = 0; i < 5; i++) { p.glass.box(1.6, 2, 0.1, -5 + i * 2.5, 5.4, 5.03, '#ffd48a'); p.solid.box(1.9, 0.25, 0.2, -5 + i * 2.5, 5.1, 5.05, '#8c2f2a'); }
       // The gable over the entrance.
       p.solid.tri([-9.6, 8.4, 5.4], [9.6, 8.4, 5.4], [0, 13, 5.4], '#8c2f2a');
@@ -171,20 +174,32 @@ const EXTRAS: Record<string, (p: Parts, box: Box, m: Mass, front: 0 | 1 | 2 | 3)
 };
 
 /** Draws one building. Toward is where its door should look, in scene units. */
-export function drawBuilding(p: Parts, b: Building, toward: Point): void {
+export function drawBuilding(p: Parts, b: Building, toward: Point, worn = false): void {
   const look = lookOf(b);
   if (look === 'dairy-barn') return drawDairy(p, b, toward);
   const m = massOf(b.kind, look), box = boxOf(b.polygon), ring = b.polygon.map((q) => intoBox(q, box)), front = sideFacing(box, toward);
   place(p, box.x, 0, box.z, box.turn, () => {
     if (look === 'open-ring') return drawRing(p, ring);
-    if (look === 'open-barn') return drawOpenBarn(p, b, box, m);
+    if (look === 'open-barn') { drawOpenBarn(p, b, box, m); return dress(p, ring, box, m, look, worn); }
     if (look === 'village') return drawVillage(p, ring);
     // services.ts draws this one, with its signs.
     if (look === 'restroom-block') return;
     if (b.kind === 'stage') return drawStage(p, box, front);
     if (look === 'historic-open-pavilion') { drawOpenHall(p, box, m); if (isOpenBarn(b)) drawPens(p, ring, b.id, random(b.id.length), true); } else drawMass(p, ring, box, m);
-    EXTRAS[look ?? b.kind]?.(p, box, m, front);
+    EXTRAS[look ?? b.kind]?.(p, box, m, front, b.name);
+    if (look !== 'office-block') dress(p, ring, box, m, look, worn);
+    if (isOpenBarn(b) || look === 'historic-open-pavilion' || b.kind === 'service') return;
+    // Doors where the crowd has them: one in front, and one on each side of a big hall. Some fronts are drawn with their own.
+    for (const side of [0, 1, 2, 3] as const) if ((side === front ? !EXTRAS[look ?? b.kind] || b.kind === 'barn' : box.length > 45) && !(b.kind === 'barn' && side % 2) && !(look === 'long-modern-hall' && side === 1)) porch(p, ring, side, m.cap);
   });
+}
+
+/** Lays the seams, the vents, the lights and at a worn fair the patches over a building's roof. Big halls get more: a raised strip of windows along the ridge, or a row of bays where the roof was a flat lid. */
+function dress(p: Parts, ring: readonly Point[], box: Box, m: Mass, look: string | undefined, worn: boolean): void {
+  if (look === 'vendor-hall') { const roof = bays(p, ring, box.width, m.height + 0.62, m.cap, m.wall); return dressRoof(p, roof.ring, roof.profile, m.cap, worn, { every: 2 }); }
+  const profile = roofProfile(m.roof, box.width, m.height + (m.roof === 'flat' ? 0.62 : 0), m.rise), eaves = m.roof === 'flat' ? grow(ring, -0.8) : grow(ring, m.over), raised = look === 'arched-shed' || look === 'long-modern-hall' || look === 'green-roof-arena';
+  dressRoof(p, eaves, profile, m.cap, worn, { vents: !raised && m.roof === 'arch' && look !== 'brick-arena', lights: !raised, clear: look !== 'open-barn' });
+  if (raised) monitors(p, box, profile, m.bands?.[0]?.[1] ?? m.wall, m.cap);
 }
 
 /** A roof on rows of posts, with a floor. */
@@ -235,12 +250,12 @@ function drawStage(p: Parts, box: Box, front: 0 | 1 | 2 | 3): void {
 }
 
 /** Draws every building. Doors look toward the nearest walkway, and rather to the food street when it is not much further. */
-export function drawBuildings(p: Parts, map: GroundsMap): void {
+export function drawBuildings(p: Parts, map: GroundsMap, worn = false): void {
   const halls = showcasesOf(map), plain = plainBricksOf(map);
   for (const b of map.buildings) {
     // These two need more of the map than their own outline.
     const hall = halls.find((h) => h.id === b.id), brick = plain.find((q) => q.id === b.id);
-    if (hall) drawShowcase(p, hall); else if (brick) drawPlainBrick(p, b, brick); else drawBuilding(p, b, doorSide(b, map));
+    if (hall) drawShowcase(p, hall); else if (brick) drawPlainBrick(p, b, brick); else drawBuilding(p, b, doorSide(b, map), worn);
   }
 }
 
