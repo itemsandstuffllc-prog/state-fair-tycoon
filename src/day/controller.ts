@@ -203,13 +203,17 @@ export class DayController {
 
   /**
    * Goes to 9:00 of a day and waits there. The days before it are played through first with every order that was given on them, and staff,
-   * officers and crews start with the player's changes. A day starts afresh, so its own orders and those of later days are gone, unless they are to be kept because the page's address
-   * brought them.
+   * officers and crews start with the player's changes. Going on to a later day keeps every order. Going back, or to the same day, starts that day afresh: its own
+   * orders are gone and those of the other days stay, unless they are all to be kept because the page's address brought them. Later orders about the list go
+   * too when that day had some: they name a place on the list, and it holds other things once the earlier ones are not done.
    */
   open(day: number, keep = false): void {
     // What was still waiting for its hour was ordered too.
-    if (day > this.day || keep) this.kept = this.orders;
-    if (!keep) this.kept = this.kept.filter((o) => o.day < day);
+    this.kept = this.orders;
+    if (!keep && day <= this.day) {
+      const list = this.kept.some((o) => o.day === day && isFaultOrder(o.order));
+      this.kept = this.kept.filter((o) => o.day < day || (o.day > day && !(list && isFaultOrder(o.order))));
+    }
     this.start(day);
   }
 
@@ -248,7 +252,7 @@ export class DayController {
     for (const { order } of due) this.wait(order);
   }
 
-  /** Puts the same day back to 9:00. */
+  /** Puts the same day back to 9:00 without its own orders. */
   again(): void { this.open(this.day); }
 
   /** Starts the clock, or lets it run on. */

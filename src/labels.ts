@@ -232,7 +232,7 @@ export const MOOD_LABELS = { calm: 'Calm', restless: 'Restless', tense: 'Tense',
 
 /** The words on the panels of a running day. */
 export const DAY_LABELS = {
-  controls: 'The day', pick: 'Pick a day', days: 'Days of the fair', again: 'Start this day again', againNote: 'Goes back to 9:00 and waits.', fresh: 'Picking a day drops the changes made on it and on later days. Those of the days before it hold.', play: 'Play', pause: 'Pause', speed: 'Speed',
+  controls: 'The day', pick: 'Pick a day', days: 'Days of the fair', again: 'Start this day again', againNote: 'Goes back to 9:00 and drops the changes made on this day. Later days keep theirs, but may need their To fix orders again.', fresh: 'Picking an earlier day drops the changes made on it. The other days keep theirs, but later ones may need their To fix orders again.', play: 'Play', pause: 'Pause', speed: 'Speed',
   hour: 'This hour', guests: 'Guests now', arrivals: 'Came this hour', satisfaction: 'Satisfaction', income: 'Money in', costs: 'Money out', net: 'Net so far',
   why: 'What moved the numbers', lines: 'Longest lines', noLines: 'No long lines.', moods: 'Mood tonight', close: 'Close', report: 'Day report',
   people: 'The people you see stand for a larger crowd. These numbers count everybody.',

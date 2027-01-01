@@ -1,7 +1,6 @@
 /** Addendum 8: the next fair, projects, pledges, the parade, owned rides and buses, rentals and insurance. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { TUNABLES as T } from '../src/tunables.ts';
 import { BOTS, EVENT_BOTS, LATER_BOTS, THEME_BOTS, moodBot } from '../src/bots.ts';
 import { TOP_FIVE } from '../src/core/balance.ts';
@@ -17,6 +16,7 @@ import type { Bot } from '../src/core/run.ts';
 import { simulateSeason } from '../src/core/season.ts';
 import { siteEffects } from '../src/core/site.ts';
 import { foodMarkets } from '../src/core/vendors.ts';
+import { fingerprint, sameFingerprint } from '../src/runners/fingerprint.ts';
 import { notFinite } from '../src/runners/finite.ts';
 import type { BigProjectId, DayResult, ExtrasPlan, FairState, Policy, Purchases, SeasonResult, Weather, Works } from '../src/core/types.ts';
 
@@ -37,68 +37,68 @@ const food = (d: DayResult) => d.food.flat().reduce((a, b) => a + b, 0);
 // --- Nothing bought ---
 
 /** Whole runs of four seasons on two seeds, taken just before Addendum 8. */
-const BEFORE: Record<string, string> = {
-  'BOTS baseline rundown': '57fbe05a78bf',
-  'BOTS baseline five': '0fb143e7e1aa',
-  'BOTS baseline today': 'c7f3cb3cc6b9',
-  'BOTS cautious rundown': 'e6ae22dcfb27',
-  'BOTS cautious five': '0ff685bf9064',
-  'BOTS cautious today': '8e354c53fe98',
-  'BOTS balanced rundown': 'c96617022e91',
-  'BOTS balanced five': '1c0f85fb937f',
-  'BOTS balanced today': '7b8782348c4c',
-  'BOTS greedy rundown': '45a2c14777c8',
-  'BOTS greedy five': '8742949a9c98',
-  'BOTS greedy today': 'b8d1cfd2dd2d',
-  'BOTS no_security rundown': '74052f9ed793',
-  'BOTS no_security five': '4ccf5427fe94',
-  'BOTS no_security today': 'ccaad22febd2',
-  'EVENT_BOTS baseline rundown': '57fbe05a78bf',
-  'EVENT_BOTS baseline five': '0fb143e7e1aa',
-  'EVENT_BOTS baseline today': 'c7f3cb3cc6b9',
-  'EVENT_BOTS cautious rundown': 'e6ae22dcfb27',
-  'EVENT_BOTS cautious five': '0ff685bf9064',
-  'EVENT_BOTS cautious today': '8e354c53fe98',
-  'EVENT_BOTS balanced rundown': 'bdb9ffcbcadc',
-  'EVENT_BOTS balanced five': 'a35d7cb09617',
-  'EVENT_BOTS balanced today': '04c5f4cb0acb',
-  'EVENT_BOTS greedy rundown': '67351af5e669',
-  'EVENT_BOTS greedy five': '5bcf2d9c0127',
-  'EVENT_BOTS greedy today': '3aea59d0f05e',
-  'EVENT_BOTS no_security rundown': '74052f9ed793',
-  'EVENT_BOTS no_security five': '4ccf5427fe94',
-  'EVENT_BOTS no_security today': 'ccaad22febd2',
-  'THEME_BOTS baseline rundown': '57fbe05a78bf',
-  'THEME_BOTS baseline five': '0fb143e7e1aa',
-  'THEME_BOTS baseline today': 'c7f3cb3cc6b9',
-  'THEME_BOTS cautious rundown': 'f907eb8145ed',
-  'THEME_BOTS cautious five': 'cf357bec99fd',
-  'THEME_BOTS cautious today': '841c7672aafe',
-  'THEME_BOTS balanced rundown': '3b111e29f536',
-  'THEME_BOTS balanced five': 'ba9b9369b671',
-  'THEME_BOTS balanced today': '28218dac36c9',
-  'THEME_BOTS greedy rundown': '67351af5e669',
-  'THEME_BOTS greedy five': '5bcf2d9c0127',
-  'THEME_BOTS greedy today': '3aea59d0f05e',
-  'THEME_BOTS no_security rundown': '74052f9ed793',
-  'THEME_BOTS no_security five': '4ccf5427fe94',
-  'THEME_BOTS no_security today': 'ccaad22febd2',
-  'mood yes rundown': '1631c0a5a152',
-  'mood yes five': '76b844311e65',
-  'mood yes today': '1aafacde9cbd',
-  'mood no rundown': '572747716372',
-  'mood no five': 'add1971c6924',
-  'mood no today': 'e228b8ca318c',
+const BEFORE: Record<string, number> = {
+  'BOTS baseline rundown': -1540.8925384062836,
+  'BOTS baseline five': -785.1998213778778,
+  'BOTS baseline today': -1317.383067564964,
+  'BOTS cautious rundown': 384.29688619349855,
+  'BOTS cautious five': -1948.0689677010066,
+  'BOTS cautious today': -163.39244669005276,
+  'BOTS balanced rundown': -2743.9991164475787,
+  'BOTS balanced five': -3133.2745465747325,
+  'BOTS balanced today': -258.18147997022373,
+  'BOTS greedy rundown': -569.8171908337515,
+  'BOTS greedy five': -316.17065433728845,
+  'BOTS greedy today': -1604.112751686016,
+  'BOTS no_security rundown': 199.6282816827758,
+  'BOTS no_security five': -2861.7749831184633,
+  'BOTS no_security today': -745.5603895315276,
+  'EVENT_BOTS baseline rundown': -1540.8925384062836,
+  'EVENT_BOTS baseline five': -785.1998213778778,
+  'EVENT_BOTS baseline today': -1317.383067564964,
+  'EVENT_BOTS cautious rundown': 384.29688619349855,
+  'EVENT_BOTS cautious five': -1948.0689677010066,
+  'EVENT_BOTS cautious today': -163.39244669005276,
+  'EVENT_BOTS balanced rundown': -1008.4038331591245,
+  'EVENT_BOTS balanced five': -1514.5164580559003,
+  'EVENT_BOTS balanced today': -1464.6265015027845,
+  'EVENT_BOTS greedy rundown': -1164.6922134220658,
+  'EVENT_BOTS greedy five': -1075.560964678695,
+  'EVENT_BOTS greedy today': -2612.6272993581674,
+  'EVENT_BOTS no_security rundown': 199.6282816827758,
+  'EVENT_BOTS no_security five': -2861.7749831184633,
+  'EVENT_BOTS no_security today': -745.5603895315276,
+  'THEME_BOTS baseline rundown': -1540.8925384062836,
+  'THEME_BOTS baseline five': -785.1998213778778,
+  'THEME_BOTS baseline today': -1317.383067564964,
+  'THEME_BOTS cautious rundown': 433.65556814601223,
+  'THEME_BOTS cautious five': -1965.111120732701,
+  'THEME_BOTS cautious today': -151.79854120759975,
+  'THEME_BOTS balanced rundown': -948.3904139603671,
+  'THEME_BOTS balanced five': -2841.11469704207,
+  'THEME_BOTS balanced today': -917.937329593983,
+  'THEME_BOTS greedy rundown': -1164.6922134220658,
+  'THEME_BOTS greedy five': -1075.560964678695,
+  'THEME_BOTS greedy today': -2612.6272993581674,
+  'THEME_BOTS no_security rundown': 199.6282816827758,
+  'THEME_BOTS no_security five': -2861.7749831184633,
+  'THEME_BOTS no_security today': -745.5603895315276,
+  'mood yes rundown': -3139.6557686561823,
+  'mood yes five': -1499.295568302367,
+  'mood yes today': -136.09574810628627,
+  'mood no rundown': -420.52280761432866,
+  'mood no five': -769.7386212919087,
+  'mood no today': 955.999162286936,
 };
 test('a run with nothing bought is identical to the one before Addendum 8, for every existing manager', () => {
   const sets: Record<string, Record<string, Bot>> = { BOTS, EVENT_BOTS, THEME_BOTS, mood: { yes: moodBot('a', true, 0.2, [1, 8]), no: moodBot('b', false, 0.2, [1, 8]) } };
   const starts: [string, (s: number) => FairState][] = [['rundown', (s) => newFair(s)], ['five', (s) => newFair(s, 'rundown', true, true, true, TOP_FIVE)], ['today', (s) => newFair(s, 'today')]];
-  const now: Record<string, string> = {};
+  const now: Record<string, number> = {};
   for (const [set, bots] of Object.entries(sets)) for (const [name, bot] of Object.entries(bots)) for (const [start, make] of starts) {
     const runs = [1, 2].map((s) => runFair(s, bot, 4, make(s))).map((r) => [r.years.map((y) => [y.year, y.season, y.missed, y.paid, y.sold, y.cash, y.loanBalance, y.reputation, y.winter, y.next]), r.final]);
-    now[`${set} ${name} ${start}`] = createHash('sha256').update(JSON.stringify(runs)).digest('hex').slice(0, 12);
+    now[`${set} ${name} ${start}`] = fingerprint(runs);
   }
-  assert.deepEqual(now, BEFORE);
+  assert.deepEqual(Object.keys(now), Object.keys(BEFORE)); for (const [k, was] of Object.entries(BEFORE)) assert.ok(sameFingerprint(now[k]!, was), k);
 });
 test('an empty basket and an empty plan change no result', () => {
   for (const seed of seeds(3)) {

@@ -174,12 +174,15 @@ export function runCalendarLab(n: number): Lab {
   return { tables: parts.flatMap((p) => p.tables), metrics: Object.assign({}, ...parts.map((p) => p.metrics)) };
 }
 
+/** The older goals can be measured in four pieces, one command each, because all of them together take over an hour, and several on a busy machine. Their numbers put together are those of a whole run. */
+export const GOAL_PIECES = ['levels', 'prices', 'cards', 'calendars'] as const;
+export type GoalPiece = (typeof GOAL_PIECES)[number];
 /** What the goals of Addenda 12 and 13 read, played by other rules, which have to hold the calendar rule, at both fairs unless `only` names one. The tables stay as this addendum left them. */
-export function runCalendarGoals(n: number, rules: readonly BalanceSwitch[], only?: StartKind): Record<string, number> {
+export function runCalendarGoals(n: number, rules: readonly BalanceSwitch[], pieces: readonly GoalPiece[] = GOAL_PIECES, only?: StartKind): Record<string, number> {
   const kept = [ON, OFF] as const;
   [ON, OFF] = [rules, rules.filter((r) => r !== CALENDAR_RULE)]; PLACES = BOTH.filter(([start]) => only === undefined || start === only);
   try {
-    const again = runLevelsLab(n, ON, only), parts = [cardsLab(n), daysLab(Math.min(n, 300)), choiceLab(Math.min(n, 300)), calendarsLab(n, TRIED.filter(([id]) => id === 'none' || id === 'own')), stillLab(Math.min(n, 40))];
-    return Object.assign({}, ...parts.map((p) => p.metrics), Object.fromEntries(Object.entries(again.metrics).map(([k, v]) => [`${AGAIN_MARK}${k}`, v])));
+    const parts = [...(pieces.includes('cards') ? [cardsLab(n)] : []), ...(pieces.includes('calendars') ? [daysLab(Math.min(n, 300)), choiceLab(Math.min(n, 300)), calendarsLab(n, TRIED.filter(([id]) => id === 'none' || id === 'own')), stillLab(Math.min(n, 40))] : [])], again = runLevelsLab(n, ON, pieces.filter((x) => x === 'levels' || x === 'prices'), only).metrics;
+    return Object.assign({}, ...parts.map((p) => p.metrics), Object.fromEntries(Object.entries(again).map(([k, v]) => [`${AGAIN_MARK}${k}`, v])));
   } finally { [ON, OFF] = kept; PLACES = BOTH; }
 }

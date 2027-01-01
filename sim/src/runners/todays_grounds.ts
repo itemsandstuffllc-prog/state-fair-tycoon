@@ -1,5 +1,4 @@
 /** Experiments 127 to 135 from Addendum 16: restrooms and shade that count at today's fair. No file access. */
-import { createHash } from 'node:crypto';
 import { BOTS } from '../bots.ts';
 import { RULES_BEFORE_TODAYS_GROUNDS, TODAYS_GROUNDS_RULE } from '../core/balance.ts';
 import { makeContext } from '../core/context.ts';
@@ -16,6 +15,7 @@ import { foodMarkets } from '../core/vendors.ts';
 import type { BalanceSwitch, DayResult, FairState, GroundsPart, Level, Policy, SeasonResult, StartKind } from '../core/types.ts';
 import { TUNABLES as T } from '../tunables.ts';
 import { avg } from './lab.ts';
+import { fingerprint, sameFingerprint } from './fingerprint.ts';
 import type { Cell, Lab, Table } from './lab.ts';
 import { mean, seeds, share } from './stats.ts';
 
@@ -131,41 +131,41 @@ function yearsLab(n: number): Part {
   ] };
 }
 
-/** Three seasons of each manager on five seeds without the rule, as the code played them on December 31, 2026, before the rule was written. */
-export const BEFORE: Readonly<Record<string, string>> = {
-  'rundown easy baseline': 'a356431ee2c5',
-  'rundown easy cautious': 'c8a78f46c350',
-  'rundown easy balanced': '671b80bd1d33',
-  'rundown easy greedy': 'a51b86955035',
-  'rundown easy no_security': '7bf965e2b14b',
-  'rundown standard baseline': '5e3fc42277a5',
-  'rundown standard cautious': 'd771ced7a390',
-  'rundown standard balanced': '19c98faa26f9',
-  'rundown standard greedy': 'b4117933c17c',
-  'rundown standard no_security': '245707293f57',
-  'rundown hard baseline': '6073d89c9a60',
-  'rundown hard cautious': '089e3d4e57c2',
-  'rundown hard balanced': 'abed474d9045',
-  'rundown hard greedy': 'e21758dc3044',
-  'rundown hard no_security': '2cff2258a42d',
-  'today easy baseline': 'd7496d459f66',
-  'today easy cautious': 'f9c108fabdee',
-  'today easy balanced': '352825f24b80',
-  'today easy greedy': 'f63d26dd7448',
-  'today easy no_security': '283842d152aa',
-  'today standard baseline': 'c2715ba49cff',
-  'today standard cautious': '32a0ceb67132',
-  'today standard balanced': '22e5488cb845',
-  'today standard greedy': 'cf787a2c1b93',
-  'today standard no_security': 'cc41ff1f40b8',
-  'today hard baseline': 'ce2052a8bde4',
-  'today hard cautious': '66623063fcde',
-  'today hard balanced': '77596b8fa82a',
-  'today hard greedy': '62972c10acb8',
-  'today hard no_security': '3ba74e25e240',
+/** Three seasons of each manager on five seeds without the rule, as the code played them on December 31, 2026, before the rule joined them, with the stalls of Addendum 15. */
+export const BEFORE: Readonly<Record<string, number>> = {
+  'rundown easy baseline': -421.6608605824957,
+  'rundown easy cautious': 52.861686527853315,
+  'rundown easy balanced': 1195.6799419851707,
+  'rundown easy greedy': -3522.1975486174083,
+  'rundown easy no_security': -1643.1745736822597,
+  'rundown standard baseline': -319.52217650289367,
+  'rundown standard cautious': -1756.511056244577,
+  'rundown standard balanced': 1367.3486727475427,
+  'rundown standard greedy': -2360.099065280218,
+  'rundown standard no_security': -2299.7168295662123,
+  'rundown hard baseline': -3412.270787357346,
+  'rundown hard cautious': -1192.9053459990946,
+  'rundown hard balanced': -2746.492323253606,
+  'rundown hard greedy': 71.51651119718254,
+  'rundown hard no_security': -1695.7193101407083,
+  'today easy baseline': -2057.4475417156623,
+  'today easy cautious': -3633.2733613247856,
+  'today easy balanced': -1124.7897355050409,
+  'today easy greedy': -3835.8441757772744,
+  'today easy no_security': -3210.911499443046,
+  'today standard baseline': 145.8663016715773,
+  'today standard cautious': -3234.501870220753,
+  'today standard balanced': 15.617736870506235,
+  'today standard greedy': -1211.7113960489708,
+  'today standard no_security': -316.4452010967237,
+  'today hard baseline': -3370.4855532932147,
+  'today hard cautious': 1508.5633220626125,
+  'today hard balanced': -1007.288435652741,
+  'today hard greedy': 1461.0921533338771,
+  'today hard no_security': 1092.221522475304,
 };
-export function printOf(start: StartKind, level: Level, who: Who): string {
-  const h = createHash('sha256'); for (const k of seeds(5)) h.update(JSON.stringify(runFair(k, BOTS[who], 3, fair(k, RULES_BEFORE_TODAYS_GROUNDS, level, start)))); return h.digest('hex').slice(0, 12);
+export function printOf(start: StartKind, level: Level, who: Who): number {
+  return fingerprint(seeds(5).map((k) => runFair(k, BOTS[who], 3, fair(k, RULES_BEFORE_TODAYS_GROUNDS, level, start))));
 }
 /** Every figure of a run but the mark of the rule in the state itself. */
 export const figuresOf = (r: RunResult): string => JSON.stringify(r.years.map(({ next, ...y }) => { const { todaysGrounds: _, ...balance } = next.balance; return [y, { ...next, balance }]; }));
@@ -174,7 +174,7 @@ export const figuresOf = (r: RunResult): string => JSON.stringify(r.years.map(({
 function stillLab(n: number): Part {
   const M: Record<string, number> = { ts_prints: 0, ts_moved: 0, ts_runs: 0, ts_seasons: 0, ts_changed: 0 };
   for (const level of LEVELS) for (const who of Object.keys(BOTS) as Who[]) {
-    for (const start of ['rundown', 'today'] as const) { M.ts_prints!++; if (printOf(start, level, who) !== BEFORE[`${start} ${level} ${who}`]) M.ts_moved!++; }
+    for (const start of ['rundown', 'today'] as const) { M.ts_prints!++; if (!sameFingerprint(printOf(start, level, who), BEFORE[`${start} ${level} ${who}`]!)) M.ts_moved!++; }
     for (const k of seeds(n)) { const a = runFair(k, BOTS[who], SIX, fair(k, WITH_TODAYS_GROUNDS, level, 'rundown')); M.ts_runs!++; M.ts_seasons! += a.years.length; if (figuresOf(a) !== figuresOf(runFair(k, BOTS[who], SIX, fair(k, RULES_BEFORE_TODAYS_GROUNDS, level, 'rundown')))) M.ts_changed!++; }
   }
   return { metrics: M, tables: [] };

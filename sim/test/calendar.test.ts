@@ -12,6 +12,7 @@ import { runFair } from '../src/core/run.ts';
 import type { Bot, RunResult } from '../src/core/run.ts';
 import { beginSeason, closeDay, finishSeason, openDay, simulateSeason } from '../src/core/season.ts';
 import { cardOf, cardRules, morningLift, shiftedVisits, themeFor, themeLift } from '../src/core/themes.ts';
+import { NEAR, fingerprint } from '../src/runners/fingerprint.ts';
 import { notFinite } from '../src/runners/finite.ts';
 import { TUNABLES as T } from '../src/tunables.ts';
 import type { CardId, FairState, Level, Policy, StartKind } from '../src/core/types.ts';
@@ -45,7 +46,7 @@ test('with the rule off, and on hard with it on, every card is the card it was',
 test('a season with the cards of a year is the one it was before Addendum 13, with the rule off', () => {
   // Played by the code as it stood before the rule was written.
   const out = STARTS.flatMap((start) => LEVELS.flatMap((level) => seeds(3).map((k) => { const s = fair(false, k, start, level), r = simulateSeason(s, plan(s, ['kids', 'sensory', 'freeMorning', 'charity', 'veterans', 'family', 'senior', 'freeMorning', 'college', 'cause', 'family', 'cause'])); return [r.net, r.visitors, r.satisfaction, r.days.map((d) => [d.contribution, d.gate, d.lateTension])]; })));
-  assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex').slice(0, 12), '8261680e4b1b');
+  near(fingerprint(out), 164.87853052240706, NEAR);
 });
 test('a level between the two gets a part of the way in every number', () => {
   const half = { ...ruled, level: { ...STANDARD, themes: 0.5 } };

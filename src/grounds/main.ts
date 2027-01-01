@@ -7,6 +7,7 @@ import { openSpeed } from '../day/speed.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
 import { onLevel } from '../labels.ts';
+import { arriveAt } from '../season-memory.ts';
 import { DayView, LEFT } from '../day/view.ts';
 import type { StandPick } from '../day/stand-panel.ts';
 import { cloudGlow, fallingAt, weatherAsked } from '../day/weather.ts';
@@ -42,6 +43,7 @@ import data from './map.json';
 
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const canvas = get<HTMLCanvasElement>('view'), labels = get('labels'), tip = get('tip'), found = get('found'), find = get<HTMLInputElement>('find');
+arriveAt();
 // The day comes first, since it knows the fair: what stands on the food lots, and what each stand is called, and which game stalls the carnival has brought.
 const asked = readDay(location.search), day = new DayController(asked.settings, undefined, { orders: asked.orders }), { stands: fairStands, onLot } = day.lots;
 const settings = STYLE.camera, map = withStalls(withPlots(sceneMap(readMap(data))), day.stalls.map((s) => s.id)), { frame } = map.bounds;
@@ -476,7 +478,9 @@ function open(): void {
     world = new World(canvas, map, touch, animals, asked.settings.seed, gradeOf, onLot);
   } catch (error) {
     console.error(error);
-    return fail('This browser cannot show the 3D view. WebGL may be turned off.');
+    labels.hidden = true;
+    fail('This browser cannot show the 3D view, but the day still runs. WebGL may be turned off.');
+    return run();
   }
   world.onChange = () => { stale = true; };
   world.resize(screen);
@@ -506,7 +510,7 @@ function run(): void {
   cancelAnimationFrame(running);
   frames = [];
   last = performance.now();
-  if (world && !document.hidden) running = requestAnimationFrame(tick);
+  if (!document.hidden) running = requestAnimationFrame(tick);
 }
 document.addEventListener('visibilitychange', run);
 

@@ -9,6 +9,7 @@ import { cardRules, shiftedVisits } from './themes.ts';
 import { parcelEffects } from './policy.ts';
 import { TIERS, foodMarkets, hookupsRented, meanQuality, settle } from './vendors.ts';
 import { isDealDay } from './events.ts';
+import { todaysGrounds } from './grounds.ts';
 import { hallRent } from './halls.ts';
 import { butterCost } from './butter.ts';
 import { portableRent } from './restrooms.ts';
@@ -170,7 +171,9 @@ export function finishSeason(state: FairState, p: Policy, season: SeasonState): 
   const seasonHours = T.staff.wage * T.staff.hoursPerDay * T.calendar.seasonDays;
   const P = T.policies;
   const costs: CostLines = {
-    wages: site.staff * seasonHours * (T.staff.gate * p.staff.gate + T.staff.sanitation * p.staff.sanitation + T.staff.maintenance * p.staff.maintenance + T.staff.other),
+    wages: site.staff * seasonHours * (T.staff.gate * p.staff.gate + T.staff.sanitation * p.staff.sanitation + T.staff.maintenance * p.staff.maintenance + T.staff.other)
+      // Today's fair has always had its restroom attendants among these, and with the rule of Addendum 16 they have a line of their own.
+      - (todaysGrounds(state) ? T.todaysGrounds.onPayroll * seasonHours : 0),
     security: total((d) => d.securityCost) + T.security.fixed * site.cost,
     sanitation: M.sanitationFixed * site.cost + visitors * M.sanitationPerGuest,
     entertainment: M.freeStages * site.cost + total((d) => d.concertCost) + deposits.lost,

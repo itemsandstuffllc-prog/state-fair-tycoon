@@ -3014,6 +3014,60 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     all of them stay in one data file that can be swapped.
     Each sign is tied to the picture of its food, and the map's list
     of signs was made again.
+139. **Game stalls that get full, and differ by where they stand
+    (December 31).** Alex was asked in the morning report whether the
+    game booths were the right size, since stalls were almost never
+    full, and answered "they should get full probably". Asked whether
+    two stalls of the same game should sell differently, he answered
+    "They could get different sales, maybe placement if they're
+    getting more foot traffic past them." Addendum 15 builds both
+    into the rule the game already plays by for its stalls.
+    About two and a half times as many guests want to play, more of
+    them in the evening, and most rounds take longer, so a stall fills
+    up when the grounds are busy. Every stall has a number for the foot
+    traffic past it, from 0.55 to 1.25, worked out from the map: how
+    far it stands from the main walk, whether a row of food stands
+    hides it, how near a wristband hut is, and how big the ride beside
+    it is. A test fails if the map and the numbers stop agreeing. Half
+    of the guests who find a stall full try one other stall of the
+    same zone that has room, and the rest walk on.
+    Measured over 1,000 seeds with the balanced manager on standard:
+    at today's fair a stall is full in a quarter of its open hours and
+    at the run-down fair in a tenth. On a Saturday evening at today's
+    fair about eleven of the thirteen stalls are full, and on a Tuesday
+    morning none. The two balloon stalls of the Midway sell 18% apart.
+    The fair's share of game sales in a first season is about $37,800
+    at the run-down fair, where it was $13,800, and $111,900 at
+    today's, where it was $49,400.
+    With the stalls' rule off every older run is the same, on every
+    level. The overseer broke the rule in ten places: nine were
+    noticed by a test, and the tenth was the share who try another
+    stall, a design number that the tests follow.
+    One older goal turned: on hard at the run-down fair the lender now
+    ends 17.1% of runs within ten seasons, under the 20% to 30% Alex
+    asked for, because the fair has more money. The levels are tuned
+    again in a later job, as planned.
+    The long test of the goals now runs in parts 1, 2a, 2b, 3 and 4,
+    so that no part meets the two-hour limit of the machine.
+    The page needs no change: its stall panels and books read the new
+    figures by themselves. Showing a stall's foot traffic on its panel
+    is left for a small page job.
+
+140. **Progress that was lost, as built on December 31:** three ways to lose
+    it are gone, after the designer's "Yes to all". (a) Going back closes
+    items 95 and 99: starting a day again, or picking an earlier one, drops
+    the orders of that day alone. Those of every other day stay, and going on
+    to a later day drops nothing. Later orders for the To fix list go only
+    when the day itself had some, because they name a place on a list that
+    is another list then. Both buttons say so, and the space bar no longer
+    starts a finished day again. (b) The Back button keeps the plan, the
+    inspection and the orders of the same season. For that the address of
+    the season is kept for as long as the tab is open, which the designer
+    allowed. A link, a typed address and a reload still play exactly what
+    they say. (c) Where the 3D view cannot start, the day still runs and the
+    page says so. The exact checks of the simulation against older code now
+    hold on any computer: they compare one number with a small margin, not a
+    hash of every digit (sim/src/runners/fingerprint.ts).
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

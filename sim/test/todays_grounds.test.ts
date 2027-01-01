@@ -13,6 +13,7 @@ import { runFair } from '../src/core/run.ts';
 import { beginSeason, closeDay, finishSeason, openDay, simulateSeason } from '../src/core/season.ts';
 import { shadePlan } from '../src/core/shade.ts';
 import { RESTROOM_BUILDINGS } from '../src/data/ohio_restrooms.ts';
+import { sameFingerprint } from '../src/runners/fingerprint.ts';
 import { notFinite } from '../src/runners/finite.ts';
 // The runners import each other in a ring, which has to be entered here.
 import '../src/runners/lab.ts';
@@ -42,7 +43,7 @@ test("today's grounds are a rule of the game, are off by default in the simulati
 test("T6. with the rule off nobody waits for a restroom at today's fair, and three seasons of every manager on every level at both fairs are the ones from before it was written", () => {
   const s = fair(false), p = own(s); assert.ok(!todaysGrounds(s) && PARTS.every((k) => !s.parts[k])); assert.deepEqual([p.portables, p.attendants], [Array(6).fill(0), Array(DAYS).fill(1)]);
   const r = simulateSeason(s, p); assert.ok(r.days.every((d) => !('grounds' in d) && !('restroomLines' in d.satisfactionLines)) && r.costs.restrooms === 0);
-  assert.equal(Object.keys(BEFORE).length, 30); for (const [k, was] of Object.entries(BEFORE)) { const [start, level, who] = k.split(' ') as [StartKind, Level, Who]; assert.equal(printOf(start, level, who), was, k); }
+  assert.equal(Object.keys(BEFORE).length, 30); for (const [k, was] of Object.entries(BEFORE)) { const [start, level, who] = k.split(' ') as [StartKind, Level, Who]; assert.ok(sameFingerprint(printOf(start, level, who), was), k); }
 });
 test('T6. under the rule every season of the run-down fair is what it was, for every manager on every level', () => {
   for (const level of LEVELS) for (const [who, bot] of Object.entries(BOTS)) for (const k of seeds(3)) {
@@ -93,7 +94,16 @@ test('the balanced manager plants a zone each winter he can pay for it, in his o
 test('T1. with his plan the visitors stay as they were, and the rule costs what the units, the attendants and the shade cost', () => {
   const on = seeds(60).map((k) => season(k)), off = seeds(60).map((k) => season(k, 'balanced', false)), v = mean(on.map((r) => r.visitors)) / mean(off.map((r) => r.visitors)) - 1, money = mean(on.map((r, i) => r.net - off[i]!.net));
   assert.ok(Math.abs(v) <= 0.02, `${v}`); const s = fair(), p = own(s), pay = portableRent(p) + total(people(s, p)) * T.staff.wage * T.staff.hoursPerDay;
-  for (const r of on) near(r.costs.restrooms, pay, 1e-3); assert.ok(money < -pay && money > -pay - 40_000, `${money} against ${pay}`);
+  for (const r of on) near(r.costs.restrooms, pay, 1e-3); const had = G.onPayroll * T.staff.wage * T.staff.hoursPerDay * DAYS; assert.ok(money < had - pay && money > had - pay - 40_000, `${money} against ${had - pay}`);
+});
+test("what today's fair had before its restrooms counted is not paid for twice: its usual attendants come out of its payroll, and its score starts as much higher as the new lines take off", () => {
+  const had = G.onPayroll * T.staff.wage * T.staff.hoursPerDay * DAYS, s = fair(); near(G.onPayroll, restroomPlan(s, own(s, 'baseline')).complement);
+  for (const who of Object.keys(BOTS) as Who[]) near(season(1, who).costs.wages, season(1, who, false).costs.wages - had, 1e-3);
+  // So the crew that it always had costs it nothing more.
+  const a = season(1, 'baseline'), b = season(1, 'baseline', false); near(a.costs.wages + a.costs.restrooms, b.costs.wages, 1e-3);
+  const points = seeds(40).map((k) => season(k).satisfaction - season(k, 'balanced', false).satisfaction); assert.ok(Math.abs(mean(points)) < 0.1, `${mean(points)} points`);
+  for (const d of season(1).days) near(d.satisfactionLines.start, T.satisfaction.start + G.startsAt); for (const d of season(1, 'balanced', false).days) assert.equal(d.satisfactionLines.start, T.satisfaction.start);
+  const r = fair(true, 1, 'rundown'), old = fair(false, 1, 'rundown'); assert.deepEqual(simulateSeason(r, own(r)).costs, simulateSeason(old, own(old)).costs);
 });
 test('T2. with his plan fewer than 1 guest in 200 goes home over restroom lines, and with no units more do', () => {
   const at = (change?: (p: Policy) => void) => { const rs = seeds(80).map((k) => season(k, 'balanced', true, change)); return mean(rs.map(home)) / mean(rs.map((r) => r.visitors)); };

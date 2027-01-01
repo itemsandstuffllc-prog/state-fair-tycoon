@@ -157,8 +157,9 @@ function hardPricesLab(n: number): Part {
 }
 
 /** Everything of Addendum 12, by the rules it was written for unless others are named, and at both fairs unless `only` names one. */
-export function runLevelsLab(n: number, by: readonly BalanceSwitch[] = RULES_BEFORE_LEVELS, only?: StartKind): Lab {
+export function runLevelsLab(n: number, by: readonly BalanceSwitch[] = RULES_BEFORE_LEVELS, pieces: readonly ('levels' | 'prices')[] = ['levels', 'prices'], only?: StartKind): Lab {
   rules = by; PLACES = BOTH.filter(([start]) => only === undefined || start === only);
-  const parts = [levelsLab(n), firstSeasonLab(Math.min(n, 300)), eveningsLab(Math.min(n, 300)), hardPricesLab(n)];
+  // Each piece takes about an hour with 1,000 seeds on a busy machine.
+  const parts = [...(pieces.includes('levels') ? [levelsLab(n), firstSeasonLab(Math.min(n, 300)), eveningsLab(Math.min(n, 300))] : []), ...(pieces.includes('prices') ? [hardPricesLab(n)] : [])];
   return { tables: parts.flatMap((p) => p.tables), metrics: Object.assign({}, ...parts.map((p) => p.metrics)) };
 }

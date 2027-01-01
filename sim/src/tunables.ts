@@ -261,6 +261,8 @@ export const TUNABLES = {
 
   // Addendum 14: the game stalls that the carnival brings along. Acts only with `balance.games` on. Every number here is a design choice, overseer's proposal of
   // December 30, 2026, which the designer can change. The stalls at today's fair are the ones the page draws, in the order in which it draws them.
+  // Addendum 15 set those marked with it anew, or added them, after the designer said on December 31 that the stalls "should get full probably" and that two of the same game
+  // "could get different sales, maybe placement if they're getting more foot traffic past them". Those are design choices too, the simulation job's proposal.
   games: {
     // Overseer's proposal: the stalls of the biggest carnival, by ride area, and the simulation's zone each area is in. A smaller carnival brings the first of each list
     areas: [
@@ -268,24 +270,43 @@ export const TUNABLES = {
       { id: 'midway-small', zone: 2, stalls: ['pony-dash', 'balloons', 'prize-patch'] },
       { id: 'little-acorn-land', zone: 3, stalls: ['duck-pond', 'star-toss', 'bottles', 'pony-dash'] },
     ],
+    // Addendum 15: the foot traffic past each stall, 1 for a usual one, from where the page draws it: the main walk nearby, a row of food stands in front, the way to the
+    // wristband hut and the biggest ride beside it. `node src/runners/foot_traffic.ts` works them out from the map. Run it again when a stall moves
+    traffic: {
+      'midway-main-1': 1.25, // the north end of Firefly Avenue, in the front row, by the big wheel and near a wristband hut: the busiest place of the Midway
+      'midway-main-2': 0.8, // the south end, right by a wristband hut, but behind the avenue's food stands
+      'midway-main-3': 0.7, // behind the same food stands, one place further from the hut
+      'midway-main-4': 0.55, // behind them too, further in, with no ride close by
+      'midway-main-5': 0.55, // the last of that hidden row and the furthest from the hut. A show tent beside it helps a little
+      'midway-main-6': 1.15, // the very north end, in the front row, by the big wheel
+      'midway-small-1': 1.15, // the front row across the avenue, the closest of the three to the walk, by the fun house
+      'midway-small-2': 1.1, // the middle of that row
+      'midway-small-3': 1.05, // the end of that row, furthest from the walk and from a ride
+      'little-acorn-land-1': 1.25, // where Snack Street bends round the children's rides, right at its edge
+      'little-acorn-land-2': 1.1, // right at the edge of the street too, but far from the hut
+      'little-acorn-land-3': 1.25, // the way in to the children's rides: at the edge of the street and near the hut
+      'little-acorn-land-4': 0.75, // set back from the street and far from the hut
+    },
+    tryNext: 0.5, // Addendum 15: of the guests who find a stall full, the share that tries one other stall of the zone with room. The rest walk on
     // Overseer's proposal, every number of every kind. `price` is dollars a play. `places` is how many play at once and `minutes` how long a round takes with the next
     // players stepping up, so a stall takes places x 60 / minutes plays an hour at most. `prizes` is what the prizes cost as a share of sales. `crew` is people, paid
     // the seasonal wage for every hour the stall is staffed. `pull` is how much of the wish to play it gets against the other stalls of its zone: families, adults,
-    // seniors, teens.
+    // seniors, teens. Addendum 15 made most rounds longer and two stalls smaller, so that they fill up. A round counts from one to the next: calling the players in, taking the
+    // money, the game and the prize. The water race and the pony dash keep the places that the page draws as lanes.
     kinds: {
-      'water-race': { price: 5, places: 10, minutes: 4, prizes: 0.18, crew: 2, pull: [1.3, 0.9, 0.6, 1.2] }, // everybody starts together and one of them wins, so a full bench plays for one prize
-      balloons: { price: 5, places: 4, minutes: 2, prizes: 0.2, crew: 1, pull: [0.8, 1.1, 0.7, 1.2] },
-      bottles: { price: 5, places: 3, minutes: 5, prizes: 0.35, crew: 1, pull: [0.6, 1.1, 0.6, 1.1] }, // the slow game with the big prize: every shelf has to be set up again
-      'three-games': { price: 5, places: 6, minutes: 3, prizes: 0.22, crew: 2, pull: [0.9, 1, 0.8, 1.2] }, // three small games under one roof
-      'duck-pond': { price: 4, places: 8, minutes: 3, prizes: 0.35, crew: 1, pull: [1.6, 0.2, 0.7, 0.1] }, // small children play it, and there is a prize every time
-      'star-toss': { price: 2, places: 6, minutes: 1.5, prizes: 0.12, crew: 1, pull: [1, 1, 1, 1.2] }, // the quick cheap game
-      'pony-dash': { price: 4, places: 7, minutes: 4, prizes: 0.18, crew: 1, pull: [1.4, 0.7, 0.9, 0.8] },
-      'prize-patch': { price: 5, places: 4, minutes: 1.5, prizes: 0.4, crew: 1, pull: [1, 0.5, 0.9, 0.5] }, // a pulled peg says which prize, so nobody goes without one
+      'water-race': { price: 5, places: 10, minutes: 8, prizes: 0.18, crew: 2, pull: [1.3, 0.9, 0.6, 1.2] }, // minutes 4 before Addendum 15: the bench is called full before a race. Everybody starts together and one of them wins, so a full bench plays for one prize
+      balloons: { price: 5, places: 4, minutes: 3.5, prizes: 0.2, crew: 1, pull: [0.8, 1.1, 0.7, 1.2] }, // minutes 2 before Addendum 15
+      bottles: { price: 5, places: 3, minutes: 4.5, prizes: 0.35, crew: 1, pull: [0.5, 1.3, 0.6, 1.3] }, // minutes 5 and pull 0.6, 1.1, 0.6, 1.1 before Addendum 15: the big prize draws grown-ups and teens, so it is full first. The slow game with the big prize: every shelf has to be set up again
+      'three-games': { price: 5, places: 3, minutes: 3, prizes: 0.22, crew: 2, pull: [0.9, 1, 0.8, 1.2] }, // places 6 before Addendum 15, now one player at each of the three small games under its roof
+      'duck-pond': { price: 4, places: 8, minutes: 6, prizes: 0.35, crew: 1, pull: [1.6, 0.4, 0.7, 0.5] }, // minutes 3 and pull 1.6, 0.2, 0.7, 0.1 before Addendum 15. Small children play it and take their time, somebody older plays along, and there is a prize every time
+      'star-toss': { price: 2, places: 6, minutes: 2, prizes: 0.12, crew: 1, pull: [1, 1, 1, 1.2] }, // minutes 1.5 before Addendum 15. The quick cheap game, rarely full, so it takes many who found another stall full
+      'pony-dash': { price: 4, places: 7, minutes: 8, prizes: 0.18, crew: 1, pull: [1.4, 0.7, 0.9, 0.8] }, // minutes 4 before Addendum 15, as the water race
+      'prize-patch': { price: 5, places: 3, minutes: 3, prizes: 0.4, crew: 1, pull: [1, 0.5, 0.9, 0.5] }, // places 4 and minutes 1.5 before Addendum 15: choosing the prize takes a while. A pulled peg says which prize, so nobody goes without one
     },
-    // Overseer's proposal: plays a guest in the zone wants in an hour of the day with all of today's stalls there, by segment. Tuned to the sizes of Addendum 14
-    rate: [0.016, 0.016, 0.007, 0.03],
-    // Overseer's proposal: that wish by the hour from 9:00, the same shape for everybody. More in the evening
-    byHour: [0.6, 0.8, 1, 1, 1, 1, 1, 1, 1.1, 1.4, 1.6, 1.7, 1.7, 1.5],
+    // Plays a guest in the zone wants in an hour of the day with all of today's stalls there, by segment. Set anew for Addendum 15: 0.016, 0.016, 0.007 and 0.03 before
+    rate: [0.04, 0.043, 0.018, 0.079],
+    // That wish by the hour from 9:00, the same shape for everybody. More in the evening. Addendum 15 made the evening busier: 1.4, 1.6, 1.7, 1.7 and 1.5 from 18:00 before
+    byHour: [0.6, 0.8, 1, 1, 1, 1, 1, 1, 1.1, 1.5, 1.8, 2, 2, 1.6],
     // Overseer's proposal: and by the day's weather. A storm that closes the grounds stops all of it for as long as it lasts
     byWeather: { fine: 1, normal: 1, hot: 1, rain: 0.5, storm: 0.7 },
   },
@@ -1262,6 +1283,9 @@ export const TUNABLES = {
     // A building's state is not a number of its own: every one starts each day clean, and use and attendants do the rest.
     // Its shade needs no number here. `shade.value` and `shade.places` are today's already, and with the park in good order all 4,500 of its places count.
     shut: [0, 0, 0, 0, 0, 0],
+    // The fair was tuned to real figures before its restrooms and shade counted, so it had both already. The designer, on December 31, 2026: correct it for that first.
+    onPayroll: 46, // attendants a day who were among the staff all along: a full crew for 23 buildings. Their wages come off the line `wages`, and the line `restrooms` has whoever works there now
+    startsAt: 1.2, // points on top of `satisfaction.start`, as many as the two new lines and the shade take from the balanced manager's first season on standard, so that a fair that was right stays right
     // What the managers do about it. `units` is portable units by zone, in the steps of five that the page has. `attendants` is people a day, on Monday to Friday and
     // at weekends. 46 make a full crew for 23 buildings. `trees` is the zones to plant, one a winter in this order, once `reserve` and the next loan payment are covered.
     plans: {

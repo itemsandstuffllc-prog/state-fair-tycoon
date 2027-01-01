@@ -637,8 +637,8 @@ export interface DayResult {
 /** Addendum 14: the kinds of game stall and the ride areas they stand in, by the names the page uses. */
 export type GameKind = 'water-race' | 'balloons' | 'bottles' | 'three-games' | 'duck-pond' | 'star-toss' | 'pony-dash' | 'prize-patch';
 export type RideAreaId = 'midway-main' | 'midway-small' | 'little-acorn-land';
-/** One game stall of a fair. `area` and `number` say which one the page draws: the first in its ride area is 1. `id` is the two together, as in midway-main-1. `zone` is the simulation's, 0 to 5. */
-export interface GameStall { id: string; kind: GameKind; area: RideAreaId; number: number; zone: number }
+/** One game stall of a fair. `area` and `number` say which one the page draws: the first in its ride area is 1. `id` is the two together, as in midway-main-1. `zone` is the simulation's, 0 to 5. `traffic`, from Addendum 15, is the foot traffic past it, 1 for a usual stall. */
+export interface GameStall { id: string; kind: GameKind; area: RideAreaId; number: number; zone: number; traffic: number }
 /** A stall's books over any stretch of time, in plays and dollars: sales = prizes + crew + fairShare + keeps. `keeps` is the carnival's, and below zero when the stall did not earn its crew. */
 export interface StallBooks { plays: number; sales: number; prizes: number; crew: number; fairShare: number; keeps: number }
 /** How an hour went for a stall. open: it could be played. full: it took all the plays it can. storm: the grounds were closed for a storm, and the crew waited. shut: the grounds or its zone had closed, or the hour is still to come. */
@@ -646,12 +646,14 @@ export type StallHourState = 'open' | 'full' | 'storm' | 'shut';
 export interface StallDay extends GameStall, StallBooks {
   /** Plays guests wanted when the stall was full, and walked on. */
   lost: number;
+  /** Addendum 15: plays that were wanted here while it was full and were played at another stall of the zone, and plays by guests who had found another stall full. Those are in `plays`. */
+  wentOn: number; cameOver: number;
   /** Hours it could be played, full ones among them, and hours it was full. */
   openHours: number; fullHours: number;
   /** The same day by the hour, 14 of each from 9:00. `stallHour` in core/games.ts gives the whole books of one hour. */
-  byHour: { plays: number[]; lost: number[]; state: StallHourState[] };
+  byHour: { plays: number[]; lost: number[]; wentOn: number[]; cameOver: number[]; state: StallHourState[] };
 }
-export interface StallSeason extends GameStall, StallBooks { lost: number; openHours: number; fullHours: number }
+export interface StallSeason extends GameStall, StallBooks { lost: number; wentOn: number; cameOver: number; openHours: number; fullHours: number }
 
 /** Officers on duty against the most that can do any good. Nothing in the simulation reads it. */
 export interface Coverage {

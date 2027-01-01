@@ -1,4 +1,4 @@
-/** Addendum 14: the game stalls of the midway, their books, and closing shows called off when the grounds close early. */
+/** Addendum 14: the game stalls of the midway, their books, and closing shows called off when the grounds close early. How full they get and where they stand is Addendum 15, see stalls_full.test.ts. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BOTS } from '../src/bots.ts';
@@ -11,6 +11,7 @@ import { LEVELS } from '../src/core/levels.ts';
 import { newFair } from '../src/core/offseason.ts';
 import { runFair } from '../src/core/run.ts';
 import { beginSeason, closeDay, finishSeason, openDay, simulateSeason } from '../src/core/season.ts';
+import { sameFingerprint } from '../src/runners/fingerprint.ts';
 import { notFinite } from '../src/runners/finite.ts';
 // The runners import each other in a ring, which has to be entered here.
 import '../src/runners/lab.ts';
@@ -38,7 +39,7 @@ test('the game stalls are a rule of the game, are off by default in the simulati
 test('G4. with the rule off there is no stall, no line and no book, and three seasons of every manager on every level at both fairs are the ones from before it was written', () => {
   const s = fair(false), r = simulateSeason(s, own(s)); assert.ok(!('games' in r) && !('games' in r.revenue) && r.days.every((d) => !('games' in d)));
   const d = openDay(s, own(s), beginSeason(s, own(s))); assert.ok(!('games' in d.now)); assert.deepEqual(stallsSoFar(d), []);
-  assert.equal(Object.keys(BEFORE).length, 30); for (const [k, was] of Object.entries(BEFORE)) { const [start, level, who] = k.split(' ') as [StartKind, Level, 'balanced']; assert.equal(printOf(start, level, who), was, k); }
+  assert.equal(Object.keys(BEFORE).length, 30); for (const [k, was] of Object.entries(BEFORE)) { const [start, level, who] = k.split(' ') as [StartKind, Level, 'balanced']; assert.ok(sameFingerprint(printOf(start, level, who), was), k); }
 });
 
 // --- The stalls ---
@@ -61,20 +62,25 @@ test('the kinds differ as told: a quick cheap game, a slow one with a big prize,
 
 // --- An hour ---
 
-const hour = (h: number, w: Weather = 'fine', { rides = 55, guests = 1000, closed = [] as number[], storm = false } = {}) => {
+/** Few enough guests that every stall has room, unless a test asks for more. */
+const hour = (h: number, w: Weather = 'fine', { rides = 55, guests = 200, closed = [] as number[], storm = false } = {}) => {
   const now = openStalls(gameStalls({ rides: Array(rides) }));
   playStalls(now, h, T.segments.names.map(() => T.zones.names.map(() => guests)), T.zones.names.map((_, z) => closed.includes(z)), storm, w, 1);
   return { plays: now.plays.map((r) => r[h]!), lost: now.lost.map((r) => r[h]!), state: now.state.map((r) => r[h]!), stalls: now.stalls };
 };
-test('what the guests of a zone want is split over its stalls by their pull, and adds up to the rates at today\'s fair', () => {
-  const x = hour(3), wish = 1000 * total(T.games.rate) * T.games.byHour[3];
-  for (const zone of [2, 3]) near(total(x.plays.filter((_, i) => x.stalls[i]!.zone === zone)), wish);
+test('what the guests of a zone want is split over its stalls by their pull and the foot traffic past them, and adds up to the rates times the traffic at today\'s fair', () => {
+  const x = hour(3);
+  for (const zone of [2, 3]) {
+    // By segment, the mean traffic past the stalls of the zone, weighted by their pull.
+    const here = x.stalls.filter((s) => s.zone === zone), passed = T.games.rate.map((_, s) => total(here.map((g) => KINDS[g.kind].pull[s as 0] * g.traffic)) / total(here.map((g) => KINDS[g.kind].pull[s as 0])));
+    near(total(x.plays.filter((_, i) => x.stalls[i]!.zone === zone)), 200 * T.games.byHour[3] * total(T.games.rate.map((r, s) => r * passed[s]!)));
+  }
   // The same stall takes the same at a smaller carnival from the same guests, and guests there play less in all.
   const small = hour(3, 'fine', { rides: 26 }); small.stalls.forEach((s, i) => near(small.plays[i]!, x.plays[x.stalls.findIndex((y) => y.id === s.id)]!)); assert.ok(total(small.plays) < total(x.plays));
 });
 test('guests play more in the evening and less in the rain, and not at all in a storm, in a closed zone or with nobody there', () => {
   assert.ok(T.games.byHour.slice(9).every((x) => x > Math.max(...T.games.byHour.slice(0, 9)))); assert.ok(total(hour(10).plays) > total(hour(4).plays));
-  near(total(hour(4, 'rain').plays), T.games.byWeather.rain * total(hour(4).plays)); assert.ok(T.games.byWeather.rain < 1);
+  assert.ok(hour(4).state.every((x) => x === 'open')); near(total(hour(4, 'rain').plays), T.games.byWeather.rain * total(hour(4).plays)); assert.ok(T.games.byWeather.rain < 1);
   const storm = hour(4, 'storm', { storm: true }), shut = hour(4, 'fine', { closed: [2] });
   assert.ok(storm.plays.every((x) => x === 0) && storm.state.every((x) => x === 'storm'));
   shut.stalls.forEach((s, i) => { assert.equal(shut.state[i], s.zone === 2 ? 'shut' : 'open'); assert.equal(shut.plays[i]! > 0, s.zone === 3); });
@@ -83,7 +89,7 @@ test('guests play more in the evening and less in the rain, and not at all in a 
 test('a stall takes no more than its most plays an hour, and the rest are lost', () => {
   const x = hour(10, 'fine', { guests: 100_000 }), y = hour(10, 'fine', { guests: 1 });
   x.stalls.forEach((s, i) => { near(x.plays[i]!, mostPlays(s.kind)); assert.equal(x.state[i], 'full'); assert.equal(y.lost[i], 0); near(x.plays[i]! + x.lost[i]!, 100_000 * y.plays[i]!, 1e-4); });
-  assert.equal(mostPlays('bottles'), 36);
+  assert.equal(mostPlays('bottles'), 40);
 });
 
 // --- The books ---
@@ -124,11 +130,11 @@ test('the carnival\'s stalls stay shut on the day its rides do after a ride acci
 
 // --- The sizes ---
 
-test('G1. the fair\'s share is $10,000 to $15,000 at the run-down fair and $45,000 to $60,000 at today\'s, no stall takes over a quarter of the sales, and none is full over a third of its hours', () => {
-  for (const [start, lo, hi] of [['rundown', 10_000, 15_000], ['today', 45_000, 60_000]] as const) {
+test('G1, with the sizes that Addendum 15 asks for: the fair\'s share is $25,000 to $40,000 at the run-down fair and $90,000 to $140,000 at today\'s, no stall takes over a quarter of the sales, and none is full over 60% of its hours', () => {
+  for (const [start, lo, hi] of [['rundown', 25_000, 40_000], ['today', 90_000, 140_000]] as const) {
     const rs = seeds(100).map((k) => first(k, start)), share = total(rs.map((r) => r.revenue.games!)) / rs.length; assert.ok(share >= lo && share <= hi, `${start} ${share}`);
     const each = rs[0]!.games!.map((_, i) => ({ sales: total(rs.map((r) => r.games![i]!.sales)), full: total(rs.map((r) => r.games![i]!.fullHours)) / total(rs.map((r) => r.games![i]!.openHours)) })), all = total(each.map((x) => x.sales));
-    for (const x of each) assert.ok(x.sales <= all / 4 && x.full <= 1 / 3);
+    for (const x of each) assert.ok(x.sales <= all / 4 && x.full <= 0.6);
   }
 });
 
@@ -195,7 +201,9 @@ test('a show is called off as well when fights have closed the zones that the pl
 test('while a show is on people play as much less as they ride less, and those who went to watch it do not play where they were', () => {
   let { d } = showDay(true); while (d.now.hour < SHOW) d = advanceHour(d);
   const [on, off] = (['on', 'cancelled'] as const).map((show) => stallsSoFar(advanceHour({ ...d, now: { ...d.now, show } }))) as [ReturnType<typeof stallsSoFar>, ReturnType<typeof stallsSoFar>]; assert.equal(d.now.show, 'on');
-  on.forEach((g, i) => { if (g.zone === 2 && g.kind !== 'bottles') near(g.byHour.plays[SHOW]!, T.show.showSpend * (1 - T.show.gather) * off[i]!.byHour.plays[SHOW]!); });
+  // What the guests want to play, whether or not a stall has room for all of it.
+  const want = (g: (typeof on)[number]) => { const x = stallHour(g, SHOW); return x.plays + x.lost + x.wentOn - x.cameOver; };
+  on.forEach((g, i) => { if (g.zone === 2) { assert.ok(want(g) > 0); near(want(g), T.show.showSpend * (1 - T.show.gather) * want(off[i]!)); } });
 });
 test('a policy that closes the grounds by the show\'s hour has no show and pays nothing for one, and whenever a show has gone up somebody was there', () => {
   const { s, p } = showDay(true); for (const closeHour of [SHOW, 10]) { const r = simulateSeason(s, { ...p, closeHour }); assert.ok(r.days.every((d) => d.show === 'none' && d.showCost === 0)); }

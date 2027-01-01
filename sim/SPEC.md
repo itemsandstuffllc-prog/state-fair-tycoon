@@ -977,6 +977,8 @@ The designer's words, the measurements and the reasons are in `../design/balance
 A `GameStall` has its `kind`, its ride `area`, its `number` in that area from 1, the `zone`, and an `id` such as midway-main-1.
 
 ### O2. Plays
+**Addendum 15 added the foot traffic to this formula, lets some guests who find a stall full try another, and set the numbers anew. See P1 to P3.**
+
 For each hour, stall and guest segment:
 
     want = guests of the segment in the zone x rate[segment] x byHour[hour] x byWeather[weather]
@@ -1004,12 +1006,53 @@ With the rule on, a closing show that is still booked is called off when the gro
 ### Extra targets
 172 to 175 are the brief's G1 to G4. G5 is table 116 and has no rows in `targets.csv`, so that the long test of the goals does not play them once more.
 
+## Addendum 15: game stalls that get full, and differ by where they stand (December 31)
+
+The designer's words, the measurements and the reasons are in `../design/balance/addendum-15-stalls-full.md`. There is no new switch: this changes the numbers of `balance.games`, which is on in the game, and adds two things to it. With the switch off nothing has moved. A first season differs in the stalls, their line and the totals that hold it, and in nothing else. The code is in `src/core/games.ts` and the numbers are in `games` in `src/tunables.ts`.
+
+### P1. Foot traffic
+`games.traffic` has a number for each of the 13 stalls by `id`, 1 for a usual one. A stall's wish to play is that of O2 times its traffic:
+
+    want[segment] = guests x rate x byHour x byWeather x pull[kind][segment] x traffic[stall]
+                    / (the pulls of all of today's stalls in that zone, for that segment)
+
+The traffic is not in the lower half. So a stall that moves to a busier place gains players, and the others keep theirs.
+
+The numbers come from the map. `node src/runners/foot_traffic.ts` reads the page's own layout and prints, for each stall,
+
+    traffic = 1 x 0.5^((metres to the middle of the main walk - 10) / 15), halved behind a row of food stands
+            + 0.5 x 0.5^(metres to the nearest wristband hut / 40)
+            + 0.5 x (radius of a ride / radius of the biggest) x 0.5^(metres to the edge of that ride / 20), for the ride that gives the most
+
+rounded to 0.05. A food stand hides a stall when it is within 10 m of the straight line from the walk to the stall. The weights are `PASSING` in that file. A test fails when the map and the numbers no longer agree. The simulation itself never reads the map.
+
+### P2. Guests who find a stall full
+1. Every stall takes its own guests first, up to `places x 60 / minutes` plays.
+2. Of those it turns away, `games.tryNext` (half) try one other stall of the same zone that still has room. By segment, they are split by pull x traffic, as everybody is.
+3. If that stall fills up, the ones over its room walk on. Nobody tries a third.
+
+`lost` is what is left: plays wanted at a full stall and played nowhere. A stall that these guests fill up counts as full for the hour.
+
+### P3. The numbers
+The rates, the evening hours of `byHour`, the minutes a round of every kind, the places of two and the pull of two are new. Prices, prizes, crews and the fair's share are not. Table 117 has them before and now. The water race and the pony dash keep 10 and 7 places, which the page draws as lanes.
+
+### P4. The books
+Every field is as it was. New: `traffic` on a `GameStall`, and `wentOn` and `cameOver` beside `lost` on a `StallDay`, a `StallSeason`, in `byHour` and in `stallHour`. `wentOn` is plays wanted here and played at another stall. `cameOver` is plays here by guests who found another stall full, and is part of `plays`. In a zone the two add up to the same in every hour, and plays wanted at a stall by those who came to it first are `plays + lost + wentOn - cameOver`.
+
+### Extra experiments
+117 the kinds before and now, 118 the foot traffic from the map, 119 a fair's stalls before and now, 120 how each kind fills, 121 every stall, 122 full stalls by the hour on Saturdays and the Tuesday, 123 two of a kind in one zone, 124 two of a kind anywhere, 125 sales of every stall before and now, 126 the goals of table 116 again. `node src/runners/addendum15.ts` runs only these and puts them into `results/`. Run it after `addendum14.ts`, never before.
+
+### Extra targets
+176 to 185 are the brief's F1 to F7, and part 4 of the long test of the goals. F8 is table 126 and has no rows in `targets.csv`. Rows 172a, 172b and 172d, the sizes that Addendum 14 asked for, are missed on purpose and are listed in `KNOWN_MISSES`: 182a, 182b and 177a take their place.
+
 ## Addendum 16: restrooms and shade that count at today's fair (December 31)
 
 The designer's words, the measurements and the reasons are in `../design/balance/addendum-16-todays-grounds.md`. This section says how the simulation does it. One switch, `balance.todaysGrounds`, off in the simulation and part of `GAME_RULES`. **With it off every earlier file must come out byte for byte the same,** and the tables of this addendum play it off and on over `RULES_BEFORE_TODAYS_GROUNDS`, the game's ten rules as they were. Its name is `TODAYS_GROUNDS_RULE` in `src/core/balance.ts` and is not in the type `BalanceSwitch` yet, because the game has a sentence for every name in that and none for this one. The numbers are in `todaysGrounds` in `src/tunables.ts`. **Every one is a design choice.**
 
 ### Q1. The rule
 `todaysGrounds(state)` in `src/core/grounds.ts` says whether it acts: the fair started as `today` and the switch is on. Then `newFair` switches on the parts in `todaysGrounds.parts`, restrooms and shade, whatever `grounds` asks for, and shuts the buildings in `todaysGrounds.shut`, of which there are none. The other three parts follow `grounds` as before. At a fair that started as `rundown` the switch does nothing, because both parts count there already.
+
+**Nothing is paid for twice.** Today's fair was tuned to real figures before the two parts counted, so it had its attendants and its shade already. The designer decided on December 31, 2026 to correct it for that first. With the switch on, the wages of `todaysGrounds.onPayroll` attendants, a full crew of 46 every day, come off the line `wages` of the season, whoever works in the restrooms now, and the line `restrooms` has what the player pays. And every day's score starts `todaysGrounds.startsAt` points higher, 1.2, which is what the new lines and the shade take from the balanced manager's first season on standard.
 
 From there on F1 and F5 hold as they stand: the same visits, lines, walks, patience, attendants, units and rents, and the same shade, seeking and resting. No number of theirs is another one. So:
 

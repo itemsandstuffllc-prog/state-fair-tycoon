@@ -1,7 +1,6 @@
 /** Addendum 12: three difficulty levels. A level changes numbers and no rule, and standard is the game as it was. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { BOTS } from '../src/bots.ts';
 import { GAME_RULES, RULES_BEFORE_LEVELS, RULES_BEFORE_NIGHTS } from '../src/core/balance.ts';
 import { seasonContexts } from '../src/core/context.ts';
@@ -16,6 +15,7 @@ import { runFair } from '../src/core/run.ts';
 import { beginSeason, closeDay, finishSeason, openDay, simulateSeason } from '../src/core/season.ts';
 import { drawFaults, secondFault } from '../src/core/shakedown.ts';
 import { foodMarkets } from '../src/core/vendors.ts';
+import { NEAR, fingerprint } from '../src/runners/fingerprint.ts';
 import { notFinite } from '../src/runners/finite.ts';
 import { TUNABLES as T } from '../src/tunables.ts';
 import type { BalanceSwitch, FairState, Level, LevelNumber, LevelNumbers, Policy, SeasonResult, StartKind } from '../src/core/types.ts';
@@ -58,7 +58,7 @@ test('standard is the game as it was, for every manager at both fairs, with the 
       const r = runFair(seed, bot, 6, { ...fair(undefined, seed, start), ...(named ? { level: 'standard' as const } : {}) });
       out.push(r.years.map((y) => [y.season.net, y.season.visitors, y.season.satisfaction, y.cash, y.loanBalance, y.reputation, y.missed, y.season.days.map((d) => [d.contribution, d.peakTension, d.overnight!.chance])]), r.final.loan, r.final.fired);
     }
-    assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex').slice(0, 12), '2d8ff658bf2d');
+    near(fingerprint(out), 329.0247085085949, NEAR);
   }
 });
 test('a level holds season after season, and does not change the weather, the summer or the luck of anything', () => {

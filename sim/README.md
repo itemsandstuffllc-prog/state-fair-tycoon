@@ -9,10 +9,11 @@ Needs Node 22.18 or newer, which runs TypeScript directly.
 ```
 npm install
 npm test                 # type check and unit tests (about 6 minutes on two cores)
-npm run goals:1          # one test per balance target, part 1. The others are 2a, 2b, 3 and 5 (about 21 minutes on a free core)
+npm run goals:1          # one test per balance target, part 1. The others are 2a, 2b, 3, 4 and 5 (about 21 minutes on a free core)
 npm run goals:2a         # part 2a (about 27 minutes)
 npm run goals:2b         # part 2b (about 27 minutes)
 npm run goals:3          # part 3 (about 37 minutes)
+npm run goals:4          # part 4 (about 1 minute)
 npm run goals:5          # part 5, Addendum 16 (about 5 minutes)
 npm run experiments      # writes results/*.csv and results/REPORT.md (about an hour)
 npm run experiments 200  # a quicker, rougher run. It overwrites the results folder
@@ -20,7 +21,10 @@ node src/runners/addendum10.ts               # only Addendum 10, put into the re
 node src/runners/addendum11.ts               # the same for Addendum 11 (about 45 minutes). Run it after addendum10.ts, which cuts off the parts that follow its own
 node src/runners/addendum12.ts               # the same for Addendum 12 (about 40 minutes).
 node src/runners/addendum13.ts               # the same for Addendum 13 (about 80 minutes).
-node src/runners/addendum14.ts               # the same for Addendum 14 (about 85 minutes, nearly all of it for the older goals).
+node src/runners/addendum14.ts               # the same for Addendum 14 (about 85 minutes, nearly all of it for the older goals)
+node src/runners/addendum15.ts               # the same for Addendum 15, and as long unless it is handed the older goals. Run it last
+node src/runners/goal_pieces.ts 1000 goals.json levels   # those older goals in pieces, then again with prices, cards and calendars. Hand goals.json to both of the two above, as in addendum15.ts 1000 goals.json
+node src/runners/foot_traffic.ts             # what the map gives for the foot traffic past each game stall, beside the numbers in use
 node src/runners/addendum16.ts               # the same for Addendum 16, nearly all of it for the older goals, which its first lines say how to play in two commands. Run it last
 npm run calibrate        # prints the default season beside the anchors
 node src/runners/switched.ts costCurve 300   # checks every earlier target with a balance switch on
@@ -128,7 +132,10 @@ Addendum 8 gives late money a use. None of it acts until a manager buys or pledg
 | `src/runners/calendar.ts` | Addendum 13: experiments 97 to 108, theme days and the calendars of the managers. Their numbers are `themes.now` in the tunables and `CALENDARS` in `src/bots.ts` |
 | `src/core/games.ts` | Addendum 14: the game stalls, their plays by the hour and their books |
 | `src/runners/games.ts` | Addendum 14: experiments 109 to 115, the stalls and closing shows called off |
-| `src/runners/goals_again.ts` | Addendum 14: table 116, the goals of Addenda 12 and 13 with the game stalls on. Only `addendum14.ts` plays it |
+| `src/runners/goals_again.ts` | Addenda 14 and 15: tables 116 and 126, the goals of Addenda 12 and 13 with the game stalls on. Only `addendum14.ts`, `addendum15.ts` and `goal_pieces.ts` play it |
+| `src/runners/stalls_full.ts` | Addendum 15: experiments 117 and 119 to 125, stalls that get full and differ by where they stand |
+| `src/runners/foot_traffic.ts` | Addendum 15: table 118, the foot traffic past each stall, from the page's own map |
+
 | `src/runners/todays_grounds.ts` | Addendum 16: experiments 127 to 135, restrooms and shade at today's fair |
 | `src/runners/goals_today.ts` | Addendum 16: table 136, those of the same goals that speak of today's fair, with its restrooms and shade counted. Only `addendum16.ts` plays it |
 | `src/core/readouts.ts` | The loan warning. It reads and changes nothing |

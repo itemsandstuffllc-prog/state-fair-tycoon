@@ -9,6 +9,9 @@ import { DEFAULT_SETTINGS, LEVEL_NAMES, MANAGERS, MAX_SEED, STARTS, inspectionFr
 import { formatCount, formatMoney } from './format.ts';
 import type { Level } from '@sim/core/types.ts';
 import type { ManagerId, Settings } from './settings.ts';
+import { arriveAt } from './season-memory.ts';
+
+arriveAt();
 
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const seed = get<HTMLInputElement>('seed'), start = get<HTMLSelectElement>('start'), level = get<HTMLSelectElement>('level'), manager = get<HTMLSelectElement>('manager'), inspection = get<HTMLSelectElement>('inspection');

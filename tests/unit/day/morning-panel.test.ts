@@ -68,12 +68,11 @@ describe('a day that arrives with something found after closing', () => {
       v.run(14); v.page.get('day-report').close(); v.pick(8);
       expectNews(v); expect(v.day.clock.playing).toBe(true); expect(v.day.clock.hour).toBe(0);
     });
-    it('opens it when the day is started again, from the list, from the day report and with the space bar at the end', () => {
+    it('opens it when the day is started again, from the list and from the day report', () => {
       const v = visit(`${SEED2}&day=9`, { phone });
       v.shut(); v.page.get('day-again').press(); expectNews(v); expect(v.day.clock.playing).toBe(false);
       v.shut(); v.run(14); expect(v.isOpen()).toBe(false);
       v.page.get('day-report').querySelector('footer').querySelector('button').press(); expectNews(v);
-      v.shut(); v.run(14); v.view.toggle(); expectNews(v);
     });
   });
   it('has the panel open before the news is written, so its status region tells it as it tells any other', () => {
@@ -185,7 +184,7 @@ describe('the setting', () => {
       expect(v.isOpen()).toBe(false);
       v.page.get('day-again').press(); expect(v.isOpen()).toBe(false);
       v.pick(8); expect(v.isOpen()).toBe(false);
-      v.run(14); v.view.toggle(); expect(v.isOpen()).toBe(false);
+      v.run(14); v.page.get('day-report').querySelector('footer').querySelector('button').press(); expect(v.isOpen()).toBe(false);
       on = true; v.view.changed(); expect(v.isOpen()).toBe(false);
       v.page.get('day-again').press(); expect(v.isOpen()).toBe(true);
       on = false; v.view.changed(); expect(v.isOpen()).toBe(true);

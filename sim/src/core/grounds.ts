@@ -24,6 +24,8 @@ export const todaysGrounds = (s: Pick<FairState, 'start' | 'balance'>): boolean 
 /** The season's plan for each part. Null for a part that is off, or a dairy counter that is shut. */
 export interface GroundsPlan {
   restrooms: RestroomPlan | null; chairlift: LiftPlan | null; butter: ButterPlan | null; dairy: DairyPlan | null; shade: ShadePlan | null;
+  /** Points that today's fair starts a day with on top of `satisfaction.start`. Only there, and only with the rule of Addendum 16. */
+  startsAt?: number;
 }
 
 /** Null while every part is off. `x` is what the park and tree fund of Addendum 8 adds, if it is paid. */
@@ -36,6 +38,7 @@ export function groundsPlan(state: FairState, p: Policy, x?: Pick<LaterEffects, 
     butter: on.butter ? butterPlan(state) : null,
     dairy: on.dairy ? dairyPlan(state, p) : null,
     shade: on.shade ? shadePlan(state, x?.treesSooner, x?.parkPlaces) : null,
+    ...(todaysGrounds(state) ? { startsAt: T.todaysGrounds.startsAt } : {}),
   };
 }
 

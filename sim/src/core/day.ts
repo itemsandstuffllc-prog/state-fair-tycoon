@@ -989,6 +989,7 @@ export function finishDay({ inputs, now }: DayState): DayResult {
     exitQueue: -capped(Math.max(0, exitLoad / (SH.exitBase + SH.exitCrew * p.exitStaff) - 1), SH.exitQueue),
     familyRides: visitors > 0 ? -site.familyRides * (bySegment[0]! / visitors) : 0,
   };
+  if (plan?.startsAt) lines.start += plan.startsAt;
   if (plan?.butter) lines.landmarks += plan.butter.points;
   if (plan?.dairy) lines.ownStands += dairyBonus(plan.dairy);
   if (extra?.restrooms) {
