@@ -8,7 +8,7 @@ import { overCharge, staysHome } from '@sim/core/overcharge.ts';
 import { runFair } from '@sim/core/run.ts';
 import { simulateSeason } from '@sim/core/season.ts';
 import { faultBoard } from '@sim/core/shakedown.ts';
-import type { Level, SeasonResult, StartKind } from '@sim/core/types.ts';
+import type { Level, LevelNumbers, SeasonResult, StartKind } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { beforeMorning } from '../../src/day-report.ts';
 import { dayAddress, followDay, planAddress, readDay, runAddress, seasonAddress } from '../../src/day/address.ts';
@@ -178,8 +178,8 @@ describe('the planning page', () => {
   for (const level of LEVELS) it(`names the level, the payment and the forecast of its fair: ${level}`, async () => {
     const s = settings({ level }), { get } = await planPage(query(planAddress(s))), fair = simFair(1, 'rundown', level), sims = forecastSeeds(1).map((seed) => simSeason(seed, 'rundown', level));
     expect(get('season-line').textContent).toBe(`Season one · ${level === 'standard' ? 'Run-down fair' : `Run-down fair on ${level}`} · Seed 1`);
-    expect(get('standing').textContent).toContain(`Loan payment after day 12${{ easy: '$500,913', standard: '$500,913', hard: '$554,819' }[level]}`);
-    expect(formatMoney(fair.loan.payment)).toBe({ easy: '$500,913', standard: '$500,913', hard: '$554,819' }[level]);
+    expect(get('standing').textContent).toContain(`Loan payment after day 12${{ easy: '$500,913', standard: '$500,913', hard: '$582,567' }[level]}`);
+    expect(formatMoney(fair.loan.payment)).toBe({ easy: '$500,913', standard: '$500,913', hard: '$582,567' }[level]);
     expect(get('forecast').textContent).toContain(aboutText(mean(sims.map((x) => x.net)), 'money'));
     for (const id of ['run-link', 'grounds-link', 'guard-open']) expect(readDay(query(get(id).href)).settings).toEqual(level === 'standard' ? settings() : s);
   }, 60_000);
@@ -196,14 +196,14 @@ describe('the sentence under the price scale on the planning page', () => {
 describe('words that follow the level', () => {
   const ALL = LEVELS.map((level) => ({ level, numbers: levelOf(simFair(1, 'rundown', level)) }));
   it('name what each level changes, as the simulation has it, and nothing that it leaves alone', () => {
-    const { easy, standard, hard } = T.levels;
+    const [easy, standard, hard] = ALL.map(({ numbers }) => numbers) as [LevelNumbers, LevelNumbers, LevelNumbers];
     expect(LEVEL_LINES).toEqual({
       easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',
       standard: 'The fair as it was meant to be played.',
       hard: 'The loan costs more, evenings get tense faster, rides break down more often and repairs take longer. Thin security and most theme days cost more, and a price well over what the fair is worth loses money that season.',
     });
     const changed = (level: object): string[] => Object.entries(level).filter(([k, n]) => n !== standard[k as 'finds']).map(([k]) => k);
-    expect(changed(easy)).toEqual(['moreMisses', 'unrest', 'breakdowns', 'finds', 'room']); expect(easy.moreMisses).toBe(1); for (const less of ['unrest', 'breakdowns', 'finds'] as const) expect(easy[less], less).toBeLessThan(1); expect(easy.room).toBeGreaterThan(0);
+    expect(changed(easy)).toEqual(['moreMisses', 'unrest', 'breakdowns', 'finds', 'room', 'stayHome']); expect(easy.moreMisses).toBe(1); for (const less of ['unrest', 'breakdowns', 'finds', 'stayHome'] as const) expect(easy[less], less).toBeLessThan(standard[less]); expect(easy.room).toBeGreaterThan(0);
     expect(changed(hard)).toEqual(['interest', 'unrest', 'breakdowns', 'repairHours', 'repairBill', 'finds', 'trusted', 'stayHome', 'themes']);
     // The kinder theme cards are for the other two.
     expect([easy.themes, standard.themes, hard.themes]).toEqual([1, 1, 0]);
@@ -215,7 +215,7 @@ describe('words that follow the level', () => {
     expect(LEVELS.map((level) => [0, 1, 2].map((misses) => after(level, misses)))).toEqual([[false, false, true], [false, true, true], [false, true, true]]);
   });
   it('name the interest of this fair in what the storm clause moved, and work it out with the same rate', async () => {
-    const said = { easy: '8%', standard: '8%', hard: '12%' };
+    const said = { easy: '8%', standard: '8%', hard: '14%' };
     for (const level of LEVELS) {
       // Seed 10 pays a part, and seed 19 ends without any cash.
       for (const seed of [10, 19]) {
@@ -263,7 +263,7 @@ describe('words that follow the level', () => {
       for (const seed of SEEDS) {
         const plain = settings({ seed, start, level }), opening = openFair(plain), worth = gateWorth(opening, policyFor(plain, opening));
         const [own, over] = await Promise.all([playSeason(plain), playSeason(settings({ seed, start, level, plan: { gatePrice: Math.round(worth * times * 100) / 100 } }))]);
-        expect(worthLine(worth * times, scaleOf(worth * times, worth, T.levels[level])), `${start} ${level}`).toContain(level === 'hard' ? 'it may not pay even this year' : 'You may take in more this year');
+        expect(worthLine(worth * times, scaleOf(worth * times, worth, levelOf(opening))), `${start} ${level}`).toContain(level === 'hard' ? 'it may not pay even this year' : 'You may take in more this year');
         sum += over.season.net - own.season.net;
       }
       return sum / SEEDS.length;

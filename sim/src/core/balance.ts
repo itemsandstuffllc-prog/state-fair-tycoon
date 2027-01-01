@@ -14,12 +14,8 @@ export const CALENDAR_RULE = 'calendar' as const;
 export const GAMES_RULE = 'games' as const;
 /** The switch of Addendum 16: restrooms and shade count at a fair that starts as today's has. */
 export const TODAYS_GROUNDS_RULE = 'todaysGrounds' as const;
-/**
- * The switch of Addendum 17: the numbers of the levels set again. The game has a sentence for every name in `BalanceSwitch`, in RULE_LABELS, and none for
- * this one yet, so the type does not list it and its name is told here with a cast instead. Once the game has the sentence, 'levelsAgain' belongs in
- * `BalanceSwitch` and this is a plain string.
- */
-export const LEVELS_AGAIN_RULE = 'levelsAgain' as string as BalanceSwitch;
+/** The switch of Addendum 17: the numbers of the levels set again. */
+export const LEVELS_AGAIN_RULE = 'levelsAgain' as const;
 /** Those nine, the shakedown day of Addendum 9, the overcharging rule of Addendum 10, the night rules of Addendum 11, the calendar rule of Addendum 13, the game stalls of Addendum 14, today's grounds of Addendum 16 and the level numbers of Addendum 17. The last seven stay out of the list above so that no table of Addendum 7 gains a row. */
 export const ALL_SWITCHES: readonly BalanceSwitch[] = [...SWITCHES, 'shakedown', 'overcharge', 'nights', CALENDAR_RULE, GAMES_RULE, TODAYS_GROUNDS_RULE, LEVELS_AGAIN_RULE];
 /** The five fixes from the balance audit. */

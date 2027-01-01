@@ -148,6 +148,8 @@ The ranges in 193b and 195c are this job's reading of "about". With 1,000 seeds 
 
 ## 6. What the page needs
 
+Done on January 1, 2027. The sentence on the Prices tab now turns at a `stayHome` of 1.5 (`scale.steep` in `src/plan/plan.json`), which is about where a quarter over stops paying in its first season.
+
 - **A sentence for the rule `levelsAgain`** in the house rules (`RULE_LABELS` in `src/labels.ts`). Then the name belongs in the type `BalanceSwitch`, and `LEVELS_AGAIN_RULE` in `sim/src/core/balance.ts` can be a plain string. Until then the line leaves the rule out.
 - **One sentence on the Prices tab is wrong on standard until it is changed.** For a price over the worth the page says "it may not pay even this year" wherever `stayHome` is over 1 (`steep` in `src/plan/facts.ts`). That was true of hard only. Standard has 1.2 now, and there a tenth or a quarter over still brings more in the first season. The condition should tell hard from standard, for example `level.trusted > 0`.
 - **Four game tests fail until the page follows:** the first payment on hard ($554,819, now $582,567), the interest on hard (12%, now 14%), the sentence above, and the missing sentence for the rule.
