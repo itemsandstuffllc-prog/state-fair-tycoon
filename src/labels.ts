@@ -165,6 +165,7 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
   calendar: 'most theme days cost more on hard and most managers run a calendar of their own',
   games: 'the carnival gives the fair a share of what its game stalls sell',
   todaysGrounds: "restrooms and shade count at today's fair too",
+  levelsAgain: 'a high gate price keeps more guests away on standard and hard, and hard has a costlier loan and more broken rides',
 };
 
 /** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */

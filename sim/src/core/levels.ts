@@ -9,13 +9,16 @@ export const LEVELS: readonly Level[] = ['easy', 'standard', 'hard'];
 /** The numbers that change nothing. */
 export const STANDARD: LevelNumbers = T.levels.standard;
 
-/** The numbers a fair is played with. */
-export function levelOf(state: Pick<FairState, 'level' | 'levelOnly'>): LevelNumbers {
+/** What says by which numbers a fair is played. Without `balance` the rule of Addendum 17 is off. */
+type Marked = Pick<FairState, 'level' | 'levelOnly'> & { balance?: Pick<FairState['balance'], 'levelsAgain'> };
+
+/** The numbers a fair is played with. With the rule of Addendum 17 those in `levelsAgain` stand in for the older ones. */
+export function levelOf(state: Marked): LevelNumbers {
   const level = state.level ?? 'standard';
   if (!LEVELS.includes(level)) throw new Error(`no level called ${level}. There are: ${LEVELS.join(', ')}`);
-  const all: LevelNumbers = T.levels[level];
-  return state.levelOnly ? { ...STANDARD, ...Object.fromEntries(state.levelOnly.map((k) => [k, all[k]])) } : all;
+  const numbers = (l: Level): LevelNumbers => (state.balance?.levelsAgain && l !== 'easy' ? { ...T.levels[l], ...T.levelsAgain[l] } : T.levels[l]), all = numbers(level);
+  return state.levelOnly ? { ...numbers('standard'), ...Object.fromEntries(state.levelOnly.map((k) => [k, all[k]])) } : all;
 }
 
 /** What the lender asks for a year on this fair's loan. */
-export const loanRate = (state: Pick<FairState, 'level' | 'levelOnly'>): number => T.loan.rate + levelOf(state).interest;
+export const loanRate = (state: Marked): number => T.loan.rate + levelOf(state).interest;

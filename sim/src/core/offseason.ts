@@ -29,9 +29,10 @@ export function annuity(balance: number, rate: number, years: number): number {
  */
 export function newFair(seed: number, start: StartKind = T.starts.default, live = start === 'rundown', rideLines = live, grounds: boolean | readonly GroundsPart[] = live, balance: boolean | readonly BalanceSwitch[] = T.balance.on, level: Level = 'standard', levelOnly?: readonly LevelNumber[]): FairState {
   const marked = { ...(level === 'standard' ? {} : { level }), ...(levelOnly ? { levelOnly } : {}) };
-  levelOf(marked); // a name that is no level stops here
+  const rules = someSwitches(balance), played = { ...marked, balance: rules };
+  levelOf(played); // a name that is no level stops here
   const opening = openingVendors(seed);
-  const L = T.loan, R = T.starts.rundown, rate = loanRate(marked);
+  const L = T.loan, R = T.starts.rundown, rate = loanRate(played);
   const base: FairState = {
     seed, year: 1, cash: L.startCash, reputation: 1, novelty: 1, wear: T.midway.startWear,
     vendors: opening.vendors, nextVendorId: opening.vendors.length, openingQuality: opening.quality, salesPerWeight: opening.perWeight,
@@ -42,7 +43,7 @@ export function newFair(seed: number, start: StartKind = T.starts.default, live 
     crowdIndex: 1, carnival: T.rides.contracts.length - 1, shunned: 0, rides: todayLineup(), booths: [...T.halls.todayMix],
     deals: openingDeals(defaultPolicy().sponsorAssets, 1, 1), itemAge: T.items.list.map(() => 99), rideLines, bookings: null,
     // The display's theme is in its second year at the start, which neither adds nor takes away.
-    parts: someParts(grounds), restrooms: { open: [...RESTROOM_BUILDINGS], built: RESTROOM_BUILDINGS.map(() => 0) }, butterAge: 1, trees: [], balance: someSwitches(balance), ...marked,
+    parts: someParts(grounds), restrooms: { open: [...RESTROOM_BUILDINGS], built: RESTROOM_BUILDINGS.map(() => 0) }, butterAge: 1, trees: [], balance: rules, ...marked,
   };
   if (start === 'today') {
     if (!todaysGrounds(base)) return base;

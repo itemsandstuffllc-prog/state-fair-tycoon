@@ -6,6 +6,7 @@ import { buildReport } from './report.ts';
 import { allTargets } from './targets.ts';
 import { readCsv } from './addendum13.ts';
 import { todaysGoals } from './goals_today.ts';
+import { LATEST } from './addendum17.ts';
 import { PASSING_TABLE } from './addendum15.ts';
 import { GOALS_TITLE, TWICE } from './goals_again.ts';
 import type { Table } from './lab.ts';
@@ -23,6 +24,6 @@ const left = (about: Pick<Table, 'id' | 'title' | 'note'>): Table | undefined =>
 const again = left({ id: '116_goals_again', title: GOALS_TITLE, note: 'The rows of targets.csv stay as they are.' });
 // The older goals that speak of today's fair, which addendum16.ts measured with its restrooms and shade counted.
 const todays = left({ id: '136_todays_goals', title: '' });
-writeFileSync(new URL('REPORT.md', out), buildReport(lab, targets, n, again, left(PASSING_TABLE), left(TWICE), todays && todaysGoals(todays.columns, todays.rows.map((r) => r.map(String)))));
+writeFileSync(new URL('REPORT.md', out), buildReport(lab, targets, n, again, left(PASSING_TABLE), left(TWICE), todays && todaysGoals(todays.columns, todays.rows.map((r) => r.map(String))), left(LATEST)));
 for (const t of targets) console.log(`${t.hit ? 'hit   ' : 'MISSED'} ${t.id.padEnd(4)} ${t.name}: ${t.measured}`);
 console.log(`${lab.tables.length} tables from ${n} seeds written to results/`);

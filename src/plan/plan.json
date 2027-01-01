@@ -6,7 +6,7 @@
     "wristband": { "by": 1, "least": 10, "most": 80 }
   },
   "rate": { "by": 2.5, "most": 30 },
-  "scale": { "about": 0.05, "reach": 0.5 },
+  "scale": { "about": 0.05, "reach": 0.5, "steep": 1.5 },
   "forecast": {
     "seeds": [204, 311, 427, 538, 641, 752, 863, 974, 1085, 1196, 1207, 1318, 1429],
     "played": 12,
