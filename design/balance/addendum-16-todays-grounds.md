@@ -7,6 +7,18 @@ Status: built into the balance simulation on December 31, 2026, and measured. Th
 1. **The rule costs today's fair 8% of its first season, not under 3%.** The balanced manager ends it with $1,170,000 where it was $1,274,000. No plan that keeps guests from going home comes under 3% by the rules of the run-down fair: see section 4.
 2. **Today's fair gets a good deal harder over the years.** On standard the lender ends 29% of his runs within ten seasons, where it was 17%, and on hard 68%, where it was 48%. No goal of the levels went from hit to missed, because none of them speaks of that.
 
+**Corrected on December 31, 2026, later the same day.** The designer answered the first question of section 8 with yes: set today's fair right for what it already had, before restrooms and shade go into the game. So its usual 46 attendants now come out of the payroll it has (`todaysGrounds.onPayroll`), and its score starts 1.2 points higher (`todaysGrounds.startsAt`), as much as the new lines and the shade take. The branch also has the game stalls of Addendum 15 now, which raise the money in both columns. The balanced manager at today's fair, the mean of 1,000 seeds over ten seasons:
+
+| | Easy | Standard | Hard |
+|---|---|---|---|
+| First season without the rule | $1,416,000 | $1,337,000 | $1,088,000 |
+| With it, corrected | $1,358,000, 4.1% less | $1,282,000, 4.1% less | $1,036,000, 4.8% less |
+| Six seasons, without and with | $7.38M, $6.99M | $6.19M, $5.83M | $3.19M, $2.90M |
+| Lender ends the run, without and with | 6.5%, 7.8% | 14.2%, 16.6% | 44.9%, 48.7% |
+| Loan paid by season six, without and with | 94.6%, 93.7% | 90.9%, 89.3% | 68.2%, 65.6% |
+
+The aim of under 3% for the first season is still missed. What is left is the rent of his 45 portable units, about $28,000, and what guests spend less while they rest in the shade, about $24,000. **The two warnings above and every table from section 3 on are from before the correction.** They are being measured again.
+
 ## Where it comes from
 
 The game has two fairs to start from. At the run-down fair restrooms and shade count. At today's fair the simulation left both out, so nobody ever waited for a restroom there, and the Comfort tab offered only cooling. The designer was asked on December 31, 2026: "Should restrooms and shade count at today's fair too? The Comfort tab only offers cooling there." He answered:
