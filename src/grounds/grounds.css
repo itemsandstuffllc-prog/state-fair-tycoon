@@ -38,7 +38,8 @@ aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
 #zones button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; text-align: left; background: none; border-color: transparent; font-weight: 500; }
 #zones button:hover { background: #3f434d; }
 #zones i { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--zone); }
-#readout { padding: 6px 12px; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+/* Always as high as its longest text, or the panels above it jump under the pointer when the numbers change. */
+#readout { min-height: 49px; padding: 6px 12px; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
 #graphics-open { display: block; width: 100%; padding: 0 14px; text-align: left; background: none; border-color: transparent; border-radius: 8px; }
 #graphics-open:hover { background: #3f434d; }
 #graphics-open::before { content: "\25B6"; display: inline-block; width: 1.6em; font-size: 11px; vertical-align: 1px; }
@@ -93,7 +94,7 @@ aside:has(#graphics-choices:not([hidden]) #effects[open]) #legend { display: non
   /* The Credits link drops under the numbers before it reaches the clear corner. */
   #foot { max-width: calc(100vw - 112px); }
   #credits-open { font-size: 14px; }
-  #readout { font-size: 11px; padding: 5px 9px; max-width: 10.5rem; }
+  #readout { min-height: 57px; font-size: 11px; padding: 5px 9px; max-width: 10.5rem; }
 }
 
 /* On a small screen the open panel has the left side to itself, keeps beside the camera buttons and below the clock, and scrolls when it must. */
