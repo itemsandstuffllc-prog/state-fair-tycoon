@@ -1,6 +1,6 @@
 # 3D style test: benchmark results
 
-Results pasted by Alex from the benchmark built into the 3D style test. Frame rates are capped by the display's refresh rate, so the CPU and GPU milliseconds are the figures to compare.
+Results pasted by the designer from the benchmark built into the 3D style test. Frame rates are capped by the display's refresh rate, so the CPU and GPU milliseconds are the figures to compare.
 
 ## Desktop PC, December 27, 2026
 
@@ -68,7 +68,7 @@ What it shows about the scene: draw calls stay at 25 to 27 from 250 to 6,000 gue
 
 ## Second desktop PC, full screen in Chrome, December 27, 2026
 
-Run remotely by Claude through the Chrome extension, with Alex's go-ahead. This is the baseline for the detail pass: the same bare scene as above, at full screen, in the browser the next runs will use.
+Run remotely by Claude through the Chrome extension, with the designer's go-ahead. This is the baseline for the detail pass: the same bare scene as above, at full screen, in the browser the next runs will use.
 
 - Browser: Chrome on Windows (window 1936 x 1048)
 - Graphics: AMD Radeon RX 5500, Direct3D 11 through ANGLE
@@ -123,7 +123,7 @@ Problems seen:
 
 ## Detailed scene on the iPhone 17 Pro, December 27, 2026
 
-Pasted by Alex. Settings: High, Restored, no theme, flat camera.
+Pasted by the designer. Settings: High, Restored, no theme, flat camera.
 
 - Browser: the Claude app's web view on iPhone (user agent reports iPhone OS 18_7)
 - Graphics: Apple GPU
@@ -147,7 +147,7 @@ Pasted by Alex. Settings: High, Restored, no theme, flat camera.
 
 Reading: this top-end phone holds its 60 fps cap at High at every guest count. The slowest frames are in the same range as the bare scene, with one exception: both 3,000-guest steps dip (34.9 and 49.2 fps). That is the guest count where the crowd switches to the simpler body, so the switch itself probably causes a hitch.
 
-Cautions. The CPU figures are not reliable here: they fall as the crowd grows (1.5 ms at 250 guests, 0.2 ms at 6,000), which cannot be right, and the phone's timer is coarse. With no GPU time there is no way to see how much room is left. Each step ran about five seconds, so heat and battery are untested. The page starts at Medium on a phone. Alex switched it to High by hand for this run.
+Cautions. The CPU figures are not reliable here: they fall as the crowd grows (1.5 ms at 250 guests, 0.2 ms at 6,000), which cannot be right, and the phone's timer is coarse. With no GPU time there is no way to see how much room is left. Each step ran about five seconds, so heat and battery are untested. The page starts at Medium on a phone. The designer switched it to High by hand for this run.
 
 ## After the fix pass, second desktop PC, full screen in Chrome, December 27, 2026
 

@@ -755,7 +755,7 @@
       "legend": "carousel-3",
       "polygon": [[572, 290], [572, 259], [680, 259], [680, 290]],
       "style": "historic-open-pavilion",
-      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
+      "styleNote": "Historic open pavilion (from photos supplied by the designer, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
       "tracedPolygon": [[531, 302], [531, 247], [721, 247], [721, 302]],
       "size": {
         "meters": [108, 31],
@@ -777,7 +777,7 @@
       "legend": "carousel-4",
       "polygon": [[576, 228], [576, 205], [676, 205], [676, 228]],
       "style": "historic-open-pavilion",
-      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
+      "styleNote": "Historic open pavilion (from photos supplied by the designer, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
       "tracedPolygon": [[531, 239], [531, 194], [721, 194], [721, 239]],
       "size": {
         "meters": [100, 23],
@@ -799,7 +799,7 @@
       "legend": "carousel-5",
       "polygon": [[574, 176], [574, 143], [678, 143], [678, 176]],
       "style": "historic-open-pavilion",
-      "styleNote": "Historic open pavilion (from photos supplied by Alex, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
+      "styleNote": "Historic open pavilion (from photos supplied by the designer, December 27): white clapboard walls, dark teal trim, dark red window sashes and lettering, a gabled front with a scalloped shingle pattern, two square towers with hipped roofs and flagpoles, bracketed eaves, an open ground floor on timber posts, and long low open-sided wings.",
       "tracedPolygon": [[531, 189], [531, 130], [721, 130], [721, 189]],
       "size": {
         "meters": [104, 33],
@@ -1002,7 +1002,7 @@
       "line": [[488, 1152], [475, 432]],
       "lineConfidence": "low",
       "note": "The stations are read from the map. The cable is a straight line between them, which is our choice: the map draws it loosely, bowed east over the west edges of Celeste Center and The Barnyard.",
-      "boarding": "ground level; the line slopes up after each station and down into the next (Alex, December 27)"
+      "boarding": "ground level; the line slopes up after each station and down into the next (the designer, December 27)"
     },
     {
       "id": "smokey-bear",
@@ -1042,9 +1042,9 @@
       "label": "Giant Slide",
       "zone": "kiddieland-and-park",
       "at": [403, 425],
-      "note": "North edge of Kiddieland beside the SkyGlider south station, on the Kiddieland side. From the 2022 map and confirmed by Alex (December 27). Its length runs parallel with the chairlift (Alex). Not on the 2026 map. In the game by the designer's decision.",
+      "note": "North edge of Kiddieland beside the SkyGlider south station, on the Kiddieland side. From the 2022 map and confirmed by the designer (December 27). Its length runs parallel with the chairlift (the designer). Not on the 2026 map. In the game by the designer's decision.",
       "orientation": "parallel to the chairlift line",
-      "direction": "top at the south end; riders face north going down, toward the food row; no outside stairs, riders enter at ground level; just west of the chairlift's south station (Alex, December 27, correcting an earlier reading of his photo)"
+      "direction": "top at the south end; riders face north going down, toward the food row; no outside stairs, riders enter at ground level; just west of the chairlift's south station (the designer, December 27, correcting an earlier reading of his photo)"
     },
     {
       "id": "big-red-bird",
@@ -1054,7 +1054,7 @@
       "label": "Big red bird",
       "zone": "kiddieland-and-park",
       "at": [786, 224],
-      "note": "Alex, December 27: a giant red bird statue stands in the nature park, in the same area as the bear figure. The exact spot is ours. The game's statue is our own design."
+      "note": "The designer, December 27: a giant red bird statue stands in the nature park, in the same area as the bear figure. The exact spot is ours. The game's statue is our own design."
     }
   ],
   "rideAreas": [
@@ -1351,7 +1351,7 @@
       "label": "Helicopter rides",
       "zone": "midway",
       "at": [930, 862],
-      "note": "Alex (December 27): helicopter rides take off from the land along Clara Street, east of the midway. The 2022 map also lists helicopter rides. The exact pad position is approximate."
+      "note": "The designer (December 27): helicopter rides take off from the land along Clara Street, east of the midway. The 2022 map also lists helicopter rides. The exact pad position is approximate."
     },
     {
       "id": "nature-park-entrance",
@@ -1371,7 +1371,7 @@
       "label": "Bird house",
       "zone": "kiddieland-and-park",
       "at": [768, 300],
-      "note": "Alex, December 27: near the entrance to the nature park. The exact spot is ours. No map with positions was found. A walk-through frame of timber and mesh. New on the real grounds in 2026."
+      "note": "The designer, December 27: near the entrance to the nature park. The exact spot is ours. No map with positions was found. A walk-through frame of timber and mesh. New on the real grounds in 2026."
     },
     {
       "id": "butterfly-house",
@@ -1381,7 +1381,7 @@
       "label": "Butterfly house",
       "zone": "kiddieland-and-park",
       "at": [796, 286],
-      "note": "Alex, December 27: near the entrance to the nature park. The exact spot is ours. No map with positions was found. New on the real grounds in 2026."
+      "note": "The designer, December 27: near the entrance to the nature park. The exact spot is ours. No map with positions was found. New on the real grounds in 2026."
     }
   ],
   "water": [
@@ -1437,7 +1437,7 @@
       "source": "designer",
       "confidence": "medium",
       "line": [[488, 1080], [488, 1053]],
-      "note": "Alex (December 27): 17th Avenue is closed during the fair, so guests walk across it. The exact line of the crossing is still approximate."
+      "note": "The designer (December 27): 17th Avenue is closed during the fair, so guests walk across it. The exact line of the crossing is still approximate."
     },
     {
       "id": "spine-south-east",
@@ -1669,7 +1669,7 @@
           "source": "designer",
           "confidence": "high",
           "at": [488, 1625],
-          "note": "Drop-off by the main gate, confirmed by Alex."
+          "note": "Drop-off by the main gate, confirmed by the designer."
         },
         {
           "id": "trolley-stop-north-lots",
@@ -1693,7 +1693,7 @@
           "at": [308, 1552]
         }
       ],
-      "note": "Alex (December 27): the tractor and hay wagon runs in the north lot and drops off by the main gate. The lot and the drop-off are confirmed. The route drawn through the lot is still our guess."
+      "note": "The designer (December 27): the tractor and hay wagon runs in the north lot and drops off by the main gate. The lot and the drop-off are confirmed. The route drawn through the lot is still our guess."
     }
   },
   "parking": [
@@ -2624,7 +2624,7 @@
       "zone": "midway",
       "nearZone": "midway",
       "polygon": [[862, 1035], [862, 689], [997, 689], [997, 1035]],
-      "note": "The unnamed blocks along Clara Street. They lie EAST of the midway, not south of it. The concept doc suggests the name Clara Street Midway. Alex (December 27): this is where the helicopter rides take off.",
+      "note": "The unnamed blocks along Clara Street. They lie EAST of the midway, not south of it. The concept doc suggests the name Clara Street Midway. The designer (December 27): this is where the helicopter rides take off.",
       "currentUse": "helicopter rides take off here"
     },
     {
@@ -2661,7 +2661,7 @@
       "zone": null,
       "nearZone": "gate-plaza",
       "polygon": [[15, 1386], [15, 1089], [131, 1089], [131, 1386]],
-      "note": "Gray land west of Korbel Avenue. The symbol key hides part of it. Outside the gates. Alex (December 27): the fair already uses this land.",
+      "note": "Gray land west of Korbel Avenue. The symbol key hides part of it. Outside the gates. The designer (December 27): the fair already uses this land.",
       "inUseByFair": true
     },
     {
@@ -2686,7 +2686,7 @@
       "zone": null,
       "nearZone": "gate-plaza",
       "polygon": [[1022, 1800], [1022, 1350], [963, 1372], [934, 1458], [919, 1584], [947, 1800]],
-      "note": "The P lot by the History Center. Same land as parking area history-center-lot. Alex (December 27): the fair already uses this land.",
+      "note": "The P lot by the History Center. Same land as parking area history-center-lot. The designer (December 27): the fair already uses this land.",
       "inUseByFair": true
     },
     {

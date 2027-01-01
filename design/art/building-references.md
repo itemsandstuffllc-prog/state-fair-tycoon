@@ -1,12 +1,12 @@
 # Building references
 
-What the real buildings and landmarks look like, described in words from photos and notes supplied by Alex. The photos themselves are not kept in the repository. Each entry says what to build, not which photo to copy. Names shown on real signs are not used in the game: display names come from `assets/data/ohio/names.json`.
+What the real buildings and landmarks look like, described in words from photos and notes supplied by the designer. The photos themselves are not kept in the repository. Each entry says what to build, not which photo to copy. Names shown on real signs are not used in the game: display names come from `assets/data/ohio/names.json`.
 
 Started December 27, 2026. Add to it as references arrive.
 
 ## Main gate
 
-Source: one photo from Alex.
+Source: one photo from the designer.
 
 - A row of tall, open steel towers, dark and nearly black, each a square lattice frame. The two end towers are wider and have faceted, cage-like tops.
 - A long, pale canopy of slats runs through all the towers at about a third of their height.
@@ -18,7 +18,7 @@ In the game: the letters spell the fair's display name. Proposed: open ticket wi
 
 ## The three pavilions in the southeast
 
-Source: three photos from Alex. On the map these are `machinery-social-hall`, `fair-flea-market` and `rabbit-and-poultry`, the three long parallel buildings near the gate on the south side.
+Source: three photos from the designer. On the map these are `machinery-social-hall`, `fair-flea-market` and `rabbit-and-poultry`, the three long parallel buildings near the gate on the south side.
 
 - Two-story entrance block in the middle of a long, low building.
 - White clapboard walls with dark teal trim: corner boards, bands between floors, window frames and posts.
@@ -35,7 +35,7 @@ In the game: one building type, "historic open pavilion", used for all three wit
 
 ## Dairy building
 
-Source: three photos from Alex of the inside, his note that ice cream and milk are sold in the building, and one photo of the outside sent on December 28. Until pass 8 the version in the 3D style test was a pilot of what a code-built building can be, not a likeness of the real one.
+Source: three photos from the designer of the inside, his note that ice cream and milk are sold in the building, and one photo of the outside sent on December 28. Until pass 8 the version in the 3D style test was a pilot of what a code-built building can be, not a likeness of the real one.
 
 **Outside**
 
@@ -62,11 +62,11 @@ In the game: the cow and calf stay every year. No real sponsor name, and no copi
 
 ## Giant slide
 
-Source: Alex's stock photo, the 2022 fair map, and a photo he took from the chairlift.
+Source: the designer's stock photo, the 2022 fair map, and a photo he took from the chairlift.
 
 - A wide yellow slide with about ten lanes and three humps. Green side walls with a pink edge stripe. Pink pennant flags on short poles down both edges.
 - A platform at the top with a pink frame carrying the ride's name on a long sign.
-- No outside stairs. Riders enter at ground level (Alex, correcting my reading of the photo).
+- No outside stairs. Riders enter at ground level (the designer, correcting my reading of the photo).
 - A flat, matted run-out at the bottom with bleachers, and a crowd waiting and watching.
 - It stands just west of the chairlift's south station and runs parallel with the chairlift. The top is at the south end. Going down, riders face north, toward the food row.
 - Riding the chairlift south, you look straight up the lanes.
@@ -76,7 +76,7 @@ In the game: `map.json` carries the direction as well as the orientation.
 
 ## Chairlift
 
-Source: Alex, plus one photo he took from a chair.
+Source: the designer, plus one photo he took from a chair.
 
 - Riders board at ground level. The line slopes up after each station and back down into the next.
 - Two-seat chairs, each with a hard canopy. Canopy colors are mixed along the line: green, red, yellow, blue.
@@ -84,7 +84,7 @@ Source: Alex, plus one photo he took from a chair.
 - Towers are a single blue pole with a red crossarm.
 - The line runs straight down the food midway, a little above the tops of the vendors' signs.
 
-**Stations** (three photos from Alex, both ends of the line)
+**Stations** (three photos from the designer, both ends of the line)
 
 - A station is not a building. It is an open pen on the asphalt, fenced in black chain link about chest high, with a gate and a pair of traffic cones.
 - At the very end of the line stands a blue steel mast with a slanted brace. On top of it, about one and a half times head height, a large red spoked wheel lies flat. The cable runs around it.
@@ -103,7 +103,7 @@ In the game: mixed canopy colors along the line. Guests line up along the fence 
 
 ## Food midway, seen from the chairlift
 
-Source: one photo from Alex, taken from a chair looking down the midway on a sunny late afternoon. This is close to the game's own camera angle, so it is the look target for a busy food row.
+Source: one photo from the designer, taken from a chair looking down the midway on a sunny late afternoon. This is close to the game's own camera angle, so it is the look target for a busy food row.
 
 **The stands**
 
@@ -145,7 +145,7 @@ Map check: both chairlift photos agree with `assets/data/ohio/map.json`. The are
 
 ## Arena
 
-Source: seen at the edge of one chairlift photo, then two photos from Alex of the front and the inside.
+Source: seen at the edge of one chairlift photo, then two photos from the designer of the front and the inside.
 
 **Outside**
 
@@ -167,7 +167,7 @@ In the game: no real name or logo. The arched roof is what the camera sees, so i
 
 ## Concert hall
 
-Source: seen at the edge of one chairlift photo, then four photos from Alex: from the air, from the parking lot, the entrance, and inside.
+Source: seen at the edge of one chairlift photo, then four photos from the designer: from the air, from the parking lot, the entrance, and inside.
 
 **Outside**
 
@@ -195,7 +195,7 @@ In the game: a plain gray box with three red-capped cupolas. Proposed: the board
 
 ## Ride midway at dusk
 
-Source: one photo from Alex, taken from high up at dusk, looking across the ride midway toward the pavilions and the city skyline. This is the look target for the night phase.
+Source: one photo from the designer, taken from high up at dusk, looking across the ride midway toward the pavilions and the city skyline. This is the look target for the night phase.
 
 **Rides**
 
@@ -230,7 +230,7 @@ In the game: rides get light strips that follow their shape and switch on at dus
 
 ## Food stands, up close
 
-Source: eight photos from Alex of food stands at fairs. Vendor names, brand names and menus on the real signs are not used.
+Source: eight photos from the designer of food stands at fairs. Vendor names, brand names and menus on the real signs are not used.
 
 **What each one shows**
 
@@ -276,7 +276,7 @@ In the game: every stand is assembled from these parts, so two stands of the sam
 
 ### Food trucks and a food trailer
 
-Source: four photos from Alex on December 28. Three are trucks and one is a trailer. Business names, phone numbers, web addresses, logos and the artwork on the real vehicles are not used.
+Source: four photos from the designer on December 28. Three are trucks and one is a trailer. Business names, phone numbers, web addresses, logos and the artwork on the real vehicles are not used.
 
 **What each one shows**
 
@@ -295,7 +295,7 @@ Source: four photos from Alex on December 28. Three are trucks and one is a trai
 
 ## Big vendor hall
 
-Source: three photos from Alex: the entrance, and two inside.
+Source: three photos from the designer: the entrance, and two inside.
 
 **Outside**
 
@@ -318,7 +318,7 @@ In the game: a flat roof, so the roof needs equipment on it, and the tall canopy
 
 ## Game stalls and ticket booths
 
-Source: seen in the chairlift photos, from above and at a distance, and five eye-level photos from Alex on December 28: two balloon games, a bottle game, a trailer of several games and a water gun race. They are described at the end of this section.
+Source: seen in the chairlift photos, from above and at a distance, and five eye-level photos from the designer on December 28: two balloon games, a bottle game, a trailer of several games and a water gun race. They are described at the end of this section.
 
 - A long game trailer with a counter down one side, a row of stools at the counter, a stars and stripes awning, and prizes hung in a row along the top. Players sit side by side and race.
 - A small square stall under a blue peaked top with a star pattern, with prizes hung around all four sides.
@@ -329,7 +329,7 @@ Source: seen in the chairlift photos, from above and at a distance, and five eye
 
 ### Balloon game, from the front
 
-Source: two photos from Alex on December 28 of balloon popping games at fairs. The names on the signs, the cartoon figures, the pictures on the skirts and back walls, and the prizes themselves are not copied. The people in the photos are not described.
+Source: two photos from the designer on December 28 of balloon popping games at fairs. The names on the signs, the cartoon figures, the pictures on the skirts and back walls, and the prizes themselves are not copied. The people in the photos are not described.
 
 **What each one shows**
 
@@ -348,7 +348,7 @@ Source: two photos from Alex on December 28 of balloon popping games at fairs. T
 
 ### Bottle game, from the front
 
-Source: one photo from Alex on December 28 of a bottle knock-down game at a fair. The wording on its signs is not copied. Most of the prizes in the photo are well-known characters, and none of them are used. The people in the photo are not described.
+Source: one photo from the designer on December 28 of a bottle knock-down game at a fair. The wording on its signs is not copied. Most of the prizes in the photo are well-known characters, and none of them are used. The people in the photo are not described.
 
 **What it shows**
 
@@ -369,7 +369,7 @@ Source: one photo from Alex on December 28 of a bottle knock-down game at a fair
 
 ### A trailer of several games, from the front
 
-Source: one photo from Alex on December 28. The name on the sign, the cartoon figure and the prize pictures are not copied.
+Source: one photo from the designer on December 28. The name on the sign, the cartoon figure and the prize pictures are not copied.
 
 **What it shows**
 
@@ -392,7 +392,7 @@ Source: one photo from Alex on December 28. The name on the sign, the cartoon fi
 
 ### Water gun race, from the front
 
-Source: one photo from Alex on December 28. The name on the sign and the prize designs are not copied. The people in the photo are not described.
+Source: one photo from the designer on December 28. The name on the sign and the prize designs are not copied. The people in the photo are not described.
 
 **What it shows**
 
@@ -415,7 +415,7 @@ Source: one photo from Alex on December 28. The name on the sign and the prize d
 
 ## Long modern hall north of 17th Avenue
 
-Source: seen behind the chairlift's north station, then three photos from Alex: the entrance, the glass corner, and from the air.
+Source: seen behind the chairlift's north station, then three photos from the designer: the entrance, the glass corner, and from the air.
 
 - A very long, low, modern building under one huge, low-pitched roof of gray ribbed metal.
 - The long side has a red brick base with a wide band of white panels above it. The band is cut by long, shallow diagonal lines, so the white seems to rise and fall along the wall.
@@ -429,7 +429,7 @@ In the game: the roof is plain, so the white band with its diagonal lines and th
 
 ## Second hall north of 17th Avenue
 
-Source: two photos from Alex of the front, and the venue's published floor plan.
+Source: two photos from the designer of the front, and the venue's published floor plan.
 
 - A wide, low building with a shallow gable roof in gray metal and pale cream walls.
 - The entrance is in the middle of the gable end, between two tall red brick piers. The name is spelled out in separate black diamond-shaped tiles with white letters, in two rows, on a frame between the piers.
@@ -449,7 +449,7 @@ Source: seen in the distance from the chairlift, beyond the giant slide.
 
 ## Nature park: the pond and its stage
 
-Source: two photos from Alex, the pond and the way in, and his note that log cutting shows are held on the water here.
+Source: two photos from the designer, the pond and the way in, and his note that log cutting shows are held on the water here.
 
 **The way in**
 
@@ -469,26 +469,26 @@ Source: two photos from Alex, the pond and the way in, and his note that log cut
 
 Map check: `map.json` has this as the nature amphitheater in the southeast corner, beside the kayak pond.
 
-**Also in the park** (Alex, with two photos of the bird house)
+**Also in the park** (the designer, with two photos of the bird house)
 
 - A covered area where guests walk through and see birds. It is a frame of pale timber posts and rails with fine mesh for walls and roof, set under the trees. A curved path leads in, and small signs on the posts name the birds.
 - At the way in: a blue sign with white letters on the frame, low log rails either side of the path, and a picture board about the exhibit. Inside the mesh the ground is planted, with rocks and a small stream running out under the frame.
 - In front of it: a row of tall display boards on the same timber posts, in teal and green, showing wildlife art and writing. Flat cutout animals stand on the ground in front: two deer, a turkey and a fox. Red, white and blue bunting hangs along the top rail.
 - The ground is bark and gravel in dappled shade.
-- A second covered area with butterflies. Alex, December 28: the one at the fair is not much to look at, so the game's butterfly house is modeled on a different one. See "Butterfly house: the model Alex chose" below.
-- A giant red bird statue (one photo from Alex): a glossy red cardinal with a black face and an orange beak, perched on a carved tree stump, on a square pedestal of stone blocks with a plaque. It stands about three times a person's height, in a flower bed.
-- A bear mascot figure for forest fire safety (Alex). It is a protected real character and is not used in the game.
+- A second covered area with butterflies. The designer, December 28: the one at the fair is not much to look at, so the game's butterfly house is modeled on a different one. See "Butterfly house: the model the designer chose" below.
+- A giant red bird statue (one photo from the designer): a glossy red cardinal with a black face and an orange beak, perched on a carved tree stump, on a square pedestal of stone blocks with a plaque. It stands about three times a person's height, in a flower bed.
+- A bear mascot figure for forest fire safety (the designer). It is a protected real character and is not used in the game.
 - Behind the statue in the photo: a white peaked tent with a banner where guests rent wheelchairs and scooters.
 
 In the game: the fair gets its own big red bird statue, of our own design, as a meeting point and photo spot. In the game it is called The Big Redbird. The bear's place in the park is taken by the game's own landmark, The Giant Ear of Corn, which `names.json` already has. Scooter rental is a guest service, already in `map.json`.
 
-Alex: both are near the entrance to the park, and the red bird statue and the bear figure are in the same area. No map with positions was found, so `map.json` has them near the park entrance at spots of our choosing, marked low confidence. Both houses were newly built for the 2026 fair.
+The designer: both are near the entrance to the park, and the red bird statue and the bear figure are in the same area. No map with positions was found, so `map.json` has them near the park entrance at spots of our choosing, marked low confidence. Both houses were newly built for the 2026 fair.
 
 In the game: the calm corner of the grounds, the opposite of the midway. Timber shows on the water are one of the fixed daily events. Proposed: the park's shade counts against heat, so guests drift here to rest on hot days.
 
-### Butterfly house: the model Alex chose
+### Butterfly house: the model the designer chose
 
-Source: two photos from Alex on December 28 of a butterfly house that is not at the fair, with his words "the butterfly house isn't great at the fair, lets model it after this one". The name on its plaque belongs to a real person and is not used. The sculpture's exact design is not copied. The person standing in one photo is not described.
+Source: two photos from the designer on December 28 of a butterfly house that is not at the fair, with his words "the butterfly house isn't great at the fair, lets model it after this one". The name on its plaque belongs to a real person and is not used. The sculpture's exact design is not copied. The person standing in one photo is not described.
 
 **What the photos show**
 
@@ -510,7 +510,7 @@ Source: two photos from Alex on December 28 of a butterfly house that is not at 
 
 ## New showcase hall, with the food hall
 
-Source: two photos from Alex on December 28 of the newly built hall in the middle of the real grounds, with his words "we do have some newly constructed buildings at the grounds we could use". The two photos are the front and the side of one building: the hall holds a history exhibit and a food hall of six local restaurants with air conditioning (https://www.tribtoday.com/news/local-news/2026/07/ohio-state-fair-opens-for-171st-year/). The building's real name, the exhibit's name and the restaurants' names are not used. In the game it is the Hometown Showcase.
+Source: two photos from the designer on December 28 of the newly built hall in the middle of the real grounds, with his words "we do have some newly constructed buildings at the grounds we could use". The two photos are the front and the side of one building: the hall holds a history exhibit and a food hall of six local restaurants with air conditioning (https://www.tribtoday.com/news/local-news/2026/07/ohio-state-fair-opens-for-171st-year/). The building's real name, the exhibit's name and the restaurants' names are not used. In the game it is the Hometown Showcase.
 
 **The front, seen from the chairlift**
 
@@ -539,7 +539,7 @@ Source: two photos from Alex on December 28 of the newly built hall in the middl
 
 ## The art gallery
 
-Alex, December 28: no photo could be found, and he thinks it is just a plain brick building. In the game the Willow Art Gallery is drawn as a small plain brick building with a few windows, one door and a small sign. No photo is needed.
+The designer, December 28: no photo could be found, and he thinks it is just a plain brick building. In the game the Willow Art Gallery is drawn as a small plain brick building with a few windows, one door and a small sign. No photo is needed.
 
 ## Size check: the map's buildings are too big
 
@@ -561,7 +561,7 @@ Fixed December 27. The chairlift pins the scale: the fair calls it a half-mile r
 
 ## What changed on the real grounds for 2026
 
-Checked December 27, after Alex said the fine arts building may have been torn down.
+Checked December 27, after the designer said the fine arts building may have been torn down.
 
 - Torn down, as reported in 2024: the Buckeye Building, the maintenance administration office, the Agriculture and Horticulture Building and the Ohio Building. Source: https://www.constructionequipmentguide.com/ohio-expo-center-and-state-fairs-260m-renovation/64777
 - New for 2026: the Ohio Showcase Building, the Ohio Agriculture Center, and a Town Square with misting and a new children's carousel. Source: https://www.wosu.org/2026-07-22/460m-overhaul-of-ohio-state-fair-is-finished-in-time-for-2026

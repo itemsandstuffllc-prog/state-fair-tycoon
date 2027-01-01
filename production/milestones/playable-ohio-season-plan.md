@@ -1,6 +1,6 @@
 # Playable Ohio season: build plan
 
-Status: proposed, waiting for Alex's approval. No game code is written until then.
+Status: proposed, waiting for the designer's approval. No game code is written until then.
 Date: December 27, 2026. Written by Claude as the project's planner.
 
 ## The goal

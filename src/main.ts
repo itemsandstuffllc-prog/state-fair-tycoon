@@ -2,7 +2,7 @@ import { setUpCredits } from './credits.ts';
 import { dayAddress, keepAddress, planAddress, readDay, runAsked, seasonAddress, withoutRun } from './day/address.ts';
 import { fairName } from './fair-name.ts';
 import { DayTable, el, seasonSummary } from './page.ts';
-import { HAND_LABELS, fairText, handLine, inspectionText, levelLine, planLine, walkText } from './labels.ts';
+import { HAND_LABELS, TO_GROUNDS, fairText, handLine, inspectionText, levelLine, opensWith, planLine, walkText } from './labels.ts';
 import { fitted } from './plan/relief.ts';
 import { inspectionPriceFor, openFair, playSeason } from './season-run.ts';
 import { DEFAULT_SETTINGS, LEVEL_NAMES, MANAGERS, MAX_SEED, STARTS, inspectionFromUrl, levelSetting, parseSeed, sameSeason, startFromUrl } from './settings.ts';
@@ -45,6 +45,8 @@ function showSettings(): void {
   seed.setAttribute('aria-invalid', String(settings === null));
   get('settings-line').textContent = settings ? describe(settings) : `${fairText(fairPicked())}, season one, no seed yet`;
   get('level-help').textContent = levelLine(level.value as Level);
+  const opening = openFair({ ...DEFAULT_SETTINGS, ...fairPicked() });
+  get('opens-with').textContent = opensWith(opening.cash, opening.loan.balance);
   // The price follows the start, since each fair has its own rides.
   const price = inspectionPriceFor(settings ?? { ...DEFAULT_SETTINGS, ...fairPicked() }), help = get('inspection-help');
   help.hidden = get('inspection-choice').hidden = price === null;
@@ -55,11 +57,12 @@ function showSettings(): void {
     get<HTMLAnchorElement>('grounds-link').href = dayAddress(settings, orders.at(-1)?.day ?? 0, orders);
     get<HTMLAnchorElement>('plan-link').href = planAddress(settings, orders);
   }
-  const own = planLine(fitted(plan, openFair({ ...DEFAULT_SETTINGS, ...fairPicked() })), manager.value as ManagerId);
+  const own = planLine(fitted(plan, opening), manager.value as ManagerId);
   get('plan-note').textContent = own ?? '';
   get('plan-note').hidden = own === null;
   const note = get('hand-note');
   note.hidden = given.length === 0;
+  get('grounds-link').textContent = given.length > 0 && !(settings && !same(settings)) ? TO_GROUNDS.back : TO_GROUNDS.first;
   if (given.length > 0) note.textContent = settings && !same(settings) ? HAND_LABELS.left : HAND_LABELS.kept;
 }
 
@@ -72,6 +75,8 @@ async function runSeason(settings: Settings): Promise<void> {
   get('hand').textContent = hand ?? '';
   get('hand').hidden = hand === null;
   results.hidden = false;
+  // The picture makes room for the report.
+  document.body.dataset.report = 'on';
   const began = performance.now();
   const season = await playSeason(settings, {
     onDay: (day) => { table.add(day); status.textContent = `Day ${day.result.day + 1} is done.`; },
@@ -106,6 +111,7 @@ async function begin(): Promise<void> {
   const settings = readSettings();
   if (!settings) {
     status.textContent = `The seed must be a whole number from 0 to ${formatCount(MAX_SEED)}.`;
+    get<HTMLDetailsElement>('more').open = true;
     seed.focus();
     return;
   }

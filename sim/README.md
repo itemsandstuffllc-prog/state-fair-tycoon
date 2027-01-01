@@ -4,7 +4,7 @@ A headless simulation of one season-by-season state fair, starting with Ohio. It
 
 ## Run it
 
-Needs Node 22.18 or newer, which runs TypeScript directly.
+Needs Node 22.18 or newer, which runs TypeScript directly. Run `npm install` in the main folder of the repo too: some tests read the map with the game's own code, which needs its packages.
 
 ```
 npm install
