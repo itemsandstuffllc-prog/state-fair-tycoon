@@ -379,28 +379,42 @@ Latest pass (7): Radeon RX 5500, Chrome, 1920 by 900, restored, no theme, flat. 
 
 **Rule: the test is the approved target.** The real game has not been approved as a look.
 
-**Already matches or is close:** pitch, heading and quarter turns; flat view; flat-shaded Lambert materials; sun direction and colour; night hemisphere; static shadow map; lamp light baked onto the ground; warm windows; striped rides; chairlift with slopes; lattice gate with canopy and fair name; motion toggle and reduced motion.
+**Already matches or is close:** pitch, heading and quarter turns; flat view; flat-shaded Lambert materials; sun direction and colour; night hemisphere; fill light and haze; static shadow map; lamp light baked onto the ground; warm windows; striped rides with colour strips at night; chairlift with slopes; lattice gate with canopy and fair name; marquees on the landmarks; guests and animals; motion toggle and reduced motion; graphics levels.
 
-**Differences**
+**Scenery, after pass 1.** It follows the fair that is open: the run-down one gets the worn set, today's the tidy one. There is no state in between. Counts, sizes and colours are in `wear.json`, `furnish.json`, `stands.json` and `style.json` in `src/grounds/`.
 
-| Area | Style test (approved) | Real game |
+| Area | Run-down fair | Today's fair |
 |---|---|---|
-| Light levels, sun / sky | day 3.15 / 1.5, night sun 0.6 | 3.1 / 1.6, night sun 0.55 |
-| Fill light, haze | yes | none |
-| Moving shadows | crowd map on High | oval patches |
-| Camera | 5 steps, perspective option | continuous, flat only |
-| Gate | 2 booths, 15.4 m towers, 1.9 m letters on one edge | 4 booths, 16.5 m, 3.7 m letters on both edges, other font |
-| Stands | 5 bodies, 4 grades, 15 pairs, drawn lettering, roofs full, scale 1.32 | 4 bodies (trailer, truck, tent, booth), 3 blank sign types, 8 pairs, all grade 2, scale 1.4, no roof extras, skirts or workers |
-| Game stalls | 4 designs | none |
-| Marquees | 3 landmarks | none; every grade 2+ stand sign has bulbs |
-| Restroom | brick building, gable roof | small hut, flat roof, blue band `#2f66a3` |
-| Pavilion | teal `#2a5556`, red `#7d2a26`, lettering, scales, sashes | teal `#1f5a5c`, red `#8c2f2a`, none of those |
-| Barn | open sides, pens, ring | closed walls, no pens |
-| Ride lights | colour strips | small glow dots |
-| Giant slide | 5 mixed-colour lanes, 8.8 m | 10 yellow lanes, 44 by 11 by 12 m, closer to the photo |
-| Chairlift canopies | as in section 9 | `#3f8a55`, `#c8402f`, `#e0b13a`, `#3a72a8` |
-| Lamps | 4.4 m, strength 1.25 | 4.6 m, reach 15, strength 1.7 |
+| Ground | bald grass, dirt tracks across lawns, dirt at counters, cracks with weeds, stains, patches, potholes, broken paving edges | light tracks, faint cracks, a few patches |
+| Empty lots | dirt, a broken outline with pegs, weeds, a board with OPEN LOT and the number | none are empty |
+| Between the stands | fewer tables, benches, bins and planters in faded paint; planks, pallets, weeds | the full set, clean |
+| Over the streets | fewer strings, bulbs dead in patches, one lamp in five out, few flags | strings, pennants and flags throughout |
+| Under the rides | pads of old paving, faint line | pale pads, yellow line |
+| Stands | four grades; no mat at grade 1, plain at 2, striped at 3, tiled at 4 | the same |
+| Big roofs | seams, ridge caps, skylights, vents, patches of other metal, rust | the same without patches and rust |
 
-**Still missing:** guests, staff, animals, theme days, run-down and restored states, graphics levels, dead lamps, the test's fonts. Its frame cost: not set (no measurement found).
+Medium leaves out flower boxes, weeds, litter, crates, bales, strings, pennants, flags and the extra lobes of the trees. Low leaves out all that stands between the stands except the round planters, and the cracks.
 
-**Approved in the concept doc but in neither:** gate windows showing staffing, The Big Redbird statue as specified, the giant ear of corn as specified, sponsor places (with invented sponsors only), vendor grade showing in the sign. The real game has placeholder spots for the bird and corn.
+**What still differs**
+
+| Area | Style test (approved) | Real game | Left for |
+|---|---|---|---|
+| Light levels, sun / sky | day 3.15 / 1.5, night sun 0.6 | close, set by the hour of the day | pass 2 |
+| Run-down paint | every wall faded, streaked and rusty | only roofs, furniture and grade 1 stands | pass 2 |
+| Grass and paving surface | fine grain close up | broad soft tones | pass 2 |
+| Moving shadows | crowd map on High | oval patches | pass 2 |
+| Trees | many lobes, two greens, shrubs | four lobes, seven at High, one green, no shrubs | pass 2, with a far model |
+| Glow round bulbs and signs | halos on all | halos on lamps | pass 3 |
+| Camera | 5 steps, perspective option | continuous, flat only | not planned |
+| Gate | 2 booths, 15.4 m towers, 1.9 m letters on one edge | 4 booths, 16.5 m, 3.7 m letters on both edges, other font | not planned |
+| Stands | 5 bodies, 15 colour pairs, drawn lettering and pictures, a worker at the counter, scale 1.32 | 6 bodies, 8 pairs, one font, scale 1.4 | open |
+| Pavilion | teal `#2a5556`, red `#7d2a26`, scales, sashes | teal `#1f5a5c`, red `#8c2f2a`, lettering, no scales or sashes | open |
+| Rides | ticket booths, low fences, signs | a pale pad with a broken line under each ride | open: the crowd must learn them first |
+| Giant slide | 5 mixed-colour lanes, 8.8 m | 10 yellow lanes, 44 by 11 by 12 m, closer to the photo | not planned |
+| Chairlift canopies | as in section 9 | `#3f8a55`, `#c8402f`, `#e0b13a`, `#3a72a8` | not planned |
+| Lamps | 4.4 m, strength 1.25 | 4.6 m, reach 15, strength 1.7 | pass 2 |
+| Density | a small corner, about 150 m | the whole map, 1,027 by 1,800 m, so open paving stays open | the map |
+
+**Still missing:** theme days, states of repair between run-down and restored, the test's fonts.
+
+**Approved in the concept doc but in neither:** gate windows showing staffing, The Big Redbird statue as specified, the giant ear of corn as specified, sponsor places (with invented sponsors only). The real game has placeholder spots for the bird and corn.

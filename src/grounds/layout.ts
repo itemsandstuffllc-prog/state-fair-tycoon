@@ -1,3 +1,4 @@
+import furnishing from './furnish.json';
 import { mainWays } from './map.ts';
 import type { Gate, GroundsMap, Path, Point, Row, Service, Spot } from './map.ts';
 import { onLoop, roundCorners } from './motion.ts';
@@ -342,6 +343,18 @@ export const furnitureOf = once((map: GroundsMap): Furniture => {
   const trees = treeKinds(map, taken);
   // Lamps by the small paths come last, so that they move nothing else.
   return { rides, lamps: [...lamps, ...lampsOf(map, taken, smallPaths(map))], trees, fences: fencesOf(map) };
+});
+
+/** The round planters of the food street, each round the foot of one of its lamps: a fair share of the lamps, well clear of the stands and of each other. */
+export const islandsOf = once((map: GroundsMap): Point[] => {
+  const { room, apart, clear } = furnishing.islands, list: Point[] = [], solid = [...map.buildings, ...map.water], stands = map.foodLots.flatMap((r) => standsOf(r, map)), huts = servicesOf(map).filter((s) => !s.indoors), lifts = map.landmarks.flatMap((l) => (l.line ? [l.line] : []));
+  for (const l of furnitureOf(map).lamps) {
+    const far = (q: Point): number => Math.hypot(q[0] - l[0], q[1] - l[1]);
+    if (!inside(l, map.foodSpine.polygon) || nearestOn(l, closed(map.foodSpine.polygon)).distance < room || list.some((q) => far(q) < apart) || stands.some((s) => far([s.x, s.z]) < clear) || huts.some((h) => far(h.at) < clear)) continue;
+    if (lifts.some((line) => nearestOn(l, line).distance < room + 2) || solid.some((b) => inside(l, b.polygon) || nearestOn(l, closed(b.polygon)).distance < clear)) continue;
+    list.push(l);
+  }
+  return list;
 });
 
 /** Fence posts around an outline, leaving out the places a test opens. Each post carries the panel to the next one. */
