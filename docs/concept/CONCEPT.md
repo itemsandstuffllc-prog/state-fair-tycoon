@@ -3069,6 +3069,16 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     hold on any computer: they compare one number with a small margin, not a
     hash of every digit (sim/src/runners/fingerprint.ts).
 
+141. **The first page, as built on December 31:** the designer chose the
+    map's dark and gold look, with the fair's gate at night behind it. The
+    picture is the game's own map at 9 PM on the second Saturday, wide and
+    tall, so it is made in code like the rest. One main button, "Open the
+    gates", leads to the map, and says "Back to the grounds" once orders
+    were given there. Beside it is "Plan before opening". Under "More
+    choices" are the manager, the ride inspection, the seed and the people
+    test. "Run the whole season" is a quiet link that says what it does. The
+    page tells what each fair opens with. The report has the same look.
+
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
 

@@ -2,34 +2,47 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>State Fair Tycoon</title>
 <!-- An empty icon, so the browser does not ask the server for one. -->
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
-<header>
-  <h1 id="fair-name"></h1>
-  <p id="settings-line"></p>
-  <p><a id="grounds-link" href="./grounds.html">See the grounds</a> <a href="./people.html"><small>People test</small></a> <button id="credits-open" type="button">Credits</button></p>
-</header>
 <main>
-  <form id="controls" novalidate>
-    <label>Seed <input id="seed" type="text" inputmode="numeric" autocomplete="off" aria-describedby="seed-help"></label>
-    <label>Start <select id="start"></select></label>
-    <label>Level <select id="level" aria-describedby="level-help"></select></label>
-    <label>Manager <select id="manager"></select></label>
-    <label id="inspection-choice" hidden>Ride inspection <select id="inspection" aria-describedby="inspection-help"><option value="">None</option><option value="1"></option></select></label>
-    <button id="run" type="submit">Run season</button>
-    <p><a id="plan-link" href="./plan.html" style="display: inline-block; padding: .75rem .5rem .75rem 0">Plan before opening</a></p>
-    <p id="plan-note" hidden></p>
-    <p id="level-help"></p>
-    <p id="seed-help">The same seed and choices always give the same season.</p>
-    <p id="inspection-help" hidden></p>
-    <p id="hand-note" hidden></p>
-  </form>
-  <p id="status" role="status"></p>
+  <section id="front">
+    <!-- The game's own map at 9 PM on the second Saturday, taken from grounds.html. -->
+    <picture><source media="(max-width: 52rem)" srcset="./src/front/gate-night-tall.webp"><img src="./src/front/gate-night.webp" alt="The main gate of the fair at night, lit up, with guests on the path behind it" width="2400" height="1350"></picture>
+    <div id="desk">
+      <h1>State Fair Tycoon</h1>
+      <p id="pitch">The <strong id="fair-name"></strong> is yours for twelve days. Set the prices, staff the gates and keep the lines moving.</p>
+      <form id="controls" novalidate>
+        <label>Fair <select id="start" aria-describedby="opens-with"></select></label>
+        <label>Level <select id="level" aria-describedby="level-help"></select></label>
+        <p><span id="opens-with"></span> <span id="level-help"></span></p>
+        <p id="plan-note" hidden></p>
+        <p id="hand-note" hidden></p>
+        <div id="go">
+          <a id="grounds-link" class="main" href="./grounds.html"></a>
+          <a id="plan-link" href="./plan.html">Plan before opening</a>
+        </div>
+        <details id="more">
+          <summary>More choices</summary>
+          <div>
+            <label>Manager <select id="manager"></select></label>
+            <label id="inspection-choice" hidden>Ride inspection <select id="inspection" aria-describedby="inspection-help"><option value="">None</option><option value="1"></option></select></label>
+            <label>Seed <input id="seed" type="text" inputmode="numeric" autocomplete="off" aria-describedby="seed-help"></label>
+            <p id="inspection-help" hidden></p>
+            <p id="seed-help"><span id="settings-line"></span>. The same seed and choices always give the same season.</p>
+            <p><a href="./people.html">People test</a></p>
+          </div>
+        </details>
+        <div id="whole"><button id="run" type="submit">Run the whole season</button> <span>Plays all twelve days at once and shows the report.</span></div>
+      </form>
+      <p id="status" role="status"></p>
+    </div>
+    <footer><button id="credits-open" type="button">Credits</button></footer>
+  </section>
   <section id="results" hidden>
     <h2 id="results-title"></h2>
     <div id="summary"></div>

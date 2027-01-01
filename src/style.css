@@ -1,34 +1,72 @@
-:root { --ink: #23302a; --soft: #57645d; --line: #d5dad2; --paper: #fbfaf5; --card: #fff; --accent: #1f6b45; color-scheme: light; }
+/* The look of the map: a charcoal body, cream lettering and one butter yellow accent, over a picture of the fair's own gate at night. */
+:root { --ink: #f5efe0; --soft: #bdb8aa; --line: #474a53; --paper: #1b1d22; --card: #23252b; --field: #33363e; --accent: #e9b84a; --on-accent: #1d1d1d; --bad: #ff9d87; --edge: clamp(16px, 4vw, 64px); color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
-header { background: var(--accent); color: #fff; }
-header a { display: inline-block; padding: .5rem 0; color: #fff; }
-#credits-open { background: none; border: 0; padding: .5rem 0; margin-left: 1rem; color: #fff; text-decoration: underline; cursor: pointer; }
-#credits { width: min(34rem, 100vw - 2rem); border: 0; border-top: 4px solid var(--accent); border-radius: 8px; padding: 1.25rem; background: var(--paper); color: var(--ink); overflow-wrap: anywhere; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+h1, h2, h3, p, dl, dd, ul { margin: 0; }
+h2 { font-size: 20px; line-height: 1.3; margin: 32px 0 8px; }
+h3 { font-size: 16px; margin-bottom: 4px; }
+ul { padding: 0; list-style: none; }
+a { color: var(--accent); }
+input, select, button, #go a { font: inherit; color: inherit; min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); }
+button { cursor: pointer; }
+button:hover, #go a:hover { background: #3f434d; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* The picture fills the first screen. Its left side is the dark car park, which is where the words stand. */
+#front { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding: 32px var(--edge) 16px; isolation: isolate; overflow: hidden; }
+#front picture, #front picture::after { position: absolute; inset: 0; }
+#front picture { z-index: -1; }
+#front picture::after { content: ""; background: linear-gradient(90deg, #171a22cc, #171a2280 32%, #171a2200 52%); }
+#front img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; display: block; }
+#desk { width: min(100%, 440px); margin: auto 0; }
+h1 { font-size: clamp(40px, 4.6vw, 68px); line-height: 1; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+#pitch { margin: 20px 0 24px; font-size: 18px; text-wrap: pretty; }
+#pitch strong { font-weight: 600; }
+#controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#controls > :not(label) { grid-column: 1 / -1; }
+#controls label { display: grid; gap: 4px; font-weight: 600; }
+#controls :is(select, input) { width: 100%; }
+#controls p { color: #d3cebf; font-size: 15px; }
+#go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+#go a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; font-weight: 600; text-decoration: none; }
+#go .main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-size: 18px; font-weight: 700; padding: 0 28px; }
+#go .main:hover { background: #f3c966; }
+#more summary { width: fit-content; padding: 10px 0; cursor: pointer; }
+#more > div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; border-radius: 8px; background: var(--card); }
+#more p { grid-column: 1 / -1; font-size: 14px; }
+#more #inspection-choice { order: 1; grid-column: 1 / -1; }
+#more #inspection-help { order: 2; }
+#more :is(#seed-help, p:last-child) { order: 3; }
+#seed[aria-invalid="true"] { border: 2px solid var(--bad); }
+#whole { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: -12px; font-size: 15px; color: #d3cebf; }
+#run { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
+#run:hover { color: #f3c966; }
+#run:disabled { opacity: .6; cursor: default; }
+#status { min-height: 24px; margin-top: 8px; }
+#front footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; color: #d3cebf; font-size: 14px; }
+#credits-open { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; }
+#results { max-width: 104rem; padding: 8px var(--edge) 64px; }
+/* With a report on the page the picture is only as high as the choices need. */
+[data-report] #front { min-height: 0; }
+[data-report] #desk { margin: 0; }
+.note { color: var(--soft); font-size: 15px; }
+
+#credits { width: min(34rem, 100vw - 2rem); border: 0; border-top: 3px solid var(--accent); border-radius: 8px; padding: 20px; background: var(--card); color: var(--ink); overflow-wrap: anywhere; }
 #credits::backdrop { background: #0008; }
 #credits h2 { margin-top: 0; }
-#credits dt { margin-top: .75rem; font-weight: 600; color: var(--ink); }
-#credits form { margin-top: 1rem; }
-#credits button { cursor: pointer; }
-header, main { padding: 1rem max(1rem, calc((100vw - 86rem) / 2)); }
-h1, h2, h3, p, dl, dd, ul { margin: 0; }
-h1 { font-size: 1.6rem; line-height: 1.2; }
-h2 { font-size: 1.2rem; margin: 1.5rem 0 .5rem; }
-h3 { font-size: 1rem; margin-bottom: .25rem; }
-ul { padding: 0; list-style: none; }
+#credits dt { margin-top: 12px; font-weight: 600; color: var(--accent); }
+#credits form { margin-top: 16px; }
 
-#controls { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; }
-#controls label { display: grid; gap: .25rem; font-weight: 600; }
-#controls p { flex-basis: 100%; }
-input, select, button { font: inherit; color: inherit; min-height: 2.75rem; padding: .25rem .75rem; border: 1px solid #7d8a82; border-radius: 6px; background: var(--card); }
-#seed { width: 9rem; }
-#seed[aria-invalid="true"] { border: 2px solid #a32a1c; }
-#run { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
-#run:disabled { opacity: .6; cursor: default; }
-:focus-visible { outline: 3px solid #c77d0a; outline-offset: 2px; }
-#controls p, .note { color: var(--soft); font-size: .9rem; }
-#status { min-height: 1.5em; margin-top: .75rem; }
+/* On a phone the gate stands over the words. The picture ends in the dark of its own car park. */
+@media (max-width: 52rem) {
+  #front { padding-top: 54vw; background: #20232c; }
+  #front picture { bottom: auto; }
+  #front img { height: auto; }
+  #front picture::after { background: linear-gradient(#20232c00 24vw, #20232ce6 56vw, #20232c 100vw); }
+  #desk { width: 100%; margin: 0 0 auto; }
+  #go a { flex: 1 1 auto; justify-content: center; }
+}
 
 .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem 1.5rem; padding: .75rem 0; border-block: 1px solid var(--line); }
 dt { color: var(--soft); }
@@ -48,7 +86,7 @@ tbody th { white-space: nowrap; }
 .number { text-align: right; }
 thead th:nth-child(n+3):not(:last-child) { text-align: right; }
 td button { min-height: 2rem; padding: 0 .6rem; color: var(--accent); font-weight: 600; cursor: pointer; }
-td button[aria-expanded="true"] { background: var(--accent); color: #fff; }
+td button[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
 
 /* On a narrow screen each day is a block of its own, with the column names beside the values. */
 @media (max-width: 70rem) {
@@ -89,7 +127,7 @@ td button[aria-expanded="true"] { background: var(--accent); color: #fff; }
 .stand-books :is([data-stand], [data-stall]) button[aria-expanded="true"]::before { content: "\2212"; }
 .stand-books :is([data-column="sales"], [data-column="share"], [data-column="takes"], [data-column="needs"], [data-column="over"], [data-column="plays"], [data-column="prizes"], [data-column="crew"], [data-column="keeps"], [data-column="full"]) { text-align: right !important; font-variant-numeric: tabular-nums; }
 .stand-books tfoot > tr > * { border-top: 2px solid var(--ink); font-weight: 600; }
-.stand-books [data-short] { color: #a32a1c; }
+.stand-books [data-short] { color: var(--bad); }
 .stand-detail > td { padding: .75rem 1rem 1rem !important; background: var(--paper); font-size: .95rem; }
 .stand-books td[data-column="mood"] { min-width: 6.7rem; }
 .stand-detail a { display: inline-block; padding: .6rem 0; color: var(--accent); }
