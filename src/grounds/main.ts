@@ -21,11 +21,12 @@ import { People } from './people.ts';
 import type { Guests } from './people.ts';
 import { RealPeople } from './realistic.ts';
 import { CROWD } from '../crowd/settings.ts';
+import { Ground, solidsOf } from '../crowd/ground.ts';
 import { Walks, zoneIndex } from '../crowd/walk.ts';
 import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
 import { mark, openChoices } from './choices.ts';
-import { furnish } from './furnish.ts';
+import { furnish, hang, standIn } from './furnish.ts';
 import { furnitureOf, wayOut, withPlots, withStalls } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
@@ -75,7 +76,9 @@ let people: Guests | null = null, spent = 0;
 // The stand, the hall or the game stall that the panel of the stands is on. It has a mark on the map for as long as the panel is open.
 let picked: Target | null = null;
 const closing = new ClosingShow(), moment = { seed: 0, day: 0, share: 0, speed: 1, moving: false };
-let walks: Walks | null = null, wardrobe: Wardrobe | null = null;
+/** Whether the fair that is open is in poor repair. Its scenery follows this and nothing else. */
+const worn = asked.settings.start === 'rundown';
+let ground: Ground | null = null, walks: Walks | null = null, wardrobe: Wardrobe | null = null;
 // How far the light has gone over from the Day and Night buttons to the clock of a running day.
 let onClock = 0, clockGoal = 0, lit = -1;
 
@@ -133,16 +136,28 @@ function setAnimals(setting: AnimalSetting): void {
   stale = true;
 }
 
+/** Lays the network of the crowd once the first picture is up, for it takes a while, and then puts in all that depends on where people walk. */
+function layNetwork(): void {
+  if (walks || !world || !ground) return;
+  walks = new Walks(map, gradeOf, (i) => onLot[i]?.category ?? 0, ground);
+  const things = furnish(map, walks, CROWD.ground.body, worn, lotsWorn(map, gradeOf));
+  world.settle(map, things, tracksOf(walks));
+  standIn(ground, things);
+  stale = true;
+}
+
 /** Draws the guests another way: realistic people, or figures built in code. The day goes on, and the grounds fill at once with as many as there were. */
 async function setGuests(setting: GuestSetting): Promise<void> {
   guests = setting;
   mark('guests', setting);
-  if (!world || crowd === 'none') return;
+  if (!world) return;
+  if (crowd === 'none') return layNetwork();
   if (setting === 'realistic' && !wardrobe) {
     try { wardrobe = await openWardrobe(); } catch (error) { console.error(error); if (guests === setting) await setGuests('code'); return; }
     // Somebody may have pressed the other button while the pictures came.
     if (guests !== setting) return;
   }
+  layNetwork();
   const level = crowd, most = CROWD.levels[level], { seed } = asked.settings;
   people = setting === 'realistic' ? new RealPeople(new Crowd(walks!, most, seed, () => folkMaker(seed)), level, wardrobe!, seed) : new People(new Crowd(walks!, most, seed), level);
   world.setPeople(people);
@@ -477,10 +492,8 @@ function fail(text: string): void { get('notice').textContent = text; get('notic
 /** Builds the fair once the page has had a chance to draw. */
 function open(): void {
   try {
-    // Where people walk decides where the ground is worn and where things may stand, so it is worked out first.
-    walks = new Walks(map, gradeOf, (i) => onLot[i]?.category ?? 0);
-    const worn = asked.settings.start === 'rundown';
-    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeOf, onLot, { worn, tracks: tracksOf(walks), plan: furnish(map, walks, CROWD.ground.body, worn, lotsWorn(map, gradeOf), furnitureOf(map).lamps) });
+    ground = new Ground(map, solidsOf(map, gradeOf));
+    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeOf, onLot, { worn, hung: hang(map, ground, worn, furnitureOf(map).lamps) });
   } catch (error) {
     console.error(error);
     labels.hidden = true;

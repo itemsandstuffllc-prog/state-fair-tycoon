@@ -155,6 +155,9 @@ export class Ground {
     return least;
   }
 
+  /** Puts something round on the ground after the network is laid. The ways stay as they are, so it has to be clear of them, and whoever cuts across open ground walks round it. */
+  stand(at: Point, r: number): void { this.near([at], r + 4, (p, i) => { this.room[i] = Math.min(this.room[i]!, Math.max(-1, Math.hypot(p[0] - at[0], p[1] - at[1]) - r)); }); }
+
   /** True when a spot is made for walking. */
   isPaved(x: number, z: number): boolean { const i = this.cellOf(x, z); return i >= 0 && this.paved[i] === 1; }
 

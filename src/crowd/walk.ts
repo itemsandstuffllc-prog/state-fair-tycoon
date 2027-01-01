@@ -77,13 +77,13 @@ export class Walks {
   private readonly ways = new Map<number, Int16Array>();
   private readonly far = new Map<number, Float32Array>();
 
-  /** Lays the network over a map with the stands of a fair on their lots. `foodOn` is what each sells, so that the line before it is as long as the fair's lines for that kind. */
-  constructor(map: GroundsMap, gradeOf: GradeOf = plainGrade, foodOn: (index: number) => number = (i) => CROWD.food[i % CROWD.food.length]!) {
+  /** Lays the network over a map with the stands of a fair on their lots. `foodOn` is what each sells, so that the line before it is as long as the fair's lines for that kind. A page that has asked the ground before can hand it in. */
+  constructor(map: GroundsMap, gradeOf: GradeOf = plainGrade, foodOn: (index: number) => number = (i) => CROWD.food[i % CROWD.food.length]!, ground = new Ground(map, solidsOf(map, gradeOf))) {
     this.map = map;
     this.gradeOf = gradeOf;
     this.foodOn = foodOn;
     this.zoneOf = zoneIndex(map);
-    this.ground = new Ground(map, solidsOf(map, gradeOf));
+    this.ground = ground;
     const cells = this.ground.room.length;
     this.near = new Int32Array(cells).fill(-1); this.mark = new Int32Array(cells); this.spent = new Float64Array(cells); this.came = new Int32Array(cells);
     this.layWays();

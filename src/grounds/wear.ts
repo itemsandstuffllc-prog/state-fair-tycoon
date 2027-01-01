@@ -1,6 +1,6 @@
 import { mixColors, SURFACE } from './ground.ts';
 import type { Layer } from './ground.ts';
-import { standsOf } from './layout.ts';
+import { furnitureOf, standsOf } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
 import { Model } from './model.ts';
 import { closed, grow, inside, nearestOn, pointAlong, lengthOf, random } from './shapes.ts';
@@ -17,7 +17,7 @@ export const WEAR = data;
 /** A place for a stand, and whether anything stands on it. */
 export interface WornLot { x: number; z: number; turn: number; scale?: number; empty: boolean }
 /** What wears the ground besides the map itself. */
-export interface Trodden { worn: boolean; lots: readonly WornLot[]; tracks: readonly (readonly [Point, Point])[]; trees: readonly { x: number; z: number; scale?: number }[] }
+export interface Trodden { worn: boolean; lots: readonly WornLot[]; trees: readonly { x: number; z: number; scale?: number }[] }
 
 /** Every outdoor food lot of a fair, and whether it stands empty. */
 export const lotsWorn = (map: GroundsMap, gradeOf: GradeOf): WornLot[] => map.foodLots.flatMap((r) => standsOf(r, map)).map((s, i) => ({ ...s, empty: gradeOf(i) === null }));
@@ -80,10 +80,9 @@ function before({ x, z, turn }: WornLot, wide: number, near: number, far: number
 }
 
 /** The ground's wear, a cell for each metre, four bytes a cell: paved, bare, spilled on, and dry. */
-export function wearField(map: GroundsMap, layers: readonly Layer[], { worn, lots, tracks, trees }: Trodden): { columns: number; rows: number; bytes: Uint8Array } {
+export function wearField(map: GroundsMap, layers: readonly Layer[], { worn, lots, trees }: Trodden): { columns: number; rows: number; bytes: Uint8Array } {
   const { frame, site, gatedGrounds } = map.bounds, sheets = Array.from({ length: 4 }, () => new Sheet(frame)), [paved, bare, spilled, dry] = sheets as [Sheet, Sheet, Sheet, Sheet], next = random(data.seed);
   for (const { surface, model } of layers) if (surface !== SURFACE.grass && surface !== SURFACE.water) for (let i = 0; i < model.points.length; i += 9) paved.area([0, 3, 6].map((k): Point => [model.points[i + k]!, model.points[i + k + 2]!]));
-  for (const line of tracks) bare.line(line, data.track.wide, amount(data.track, worn));
   for (const t of trees) bare.spot([t.x, t.z], data.tree.reach * (t.scale ?? 1), data.tree.power);
   const { apron, stain, lot } = data;
   for (const l of lots) {
@@ -96,12 +95,20 @@ export function wearField(map: GroundsMap, layers: readonly Layer[], { worn, lot
   for (const p of map.parcels) if (p.polygon) dry.area(p.polygon, data.dry.parcel);
   // Nobody waters the land outside the fence.
   const outside = new Sheet(frame);
-  outside.area(site.polygon); for (const g of gatedGrounds) { const held = new Sheet(frame); held.area(g.polygon); held.cells.forEach((v, i) => { if (v) outside.cells[i] = 0; }); }
-  outside.cells.forEach((v, i) => { if (v) dry.cells[i] = Math.max(dry.cells[i]!, data.dry.outside); });
+  outside.area(site.polygon); const held = new Sheet(frame); for (const g of gatedGrounds) held.area(g.polygon);
+  outside.cells.forEach((v, i) => { if (v && !held.cells[i]) dry.cells[i] = Math.max(dry.cells[i]!, data.dry.outside); });
   for (const s of sheets) s.blur(data.blur);
   const bytes = new Uint8Array(paved.cells.length * 4);
   sheets.forEach((s, k) => s.cells.forEach((v, i) => { bytes[i * 4 + k] = Math.round(v * 255); }));
   return { columns: paved.columns, rows: paved.rows, bytes };
+}
+
+/** Treads the ways of people that cross the lawns into the ground's wear. They come later than the rest, once the network is laid. */
+export function tread(map: GroundsMap, bytes: Uint8Array, tracks: readonly (readonly [Point, Point])[], worn: boolean): void {
+  const bare = new Sheet(map.bounds.frame);
+  for (const line of tracks) bare.line(line, data.track.wide, amount(data.track, worn));
+  bare.blur(data.blur);
+  bare.cells.forEach((v, i) => { const k = i * 4 + 1; bytes[k] = Math.max(bytes[k]!, Math.round(v * 255)); });
 }
 
 /** One patch or pothole: where it is, its outline and its colour. */
@@ -126,9 +133,17 @@ export function flawsOf(map: GroundsMap, worn: boolean): { patches: Flaw[]; poth
   };
 }
 
+/** The round of pale paving that each ride stands on, with a broken line near its edge. It sets the rides apart from the asphalt between them. */
+export function padsOf(map: GroundsMap): { at: Point; r: number }[] {
+  return furnitureOf(map).rides.map(({ kind, at }) => ({ at, r: (STYLE.rideRoom as Record<string, number>)[kind]! * data.pads.share }));
+}
+
 /** The layers of the ground with the patches and the potholes laid in, right over the paths and under the brick. */
-export function withFlaws(layers: readonly Layer[], { patches, potholes }: ReturnType<typeof flawsOf>): Layer[] {
+export function withFlaws(layers: readonly Layer[], { patches, potholes }: ReturnType<typeof flawsOf>, pads: ReturnType<typeof padsOf> = [], worn = false): Layer[] {
   const over = layers.findIndex((l) => l.surface === SURFACE.paved) + 1, model = new Model(), { rim, rimColor } = data.potholes;
+  const { corners: n, line, in: off, dash, ink, faint } = data.pads, turn = (at: Point, r: number, k: number): Point => [at[0] + Math.sin((k / n) * 2 * Math.PI) * r, at[1] + Math.cos((k / n) * 2 * Math.PI) * r];
+  for (const { at, r } of pads) model.sheet(Array.from({ length: n }, (_, k) => turn(at, r, k)), 0, worn ? data.pads.worn : data.pads.tidy);
+  for (const { at, r } of pads) for (let k = 0; k < n; k += dash) model.sheet([turn(at, r - off, k), turn(at, r - off, k + 1), turn(at, r - off - line, k + 1), turn(at, r - off - line, k)], 0, worn ? faint : ink);
   for (const { ring, color } of patches) model.sheet(ring, 0, color);
   for (const { at, ring, color } of potholes) { model.sheet(ring.map(([x, z]): Point => [at[0] + (x - at[0]) * rim, at[1] + (z - at[1]) * rim]), 0, rimColor); model.sheet(ring, 0, color); model.sheet(ring.map(([x, z]): Point => [at[0] + (x - at[0]) * 0.6, at[1] + (z - at[1]) * 0.6 - 0.05]), 0, mixColors(color, '#000000', 0.25)); }
   return [...layers.slice(0, over), ...(model.triangles ? [{ surface: SURFACE.paved, model }] : []), ...layers.slice(over)];

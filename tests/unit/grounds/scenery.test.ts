@@ -13,7 +13,7 @@ import { DAY } from '../../../src/day/settings.ts';
 import { drawBuildings, newParts, roofTop } from '../../../src/grounds/buildings.ts';
 import type { Parts } from '../../../src/grounds/buildings.ts';
 import type { Seen } from '../../../src/grounds/camera.ts';
-import { Quiet, furnish } from '../../../src/grounds/furnish.ts';
+import { Quiet, furnish, hang, standIn } from '../../../src/grounds/furnish.ts';
 import type { Prop } from '../../../src/grounds/furnish.ts';
 import { SURFACE, groundLayers } from '../../../src/grounds/ground.ts';
 import { furnitureOf, islandsOf, standsOf } from '../../../src/grounds/layout.ts';
@@ -24,18 +24,23 @@ import { paintsOf } from '../../../src/grounds/signs.ts';
 import { boardOn, drawMats, drawStands, gradesOn } from '../../../src/grounds/stands.ts';
 import type { Grade } from '../../../src/grounds/stands.ts';
 import { STANDS, STYLE } from '../../../src/grounds/style.ts';
-import { crackPicture, flawsOf, lotsWorn, tracksOf, wearField, withFlaws } from '../../../src/grounds/wear.ts';
+import { crackPicture, flawsOf, lotsWorn, padsOf, tracksOf, tread, wearField, withFlaws } from '../../../src/grounds/wear.ts';
 import { EMPTY_LOT } from '../../../src/labels.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 import { map } from '../crowd/grounds.ts';
 
+const kinds = Object.keys(furnishing.kinds) as Prop[];
 /** A fair as the page opens it: its stands, its network and all that is laid and stood between them. */
 function fairAt(start: 'rundown' | 'today', seed = 1) {
   const day = new DayController({ ...DEFAULT_SETTINGS, seed, start }), worn = start === 'rundown', gradeOf = gradesOn(day.lots.onLot), walks = new Walks(map, gradeOf), lots = lotsWorn(map, gradeOf), { lamps, trees } = furnitureOf(map);
-  const plan = furnish(map, walks, CROWD.ground.body, worn, lots, lamps), layers = groundLayers(map), wear = wearField(map, layers, { worn, lots, tracks: tracksOf(walks), trees: [...trees.oaks, ...trees.pines] });
-  return { day, worn, gradeOf, walks, lots, lamps, plan, layers, wear, flaws: flawsOf(map, worn) };
+  const plan = { things: furnish(map, walks, CROWD.ground.body, worn, lots), ...hang(map, walks.ground, worn, lamps) }, layers = groundLayers(map), wear = wearField(map, layers, { worn, lots, trees: [...trees.oaks, ...trees.pines] });
+  tread(map, wear.bytes, tracksOf(walks), worn);
+  // How clear each spot was before its thing stood there.
+  const rooms = Object.fromEntries(kinds.map((k) => [k, plan.things[k].map((t) => walks.ground.roomAt(t.x, t.z))])) as Record<Prop, number[]>;
+  standIn(walks.ground, plan.things);
+  return { day, worn, gradeOf, walks, lots, lamps, plan, rooms, layers, wear, flaws: flawsOf(map, worn) };
 }
-const run = fairAt('rundown'), today = fairAt('today'), both = [run, today], kinds = Object.keys(furnishing.kinds) as Prop[];
+const run = fairAt('rundown'), today = fairAt('today'), both = [run, today];
 const drawn = (draw: (p: Parts) => void): Parts => { const p = newParts(); draw(p); return p; }, size = (p: Parts): number => p.solid.triangles + p.glass.triangles + p.glow.triangles + p.signs.triangles;
 
 describe('what stands between the stands', () => {
@@ -47,13 +52,13 @@ describe('what stands between the stands', () => {
     expect(run.plan.spans.length).toBeLessThan(today.plan.spans.length); expect(run.plan.flags.length).toBeLessThan(today.plan.flags.length);
   });
   it('is never in anybody\'s way: not on a walkway, in a line, at a door or in something solid', () => {
-    for (const { plan, walks, lots } of both) {
+    for (const { plan, walks, lots, rooms } of both) {
       // Asked of the network itself, and not of the class that placed them.
       const slots = walks.places.flatMap((p) => p.slots), bins = new Map<string, Point[]>();
       for (const s of slots) { const k = `${Math.floor(s.x / 5)},${Math.floor(s.z / 5)}`; bins.set(k, [...(bins.get(k) ?? []), [s.x, s.z]]); }
-      for (const k of kinds) for (const { x, z } of plan.things[k]) {
+      for (const k of kinds) for (const [n, { x, z }] of plan.things[k].entries()) {
         const room = furnishing.kinds[k].room, i = Math.floor(x / 5), j = Math.floor(z / 5);
-        expect(walks.ground.roomAt(x, z), k).toBeGreaterThanOrEqual(room);
+        expect(rooms[k][n], k).toBeGreaterThanOrEqual(room); if (furnishing.kinds[k].solid) expect(walks.ground.roomAt(x, z), k).toBeLessThan(CROWD.ground.body);
         for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of bins.get(`${i + a},${j + b}`) ?? []) expect(Math.hypot(s[0] - x, s[1] - z), `${k} at a spot to stand`).toBeGreaterThan(room + 0.3);
         // Nothing lies on the mat of a stand, and nothing but weeds on an open lot.
         if (k !== 'weeds') for (const l of lots) if (l.empty) expect(Math.hypot(l.x - x, l.z - z)).toBeGreaterThan(5);
@@ -61,11 +66,11 @@ describe('what stands between the stands', () => {
       for (const k of ['table', 'bench', 'planter', 'crates', 'weeds'] as const) for (const { x, z } of plan.things[k].slice(0, 400)) walks.links.forEach((list, i) => { const a = walks.knots[i]!; if (Math.abs(a.x - x) > 30 || Math.abs(a.z - z) > 30) return; for (const l of list) { const b = walks.knots[l.to]!; expect(nearestOn([x, z], [[a.x, a.z], [b.x, b.z]]).distance, k).toBeGreaterThan(l.room + furnishing.kinds[k].room); } });
     }
   }, 120_000);
-  it('is not walked through by anybody in a played hour', () => {
-    const { day, walks, plan } = today, hour = DAY.secondsPerHour, crowd = new Crowd(walks, 3000, 1), view: Seen = { x: -10, z: 80, heading: 0.49, across: 420, along: 420, height: 420 };
+  it.each([['today', 1], ['today', 6], ['rundown', 9]] as const)('is not walked through by anybody in a played hour: %s, crowd %i', (start, seed) => {
+    const { day, walks, plan } = start === 'today' ? today : run, hour = DAY.secondsPerHour, crowd = new Crowd(walks, 6000, seed), view: Seen = { x: -10, z: 80, heading: 0.49, across: 420, along: 420, height: 420 };
     day.open(3); for (let h = 0; h < 5; h++) day.goTo(h + 1);
     const bins = new Map<string, [number, number, number][]>();
-    for (const k of PLAIN) for (const { x, z } of plan.things[k]) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const key = `${Math.floor(x / 4) + i},${Math.floor(z / 4) + j}`; bins.set(key, [...(bins.get(key) ?? []), [x, z, furnishing.kinds[k].room]]); }
+    for (const k of [...PLAIN, 'planter', 'crates', 'bales'] as const) for (const { x, z } of plan.things[k]) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const key = `${Math.floor(x / 4) + i},${Math.floor(z / 4) + j}`; bins.set(key, [...(bins.get(key) ?? []), [x, z, furnishing.kinds[k].room]]); }
     let seen = 0, hit = 0;
     for (let t = 4 * hour; t < 5 * hour; t += hour / 40) { crowd.advance(t / hour, day.crowds.slice(0, 5), view); const { pose, count } = crowd.show(view); for (let i = 0; i < count; i++) { const u = pose[i * 4]!, v = pose[i * 4 + 1]!; seen++; for (const [x, z, r] of bins.get(`${Math.floor(u / 4)},${Math.floor(v / 4)}`) ?? []) if (Math.hypot(u - x, v - z) < r * 0.8) hit++; } }
     expect(seen).toBeGreaterThan(10000); expect(hit).toBe(0);
@@ -77,7 +82,7 @@ describe('what stands between the stands', () => {
   it('has lamps out and bulbs dead at the run-down fair only', () => {
     expect(today.plan.dark.size).toBe(0); expect(run.plan.dark.size).toBe(Math.ceil((run.lamps.length - furnishing.lamps.at) / furnishing.lamps.dead.worn));
     const out = (p: Parts): number => p.solid.colors.filter((c) => c === furnishing.colors.out).length;
-    expect(out(drawn((p) => drawFine(p, today.plan, today.lamps, false)))).toBe(0); expect(out(drawn((p) => drawFine(p, run.plan, run.lamps, true)))).toBeGreaterThan(100);
+    expect(out(drawn((p) => drawFine(p, today.plan.things, today.plan, today.lamps, false)))).toBe(0); expect(out(drawn((p) => drawFine(p, run.plan.things, run.plan, run.lamps, true)))).toBeGreaterThan(100);
   });
   it('strings bulbs over people\'s heads, from lamp to lamp, clear of the buildings, with light under them', () => {
     for (const { plan, lamps } of both) for (const { from, to } of plan.spans) { const a = lamps[from]!, b = lamps[to]!; expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeLessThan(furnishing.strings.most); for (let t = 0; t <= 1; t += 0.05) { const at: Point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; expect(map.buildings.some((q) => q.kind !== 'stage' && inside(at, q.polygon))).toBe(false); } }
@@ -96,17 +101,17 @@ describe('what stands between the stands', () => {
 describe('what each level of graphics shows', () => {
   it('leaves out at low all that stands between the stands, and the small things at medium', () => {
     expect([...PLAIN, ...SMALL].sort()).toEqual([...kinds].sort());
-    for (const { plan, worn, lamps } of both) { const at = (list: readonly Prop[], draw: (p: Parts) => void): void => { const empty = drawn(draw), none = { ...plan, things: Object.fromEntries(kinds.map((k) => [k, list.includes(k) ? [] : plan.things[k]])) as typeof plan.things }; expect(size(empty)).toBeGreaterThan(size(drawn((p) => (list === PLAIN ? drawProps(p, none, worn) : drawFine(p, none, lamps, worn))))); }; at(PLAIN, (p) => drawProps(p, plan, worn)); at(SMALL, (p) => drawFine(p, plan, lamps, worn)); }
+    for (const { plan, worn, lamps } of both) { const at = (list: readonly Prop[], draw: (p: Parts) => void): void => { const empty = drawn(draw), none = { ...plan, things: Object.fromEntries(kinds.map((k) => [k, list.includes(k) ? [] : plan.things[k]])) as typeof plan.things }; expect(size(empty)).toBeGreaterThan(size(drawn((p) => (list === PLAIN ? drawProps(p, none.things, worn) : drawFine(p, none.things, none, lamps, worn))))); }; at(PLAIN, (p) => drawProps(p, plan.things, worn)); at(SMALL, (p) => drawFine(p, plan.things, plan, lamps, worn)); }
     expect(main).toContain("world.detail = shown === 'low' ? 0 : shown === 'medium' ? 1 : 2");
     expect(worldCode).toContain('props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large);'); expect(worldCode).toContain('drawStands(kit, stands, map.signs?.stands, gradeOf, onLot, EMPTY_LOT);'); expect(worldCode).toContain('of this.things.fine) mesh.visible = detail > 1;');
   });
   it('stays inside what each level may cost', () => {
     for (const { plan, worn, lamps } of both) {
-      const props = size(drawn((p) => drawProps(p, plan, worn))), fine = size(drawn((p) => drawFine(p, plan, lamps, worn)));
+      const props = size(drawn((p) => drawProps(p, plan.things, worn))), fine = size(drawn((p) => drawFine(p, plan.things, plan, lamps, worn)));
       expect(props).toBeLessThan(55_000); expect(props + fine).toBeLessThan(260_000);
     }
     // One mesh for the things and one for the bulbs: two more draw calls, whatever their number, and one for the lobes of the trees.
-    expect(worldCode.match(/this\.things = \{.*\};/)![0].match(/this\.add\(/g)).toHaveLength(2);
+    expect(worldCode.slice(worldCode.indexOf('  settle('), worldCode.indexOf('  /** Sets how much detail')).match(/this\.add\(/g)).toHaveLength(2);
     // What every level draws: the boards, the mats, the islands and the roofs' seams.
     expect(size(drawn((p) => drawIslands(p, islandsOf(map), false)))).toBeLessThan(12_000);
   });
@@ -134,6 +139,13 @@ describe('the ground', () => {
     const now = withFlaws(run.layers, run.flaws), extra = now.filter((l) => !run.layers.includes(l));
     expect(extra).toHaveLength(1); expect(extra[0]!.surface).toBe(SURFACE.paved); expect(now.filter((l) => run.layers.includes(l))).toEqual(run.layers);
     expect(now.indexOf(extra[0]!)).toBeLessThan(now.findIndex((l) => l.surface === SURFACE.brick));
+  });
+  it('has a pad under every ride, with its line inside it, brighter at today\'s fair', () => {
+    const pads = padsOf(map), { rides } = furnitureOf(map), none = { patches: [], potholes: [] }, model = (worn: boolean) => withFlaws(run.layers, none, pads, worn).find((l) => !run.layers.includes(l))!.model;
+    expect(pads.map((p) => p.at)).toEqual(rides.map((r) => r.at));
+    pads.forEach(({ r }, i) => { const room = (STYLE.rideRoom as Record<string, number>)[rides[i]!.kind]!; expect(r).toBeLessThan(room); expect(r).toBeGreaterThan(room * 0.85); });
+    const p = model(false).points; for (let i = 0; i < p.length; i += 3) expect(pads.some(({ at, r }) => Math.hypot(p[i]! - at[0], p[i + 2]! - at[1]) < r + 0.01)).toBe(true);
+    expect(model(true).colors).toContain(wearing.pads.faint); expect(model(true).colors).not.toContain(wearing.pads.ink); expect(model(false).colors).toContain(wearing.pads.ink);
   });
   it('has cracks that repeat without a seam', () => {
     const cells = crackPicture(), n = wearing.cracks.size, inked = cells.filter((v) => v > 60).length / cells.length;
@@ -192,6 +204,6 @@ describe('the roofs', () => {
 });
 
 it('asks whether a spot is quiet of the network, which a walkway never is', () => {
-  const quiet = new Quiet(run.walks, map, CROWD.ground.body), way = map.walkways[0]!.line;
+  const quiet = new Quiet(new Walks(map, run.gradeOf), map, CROWD.ground.body), way = map.walkways[0]!.line;
   for (let i = 0; i + 1 < way.length; i++) expect(quiet.free([(way[i]![0] + way[i + 1]![0]) / 2, (way[i]![1] + way[i + 1]![1]) / 2], 0.3)).toBe(false);
 });

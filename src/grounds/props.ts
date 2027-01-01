@@ -1,6 +1,6 @@
 import type { Parts } from './buildings.ts';
 import { FURNISH } from './furnish.ts';
-import type { Plan, Prop } from './furnish.ts';
+import type { Hung, Prop, Things } from './furnish.ts';
 import { mixColors } from './ground.ts';
 import type { Light } from './ground.ts';
 import type { Copy } from './layout.ts';
@@ -58,7 +58,7 @@ export const PLAIN: readonly Prop[] = ['table', 'bench', 'bin'];
 export const SMALL: readonly Prop[] = ['planter', 'crates', 'bales', 'pallet', 'plank', 'weeds'];
 
 /** Draws some kinds of things where the plan has them. */
-function drawKinds(p: Parts, { things }: Plan, kinds: readonly Prop[], worn: boolean): void {
+function drawKinds(p: Parts, things: Things, kinds: readonly Prop[], worn: boolean): void {
   const next = random(FURNISH.seed + kinds.length), tone = (by: number) => (c: string): string => (worn ? mixColors(c, C.faded, by) : c);
   for (const kind of kinds) things[kind].forEach(({ x, z, turn, scale }: Copy, i) => p.solid.at(x, 0, z, turn, () => DRAW[kind](p.solid, { i, worn, next, tone: tone(FURNISH.fade * (0.6 + 0.6 * ((i * 7) % 10) / 10)) }), scale));
 }
@@ -75,19 +75,19 @@ export function drawIslands(p: Pick<Parts, 'solid'>, islands: readonly Point[], 
 }
 
 /** Draws the tables, the benches and the bins. */
-export const drawProps = (p: Parts, plan: Plan, worn: boolean): void => drawKinds(p, plan, PLAIN, worn);
+export const drawProps = (p: Parts, things: Things, worn: boolean): void => drawKinds(p, things, PLAIN, worn);
 
 /** The light that the strings of bulbs throw on the ground at night, a little under each part of them. */
-export function spanLights(plan: Plan | undefined, lamps: readonly Point[], worn: boolean): Light[] {
+export function spanLights(hung: Hung | undefined, lamps: readonly Point[], worn: boolean): Light[] {
   const { light: L, dead } = FURNISH.strings, power = L.power * (1 - (worn ? dead.worn : dead.tidy));
-  return (plan?.spans ?? []).flatMap(({ from, to, cloth }) => { const a = lamps[from]!, b = lamps[to]!, n = cloth ? 0 : Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / L.every); return Array.from({ length: n }, (_, k): Light => { const t = (k + 0.5) / n; return { at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], reach: L.reach, color: L.color as [number, number, number], power }; }); });
+  return (hung?.spans ?? []).flatMap(({ from, to, cloth }) => { const a = lamps[from]!, b = lamps[to]!, n = cloth ? 0 : Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / L.every); return Array.from({ length: n }, (_, k): Light => { const t = (k + 0.5) / n; return { at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], reach: L.reach, color: L.color as [number, number, number], power }; }); });
 }
 
 /** Draws what only the high settings show: the small things on the ground, the strings of bulbs and pennants from lamp to lamp, and the cloth flags on the lamps. */
-export function drawFine(p: Parts, plan: Plan, lamps: readonly Point[], worn: boolean): void {
-  drawKinds(p, plan, SMALL, worn);
+export function drawFine(p: Parts, things: Things, hung: Hung, lamps: readonly Point[], worn: boolean): void {
+  drawKinds(p, things, SMALL, worn);
   const { strings: S, flags: F } = FURNISH, next = random(FURNISH.seed + 5), tone = (c: string): string => (worn ? mixColors(c, C.faded, FURNISH.fade) : c), high = STYLE.lamps.high, dead = worn ? S.dead.worn : S.dead.tidy, m = p.solid;
-  for (const { from, to, cloth } of plan.spans) {
+  for (const { from, to, cloth } of hung.spans) {
     const a = lamps[from]!, b = lamps[to]!, far = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / far, dz = (b[1] - a[1]) / far, at = (t: number): Vec => [a[0] + (b[0] - a[0]) * t, high - S.sag * 4 * t * (1 - t), a[1] + (b[1] - a[1]) * t];
     for (let k = 0; k < S.pieces; k++) m.bar(at(k / S.pieces), at((k + 1) / S.pieces), 0.045, C.wire);
     const count = Math.floor(far / (cloth ? S.pennant : S.bulb));
@@ -100,7 +100,7 @@ export function drawFine(p: Parts, plan: Plan, lamps: readonly Point[], worn: bo
       (out ? p.solid : p.glow).ball(S.size, x, y - 0.13, z, out ? C.out : C.bulb);
     }
   }
-  for (const i of plan.flags) {
+  for (const i of hung.flags) {
     const [x, z] = lamps[i]!, [main, second] = pick(C.flag, i * 3 + (i >> 3)) as [string, string], w = F.wide, u = F.off;
     m.at(x, 0, z, i % 2 ? 0 : Math.PI / 2, () => {
       m.box(w + u, 0.05, 0.05, (w + u) / 2, F.top, 0, C.iron);

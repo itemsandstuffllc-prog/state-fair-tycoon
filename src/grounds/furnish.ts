@@ -1,6 +1,7 @@
+import type { Ground } from '../crowd/ground.ts';
 import type { Walks } from '../crowd/walk.ts';
 import data from './furnish.json';
-import { trolleyRoute } from './layout.ts';
+import { furnitureOf, trolleyRoute } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
 import { closed, inside, lengthOf, nearestOn, outward, pointAlong, random, turnTo } from './shapes.ts';
@@ -16,12 +17,14 @@ export const FURNISH = data;
 export type Prop = keyof typeof data.kinds;
 /** A string between two lamps, by their places in the list of lamps: bulbs, or cloth pennants. */
 export interface Span { from: number; to: number; cloth: boolean }
-/** Everything that is placed. Flags are lamps by their place in the list, and so are the lamps that are out. */
-export interface Plan { things: Record<Prop, Copy[]>; spans: Span[]; flags: number[]; dark: ReadonlySet<number> }
+/** What hangs on the lamps. Flags are lamps by their place in the list, and so are the lamps that are out. */
+export interface Hung { spans: Span[]; flags: number[]; dark: ReadonlySet<number> }
+/** Everything that stands on the ground, by kind. */
+export type Things = Record<Prop, Copy[]>;
 
 const BIN = 12;
 
-/** Knows where nobody walks. Every straight way of the network is taken as wide as people spread on it, and so is every spot of a line, an audience or a door, with the way to it. */
+/** Knows where nobody walks. Every straight way of the network is taken as wide as people spread on it, and so is every spot of a line, an audience or a door, with the way to it, which a party walks side by side. */
 export class Quiet {
   private readonly bins = new Map<number, [number, number, number, number, number][]>();
   private readonly walks: Walks;
@@ -30,7 +33,7 @@ export class Quiet {
     this.walks = walks;
     this.lane = trolleyRoute(map)?.line ?? null;
     walks.links.forEach((list, i) => { const a = walks.knots[i]!; for (const l of list) if (l.to > i) { const b = walks.knots[l.to]!; this.keep(a.x, a.z, b.x, b.z, l.room + body); } });
-    for (const p of walks.places) { const k = walks.knots[p.knot]!; p.slots.forEach((s, i) => { const from = p.line && i ? p.slots[i - 1]! : p.line ? k : p.at; this.keep(from.x, from.z, s.x, s.z, data.slot); }); this.keep(k.x, k.z, p.at.x, p.at.z, data.slot); }
+    for (const p of walks.places) { const k = walks.knots[p.knot]!; p.slots.forEach((s, i) => { const from = p.line && i ? p.slots[i - 1]! : p.line ? k : p.at; this.keep(from.x, from.z, s.x, s.z, data.slot); this.keep(k.x, k.z, s.x, s.z, data.party); }); this.keep(k.x, k.z, p.at.x, p.at.z, data.party); }
   }
 
   private keep(x: number, z: number, u: number, w: number, wide: number): void {
@@ -46,9 +49,31 @@ export class Quiet {
   }
 }
 
-/** Places everything. The same fair always gives the same plan. */
-export function furnish(map: GroundsMap, walks: Walks, body: number, worn: boolean, lots: readonly WornLot[], lamps: readonly Point[]): Plan {
-  const quiet = new Quiet(walks, map, body), { fields: F, kinds, strings: S, flags } = data, next = random(data.seed), things = {} as Plan['things'], state = worn ? 'worn' : 'tidy';
+/** Tells the crowd of everything that is too big to step over, with room for the elbows of a party that walks side by side. Weeds and planks are not. */
+export function standIn(ground: Ground, things: Things): void {
+  for (const kind of Object.keys(things) as Prop[]) if (data.kinds[kind].solid) for (const t of things[kind]) ground.stand([t.x, t.z], data.kinds[kind].room + data.elbow);
+}
+
+/** Strings bulbs and pennants from lamp to lamp, over people's heads, wherever nothing tall is in between, puts up the flags and picks the lamps that are out. It asks the ground only, so it can be done before the network is laid. */
+export function hang(map: GroundsMap, ground: Ground, worn: boolean, lamps: readonly Point[]): Hung {
+  const { strings: S, flags } = data, next = random(data.seed + 1), state = worn ? 'worn' : 'tidy';
+  // A lamp holds three at most.
+  const held = lamps.map(() => 0), spans: Span[] = [], zones = map.zones.filter((z) => S.zones.includes(z.id)), lit = lamps.map((l) => zones.some((z) => z.polygons.some((r) => inside(l, r))));
+  const pairs = lamps.flatMap((a, i) => lamps.flatMap((b, j) => { const far = Math.hypot(a[0] - b[0], a[1] - b[1]); return j > i && lit[i] && lit[j] && far > S.least && far < S.most ? [{ i, j, far }] : []; })).sort((a, b) => a.far - b.far || a.i - b.i || a.j - b.j);
+  for (const { i, j, far } of pairs) {
+    if (held[i]! >= S.each || held[j]! >= S.each) continue;
+    const a = lamps[i]!, b = lamps[j]!, t = S.ends / far, at = (k: number): Point => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    if (ground.roomAlong(at(t), at(1 - t)) < S.room) continue;
+    held[i]!++; held[j]!++;
+    if (next() < S[state]) spans.push({ from: i, to: j, cloth: next() < S.pennants }); else next();
+  }
+  const { dead, at } = data.lamps, every = dead[state];
+  return { spans, flags: lamps.flatMap((_, i) => (next() < flags[state] ? [i] : [])), dark: new Set(every ? lamps.flatMap((_, i) => (i % every === at ? [i] : [])) : []) };
+}
+
+/** Places everything that stands on the ground. The same fair always gives the same things. */
+export function furnish(map: GroundsMap, walks: Walks, body: number, worn: boolean, lots: readonly WornLot[]): Things {
+  const quiet = new Quiet(walks, map, body), { fields: F, kinds } = data, next = random(data.seed), things = {} as Things, state = worn ? 'worn' : 'tidy';
   const between = ([a, b]: readonly number[]): number => a! + next() * (b! - a!), one = <T>(list: readonly T[]): T => list[Math.floor(next() * list.length)]!, side = (): number => (next() < 0.5 ? -1 : 1);
   const ways = [...map.walkways, map.foodSpine], long = ways.map((w) => lengthOf(w.line)), walls = map.buildings.filter((b) => b.zone).map((b) => closed(outward(b.polygon))), within = (at: Point): boolean => map.bounds.gatedGrounds.some((g) => inside(at, g.polygon));
   /** A spot beside a way, so far from its edge, and the turn that looks at it. */
@@ -59,12 +84,15 @@ export function furnish(map: GroundsMap, walks: Walks, body: number, worn: boole
   const byLot = (wide: readonly number[], deep: readonly number[]): Copy => { const l = one(lots), k = l.scale ?? 1, u = between(wide) * side() * k, v = between(deep) * k, c = Math.cos(l.turn), s = Math.sin(l.turn); return { x: l.x + u * c + v * s, z: l.z - u * s + v * c, turn: l.turn }; };
   const street = map.foodSpine.polygon, xs = street.map((p) => p[0]), zs = street.map((p) => p[1]);
   const onStreet = (): Copy => ({ x: between([Math.min(...xs), Math.max(...xs)]), z: between([Math.min(...zs), Math.max(...zs)]), turn: next() * 6.28 });
+  /** A spot on the asphalt between the rides, which looks at the nearest ride. */
+  const rides = furnitureOf(map).rides;
+  const byRide = (off: readonly number[]): Copy => { const r = one(rides), a = next() * 6.28, far = (STYLE.rideRoom as Record<string, number>)[r.kind]! + between(off); return { x: r.at[0] + Math.sin(a) * far, z: r.at[1] + Math.cos(a) * far, turn: a + Math.PI }; };
   const barns = map.buildings.filter((b) => b.kind === 'barn').map((b) => closed(outward(b.polygon)));
   const from: Record<Prop, () => Copy> = {
-    table: () => { const k = next(); return k < 0.5 ? onStreet() : k < 0.75 ? byLot([5.8, 9], [-4, 2]) : byWay(F.lawn); },
-    bench: () => { const k = next(); if (k > 0.25) return k < 0.88 ? byWay(F.side) : byWall([1, 1.6]); const s = onStreet(), { at } = nearestOn([s.x, s.z], map.foodSpine.line); return { ...s, turn: turnTo([at[0] - s.x, at[1] - s.z]) }; },
-    bin: () => (next() < 0.3 ? byLot([5.2, 6.4], [0, 4]) : byWay(F.side)),
-    planter: () => (next() < 0.35 ? byWall([1, 1.8]) : byWay(F.side)),
+    table: () => { const k = next(); return k < 0.4 ? onStreet() : k < 0.58 ? byLot([5.8, 9], [-4, 2]) : k < 0.8 ? byRide(F.ride) : byWay(F.lawn); },
+    bench: () => { const k = next(); if (k > 0.2) return k < 0.45 ? byRide(F.ride) : k < 0.9 ? byWay(F.side) : byWall([1, 1.6]); const s = onStreet(), { at } = nearestOn([s.x, s.z], map.foodSpine.line); return { ...s, turn: turnTo([at[0] - s.x, at[1] - s.z]) }; },
+    bin: () => { const k = next(); return k < 0.3 ? byLot([5.2, 6.4], [0, 4]) : k < 0.5 ? byRide(F.ride) : byWay(F.side); },
+    planter: () => { const k = next(); return k < 0.25 ? byWall([1, 1.8]) : k < 0.7 ? byRide(F.ride) : byWay(F.side); },
     crates: () => byLot([0, 4], [-5.6, -4]),
     bales: () => { const line = one(barns), { at, along } = pointAlong(line, next() * lengthOf(line)), far = between([1, 2]); return { x: at[0] - along[1] * far, z: at[1] + along[0] * far, turn: next() * 3 }; },
     pallet: () => (next() < 0.5 ? byWall([1.2, 3]) : byLot([0, 6.5], [-6, -3.6])),
@@ -90,16 +118,5 @@ export function furnish(map: GroundsMap, walks: Walks, body: number, worn: boole
       const k = key(at.x, at.z); put.set(k, [...(put.get(k) ?? []), [at.x, at.z, room]]);
     }
   }
-  // Strings run from lamp to lamp, over people's heads, wherever nothing tall is in between. A lamp holds two at most.
-  const held = lamps.map(() => 0), spans: Span[] = [], zones = map.zones.filter((z) => S.zones.includes(z.id)), lit = lamps.map((l) => zones.some((z) => z.polygons.some((r) => inside(l, r))));
-  const pairs = lamps.flatMap((a, i) => lamps.flatMap((b, j) => { const far = Math.hypot(a[0] - b[0], a[1] - b[1]); return j > i && lit[i] && lit[j] && far > S.least && far < S.most ? [{ i, j, far }] : []; })).sort((a, b) => a.far - b.far || a.i - b.i || a.j - b.j);
-  for (const { i, j, far } of pairs) {
-    if (held[i]! >= S.each || held[j]! >= S.each) continue;
-    const a = lamps[i]!, b = lamps[j]!, t = S.ends / far, at = (k: number): Point => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-    if (walks.ground.roomAlong(at(t), at(1 - t)) < S.room) continue;
-    held[i]!++; held[j]!++;
-    if (next() < S[state]) spans.push({ from: i, to: j, cloth: next() < S.pennants }); else next();
-  }
-  const { dead, at } = data.lamps, every = dead[state];
-  return { things, spans, flags: lamps.flatMap((_, i) => (next() < flags[state] ? [i] : [])), dark: new Set(every ? lamps.flatMap((_, i) => (i % every === at ? [i] : [])) : []) };
+  return things;
 }

@@ -7,6 +7,7 @@
   "lot": { "worn": 1, "tidy": 0.8, "more": 1.2 },
   "tree": { "reach": 1.9, "power": 0.62 },
   "dry": { "parcel": 0.95, "outside": 0.45 },
+  "pads": { "share": 0.94, "corners": 28, "line": 0.32, "in": 0.9, "dash": 2, "worn": "#a59b87", "tidy": "#b3a891", "ink": "#e4c35a", "faint": "#b8a878" },
   "patches": { "worn": 620, "tidy": 150, "least": 1, "most": 3.8, "turn": 0.14, "colors": ["#9a907c", "#a79d88", "#c0b59d", "#8f8674"], "onAsphalt": ["#7c7972", "#85827a", "#98948a", "#74716b"] },
   "potholes": { "worn": 300, "tidy": 0, "least": 0.35, "most": 1.15, "corners": 9, "rough": 0.34, "rim": 1.32, "color": "#5f574a", "rimColor": "#a3967c" },
   "cracks": { "size": 512, "count": 20, "step": 7, "least": 14, "most": 42, "wide": 0.9, "wider": 0.7, "bend": 0.55, "branch": 0.13 }

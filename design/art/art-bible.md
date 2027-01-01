@@ -389,6 +389,7 @@ Latest pass (7): Radeon RX 5500, Chrome, 1920 by 900, restored, no theme, flat. 
 | Empty lots | dirt, a broken outline with pegs, weeds, a board with OPEN LOT and the number | none are empty |
 | Between the stands | fewer tables, benches, bins and planters in faded paint; planks, pallets, weeds | the full set, clean |
 | Over the streets | fewer strings, bulbs dead in patches, one lamp in five out, few flags | strings, pennants and flags throughout |
+| Under the rides | pads of old paving, faint line | pale pads, yellow line |
 | Stands | four grades; no mat at grade 1, plain at 2, striped at 3, tiled at 4 | the same |
 | Big roofs | seams, ridge caps, skylights, vents, patches of other metal, rust | the same without patches and rust |
 
@@ -408,7 +409,7 @@ Medium leaves out flower boxes, weeds, litter, crates, bales, strings, pennants,
 | Gate | 2 booths, 15.4 m towers, 1.9 m letters on one edge | 4 booths, 16.5 m, 3.7 m letters on both edges, other font | not planned |
 | Stands | 5 bodies, 15 colour pairs, drawn lettering and pictures, a worker at the counter, scale 1.32 | 6 bodies, 8 pairs, one font, scale 1.4 | open |
 | Pavilion | teal `#2a5556`, red `#7d2a26`, scales, sashes | teal `#1f5a5c`, red `#8c2f2a`, lettering, no scales or sashes | open |
-| Rides | ticket booths, low fences, signs | bare asphalt round each ride | open: the crowd must learn them first |
+| Rides | ticket booths, low fences, signs | a pale pad with a broken line under each ride | open: the crowd must learn them first |
 | Giant slide | 5 mixed-colour lanes, 8.8 m | 10 yellow lanes, 44 by 11 by 12 m, closer to the photo | not planned |
 | Chairlift canopies | as in section 9 | `#3f8a55`, `#c8402f`, `#e0b13a`, `#3a72a8` | not planned |
 | Lamps | 4.4 m, strength 1.25 | 4.6 m, reach 15, strength 1.7 | pass 2 |
