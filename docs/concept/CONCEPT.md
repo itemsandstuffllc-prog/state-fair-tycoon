@@ -3148,6 +3148,17 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     are about 7% shorter, since riders now walk out. The booths have no
     line of their own. Next: more to see on the open ground between the
     rides, which is still bare beside the approved style test.
+149. **The midway filled (January 1, 2027):** the open ground between the
+    rides has game tents, trees in round planters, rounds of grass,
+    strings of bulbs and paved paths: 79 tents and 50 trees at today's
+    fair, and about half the groups, faded and with bulbs out, at the
+    run-down one. It is scenery only, with nothing to press and no sales.
+    No ride, stall, path or place moved, every walk is at least six metres
+    wide, and the numbers of the simulation are the same. Medium shows the
+    strings too, which the art bible leaves to High. The Zones list no
+    longer slides under the top bar when "Light and surfaces" is open.
+    Still looser than the approved style test: closer would need narrower
+    walks or rides moved.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
