@@ -36,7 +36,7 @@ const people = (s: FairState, p: Policy) => p.attendants.map((x) => x * restroom
 // --- The rule ---
 
 test("today's grounds are a rule of the game, are off by default in the simulation, and are in no older list", () => {
-  assert.equal(TODAYS_GROUNDS_RULE, 'todaysGrounds'); assert.equal(GAME_RULES.at(-1), TODAYS_GROUNDS_RULE); assert.equal(ALL_SWITCHES.at(-1), TODAYS_GROUNDS_RULE); assert.deepEqual([...RULES_BEFORE_TODAYS_GROUNDS], [...RULES_BEFORE_GAMES, 'games']);
+  assert.equal(TODAYS_GROUNDS_RULE, 'todaysGrounds'); assert.equal(GAME_RULES.at(-2), TODAYS_GROUNDS_RULE); assert.equal(ALL_SWITCHES.at(-2), TODAYS_GROUNDS_RULE); assert.deepEqual([...RULES_BEFORE_TODAYS_GROUNDS], [...RULES_BEFORE_GAMES, 'games']);
   for (const list of [T.balance.on, SWITCHES, RULES_BEFORE_TODAYS_GROUNDS]) assert.ok(!(list as readonly string[]).includes('todaysGrounds'));
   assert.ok(!('todaysGrounds' in someSwitches(true)) && !('todaysGrounds' in newFair(1).balance) && !('todaysGrounds' in fair(false).balance)); assert.equal(fair().balance.todaysGrounds, true);
 });

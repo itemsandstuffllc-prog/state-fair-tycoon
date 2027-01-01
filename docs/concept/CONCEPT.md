@@ -3116,6 +3116,38 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     brighter nights for passes 2 and 3, drawn sign art, and ticket booths
     and fences on the midway, which is still plainer than the approved
     style test.
+146. **Overcharging and hard bite again (Addendum 17, January 1, 2027):** a
+    gate price a quarter over what the run-down fair is worth now ends six
+    seasons about $1.06M behind on standard. On hard a price a tenth over
+    loses $8,000 to $12,000 in the first season, the loan costs 14% and
+    not 12%, and rides are down more often. With the balanced manager the
+    lender ends 25.6% of runs on hard at the run-down fair (17.1% before)
+    and 61.4% at today's (48.7%), and the run-down fair reaches the next
+    one in 44.0% of runs. Easy is the same to the cent, and standard
+    without overcharging stays as it was. The Prices tab still says that
+    a high price may not pay this year on hard only. Goal 151, hard
+    against standard, is missed now: five times as many lost runs, where
+    it asks for two to four. Open for the designer: that goal, and hard
+    for a cautious manager, who loses 60.5% of runs at the run-down fair.
+147. **Light and surfaces, graphics pass 2 (January 1, 2027):** the run-down
+    fair has faded paint and rusty roofs. Grass, paving, walls and roofs
+    have a grain, lamps are warmer, and wet ground is dark and shines. A
+    sky made in code lights the scene, shadows get softer the further they
+    fall, and things stand in a soft shade. Six switches under "Light and
+    surfaces" in Settings turn the parts on and off. Low looks and costs as
+    before, and the grounds open a little sooner than after pass 1. Known:
+    the first press of a switch holds the picture for about 1.5 seconds,
+    and close up at today's fair a picture still takes up to 84 draw calls
+    against a limit of 70.
+148. **Ride fences and ticket booths (January 1, 2027):** every ride of the
+    three ride areas has a low fence, with a green-posted way in and a
+    red-posted way out. About a dozen ticket booths stand between the
+    rides, lit inside after dark, with benches, tables and flowers near by.
+    The crowd knows all of it as solid, and riders use the openings. The
+    numbers of the simulation are the same. The lines drawn at the rides
+    are about 7% shorter, since riders now walk out. The booths have no
+    line of their own. Next: more to see on the open ground between the
+    rides, which is still bare beside the approved style test.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

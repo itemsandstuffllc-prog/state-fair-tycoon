@@ -5,6 +5,7 @@ import { letters } from './gate.ts';
 import { clear } from './glasshouse.ts';
 import { mixColors } from './ground.ts';
 import type { Building, Point } from './map.ts';
+import { thin } from './model.ts';
 import type { Vec } from './model.ts';
 import { flat, oval, rod } from './pieces.ts';
 import { random } from './shapes.ts';
@@ -54,7 +55,7 @@ function wallFace(p: Parts, long: number, low: number, seed: number): void {
 
 /** A cow in butter, looking along +x. */
 function butterCow(p: Parts, x: number, z: number, turn: number, size: number): void {
-  const m = p.glow, c = C.butter, d = C.butterDark;
+  const m = p.glow, c = thin(C.butter), d = thin(C.butterDark);
   m.at(x, 0.75, z, turn, () => {
     m.ball(0.5, -0.4, 1.15, 0, c, { fine: true }); m.ball(0.48, 0.3, 1.15, 0, c, { fine: true }); m.box(1, 0.86, 0.72, -0.05, 0.75, 0, c);
     m.bar([0.55, 1.25, 0], [1.15, 1.75, 0], 0.4, c); m.box(0.62, 0.34, 0.32, 1.38, 1.62, 0, c); m.box(0.18, 0.24, 0.36, 1.7, 1.58, 0, d);

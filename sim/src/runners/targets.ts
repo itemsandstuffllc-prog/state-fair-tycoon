@@ -483,6 +483,27 @@ export function checkStallTargets(m: Record<string, number>): Target[] {
   return out;
 }
 
+/** Targets 193 to 199, Addendum 17: the designer's answers of December 31, 2026 about overcharging and hard. The older goals measured again are a result table of their own (141) and no rows here. */
+export function checkLevelsAgainTargets(m: Record<string, number>): Target[] {
+  const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[k]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0), both = ['rd', 'td'] as const;
+  const last = (place: string, level: string, f: string, say: (x: number) => string) => `${say(v(`la_${place}_${level}_balanced_on_${f}`))}, where it was ${say(v(`la_${place}_${level}_balanced_off_${f}`))}`;
+  const six = (set: string, rules: string) => v(`lp_${set}_25_${rules}_gain6`);
+  rule('193a', "Standard, run-down fair, a price a quarter over the worth, held for six seasons in the game's twelve forecast fairs, against the manager's own", 'less money', `${mil(six('fc', 'on'))}, where it was ${mil(six('fc', 'off'))}`, six('fc', 'on') < 0);
+  rule('193b', 'The same on 200 seeds', 'about $1.0M less, $0.8M to $1.2M', `${mil(six('few', 'on'))}, where it was ${mil(six('few', 'off'))}`, six('few', 'on') <= -800_000 && six('few', 'on') >= -1_200_000);
+  const tenth = both.map((p) => v(`lo_${p}_10_on_gain1`));
+  rule('194', "Hard: a price a tenth over the worth against the manager's own, first season, run-down and today's fair", 'at least $5,000 less at both', `${tenth.map(k0).join(' and ')}, where it was ${both.map((p) => k0(v(`lo_${p}_10_off_gain1`))).join(' and ')}`, tenth.every((x) => x <= -5_000));
+  const end = both.map((p) => v(`la_${p}_hard_balanced_on_end`)), next = v('la_rd_hard_balanced_on_next');
+  rule('195a', "Hard, run-down fair: the lender ends the balanced manager's run within ten seasons", '23% to 27%', last('rd', 'hard', 'end', pct), end[0]! >= 0.23 && end[0]! <= 0.27);
+  rule('195b', "The same at today's fair", '60% to 68%', last('td', 'hard', 'end', pct), end[1]! >= 0.6 && end[1]! <= 0.68);
+  rule('195c', 'Hard, run-down fair: the next fair is reached within ten seasons', 'about 40%, 35% to 45%', last('rd', 'hard', 'next', pct), next >= 0.35 && next <= 0.45);
+  const money = (rules: string) => v(`la_td_standard_balanced_${rules}_net1`), same = Math.abs(money('on') - money('off')) < 1_000 && (['end', 'loan6', 'next'] as const).every((f) => Math.abs(v(`la_td_standard_balanced_on_${f}`) - v(`la_td_standard_balanced_off_${f}`)) <= 0.005);
+  rule('196', "Standard at today's fair, the balanced manager", 'as it was: $1,000 in the first season, half a point in each share', `first season ${last('td', 'standard', 'net1', k0)}; six seasons ${last('td', 'standard', 'six', mil)}; ended ${last('td', 'standard', 'end', pct)}; next fair ${last('td', 'standard', 'next', pct)}`, same);
+  rule('197', 'Standard at the run-down fair, six seasons of the four managers who do not overcharge', 'nothing changes', `${num(v('lx_honest_changed'))} of ${num(v('lx_honest'))} runs changed`, v('lx_honest_changed') === 0);
+  rule('198', 'Easy, six seasons of every manager at both fairs', 'nothing changes', `${num(v('lx_easy_changed'))} of ${num(v('lx_easy'))} runs changed`, v('lx_easy_changed') === 0);
+  rule('199', 'Three seasons without the rule against the code from before it, every manager and level at both fairs, five seeds each', 'nothing changes', `${num(v('lx_moved'))} of ${num(v('lx_prints'))} groups of runs changed`, v('lx_moved') === 0);
+  return out;
+}
+
 /** Targets 186 to 192, Addendum 16: the aims T1 to T6. T7, the older goals measured again, is a result table of its own (136) and no row here. */
 export function checkTodaysGroundsTargets(m: Record<string, number>): Target[] {
   const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[k]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0), levels = ['standard', 'easy'] as const;
@@ -520,7 +541,7 @@ export function earlyTargets(m: Record<string, number>): Target[] {
 export function allTargets(m: Record<string, number>): Target[] {
   const sixth = earlyTargets(m);
   // Left out when only the earlier experiments were run.
-  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m)), ...(m.gm_seeds === undefined ? [] : checkGamesTargets(m)), ...(m.sf_seeds === undefined ? [] : checkStallTargets(m)), ...(m.tg_seeds === undefined ? [] : checkTodaysGroundsTargets(m))];
+  return m.pick_seeds === undefined ? sixth : [...sixth, ...checkBalanceTargets(m, sixth), ...(m.next_seeds === undefined ? [] : checkLaterTargets(m)), ...(m.sh_off_runs === undefined ? [] : checkShakedownTargets(m)), ...(m.oc_seeds === undefined ? [] : checkOverchargeTargets(m)), ...(m.nt_seeds === undefined ? [] : checkNightTargets(m)), ...(m.lv_seeds === undefined ? [] : checkLevelTargets(m)), ...(m.ca_seeds === undefined ? [] : checkCalendarTargets(m)), ...(m.gm_seeds === undefined ? [] : checkGamesTargets(m)), ...(m.sf_seeds === undefined ? [] : checkStallTargets(m)), ...(m.tg_seeds === undefined ? [] : checkTodaysGroundsTargets(m)), ...(m.la_seeds === undefined ? [] : checkLevelsAgainTargets(m))];
 }
 
 /** Targets that gave way, by id, with the reason. An empty list means every target is met. */

@@ -35,10 +35,10 @@ export function centroid(ring: readonly Point[]): Point {
 /** True when a point is inside an outline. */
 export function inside([x, z]: Point, ring: readonly Point[]): boolean {
   let within = false;
-  ring.forEach(([a, b], i) => {
-    const [c, d] = ring[(i + 1) % ring.length]!;
-    if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) within = !within;
-  });
+  for (let i = 0, n = ring.length; i < n; i++) {
+    const p = ring[i]!, q = ring[i + 1 < n ? i + 1 : 0]!, b = p[1], d = q[1];
+    if (b > z !== d > z && x < ((q[0] - p[0]) * (z - b)) / (d - b) + p[0]) within = !within;
+  }
   return within;
 }
 
@@ -46,7 +46,10 @@ export function inside([x, z]: Point, ring: readonly Point[]): boolean {
 export function nearestOn([x, z]: Point, line: readonly Point[]): { at: Point; distance: number; along: Point } {
   let best = { at: line[0]!, distance: Infinity, along: [1, 0] as Point };
   for (let i = 0; i + 1 < line.length; i++) {
-    const [a, b] = line[i]!, [c, d] = line[i + 1]!;
+    const p = line[i]!, q = line[i + 1]!, a = p[0], b = p[1], c = q[0], d = q[1];
+    // The box round a piece of line is never further off than the piece, so most pieces need no more than this. The opening of the page asks some hundred thousand times.
+    const ex = Math.max(Math.min(a, c) - x, x - Math.max(a, c), 0), ez = Math.max(Math.min(b, d) - z, z - Math.max(b, d), 0);
+    if (ex * ex + ez * ez > best.distance * best.distance * 1.000001) continue;
     const dx = c - a, dz = d - b, length = Math.hypot(dx, dz) || 1;
     const t = Math.min(1, Math.max(0, ((x - a) * dx + (z - b) * dz) / length ** 2));
     const at: Point = [a + dx * t, b + dz * t], distance = Math.hypot(at[0] - x, at[1] - z);

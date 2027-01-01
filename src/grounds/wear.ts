@@ -1,3 +1,4 @@
+import { EFFECTS } from './effects.ts';
 import { mixColors, SURFACE } from './ground.ts';
 import type { Layer } from './ground.ts';
 import { furnitureOf, standsOf } from './layout.ts';
@@ -64,12 +65,15 @@ export class Sheet {
 
   /** Softens every edge by a number of cells. */
   blur(by: number): void {
-    const { columns: w, rows: h } = this, sweep = (from: Float32Array, count: number, long: number, step: number, next: number): Float32Array => {
-      const to = new Float32Array(from.length), share = 1 / (by * 2 + 1);
-      for (let k = 0; k < count; k++) { let sum = 0; const at = (i: number): number => from[k * next + Math.min(long - 1, Math.max(0, i)) * step]!; for (let i = -by; i <= by; i++) sum += at(i); for (let i = 0; i < long; i++) { to[k * next + i * step] = sum * share; sum += at(i + by + 1) - at(i - by); } }
-      return to;
-    };
-    for (let twice = 0; twice < 2; twice++) this.cells = sweep(sweep(this.cells, h, w, 1, w), w, h, w, 1);
+    // Along the rows, and then down the columns with a whole row of sums at a time, so the cells are read in the order they lie in.
+    const { columns: w, rows: h } = this, share = 1 / (by * 2 + 1);
+    for (let twice = 0; twice < 2; twice++) {
+      const from = this.cells, over = new Float32Array(from.length), to = new Float32Array(from.length), sums = new Float32Array(w);
+      for (let row = 0; row < h; row++) { const at = row * w, end = at + w - 1; let sum = 0; for (let i = -by; i <= by; i++) sum += from[at + Math.min(w - 1, Math.max(0, i))]!; for (let k = at; k <= end; k++) { over[k] = sum * share; sum += from[k + by + 1 > end ? end : k + by + 1]! - from[k - by < at ? at : k - by]!; } }
+      for (let i = -by; i <= by; i++) { const at = Math.min(h - 1, Math.max(0, i)) * w; for (let k = 0; k < w; k++) sums[k]! += over[at + k]!; }
+      for (let row = 0; row < h; row++) { const at = row * w, next = Math.min(h - 1, row + by + 1) * w, gone = Math.max(0, row - by) * w; for (let k = 0; k < w; k++) { to[at + k] = sums[k]! * share; sums[k]! += over[next + k]! - over[gone + k]!; } }
+      this.cells = to;
+    }
   }
 }
 
@@ -101,6 +105,26 @@ export function wearField(map: GroundsMap, layers: readonly Layer[], { worn, lot
   const bytes = new Uint8Array(paved.cells.length * 4);
   sheets.forEach((s, k) => s.cells.forEach((v, i) => { bytes[i * 4 + k] = Math.round(v * 255); }));
   return { columns: paved.columns, rows: paved.rows, bytes };
+}
+
+/** What stands on the ground, as the crowd knows it: outlines, round things and thin lines, each with what it is. */
+export interface Standing { rings: readonly { ring: readonly Point[]; what: string }[]; rounds: readonly { at: Point; r: number; what: string }[]; lines: readonly { line: readonly Point[]; what: string }[] }
+
+/** The soft shade right round the foot of all that stands on the ground, where less of the sky gets to, a byte for each metre. Open ground inside a pen or under a ride has none. */
+export function contactField(frame: { width: number; height: number }, { rings, rounds, lines }: Standing): { columns: number; rows: number; bytes: Uint8Array } {
+  const sheet = new Sheet(frame), { blur, kinds, round, line } = EFFECTS.contact, much = (what: string): number => (kinds as Record<string, number>)[what] ?? 0;
+  for (const { ring, what } of rings) if (much(what)) sheet.area(ring, much(what));
+  for (const { line: l, what } of lines) if (much(what)) for (let i = 0; i + 1 < l.length; i++) sheet.line([l[i]!, l[i + 1]!], line, much(what));
+  sheet.blur(blur);
+  for (const { at, r, what } of rounds) if (much(what)) sheet.spot(at, r + round, much(what));
+  return { columns: sheet.columns, rows: sheet.rows, bytes: Uint8Array.from(sheet.cells, (v) => Math.round(v * 255)) };
+}
+
+/** Adds the shade under round things that come later, such as the tables and benches. */
+export function contactUnder(frame: { width: number; height: number }, bytes: Uint8Array, things: readonly { at: Point; r: number }[]): void {
+  const sheet = new Sheet(frame), { others, round } = EFFECTS.contact;
+  for (const { at, r } of things) sheet.spot(at, r * 0.8 + round, others);
+  sheet.cells.forEach((v, i) => { if (v) bytes[i] = Math.max(bytes[i]!, Math.round(v * 255)); });
 }
 
 /** Treads the ways of people that cross the lawns into the ground's wear. They come later than the rest, once the network is laid. */

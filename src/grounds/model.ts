@@ -2,6 +2,9 @@ import { ShapeUtils, Vector2 } from 'three';
 import type { Point } from './map.ts';
 import { outward, slice } from './shapes.ts';
 
+/** The colour of something thin that light comes through, such as cloth. The shaders know it by a last step short of solid, which nobody can see. A mark that stands for a copy's own colour stays as it is. */
+export const thin = (color: string): string => (/^#[0-9a-f]{6}$/i.test(color) ? `${color}fb` : color);
+
 export type Vec = readonly [number, number, number];
 
 /** A cross section of a roof: how high it stands at each distance from the ridge line. */

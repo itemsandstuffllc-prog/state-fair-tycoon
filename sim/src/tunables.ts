@@ -1272,6 +1272,22 @@ export const TUNABLES = {
       themes: 0,
     },
   },
+  // Addendum 17: what stands in for a number above, behind `balance.levelsAgain`. The older runs keep the ones above, so their tables stay as they are. What the
+  // designer asked for on December 31, 2026 is told beside each. The values are design choices of that addendum, measured in tables 137 to 141.
+  levelsAgain: {
+    // "Overcharging bites harder again at the run-down fair": a quarter over has to lose money over six seasons in the game's own twelve forecast fairs, and about
+    // $1.0M at 200 seeds. 1.1 loses $0.02M in the twelve, which is level, and 1.3 loses $1.26M at 200 seeds. A bigger `overcharge.grudge` can do it too, but it would change
+    // easy, and it acts only on a fair whose name is at its floor, so the first season would stay as it was
+    standard: { stayHome: 1.2 },
+    hard: {
+      stayHome: 2.9, // the designer's own number: a price a tenth over has to lose at least $5,000 in the first season at both fairs
+      // The lender should end about 1 run in 4 at the run-down fair and 60 to 68% at today's, and the run-down fair should reach the next one in about 40% of runs.
+      // Interest is felt at the run-down fair and hardly at today's. Breakdowns are felt at both, and hold back the name that the next fair asks for. `unrest` stays at
+      // 1.3: with 1.5 a high price pays again at today's fair, because a smaller crowd has calmer evenings
+      interest: 0.06, // 14% a year, where it was 12%
+      breakdowns: 1.8, // rides are down 80% more of the time than on standard, where it was 40%
+    },
+  },
 
   // ---------------------------------------------------------------------------------------------
   // Addendum 16. The designer, on December 31, 2026, asked whether restrooms and shade should count at today's fair too: "Yes". They count by the rules and numbers

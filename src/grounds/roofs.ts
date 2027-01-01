@@ -57,7 +57,7 @@ export function markerSpot(stages: readonly RoofedStage[], up: readonly number[]
 
 /** A material of the grounds of which only a part shows, told corner by corner: each belongs to one of so many things, by its `stage`, and show says how much of that one is seen. */
 export function faint(kind: 'solid' | 'leaf', many: number, show: { value: number[] }): MeshLambertMaterial {
-  const m = material(kind, { wet: kind === 'solid' }), plain = m.onBeforeCompile;
+  const m = material(kind, kind === 'solid' ? { wet: true, paint: 'still' } : {}), plain = m.onBeforeCompile;
   m.transparent = true;
   m.onBeforeCompile = (shader, renderer) => {
     plain.call(m, shader, renderer);

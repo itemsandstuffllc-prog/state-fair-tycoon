@@ -1,4 +1,5 @@
 import type { Parts } from './buildings.ts';
+import { thin } from './model.ts';
 import type { Model, Vec } from './model.ts';
 import { random } from './shapes.ts';
 
@@ -15,11 +16,11 @@ export function canopy(m: Model, c: Canopy, ink: (strip: number) => string): voi
   const { wide: w, deep: d, eave, rise, ridge: r, stripes: n } = c, top = eave + rise, ends = Math.max(2, Math.round((n * d) / w / 2) * 2 - (r === w ? 2 : 0)), at = (x: number, z: number): Vec => [x, edgeAt(c, x, z), z];
   for (const s of [1, -1]) for (let i = 0; i < n; i++) {
     // The back is the front turned round.
-    const a = s * w * ((2 * i) / n - 1), b = s * w * ((2 * i + 2) / n - 1), p: Vec = [(a * r) / w, top, 0], q: Vec = [(b * r) / w, top, 0], color = ink(i + (s < 0 ? n : 0));
+    const a = s * w * ((2 * i) / n - 1), b = s * w * ((2 * i + 2) / n - 1), p: Vec = [(a * r) / w, top, 0], q: Vec = [(b * r) / w, top, 0], color = thin(ink(i + (s < 0 ? n : 0)));
     m.tri(at(a, s * d), at(b, s * d), q, color);
     if (r > 0) m.tri(at(a, s * d), q, p, color);
   }
-  for (const s of [1, -1]) for (let i = 0; i < ends; i++) m.tri(at(s * w, s * d * (1 - (2 * i) / ends)), at(s * w, s * d * (1 - (2 * i + 2) / ends)), [s * r, top, 0], ink(i + 1));
+  for (const s of [1, -1]) for (let i = 0; i < ends; i++) m.tri(at(s * w, s * d * (1 - (2 * i) / ends)), at(s * w, s * d * (1 - (2 * i + 2) / ends)), [s * r, top, 0], thin(ink(i + 1)));
 }
 
 /** The hem that hangs from the edge of a cloth roof, all round or along the front only, straight or cut in scallops. An old one is torn in places. */
@@ -29,7 +30,7 @@ export function hem(m: Model, c: Canopy, { high, pieces, scallops, torn = 0, fro
   for (let side = 0; side < (front ? 1 : 4); side++) {
     const [a, b] = corners[side]!, [e, f] = corners[(side + 1) % 4]!, n = side % 2 ? Math.max(2, Math.round((pieces * d) / w)) : pieces;
     for (let i = 0; i < n; i++, k++) {
-      const at = (t: number, down: number): Vec => { const x = a + (e - a) * t, z = b + (f - b) * t; return [x, edgeAt(c, x, z) - down, z]; }, color = ink(k), s = i / n, t = (i + 1) / n, low = high * (torn ? 0.75 + next() * 0.35 : 1);
+      const at = (t: number, down: number): Vec => { const x = a + (e - a) * t, z = b + (f - b) * t; return [x, edgeAt(c, x, z) - down, z]; }, color = thin(ink(k)), s = i / n, t = (i + 1) / n, low = high * (torn ? 0.75 + next() * 0.35 : 1);
       if (torn && next() < torn) continue;
       m.quad(at(s, low), at(t, low), at(t, 0), at(s, 0), color);
       if (scallops) m.tri(at((s + t) / 2, low + high * 0.42), at(t, low), at(s, low), color);

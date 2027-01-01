@@ -1,6 +1,8 @@
 import { BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, Object3D, OrthographicCamera, PCFShadowMap, Points, RedFormat, RepeatWrapping, SRGBColorSpace, Scene, Vector3, WebGLRenderer } from 'three';
 import type { Material } from 'three';
 import { coversOf, dryInto } from '../crowd/cover.ts';
+import { solidsOf } from '../crowd/ground.ts';
+import type { Solids } from '../crowd/ground.ts';
 import { stillLight } from '../day/light.ts';
 import type { Light, Rgb } from '../day/light.ts';
 import type { Falling } from '../day/weather.ts';
@@ -25,9 +27,12 @@ import { drawMarquees, marqueesOf } from './marquees.ts';
 import { drawRails, drawTicketBooths } from './midway-draw.ts';
 import { MIDWAY } from './midway.ts';
 import type { Rail } from './midway.ts';
-import { geometryOf, haloMaterial, hazeAt, kitGeometry, material, shared, signMaterial } from './materials.ts';
+import { EFFECTS, SWITCHES, effectsOf, toneOf } from './effects.ts';
+import type { Switch } from './effects.ts';
+import { SOFT_BYTES, geometryOf, haloMaterial, hazeAt, kitGeometry, material, setEffects, shared, signMaterial } from './materials.ts';
 import { EMPTY_LOT } from '../labels.ts';
-import type { Hung, Things } from './furnish.ts';
+import { FURNISH } from './furnish.ts';
+import type { Hung, Prop, Things } from './furnish.ts';
 import { Model } from './model.ts';
 import { Movers } from './movers.ts';
 import { animalsIn } from './pens.ts';
@@ -51,16 +56,19 @@ import { closed } from './shapes.ts';
 import { showcaseLamps, showcaseLights } from './showcase-plan.ts';
 import { drawMats, drawStands, plainGrade } from './stands.ts';
 import type { GradeOf, OnLot } from './stands.ts';
+import { skyOf } from './sky.ts';
 import { STANDS, STYLE } from './style.ts';
-import { WEAR, crackPicture, flawsOf, lotsWorn, padsOf, tread, wearField, withFlaws } from './wear.ts';
+import { WEAR, contactField, contactUnder, crackPicture, flawsOf, lotsWorn, padsOf, tread, wearField, withFlaws } from './wear.ts';
 
 /** What a page knows of the fair's state: whether it is in poor repair, and what hangs on its lamps. */
-export interface Scenery { worn: boolean; hung?: Hung }
+export interface Scenery { worn: boolean; hung?: Hung; /** All that stands on the ground, when the page has worked it out already. */ solids?: Solids }
 
 /** What the last drawing took. */
 export interface Cost { calls: number; triangles: number }
 
 const LIGHT_CELL = 2;
+/** The things between the stands that are big enough to shade the ground under them. */
+const KINDS: readonly Prop[] = ['table', 'bench', 'bin'];
 const hazy = new Color(), paint = (c: Color, [r, g, b]: Rgb): Color => c.setRGB(r, g, b, SRGBColorSpace);
 
 /** The drawn fairgrounds. It only draws when asked to. */
@@ -94,7 +102,7 @@ export class World {
   private readonly signs: { geometry: BufferGeometry; plain: number };
   /** What stands between the stands, and the small and hanging things, which only the high settings show. */
   private readonly things: { props: Mesh | null; large: number; fine: Mesh[] } = { props: null, large: 0, fine: [] };
-  private shown = 2;
+  private shown: 0 | 1 | 2 = 2;
   private readonly scenery: Scenery;
   private shadow = { x: Infinity, z: 0, reach: 0 };
   /** Where the sun stands, one long. */
@@ -117,6 +125,14 @@ export class World {
   peopleTime = 0;
   private still = false;
   private readonly solid: Material;
+  /** The same for the animals built in code, which nobody has painted. */
+  private readonly coat: Material = material('solid', { wet: true });
+  /** The player's switches for the light and the surfaces. */
+  private readonly switches = Object.fromEntries(SWITCHES.map((s) => [s, true])) as Record<Switch, boolean>;
+  /** The light as it was last set, the hour of its clouds, and how wide the sun's shadows spread in it. */
+  private light: Light = stillLight(0);
+  private hour = 0;
+  private skyAsOf: unknown[] = [];
   private readonly rain = new Rain();
   /** How hard it rains now, from 0 to 1. */
   private raining = 0;
@@ -171,8 +187,12 @@ export class World {
     Object.assign(cracks, { wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4 });
     worn.needsUpdate = cracks.needsUpdate = true;
     shared.worn.value = scene.worn ? 1 : 0;
+    const shade = contactField(map.bounds.frame, scene.solids ?? solidsOf(map, gradeOf)), under = shared.contact.value = new DataTexture(shade.bytes, shade.columns, shade.rows, RedFormat);
+    Object.assign(under, { magFilter: LinearFilter, minFilter: LinearFilter, unpackAlignment: 1, needsUpdate: true });
+    const dome = shared.sky.value = new DataTexture(new Uint8Array(EFFECTS.sky.size ** 2 * 4), EFFECTS.sky.size, EFFECTS.sky.size);
+    dome.magFilter = dome.minFilter = LinearFilter;
     ground.renderOrder = -1;
-    const solid = this.solid = material('solid', { wet: true }), glow = material('glow');
+    const solid = this.solid = material('solid', { wet: true, paint: 'still' }), glow = material('glow');
     this.add([parts.solid], solid);
     this.roofs = new StageRoofs(roofedStages(map), parts.cover);
     this.scene.add(...this.roofs.meshes);
@@ -186,7 +206,7 @@ export class World {
     drawStands(kit, stands, map.signs?.stands, gradeOf, onLot, EMPTY_LOT);
     drawMats(kit, stands, gradeOf);
     drawBooths(kit, booths, gradeOf, stands.length);
-    const row = new Mesh(kitGeometry(kit), material('mixed'));
+    const row = new Mesh(kitGeometry(kit), material('mixed', { paint: 'still' }));
     row.castShadow = row.receiveShadow = true;
     row.frustumCulled = false;
     this.scene.add(row);
@@ -248,6 +268,9 @@ export class World {
     this.setLight(stillLight(0));
   }
 
+  /** Has the graphics card make all its programs at once, beside the rest of the opening, rather than one after another at the first picture. */
+  warm(): void { this.renderer.compile(this.scene, this.camera); }
+
   private add(models: readonly Model[], m: Material, casts = true, layers?: Parameters<typeof geometryOf>[1]): Mesh {
     const mesh = new Mesh(geometryOf(models, layers), m);
     mesh.castShadow = casts;
@@ -286,7 +309,7 @@ export class World {
     const pens = pensOf(this.map);
     if (setting !== 'code') { this.flock = new Flock(pens, this.seed, setting, this.changed); this.scene.add(...this.flock.meshes); } else {
       const animals = animalsIn(pens);
-      this.herds = Object.entries(ANIMALS).map(([kind, shape]) => this.copy(shape(), this.solid, animals.filter((a) => a.kind === kind), true, true));
+      this.herds = Object.entries(ANIMALS).map(([kind, shape]) => this.copy(shape(), this.coat, animals.filter((a) => a.kind === kind), true, true));
     }
     // The picture of the shadows still shows the old ones.
     this.shadow = { x: Infinity, z: 0, reach: 0 };
@@ -297,6 +320,7 @@ export class World {
     if (this.people) { this.scene.remove(...this.people.meshes); this.people.dispose(); }
     this.people = people;
     this.scene.add(...people.meshes);
+    this.warm();
   }
 
   /** Puts in what waits for the network of the crowd: all that stands between the stands or hangs over them, and the tracks that feet have made. The page calls it once, after its first picture. */
@@ -309,6 +333,9 @@ export class World {
     this.things.fine.push(this.add([fine.glow], material('glow'), false));
     tread(map, wear.image.data as Uint8Array, tracks, worn);
     wear.needsUpdate = true;
+    const under = shared.contact.value!;
+    contactUnder(map.bounds.frame, under.image.data as Uint8Array, KINDS.flatMap((kind) => things[kind].map((t) => ({ at: [t.x, t.z] as Point, r: FURNISH.kinds[kind].room * 0.6 }))));
+    under.needsUpdate = true;
     this.shadow = { x: Infinity, z: 0, reach: 0 };
     this.level();
   }
@@ -343,7 +370,11 @@ export class World {
     if (props) { props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large); }
     for (const mesh of this.things.fine) mesh.visible = detail > 1;
     shared.fine.value = detail > 0 ? 1 : 0;
+    setEffects(effectsOf(detail, this.switches));
   }
+
+  /** Turns one of the switches for the light and the surfaces on or off. */
+  turn(s: Switch, on: boolean): void { this.switches[s] = on; this.level(); }
 
   /** Puts everything that moves where it is at a second. The still parts of the fair are not touched. Held still, the animals stand or eat instead of stopping in mid step. */
   pose(seconds: number, still = false): void {
@@ -354,7 +385,9 @@ export class World {
   }
 
   /** Sets all the light at once: the sun or moon, the sky, the haze and how far the lamps are up. The shadows are drawn again only if the sun has moved. */
-  setLight(light: Light): void {
+  setLight(light: Light, hour = this.hour): void {
+    this.light = light;
+    this.hour = hour;
     const n = light.night, air = shared.haze.value;
     shared.night.value = n;
     paint(this.sun.color, light.sun);
@@ -477,8 +510,24 @@ export class World {
     this.fitShadow(view, Math.hypot(w, h / Math.sin(pitch)));
     this.rain.fall(this.raining, view, a, pitch, screen, this.seconds, shared.night.value);
     this.showLights?.place(view, screen.width / screen.height, screen.height * this.renderer.getPixelRatio());
+    if (this.shown > 0) this.paintSky();
     this.renderer.render(this.scene, cam);
     return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
+  }
+
+  /** Draws the sky of the light as it is now, with its tone and the spread of its shadows, for the levels that show them. It does nothing while the light stays the same. */
+  private paintSky(): void {
+    const { light: l, hour } = this, { spread, widest, weather } = EFFECTS.shadow, c = this.sun.shadow.camera, across = 1 / (c.right - c.left), wide = spread * (1 + (l.soft - 1) * weather);
+    // How far a shadow's edge reaches for each step of depth, and at most, as shares of the picture of the shadows. The third is how much further off a wide look may fall on a slope.
+    shared.soft.value.set((c.far - c.near) * wide * across, widest * across, 1.2 / ((c.far - c.near) * across));
+    const now = [l.night, l.sunPower, l.skyPower, l.shadow, ...l.from, ...l.sun, ...l.top, ...l.low, Math.floor(hour * 10)];
+    if (now.every((v, i) => v === this.skyAsOf[i])) return;
+    this.skyAsOf = now;
+    const { picture, dome } = skyOf(l, Math.floor(hour * 10) / 10, SOFT_BYTES), t = shared.sky.value!, tone = toneOf(l, this.scenery.worn);
+    (t.image.data as Uint8Array).set(picture);
+    t.needsUpdate = true;
+    dome.forEach((d, k) => shared.dome.value[k]!.set(...d));
+    shared.tone.value.set(...tone.tint, tone.color);
   }
 
   /** Lays the shadow picture over what is in view. It is drawn again only after the view has moved well away from the last one. */

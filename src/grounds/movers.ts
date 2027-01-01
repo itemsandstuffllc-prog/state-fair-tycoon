@@ -42,7 +42,7 @@ export class Movers {
   constructor(map: GroundsMap, rides: readonly Ride[], glow: Material = stripMaterial()) {
     this.glow = glow;
     this.spot.rotation.order = 'YXZ';
-    const skin = material('mixed'), turners = turnersOf(map, rides);
+    const skin = material('mixed', { paint: 'moving' }), turners = turnersOf(map, rides);
     for (const kind of ['wheel', 'tower', 'carousel', 'swing', 'spinner', 'loop']) this.addRides(kind, turners.filter((t) => t.kind === kind), skin);
     const lift = map.landmarks.find((l) => l.line)?.line;
     if (lift) {

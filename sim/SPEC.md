@@ -900,7 +900,7 @@ The luck is the same on every level: weather, faults, the draws of the night. So
 | `trusted` | 0 | 0 | 0.35 |
 | `stayHome` | 1 | 1 | 2.8 |
 
-All are design choices of the addendum.
+All are design choices of the addendum. The game plays some of them differently since Addendum 17, see section R.
 
 ### Extra experiments
 90 the five managers on every level at both fairs, 91 each part of a level by itself, 92 what a careless plan costs in a first season, 93 what goes wrong in one, 94 the evenings and the rides in one, 95 one admission price held for six seasons on hard, with `stayHome` and without it, 96 what `stayHome` does to each manager on hard. `node src/runners/addendum12.ts` runs only these and puts them into `results/`. Run it after `addendum11.ts`, never before.
@@ -1081,3 +1081,32 @@ A zone is planted when `cash - shade.trees.price >= reserve + loan payment`. Eve
 
 ### Extra targets
 186 to 192 are the brief's T1 to T6. T7 is table 136 and has no rows in `targets.csv`. The goals are part 5 of the long test. Part 4 is kept for Addendum 15.
+
+## Addendum 17: overcharging and hard that bite again (January 1)
+
+The designer's words, the measurements and the reasons are in `../design/balance/addendum-17-hard-again.md`. This section says how the simulation does it. One switch, `balance.levelsAgain`, off in the simulation and part of `GAME_RULES`. **With it off every earlier file must come out byte for byte the same,** and the tables of this addendum play it off and on over `RULES_BEFORE_LEVELS_AGAIN`, the game's rules as they were. Its name is `LEVELS_AGAIN_RULE` in `src/core/balance.ts` and is not in the type `BalanceSwitch` yet, because the game keeps a sentence for every name in that type.
+
+### R1. The rule
+There is no new rule of the fair. `levelOf(state)` reads the numbers of section M. With the switch on, those named in `levelsAgain` in `src/tunables.ts` stand in for the ones in `levels`:
+
+| Level | Number | In `levels` | In `levelsAgain` |
+|---|---|---|---|
+| standard | `stayHome` | 1 | 1.2 |
+| hard | `stayHome` | 2.8 | 2.9 |
+| hard | `interest` | 0.04 | 0.06 |
+| hard | `breakdowns` | 1.4 | 1.8 |
+
+Easy has none. So on standard the extra slope of K2 is `overcharge.steeper x 1.2`, the lender asks 14% a year on hard, and rides there are down 1.8 times as much of the time as on standard.
+
+`newFair` reads the numbers before the fair is made, so the first loan payment is drawn up with the new interest. A fair that an experiment plays with only some numbers of a level (`levelOnly`) takes the rest from standard as it is under the same switch.
+
+### R2. Who meets it
+- An honest manager at the run-down fair on standard never passes the grace of K1, so nothing of his moves.
+- At today's fair on standard the rule of K2 acts only when the name is under `overcharge.trusted`. The balanced manager holds a price 50 cents over the worth there, so a few of his runs move by next to nothing.
+- On hard every run moves, through the loan and the rides.
+
+### Extra experiments
+137 the numbers, 138 the managers over ten seasons, 139 overcharging at the run-down fair on standard, on the twelve forecast fairs and on more seeds, 140 overcharging on hard in a first season, 141 the goals of Addenda 12 and 13 again. `node src/runners/addendum17.ts` runs only these and puts them into `results/`, in pieces that its first lines explain. Run it after `addendum16.ts`, never before.
+
+### Extra targets
+193 is the forecast and the loss of about $1.0M, 194 a tenth over on hard, 195 how hard hard is, 196 to 198 what stays as it was, 199 the older runs. Table 141 has no rows in `targets.csv`. The goals are part 6 of the long test.

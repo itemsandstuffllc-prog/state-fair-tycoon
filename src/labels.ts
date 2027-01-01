@@ -168,6 +168,7 @@ export const RULE_LABELS: Record<BalanceSwitch, string> = {
   calendar: 'most theme days cost more on hard and most managers run a calendar of their own',
   games: 'the carnival gives the fair a share of what its game stalls sell',
   todaysGrounds: "restrooms and shade count at today's fair too",
+  levelsAgain: 'a high gate price keeps more guests away on standard and hard, and hard has a costlier loan and more broken rides',
 };
 
 /** Why a loan payment was smaller than it should have been, as short sentences: how much the storm clause moved, to when, and what it costs. None when it moved nothing. */
@@ -262,6 +263,18 @@ export const SHOW_NEWS = {
     rain: 'The closing show was called off because of the rain.', storm: 'The closing show was called off because of the storm.',
     wind: 'The closing show was called off because the wind is too strong for the drones.', closed: 'The closing show was called off because the grounds closed early.',
   },
+};
+
+/** The words of the switches for the light and the surfaces, in the panel of the page's choices, each with a line that says what it does. */
+export const EFFECT_LABELS = {
+  title: 'Light and surfaces', on: 'On', off: 'Off',
+  low: 'With Crowd size on Low, all of these are left out.',
+  surfaces: { name: 'Surface detail', tells: 'Grain in grass, paving, walls and roofs, and a shine on wet ground' },
+  sky: { name: 'Light from the sky', tells: 'Light that follows the sky, and the sky in water and wet paving' },
+  shadows: { name: 'Soft shadows', tells: 'Shadows that get softer the further they fall. Needs Crowd size on High or Top' },
+  contact: { name: 'Shade under things', tells: 'Soft shade on the ground round buildings, stands and tables' },
+  cloth: { name: 'Light through cloth', tells: 'Tents, umbrellas and leaves that let some light through' },
+  grade: { name: 'Color by hour', tells: 'Colors that shift a little with the hour, the weather and the state of the fair' },
 };
 
 /** The words of the choice about the news of the night, in the panel of the page's choices. */

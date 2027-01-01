@@ -355,6 +355,19 @@ Latest pass (7): Radeon RX 5500, Chrome, 1920 by 900, restored, no theme, flat. 
 | Low night | 1,000 | 1.8 | 2.3 | not set | not set | 40 | 470,518 |
 | Low night | 6,000 | 3.7 | 4.2 | not set | not set | 40 | 1,266,656 |
 
+The real game, before and after graphics pass 2: same card, Chrome, 1920 by 900, today's fair, median of two or three turns each way, GPU ms. Draw calls and triangles did not change. The first press of a switch in Settings holds the picture for about 1.5 s while the shaders are made anew.
+
+| Level, view, time | Guests in view | GPU before | GPU after | Draw calls | Triangles |
+|---|---|---|---|---|---|
+| High, food street, day | 353 | 3.9 | 5.3 | 59 | 1,397,339 |
+| High, food street, night | 551 | 4.3 | 5.8 | 64 | 1,509,385 |
+| High, food street, rain | 353 | 4.3 | 5.7 | 65 | 1,431,101 |
+| High, food street, rain at night | 551 | 4.6 | 6.1 | 65 | 1,511,035 |
+| High, close up, day | 74 | 3.8 | 5.1 | 79 | 1,407,903 |
+| High, far out, night, crowd size Top | 3,722 | 5.3 | 6.3 | 59 | 1,759,959 |
+| Medium, food street, night | 257 | 3.5 | 4.2 | 62 | 1,110,949 |
+| Low, food street, day | 80 | 2.9 | 3.0 | 54 | 921,585 |
+
 **Working limits**
 
 - Frame: 16.7 ms. The heaviest case, High day at 6,000, is 13.7 ms CPU plus GPU (82%).
@@ -395,15 +408,29 @@ Latest pass (7): Radeon RX 5500, Chrome, 1920 by 900, restored, no theme, flat. 
 
 Medium leaves out flower boxes, weeds, litter, crates, bales, strings, pennants, flags and the extra lobes of the trees. Low leaves out all that stands between the stands except the round planters, and the cracks.
 
+**Light and surfaces, after pass 2.** All of it is made in code. The numbers are in `effects.json` in `src/grounds/`. Six switches in Settings turn the parts marked with a star off and on.
+
+| Part | High | Medium | Low |
+|---|---|---|---|
+| Faded, rusty, greyer paint at the run-down fair, full colour at today's | yes | yes | no |
+| Trees in two greens | yes | yes | no |
+| Warmer lamps and bulbs, a little weaker at the run-down fair | yes | yes | no |
+| Grain with a slope on grass, paving, walls and roofs, and a shine on wet ground* | yes, with finer grain | coarse grain | no |
+| Sky for the hour and the weather as the light of the scene* | yes, and seen in wet ground and glass | light only | no |
+| Shadows that widen with distance* | yes | no | no |
+| Shade under buildings, stands, trees and furniture* | yes | yes | no |
+| Light through canvas, umbrellas, leaves and butter* | yes | yes | no |
+| Colour tone by hour, weather and the fair's state* | yes | yes | no |
+
+Level ground gets as much light from the new sky as it got before, so nothing is harder to see. Signs and lights are left out of the colour tone. People, what they carry and animals never fade.
+
 **What still differs**
 
 | Area | Style test (approved) | Real game | Left for |
 |---|---|---|---|
-| Light levels, sun / sky | day 3.15 / 1.5, night sun 0.6 | close, set by the hour of the day | pass 2 |
-| Run-down paint | every wall faded, streaked and rusty | only roofs, furniture and grade 1 stands | pass 2 |
-| Grass and paving surface | fine grain close up | broad soft tones | pass 2 |
-| Moving shadows | crowd map on High | oval patches | pass 2 |
-| Trees | many lobes, two greens, shrubs | four lobes, seven at High, one green, no shrubs | pass 2, with a far model |
+| Light levels, sun / sky | day 3.15 / 1.5, night sun 0.6 | close, set by the hour of the day; the sky's light comes from a picture | not planned |
+| Moving shadows | crowd map on High | oval patches | open |
+| Trees | many lobes, two greens, shrubs | four lobes, seven at High, two greens, no shrubs | open, with a far model |
 | Glow round bulbs and signs | halos on all | halos on lamps | pass 3 |
 | Camera | 5 steps, perspective option | continuous, flat only | not planned |
 | Gate | 2 booths, 15.4 m towers, 1.9 m letters on one edge | 4 booths, 16.5 m, 3.7 m letters on both edges, other font | not planned |
@@ -412,7 +439,7 @@ Medium leaves out flower boxes, weeds, litter, crates, bales, strings, pennants,
 | Rides | ticket booths, low fences, signs | a pale pad with a broken line under each ride | open: the crowd must learn them first |
 | Giant slide | 5 mixed-colour lanes, 8.8 m | 10 yellow lanes, 44 by 11 by 12 m, closer to the photo | not planned |
 | Chairlift canopies | as in section 9 | `#3f8a55`, `#c8402f`, `#e0b13a`, `#3a72a8` | not planned |
-| Lamps | 4.4 m, strength 1.25 | 4.6 m, reach 15, strength 1.7 | pass 2 |
+| Lamps | 4.4 m, strength 1.25 | 4.6 m, reach 15, strength 1.7 at Low, 1.43 and warmer above it | close |
 | Density | a small corner, about 150 m | the whole map, 1,027 by 1,800 m, so open paving stays open | the map |
 
 **Still missing:** theme days, states of repair between run-down and restored, the test's fonts.

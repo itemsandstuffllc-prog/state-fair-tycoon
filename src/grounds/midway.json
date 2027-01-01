@@ -6,7 +6,7 @@
   "funhouse": { "wide": 15.2, "back": -4.2, "front": 2.8, "door": -3, "opening": 3.4, "exit": { "wide": 2.4, "high": 2.5, "off": 0.42 } },
   "booths": {
     "areas": { "midway-main": 9, "midway-small": 3, "little-acorn-land": 3 },
-    "size": 1.3, "room": 1.95, "apart": 24, "off": [3.2, 12], "side": [0.35, 1.1], "tries": 1500, "light": { "reach": 11, "power": 0.9, "color": [1, 0.76, 0.42] }
+    "size": 1.3, "room": 1.95, "apart": 24, "off": [3.2, 12], "side": [0.35, 1.1], "tries": 1500, "light": { "reach": 15, "power": 1.5, "color": [1, 0.76, 0.42] }
   },
   "corners": { "bench": 3, "table": 1, "planter": 3, "bin": 1, "off": [1.2, 4.5], "tries": 60, "gap": 0.6 },
   "colors": {
