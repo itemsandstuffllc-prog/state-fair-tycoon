@@ -3129,6 +3129,16 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     against standard, is missed now: five times as many lost runs, where
     it asks for two to four. Open for the designer: that goal, and hard
     for a cautious manager, who loses 60.5% of runs at the run-down fair.
+147. **Light and surfaces, graphics pass 2 (January 1, 2027):** the run-down
+    fair has faded paint and rusty roofs. Grass, paving, walls and roofs
+    have a grain, lamps are warmer, and wet ground is dark and shines. A
+    sky made in code lights the scene, shadows get softer the further they
+    fall, and things stand in a soft shade. Six switches under "Light and
+    surfaces" in Settings turn the parts on and off. Low looks and costs as
+    before, and the grounds open a little sooner than after pass 1. Known:
+    the first press of a switch holds the picture for about 1.5 seconds,
+    and close up at today's fair a picture still takes up to 84 draw calls
+    against a limit of 70.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
