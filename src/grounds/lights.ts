@@ -179,6 +179,9 @@ export class StageLights {
     this.rows = this.dots.map((dots) => { const rows = new Map<number, [number, number]>(); for (const { at } of dots) { const row = Math.floor(at / 4 / width), from = at - (at % 4), r = rows.get(row); rows.set(row, r ? [Math.min(r[0], from), Math.max(r[1], from + 4)] : [from, from + 4]); } return [...rows.values()].map(([start, end]) => ({ start, count: end - start })); });
   }
 
+  /** Has the whole picture sent again, after something else has been drawn into it. */
+  renew(): void { this.sent = false; this.picture.clearUpdateRanges(); this.picture.needsUpdate = true; }
+
   /** Sets how far the lights of a stage are up. True when that changed anything. */
   set(stage: number, up: number): boolean {
     if (this.up[stage] === up) return false;

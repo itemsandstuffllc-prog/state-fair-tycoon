@@ -24,21 +24,24 @@ export type Things = Record<Prop, Copy[]>;
 
 const BIN = 12;
 
-/** Knows where nobody walks. Every straight way of the network is taken as wide as people spread on it, and so is every spot of a line, an audience or a door, with the way to it, which a party walks side by side. */
+/** Knows where nobody walks. Every straight way of the network is taken as wide as people spread on it, and so is every spot of a line, an audience or a door, with the way to it, which a party walks side by side. Without the net it knows only the spots and the ways to them. */
 export class Quiet {
   private readonly bins = new Map<number, [number, number, number, number, number][]>();
   private readonly walks: Walks;
   private readonly lane: readonly Point[] | null;
-  constructor(walks: Walks, map: GroundsMap, body: number) {
+  /** The most room that anything asked about needs. */
+  private readonly most: number;
+  constructor(walks: Walks, map: GroundsMap, body: number, net = true, most = 2) {
     this.walks = walks;
+    this.most = most;
     this.lane = trolleyRoute(map)?.line ?? null;
-    walks.links.forEach((list, i) => { const a = walks.knots[i]!; for (const l of list) if (l.to > i) { const b = walks.knots[l.to]!; this.keep(a.x, a.z, b.x, b.z, l.room + body); } });
+    if (net) walks.links.forEach((list, i) => { const a = walks.knots[i]!; for (const l of list) if (l.to > i) { const b = walks.knots[l.to]!; this.keep(a.x, a.z, b.x, b.z, l.room + body); } });
     for (const p of walks.places) { const k = walks.knots[p.knot]!; p.slots.forEach((s, i) => { const from = p.line && i ? p.slots[i - 1]! : p.line ? k : p.at; this.keep(from.x, from.z, s.x, s.z, data.slot); this.keep(k.x, k.z, s.x, s.z, data.party); }); this.keep(k.x, k.z, p.at.x, p.at.z, data.party); if (p.rail) { const { out, knot } = p.rail, to = walks.knots[knot]!; this.keep(out.x, out.z, to.x, to.z, data.party); } }
   }
 
   private keep(x: number, z: number, u: number, w: number, wide: number): void {
     const strip: [number, number, number, number, number] = [x, z, u, w, wide], f = (v: number): number => Math.floor(v / BIN);
-    for (let i = f(Math.min(x, u) - wide - 2); i <= f(Math.max(x, u) + wide + 2); i++) for (let j = f(Math.min(z, w) - wide - 2); j <= f(Math.max(z, w) + wide + 2); j++) { const key = i * 4096 + j, bin = this.bins.get(key); if (bin) bin.push(strip); else this.bins.set(key, [strip]); }
+    for (let i = f(Math.min(x, u) - wide - this.most); i <= f(Math.max(x, u) + wide + this.most); i++) for (let j = f(Math.min(z, w) - wide - this.most); j <= f(Math.max(z, w) + wide + this.most); j++) { const key = i * 4096 + j, bin = this.bins.get(key); if (bin) bin.push(strip); else this.bins.set(key, [strip]); }
   }
 
   /** True when a round thing may stand at a spot: clear of everything solid, of the tractor's lane and of everybody's way. */

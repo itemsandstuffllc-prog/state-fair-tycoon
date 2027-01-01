@@ -16,7 +16,8 @@ import { COPIES, drawGates, drawLift, drawPlots, drawSpots } from './features.ts
 import { drawStalls } from './games.ts';
 import { glasshouseLights } from './glasshouse-plan.ts';
 import { Flock } from './flock.ts';
-import { groundLayers, lightField, nightLights, strip } from './ground.ts';
+import { addLights, groundLayers, lightField, nightLights, strip } from './ground.ts';
+import type { Light as Lamp } from './ground.ts';
 import { boothsOf, furnitureOf, islandsOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
@@ -26,10 +27,12 @@ import { drawBooths } from './market.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
 import { drawRails, drawTicketBooths } from './midway-draw.ts';
 import { MIDWAY } from './midway.ts';
+import type { Fill } from './midway-fill.ts';
+import { drawFillFine, drawFillPlain, fillLights, fillTrees, pathLayer } from './midway-fill-draw.ts';
 import type { Rail } from './midway.ts';
 import { EFFECTS, SWITCHES, effectsOf, toneOf } from './effects.ts';
 import type { Switch } from './effects.ts';
-import { SOFT_BYTES, geometryOf, haloMaterial, hazeAt, kitGeometry, material, setEffects, shared, signMaterial } from './materials.ts';
+import { SOFT_BYTES, geometryOf, haloMaterial, hazeAt, kitGeometry, lowShade, material, setEffects, shared, signMaterial } from './materials.ts';
 import { EMPTY_LOT } from '../labels.ts';
 import { FURNISH } from './furnish.ts';
 import type { Hung, Prop, Things } from './furnish.ts';
@@ -102,6 +105,8 @@ export class World {
   private readonly signs: { geometry: BufferGeometry; plain: number };
   /** What stands between the stands, and the small and hanging things, which only the high settings show. */
   private readonly things: { props: Mesh | null; large: number; fine: Mesh[] } = { props: null, large: 0, fine: [] };
+  /** The scenery between the rides, how much of it low shows, and the paths. */
+  private fill: { kit: Mesh; large: number; ground: Mesh } | null = null;
   private shown: 0 | 1 | 2 = 2;
   private readonly scenery: Scenery;
   private shadow = { x: Infinity, z: 0, reach: 0 };
@@ -193,7 +198,8 @@ export class World {
     dome.magFilter = dome.minFilter = LinearFilter;
     ground.renderOrder = -1;
     const solid = this.solid = material('solid', { wet: true, paint: 'still' }), glow = material('glow');
-    this.add([parts.solid], solid);
+    // The sign on the drop ride stands higher than anything else.
+    this.add([parts.solid], solid).customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1);
     this.roofs = new StageRoofs(roofedStages(map), parts.cover);
     this.scene.add(...this.roofs.meshes);
     // Drawn before the lights and shades that are also see-through, so windows never cover those.
@@ -323,6 +329,24 @@ export class World {
     this.warm();
   }
 
+  /** Puts up the scenery between the rides. Every level shows what the crowd walks round, in its plain form, and the trees; medium and high show the rest of it and the paths. The page calls it once, after the fences. */
+  dress(fill: Fill): void {
+    const plain = newParts(), fine = newParts(), { worn } = this.scenery, paths = pathLayer(fill, worn);
+    drawFillPlain(plain.solid, fill, worn);
+    drawFillFine(fine, fill, worn);
+    const kit = new Mesh(kitGeometry(plain, fine), material('mixed'));
+    kit.castShadow = kit.receiveShadow = true;
+    kit.frustumCulled = false;
+    this.scene.add(kit);
+    this.copy(COPIES.oak(), material('leaf'), fillTrees(fill, worn));
+    const ground = this.add([paths.model], material('ground'), false, [paths]);
+    ground.renderOrder = -1;
+    this.fill = { kit, large: plain.solid.triangles * 3, ground };
+    this.shine(fillLights(fill, worn));
+    this.shadow = { x: Infinity, z: 0, reach: 0 };
+    this.level();
+  }
+
   /** Puts in what waits for the network of the crowd: all that stands between the stands or hangs over them, and the tracks that feet have made. The page calls it once, after its first picture. */
   settle(map: GroundsMap, things: Things, tracks: readonly (readonly [Point, Point])[]): void {
     const { worn, hung } = this.scenery, props = newParts(), fine = newParts(), wear = shared.wear.value!;
@@ -349,12 +373,17 @@ export class World {
     mesh.castShadow = mesh.receiveShadow = words.receiveShadow = true;
     mesh.frustumCulled = words.frustumCulled = false;
     this.scene.add(mesh, words);
-    // The bulbs of the booths light the ground round them. Two lights on one spot add up as they do in lightField.
-    const lamps = shared.lamps.value!, { width, height, data: lit } = lamps.image as { width: number; height: number; data: Uint8Array }, { reach, power, color } = MIDWAY.booths.light;
-    lightField(booths.map((b) => ({ at: [b.x, b.z], reach, power, color: color as [number, number, number] })), this.map.bounds.frame, width, height).forEach((v, i) => { if (v && i % 4 < 3) lit[i] = 255 - ((255 - lit[i]!) * (255 - v)) / 255; });
-    lamps.clearUpdateRanges();
-    lamps.needsUpdate = true;
+    // The bulbs of the booths light the ground round them.
+    const { reach, power, color } = MIDWAY.booths.light;
+    this.shine(booths.map((b) => ({ at: [b.x, b.z], reach, power, color: color as [number, number, number] })));
     this.shadow = { x: Infinity, z: 0, reach: 0 };
+  }
+
+  /** Adds lights to the night's light on the ground. */
+  private shine(lights: readonly Lamp[]): void {
+    const { width, height, data: lit } = shared.lamps.value!.image as { width: number; height: number; data: Uint8Array };
+    addLights(lit, lights, this.map.bounds.frame, width, height);
+    this.stageLights.renew();
   }
 
   /** Sets how much detail is drawn: 0 leaves out the cards on the lots, all that stands between the stands and the cracks in the paving, and 1 the small and hanging things. */
@@ -369,6 +398,7 @@ export class World {
     const { props, large } = this.things;
     if (props) { props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large); }
     for (const mesh of this.things.fine) mesh.visible = detail > 1;
+    if (this.fill) { this.fill.ground.visible = detail > 0; this.fill.kit.geometry.setDrawRange(0, detail > 0 ? Infinity : this.fill.large); }
     shared.fine.value = detail > 0 ? 1 : 0;
     setEffects(effectsOf(detail, this.switches));
   }

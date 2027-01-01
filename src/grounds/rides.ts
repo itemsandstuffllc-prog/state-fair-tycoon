@@ -2,6 +2,7 @@ import { newParts, place } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import type { GroundsMap, Point } from './map.ts';
 import type { Ride } from './layout.ts';
+import type { Model } from './model.ts';
 
 /** Two colours that take turns on a ride. */
 export const STRIPES = [['#c8402f', '#f6efdd'], ['#2f7f86', '#f6efdd'], ['#e0a92e', '#c8402f'], ['#3a72a8', '#f4d35e'], ['#7b5aa0', '#f2c1d3']] as const;
@@ -13,6 +14,13 @@ export const MAIN = 'main', SECOND = 'second';
 export const LANDMARK_CAROUSEL = 9;
 
 const TURN = 2 * Math.PI, BASE = '#6f6a62';
+
+/** A game tent: a counter all the way round, four posts and a striped top. */
+export function gameTent(m: Model, x: number, [main, second]: readonly [string, string], post = '#f4efe2'): void {
+  m.box(5.4, 1.2, 5.4, x, 0, 0, main);
+  for (const a of [-2.5, 2.5]) for (const b of [-2.5, 2.5]) m.box(0.18, 3, 0.18, x + a, 0, b, post);
+  m.at(x, 0, 0, Math.PI / 4, () => m.round(4.2, 0, 2.6, 0, 3, 0, [main, second], 8));
+}
 
 /** The part of each ride that stands still, round the ride's own middle. */
 const BASES: Record<string, (p: Parts, i: number) => void> = {
@@ -37,7 +45,7 @@ const BASES: Record<string, (p: Parts, i: number) => void> = {
     for (let k = 0; k < 5; k++) p.solid.box(1.8, 1.8, 0.2, -5.6 + k * 2.8, 5.6, 2.7, STRIPES[k]![0]);
   },
   // Three game tents side by side.
-  tents: (p, i) => { [-6.6, 0, 6.6].forEach((x, k) => { const s = STRIPES[(i + k) % 5]!; p.solid.box(5.4, 1.2, 5.4, x, 0, 0, s[0]); for (const a of [-2.5, 2.5]) for (const b of [-2.5, 2.5]) p.solid.box(0.18, 3, 0.18, x + a, 0, b, '#f4efe2'); p.solid.at(x, 0, 0, Math.PI / 4, () => p.solid.round(4.2, 0, 2.6, 0, 3, 0, s, 8)); p.glow.box(4.6, 0.25, 0.25, x, 2.8, 2.7, '#ffe08a'); }); },
+  tents: (p, i) => { [-6.6, 0, 6.6].forEach((x, k) => { gameTent(p.solid, x, STRIPES[(i + k) % 5]!); p.glow.box(4.6, 0.25, 0.25, x, 2.8, 2.7, '#ffe08a'); }); },
 };
 
 /** How high the middle of an upright ride is. It turns round this. */
