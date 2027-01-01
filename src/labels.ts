@@ -261,6 +261,18 @@ export const SHOW_NEWS = {
   },
 };
 
+/** The words of the switches for the light and the surfaces, in the panel of the page's choices, each with a line that says what it does. */
+export const EFFECT_LABELS = {
+  title: 'Light and surfaces', on: 'On', off: 'Off',
+  low: 'With Crowd size on Low, all of these are left out.',
+  surfaces: { name: 'Surface detail', tells: 'Grain in grass, paving, walls and roofs, and a shine on wet ground' },
+  sky: { name: 'Light from the sky', tells: 'Light that follows the sky, and the sky in water and wet paving' },
+  shadows: { name: 'Soft shadows', tells: 'Shadows that get softer the further they fall. Needs Crowd size on High or Top' },
+  contact: { name: 'Shade under things', tells: 'Soft shade on the ground round buildings, stands and tables' },
+  cloth: { name: 'Light through cloth', tells: 'Tents, umbrellas and leaves that let some light through' },
+  grade: { name: 'Color by hour', tells: 'Colors that shift a little with the hour, the weather and the state of the fair' },
+};
+
 /** The words of the choice about the news of the night, in the panel of the page's choices. */
 export const NEWS_LABELS = { title: 'Morning news', opens: 'Opens by itself', closed: 'Stays closed' };
 

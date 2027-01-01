@@ -45,8 +45,12 @@ aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
 #graphics-open[aria-expanded="true"]::before { content: "\25BC"; }
 #graphics-choices { padding: 0 8px 8px; }
 /* The rows are low, so that the zone list above keeps its room. A finger still finds a button of 34 pixels. */
-#graphics-choices > div { display: flex; flex-wrap: wrap; gap: 2px 4px; }
-#graphics-choices > div + div { margin-top: 7px; }
+#graphics-choices div { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+#graphics-choices div + div, #effects { margin-top: 7px; }
+#effects summary { padding: 7px 6px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+#effects summary:hover { background: #3f434d; }
+#effects p { max-width: 15rem; margin: 2px 6px 7px; font-size: 12.5px; line-height: 1.3; color: var(--soft); }
+#effects[open] { max-height: calc(100vh - 560px); min-height: 150px; overflow: auto; }
 #graphics-choices span { flex-basis: 100%; padding-left: 6px; font-size: 13px; line-height: 1.2; color: var(--soft); }
 #graphics-choices button { min-height: 34px; padding: 0 10px; font-size: 14px; }
 #foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -95,7 +99,8 @@ aside:has(#graphics-choices[hidden]) #zones { max-height: calc(100vh - 340px); }
   aside:has(#graphics-choices:not([hidden])) :is(#legend, #foot) { display: none; }
   #graphics-choices { max-height: calc(100vh - var(--head, 63px) - 262px); overflow: auto; }
   #graphics-choices button { min-height: 36px; }
-  #graphics-choices > div { gap: 4px; }
+  #graphics-choices div { gap: 4px; }
+  #effects[open] { max-height: none; }
 }
 @media (max-height: 460px) { #graphics-choices { max-height: calc(100vh - var(--head, 63px) - 152px); } }
 

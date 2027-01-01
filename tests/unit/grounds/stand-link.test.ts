@@ -19,7 +19,7 @@ vi.mock('../../../src/grounds/world.ts', () => ({ World: class {
   mark(target: unknown): void { drawn.marks.push(target); }
   draw(view: unknown): object { drawn.views.push(view); return { calls: 0, triangles: 0 }; }
   watchStages(): boolean { return false; }
-  settle(): void {} resize(): void {} setPeople(): void {} setAnimals(): void {} outline(): void {} setLight(): void {} setWeather(): void {} setShow(): void {} pose(seconds: number): void { drawn.seconds.push(seconds); }
+  warm(): void {} turn(): void {} settle(): void {} resize(): void {} setPeople(): void {} setAnimals(): void {} outline(): void {} setLight(): void {} setWeather(): void {} setShow(): void {} pose(seconds: number): void { drawn.seconds.push(seconds); }
 } }));
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); drawn.marks = []; drawn.views = []; drawn.broken = false; });
 

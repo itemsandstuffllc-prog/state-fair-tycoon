@@ -1,6 +1,8 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, FloatType, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RGBAFormat, RepeatWrapping, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import type { Texture } from 'three';
 import type { Parts } from './buildings.ts';
+import { EFFECTS } from './effects.ts';
+import type { Effect } from './effects.ts';
 import type { Layer } from './ground.ts';
 import type { Hide } from './livestock.ts';
 import type { Model } from './model.ts';
@@ -9,33 +11,67 @@ import { MAIN, SECOND } from './rides.ts';
 import { random } from './shapes.ts';
 import { STYLE } from './style.ts';
 
-/** Values every material shares. Night runs from 0 to 1. Worn is 1 at a fair in poor repair, 0 at a tidy one, and below zero where there is no picture of the ground's wear. Away is the side the soft light comes from, across from the sun. */
-export const shared = { night: { value: 0 }, lamps: { value: null as DataTexture | null }, noise: { value: noise() }, size: { value: new Vector2(1, 1) }, pixels: { value: 1 }, fill: { value: new Color() }, away: { value: new Vector3() }, bones: { value: null as DataTexture | null }, looks: { value: null as DataTexture | null }, clock: { value: 0 }, big: { value: 1 }, haze: { value: new Vector4() }, reach: { value: new Vector2(0, 1) }, wet: { value: 0 }, glow: { value: new Color(0, 0, 0) }, wear: { value: null as DataTexture | null }, cracks: { value: null as DataTexture | null }, worn: { value: -1 }, fine: { value: 1 } };
+const softs = noises();
 
-/** Soft noise that repeats without a seam, in three channels. */
-function noise(): DataTexture {
-  const n = 128, data = new Uint8Array(n * n * 4), next = random(9);
-  for (let channel = 0; channel < 3; channel++) {
-    const sum = new Float32Array(n * n);
-    for (const [cells, weight] of [[4, 0.45], [8, 0.28], [16, 0.17], [32, 0.1]] as const) {
-      const grid = Array.from({ length: cells * cells }, next), at = (x: number, y: number): number => grid[(y % cells) * cells + (x % cells)]!, ease = (t: number): number => t * t * (3 - 2 * t);
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        const u = (x * cells) / n, v = (y * cells) / n, i = Math.floor(u), j = Math.floor(v), a = ease(u - i), b = ease(v - j);
-        sum[y * n + x]! += weight * ((at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b);
-      }
+/** Values every material shares. Night runs from 0 to 1. Worn is 1 at a fair in poor repair, 0 at a tidy one, and below zero where there is no picture of the ground's wear. Away is the side the soft light comes from, across from the sun. */
+export const shared = { night: { value: 0 }, lamps: { value: null as DataTexture | null }, noise: { value: softs.soft }, grain: { value: softs.grain }, size: { value: new Vector2(1, 1) }, pixels: { value: 1 }, fill: { value: new Color() }, away: { value: new Vector3() }, bones: { value: null as DataTexture | null }, looks: { value: null as DataTexture | null }, clock: { value: 0 }, big: { value: 1 }, haze: { value: new Vector4() }, reach: { value: new Vector2(0, 1) }, wet: { value: 0 }, glow: { value: new Color(0, 0, 0) }, wear: { value: null as DataTexture | null }, cracks: { value: null as DataTexture | null }, worn: { value: -1 }, fine: { value: 1 }, gain: { value: new Vector2(EFFECTS.lamps.plain.power, EFFECTS.lamps.plain.color) }, dome: { value: Array.from({ length: 9 }, () => new Vector3()) }, sky: { value: null as DataTexture | null }, contact: { value: null as DataTexture | null }, soft: { value: new Vector3() }, tone: { value: new Vector4(1, 1, 1, 1) } };
+
+/** One layer of soft noise that repeats without a seam, from 0 to 1, made of ever finer parts that each have a weight. */
+function noise(n: number, next: () => number, parts: readonly (readonly number[])[]): Float32Array {
+  const sum = new Float32Array(n * n);
+  for (const [cells, weight] of parts as readonly (readonly [number, number])[]) {
+    const grid = Array.from({ length: cells * cells }, next), at = (x: number, y: number): number => grid[(y % cells) * cells + (x % cells)]!, ease = (t: number): number => t * t * (3 - 2 * t);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const u = (x * cells) / n, v = (y * cells) / n, i = Math.floor(u), j = Math.floor(v), a = ease(u - i), b = ease(v - j);
+      sum[y * n + x]! += weight * ((at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b);
     }
-    sum.forEach((v, i) => { data[i * 4 + channel] = Math.min(255, Math.max(0, (v - 0.5) * 1.7 + 0.5) * 255); });
   }
-  for (let i = 0; i < n * n; i++) data[i * 4 + 3] = 255;
-  const texture = new DataTexture(data, n, n);
-  Object.assign(texture, { wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
-  return texture;
+  return sum;
 }
+
+/** The soft noise in three channels, and the grain of surfaces made of the same noise but finer, both as bytes. The grain holds its slope both ways, how rough it is and how high. */
+export function noiseBytes(): { soft: Uint8Array; grain: Uint8Array; size: number } {
+  const n = 128, soft = new Uint8Array(n * n * 4), next = random(9), { size, seed, slope, octaves } = EFFECTS.grain, grain = new Uint8Array(size * size * 4), byte = (v: number): number => Math.min(255, Math.max(0, v * 255));
+  for (let channel = 0; channel < 3; channel++) noise(n, next, [[4, 0.45], [8, 0.28], [16, 0.17], [32, 0.1]]).forEach((v, i) => { soft[i * 4 + channel] = byte((v - 0.5) * 1.7 + 0.5); });
+  for (let i = 0; i < n * n; i++) soft[i * 4 + 3] = 255;
+  const own = random(seed), high = noise(size, own, octaves), rough = noise(size, own, [[4, 0.4], [16, 0.35], [64, 0.25]]), at = (x: number, y: number): number => high[((y + size) % size) * size + ((x + size) % size)]!;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) grain.set([0.5 + (at(x + 1, y) - at(x - 1, y)) * slope / 2, 0.5 + (at(x, y + 1) - at(x, y - 1)) * slope / 2, (rough[y * size + x]! - 0.5) * 1.8 + 0.5, (at(x, y) - 0.5) * 2 + 0.5].map(byte), (y * size + x) * 4);
+  return { soft, grain, size };
+}
+
+/** Both as pictures for the graphics card, and the bytes of the first for whoever draws with it here. */
+function noises(): { soft: DataTexture; grain: DataTexture; bytes: Uint8Array } {
+  const { soft, grain, size } = noiseBytes();
+  return { bytes: soft, soft: tiled(new DataTexture(soft, 128, 128)), grain: tiled(new DataTexture(grain, size, size)) };
+}
+
+/** A picture that repeats, and softens with distance. */
+function tiled(texture: DataTexture): DataTexture { return Object.assign(texture, { wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); }
+
+/** The soft noise as bytes. */
+export const SOFT_BYTES = { size: 128, bytes: softs.bytes };
+
+// What the levels above Low add to the ground: the grain of grass and paving, with a slope that the light takes, and the shade that buildings, stands and things throw right round their foot.
+const GRAIN_GROUND = `vec2 slope = vec2(0.); float rough = .9;
+#ifdef FX_GRAIN
+if (kind != 4) {
+  float much = kind == 0 ? 1. : .5; vec4 grain = texture2D(uGrain, q / 4.3); slope = (grain.rg * 2. - 1.) * (kind == 0 ? 1. : .2); rough = .55 + .4 * grain.b; float tall = grain.a - .5;
+  #ifdef FX_FINE
+  grain = texture2D(uGrain, (q.yx + q * vec2(.3, -.3)) / 1.7); slope = slope * .7 + (grain.gr * 2. - 1.) * much * .5; tall = tall * .5 + (grain.a - .5) * .6;
+  #endif
+  diffuseColor.rgb *= 1. + tall * (kind == 0 ? .62 : .26);
+  // Each brick lies a little askew.
+  if (kind == 3) { vec2 lay = q.yx * vec2(1.1, 2.2); lay.x += .5 * mod(floor(lay.y), 2.); lay = floor(lay); slope += (fract(sin(vec2(dot(lay, vec2(12.99, 78.23)), dot(lay, vec2(39.35, 11.14)))) * 43758.5) - .5) * .16 * clamp(1.4 - px * 3., 0., 1.); }
+} else { float s1 = texture2D(uNoise, q * vec2(.021, .037) + .02).g, s2 = texture2D(uNoise, (q.yx + q * .3) * vec2(.09, .045)).r; slope = (texture2D(uGrain, q / 9.).rg * 2. - 1.) * .16 + (vec2(s1, s2) - .5) * .14; rough = .12; }
+#endif
+#ifdef FX_CONTACT
+if (kind != 4) diffuseColor.rgb *= 1. - ${EFFECTS.contact.power.toFixed(3)} * texture2D(uContact, q / uSize + .5).r;
+#endif`;
 
 // How each material changes the plain colour. The style test's look: noise in every surface, darker toward the ground.
 const SURFACES = {
   solid: 'diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vWorld.x + vWorld.z * .7, vWorld.y * .8 + vWorld.z * .2) * .08).r);',
-  leaf: 'float lf = texture2D(uNoise, vWorld.xz * .09 + vWorld.y * vec2(.13, .09)).b; diffuseColor.rgb *= .55 + .85 * lf;',
+  leaf: 'float lf = texture2D(uNoise, vWorld.xz * .09 + vWorld.y * vec2(.13, .09)).b; diffuseColor.rgb *= .55 + .85 * lf;\n#ifdef FX_GREENS\nif (diffuseColor.g > diffuseColor.r * 1.08) diffuseColor.rgb *= mix(vec3(.84, .9, 1.), vec3(1.26, 1.02, .78), vGreen);\n#endif\n',
   glass: 'vec3 pane = diffuseColor.rgb; float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky)); if (diffuseColor.a < .99) diffuseColor.rgb = pane * (.72 + .5 * sky); else if (diffuseColor.a < .998) diffuseColor.rgb *= .42;',
   glow: '',
   // Animals: a little darker toward the ground. The noise is left out, or it would slide over them as they walk.
@@ -95,17 +131,20 @@ if (kind == 0) {
     float line = max(smoothstep(w + px * .5, w, abs(p.x - 0.)) * in_, smoothstep(w + px * .5, w, abs(p.y - 5.2)));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.72, .7, .64), line * .75 * clamp(.35 / px, 0., 1.));
   }
-}`,
+}
+${GRAIN_GROUND}`,
 };
 export type SurfaceName = keyof typeof SURFACES;
 
-// Lamps light whatever is near them, and less the higher up it is.
-const LAMPLIGHT = 'outgoingLight += diffuseColor.rgb * texture2D(uLamps, vWorld.xz / uSize + .5).rgb * uNight * 1.7 * smoothstep(16., 1., vWorld.y);';
+// Lamps light whatever is near them, and less the higher up it is. They hang below the roofs, so the stronger lamps of the levels above Low leave those dark.
+const LAMP_ROOF = '\n#ifdef LID\n* (1. - .78 * smoothstep(2.9, 3.6, vWorld.y) * smoothstep(.3, .8, inverseTransformDirection(normalize(normal), viewMatrix).y))\n#endif\n';
+const LAMPLIGHT = 'outgoingLight += diffuseColor.rgb * lampOn(texture2D(uLamps, vWorld.xz / uSize + .5).rgb) * uNight * 1.7 * smoothstep(16., 1., vWorld.y)' + LAMP_ROOF + ';';
 const LIGHT: Record<SurfaceName, string> = {
   solid: LAMPLIGHT, leaf: LAMPLIGHT, ground: LAMPLIGHT, beast: LAMPLIGHT, guest: LAMPLIGHT, thing: LAMPLIGHT,
   // Clear glass is lit by the lanterns behind it.
-  glass: 'outgoingLight = mix(outgoingLight + pane * .05, pane * (.65 + .8 * sky) * (diffuseColor.a < .99 ? vec3(.95, .74, .4) : vec3(1.)), uNight);',
-  glow: 'outgoingLight = mix(max(outgoingLight, diffuseColor.rgb * .7), diffuseColor.rgb * 1.3, uNight);',
+  glass: 'outgoingLight = mix(outgoingLight + pane * .05, pane * (.65 + .8 * sky) * (diffuseColor.a < .99 ? vec3(.95, .74, .4) : vec3(1.)), uNight);\n#ifdef FX_MIRROR\noutgoingLight += skyIn(reflect(-inverseTransformDirection(geometryViewDir, viewMatrix), inverseTransformDirection(normalize(normal), viewMatrix))) * .22 * (1. - uNight);\n#endif\n',
+  // Butter is lit, but light goes some way into it, so its dark side is never dark.
+  glow: 'vec3 flame = diffuseColor.rgb;\n#ifdef FX_THIN\nif (diffuseColor.a < .995) flame *= .74 + .34 * dot(inverseTransformDirection(normalize(normal), viewMatrix), vec3(-.45, .7, .55));\n#endif\noutgoingLight = mix(max(outgoingLight, flame * .7), flame * 1.3, uNight);',
   mixed: `if (part == 1) outgoingLight = mix(max(outgoingLight, diffuseColor.rgb * .7), diffuseColor.rgb * 1.3, uNight); else if (part == 2) outgoingLight = mix(outgoingLight + pane * .05, pane * (.65 + .8 * sky), uNight); else ${LAMPLIGHT}`,
 };
 
@@ -116,10 +155,84 @@ const HAZE = `outgoingLight = mix(outgoingLight, uHaze.rgb, uHaze.a * smoothstep
 
 // Wet ground is darker and shines softly with the light of the sky, more so in the low spots where water stands, and at night with the lamps. The fourth channel of the
 // picture of the lamps says where it stays dry: under eaves and awnings. Roofs get wet too, and nothing below their height does, so no person and no counter is ever wet.
-const G = RAIN.ground, WET_GROUND = `if (uWet > 0. && kind != 4) { vec4 lit = texture2D(uLamps, vWorld.xz / uSize + .5); float wet = uWet * lit.a, low = texture2D(uNoise, q / 11.).g * .55 + n1.b * .3 + n3.r * .15, pool = kind == 0 ? 0. : smoothstep(.59, .66 + px * .06, low), rim = kind == 0 ? 0. : smoothstep(.47, .59, low) - pool;
-  outgoingLight *= 1. - wet * (kind == 0 ? ${G.grass.toFixed(3)} : ${G.dark.toFixed(3)} * (.82 + .22 * rim + .12 * pool)); if (kind != 0) outgoingLight += wet * (.24 + .5 * pool) * (uHaze.rgb * ${G.sheen.toFixed(3)} + lit.rgb * uNight * ${G.lamps.toFixed(3)} * .3); }`;
+const G = RAIN.ground;
+// Above Low wet paving and brick are glossy: the sky shows in them, the lamps stretch out toward the viewer, and where water stands it is as smooth as a mirror. The slope of the grain breaks it up.
+const WET_SHINE = `outgoingLight *= 1. - wet * (kind == 0 ? ${G.grass.toFixed(3)} : ${G.dark.toFixed(3)} * (.95 + .22 * rim + 1.1 * pool));
+  if (kind != 0) { vec3 see = inverseTransformDirection(geometryViewDir, viewMatrix), skin = normalize(vec3(-slope.x * mix(.55, .2, pool), 1., -slope.y * mix(.55, .2, pool))), back = reflect(-see, skin); float face = 1. - max(0., dot(see, skin)), shiny = .1 + 1.5 * face * face * face * face + .06 * pool;
+    vec3 lamp = texture2D(uLamps, (vWorld.xz + back.xz / max(.3, back.y) * 2.4) / uSize + .5).rgb;
+    outgoingLight += wet * (shiny * skyIn(back) * 1.5 + (.12 + .95 * pool) * lampOn(lamp) * lamp.r * lamp.r * uNight) + wet * directLight.color * .16 * pow(max(0., dot(skin, normalize(directLight.direction * mat3(viewMatrix) + see))), mix(60., 220., pool)); }`;
+// Water shows the sky. Dry paving has next to no shine.
+const DRY_SHINE = `
+#ifdef FX_MIRROR
+if (kind == 4) { vec3 see = inverseTransformDirection(geometryViewDir, viewMatrix), skin = normalize(vec3(-slope.x, 1., -slope.y)), back = reflect(-see, skin); float face = 1. - max(0., dot(see, skin)); outgoingLight = outgoingLight * .72 + skyIn(back) * (.3 + 1.6 * face * face * face * face) + directLight.color * .25 * pow(max(0., dot(skin, normalize(directLight.direction * mat3(viewMatrix) + see))), 160.); }
+#endif`;
+const WET_GROUND = `if (uWet > 0. && kind != 4) { vec4 lit = texture2D(uLamps, vWorld.xz / uSize + .5); float wet = uWet * lit.a, low = texture2D(uNoise, q / 11.).g * .55 + n1.b * .3 + n3.r * .15, pool = kind == 0 ? 0. : smoothstep(.59, .66 + px * .06, low), rim = kind == 0 ? 0. : smoothstep(.47, .59, low) - pool;
+  #ifdef FX_GRAIN
+  ${WET_SHINE}
+  #else
+  outgoingLight *= 1. - wet * (kind == 0 ? ${G.grass.toFixed(3)} : ${G.dark.toFixed(3)} * (.82 + .22 * rim + .12 * pool)); if (kind != 0) outgoingLight += wet * (.24 + .5 * pool) * (uHaze.rgb * ${G.sheen.toFixed(3)} + lit.rgb * uNight * ${G.lamps.toFixed(3)} * .3);
+  #endif
+}
+${DRY_SHINE}`;
 const WET_ROOF = `if (uWet > 0.) { float up = uWet * smoothstep(.25, .7, wn.y) * smoothstep(2.2, 2.9, vWorld.y); outgoingLight = outgoingLight * (1. - ${G.roof.toFixed(3)} * up) + uHaze.rgb * ${G.roofSheen.toFixed(3)} * up; }`;
-const AIR = { uGlow: shared.glow,  uFill: shared.fill, uAway: shared.away, uHaze: shared.haze, uReach: shared.reach };
+const AIR = { uGlow: shared.glow,  uFill: shared.fill, uAway: shared.away, uHaze: shared.haze, uReach: shared.reach, uGain: shared.gain, uDome: { value: shared.dome.value }, uSky: shared.sky, uContact: shared.contact, uGrain: shared.grain, uSoft: shared.soft, uTone: shared.tone };
+
+// What the levels above Low share between all surfaces: the light of the sky's picture from any side, the sky as it shows in something shiny, and shadows whose
+// edge is sharp at the foot of what throws them and wider the further they fall. The picture of the sky is round: overhead in its middle, the horizon at its rim.
+const MORE = `uniform vec2 uGain; uniform vec3 uDome[9], uSoft; uniform vec4 uTone; uniform sampler2D uSky, uContact, uGrain;
+// Lamps are as strong as the level has them. Above Low their colour is fuller, warm ones and cold ones alike, and their light carries further between them.
+vec3 lampOn(vec3 c) {
+#ifdef FX_LAMPS
+float much = dot(c, vec3(.2126, .7152, .0722)); float warm = smoothstep(.1, .45, (c.g - c.b) / max(much, .001)); c = max(vec3(0.), mix(vec3(much), c, mix(1., uGain.y, warm))) * 1.4 / (much + .4); c.g -= .1 * warm * max(0., c.r - c.b);
+#endif
+return c * uGain.x; }
+#ifdef FX_SKY
+vec3 domeLight(vec3 d) { return max(vec3(0.), uDome[0] * .282095 + (uDome[1] * d.y + uDome[2] * d.z + uDome[3] * d.x) * .488603 + (uDome[4] * d.x * d.y + uDome[5] * d.y * d.z + uDome[7] * d.x * d.z) * 1.092548 + uDome[6] * .315392 * (3. * d.z * d.z - 1.) + uDome[8] * .546274 * (d.x * d.x - d.y * d.y)); }
+#endif
+vec3 skyIn(vec3 d) {
+#ifdef FX_MIRROR
+d.y = max(d.y, .02); d = normalize(d); vec3 v = texture2D(uSky, d.xz / (1. + d.y) * .5 + .5).rgb; return v * v * ${EFFECTS.sky.most.toFixed(1)};
+#else
+return uHaze.rgb * .6;
+#endif
+}`;
+// Eight looks for what stands between a spot and the sun, and then sixteen for how much of the sun is left. How far off that is sets how wide they reach. Each pixel turns
+// its looks by its own amount, so that few of them still make a smooth edge.
+const SOFT_SHADE = `#if defined(FX_SOFT) && defined(USE_SHADOWMAP)
+float softShade(sampler2D map, vec2 size, float power, float bias, float radius, vec4 at) {
+  at.xyz /= at.w; at.z += bias; if (at.x < 0. || at.x > 1. || at.y < 0. || at.y > 1. || at.z > 1.) return 1.;
+  float turn = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2831853, sum = 0., many = 0., least = 1.1 / size.x, widest = max(uSoft.y, least * 1.5);
+  for (int i = 0; i < 8; i++) { float a = float(i) * 2.3999632 + turn, out_ = float(i) / 7.; float d = unpackRGBAToDepth(texture2D(map, at.xy + vec2(cos(a), sin(a)) * out_ * out_ * widest)); if (d < at.z) { sum += d; many += 1.; } }
+  if (many < .5) return 1.;
+  float wide = clamp((at.z - sum / many) * uSoft.x, least, widest), lit = 0.;
+  for (int i = 0; i < 16; i++) { float a = float(i) * 2.3999632 + turn; lit += step(at.z - wide * uSoft.z, unpackRGBAToDepth(texture2D(map, at.xy + vec2(cos(a), sin(a)) * sqrt((float(i) + .5) / 16.) * wide))); }
+  return mix(1., lit / 16., power);
+}
+#endif`;
+const SUNLIT = '#if defined(FX_SOFT) && defined(USE_SHADOWMAP)\n#define getShadow softShade\n#endif\n#include <lights_fragment_begin>\n#undef getShadow', DOMED = '#ifdef FX_SKY\nirradiance = domeLight(inverseTransformDirection(normal, viewMatrix));\n#endif\n#include <lights_fragment_end>';
+const TONED = '#ifdef FX_GRADE\n{ float plain = dot(outgoingLight, vec3(.2126, .7152, .0722)); outgoingLight = max(vec3(0.), mix(vec3(plain), outgoingLight, uTone.w)) * uTone.rgb; outgoingLight *= pow(max(plain, .0005) / ' + EFFECTS.grade.about.toFixed(3) + ', ' + (EFFECTS.grade.contrast - 1).toFixed(3) + '); }\n#endif\n';
+
+/** What paint and boards get above Low. At a fair in poor repair the paint is faded and rusty, and cloth is only faded. What stands still also has a grain with a slope that the light takes, laid on by its place in the fair: along a wall and up it, or flat over a roof. */
+const painted = (at: string, still: boolean, only: string): string => `#ifdef FX_PAINT
+if (uWorn > 0.${only}) { float plain = dot(diffuseColor.rgb, vec3(.3, .6, .1)); vec2 spot = vec2(${at}.x + ${at}.z * .7, ${at}.y * .8 + ${at}.z * .2); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(plain) * vec3(.94, .89, .8) + .02, uWorn * (.18 + .4 * texture2D(uNoise, spot * .055).g));
+if (diffuseColor.a > .995) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.15, .068, .03), uWorn * (abs(inverseTransformDirection(normalize(normal), viewMatrix).y) > .5 ? .42 * smoothstep(.58, .78, texture2D(uNoise, ${at}.xz * vec2(.043, .037)).r + (texture2D(uNoise, spot * .31).b - .5) * .16) : .5 * smoothstep(.56, .8, texture2D(uNoise, vec2((${at}.x + ${at}.z) * .09, ${at}.y * .014)).b * .7 + texture2D(uNoise, spot * vec2(.37, .05)).g * .3))); }
+#endif
+${still ? `#ifdef FX_GRAIN
+vec3 face = inverseTransformDirection(normalize(normal), viewMatrix); bool lid = abs(face.y) > .5; vec3 along = lid ? vec3(1., 0., 0.) : normalize(vec3(face.z, 0., -face.x)), up = lid ? vec3(0., 0., 1.) : vec3(0., 1., 0.);
+vec2 spotOn = vec2(dot(vWorld, along), dot(vWorld, up)); vec4 grain = texture2D(uGrain, spotOn / 2.9); vec2 slope = (grain.rg * 2. - 1.) * .34; float tall = grain.a - .5;
+#ifdef FX_FINE
+grain = texture2D(uGrain, spotOn.yx / vec2(7.3, 1.3)); slope += (grain.gr * 2. - 1.) * .2; tall = tall * .7 + (grain.a - .5) * .5;
+#endif
+diffuseColor.rgb *= 1. + tall * .26; normal = normalize(normal + (viewMatrix * vec4(along * slope.x + up * slope.y, 0.)).xyz);
+#endif` : ''}`;
+// Roofs of tin and painted walls shine a little where the sun strikes them right, and a wet roof more.
+const SHEEN = `#ifdef FX_GRAIN
+{ float tin = (lid ? smoothstep(2.4, 3., vWorld.y) * .32 : .07) * (diffuseColor.a > .995 ? 1. : .15), rough = mix(.5, .95, grain.b); outgoingLight += directLight.color * tin * (1. + uWet) * (1. - rough * .6) * pow(max(0., dot(normal, normalize(directLight.direction + geometryViewDir))), mix(46., 9., rough)) * .3; }
+#endif\n`;
+// Light that comes through canvas, umbrellas and leaves: their far side glows softly with the colour of the cloth, by day with the sun and at night with the lamps under it.
+const through = (much: number, all: boolean): string => `#ifdef FX_THIN
+${all ? '' : 'if (diffuseColor.a < .995) '}{ float behind = clamp(.45 - .75 * dot(normal, directionalLights[0].direction), 0., 1.); outgoingLight += diffuseColor.rgb * (directionalLights[0].color * behind * ${much.toFixed(3)} + texture2D(uLamps, vWorld.xz / uSize + .5).rgb * uNight * ${all ? '.12' : '.55'}); }
+#endif\n`;
 
 // An animal's corners follow their bones. The picture holds a row for each frame, and for each bone a place and a turn. Each copy says which two rows it is between
 // (x and y), how far it has gone over from one to the other (z), and its look (w). A corner holds to two bones, with its place from each, and says how much it follows the first, in hundredths.
@@ -178,22 +291,40 @@ const TURNS = 'float turn = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.067
 /** How thick the haze is at a view height: none close up, and its most when zoomed well out. */
 export function hazeAt(height: number): number { const { most, from, over } = STYLE.air.haze, t = Math.min(1, Math.max(0, (height - from) / over)); return most * t * t * (3 - 2 * t); }
 
-/** Makes one of the fair's materials: soft matte light, vertex colours, and the shared noise and lamps. `turn` is the part of the pixels that people of this shape take, from 0 to 1. An animal with a `picture` of its hide takes that instead of vertex colours, and is smooth. What can get `wet` is what the rain falls on and is no person. */
-export function material(kind: SurfaceName, { turn = { value: new Vector2(0, 1) }, picture, wet = kind === 'ground' || kind === 'mixed' }: { turn?: { value: Vector2 }; picture?: Texture; wet?: boolean } = {}): MeshLambertMaterial {
+// What is turned on, as words that every shader is made with. All the fair's materials share the one list, so a change of it means making each of their programs anew.
+const drawn: Record<string, string> = {}, made = new Set<MeshLambertMaterial>();
+
+/** Turns on these effects and no others, for everything that is drawn. With none of them the shaders are the plain ones of the level Low. */
+export function setEffects(on: readonly Effect[]): void {
+  const now = on.map((e) => `FX_${e}`);
+  const { plain, warm, worn } = EFFECTS.lamps, lamps = on.includes('LAMPS');
+  shared.gain.value.set(lamps ? warm.power * (shared.worn.value > 0 ? worn : 1) : plain.power, lamps ? warm.color : plain.color);
+  if (now.length === Object.keys(drawn).length && now.every((w) => w in drawn)) return;
+  for (const w of Object.keys(drawn)) delete drawn[w];
+  for (const w of now) drawn[w] = '';
+  for (const m of made) m.needsUpdate = true;
+}
+
+/** Makes one of the fair's materials: soft matte light, vertex colours, and the shared noise and lamps. `turn` is the part of the pixels that people of this shape take, from 0 to 1. An animal with a `picture` of its hide takes that instead of vertex colours, and is smooth. What can get `wet` is what the rain falls on and is no person. `paint` is for what somebody has painted, and is `still` when it also never moves: it fades at a fair in poor repair, and what is still has a grain. Nobody's clothes or skin and no animal is ever paint. */
+export function material(kind: SurfaceName, { turn = { value: new Vector2(0, 1) }, picture, wet = kind === 'ground' || kind === 'mixed', paint }: { turn?: { value: Vector2 }; picture?: Texture; wet?: boolean; paint?: 'still' | 'moving' } = {}): MeshLambertMaterial {
   const flat = kind === 'ground', mixed = kind === 'mixed', beast = kind === 'beast', guest = kind === 'guest', folk = guest || kind === 'thing', m = new MeshLambertMaterial({ vertexColors: !picture, flatShading: beast && !picture, ...(picture ? { map: picture } : {}), shadowSide: DoubleSide, ...(flat ? { depthTest: false, depthWrite: false } : {}), transparent: kind === 'glass' });
+  Object.assign(m, { defines: drawn });
+  made.add(m); m.addEventListener('dispose', () => made.delete(m));
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, uWet: shared.wet, ...(flat ? { uWear: shared.wear, uCracks: shared.cracks, uWorn: shared.worn, uFine: shared.fine } : {}), ...(beast ? { uBones: shared.bones } : {}), ...(folk ? { uLooks: shared.looks, uTime: shared.clock, uBig: shared.big, uTurn: turn } : {}), ...AIR });
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}${beast ? BONES : ''}${beast && !picture ? 'attribute vec3 coatB, coatC;' : ''}${folk ? `${FOLK}${guest ? 'varying vec3 vOwn;' : ''}` : ''}`)
-      .replace('#include <fog_vertex>', `#include <fog_vertex>\nvec4 atWorld = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\natWorld = instanceMatrix * atWorld;\n#endif\nvWorld = (modelMatrix * atWorld).xyz;${flat ? 'vSurface = surface;' : ''}${guest ? 'vOwn = position;' : ''}${mixed ? 'vOwn = position; vPart = mod(part, 4.); vInk = part > 7.5 ? tintB : part > 3.5 ? tintA : vec3(1.);' : ''}`);
+    Object.assign(shader.uniforms, { uNight: shared.night, uLamps: shared.lamps, uNoise: shared.noise, uSize: shared.size, uWet: shared.wet, uWorn: shared.worn, ...(flat ? { uWear: shared.wear, uCracks: shared.cracks, uFine: shared.fine } : {}), ...(beast ? { uBones: shared.bones } : {}), ...(folk ? { uLooks: shared.looks, uTime: shared.clock, uBig: shared.big, uTurn: turn } : {}), ...AIR });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'attribute float surface; varying float vSurface;' : ''}${kind === 'leaf' ? 'varying float vGreen;' : ''}${mixed ? 'attribute vec3 tintA, tintB; attribute float part; varying float vPart; varying vec3 vInk, vOwn;' : ''}${beast ? BONES : ''}${beast && !picture ? 'attribute vec3 coatB, coatC;' : ''}${folk ? `${FOLK}${guest ? 'varying vec3 vOwn;' : ''}` : ''}`)
+      .replace('#include <fog_vertex>', `#include <fog_vertex>\nvec4 atWorld = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\natWorld = instanceMatrix * atWorld;\n#endif\nvWorld = (modelMatrix * atWorld).xyz;${flat ? 'vSurface = surface;' : ''}${kind === 'leaf' ? '\nvec2 root = vec2(0.);\n#ifdef USE_INSTANCING\nroot = instanceMatrix[3].xz;\n#endif\nvGreen = fract(sin(dot(floor(root), vec2(12.99, 78.23))) * 437.5);' : ''}${guest ? 'vOwn = position;' : ''}${mixed ? 'vOwn = position; vPart = mod(part, 4.); vInk = part > 7.5 ? tintB : part > 3.5 ? tintA : vec3(1.);' : ''}`);
     // The light on a painted animal takes the slope of each face as it is drawn. On one with a picture it goes softly from corner to corner.
     if (beast) shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', POSED).replace('#include <begin_vertex>', 'vec3 transformed = posed;');
     if (beast && !picture) shader.vertexShader = shader.vertexShader.replace('#include <color_vertex>', COAT);
     if (guest) shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', STANCE).replace('#include <begin_vertex>', PLACED).replace('#include <color_vertex>', DRESSED);
     if (kind === 'thing') shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', 'mat2 RY = rot(iPos.z); vec3 objectNormal = normal; objectNormal.xz = RY * objectNormal.xz;').replace('#include <begin_vertex>', 'vec3 transformed = abs(limb.z - move.y) > .5 ? vec3(0.) : position * move.x; transformed.xz = RY * transformed.xz + iPos.xy;').replace('#include <color_vertex>', CARRIED);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''}${folk ? 'uniform vec2 uTurn;' : ''}${guest ? 'varying vec3 vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize, uReach; uniform vec3 uFill, uAway, uGlow; uniform vec4 uHaze; uniform float uWet;${flat ? 'uniform sampler2D uWear, uCracks; uniform float uWorn, uFine;' : ''}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${folk ? TURNS : ''}${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${LIGHT[kind]}\n${kind === 'solid' || kind === 'leaf' || beast || folk ? `${FILL}${wet ? WET_ROOF : ''}` : mixed ? `if (part == 0) { ${FILL}${wet ? WET_ROOF : ''} }` : flat && wet ? WET_GROUND : ''}\n${HAZE}\n#include <opaque_fragment>`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${flat ? 'varying float vSurface;' : ''}${mixed ? 'varying float vPart; varying vec3 vInk, vOwn;' : ''}${folk ? 'uniform vec2 uTurn;' : ''}${guest ? 'varying vec3 vOwn;' : ''} uniform float uNight; uniform sampler2D uLamps, uNoise; uniform vec2 uSize, uReach; uniform vec3 uFill, uAway, uGlow; uniform vec4 uHaze; uniform float uWet;${flat ? 'uniform sampler2D uWear, uCracks; uniform float uFine;' : ''}${kind === 'leaf' ? 'varying float vGreen;' : ''} uniform float uWorn;\n${paint === 'still' ? '#ifdef FX_LAMPS\n#define LID\n#endif\n' : ''}${MORE}`)
+      .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${SOFT_SHADE}`).replace('#include <lights_fragment_begin>', SUNLIT).replace('#include <lights_fragment_end>', DOMED)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${flat ? '#ifdef FX_GRAIN\nnormal = normalize((viewMatrix * vec4(-slope.x, 1., -slope.y, 0.)).xyz);\n#endif' : paint ? painted(mixed ? 'vOwn' : 'vWorld', paint === 'still', mixed ? ' && part == 0' : '') : ''}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${folk ? TURNS : ''}${SURFACES[kind]}`).replace('#include <opaque_fragment>', `${paint && !mixed && kind !== 'glow' ? through(0.3, false) : kind === 'leaf' ? through(0.17, true) : ''}${LIGHT[kind]}\n${kind === 'solid' || kind === 'leaf' || beast || folk ? `${paint === 'still' ? SHEEN : ''}${FILL}${wet ? WET_ROOF : ''}` : mixed ? `if (part == 0) {\n${paint ? through(0.3, false) : ''}${paint === 'still' ? SHEEN : ''}${FILL}${wet ? WET_ROOF : ''} }` : flat && wet ? WET_GROUND : ''}\n${HAZE}\n${kind === 'glow' ? '' : TONED}\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `grounds-${kind}${picture ? '-hide' : ''}${wet ? '-wet' : ''}`;
+  m.customProgramCacheKey = () => `grounds-${kind}${picture ? '-hide' : ''}${wet ? '-wet' : ''}${paint ? `-${paint}` : ''}`;
   return m;
 }
 
