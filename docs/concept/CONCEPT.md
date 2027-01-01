@@ -3103,6 +3103,19 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     clock, and not to 9:00. The build works in a folder with a space in
     its name. Still open: on the day after an accident the map shows the
     rides turning, although they bring in nothing.
+145. **Scenery for both fairs, graphics pass 1 (January 1, 2027):** the
+    ground is worn, with cracks, patches and, at the run-down fair,
+    potholes. Tables, benches, bins, planters, weeds and litter stand
+    where nobody walks, and the crowd walks round them. Lamps carry
+    strings of bulbs, pennants and flags. An open lot has an outline and a
+    lettered board, rides stand on pads, and the big roofs have seams,
+    lights and vents. Medium leaves out the small things, and Low all but
+    the lamp planters. The grounds open 0.8 to 0.9 seconds later than
+    before. Close up at today's fair a picture takes up to 85 draw calls
+    against a limit of 70; it was 71 to 78 before. Left: faded paint and
+    brighter nights for passes 2 and 3, drawn sign art, and ticket booths
+    and fences on the midway, which is still plainer than the approved
+    style test.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
