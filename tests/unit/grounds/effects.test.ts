@@ -56,14 +56,14 @@ describe('what each level and switch turns on', () => {
     expect([...effectsOf(1, all(true))].sort()).toEqual(ALL.filter((e) => !['FINE', 'MIRROR', 'SOFT'].includes(e)).sort());
   });
   it('loses just its own part with each switch, and keeps the paint, the trees and the lamps of the fair with none', () => {
-    const own: Record<Switch, Effect[]> = { surfaces: ['GRAIN', 'FINE'], sky: ['SKY', 'MIRROR'], shadows: ['SOFT'], contact: ['CONTACT'], cloth: ['THIN'], grade: ['GRADE'] };
+    const own: Record<Switch, Effect[]> = { surfaces: ['GRAIN', 'FINE'], sky: ['SKY', 'MIRROR'], shadows: ['SOFT'], contact: ['CONTACT'], cloth: ['THIN'], grade: ['GRADE'], particles: [], glow: [], beams: [], reflections: [], corners: [], rays: [], blur: [] };
     for (const s of SWITCHES) for (const detail of [1, 2] as const) { const full = effectsOf(detail, all(true)); expect(effectsOf(detail, { ...all(true), [s]: false }), s).toEqual(full.filter((e) => !own[s].includes(e))); }
     for (const detail of [1, 2] as const) expect(effectsOf(detail, all(false))).toEqual(OWN);
   });
 });
 
 describe('the shaders', () => {
-  const MARKS: Record<Exclude<Effect, 'FINE' | 'LAMPS'>, RegExp> = { PAINT: /uWorn \* \(\.18/, GREENS: /vGreen\)/, GRAIN: /texture2D\(uGrain/, SKY: /irradiance = domeLight/, MIRROR: /texture2D\(uSky/, SOFT: /define getShadow|float softShade/, CONTACT: /texture2D\(uContact/, THIN: /float behind/, GRADE: /uTone\.w/ };
+  const MARKS: Record<Exclude<Effect, 'FINE' | 'LAMPS' | 'REFLECT'>, RegExp> = { PAINT: /uWorn \* \(\.18/, GREENS: /vGreen\)/, GRAIN: /texture2D\(uGrain/, SKY: /irradiance = domeLight/, MIRROR: /texture2D\(uSky/, SOFT: /define getShadow|float softShade/, CONTACT: /texture2D\(uContact/, THIN: /float behind/, GRADE: /uTone\.w/ };
   const kinds = { ground: material('ground'), wall: material('solid', { wet: true, paint: 'still' }), stand: material('mixed', { paint: 'still' }), ride: material('mixed', { paint: 'moving' }), leaf: material('leaf'), glass: material('glass'), glow: material('glow'), guest: material('guest'), thing: material('thing'), coat: material('solid', { wet: true }) };
   it('run nothing of any effect at Low', () => { for (const [name, m] of Object.entries(kinds)) { const { fragment } = runs(m, []); for (const [e, mark] of Object.entries(MARKS)) { const text = e === 'GREENS' ? after(fragment) : fragment; expect(text, `${name} ${e}`).not.toMatch(mark); } } });
   it('have each effect where it belongs', () => {
@@ -197,6 +197,6 @@ describe('the switches in Settings', () => {
   });
   it('reach the page: what it starts with and every press go to the world that is drawn', () => {
     const main = readFileSync(new URL('../../../src/grounds/main.ts', import.meta.url), 'utf8'), world = readFileSync(new URL('../../../src/grounds/world.ts', import.meta.url), 'utf8');
-    expect(main).toMatch(/setUpSwitches\(location\.search, \(s, on\) => \{ world\?\.turn\(s, on\); stale = true; \}, EFFECT_LABELS\)/); expect(main).toMatch(/if \(!switches\[s\]\) world\.turn\(s, false\)/); expect(world).toMatch(/setEffects\(effectsOf\(detail, this\.switches\)\)/);
+    expect(main).toMatch(/setUpSwitches\(location\.search, \(s, on\) => \{ world\?\.turn\(s, on\); stale = true; \}, EFFECT_LABELS\)/); expect(main).toMatch(/if \(!switches\[s\]\) world\.turn\(s, false\)/); expect(world).toMatch(/this\.refit\(effectsOf\(detail, this\.switches, this\.deepest\)\)/);
   });
 });

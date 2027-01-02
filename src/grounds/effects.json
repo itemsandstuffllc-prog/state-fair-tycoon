@@ -1,9 +1,11 @@
 {
-  "switches": ["surfaces", "sky", "shadows", "contact", "cloth", "grade"],
-  "kept": { "surfaces": "state-fair-tycoon.surfaces", "sky": "state-fair-tycoon.sky-light", "shadows": "state-fair-tycoon.soft-shadows", "contact": "state-fair-tycoon.contact-shade", "cloth": "state-fair-tycoon.cloth-light", "grade": "state-fair-tycoon.color-tone" },
+  "switches": ["surfaces", "sky", "shadows", "contact", "cloth", "grade", "particles", "glow", "beams", "reflections", "corners", "rays", "blur"],
+  "kept": { "surfaces": "state-fair-tycoon.surfaces", "sky": "state-fair-tycoon.sky-light", "shadows": "state-fair-tycoon.soft-shadows", "contact": "state-fair-tycoon.contact-shade", "cloth": "state-fair-tycoon.cloth-light", "grade": "state-fair-tycoon.color-tone", "particles": "state-fair-tycoon.smoke-and-dust", "glow": "state-fair-tycoon.soft-glow", "beams": "state-fair-tycoon.light-beams", "reflections": "state-fair-tycoon.reflections", "corners": "state-fair-tycoon.corner-shade", "rays": "state-fair-tycoon.light-in-haze", "blur": "state-fair-tycoon.motion-blur" },
   "always": { "medium": ["PAINT", "GREENS", "LAMPS"], "high": ["PAINT", "GREENS", "LAMPS"] },
-  "medium": { "surfaces": ["GRAIN"], "sky": ["SKY"], "shadows": [], "contact": ["CONTACT"], "cloth": ["THIN"], "grade": ["GRADE"] },
-  "high": { "surfaces": ["GRAIN", "FINE"], "sky": ["SKY", "MIRROR"], "shadows": ["SOFT"], "contact": ["CONTACT"], "cloth": ["THIN"], "grade": ["GRADE"] },
+  "medium": { "surfaces": ["GRAIN"], "sky": ["SKY"], "shadows": [], "contact": ["CONTACT"], "cloth": ["THIN"], "grade": ["GRADE"], "particles": [], "glow": [], "beams": [], "reflections": [], "corners": [], "rays": [], "blur": [] },
+  "high": { "surfaces": ["GRAIN", "FINE"], "sky": ["SKY", "MIRROR"], "shadows": ["SOFT"], "contact": ["CONTACT"], "cloth": ["THIN"], "grade": ["GRADE"], "particles": [], "glow": [], "beams": [], "reflections": [], "corners": [], "rays": [], "blur": [] },
+  "ultra": { "reflections": ["REFLECT"] },
+  "extras": { "particles": [0, 0.4, 1], "glow": [0, 0, 1], "beams": [0, 0, 1] },
   "lamps": { "plain": { "power": 1, "color": 1 }, "warm": { "power": 0.84, "color": 1.4 }, "worn": 0.86 },
   "grain": { "size": 128, "seed": 77, "slope": 7, "octaves": [[8, 0.3], [16, 0.3], [32, 0.25], [64, 0.15]] },
   "sky": {
@@ -20,5 +22,31 @@
     "worn": { "color": 0.84, "tint": [1.02, 1, 0.965] }, "tidy": { "color": 1.08, "tint": [1, 1, 1] },
     "low": { "color": 1.05, "tint": [1.05, 1, 0.93] }, "thick": { "color": 0.86, "tint": [0.97, 1, 1.03] }, "night": { "color": 1.06, "tint": [1, 1, 1.02] },
     "contrast": 1.06, "about": 0.18
+  },
+  "particles": {
+    "seed": 53,
+    "cooks": { "burgers": "grill", "barbecue": "grill", "sausages": "grill", "gyros": "grill", "chicken": "fryer", "corn dogs": "fryer", "fries": "fryer", "funnel cakes": "fryer", "donuts": "fryer", "cheese curds": "fryer", "pizza": "steam", "tacos": "steam", "kettle corn": "steam" },
+    "plumes": {
+      "grill": { "each": 26, "rise": 8.5, "lasts": 7.5, "from": 0.9, "to": 5.2, "drift": 4.2, "power": 0.72, "color": "#98948e" },
+      "fryer": { "each": 18, "rise": 6, "lasts": 6, "from": 0.8, "to": 3.8, "drift": 2.8, "power": 0.66, "color": "#c4c1ba" },
+      "steam": { "each": 16, "rise": 4.6, "lasts": 4.4, "from": 0.7, "to": 3, "drift": 1.8, "power": 0.6, "color": "#eef3f6" }
+    },
+    "vent": { "up": 0.35, "back": 0.45, "side": 0.5 },
+    "dust": { "most": 400, "lasts": 1.9, "rate": 2.5, "rise": 0.55, "from": 0.35, "to": 1.9, "power": 0.75, "color": "#dccaa6", "bare": 0.36, "overPaving": 0.5, "slowest": 0.3, "close": 190 },
+    "confetti": { "count": 4500, "high": 11, "lasts": 9, "size": 0.36, "sway": 0.8, "ease": 0.04, "wide": 9, "power": 0.9, "colors": ["#e24a3b", "#f2c230", "#3f9ad0", "#5fae57", "#e77fa4", "#f4f0e2"] },
+    "night": 0.5
+  },
+  "glow": { "cell": 1.5, "bulb": { "size": 2.1, "power": 0.2, "near": 0.3 }, "sign": { "size": 2.4, "power": 0.24, "behind": 1.4 }, "lamp": { "size": 5.5, "power": 0.55, "color": [1, 0.72, 0.34] }, "least": [1.5, 6] },
+  "beams": {
+    "lamp": { "from": 0.5, "to": 4.2, "power": 1.1, "color": "#ffc071" },
+    "sun": { "each": 3, "from": 0.35, "to": 1.8, "long": 17, "power": 0.34, "low": [0.22, 0.52] },
+    "stage": { "high": 8.5, "out": 8, "apart": 4.5, "from": 0.18, "to": 1.7, "power": 0.5, "color": "#ffd092" },
+    "wet": 0.5
+  },
+  "deep": {
+    "share": 0.5, "samples": 4,
+    "corners": { "reach": 1.5, "power": 0.62, "widest": 46 },
+    "rays": { "high": 13, "thin": 7, "sun": 0.016, "low": 1.5, "lamps": 0.007 },
+    "blur": { "share": 0.35, "most": 0.018 }
   }
 }

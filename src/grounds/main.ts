@@ -2,7 +2,8 @@ import { setUpCredits } from '../credits.ts';
 import { followDay, keepAddress, planAddress, readDay, seasonAddress, stallAsked, standAsked, withoutStand } from '../day/address.ts';
 import { DayController } from '../day/controller.ts';
 import { setUpNews } from '../day/news.ts';
-import { showNow, showShare } from '../day/show.ts';
+import { servingNow } from '../day/serving.ts';
+import { paradeNow, showNow, showShare } from '../day/show.ts';
 import { openSpeed } from '../day/speed.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
@@ -175,7 +176,7 @@ function setCrowd(level: Graphics['crowd']): void {
   crowd = level;
   mark('crowd', level);
   const shown = level === 'none' ? levelFor(touch) : level;
-  if (world) world.detail = shown === 'low' ? 0 : shown === 'medium' ? 1 : 2;
+  if (world) { world.ultra = shown === 'ultra'; world.detail = shown === 'low' ? 0 : shown === 'medium' ? 1 : 2; }
   void setGuests(guests);
 }
 
@@ -452,6 +453,16 @@ function stepShow(passed: number): boolean {
   return closing.step(kind, moment);
 }
 
+// The hour and the day that the smoke over the stands was last set for. It is worked out once an hour, since it goes through the books of every stand.
+let cooked = '';
+/** Lets the stands that serve in this hour smoke, and confetti fall while the parade goes by. */
+function stepAir(): void {
+  if (!world) return;
+  const hour = `${day.day} ${day.readings.length} ${day.version} ${day.over} ${day.clock.hour > 0}`;
+  if (hour !== cooked) { cooked = hour; world.cook(servingNow(day)); }
+  world.parade(paradeNow(day));
+}
+
 /** Moves the camera and the light a little, and draws if anything changed. */
 function tick(now: number): void {
   running = requestAnimationFrame(tick);
@@ -478,6 +489,7 @@ function tick(now: number): void {
   world.setWeather({ rain: falling.rain * part, wet: falling.wet * part }, glow);
   panels.glow(glow);
   world.setShow(closing, crowd === 'low' || crowd === 'none');
+  stepAir();
   world.pose(seconds, !moving);
   const from = performance.now();
   // The people live by the day's clock, so they stand still when it does and hurry when it is quick.
@@ -509,6 +521,7 @@ function open(): void {
     return run();
   }
   world.onChange = () => { stale = true; };
+  world.calm = calm;
   world.resize(screen);
   world.mark(picked, goal.height);
   for (const s of SWITCHES) if (!switches[s]) world.turn(s, false);
