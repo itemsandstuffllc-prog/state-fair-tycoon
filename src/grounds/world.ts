@@ -1,4 +1,4 @@
-import { BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, Object3D, OrthographicCamera, PCFShadowMap, Points, RedFormat, RepeatWrapping, SRGBColorSpace, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three';
+import { BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, Object3D, OrthographicCamera, PCFShadowMap, Points, RedFormat, RepeatWrapping, SRGBColorSpace, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three';
 import type { Material } from 'three';
 import { coversOf, dryInto } from '../crowd/cover.ts';
 import { solidsOf } from '../crowd/ground.ts';
@@ -269,10 +269,8 @@ export class World {
     this.ponds = map.water.map((w) => { const xs = w.polygon.map((p) => p[0]), zs = w.polygon.map((p) => p[1]); return { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, size: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 }; });
     const solid = this.solid = material('solid', { wet: true, paint: 'still' }), glow = material('glow');
     // The sign on the drop ride stands higher than anything else.
-    const low = this.add([parts.solid], solid).customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1), works = new InstancedMesh(kitGeometry(still, close), material('mixed', { paint: 'moving' }), 1);
+    const low = this.add([parts.solid], solid).customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1), works = new Mesh(kitGeometry(still, close), material('mixed', { paint: 'moving' }));
     Object.assign(works, { castShadow: true, receiveShadow: true, frustumCulled: false, customDepthMaterial: low });
-    // One copy, so that it takes the same shader as the rides' moving parts.
-    works.setMatrixAt(0, new Matrix4());
     this.scene.add(works);
     this.forms.push({ geometry: works.geometry, plain: cornersOf(still) });
     this.roofs = new StageRoofs(roofedStages(map), parts.cover);
