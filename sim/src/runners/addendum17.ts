@@ -38,7 +38,7 @@ export function addToResults(lab: Lab, goals: Record<string, number>, out: URL):
   /** A file up to where this addendum begins, whether or not it is in there already. */
   const before = (text: string, mark: string) => (text.includes(mark) ? text.slice(0, text.indexOf(mark) + 1) : text);
   const old = before(read('targets.csv'), FIRST), rows = toCsv({ columns: ['id'], rows: targets.map((t) => [t.id, t.name, t.goal, t.measured, t.hit ? 'hit' : 'missed', t.gap]) });
-  const again = latestGoals(goals, ['126_goals_with_full_stalls.csv', '136_todays_goals.csv'].flatMap((f) => readCsv(read(f)).slice(1))), row = `| 17. Overcharging and hard that bite again | 193 to 199 | ${targets.filter((t) => t.hit).length} of ${targets.length} |`;
+  const again = latestGoals(goals, ['126_goals_with_full_stalls.csv', '136_todays_goals.csv'].flatMap((f) => readCsv(read(f)).slice(1))), row = `| 17. Overcharging and hard that bite again | 193 to 200 | ${targets.filter((t) => t.hit).length} of ${targets.length} |`;
   const report = before(read('REPORT.md'), PART)
     .replace('The report has sixteen parts.', 'The report has seventeen parts.').replace('Parts 2 to 16 are Addenda 2 to 16, each', 'Parts 2 to 17 are Addenda 2 to 17, each')
     .replace(/\n\| 17\. Overcharging and hard [^\n]*/, '').replace(/\n\| 16\. Restrooms and shade [^\n]*/, (line) => `${line}\n${row}`);
