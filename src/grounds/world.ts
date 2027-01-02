@@ -29,7 +29,7 @@ import type { Guests } from './people.ts';
 import { StageLights, driftLights, stageLight, standingLights, stripGeometry, stripMaterial } from './lights.ts';
 import { drawBooths } from './market.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
-import { drawRails, drawTicketBooths } from './midway-draw.ts';
+import { drawEntrances, drawRails, drawTicketBooths } from './midway-draw.ts';
 import { MIDWAY } from './midway.ts';
 import { Cooling } from './cooling.ts';
 import type { Stations } from './cooling.ts';
@@ -46,7 +46,7 @@ import { EMPTY_LOT } from '../labels.ts';
 import { FURNISH } from './furnish.ts';
 import type { Hung, Prop, Things } from './furnish.ts';
 import { Model } from './model.ts';
-import { Movers } from './movers.ts';
+import { Movers, cornersOf, formOf } from './movers.ts';
 import { ParkedCars } from './parked.ts';
 import type { Stall } from './parked.ts';
 import { passingAt, paradeOf, streetOf } from '../crowd/parade.ts';
@@ -58,7 +58,8 @@ import type { AnimalSetting } from './pens.ts';
 import { markersOf } from './places.ts';
 import { RAIN, Rain } from './rain.ts';
 import { drawFine, drawProps, spanLights } from './props.ts';
-import { drawRides } from './rides.ts';
+import { LOOKS } from './ride-parts.ts';
+import { drawRides, looksOf } from './rides.ts';
 import { StageRoofs, roofedStages } from './roofs.ts';
 import { StageTrees } from './stage-trees.ts';
 import type { StageTree } from './stage-trees.ts';
@@ -120,6 +121,9 @@ export class World {
   private readonly markBase: readonly number[];
   private readonly spot = new Object3D();
   private readonly middle = new Vector3();
+  /** What has a plain and a fine form in one shape, with how many corners the plain one has, and which of them shows. */
+  private readonly forms: { geometry: BufferGeometry; plain: number }[] = [];
+  private finely: boolean | null = null;
   /** What moves on the game stalls. */
   private readonly play: StallPlay;
   /** The painted signs, and how much of them there is without the lot cards, which come last. */
@@ -232,7 +236,10 @@ export class World {
     drawBuildings(parts, map, scene.worn);
     drawGates(parts, map);
     drawSpots(parts, map);
-    drawRides(parts, rides);
+    // The rides are a mesh of their own, of smooth painted steel, with a plain form of each and a fine one behind it.
+    const still = newParts(), close = newParts();
+    drawRides({ ...still, signs: parts.signs }, rides, scene.worn);
+    drawRides(close, rides, scene.worn, true);
     drawPlots(parts, map);
     const lift = map.landmarks.find((l) => l.line), services = servicesOf(map);
     if (lift) drawLift(parts, lift);
@@ -262,7 +269,10 @@ export class World {
     this.ponds = map.water.map((w) => { const xs = w.polygon.map((p) => p[0]), zs = w.polygon.map((p) => p[1]); return { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, size: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 }; });
     const solid = this.solid = material('solid', { wet: true, paint: 'still' }), glow = material('glow');
     // The sign on the drop ride stands higher than anything else.
-    this.add([parts.solid], solid).customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1);
+    const low = this.add([parts.solid], solid).customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1), works = new Mesh(kitGeometry(still, close), material('mixed', { paint: 'moving' }));
+    Object.assign(works, { castShadow: true, receiveShadow: true, frustumCulled: false, customDepthMaterial: low });
+    this.scene.add(works);
+    this.forms.push({ geometry: works.geometry, plain: cornersOf(still) });
     this.roofs = new StageRoofs(roofedStages(map), parts.cover);
     this.scene.add(...this.roofs.meshes);
     // Drawn before the lights and shades that are also see-through, so windows never cover those.
@@ -475,14 +485,15 @@ export class World {
 
   /** Puts up the fences round the rides and the ticket booths, which every level shows, since the crowd walks round them. The page calls it once, with the rest of what waits for the network. */
   raise(rails: readonly Rail[], booths: readonly Copy[]): void {
-    const kit = newParts(), { worn } = this.scenery;
-    drawRails(kit.solid, rails, worn);
-    drawTicketBooths(kit, booths, worn);
-    const mesh = new Mesh(kitGeometry(kit), material('mixed')), { geometry, texture } = signSheet(kit.signs, false, this.renderer.capabilities.getMaxAnisotropy()), words = new Mesh(geometry, signMaterial(texture));
+    const kit = newParts(), fine = newParts(), { worn } = this.scenery, looks = looksOf(furnitureOf(this.map).rides, worn);
+    for (const p of [kit, fine]) { drawRails(p.solid, rails, worn, looks); drawEntrances(p, rails, looks, worn, p === fine); drawTicketBooths(p, booths, worn); }
+    const mesh = new Mesh(kitGeometry(kit, fine), material('mixed')), { geometry, texture } = signSheet(kit.signs, false, this.renderer.capabilities.getMaxAnisotropy()), words = new Mesh(geometry, signMaterial(texture));
     mesh.castShadow = mesh.receiveShadow = words.receiveShadow = true;
     mesh.frustumCulled = words.frustumCulled = false;
     this.scene.add(mesh, words);
-    this.local.push({ mesh, at: [...rails.flatMap((r) => r.panels.map(([[x, z]]) => ({ x, z }))), ...booths] }, { mesh: words, at: booths });
+    this.forms.push({ geometry: mesh.geometry, plain: cornersOf(kit) });
+    this.finely = null;
+    this.local.push({ mesh, at: [...rails.flatMap((r) => r.panels.map(([[x, z]]) => ({ x, z }))), ...booths] }, { mesh: words, at: [...booths, ...rails.map((r) => ({ x: r.entry[0][0], z: r.entry[0][1] }))] });
     this.glowBy([kit.glow], [kit.signs]);
     // The bulbs of the booths light the ground round them.
     const { reach, power, color } = MIDWAY.booths.light;
@@ -724,6 +735,8 @@ export class World {
     this.play.pose(this.seconds, this.still, seenBy(view, screen, s));
     this.stands.kit.setDrawRange(0, this.shown > 0 && view.height < FRONTS.near ? Infinity : this.stands.plain);
     this.signs.geometry.setDrawRange(0, this.shown > 0 && view.height < STANDS.card.near ? Infinity : this.signs.plain);
+    const finely = this.shown > 1 && view.height < LOOKS.near;
+    if (finely !== this.finely) { this.finely = finely; this.movers.near(finely); for (const { geometry, plain } of this.forms) formOf(geometry, plain, finely); this.shadow = { x: Infinity, z: 0, reach: 0 }; }
     this.crowns.show(seenBy(view, screen, s), this.shown > 1);
     this.lightStages();
     const around = seenBy(view, screen, s);

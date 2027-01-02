@@ -12,7 +12,8 @@ import { shared } from './materials.ts';
 import { Model } from './model.ts';
 import type { Vec } from './model.ts';
 import { cableHeight } from './motion.ts';
-import { CABINS, FUNHOUSE, HUB } from './rides.ts';
+import { BEND } from './ride-parts.ts';
+import { CABINS, FUNHOUSE, HUB, looksOf } from './rides.ts';
 import { slideHeight, slideAlong } from './features.ts';
 import { lengthOf, pointAlong, random, turnTo } from './shapes.ts';
 import { STYLE } from './style.ts';
@@ -98,6 +99,9 @@ const run = (a: Vec, b: Vec, parts: number): Vec[] => Array.from({ length: parts
 /** Points round a circle: lying flat at a height, or upright facing along z. */
 const ring = (r: number, level: number, parts: number, upright = false): Vec[] => Array.from({ length: parts + 1 }, (_, i): Vec => { const a = (i / parts) * 2 * Math.PI, c = Math.cos(a) * r, s = Math.sin(a) * r; return upright ? [c, s, level] : [c, level, s]; });
 
+/** Points up a cloth roof from its edge, along the bend it has. */
+const upRoof = (a: number, r: number, y: number, rise: number): Vec[] => BEND.slice(0, 4).map(([out, up]): Vec => [Math.sin(a) * r * out, y + rise * up + 0.12, Math.cos(a) * r * out]);
+
 /** The strips on the parts that turn, each round the ride's own middle, like the parts in rides.ts. */
 const TURNING: Record<string, (m: Model) => void> = {
   wheel: (m) => {
@@ -111,14 +115,18 @@ const TURNING: Record<string, (m: Model) => void> = {
   carousel: (m) => {
     strip(m, ring(8.45, 5.7, 32), 'violet', { turns: 2 });
     strip(m, ring(8.15, 4.55, 32), 'aqua', { turns: 2 });
-    for (let k = 0; k < 16; k++) { const a = (k / 16) * 2 * Math.PI; strip(m, run([Math.sin(a) * 8.3, 5.85, Math.cos(a) * 8.3], [Math.sin(a) * 0.5, 9.05, Math.cos(a) * 0.5], 4), k % 2 ? 'amber' : 'warm', { start: k }); }
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * 2 * Math.PI; strip(m, upRoof(a, 8, 5.75, 3.4), k % 2 ? 'amber' : 'warm', { start: k }); }
   },
   swing: (m) => {
     strip(m, ring(6.6, 12.4, 28), 'amber', { turns: 2 });
     strip(m, ring(3.2, 11, 16), 'violet', { turns: 2 });
-    for (let k = 0; k < 14; k++) { const a = (k / 14) * 2 * Math.PI; strip(m, run([Math.sin(a) * 6.4, 12.55, Math.cos(a) * 6.4], [Math.sin(a) * 0.4, 14.4, Math.cos(a) * 0.4], 3), 'warm', { start: k }); }
+    for (let k = 0; k < 14; k++) { const a = (k / 14) * 2 * Math.PI; strip(m, upRoof(a, 6.25, 12.9, 2.3), 'warm', { start: k }); }
   },
   spinner: (m) => { for (let k = 0; k < 8; k++) { const t = (k / 8) * 2 * Math.PI, s = Math.sin(t), c = Math.cos(t), y = k % 2 ? 3.4 : 2.2; strip(m, run([s, 3.95, c], [s * 7, y + 0.4, c * 7], 5), k % 2 ? 'aqua' : 'violet', { start: k * 2 }); strip(m, ring(1.5, 0, 8).map(([x, , z]): Vec => [s * 7 + x, y + 0.36, c * 7 + z]), k % 2 ? 'violet' : 'aqua', { start: k * 2 }); } },
+  cups: (m) => { strip(m, ring(8.3, 0.66, 32), 'amber', { turns: 2 }); for (let k = 0; k < 8; k++) { const t = (k / 8) * 2 * Math.PI, out = k % 2 ? 6.3 : 5.3; strip(m, ring(1.32, 1.8, 8).map(([x, y, z]): Vec => [Math.sin(t) * out + x, y, Math.cos(t) * out + z]), k % 2 ? 'violet' : 'aqua', { start: k * 2 }); } },
+  ducks: (m) => strip(m, ring(3.9, 0.75, 28), 'aqua', { turns: 2 }),
+  planes: (m) => { for (let k = 0; k < 8; k++) { const t = (k / 8) * 2 * Math.PI, y = 1.7 + (k % 2) * 0.55; strip(m, run([Math.sin(t) * 0.6, 1.62, Math.cos(t) * 0.6], [Math.sin(t) * 3.2, y, Math.cos(t) * 3.2], 4), k % 2 ? 'violet' : 'amber', { start: k * 2 }); } },
+  trucks: (m) => strip(m, ring(4.05, 0.62, 28), 'violet', { turns: 2 }),
 };
 
 /** The kinds of ride that carry strips on their moving part. */
@@ -129,17 +137,19 @@ export function turningLights(kind: string): Model { const m = new Model(); TURN
 
 /** The strips on the parts of each ride that stand still. */
 const STANDING: Record<string, (m: Model) => void> = {
-  wheel: (m) => { for (const z of [-1, 1]) for (const x of [-7, 7]) strip(m, run([x, 0.9, z * 3.6], [0, HUB.wheel, z * 2.4], 14), 'aqua', { turns: 1 }); for (const z of [-4.6, 4.6]) strip(m, run([-8, 0.9, z], [8, 0.9, z], 8), 'violet'); for (const x of [-8.1, 8.1]) strip(m, run([x, 0.9, -4.6], [x, 0.9, 4.6], 5), 'violet'); },
+  wheel: (m) => { for (const z of [-1, 1]) for (const x of [-7, 7]) strip(m, run([x * 1.07, 0.7, z * 3.8], [x * 0.05, HUB.wheel, z * 2.8], 14), 'aqua', { turns: 1 }); for (const z of [-4.9, 4.9]) strip(m, run([-8.5, 0.55, z], [8.5, 0.55, z], 8), 'violet'); for (const x of [-8.6, 8.6]) strip(m, run([x, 0.55, -4.8], [x, 0.55, 4.8], 5), 'violet'); },
   // The full height of the mast, up all four corners.
   tower: (m) => {
     [[-1.3, -1.3], [1.3, -1.3], [1.3, 1.3], [-1.3, 1.3]].forEach(([x, z], k) => strip(m, run([x!, 0.8, z!], [x!, 36, z!], 32), 'rainbow', { turns: 2, start: k * 4 }));
     strip(m, ring(6.1, 0.8, 32), 'violet', { turns: 2 });
     strip(m, ring(3.4, 34.6, 20), 'aqua', { turns: 2 });
   },
-  loop: (m) => { for (const z of [-4.1, 4.1]) strip(m, run([-8, 0.9, z], [8, 0.9, z], 8), 'amber'); for (const x of [-8.1, 8.1]) strip(m, run([x, 0.9, -4.1], [x, 0.9, 4.1], 5), 'amber'); for (const z of [-1.3, 1.3]) strip(m, ring(9.4, z, 44, true).map(([x, y, w]): Vec => [x, y + HUB.loop, w]), z > 0 ? 'violet' : 'aqua', { turns: 2 }); },
+  loop: (m) => { for (const z of [-3.8, 3.8]) strip(m, run([-7.8, 0.55, z], [7.8, 0.55, z], 8), 'amber'); for (const x of [-7.9, 7.9]) strip(m, run([x, 0.55, -3.7], [x, 0.55, 3.7], 5), 'amber'); for (const z of [-1.3, 1.3]) strip(m, ring(9.4, z, 44, true).map(([x, y, w]): Vec => [x, y + HUB.loop, w]), z > 0 ? 'violet' : 'aqua', { turns: 2 }); },
   carousel: (m) => strip(m, ring(8.5, 0.6, 28), 'warm', { turns: 2 }),
   swing: (m) => { strip(m, ring(5.1, 0.7, 20), 'aqua', { turns: 2 }); for (let k = 0; k < 4; k++) { const a = (k + 0.5) * (Math.PI / 2), c = Math.cos(a), s = Math.sin(a); strip(m, run([c * 1.35, 0.8, s * 1.35], [c * 1, 10.8, s * 1], 8), 'warm'); } },
-  spinner: (m) => strip(m, ring(9.1, 0.8, 28), 'amber', { turns: 2 }),
+  spinner: (m) => strip(m, ring(8.65, 0.6, 28), 'amber', { turns: 2 }),
+  cups: (m) => strip(m, ring(8.6, 0.42, 28), 'violet', { turns: 2 }),
+  ...Object.fromEntries((['ducks', 'planes', 'trucks'] as const).map((form, k) => [form, (m: Model): void => { strip(m, ring(4.75, 0.55, 20), 'warm', { turns: 2 }); strip(m, ring(2.15, 3.62, 12), (['violet', 'aqua', 'amber'] as const)[k]!); }])),
   funhouse: (m) => { strip(m, [...run([-7.6, 5, 2.75], [7.6, 5, 2.75], 14), ...run([7.6, 8.1, 2.75], [-7.6, 8.1, 2.75], 14), [-7.6, 5, 2.75]], 'amber', { turns: 3 }); for (const x of [-7.1, 7.1]) strip(m, run([x, 0, 2.1], [x, 5, 2.1], 5), 'aqua');
     // Along the ridge, the eaves behind and the gables, and up the corners behind.
     const { wide, back, front, wall, ridge, over } = FUNHOUSE, x = wide / 2 + over, mid = (front + back) / 2, z = back - over;
@@ -152,7 +162,7 @@ const STANDING: Record<string, (m: Model) => void> = {
 /** Every strip that stays where it is: the rides' still parts, the giant slide's rails and top, and the chairlift's stations. */
 export function standingLights(map: GroundsMap, rides: readonly Ride[]): Model {
   const m = new Model(), slide = slideOf(map), lift = map.landmarks.find((l) => l.line)?.line;
-  for (const r of rides) { const kind = r.kind === 'small' ? 'carousel' : r.kind; m.at(r.at[0], 0, r.at[1], r.turn, () => STANDING[kind]?.(m), r.kind === 'small' ? 0.55 : 1); }
+  looksOf(rides).forEach(({ form }, i) => { const r = rides[i]!; m.at(r.at[0], 0, r.at[1], r.turn, () => STANDING[form]?.(m)); });
   if (slide) m.at(slide.x, 0, slide.z, slide.turn, () => {
     const { width, high, length } = STYLE.slide, back = -length / 2 + 2, top = high + 4.65;
     for (const s of [-1, 1]) {

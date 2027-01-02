@@ -1,0 +1,30 @@
+{
+  "note": "How the rides look. Themes are three paints each: the main one, the second and the trim. Names are the fair's own, by the kind of ride, for a tidy fair and for a run-down one. Near is the view height in metres from which on the fine forms show, on High and above. Patch is how many painted panels in ten were mended with another paint at a run-down fair, and out how many of ten lamps are out there.",
+  "near": 92,
+  "patch": 2,
+  "out": 4,
+  "apart": 60,
+  "themes": [
+    ["#c8402f", "#f6efdd", "#e2ad3a"], ["#2f7f86", "#f6efdd", "#d9743a"], ["#e0a92e", "#c8402f", "#f6efdd"], ["#3a72a8", "#f4d35e", "#f6efdd"], ["#7b5aa0", "#f2c1d3", "#f4d35e"],
+    ["#3f8a55", "#f6e9b8", "#c8402f"], ["#27407a", "#efc04a", "#d65f8a"], ["#d9743a", "#bfe3dc", "#24507a"], ["#c5467a", "#ffe6ec", "#2f9aa0"], ["#1d6f6a", "#ffd057", "#c8402f"]
+  ],
+  "names": {
+    "wheel": { "today": ["SUNFLOWER WHEEL"], "rundown": ["THE SQUEAKY WHEEL"] },
+    "tower": { "today": ["THE LONG WAY DOWN", "CELLAR DROP"], "rundown": ["THE LONG WAY DOWN", "CELLAR DROP"] },
+    "carousel": { "today": ["PAINTED PRANCERS", "GOLDEN GALLOP", "CLOVER CAROUSEL", "MORNING TROT"], "rundown": ["GRANDPA'S MERRY-GO-ROUND", "PONY CART CIRCLE", "THE OLD GALLOP", "MORNING TROT"] },
+    "swing": { "today": ["PRAIRIE SWINGS", "BOX KITE SOAR", "CLOUDLINE CRUISER", "WEATHERVANE WHIRL"], "rundown": ["PAINT CHIP SWINGS", "BOX KITE SOAR", "KETTLE SWINGS", "WEATHERVANE WHIRL"] },
+    "spinner": { "today": ["EIGHT LEG JIG", "STINGER SWIRL", "COMET CAGE", "THE SENTINEL"], "rundown": ["OLD IRON OCTOPUS", "THE RATTLETRAP", "HAY BALER", "BUMPY BARRELS"] },
+    "cups": { "today": ["DIZZY GRAVY BOATS", "PRAIRIE TWIRL", "TUMBLEWEED", "TEAPOT TANGLE"], "rundown": ["TIN CAN TWIRL", "KETTLE SPIN", "TUMBLEWEED", "TEAPOT TANGLE"] },
+    "loop": { "today": ["HOOP OF EMBERS", "CORKSCREW SKY"], "rundown": ["THE LOPSIDED LOOPER", "CORKSCREW SKY"] },
+    "funhouse": { "today": ["BOOGIE BARN", "TOPSY TURVY SHACK", "CREAKY MANOR"], "rundown": ["CROOKED HOUSE", "MIRROR SHACK", "SPOOKY SHED"] },
+    "ducks": { "today": ["PUDDLE DUCK BOATS", "DUCK POND PARADE"], "rundown": ["DUCK TUB FLOAT", "PUDDLE DUCK BOATS"] },
+    "planes": { "today": ["BABY BARNSTORMERS", "FLOPPY EAR FLYERS"], "rundown": ["JUNIOR JETS", "BABY BARNSTORMERS"] },
+    "trucks": { "today": ["TINY TILLER TRACTORS", "MUD BOG RIGS"], "rundown": ["LITTLE RED TRUCKS", "TINY TILLER TRACTORS"] }
+  },
+  "forms": { "spinner": ["spinner", "cups"], "small": ["ducks", "planes", "trucks"] },
+  "emblems": ["star", "sun", "diamond", "bolt"],
+  "colors": { "steel": "#e9e4d6", "iron": "#4a4f55", "dark": "#2b2d33", "deck": "#8d9196", "deckLight": "#a3a7aa", "gold": "#e9b84a", "cream": "#f6efdd", "mirror": "#cfe6ee", "glass": "#2f4450", "wood": "#a9773f", "woodLight": "#bd8c52", "patch": "#a9a08c", "bulb": "#f3e2b0", "dead": "#4a463c", "water": "#5fb4c9", "ember": "#f08a24", "flame": "#f7c33c" },
+  "horses": ["#f7f2e6", "#c98a55", "#4a4540", "#e9d9b8", "#9aa3ab"],
+  "saddles": ["#c8402f", "#2f7f86", "#e0a92e", "#7b5aa0"],
+  "entrance": { "high": 2.7, "post": 0.24, "sign": { "wide": 4.2, "high": 1.1 }, "exit": { "high": 2.35, "wide": 2.5, "sign": 0.5 }, "hut": { "along": 6.5, "in": 0.9, "wide": 1.1, "high": 2.2 } }
+}

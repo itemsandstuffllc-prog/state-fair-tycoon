@@ -39,6 +39,9 @@ export const EMPTY_LOT = { name: 'OPEN LOT', line: 'ROOM FOR A STAND' };
 /** The word on every side of a ticket booth between the rides. */
 export const TICKETS = 'TICKETS';
 
+/** The word over the opening by which riders leave a ride. */
+export const WAY_OUT = 'WAY OUT';
+
 /** What each difficulty level means, in a line under the choice. */
 export const LEVEL_LINES: Record<Level, string> = {
   easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',

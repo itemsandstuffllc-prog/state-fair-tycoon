@@ -459,10 +459,10 @@ export function hideGeometry(h: Hide): BufferGeometry {
 
 /** Turns sets of parts, one after another, into one piece of geometry for the mixed material. The words for a copy's own colours are kept as a mark on the corner. */
 export function kitGeometry(...kits: Parts[]): BufferGeometry {
-  const models = kits.flatMap((p) => [p.solid, p.glow, p.glass]), own = (c: string): number => (c === MAIN ? 4 : c === SECOND ? 8 : 0), parts = new Float32Array(models.reduce((n, m) => n + m.colors.length, 0));
+  const models = kits.flatMap((p) => [p.solid, p.glow, p.glass]), own = (c: string): number => (c.startsWith(MAIN) ? 4 : c.startsWith(SECOND) ? 8 : 0), parts = new Float32Array(models.reduce((n, m) => n + m.colors.length, 0));
   let i = 0;
   models.forEach((m, k) => { for (const c of m.colors) parts[i++] = own(c) + (k % 3); });
-  const g = geometryOf(models.map((m) => (m.colors.some(own) ? { points: m.points, colors: m.colors.map((c) => (own(c) ? '#ffffff' : c)) } : m)));
+  const g = geometryOf(models.map((m) => (m.colors.some(own) ? { points: m.points, colors: m.colors.map((c) => (own(c) ? c.includes('#') ? c.slice(c.indexOf('#')) : '#ffffff' : c)) } : m)));
   g.setAttribute('part', new BufferAttribute(parts, 1));
   return g;
 }
