@@ -19,7 +19,7 @@ import { inside } from '../../../src/grounds/shapes.ts';
 import { STYLE } from '../../../src/grounds/style.ts';
 import { CLIP_NAMES, PEOPLE, isChild } from '../../../src/people/library.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
-import { walks } from './grounds.ts';
+import { spotAt, walks } from './grounds.ts';
 
 const HOUR = DAY.secondsPerHour, GAP = CROWD.places.gap, seenAt = (x: number, z: number, height: number): Seen => ({ x, z, heading: 0.49, across: height * 0.8, along: height / 2 / Math.sin(0.698), height });
 const crowds = ((): HourCrowd[] => { const day = new DayController({ ...DEFAULT_SETTINGS, seed: 1, start: 'today' }); day.open(3); for (let h = 0; h < 14; h++) day.goTo(h + 1); return day.crowds; })();
@@ -31,7 +31,7 @@ const spots = (crowd: Crowd): Map<number, { x: number; z: number; speed: number;
 type Inner = { queues: Map<number, { line: Party[] }>; spot: Float32Array; goes: Float32Array; lined: Uint8Array; closeUp(q: unknown): void; now: number };
 
 describe('a line', () => {
-  const seen = seenAt(230, 70, 120), step = CROWD.line.step;
+  const seen = seenAt(...spotAt(230, 70), 120), step = CROWD.line.step;
   it('keeps everybody a place apart, in order, and never faster than a walk', () => {
     const crowd = start(), inner = crowd as unknown as Inner;
     let pairs = 0, steps = 0, fast = 0;
@@ -55,10 +55,11 @@ describe('a line', () => {
   it('lets nobody come into view on top of those ahead who have not moved up yet', () => {
     // The camera sees the head of a line and not its end, so that people come into view while the line moves up.
     let came = 0, late = 0, chained = 0;
-    for (const at of [[230, 40], [230, 100], [190, 70], [270, 70], [210, 50], [250, 90], [230, 55], [200, 90]] as const) {
+    for (const id of ['spinner-9', 'funhouse-26', 'loop-5', 'spinner-6', 'carousel-2', 'tower-1', 'swing-24']) {
+      const middle = walks.places.find((p) => p.kind === 'ride' && p.id === id)!.slots[8]!;
       const crowd = start(), inner = crowd as unknown as Inner;
       let before = new Set<number>();
-      run(crowd, 9.9, 10.7, seenAt(at[0], at[1], 60), () => {
+      run(crowd, 9.9, 10.7, seenAt(middle.x, middle.z, 60), () => {
         const now = spots(crowd);
         for (const [i, q] of inner.queues) q.line.flatMap((p) => p.row).forEach((f, k, folk) => {
           const a = folk[k - 1];
@@ -132,12 +133,12 @@ describe('walking round a line', () => {
     return { n, minutes: steps / 600 };
   };
   it('is what people do: next to nobody walks between two who wait', () => {
-    for (const seen of [seenAt(300, 190, 95), seenAt(-28, 50, 95), seenAt(-25, -715, 112)]) { const { n, minutes } = crossings(1, seen.z < -500 ? 0.3 : 9.9, seen.z < -500 ? 0.8 : 10.3, seen); expect(minutes).toBeGreaterThan(20); expect(n / minutes).toBeLessThan(0.15); }
+    for (const seen of [seenAt(...spotAt(300, 190), 95), seenAt(...spotAt(-28, 50), 95), seenAt(...spotAt(-25, -715), 112)]) { const { n, minutes } = crossings(1, seen.z < -500 ? 0.3 : 9.9, seen.z < -500 ? 0.8 : 10.3, seen); expect(minutes).toBeGreaterThan(20); expect(n / minutes).toBeLessThan(0.15); }
   }, 60_000);
   it('leaves nobody stuck: every way ends, and in a bounded time', () => {
     const crowd = start(), since = new Map<Party, { goal: number; at: number }>();
     let worst = 0, ways = 0;
-    run(crowd, 9.9, 11.5, seenAt(300, 190, 160), (hour) => { const now = hour * HOUR; for (const p of crowd.parties) { const s = since.get(p); if (p.doing !== 'walk') { if (s) ways++; since.delete(p); } else if (!s || s.goal !== p.goal) since.set(p, { goal: p.goal, at: now }); else worst = Math.max(worst, (now - s.at) - 60 - walks.farTo(p.goal)[p.knot]! / 0.7); } }, 0.2);
+    run(crowd, 9.9, 11.5, seenAt(...spotAt(300, 190), 160), (hour) => { const now = hour * HOUR; for (const p of crowd.parties) { const s = since.get(p); if (p.doing !== 'walk') { if (s) ways++; since.delete(p); } else if (!s || s.goal !== p.goal) since.set(p, { goal: p.goal, at: now }); else worst = Math.max(worst, (now - s.at) - 60 - walks.farTo(p.goal)[p.knot]! / 0.7); } }, 0.2);
     expect(ways).toBeGreaterThan(300);
     // The longest walk across the fair takes a few minutes. Nobody is much later than that.
     expect(worst).toBeLessThan(200);
@@ -145,7 +146,7 @@ describe('walking round a line', () => {
 });
 
 describe('the main gate', () => {
-  const seen = seenAt(-25, -715, 150), main = walks.doors.filter((d) => d.kind === 'gate' && d.file);
+  const seen = seenAt(...spotAt(-25, -715), 150), main = walks.doors.filter((d) => d.kind === 'gate' && d.file);
   it('has a file in every opening that the towers and booths leave, clear of both', () => {
     const { inner, ends, booths } = STYLE.gate, files = gateFiles();
     expect(files).toHaveLength(8); expect(main).toHaveLength(8);

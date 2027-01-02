@@ -64,17 +64,6 @@ function drawKinds(p: Parts, things: Things, kinds: readonly Prop[], worn: boole
   for (const kind of kinds) things[kind].forEach(({ x, z, turn, scale }: Copy, i) => p.solid.at(x, 0, z, turn, () => DRAW[kind](p.solid, { i, worn, next, tone: tone(FURNISH.fade * (0.6 + 0.6 * ((i * 7) % 10) / 10)) }), scale));
 }
 
-/** Draws the round planters at the foot of the street's lamps, each with seats round its wall. People walk round them, so every setting shows them. */
-export function drawIslands(p: Pick<Parts, 'solid'>, islands: readonly Point[], worn: boolean): void {
-  const { wall, high, seat, sides } = FURNISH.islands, m = p.solid, next = random(FURNISH.seed + 9), tone = (c: string): string => (worn ? mixColors(c, C.faded, FURNISH.fade) : c);
-  islands.forEach(([x, z], i) => m.at(x, 0, z, i, () => {
-    m.round(wall, wall, high, 0, 0, 0, tone(C.stone), sides); m.round(wall * 1.08, wall * 1.08, 0.1, 0, high, 0, tone(C.rim), sides); m.round(wall * 0.86, wall * 0.86, 0.02, 0, high + 0.1, 0, C.soil, sides);
-    for (let k = 0; k < 7; k++) { const a = k * 0.9 + i, r = wall * (0.42 + 0.22 * (k % 2)); if (worn && k % 3 === 1) continue; m.round(0.34, 0.16, 0.34 + next() * 0.2, Math.sin(a) * r, high + 0.1, Math.cos(a) * r, worn && k % 2 ? pick(C.tuft, k) : pick(C.leaf, k), 5); }
-    for (let k = 0; k < (worn ? 4 : 14); k++) { const a = next() * 6.28, r = wall * 0.78 * Math.sqrt(next()); m.box(0.17, 0.14, 0.17, Math.sin(a) * r, high + 0.42 + next() * 0.14, Math.cos(a) * r, tone(pick(C.bloom, i + (k >> 2)))); }
-    for (let k = 0; k < 4; k++) m.at(0, 0, 0, k * (Math.PI / 2), () => { if (worn && (k + i) % 5 === 0) return; m.box(1.7, 0.08, 0.42, 0, 0.44, seat, tone(C.wood)); for (const s of [-0.65, 0.65]) m.box(0.08, 0.44, 0.34, s, 0, seat, C.iron); });
-  }));
-}
-
 /** Draws the tables, the benches and the bins. */
 export const drawProps = (p: Parts, things: Things, worn: boolean): void => drawKinds(p, things, PLAIN, worn);
 

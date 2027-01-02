@@ -14,7 +14,7 @@ import type { Seen } from '../../../src/grounds/camera.ts';
 import { inside } from '../../../src/grounds/shapes.ts';
 import { PEOPLE, isChild } from '../../../src/people/library.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
-import { map, nearestThing, walks } from './grounds.ts';
+import { map, nearestThing, spotAt, walks } from './grounds.ts';
 
 const HOUR = DAY.secondsPerHour, sum = (list: readonly number[]): number => list.reduce((a, b) => a + b, 0);
 const seenAt = (x: number, z: number, height: number): Seen => ({ x, z, heading: 0.49, across: height * 0.8, along: (height / 2) / Math.sin(0.698), height });
@@ -83,7 +83,7 @@ describe('guests on a hot day', () => {
 describe('guests in the rain', () => {
   const bad = (crowd: Crowd): string[] => crowd.parties.filter((p) => p.zone >= 0 && crowd.waitsAbout(p) && !crowd.sheltered(p) && crowd.coverFor(p) >= 0).map((p) => `${p.busy} at ${p.x1.toFixed(0)},${p.z1.toFixed(0)}`);
   it('do not wait in the open while there is room under cover within reach', () => {
-    for (const [name, crowds, from, seen] of [['rain', rain, 4.2, null], ['rain in sight', rain, 4.2, seenAt(-10, 80, 112)], ['storm', storm, STORM + 0.1, seenAt(0, 0, 1900)]] as const) {
+    for (const [name, crowds, from, seen] of [['rain', rain, 4.2, null], ['rain in sight', rain, 4.2, seenAt(...spotAt(-10, 80), 112)], ['storm', storm, STORM + 0.1, seenAt(0, 0, 1900)]] as const) {
       const crowd = new Crowd(walks, 4000, 1);
       let under = 0, looked = 0;
       run(crowd, crowds, from, from + 0.7, seen, () => { looked++; under += folk(crowd.parties.filter((p) => crowd.waitsAbout(p) && crowd.sheltered(p))); if (looked % 9 === 0) expect(bad(crowd), name).toEqual([]); }, 0.6);
@@ -106,7 +106,7 @@ describe('guests in the rain', () => {
     expect(meant(hot, 'stand', 0)).toBeGreaterThan(meant(mild(hot), 'stand', 0));
   }, 60_000);
   it('hold up umbrellas only in the rain and only in the open', () => {
-    const seen = seenAt(-10, 80, 60), up = (crowds: readonly HourCrowd[], from: number): number => { const crowd = new Crowd(walks, 6000, 1); run(crowd, crowds, from, from + 0.3, seen); const f = crowd.show(seen); return [...f.brolly.subarray(0, f.count)].filter((b) => b > 0).length / f.count; };
+    const seen = seenAt(...spotAt(-10, 80), 60), up = (crowds: readonly HourCrowd[], from: number): number => { const crowd = new Crowd(walks, 6000, 1); run(crowd, crowds, from, from + 0.3, seen); const f = crowd.show(seen); return [...f.brolly.subarray(0, f.count)].filter((b) => b > 0).length / f.count; };
     expect(up(hot, 4.2)).toBe(0);
     expect(up(rain, 4.2)).toBeGreaterThan(CROWD.cover.umbrella.share * 0.5);
     expect(up(rain, 4.2)).toBeLessThan(CROWD.cover.umbrella.share * 1.25);

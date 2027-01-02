@@ -1,3 +1,4 @@
+import { standsIn } from '../crowd/ground.ts';
 import { CROWD } from '../crowd/settings.ts';
 import type { Place, Slot, Walks } from '../crowd/walk.ts';
 import { FURNISH, Quiet, standIn } from './furnish.ts';
@@ -7,7 +8,7 @@ import type { Copy, Ride } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
 import data from './midway.json';
 import { inside, nearestOn, random, turnTo } from './shapes.ts';
-import { STYLE } from './style.ts';
+import { STANDS, STYLE } from './style.ts';
 
 // The low fences round the rides and the ticket booths between them: where they stand, and the way of the riders through the openings. How they look is in midway-draw.ts.
 // A fence stands on the edge of the ground that a ride has always kept for itself, so the crowd's ways and the rides' lines stay where they were.
@@ -82,6 +83,9 @@ export function fenceRides(map: GroundsMap, walks: Walks): void {
   furnitureOf(map).rides.forEach((ride, i) => { const place = walks.places.find((p) => p.kind === 'ride' && p.id === `${ride.kind}-${i}`); if (place) place.rail = railFor(i, ride, place, walks, own, slots); });
 }
 
+/** The lots with no stand on them yet, with the ground that stays free there. */
+export const emptyLots = (map: GroundsMap, walks: Walks): { x: number; z: number; r: number }[] => standsIn(map).flatMap((s) => (walks.gradeOf(s.index) === null ? [{ x: s.x, z: s.z, r: FURNISH.offLot * (s.scale / STANDS.scale) }] : []));
+
 /** Every fence round a ride. */
 export const railsOf = (walks: Walks): Rail[] => walks.places.flatMap((p) => (p.rail ? [p.rail] : []));
 
@@ -105,24 +109,24 @@ export function leaving(ring: Ring, [x, z]: Point, mine: number, many: number): 
 
 /** Places the ticket booths and tells the crowd of them: in the open between the rides, near where a line goes in, and never where anybody walks or waits. The same fair always gives the same places. */
 function ticketBooths(map: GroundsMap, walks: Walks): Copy[] {
-  const { areas, room, apart, off, side, tries } = data.booths, quiet = new Quiet(walks, map, CROWD.ground.body), next = random(data.seed), rails = railsOf(walks), booths: Copy[] = [], between = ([a, b]: readonly number[]): number => a! + next() * (b! - a!);
+  const { areas, room, apart, off, side, tries } = data.booths, quiet = new Quiet(walks, map, CROWD.ground.body), next = random(data.seed), rails = railsOf(walks), empty = emptyLots(map, walks), booths: Copy[] = [], between = ([a, b]: readonly number[]): number => a! + next() * (b! - a!);
   for (const area of map.rideAreas) {
     const rides = rails.flatMap((q) => (q.ring && inside(q.ring.at, area.polygon) ? [q.ring] : [])), most = booths.length + ((areas as Record<string, number>)[area.id] ?? 0);
     for (let t = 0; rides.length && booths.length < most && t < tries; t++) {
       const { at, r, from, to } = rides[t % rides.length]!, p = round(at, r + between(off), from - Math.sign(to) * between(side));
-      if (inside(p, area.polygon) && quiet.free(p, room) && !booths.some((b) => Math.hypot(b.x - p[0], b.z - p[1]) < apart)) booths.push({ x: p[0], z: p[1], turn: 0 });
+      if (inside(p, area.polygon) && quiet.free(p, room) && !empty.some((q) => Math.hypot(q.x - p[0], q.z - p[1]) < q.r + room) && !booths.some((b) => Math.hypot(b.x - p[0], b.z - p[1]) < apart)) booths.push({ x: p[0], z: p[1], turn: 0 });
     }
   }
   for (const b of booths) walks.ground.stand([b.x, b.z], room);
   return booths;
 }
 
-/** Adds more of the benches, tables, flower boxes and bins, close round each fence, so that the ground by the rides is no bare asphalt. A seat looks at its ride. They keep to where nobody walks, like the rest of the furniture, and a worn fair has half of them. */
+/** Adds more of the benches, tables, flower boxes and bins, close round each fence, so that the ground by the rides is no bare asphalt. A seat looks at its ride. They keep to where nobody walks, like the rest of the furniture, and at a worn fair every other ride has them. */
 function rideCorners(map: GroundsMap, walks: Walks, booths: readonly Copy[], things: Things, worn: boolean): void {
-  const { off, tries, gap, ...many } = data.corners, quiet = new Quiet(walks, map, CROWD.ground.body), next = random(data.seed + 3), all: { x: number; z: number; r: number }[] = booths.map((b) => ({ ...b, r: data.booths.room }));
-  for (const { ring } of railsOf(walks)) if (ring) for (const kind of Object.keys(many) as (keyof typeof many)[]) {
+  const { off, tries, gap, ...many } = data.corners, quiet = new Quiet(walks, map, CROWD.ground.body), next = random(data.seed + 3), all: { x: number; z: number; r: number }[] = [...emptyLots(map, walks), ...booths.map((b) => ({ ...b, r: data.booths.room }))];
+  for (const [i, { ring }] of railsOf(walks).entries()) if (ring && !(worn && i % 2)) for (const kind of Object.keys(many) as (keyof typeof many)[]) {
     const { room } = FURNISH.kinds[kind];
-    for (let n = 0, t = 0; n < (worn ? Math.floor(many[kind] / 2) : many[kind]) && t < tries; t++) {
+    for (let n = 0, t = 0; n < many[kind] && t < tries; t++) {
       const a = next() * 2 * Math.PI, [x, z] = round(ring.at, ring.r + off[0]! + room + next() * (off[1]! - off[0]!), a);
       if (!quiet.free([x, z], room) || all.some((q) => Math.hypot(q.x - x, q.z - z) < q.r + room + gap)) continue;
       things[kind].push({ x, z, turn: a + Math.PI }); all.push({ x, z, r: room }); n++;

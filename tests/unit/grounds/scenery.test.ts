@@ -16,9 +16,10 @@ import type { Seen } from '../../../src/grounds/camera.ts';
 import { Quiet, furnish, hang, standIn } from '../../../src/grounds/furnish.ts';
 import type { Prop } from '../../../src/grounds/furnish.ts';
 import { SURFACE, groundLayers } from '../../../src/grounds/ground.ts';
-import { furnitureOf, islandsOf, standsOf } from '../../../src/grounds/layout.ts';
+import { furnitureOf, standsOf } from '../../../src/grounds/layout.ts';
+import { standsIn } from '../../../src/crowd/ground.ts';
 import type { Point } from '../../../src/grounds/map.ts';
-import { PLAIN, SMALL, drawFine, drawIslands, drawProps, spanLights } from '../../../src/grounds/props.ts';
+import { PLAIN, SMALL, drawFine, drawProps, spanLights } from '../../../src/grounds/props.ts';
 import { closed, inside, nearestOn } from '../../../src/grounds/shapes.ts';
 import { paintsOf } from '../../../src/grounds/signs.ts';
 import { boardOn, drawMats, drawStands, gradesOn } from '../../../src/grounds/stands.ts';
@@ -27,7 +28,7 @@ import { STANDS, STYLE } from '../../../src/grounds/style.ts';
 import { crackPicture, flawsOf, lotsWorn, padsOf, tracksOf, tread, wearField, withFlaws } from '../../../src/grounds/wear.ts';
 import { EMPTY_LOT } from '../../../src/labels.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
-import { map } from '../crowd/grounds.ts';
+import { map, spotAt } from '../crowd/grounds.ts';
 
 const kinds = Object.keys(furnishing.kinds) as Prop[];
 /** A fair as the page opens it: its stands, its network and all that is laid and stood between them. */
@@ -67,12 +68,13 @@ describe('what stands between the stands', () => {
     }
   }, 120_000);
   it.each([['today', 1], ['today', 6], ['rundown', 9]] as const)('is not walked through by anybody in a played hour: %s, crowd %i', (start, seed) => {
-    const { day, walks, plan } = start === 'today' ? today : run, hour = DAY.secondsPerHour, crowd = new Crowd(walks, 6000, seed), view: Seen = { x: -10, z: 80, heading: 0.49, across: 420, along: 420, height: 420 };
+    const { day, walks, plan } = start === 'today' ? today : run, hour = DAY.secondsPerHour, crowd = new Crowd(walks, 6000, seed), [x, z] = spotAt(-10, 80), view: Seen = { x, z, heading: 0.49, across: 420, along: 420, height: 420 };
     day.open(3); for (let h = 0; h < 5; h++) day.goTo(h + 1);
     const bins = new Map<string, [number, number, number][]>();
     for (const k of [...PLAIN, 'planter', 'crates', 'bales'] as const) for (const { x, z } of plan.things[k]) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const key = `${Math.floor(x / 4) + i},${Math.floor(z / 4) + j}`; bins.set(key, [...(bins.get(key) ?? []), [x, z, furnishing.kinds[k].room]]); }
     let seen = 0, hit = 0;
-    for (let t = 4 * hour; t < 5 * hour; t += hour / 40) { crowd.advance(t / hour, day.crowds.slice(0, 5), view); const { pose, count } = crowd.show(view); for (let i = 0; i < count; i++) { const u = pose[i * 4]!, v = pose[i * 4 + 1]!; seen++; for (const [x, z, r] of bins.get(`${Math.floor(u / 4)},${Math.floor(v / 4)}`) ?? []) if (Math.hypot(u - x, v - z) < r * 0.8) hit++; } }
+    // In steps of half a second, since figures that go two seconds in one step cut corners that nobody cuts on the page.
+    for (let t = 4 * hour; t < 5 * hour; t += 0.5) { crowd.advance(t / hour, day.crowds.slice(0, 5), view); const { pose, count } = crowd.show(view); for (let i = 0; i < count; i++) { const u = pose[i * 4]!, v = pose[i * 4 + 1]!; seen++; for (const [x, z, r] of bins.get(`${Math.floor(u / 4)},${Math.floor(v / 4)}`) ?? []) if (Math.hypot(u - x, v - z) < r * 0.8) hit++; } }
     expect(seen).toBeGreaterThan(10000); expect(hit).toBe(0);
   }, 120_000);
   it('is the same every time the same fair is opened', () => {
@@ -90,11 +92,12 @@ describe('what stands between the stands', () => {
     for (const { plan, lamps, worn } of both) { const lights = spanLights(plan, lamps, worn); expect(lights.length).toBeGreaterThan(50); for (const { at } of lights) expect(plan.spans.some((s) => !s.cloth && nearestOn(at, [lamps[s.from]!, lamps[s.to]!]).distance < 0.01)).toBe(true); }
     expect(spanLights(undefined, [], false)).toEqual([]);
   });
-  it('puts round planters at lamps of the food street, where the crowd walks round them', () => {
-    const islands = islandsOf(map), rounds = solidsOf(map).rounds.filter((r) => r.what === 'island');
-    expect(islands.length).toBeGreaterThan(8); expect(rounds.map((r) => r.at)).toEqual(islands);
-    for (const q of islands) { expect(inside(q, map.foodSpine.polygon)).toBe(true); expect(furnitureOf(map).lamps).toContainEqual(q); expect(nearestOn(q, closed(map.foodSpine.polygon)).distance).toBeGreaterThanOrEqual(furnishing.islands.room); for (const w of [run.walks, today.walks]) expect(w.ground.roomAt(q[0] + 1, q[1])).toBe(0); }
-    expect(furnishing.islands.seat + 0.21).toBeLessThan(furnishing.islands.room);
+  it('leave the middle of the food street to its lawns: no lamp, table, bench or planter stands there', () => {
+    const { polygon, line } = map.foodSpine, stands = standsIn(map);
+    for (const { plan, lamps } of both) {
+      for (const l of lamps) if (inside(l, polygon)) expect(nearestOn(l, line).distance).toBeGreaterThanOrEqual(STYLE.lamps.street);
+      for (const k of kinds) if (furnishing.kinds[k].solid) for (const t of plan.things[k]) if (inside([t.x, t.z], polygon)) expect(Math.min(...stands.map((s) => Math.hypot(s.x - t.x, s.z - t.z))), k).toBeLessThan(furnishing.street);
+    }
   });
 });
 
@@ -112,8 +115,6 @@ describe('what each level of graphics shows', () => {
     }
     // One mesh for the things and one for the bulbs: two more draw calls, whatever their number, and one for the lobes of the trees.
     expect(worldCode.slice(worldCode.indexOf('  settle('), worldCode.indexOf('  /** Sets how much detail')).match(/this\.add\(/g)).toHaveLength(2);
-    // What every level draws: the boards, the mats, the islands and the roofs' seams.
-    expect(size(drawn((p) => drawIslands(p, islandsOf(map), false)))).toBeLessThan(12_000);
   });
 });
 

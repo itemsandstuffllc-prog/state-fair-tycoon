@@ -1,7 +1,7 @@
 import type { Ground } from '../crowd/ground.ts';
 import type { Walks } from '../crowd/walk.ts';
 import data from './furnish.json';
-import { furnitureOf, trolleyRoute } from './layout.ts';
+import { trolleyRoute } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
 import { closed, inside, lengthOf, nearestOn, outward, pointAlong, random, turnTo } from './shapes.ts';
@@ -94,17 +94,14 @@ export function furnish(map: GroundsMap, walks: Walks, body: number, worn: boole
   const byWall = (off: readonly number[]): Copy => { const line = one(walls), { at, along } = pointAlong(line, next() * lengthOf(line)), far = between(off); return { x: at[0] - along[1] * far, z: at[1] + along[0] * far, turn: turnTo([-along[1], along[0]]) }; };
   /** A spot round a lot, in the lot's own terms. */
   const byLot = (wide: readonly number[], deep: readonly number[]): Copy => { const l = one(lots), k = l.scale ?? 1, u = between(wide) * side() * k, v = between(deep) * k, c = Math.cos(l.turn), s = Math.sin(l.turn); return { x: l.x + u * c + v * s, z: l.z - u * s + v * c, turn: l.turn }; };
-  const street = map.foodSpine.polygon, xs = street.map((p) => p[0]), zs = street.map((p) => p[1]);
-  const onStreet = (): Copy => ({ x: between([Math.min(...xs), Math.max(...xs)]), z: between([Math.min(...zs), Math.max(...zs)]), turn: next() * 6.28 });
-  /** A spot on the asphalt between the rides, which looks at the nearest ride. */
-  const rides = furnitureOf(map).rides;
-  const byRide = (off: readonly number[]): Copy => { const r = one(rides), a = next() * 6.28, far = (STYLE.rideRoom as Record<string, number>)[r.kind]! + between(off); return { x: r.at[0] + Math.sin(a) * far, z: r.at[1] + Math.cos(a) * far, turn: a + Math.PI }; };
+  /** The middle of the food street is left to its lawns, which have seats and flowers of their own (see midway-fill.ts). */
+  const lawns = (p: Point): boolean => inside(p, map.foodSpine.polygon) && !lots.some((l) => Math.hypot(l.x - p[0], l.z - p[1]) < data.street);
   const barns = map.buildings.filter((b) => b.kind === 'barn').map((b) => closed(outward(b.polygon)));
   const from: Record<Prop, () => Copy> = {
-    table: () => { const k = next(); return k < 0.4 ? onStreet() : k < 0.58 ? byLot([5.8, 9], [-4, 2]) : k < 0.8 ? byRide(F.ride) : byWay(F.lawn); },
-    bench: () => { const k = next(); if (k > 0.2) return k < 0.45 ? byRide(F.ride) : k < 0.9 ? byWay(F.side) : byWall([1, 1.6]); const s = onStreet(), { at } = nearestOn([s.x, s.z], map.foodSpine.line); return { ...s, turn: turnTo([at[0] - s.x, at[1] - s.z]) }; },
-    bin: () => { const k = next(); return k < 0.3 ? byLot([5.2, 6.4], [0, 4]) : k < 0.5 ? byRide(F.ride) : byWay(F.side); },
-    planter: () => { const k = next(); return k < 0.25 ? byWall([1, 1.8]) : k < 0.7 ? byRide(F.ride) : byWay(F.side); },
+    table: () => { const k = next(); return k < 0.3 ? byLot([5.8, 9], [-4, 2]) : byWay(F.lawn); },
+    bench: () => { const k = next(); return k < 0.85 ? byWay(F.side) : byWall([1, 1.6]); },
+    bin: () => { const k = next(); return k < 0.4 ? byLot([5.2, 6.4], [0, 4]) : byWay(F.side); },
+    planter: () => { const k = next(); return k < 0.45 ? byWall([1, 1.8]) : byWay(F.side); },
     crates: () => byLot([0, 4], [-5.6, -4]),
     bales: () => { const line = one(barns), { at, along } = pointAlong(line, next() * lengthOf(line)), far = between([1, 2]); return { x: at[0] - along[1] * far, z: at[1] + along[0] * far, turn: next() * 3 }; },
     pallet: () => (next() < 0.5 ? byWall([1.2, 3]) : byLot([0, 6.5], [-6, -3.6])),
@@ -123,7 +120,7 @@ export function furnish(map: GroundsMap, walks: Walks, body: number, worn: boole
       let good = within(p);
       for (let i = -1; i <= 1 && good; i++) for (let j = -1; j <= 1 && good; j++) for (const q of own.get((a + i) * 65536 + b + j) ?? []) if (Math.hypot(q.x - at.x, q.z - at.z) < gap) good = false;
       // An empty lot stays empty, but for its weeds.
-      if (!good || (kind !== 'weeds' && open.some((l) => Math.hypot(l.x - at.x, l.z - at.z) < data.offLot * (l.scale ?? 1))) || !apart(at.x, at.z, room) || atCounter(p) || !quiet.free(p, room)) continue;
+      if (!good || (kind !== 'weeds' && open.some((l) => Math.hypot(l.x - at.x, l.z - at.z) < data.offLot * (l.scale ?? 1))) || !apart(at.x, at.z, room) || atCounter(p) || (kinds[kind].solid && lawns(p)) || !quiet.free(p, room)) continue;
       const copy = { ...at, turn: at.turn + (next() - 0.5) * 0.2, scale: 0.92 + next() * 0.16 };
       list.push(copy);
       own.set(a * 65536 + b, [...(own.get(a * 65536 + b) ?? []), copy]);

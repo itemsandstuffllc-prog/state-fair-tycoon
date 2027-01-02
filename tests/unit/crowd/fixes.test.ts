@@ -20,7 +20,7 @@ import { PEOPLE, isChild } from '../../../src/people/library.ts';
 import { CROWD as SET } from '../../../src/people/settings.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 import type { Settings } from '../../../src/settings.ts';
-import { map, walks } from './grounds.ts';
+import { map, spotAt, walks } from './grounds.ts';
 
 const HOUR = DAY.secondsPerHour, GAP = CROWD.places.gap, seenAt = (x: number, z: number, height: number): Seen => ({ x, z, heading: 0.49, across: height * 0.8, along: height / 2 / Math.sin(0.698), height });
 const crowdsOf = (start: Settings['start'], order?: (d: DayController) => void): HourCrowd[] => { const day = new DayController({ ...DEFAULT_SETTINGS, seed: 1, start }); day.open(3); order?.(day); for (let h = 0; h < 14; h++) day.goTo(h + 1); return day.crowds; };
@@ -63,7 +63,7 @@ describe('nobody walks through a line', () => {
     expect(out === null || out[0] <= -0.1).toBe(true);
   });
   it('on the food street at noon and at the midway in the evening', () => {
-    for (const [crowds, from, seen] of [[saturday, 3.4, seenAt(-60, 170, 150)], [evening, 10.3, seenAt(320, 60, 150)]] as const) {
+    for (const [crowds, from, seen] of [[saturday, 3.4, seenAt(...spotAt(-60, 170), 150)], [evening, 10.3, seenAt(...spotAt(320, 60), 150)]] as const) {
       const crowd = start(), inner = crowd as unknown as Inner;
       let old = new Map<number, Point>(), through = 0, steps = 0, waiting = 0;
       run(crowd, crowds, from, from + 0.6, seen, () => {
@@ -112,12 +112,13 @@ describe('passers-by keep their spacing', () => {
   };
   it('do not bunch on the food street or at the midway at a busy hour', () => {
     // Before this was fixed the middle one was 17 to 19 on the street and 10 at the midway, and the largest 29 to 38 and 20. Three crowds of each, since the largest knot of one hangs on a moment.
-    const street = [1, 2, 3].map((seed) => knots(seed, saturday, 3.3, seenAt(-10, 80, 150))), midway = [1, 2, 3].map((seed) => knots(seed, evening, 10.3, seenAt(320, 60, 150))), mean = (list: number[][], of: (l: number[]) => number): number => list.reduce((n, l) => n + of(l), 0) / list.length, middle = (l: number[]): number => l[l.length >> 1]!, largest = (l: number[]): number => l.at(-1)!;
+    const street = [1, 2, 3].map((seed) => knots(seed, saturday, 3.3, seenAt(...spotAt(-10, 80), 150))), midway = [1, 2, 3].map((seed) => knots(seed, evening, 10.3, seenAt(...spotAt(320, 60), 150))), mean = (list: number[][], of: (l: number[]) => number): number => list.reduce((n, l) => n + of(l), 0) / list.length, middle = (l: number[]): number => l[l.length >> 1]!, largest = (l: number[]): number => l.at(-1)!;
     expect(mean(street, middle)).toBeLessThanOrEqual(13); expect(mean(street, largest)).toBeLessThanOrEqual(26);
-    expect(mean(midway, middle)).toBeLessThanOrEqual(9); expect(mean(midway, largest)).toBeLessThanOrEqual(16);
+    // On the closer map the same people stand on less than half the ground, and the way in between two stands of the avenue is half as wide. The midway's knots are larger for it: 11 and 15 to 27, where the wide map had up to 9 and 16.
+    expect(mean(midway, middle)).toBeLessThanOrEqual(12); expect(mean(midway, largest)).toBeLessThanOrEqual(28);
   }, 180_000);
   it('go on with their party when it does: nobody stays behind where it stood and talked', () => {
-    const crowd = start(), seen = seenAt(-10, 80, 150);
+    const crowd = start(), seen = seenAt(...spotAt(-10, 80), 150);
     let far = 0, all = 0;
     run(crowd, saturday, 3.3, 3.8, seen, () => { const now = spots(crowd); for (const p of crowd.parties) if (p.doing === 'walk' && p.t0 < (crowd as unknown as { now: number }).now - 3) { const list = p.folk.flatMap((f) => (now.has(f) ? [now.get(f)!] : [])); for (const a of list) { all++; if (Math.hypot(a[0] - list[0]![0], a[1] - list[0]![1]) > 8 || Math.hypot(a[0] - p.x0, a[1] - p.z0) > Math.hypot(p.x1 - p.x0, p.z1 - p.z0) + 14) far++; } } }, 0.2);
     expect(all).toBeGreaterThan(10_000); expect(far / all).toBeLessThan(0.002);
@@ -130,7 +131,7 @@ describe('the main gate', () => {
     // A file lets some thirty parties through in this half hour of one crowd, so it takes several to tell the files apart from chance.
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const crowd = start(seed), was = new Map<Party, number>();
-      run(crowd, saturday, 0.02, 1, seenAt(-25, -715, 150), (hour) => { for (const p of crowd.parties) { const i = p.place?.kind === 'entry' && p.doing === 'line' ? files.findIndex((d) => walks.places[d.file!.entry] === p.place) : -1, old = was.get(p); if (hour > 0.5 && old !== undefined && old !== i) through[old]! += p.folk.length; if (i >= 0) was.set(p, i); else was.delete(p); } }, 0.2);
+      run(crowd, saturday, 0.02, 1, seenAt(...spotAt(-25, -715), 150), (hour) => { for (const p of crowd.parties) { const i = p.place?.kind === 'entry' && p.doing === 'line' ? files.findIndex((d) => walks.places[d.file!.entry] === p.place) : -1, old = was.get(p); if (hour > 0.5 && old !== undefined && old !== i) through[old]! += p.folk.length; if (i >= 0) was.set(p, i); else was.delete(p); } }, 0.2);
     }
     const all = through.reduce((a, b) => a + b, 0), even = 1 / files.length;
     expect(all).toBeGreaterThan(1600);
