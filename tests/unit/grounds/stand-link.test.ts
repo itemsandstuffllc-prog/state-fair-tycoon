@@ -249,6 +249,16 @@ describe('the wait for the grounds', () => {
   });
 });
 
+describe('the grounds while the people are still on their way', () => {
+  it('are not drawn half done, and the picture of the gate stays', async () => {
+    // Pictures that never come.
+    vi.stubGlobal('Image', class { decode(): Promise<void> { return new Promise(() => {}); } });
+    const { page, picture } = await arrive(`?${FAIR}&people=low&guests=realistic`);
+    picture(); picture();
+    expect(drawn.views).toEqual([]); expect(page.get('wait').classList.contains('gone')).toBe(false);
+  });
+});
+
 describe('the grounds page where the 3D view cannot start', () => {
   it('says so, and the day still runs to its end', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});

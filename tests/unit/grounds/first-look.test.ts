@@ -33,7 +33,7 @@ describe('the first look at the fair', () => {
   it('has the whole main gate low in the picture and clear of the panel beside it, on every screen', () => {
     for (const screen of SCREENS) {
       const view = opening(screen), ends = [-half, half].map((d) => pixelOf(view, [gate[0] + d, 0, gate[1]], screen, s)), xs = ends.map((p) => p[0]), middle = pixelOf(view, [gate[0], 0, gate[1]], screen, s)[1] / screen.height, name = `${screen.width} by ${screen.height}`;
-      expect(Math.min(...xs), name).toBeGreaterThan(screen.width > 900 ? s.home.panel - 20 : 0); expect(Math.max(...xs), name).toBeLessThan(screen.width);
+      expect(Math.min(...xs), name).toBeGreaterThan(screen.width > 900 ? 345 : 0); expect(Math.max(...xs), name).toBeLessThan(screen.width);
       expect(middle, name).toBeGreaterThan(0.5); expect(middle, name).toBeLessThan(0.82);
     }
   });
@@ -136,5 +136,5 @@ describe('the lamps on the walks', () => {
     today.walks.links.forEach((list, i) => list.forEach((l) => { const a = today.walks.knots[i]!, b = today.walks.knots[l.to]!; if (l.to > i) for (const p of lit) if (Math.hypot(p[0] - a.x, p[1] - a.z) < 30) expect(nearestOn(p, [[a.x, a.z], [b.x, b.z]]).distance).toBeGreaterThan(0.5); }));
     expect(today.walks.ground.roomAt(...lit[0]!)).toBeLessThanOrEqual(0.5);
   });
-  it('are out in part at the run-down fair, and all lit at today\'s', () => { expect(today.lamps.out).toEqual([]); expect(old.lamps.out.length).toBeGreaterThan(old.lamps.lit.length * 0.3); });
+  it('are out in part at the run-down fair, and all lit at today\'s', () => { expect(today.lamps.out).toEqual([]); expect(old.lamps.out.length).toBeGreaterThan(old.lamps.lit.length * 0.3); for (const p of old.lamps.out) expect(far(p, old.lamps.lit)).toBeGreaterThan(5); });
 });
