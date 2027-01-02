@@ -148,6 +148,8 @@ High and Medium add fuller oak, maple, birch and spruce.
 
 **Rule: flat-shaded shapes with a clear roof, contrasting trim and a few big details that read from above.** One vertex-coloured model builder (`Build`) makes them all. Finish all four sides.
 
+**Rule: no roof hides the fair.** When the view comes close over a building that guests can enter, its roof fades and its walls stay, cut level with a pale top edge. Inside stands only what the simulation or the map says is there: the let booths in their category's colour, chalk lines for the empty ones, the stands of the food court, the seats sold at tonight's concert, and the guests who are in there. The rest is plain furniture that tells what sort of hall it is, with no number, name or show that the game does not have. The colours and measures are in `insides.json`. One building is open at a time.
+
 ### Main gate (`gate`, `gateState`, `GATE`)
 
 **Rule: grand, and guests pass through it.** "the enterance needs to be more grand... guest can walk through the letters and have the ticketing booths". In the test, guests walk under letters that stand on the canopy.
