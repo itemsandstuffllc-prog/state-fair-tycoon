@@ -106,7 +106,7 @@ describe('the cars on the car parks', () => {
     cars.show(at(gate[0], gate[1], 900), 1, true); expect(drawn()).toBe(stalls.length);
     const plain = corners(); expect(plain.every((n) => n < 130)).toBe(true);
     cars.show(at(gate[0], gate[1], 900), 0.5, true); expect(drawn()).toBe(cars.parked(0.5));
-    cars.show(at(gate[0], gate[1], 100), 1, false); expect(corners()).toEqual(plain);
+    cars.show(at(gate[0], gate[1], 100), 1, false); corners().forEach((n, i) => expect(n).toBeLessThan(plain[i]!));
     for (const kind of ['car', 'pickup', 'bus'] as const) expect(parkedShape(kind).model.triangles).toBeLessThan(75);
   });
 });

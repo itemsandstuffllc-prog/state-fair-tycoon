@@ -404,7 +404,7 @@ export class World {
     this.warm();
   }
 
-  /** Puts up the scenery between the rides. Every level shows what the crowd walks round, in its plain form, the trees, the grass and the paths; medium and high show the rest of it. The page calls it once, after the fences. */
+  /** Puts up the scenery between the rides. Every level shows what the crowd walks round, in its plain form, the trees and the grass; medium and high show the rest of it and the paths. The page calls it once, after the fences. */
   dress(fill: Fill, cuts: readonly (readonly [Point, Point])[] = [], more?: Garlands, last: { trees: readonly Copy[]; lamps: WalkLamps } = { trees: [], lamps: { lit: [], out: [] } }): void {
     const plain = newParts(), fine = newParts(), { worn } = this.scenery, paths = pathLayer(fill, worn);
     drawFillPlain(plain, fill, worn);
@@ -514,6 +514,7 @@ export class World {
     const { props, large } = this.things;
     if (props) { props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large); }
     for (const mesh of this.things.fine) mesh.visible = detail > 1;
+    if (this.fill) this.fill.ground.visible = detail > 0;
     if (this.fill) this.fill.kit.geometry.setDrawRange(0, detail > 1 ? Infinity : detail ? this.fill.medium : this.fill.large);
     shared.fine.value = detail > 0 ? 1 : 0;
     this.extras = extrasOf(detail, this.switches, this.deepest);

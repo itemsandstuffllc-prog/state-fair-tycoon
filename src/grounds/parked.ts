@@ -64,11 +64,11 @@ export function stallsOfLots(map: GroundsMap, walks: Walks): Stall[] {
   return list.sort((a, b) => a.rank - b.rank).map(({ rank: _, ...s }) => s);
 }
 
-/** The body of a car, a pickup or a bus, front toward +z. The paint is white and takes the colour of each copy. What comes after `plain` corners is only worth drawing close up. */
-export function parkedShape(kind: Parked): { model: Model; plain: number } {
+/** The body of a car, a pickup or a bus, front toward +z. The paint is white and takes the colour of each copy. What comes after `least` corners is only for the levels above Low, and what comes after `plain` is only worth drawing close up. */
+export function parkedShape(kind: Parked): { model: Model; least: number; plain: number } {
   const m = new Model(), { glass, tyre, light, back, shade, bed } = data.colors, W = '#ffffff', [wide, long] = kind === 'bus' ? [2.4, 9.8] : kind === 'pickup' ? [1.9, 5] : [1.8, 4.4];
-  // The dark under it holds it to the ground, where there is no room in the picture for a shadow of its own.
-  m.sheet([[-wide / 2 - 0.16, -long / 2 - 0.14], [wide / 2 + 0.16, -long / 2 - 0.14], [wide / 2 + 0.16, long / 2 + 0.14], [-wide / 2 - 0.16, long / 2 + 0.14]], 0.03, shade);
+  /** The dark under it holds it to the ground, where there is no room in the picture for a shadow of its own. */
+  const under = (): void => m.sheet([[-wide / 2 - 0.16, -long / 2 - 0.14], [wide / 2 + 0.16, -long / 2 - 0.14], [wide / 2 + 0.16, long / 2 + 0.14], [-wide / 2 - 0.16, long / 2 + 0.14]], 0.03, shade);
   const cab = (z: number, d: number, y: number, h: number, lean: number): void => {
     const a = d / 2, b = a - lean, w = wide / 2 - 0.06, v = w - 0.16, low = (x: number, k: number): [number, number, number] => [x, y, z + k], top = (x: number, k: number): [number, number, number] => [x, y + h, z + k];
     m.quad(low(-w, a), low(w, a), top(v, b), top(-v, b), glass); m.quad(low(w, -a), low(-w, -a), top(-v, -b), top(v, -b), glass);
@@ -78,16 +78,18 @@ export function parkedShape(kind: Parked): { model: Model; plain: number } {
   if (kind === 'bus') { m.box(wide, 1.25, long, 0, 0.4, 0, W); m.box(wide - 0.06, 0.95, long - 0.12, 0, 1.65, 0, glass); m.box(wide, 0.35, long, 0, 2.6, 0, W); }
   else if (kind === 'pickup') { m.box(wide, 0.72, long, 0, 0.35, 0, W); cab(0.35, 1.9, 1.07, 0.68, 0.3); m.sheet([[-0.8, -2.4], [0.8, -2.4], [0.8, -0.7], [-0.8, -0.7]], 1.085, bed); }
   else { m.box(wide, 0.62, long, 0, 0.3, 0, W); cab(-0.2, 2.5, 0.92, 0.56, 0.5); }
+  const least = m.colors.length;
+  under();
   const plain = m.colors.length, axle = long / 2 - (kind === 'bus' ? 2 : 0.85), high = kind === 'bus' ? 0.95 : kind === 'pickup' ? 0.78 : 0.66;
   for (const z of [-axle, axle]) m.box(wide + 0.06, high, kind === 'bus' ? 0.95 : 0.66, 0, 0, z, tyre);
   for (const x of [-1, 1]) for (const [z, color] of [[long / 2 + 0.01, light], [-long / 2 - 0.01, back]] as const) { const u = (wide / 2 - 0.25) * x, y = kind === 'bus' ? 0.75 : 0.62, s = z > 0 ? 1 : -1; m.quad([u - 0.18 * s, y, z], [u + 0.18 * s, y, z], [u + 0.18 * s, y + 0.18, z], [u - 0.18 * s, y + 0.18, z], color); }
-  return { model: m, plain };
+  return { model: m, least, plain };
 }
 
 /** The cars in view: a draw call for each kind, and none while the lots are out of the picture. */
 export class ParkedCars {
   readonly meshes: InstancedMesh[] = [];
-  private readonly kinds: { mesh: InstancedMesh; plain: number; each: { at: Stall; nth: number }[]; places: Float32Array; paints: Float32Array }[];
+  private readonly kinds: { mesh: InstancedMesh; least: number; plain: number; each: { at: Stall; nth: number }[]; places: Float32Array; paints: Float32Array }[];
   private readonly all: number;
   private shown = '';
 
@@ -96,11 +98,12 @@ export class ParkedCars {
     const o = new Object3D(), c = new Color();
     this.all = stalls.length;
     this.kinds = (['car', 'pickup', 'bus'] as const).map((kind) => {
-      const { model, plain } = parkedShape(kind), each = stalls.flatMap((at, nth) => (at.kind === kind ? [{ at, nth }] : [])), mesh = new InstancedMesh(geometryOf([model]), solid, each.length), places = new Float32Array(each.length * 16), paints = new Float32Array(each.length * 3);
+      const { model, least, plain } = parkedShape(kind), each = stalls.flatMap((at, nth) => (at.kind === kind ? [{ at, nth }] : [])), mesh = new InstancedMesh(geometryOf([model]), solid, each.length), places = new Float32Array(each.length * 16), paints = new Float32Array(each.length * 3);
       each.forEach(({ at }, i) => { o.position.set(at.x, 0, at.z); o.rotation.set(0, at.turn, 0); o.scale.setScalar(at.scale ?? 1); o.updateMatrix(); o.matrix.toArray(places, i * 16); c.set(at.color).toArray(paints, i * 3); });
       mesh.setColorAt(0, c);
-      Object.assign(mesh, { receiveShadow: true, frustumCulled: false, visible: false, count: 0 });
-      return { mesh, plain, each, places, paints };
+      // Hardly a shadow falls on a car park, and looking for one costs Low more than the cars do.
+      Object.assign(mesh, { receiveShadow: false, frustumCulled: false, visible: false, count: 0 });
+      return { mesh, least, plain, each, places, paints };
     });
     this.meshes = this.kinds.map((k) => k.mesh);
   }
@@ -110,8 +113,8 @@ export class ParkedCars {
 
   /** Puts the cars of the moment on those stalls that are in view. */
   show(seen: Seen, full: number, fine: boolean): void {
-    const many = this.parked(full), key = `${many} ${seen.x} ${seen.z} ${seen.heading} ${seen.height} ${seen.across}`, close = fine && seen.height < data.far;
-    for (const { mesh, plain } of this.kinds) mesh.geometry.setDrawRange(0, close ? Infinity : plain);
+    const many = this.parked(full), key = `${many} ${seen.x} ${seen.z} ${seen.heading} ${seen.height} ${seen.across}`, close = seen.height < data.far;
+    for (const { mesh, least, plain } of this.kinds) mesh.geometry.setDrawRange(0, !fine ? least : close ? Infinity : plain);
     if (key === this.shown) return;
     this.shown = key;
     for (const { mesh, each, places, paints } of this.kinds) {
