@@ -27,6 +27,8 @@ import { drawBooths } from './market.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
 import { drawRails, drawTicketBooths } from './midway-draw.ts';
 import { MIDWAY } from './midway.ts';
+import { Cooling } from './cooling.ts';
+import type { Stations } from './cooling.ts';
 import type { Fill } from './midway-fill.ts';
 import { drawFillFine, drawFillPlain, fillLights, fillTrees, pathLayer } from './midway-fill-draw.ts';
 import type { Rail } from './midway.ts';
@@ -107,6 +109,8 @@ export class World {
   private readonly things: { props: Mesh | null; large: number; fine: Mesh[] } = { props: null, large: 0, fine: [] };
   /** The scenery between the rides, how much of it low shows, and the paths. */
   private fill: { kit: Mesh; large: number; ground: Mesh } | null = null;
+  /** The spots for cooling stations, once the scenery stands. */
+  cooling: Cooling | null = null;
   private shown: 0 | 1 | 2 = 2;
   private readonly scenery: Scenery;
   private shadow = { x: Infinity, z: 0, reach: 0 };
@@ -332,7 +336,7 @@ export class World {
   /** Puts up the scenery between the rides. Every level shows what the crowd walks round, in its plain form, and the trees; medium and high show the rest of it and the paths. The page calls it once, after the fences. */
   dress(fill: Fill): void {
     const plain = newParts(), fine = newParts(), { worn } = this.scenery, paths = pathLayer(fill, worn);
-    drawFillPlain(plain.solid, fill, worn);
+    drawFillPlain(plain, fill, worn);
     drawFillFine(fine, fill, worn);
     const kit = new Mesh(kitGeometry(plain, fine), material('mixed'));
     kit.castShadow = kit.receiveShadow = true;
@@ -342,9 +346,18 @@ export class World {
     const ground = this.add([paths.model], material('ground'), false, [paths]);
     ground.renderOrder = -1;
     this.fill = { kit, large: plain.solid.triangles * 3, ground };
+    this.cooling = new Cooling(fill.cool, worn);
+    this.scene.add(this.cooling.tents, this.cooling.mist);
     this.shine(fillLights(fill, worn));
     this.shadow = { x: Infinity, z: 0, reach: 0 };
     this.level();
+  }
+
+  /** Shows the cooling stations of the plan and the day. True when a spot looks different now. */
+  cool(now: Stations): boolean {
+    if (!this.cooling?.show(now)) return false;
+    this.shadow = { x: Infinity, z: 0, reach: 0 };
+    return true;
   }
 
   /** Puts in what waits for the network of the crowd: all that stands between the stands or hangs over them, and the tracks that feet have made. The page calls it once, after its first picture. */
@@ -411,6 +424,7 @@ export class World {
     this.seconds = seconds;
     this.still = still;
     this.movers.pose(seconds);
+    this.cooling?.pose(seconds, still, this.shown === 0);
     if (this.strips.visible) driftLights(seconds);
   }
 

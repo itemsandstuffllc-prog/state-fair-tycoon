@@ -39,16 +39,25 @@ export class Quiet {
     for (const p of walks.places) { const k = walks.knots[p.knot]!; p.slots.forEach((s, i) => { const from = p.line && i ? p.slots[i - 1]! : p.line ? k : p.at; this.keep(from.x, from.z, s.x, s.z, data.slot); this.keep(k.x, k.z, s.x, s.z, data.party); }); this.keep(k.x, k.z, p.at.x, p.at.z, data.party); if (p.rail) { const { out, knot } = p.rail, to = walks.knots[knot]!; this.keep(out.x, out.z, to.x, to.z, data.party); } }
   }
 
-  private keep(x: number, z: number, u: number, w: number, wide: number): void {
+  /** Keeps a strip along a straight piece clear, so wide to either side. */
+  keep(x: number, z: number, u: number, w: number, wide: number): void {
     const strip: [number, number, number, number, number] = [x, z, u, w, wide], f = (v: number): number => Math.floor(v / BIN);
     for (let i = f(Math.min(x, u) - wide - this.most); i <= f(Math.max(x, u) + wide + this.most); i++) for (let j = f(Math.min(z, w) - wide - this.most); j <= f(Math.max(z, w) + wide + this.most); j++) { const key = i * 4096 + j, bin = this.bins.get(key); if (bin) bin.push(strip); else this.bins.set(key, [strip]); }
   }
 
   /** True when a round thing may stand at a spot: clear of everything solid, of the tractor's lane and of everybody's way. */
-  free([x, z]: Point, room: number): boolean {
-    if (this.walks.ground.roomAt(x, z) < room) return false;
-    for (const [a, b, c, d, wide] of this.bins.get(Math.floor(x / BIN) * 4096 + Math.floor(z / BIN)) ?? []) { const u = c - a, v = d - b, t = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1))); if (Math.hypot(x - a - u * t, z - b - v * t) < wide + room + data.gap) return false; }
-    return !this.lane || nearestOn([x, z], this.lane).distance > MOTION.trolley.lane / 2 + data.drive + room;
+  free(at: Point, room: number): boolean { return this.walks.ground.roomAt(at[0], at[1]) >= room && this.roomAt(at, room) >= room; }
+
+  /** How big a round thing may be at a spot for it to stand clear of the tractor's lane and of everybody's way, up to the most that is asked for. Less than `least` is not worked out further. */
+  roomAt([x, z]: Point, least = 0, most = this.most): number {
+    let room = most;
+    // Read by number, for the opening of the page asks some million times.
+    const bin = this.bins.get(Math.floor(x / BIN) * 4096 + Math.floor(z / BIN)) ?? [];
+    for (let i = 0; i < bin.length; i++) {
+      const s = bin[i]!, a = s[0], b = s[1], wide = s[4], u = s[2] - a, v = s[3] - b, t = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1))), p = x - a - u * t, q = z - b - v * t, near = room + wide + data.gap;
+      if (p * p + q * q < near * near) { room = Math.sqrt(p * p + q * q) - wide - data.gap; if (room < least) return room; }
+    }
+    return this.lane ? Math.min(room, nearestOn([x, z], this.lane).distance - MOTION.trolley.lane / 2 - data.drive) : room;
   }
 }
 

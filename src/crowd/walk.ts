@@ -35,7 +35,7 @@ export interface Slot { x: number; z: number; turn: number; seat?: number; /** W
 /** The deck of a stage: its middle, the way to its audience, how high it is and how far it reaches. */
 export interface Deck { x: number; z: number; turn: number; high: number; wide: number; deep: number }
 /** Somewhere to go: its zone in the simulation's order, the knot of the network it hangs on, the first spot, and a spot for everybody else. A line's spots run from its head. */
-export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number; /** Of a stage: where its performers stand. */ deck?: Deck; /** Of a stage: the part of its spots that its fullest audience takes. */ fill?: number; /** Made for children, by the map. */ kids?: boolean; /** Keeps the rain off: a roof, an awning or the big umbrella. A tree only gives shade. */ dry?: boolean; /** Of a ride with a fence round it: the fence, and the way in and out of it. */ rail?: Rail }
+export interface Place { kind: PlaceKind; id: string; zone: number; knot: number; at: Slot; slots: Slot[]; line: boolean; inside: boolean; /** Food: 0 drinks, 1 meals, 2 snacks. Rides: 0 thrill, 1 family, 2 small. */ sort: number; /** Of a stage: where its performers stand. */ deck?: Deck; /** Of a stage: the part of its spots that its fullest audience takes. */ fill?: number; /** Made for children, by the map. */ kids?: boolean; /** Seats that were put down after the net was laid. People take them as they take any shade, or when they come by. The higher the number, the better they like them. */ late?: number; /** Keeps the rain off: a roof, an awning or the big umbrella. A tree only gives shade. */ dry?: boolean; /** Of a ride with a fence round it: the fence, and the way in and out of it. */ rail?: Rail }
 /** A knot: a spot with its zone, or -1 outside the gates. */
 export interface Knot { x: number; z: number; zone: number }
 /** A way from one knot to another, with how far to either side it is clear. */
@@ -65,8 +65,11 @@ export class Walks {
   readonly stood: Point[] = [];
   /** How many knots there are without those that only lead to a cover, which come last. Nobody strolls to these. */
   readonly own: number;
+  /** The first of the knots on paths that were paved later, and the one after the last of them. People walk over these as over the first ones. */
+  private later: [number, number] = [0, 0];
   private readonly map: GroundsMap;
-  private readonly gradeOf: GradeOf;
+  /** What stands on each lot, or null for an empty one. */
+  readonly gradeOf: GradeOf;
   /** Whether the stand on a lot sells drinks, meals or snacks: 0, 1 or 2. */
   private readonly foodOn: (index: number) => number;
   private readonly zoneOf: (id: string | null | undefined) => number;
@@ -77,8 +80,12 @@ export class Walks {
   private readonly spent: Float64Array;
   private readonly came: Int32Array;
   private searches = 0;
-  /** The longest way between two knots, once it has been asked for. */
-  private longest = 0;
+  /** The knots that lost a way to what was put down. */
+  private readonly parted = new Set<number>();
+  /** The longest way from each knot, once it has been asked for. */
+  private longest: number[] = [];
+  /** The knots that must keep a way: those of the places and the doors, for so many places. */
+  private held: { places: number; knots: ReadonlySet<number> } | null = null;
   /** For each knot that is a goal, the next knot from everywhere. Worked out when first asked for, and then shared by everybody. */
   private readonly ways = new Map<number, Int16Array>();
   private readonly far = new Map<number, Float32Array>();
@@ -499,14 +506,17 @@ export class Walks {
    * moves. It changes nothing and gives false when a door or a place would lose a way, or when somebody would be cut off.
    */
   giveWay(discs: readonly { x: number; z: number; r: number }[]): boolean {
-    const held = new Set([...this.places.map((p) => p.knot), ...this.doors.flatMap((d) => d.knots)]), old = new Map<number, Link[]>();
+    if (this.held?.places !== this.places.length) this.held = { places: this.places.length, knots: new Set([...this.places.flatMap((p) => (p.rail ? [p.knot, p.rail.knot] : [p.knot])), ...this.doors.flatMap((d) => d.knots)]) };
+    const held = this.held.knots, old = new Map<number, Link[]>();
     const undo = (): false => { for (const [i, list] of old) this.links[i] = list; return false; };
-    this.longest ||= this.links.flat().reduce((n, l) => Math.max(n, l.long), 0);
-    for (const i of this.about(discs[0]!.x, discs[0]!.z, this.longest + Math.max(...discs.map((d) => Math.hypot(d.x - discs[0]!.x, d.z - discs[0]!.z) + d.r)) + G.most + 1)) {
+    if (this.longest.length !== this.knots.length) this.longest = this.links.map((list) => list.reduce((n, l) => Math.max(n, l.long), 0));
+    const { x, z } = discs[0]!, wide = Math.max(...discs.map((d) => Math.hypot(d.x - x, d.z - z) + d.r)) + G.most + 1;
+    for (let i = 0; i < this.knots.length; i++) {
       const a = this.knots[i]!, list = this.links[i]!;
-      let reach = Infinity;
-      for (const d of discs) reach = Math.min(reach, Math.hypot(a.x - d.x, a.z - d.z) - d.r - G.most - G.body - G.margin);
       // Most ways are too short to come near.
+      if (!list.length || Math.abs(a.x - x) > wide + this.longest[i]! || Math.abs(a.z - z) > wide + this.longest[i]!) continue;
+      let reach = Infinity;
+      for (const d of discs) { const u = a.x - d.x, v = a.z - d.z; reach = Math.min(reach, Math.sqrt(u * u + v * v) - d.r - G.most - G.body - G.margin); }
       if (list.every((l) => l.long <= reach)) continue;
       const left = list.flatMap((l): Link[] => {
         const b = this.knots[l.to]!, room = Math.min(...discs.map((d) => nearestOn([d.x, d.z], [[a.x, a.z], [b.x, b.z]]).distance - d.r)) - G.body - G.margin;
@@ -514,15 +524,68 @@ export class Walks {
       });
       if (left.every((l, k) => l === list[k]) && left.length === list.length) continue;
       old.set(i, list); this.links[i] = left;
-      if (list.some((l) => (held.has(i) || held.has(l.to)) && !left.some((q) => q.to === l.to))) return undo();
     }
-    // Whoever has lost a way must still come to all the others who have, in a few steps.
-    const lost = new Set([...old].filter(([i, list]) => this.links[i]!.length && this.links[i]!.length < list.length).map(([i]) => i)), seen = new Set([...lost].slice(0, 1));
-    for (let n = 0, edge = [...seen]; lost.size && n <= G.steps; n++) { const next: number[] = []; for (const k of edge) { lost.delete(k); for (const l of this.links[k]!) if (!seen.has(l.to)) { seen.add(l.to); next.push(l.to); } } edge = next; }
-    if (lost.size || this.places.some((p) => p.rail && !this.links[p.rail.knot]!.length)) return undo();
+    // A place or a door keeps two of its ways, or the one it has.
+    for (const [i, list] of old) if (held.has(i) && this.links[i]!.length < Math.min(G.keep, list.length)) return undo();
+    // Whoever lost a way must still come to all the others who did by a short way round, or people would have to walk far about it.
+    const lost = new Set([...old].filter(([i, list]) => this.links[i]!.length && this.links[i]!.length < list.length).map(([i]) => i)), all = [...lost], round = new Map([...lost].slice(0, 1).map((k) => [k, 0])), walk = [...round.keys()];
+    for (let n = 0; n < walk.length; n++) { const d = round.get(walk[n]!)!; for (const l of this.links[walk[n]!]!) { const on = d + l.long; if (on < G.about && on < (round.get(l.to) ?? Infinity)) { round.set(l.to, on); walk.push(l.to); } } }
+    for (const k of round.keys()) lost.delete(k);
+    // Whoever did not is shut in with a few others. They are left without a way, unless there is a door, a place or a way out among them.
+    for (const k of lost) {
+      if (!this.links[k]!.length) continue;
+      const shut = new Set([k]);
+      for (const i of shut) { if (held.has(i) || shut.size > G.pocket) return undo(); for (const l of this.links[i]!) shut.add(l.to); }
+      for (const i of shut) { if (!old.has(i)) old.set(i, this.links[i]!); this.links[i] = []; }
+    }
+    return this.stands(discs, all);
+  }
+
+  /** Notes what the net gave way to. */
+  private stands(discs: readonly { x: number; z: number }[], lost: Iterable<number>): true {
+    for (const k of lost) this.parted.add(k);
     this.ways.clear(); this.far.clear();
     this.stood.push(...discs.map(({ x, z }): Point => [x, z]));
     return true;
+  }
+
+  /** Adds seats that guests may take, after the net is laid. Like a cover it hangs on the network by one straight way, so nobody's way leads through it. False when nobody could get there. */
+  sit(id: string, at: Slot, slots: Slot[], liked: number): boolean {
+    const zone = this.zoneAt(at.x, at.z), near = this.about(at.x, at.z, G.direct).filter((k) => this.through(k) && this.links[k]!.length > 0 && this.knots[k]!.zone === zone);
+    // A wide way if there is one, and else one that a party walks one behind the other.
+    const from = [0, G.slim].map((less) => near.find((k) => this.ground.roomAlong([this.knots[k]!.x, this.knots[k]!.z], [at.x, at.z]) >= G.body + G.margin + less)).find((k) => k !== undefined);
+    if (from === undefined) return false;
+    const knot = this.knot([at.x, at.z], zone);
+    this.link(from, knot, 1.2, G.slim);
+    this.places.push({ kind: 'shade', id, zone, knot, at, slots, line: false, inside: false, sort: 0, late: liked });
+    return true;
+  }
+
+  /** Whether ways lead on through a knot. None do through one that only leads to a cover or to a seat. */
+  through(knot: number): boolean { return knot < this.own || (knot >= this.later[0] && knot < this.later[1]); }
+
+  /** Adds ways along paths that are paved after the net is laid, and joins them to it. It is done once, before the net gives way to anything. */
+  pave(paths: readonly (readonly Point[])[]): void {
+    const first = this.knots.length, most = STYLE.widths.path / 2;
+    for (const path of paths) {
+      const long = lengthOf(path), n = Math.max(1, Math.round(long / G.step));
+      for (let k = 0, last = -1; k <= n; k++) {
+        const { at } = pointAlong(path, (long * k) / n);
+        if (this.ground.roomAt(at[0], at[1]) < G.body + G.margin + G.least) { last = -1; continue; }
+        const me = this.knot(at);
+        if (last >= 0) this.link(last, me, most);
+        last = me;
+      }
+    }
+    this.later = [first, this.knots.length];
+    for (let i = first; i < this.knots.length; i++) for (const k of this.about(this.knots[i]!.x, this.knots[i]!.z, G.link)) if (this.through(k)) this.link(i, k);
+    this.ways.clear(); this.far.clear();
+  }
+
+  /** Joins knots that lost a way to others near them that are far about now, where the ground between them is clear. It is done once, when all that was put down stands on the ground. */
+  rejoin(): void {
+    for (const i of this.parted) { const p = this.knots[i]!; if (this.links[i]!.length) for (const k of this.about(p.x, p.z, G.cross)) if (k !== i && this.through(k) && this.links[k]!.length && this.hops(i, k, 3) > 3) this.link(i, k); }
+    this.ways.clear(); this.far.clear();
   }
 
   /** The next knot on the way to a goal, from every knot. The first time it is asked for it is worked out from the goal outward. */
@@ -536,13 +599,13 @@ export class Walks {
   farTo(goal: number): Float32Array { if (!this.far.has(goal)) this.wayTo(goal); return this.far.get(goal)!; }
 
   private search(goal: number): Int16Array {
-    const n = this.knots.length, own = this.own ?? n, next = new Int16Array(n).fill(-1), far = new Float64Array(n).fill(Infinity), heap: number[] = [], costs: number[] = [];
+    const n = this.knots.length, own = this.own ?? n, [from, to] = this.later ?? [0, 0], next = new Int16Array(n).fill(-1), far = new Float64Array(n).fill(Infinity), heap: number[] = [], costs: number[] = [];
     const push = (k: number, c: number): void => { let i = heap.push(k) - 1; costs.push(c); while (i > 0) { const up = (i - 1) >> 1; if (costs[up]! <= c) break; heap[i] = heap[up]!; costs[i] = costs[up]!; i = up; } heap[i] = k; costs[i] = c; };
     const pop = (): [number, number] => { const k = heap[0]!, c = costs[0]!, last = heap.pop()!, end = costs.pop()!, m = heap.length; if (m) { let i = 0; for (;;) { let j = 2 * i + 1; if (j >= m) break; if (j + 1 < m && costs[j + 1]! < costs[j]!) j++; if (costs[j]! >= end) break; heap[i] = heap[j]!; costs[i] = costs[j]!; i = j; } heap[i] = last; costs[i] = end; } return [k, c]; };
     far[goal] = 0; push(goal, 0);
-    while (heap.length) { const [k, c] = pop(); if (c > far[k]!) continue; for (const l of this.links[k]!) { const d = c + l.cost; if (l.to < own && d < far[l.to]!) { far[l.to] = d; next[l.to] = k; push(l.to, d); } } }
+    while (heap.length) { const [k, c] = pop(); if (c > far[k]!) continue; for (const l of this.links[k]!) { const d = c + l.cost; if ((l.to < own || (l.to >= from && l.to < to)) && d < far[l.to]!) { far[l.to] = d; next[l.to] = k; push(l.to, d); } } }
     // Each cover hangs on one knot and leads nowhere, so it is added at the end, and what is found before is the same as without it.
-    for (let i = own; i < n; i++) if (i !== goal) { const l = this.links[i]![0]!; far[i] = far[l.to]! + l.cost; next[i] = l.to; }
+    for (let i = own; i < n; i++) if (i !== goal && !(i >= from && i < to)) { const l = this.links[i]![0]!; far[i] = far[l.to]! + l.cost; next[i] = l.to; }
     this.far.set(goal, Float32Array.from(far));
     return next;
   }

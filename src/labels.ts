@@ -1282,6 +1282,9 @@ export const COMFORT_LABELS = {
   bill: 'Comfort this season', setup: 'Setting up the stations', running: 'Running the stations', all: 'All of it', ideasNote: 'This season only. What you choose is followed over the years under What to expect.', these: 'with this comfort plan', reset: "Use the manager's comfort plan",
 };
 
+/** What a cooling spot on the map is called, or null for one without a station. */
+export const coolingText = (state: 'none' | 'off' | 'on' | null | undefined): string | null => (state === 'on' ? COMFORT_LABELS.cooling : state === 'off' ? `${COMFORT_LABELS.cooling}, ${COMFORT_LABELS.hotOnly.toLowerCase()}` : null);
+
 /** What a cooling station costs and does, and what the shade of a fair does beside it, in the simulation's own numbers. */
 export function coolingLines({ shade }: Pick<ComfortFacts, 'shade'>): string[] {
   const places = shade ? shade.reduce((a, b) => a + b, 0) : 0, most = shade ? shade.indexOf(Math.max(...shade)) : 0;

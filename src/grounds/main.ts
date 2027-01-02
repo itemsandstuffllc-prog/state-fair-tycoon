@@ -6,11 +6,12 @@ import { showNow, showShare } from '../day/show.ts';
 import { openSpeed } from '../day/speed.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
-import { EFFECT_LABELS, onLevel } from '../labels.ts';
+import { EFFECT_LABELS, coolingText, onLevel } from '../labels.ts';
 import { arriveAt } from '../season-memory.ts';
 import { DayView, LEFT } from '../day/view.ts';
 import type { StandPick } from '../day/stand-panel.ts';
 import { cloudGlow, fallingAt, weatherAsked } from '../day/weather.ts';
+import { stationsOf } from '../day/zone-hour.ts';
 import { levelFor, panelOpen } from '../crowd/address.ts';
 import type { Graphics, GuestSetting } from '../crowd/address.ts';
 import { Crowd } from '../crowd/crowd.ts';
@@ -32,7 +33,7 @@ import { furnitureOf, wayOut, withPlots, withStalls } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
 import { fillMidway, railsOf } from './midway.ts';
-import { plantMidway } from './midway-fill.ts';
+import { FILL, plantMidway } from './midway-fill.ts';
 import { pressedAt, targetsOf } from './press.ts';
 import type { Target } from './press.ts';
 import { gradesOn } from './stands.ts';
@@ -193,7 +194,7 @@ function markerAt(at: Point, slack: number): { name: string; at: Point; spot: Po
 /** Shows the name of what is under a pixel: a marker first, then a stand or a stall, then a building. */
 function point(at: Point, slack: number): void {
   if (!world) return;
-  const near = markerAt(at, slack), ground = groundAt(view, at, screen, settings), met = near ? null : pressedAt(targets, view, at, screen, settings), name = near?.name ?? (met && targetName(met)) ?? map.buildings.find((b) => inside(ground, b.polygon))?.name;
+  const near = markerAt(at, slack), ground = groundAt(view, at, screen, settings), met = near ? null : pressedAt(targets, view, at, screen, settings), name = near?.name ?? (met && targetName(met)) ?? coolingText(world.cooling?.at(ground[0], ground[1], FILL.rooms.cool)) ?? map.buildings.find((b) => inside(ground, b.polygon))?.name;
   if (!name) return hideTip();
   tip.textContent = name;
   tip.hidden = false;
@@ -468,6 +469,8 @@ function tick(now: number): void {
   if (step !== lit) { lit = step; stale = true; }
   if (moving) { seconds += passed / 1000; stale = true; }
   if (stepShow(passed / 1000)) stale = true;
+  // The stations follow the plan and the day that are open.
+  if (world?.cool(stationsOf(day.state.inputs))) stale = true;
   if (world?.watchStages(view, screen, calm ? Infinity : passed / 1000)) stale = true;
   if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
