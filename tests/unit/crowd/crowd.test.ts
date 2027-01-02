@@ -156,6 +156,22 @@ describe('the clock', () => {
     };
     expect(gone(2) / gone(1)).toBeCloseTo(2, 6);
   });
+  it('has nobody taken out of the picture who walks beside the middle of a wide way while that is out of it', () => {
+    const crowd = new Crowd(walks, 6000, 1), inner = crowd as unknown as { seen: Seen | null; skip(p: Crowd['parties'][number]): boolean; spotOf(p: Crowd['parties'][number]): readonly [number, number] }, told: string[] = [];
+    run(crowd, saturday, 3, 3.5, VIEWS.whole);
+    crowd.watch = (_x, _z, why) => { told.push(why); };
+    let tried = 0;
+    for (const p of [...crowd.parties]) {
+      const at = walks.knots[p.knot]!, [x, z] = inner.spotOf(p), dx = x - at.x, dz = z - at.z, far = Math.hypot(dx, dz);
+      if ((p.bound < 0 && !p.leaving) || p.doing !== 'walk' || far < 1) continue;
+      // A camera whose edge lies between the two, close to the one that is in the picture.
+      const half = 30, c = half + CROWD.walk.edge - 0.3, seen: Seen = { x: x + (dx / far) * c, z: z + (dz / far) * c, heading: Math.atan2(dx, dz), across: half, along: half, height: 40 };
+      if (inView(seen, at, CROWD.walk.edge) || !inView(seen, { x, z }, CROWD.walk.edge)) continue;
+      inner.seen = seen; tried++;
+      expect(inner.skip(p)).toBe(false); expect(told).toEqual([]);
+    }
+    expect(tried).toBeGreaterThan(20);
+  });
   it('takes one long frame in its stride: nobody in sight is moved but on foot', () => {
     const crowd = new Crowd(walks, 3000, 1), jumped: string[] = [];
     run(crowd, saturday, 3, 3.2, VIEWS.street);

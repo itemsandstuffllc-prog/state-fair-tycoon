@@ -13,7 +13,7 @@ import { furnitureOf } from '../../../src/grounds/layout.ts';
 import main from '../../../src/grounds/main.ts?raw';
 import type { Point } from '../../../src/grounds/map.ts';
 import { drawRails, drawTicketBooths } from '../../../src/grounds/midway-draw.ts';
-import { MIDWAY, fillMidway, railsOf } from '../../../src/grounds/midway.ts';
+import { MIDWAY, emptyLots, fillMidway, railsOf } from '../../../src/grounds/midway.ts';
 import { Model } from '../../../src/grounds/model.ts';
 import { inside, nearestOn } from '../../../src/grounds/shapes.ts';
 import { paintsOf } from '../../../src/grounds/signs.ts';
@@ -74,6 +74,18 @@ describe('the fences round the rides', () => {
 });
 
 describe('the ticket booths', () => {
+  it('keep off an empty lot that is laid right where one of them would stand', () => {
+    // No lot of today's map lies there, so one is made for each booth in turn.
+    let tried = 0;
+    for (const b of run.booths) {
+      const more = { ...map, foodLots: [...map.foodLots, { ...map.foodLots[0]!, id: 'made-up', count: 1, line: [[b.x - 8, b.z], [b.x + 8, b.z]] as [number, number][] }] };
+      const walks = new Walks(map, () => null), lot = emptyLots(more, walks).at(-1)!, far = ({ x, z }: { x: number; z: number }): number => Math.hypot(x - lot.x, z - lot.z) - lot.r;
+      if (far(b) >= MIDWAY.booths.room) continue;
+      const things = furnish(map, walks, CROWD.ground.body, true, lotsWorn(map, () => null)); standIn(walks.ground, things);
+      tried++; for (const booth of fillMidway(more, walks, things, true)) expect(far(booth)).toBeGreaterThanOrEqual(MIDWAY.booths.room);
+    }
+    expect(tried).toBeGreaterThan(2);
+  });
   it('stand in the open in every ride area, clear of every way, line, door and thing', () => {
     const { room, size, areas } = MIDWAY.booths, body = size * 1.1;
     for (const { booths, walks, things } of both) {

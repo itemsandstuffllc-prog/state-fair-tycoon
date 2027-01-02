@@ -153,6 +153,16 @@ describe('the food street', () => {
   });
   it('has no game tents and no cooling spot, which a plan puts in the ride areas', () => { for (const f of both) { expect(on(f.fill.tents)).toEqual([]); expect(on(f.fill.cool)).toEqual([]); } });
   it('keeps all its grass off the brick, with a kerb or without', () => { for (const f of both) for (const d of on([...f.fill.grass, ...f.fill.open])) expect(nearestOn([d.x, d.z], line).distance - d.r).toBeGreaterThan(STYLE.widths.brick / 2 + STYLE.widths.band); });
+  it('has no way in to a group of tables that leads through one of them, also where the middle of the group is out of reach', () => {
+    // Every group of today's map can be reached by its middle. Here the net refuses that, and every other way in too, so that all that are thought of can be looked at.
+    const f = fairAt('today'), walks = new Walks(map, f.gradeOf), things = furnish(map, walks, CROWD.ground.body, false, lotsWorn(map, f.gradeOf)), asked: { id: string; line: Point[]; outside: boolean }[] = [];
+    standIn(walks.ground, things);
+    const booths = fillMidway(map, walks, things, false), first = new Set<string>();
+    walks.sit = (id, at, slots) => { for (const s of slots) for (const way of s.ways!) asked.push({ id, line: [[at.x, at.z], ...way], outside: first.has(id) }); first.add(id); return false; };
+    const fill = plantMidway(map, walks, things, booths, false); let looked = 0;
+    for (const { id, line, outside } of asked) if (outside && id.startsWith('picnic')) for (const t of fill.tables.filter((q) => `picnic-${q.group}` === id)) { looked++; expect(nearestOn([t.x, t.z], line.slice(0, 2)).distance, id).toBeGreaterThan(FILL.rooms.table - 1e-6); }
+    expect(looked).toBeGreaterThan(50);
+  });
   it('has more than a hundred seats, and a light on its lawns', () => {
     expect(today.walks.places.filter((p) => p.late).flatMap((p) => on(p.slots)).length).toBeGreaterThan(100);
     expect(today.fill.poles.filter((p) => inside(p, polygon)).length).toBeGreaterThan(20);
