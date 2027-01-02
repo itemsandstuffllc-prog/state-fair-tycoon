@@ -19,6 +19,7 @@ import { drawStalls } from './games.ts';
 import { glasshouseLights } from './glasshouse-plan.ts';
 import { Flock } from './flock.ts';
 import { Insides } from './insides.ts';
+import type { Ask } from './insides-plan.ts';
 import type { Filled } from './insides-draw.ts';
 import { bulbGlows, glowGeometry, lampGlows, signGlows } from './halos.ts';
 import type { Glow } from './halos.ts';
@@ -673,7 +674,6 @@ export class World {
 
   /** Marks a thing that the player has picked: a still line round it on the ground and, over a stand or a stall, a small point above it. One draw call, and none when nothing is picked. */
   mark(target: Target | null, height = 0): void {
-    this.insides.asked = target?.kind === 'hall' ? String(target.key) : null;
     if (this.picked) { this.scene.remove(this.picked); this.picked.geometry.dispose(); (this.picked.material as Material).dispose(); this.picked = null; }
     if (!target) return;
     const m = new Model(), { room, wide, share, color, power, over, size } = STANDS.press.mark, line = Math.max(wide, height * share);
@@ -710,14 +710,17 @@ export class World {
   }
 
   /** Lets the roof of a stage that the view is close to fade, or come back, over some seconds, and with it the trees in the way. True while one is on its way. */
-  watchStages(view: View, screen: Screen, seconds: number): boolean {
-    const inside = this.watchInsides(view, screen, seconds);
+  watchStages(view: View, screen: Screen, seconds: number, ask?: Ask): boolean {
+    const inside = this.watchInsides(view, screen, seconds, ask);
     return this.watchRoofs(view, screen, seconds) || inside;
   }
 
+  /** The building whose roof is off now, by its id, or null. */
+  get opened(): string | null { return this.insides.opened; }
+
   /** Lets the roof of the big building that the view is close to come off, or come back. Its lamps are lit while it is off, and the sun reaches its floor. */
-  private watchInsides(view: View, screen: Screen, seconds: number): boolean {
-    const { insides } = this, { moved, turned } = insides.watch(view, screen.width / screen.height, seconds), act = insides.act;
+  private watchInsides(view: View, screen: Screen, seconds: number, ask?: Ask): boolean {
+    const { insides } = this, { moved, turned } = insides.watch(view, screen.width / screen.height, seconds, ask), act = insides.act;
     if (this.flock) this.flock.open = insides.room?.id ?? null;
     if (turned) this.shadow = { x: Infinity, z: 0, reach: 0 };
     if (turned || act !== this.acting) { this.acting = act; this.power.within(insides.lamps); this.stageLights.redraw(); }

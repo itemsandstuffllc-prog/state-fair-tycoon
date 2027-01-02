@@ -9,7 +9,7 @@ import type { Light } from './ground.ts';
 import { drawInside, pensIn } from './insides-draw.ts';
 import type { Filled } from './insides-draw.ts';
 import { INSIDES, lampsIn, legAt, outOf, roomOn, roomsOf, seatsOf, stayIn } from './insides-plan.ts';
-import type { Leg, Room } from './insides-plan.ts';
+import type { Ask, Leg, Room } from './insides-plan.ts';
 import type { GroundsMap, Point } from './map.ts';
 import { kitGeometry, material } from './materials.ts';
 import { MAIN, SECOND } from './rides.ts';
@@ -78,8 +78,8 @@ export class Insides {
   faded = 0;
   /** The building that is open or on its way, by its place in the list, or -1. */
   open = -1;
-  /** The building whose panel is open. It opens from further off. */
-  asked: string | null = null;
+  /** The building whose roof is off and not on its way back, by its id, or null. */
+  opened: string | null = null;
   /** How many of the parts of a building are drawn: all of them, or only the plain ones on Low. */
   plain = false;
   /** How many people sit in the concert hall, and for how many hours its doors have been open, or null. */
@@ -108,8 +108,9 @@ export class Insides {
   get act(): boolean { return !!this.room?.stage && this.concert !== null && this.concert.since >= D.concert.after; }
 
   /** Lets some seconds go by with the view where it is. Gives back what changed: nothing, the roof on its way, or which roofs are on as well, for the picture of the shadows and the lamps. */
-  watch(view: View, aspect: number, seconds: number): { moved: boolean; turned: boolean } {
-    const to = roomOn(this.rooms, view, aspect, this.open, this.asked), was = this.faded, open = this.open;
+  watch(view: View, aspect: number, seconds: number, ask?: Ask): { moved: boolean; turned: boolean } {
+    const to = roomOn(this.rooms, view, aspect, this.open, ask), was = this.faded, open = this.open;
+    this.opened = this.rooms[to]?.id ?? null;
     // One roof comes back before the next one goes.
     if (to !== this.open && this.faded <= 0) { if (this.open >= 0) this.close(); if (to >= 0) this.openUp(to); }
     const by = seconds / D.seconds;

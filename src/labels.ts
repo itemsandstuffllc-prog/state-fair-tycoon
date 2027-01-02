@@ -265,6 +265,9 @@ export const SHOW_NEWS = {
   },
 };
 
+/** The words of the button that takes the roof off a big building on the grounds, and puts it back. */
+export const LOOK_LABELS = { open: 'Look inside', close: 'Close the roof' };
+
 /** The words of the switches for the light and the surfaces, in the panel of the page's choices, each with a line that says what it does. */
 export const EFFECT_LABELS = {
   title: 'Light and surfaces', on: 'On', off: 'Off',

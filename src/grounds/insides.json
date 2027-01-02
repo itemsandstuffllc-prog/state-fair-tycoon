@@ -1,5 +1,5 @@
 {
-  "open": 90, "shut": 100, "near": 4, "hold": 10, "asked": 150, "seconds": 0.5,
+  "open": 90, "shut": 100, "near": 4, "hold": 10, "look": { "fill": 0.94, "slack": 1.12 }, "seconds": 0.5,
   "cut": 0.75, "over": 1.7, "floor": 0.03,
   "wall": { "thick": 0.45, "ink": "#ece4d2", "foot": "#b3a486", "high": 1.1, "top": "#f6f1e4" },
   "aisle": { "ends": 4.4, "wall": 0.5 },

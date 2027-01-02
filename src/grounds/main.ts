@@ -51,6 +51,9 @@ import { gateTrees } from './grove.ts';
 import { garlandsOf } from './garlands.ts';
 import { walkLamps } from './walk-lamps.ts';
 import { cutsOf, lotsWorn, tracksOf } from './wear.ts';
+import { roomsOf } from './insides-plan.ts';
+import { LookIn, fitView } from './look-in.ts';
+import type { Free } from './look-in.ts';
 import { World } from './world.ts';
 import type { Cost } from './world.ts';
 import data from './map.json';
@@ -62,7 +65,7 @@ arriveAt();
 const asked = readDay(location.search), day = new DayController(asked.settings, undefined, { orders: asked.orders }), { stands: fairStands, onLot } = day.lots;
 const settings = STYLE.camera, map = withStalls(withPlots(sceneMap(readMap(data))), day.stalls.map((s) => s.id)), { frame } = map.bounds;
 const gradeOf = gradesOn(onLot, location.search), places = placesOf(map, fairStands, day.stalls);
-const targets = targetsOf(map, gradeOf, [...new Set(map.foodLots.flatMap((row) => row.building ?? []))]);
+const rooms = roomsOf(map), lookIn = new LookIn(rooms), targets = targetsOf(map, gradeOf, [...new Set([...map.foodLots.flatMap((row) => row.building ?? []), ...rooms.map((r) => r.id)])]);
 const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const screen: Screen = { width: innerWidth, height: innerHeight };
 const limits = (): Limits => ({ width: frame.width, height: frame.height, aspect: screen.width / screen.height });
@@ -273,6 +276,7 @@ const panels = new DayView(get('fair-day'), day, {
   newsOpens: () => news.opens,
   onSpeed: pace.remember,
   onStand: (pick, show) => { const target = targetOf(pick); world?.mark(target, goal.height); picked = target; stale = true; if (target && show) showTarget(target); },
+  onLook: lookInto,
   onPhase: (phase) => {
     clockGoal = phase === 'running' ? 1 : 0;
     // The buttons come back with the light the day left behind.
@@ -309,6 +313,27 @@ function targetOf(pick: StandPick | null): Target | null {
 function clearOf(): { middle: Point; covers(at: Point): boolean } {
   const box = get('day-stands').getBoundingClientRect(), up = box.left < 24 && box.right > screen.width - 24, low = get('day-pick').getBoundingClientRect().bottom, half = up && box.top > low ? (low + box.top) / 2 : screen.height / 2;
   return { middle: [up ? screen.width / 2 : (box.right + screen.width) / 2, half], covers: ([x, y]) => x > box.left - 20 && x < box.right + 20 && y > box.top - 20 && y < box.bottom + 20 };
+}
+
+/** The part of the screen that the panel, the header, the clock and the buttons leave free. */
+function freeOf(): Free {
+  const box = get('day-stands').getBoundingClientRect(), up = box.left < 24 && box.right > screen.width - 24, pad = get('controls').getBoundingClientRect(), free: Free = { left: up ? 0 : box.right, top: 0, right: up || pad.left < box.right ? screen.width : pad.left, bottom: up ? box.top : screen.height };
+  for (const r of [header, get('day-pick'), get('day-bar')].map((e) => e.getBoundingClientRect())) if (r.top + r.bottom < screen.height) free.top = Math.max(free.top, r.bottom); else free.bottom = Math.min(free.bottom, r.top);
+  return free;
+}
+
+/** Takes the roof off a building and brings the whole of it into the free part of the screen, or closes it and goes back to the view from before. */
+function lookInto(id: string): void {
+  const room = rooms.find((r) => r.id === id)!;
+  if (lookIn.at(world?.opened ?? null) === id) { const back = lookIn.close(id); if (back) go(back); } else {
+    const before = goal;
+    // The panel makes room first.
+    panels.tellOpen(id);
+    go(fitView(room, goal, freeOf(), screen, settings));
+    lookIn.open(id, before, goal, limits().aspect);
+  }
+  panels.tellOpen(lookIn.at(null));
+  stale = true;
 }
 
 /** Flies to a thing so that it stands in the part of the screen that the panel leaves free. A view that is close enough keeps its height, but a hall is shown whole. */
@@ -351,8 +376,8 @@ function showFound(): Place[] {
   return list;
 }
 
-/** What the panel of the stands opens on for a place that was found, or null for a place that has no books. */
-const pickOf = (p: Place): StandPick | null => (p.stand !== undefined ? { kind: 'stand', id: p.stand } : p.stall !== undefined ? { kind: 'stall', id: p.stall } : null);
+/** What the panel of the stands opens on for a place that was found, or null for a place that has no books. A building that can be looked into opens it too. */
+const pickOf = (p: Place): StandPick | null => (p.stand !== undefined ? { kind: 'stand', id: p.stand } : p.stall !== undefined ? { kind: 'stall', id: p.stall } : rooms.some((r) => r.id === p.id) ? { kind: 'hall', building: p.id } : null);
 
 /** Opens the panel of the stands on a food stand or a game stall and brings it into view. With `now` the view is there at once. */
 function openStand(pick: StandPick, keys: boolean, now = false): void {
@@ -441,6 +466,7 @@ function placeLabels(): void {
 
 // Whether all of the grounds is there to be drawn.
 let ready = false;
+let roofOff: string | null = null;
 let last = 0, drawn = 0, told = 0, running = 0, frames: number[] = [], rate = 0;
 /** Shows what the picture costs. The rate is measured only while pictures follow each other, since nothing is drawn at rest. */
 function showCost(resting: boolean): void {
@@ -490,7 +516,11 @@ function tick(now: number): void {
   if (stepShow(passed / 1000)) stale = true;
   // The stations follow the plan and the day that are open.
   if (world?.cool(stationsOf(day.state.inputs))) stale = true;
-  if (world?.watchStages(view, screen, calm ? Infinity : passed / 1000)) stale = true;
+  lookIn.watch(view, goal, limits().aspect);
+  if (world?.watchStages(view, screen, calm ? Infinity : passed / 1000, lookIn.ask)) stale = true;
+  // The button follows the roof, also when the player has moved away.
+  const opened = lookIn.at(world?.opened ?? null);
+  if (opened !== roofOff) { roofOff = opened; panels.tellOpen(opened); }
   if (!ready || !stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
   const dark = night * night * (3 - 2 * night), still = look ? stillUnder(dark, look) : stillLight(dark);

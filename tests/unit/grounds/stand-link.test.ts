@@ -7,6 +7,8 @@ import words from '../../../src/day/stands.json';
 import { pixelOf } from '../../../src/grounds/camera.ts';
 import type { Screen, View } from '../../../src/grounds/camera.ts';
 import type { Target } from '../../../src/grounds/press.ts';
+import { LOOK_LABELS } from '../../../src/labels.ts';
+import { map } from '../crowd/grounds.ts';
 import { STYLE } from '../../../src/grounds/style.ts';
 import { LivePage } from '../live-dom.ts';
 import { Live } from '../live-dom.ts';
@@ -39,8 +41,8 @@ function build(page: LivePage): void {
 }
 
 const WIDE: Screen = { width: 1366, height: 820 }, PHONE: Screen = { width: 390, height: 844 };
-/** Where the open panel of the stands and the day picker are on each screen, roughly as the styles put them. */
-const boxOn = (phone: boolean, id: string): object => (id === 'day-pick' ? { left: 8, right: 200, top: 100, bottom: 160 } : phone ? { left: 8, right: 382, top: 330, bottom: 730 } : { left: 14, right: 342, top: 90, bottom: 740 });
+/** Where the open panel of the stands, the day picker and what stands round the view are on each screen, roughly as the styles put them. */
+const boxOn = (phone: boolean, id: string): object => (id === '' ? { left: 8, right: phone ? 382 : 1358, top: 8, bottom: 76 } : id === 'day-bar' ? { left: 8, right: phone ? 290 : 1200, top: phone ? 740 : 752, bottom: 812 } : id === 'controls' ? { left: phone ? 220 : 1176, right: phone ? 382 : 1352, top: 566, bottom: 720 } : id === 'day-pick' ? { left: 8, right: 200, top: 100, bottom: 160 } : phone ? { left: 8, right: 382, top: 330, bottom: 730 } : { left: 14, right: 342, top: 90, bottom: 740 });
 
 /** Opens the grounds page at an address, as a browser does. */
 async function arrive(query: string, { phone = false, calm = false } = {}) {
@@ -270,5 +272,27 @@ describe('the grounds page where the 3D view cannot start', () => {
     for (let i = 0; i < 20_000 && page.body.dataset.phase !== 'over'; i++) { now += 100; picture(); }
     clock.mockRestore();
     expect(page.body.dataset.phase).toBe('over');
+  });
+});
+
+describe('the button that looks inside', () => {
+  const BARN = 'Woolly Barn', barn = map.buildings.find((b) => b.name === BARN)!.id, look = (page: LivePage): Live => page.get('day-stands').querySelector('[data-look]');
+  for (const phone of [false, true]) it(`takes the view over the building and back, ${phone ? 'on a phone' : 'on a wide screen'}`, async () => {
+    const v = await arrive(`?${FAIR}${QUIET}`, { phone, calm: true });
+    v.search(BARN);
+    const before = v.picture(), button = look(v.page);
+    expect(v.marked()!.key).toBe(barn); expect(button.textContent).toBe(LOOK_LABELS.open); expect(button.attributes.get('aria-expanded')).toBe('false');
+    button.press();
+    const there = v.picture();
+    expect(button.textContent).toBe(LOOK_LABELS.close); expect(button.attributes.get('aria-expanded')).toBe('true'); expect(v.page.active).toBe(button); expect(there).not.toEqual(before);
+    const [x, y] = pixel(there, v.marked()!, v.screen) as [number, number];
+    expect(x).toBeGreaterThan(phone ? 0 : 342); expect(x).toBeLessThan(v.screen.width); expect(y).toBeGreaterThan(60); expect(y).toBeLessThan(phone ? 330 : 750);
+    button.press();
+    expect(v.picture()).toEqual(before); expect(button.textContent).toBe(LOOK_LABELS.open);
+    // The other way: the player zooms out.
+    button.press(); v.picture(); expect(button.textContent).toBe(LOOK_LABELS.close);
+    v.page.get('controls').querySelectorAll('button').find((b) => b.dataset.do === 'out')!.press();
+    v.picture(); expect(button.textContent).toBe(LOOK_LABELS.open);
+    expect(v.place.search).not.toMatch(/look|inside/);
   });
 });

@@ -1,8 +1,9 @@
 import type { DayContext } from '@sim/core/types.ts';
 import { TUNABLES as T } from '@sim/tunables.ts';
 import { formatCount, formatDay, formatMoney } from '../format.ts';
-import { listed, rateText } from '../labels.ts';
+import { LOOK_LABELS, listed, rateText } from '../labels.ts';
 import { el } from '../page.ts';
+import { rooms } from '../grounds/insides.json';
 import map from '../grounds/map.json';
 import { inHour } from './clock.ts';
 import type { DayController } from './controller.ts';
@@ -84,14 +85,18 @@ export class StandPanel {
   private picked: StandPick | null = null;
   /** The hall that a stand was picked from, to go back to. */
   private from: StandPick | null = null;
+  /** The button that takes the roof off the hall that is shown, and the building whose roof is off. */
+  private readonly look = el('button', { type: 'button', class: 'show', 'data-look': '', 'aria-expanded': 'false' }, LOOK_LABELS.open);
+  private opened: string | null = null;
   /** The book that is written out, and the cells that count along with the clock. */
   private seen: StandBook | null = null;
   private cells: Counted[] = [];
 
-  /** Builds the panel. Nothing is worked out before it is first shown. `onPick` hears what it is on, and whether the player wants to see that on the map. */
-  constructor(day: DayController, onPick: (pick: StandPick | null, show: boolean) => void = () => {}) {
+  /** Builds the panel. Nothing is worked out before it is first shown. `onPick` hears what it is on, and whether the player wants to see that on the map. `onLook` hears that a building is to be looked into, or closed again. */
+  constructor(day: DayController, onPick: (pick: StandPick | null, show: boolean) => void = () => {}, onLook: (building: string) => void = () => {}) {
     this.day = day;
     this.onPick = onPick;
+    this.look.addEventListener('click', () => { if (this.picked?.kind === 'hall') onLook(this.picked.building); });
     this.order.value = 'name';
     this.order.addEventListener('change', () => this.write());
     this.body.addEventListener('click', (e) => {
@@ -113,6 +118,15 @@ export class StandPanel {
 
   /** Goes to a stand, a hall or a game stall that was picked elsewhere. The keyboard stays where it is. */
   show(pick: StandPick): void { this.from = null; this.picked = pick; this.write(); this.body.scrollTop = 0; this.tell(); }
+
+  /** Hears which building has its roof off. On a small screen the panel then keeps to its name and its button, so that there is room to see. */
+  tellOpen(building: string | null): void {
+    this.opened = building;
+    const on = this.picked?.kind === 'hall' && this.picked.building === building;
+    this.look.textContent = on ? LOOK_LABELS.close : LOOK_LABELS.open;
+    this.look.setAttribute('aria-expanded', String(on));
+    this.body.classList.toggle('looking', on);
+  }
 
   /** Says once more what the panel is on. */
   tell(): void { this.onPick(this.picked, false); }
@@ -141,12 +155,13 @@ export class StandPanel {
   private write(): void {
     const { body, picked } = this, book = this.day.foodStands, stand = picked?.kind === 'stand' ? book.stands.find((s) => s.id === picked.id) : undefined, stall = picked?.kind === 'stall' ? this.day.gameStalls.find((s) => s.id === picked.id) : undefined, top = body.scrollTop;
     // What was written anew takes the keyboard back.
-    const held = body.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null, key = (['stand', 'stall', 'back', 'show', 'sort', 'gamesort'] as const).find((k) => held?.dataset[k] !== undefined), value = key && held!.dataset[key];
+    const held = body.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null, key = (['stand', 'stall', 'back', 'show', 'look', 'sort', 'gamesort'] as const).find((k) => held?.dataset[k] !== undefined), value = key && held!.dataset[key];
     this.seen = book;
     this.cells = [];
+    this.tellOpen(this.opened);
     body.classList.toggle('books', !picked && this.view === 'books');
     if (stand) body.replaceChildren(...this.one(stand, book));
-    else if (picked?.kind === 'hall') { const inside = book.stands.filter((s) => s.at?.building === picked.building); this.fillRows(inside); this.rows.hidden = false; body.replaceChildren(this.back(), el('h3', { class: 'who' }, fill(W.hall, { building: hallName(picked.building) })), ...(inside.length === 0 ? [el('p', {}, W.nobody)] : []), this.rows); }
+    else if (picked?.kind === 'hall') { const inside = book.stands.filter((s) => s.at?.building === picked.building); this.fillRows(inside); this.rows.hidden = false; body.replaceChildren(this.back(), el('h3', { class: 'who' }, fill(W.hall, { building: hallName(picked.building) })), ...(picked.building in rooms ? [this.look] : []), ...(inside.length === 0 ? [el('p', {}, W.nobody)] : []), this.rows); }
     else if (stall) body.replaceChildren(this.back(), ...stallPage(stall, this.day, (c) => this.cells.push(c)));
     else this.all(book);
     body.scrollTop = top;

@@ -235,6 +235,8 @@ body[data-motion="off"] #day-hour { transition: none; }
 .book.games tbody th { width: 34%; }
 #day-stands .fine + h3 { margin-top: 18px; }
 #day-stands .show + p { margin-top: 8px; }
+/* With a roof off, the panel of a small screen leaves the room to the building. */
+@media (max-width: 900px) { #day-stands .looking > .back, #day-stands .looking > .stands, #day-stands .looking > p { display: none; } }
 .causes li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; line-height: 1.3; }
 .causes li + li { border-top: 1px solid var(--line); }
 .causes b { flex: none; }

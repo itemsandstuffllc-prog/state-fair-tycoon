@@ -13,7 +13,7 @@ import { massOf } from './style.ts';
 
 /**
  * When a roof comes off, how the rooms are laid out and how everything in them looks. The roof of the building that the middle of the view is on opens when the
- * narrow side of the screen shows no more than `open` metres, or `asked` while the panel of that building is open, and closes again past `shut`. `near` and `hold` are
+ * narrow side of the screen shows no more than `open` metres, and closes again past `shut`. The button that looks inside fits a building to the share `fill` of the free screen, and holds its roof open until the view shows `slack` times as much. `near` and `hold` are
  * how far the middle may be from its walls, to open and to stay open. The lengths are metres, the times seconds, and those under `concert` hours, where `low` is how many of an audience one person stands for on Low.
  */
 export const INSIDES = data;
@@ -70,10 +70,20 @@ export const roomsOf = (map: GroundsMap): Room[] => map.buildings.flatMap((b) =>
 /** A spot of a building's own terms on the fair's ground, and the other way about the turn of something that looks along its second coordinate. */
 export function outOf([u, v]: Point, box: Box): Point { const c = Math.cos(box.turn), s = Math.sin(box.turn); return [box.x + u * c + v * s, box.z - u * s + v * c]; }
 
-/** The building whose roof is off, by its place in the list, or -1. Was is the one that was open before, which stays open a little longer. Asked is the one whose panel is open. */
-export function roomOn(rooms: readonly Room[], { x, z, height }: View, aspect: number, was: number, asked: string | null = null): number {
-  const shows = height * Math.min(1, aspect), off = (k: number): number => { const r = rooms[k]!, p = intoBox([x, z], r.box); return inside(p, r.ring) ? 0 : nearestOn(p, closed(r.ring)).distance; };
-  const stays = (k: number, same: boolean): boolean => shows <= (rooms[k]!.id === asked ? data.asked : same ? data.shut : data.open) && off(k) <= (same ? data.hold : data.near);
+/** How many metres the narrow side of the screen shows. */
+export const showsOf = ({ height }: View, aspect: number): number => height * Math.min(1, aspect);
+
+/** How far the middle of the view is from the walls of a building. Zero is over it. */
+export function farFrom({ box, ring }: Room, { x, z }: View): number { const p = intoBox([x, z], box); return inside(p, ring) ? 0 : nearestOn(p, closed(ring)).distance; }
+
+/** What the player has asked of the roofs: one that is held open while the view shows no more than so many metres and is no further off than that, and one that stays on although the view is close. */
+export interface Ask { held: { id: string; shows: number; off: number } | null; shut: string | null }
+
+/** The building whose roof is off, by its place in the list, or -1. Was is the one that was open before, which stays open a little longer. The one that is asked for comes first. */
+export function roomOn(rooms: readonly Room[], view: View, aspect: number, was: number, { held, shut }: Ask = { held: null, shut: null }): number {
+  const shows = showsOf(view, aspect), off = (k: number): number => farFrom(rooms[k]!, view);
+  if (held) { const k = rooms.findIndex((r) => r.id === held.id); if (k >= 0 && shows <= held.shows && off(k) <= held.off) return k; }
+  const stays = (k: number, same: boolean): boolean => rooms[k]!.id !== shut && shows <= (same ? data.shut : data.open) && off(k) <= (same ? data.hold : data.near);
   if (was >= 0 && stays(was, true) && off(was) === 0) return was;
   let best = -1, least = Infinity;
   rooms.forEach((_, k) => { if (stays(k, k === was)) { const d = off(k); if (d < least) { least = d; best = k; } } });

@@ -113,11 +113,6 @@ describe('when a roof comes off', () => {
     // Over open ground no roof is off.
     expect(roomOn(rooms, at(r, 40, 0, 0), 1.6, red)).toBe(-1);
   });
-  it('opens it from further off while its panel is open', () => {
-    const r = rooms[red]!;
-    expect(roomOn(rooms, at(r, 140), 1.6, -1, r.id)).toBe(red);
-    expect(roomOn(rooms, at(r, 140), 1.6, -1, 'harvest-center')).toBe(-1);
-  });
   it('opens one at a time, for every building', () => { rooms.forEach((r, k) => expect(roomOn(rooms, at(r, 60), 1.6, -1)).toBe(k)); });
 });
 
