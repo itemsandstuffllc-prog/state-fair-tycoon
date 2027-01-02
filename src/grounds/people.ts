@@ -5,6 +5,7 @@ import { material, personShade, shared } from './materials.ts';
 import { UMBRELLA, bodyShape, speckShape, thingShape } from './body.ts';
 import { BROLLIES } from '../crowd/brolly.ts';
 import type { Crowd } from '../crowd/crowd.ts';
+import type { Parade, Passing } from '../crowd/parade.ts';
 import { THINGS } from '../crowd/looks.ts';
 import { CROWD } from '../crowd/settings.ts';
 import type { Level } from '../crowd/settings.ts';
@@ -33,6 +34,8 @@ export interface Guests {
   readonly meshes: Mesh[];
   /** Puts everybody who can be seen where they are. Seconds are those of the day's clock, and real those of the page, which do not run faster when the day does. */
   update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number, real?: number): void;
+  /** Has the people of the parade march and ride where it is now, or go home. Left out where they cannot be drawn: then the parade brings plain figures of its own. */
+  march?(parade: Parade | null, now: Passing | null): void;
   /** Gives back what the graphics card holds. */
   dispose(): void;
 }

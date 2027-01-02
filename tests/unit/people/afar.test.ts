@@ -34,7 +34,7 @@ describe('people from far off', () => {
   it('are never smaller than in life, and grow evenly with the height of the view', () => {
     let last = afar(HEIGHTS[0]!);
     for (const h of HEIGHTS) { const a = afar(h); for (const k of ['tall', 'wide', 'shade'] as const) { expect(a[k]).toBeGreaterThanOrEqual(1); expect(a[k]).toBeGreaterThanOrEqual(last[k]); } last = a; }
-    expect(farOut(STYLE.camera.home.height)).toBe(1);
+    expect(farOut(STYLE.camera.home.wide.height)).toBe(1);
   });
   it('grow by the same factor, whoever they are', () => {
     const c = row(), sizes = (h: number): number[][] => { c.draw(seen(h), SUN); return PEOPLE.map((_, who) => { const m = LEVELS.map((level) => c.meshOf(who, level)).find((mesh) => mesh.count > 0)!.instanceMatrix.array, o = (who % TOGETHER) * 16; return [m[o]!, m[o + 5]!, m[o + 10]!]; }); };
@@ -43,8 +43,8 @@ describe('people from far off', () => {
   });
   it('get the same floor under their light, for every person at every level of detail', () => {
     const c = row(), shaders = bodies(c).map(shaderOf), first = shaders[0]!;
-    c.draw(seen(STYLE.camera.home.height), SUN);
-    const want = afar(STYLE.camera.home.height);
+    c.draw(seen(STYLE.camera.home.wide.height), SUN);
+    const want = afar(STYLE.camera.home.wide.height);
     expect(want.day.every((v) => v > 0)).toBe(true); expect(want.night.every((v) => v > 0)).toBe(true);
     for (const s of shaders) {
       expect(s.fragmentShader).toBe(first.fragmentShader); expect(s.vertexShader).toBe(first.vertexShader);
@@ -75,7 +75,7 @@ describe('people from far off', () => {
     expect(carried.customProgramCacheKey()).not.toBe(material('thing').customProgramCacheKey());
   });
   it('have a cool light at night, and one without a tint worth naming by day', () => {
-    const { day, night } = afar(STYLE.camera.home.height);
+    const { day, night } = afar(STYLE.camera.home.wide.height);
     expect(night[2]).toBeGreaterThan(night[0]); expect(Math.max(...day) / Math.min(...day)).toBeLessThan(1.15);
   });
 });

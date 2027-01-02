@@ -204,7 +204,9 @@ Bodies: trailer (box, corner or wrapped), food truck, built stand, canopy tent, 
 
 In the real game (`fronts.json`, `toppers.json`) the camera turns in quarter turns, so **a stand's name can be read from all four sides**: along the front, across the roof and on the walls, with the food it sells painted beside it. From grade 3 that food also stands on the roof. A closed stand has a pale shutter with a red sign down before its window, and **its boards, bulbs, window and pool of light are out**, by day and at night. Workers and the bulbs along the edges are drawn only close up, and not at Low. Towers are slim and stepped under an arched crest. Steam and smoke rise beside the large food on the roof, never through it.
 
-At night the fronts are the brightest thing in a row: an open stand has lit boards and a warm pool on the ground before its counter, weaker at the poor grades, and the ground between is darker. For that the lamps reach 11 m and the strings of bulbs 7 m. **Light lies in pools.** Faint lamplight counts for less and strong light for more (`lamps.pool` in `effects.json`, at every level), so the ground between two lamps stays the blue grey of the night. Never lay a wide tint over an area. More strings of bulbs hang from High up (`garlands` in `furnish.json`): along the lawns on both sides of the food street, over the walks to poles between the stands, and inside the gate. They keep 3 m off the chairlift and off the stands, and throw half the light of older strings.
+At night the fronts are the brightest thing in a row: an open stand has lit boards and a warm pool on the ground before its counter, weaker at the poor grades, and the ground between is darker. For that the lamps reach 11 m and the strings of bulbs 7 m. **Light lies in pools.** Faint lamplight counts for less and strong light for more (`lamps.pool` in `effects.json`, at every level), so the ground between two lamps stays the blue grey of the night. Never lay a wide tint over an area. **Every walk can be followed.** Where the older lamps left a walk of the midway or the way in from the gate dark, more stand beside it or in the fence of a ride (`lamps.walks` in `style.json`), at least 9.5 m apart. At a run-down fair a third of these are out.
+
+**The first look.** The map opens with the main gate low in the picture and the fair above it, never with the car park (`camera.home`). Trees stand on the lawns behind the gate. The car parks hold plain cars, pickups and a few buses of no make (`parked.json`), as many as the simulation's crowd brings, and the ways of those who walk in stay clear. While the grounds are built the gate picture of the front page stays up, with one line of words and no progress bar. More strings of bulbs hang from High up (`garlands` in `furnish.json`): along the lawns on both sides of the food street, over the walks to poles between the stands, and inside the gate. They keep 3 m off the chairlift and off the stands, and throw half the light of older strings.
 
 ### The ladder (`WAYS`)
 
@@ -464,7 +466,7 @@ Level ground gets as much light from the new sky as it got before, so nothing is
 |---|---|---|---|---|
 | Smoke from grills, lighter smoke from fryers and steam, only over stands that sell in the hour that is on | yes | yes | fewer puffs | no |
 | Dust at the feet of guests who walk on bare dirt, on a dry day only | yes | yes | fewer puffs | no |
-| Confetti over the food street in the hour of a parade | yes | yes | less | no |
+| Confetti over the parade as it goes down the food street | yes | yes | less | no |
 | A soft glow behind lit signs and round bulbs, besides the one on lamps | yes | yes | no | no |
 | Light beams: cones under lamps after dark, shafts through trees while the sun is low, two beams to each pool of light on a stage | yes | yes | no | no |
 | The fair in still water: ponds and puddles | yes | sky only | no | no |
@@ -483,7 +485,7 @@ Foods that are not cooked have neither smoke nor steam. All of it moves slowly a
 | Trees | many lobes, two greens, shrubs | four lobes, seven at High, soft light on the crowns, two greens, no shrubs | open, with a far model |
 | Camera | 5 steps, perspective option | continuous, flat only | not planned |
 | Gate | 2 booths, 15.4 m towers, 1.9 m letters on one edge | 4 booths, 16.5 m, 3.7 m letters on both edges, other font | not planned |
-| Parade | not shown | confetti in its hour, but no floats or marchers | open |
+| Parade | not shown | as many floats as the plan has, six designs, a band, flags and people on foot, with guests at the edge of the brick. It goes about 5 m a second, since an hour of the fair is 90 seconds | a slower parade is open: the clock sets its pace |
 | Stands | 5 bodies, 15 colour pairs, drawn lettering and pictures, a worker at the counter, scale 1.32 | 6 bodies, 16 pairs, drawn pictures, 16 large foods, workers at the counter, one font, scale 1.4 | lettering in more fonts is open |
 | Pavilion | teal `#2a5556`, red `#7d2a26`, scales, sashes | teal `#1f5a5c`, red `#8c2f2a`, lettering, no scales or sashes | open |
 | Rides | ticket booths, low fences, signs | a pale pad with a broken line under each ride | open: the crowd must learn them first |

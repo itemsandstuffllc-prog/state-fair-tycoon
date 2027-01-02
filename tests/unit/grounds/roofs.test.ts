@@ -9,7 +9,7 @@ import { STYLE } from '../../../src/grounds/style.ts';
 
 const map = sceneMap(readMap(data)), stages = roofedStages(map), parts = newParts();
 drawBuildings(parts, map); drawSpots(parts, map);
-const view = (k: number, height: number, off = 0): { x: number; z: number; height: number; turn: number } => ({ x: stages[k]!.at[0] + off, z: stages[k]!.at[1], height, turn: 0 }), WIDE = 1.55, HOME = STYLE.camera.home.height;
+const view = (k: number, height: number, off = 0): { x: number; z: number; height: number; turn: number } => ({ x: stages[k]!.at[0] + off, z: stages[k]!.at[1], height, turn: 0 }), WIDE = 1.55, HOME = 112;
 
 describe('the stages with a roof', () => {
   it('are the four outdoor ones, and their roofs are drawn apart from the rest', () => {

@@ -3219,6 +3219,19 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     funhouse has a striped roof and painted sides. Known: the walks of
     the midway and the plaza inside the gate are dark, and Low takes 1.4
     percent more graphics time on the midway at night.
+157. **The first look (January 2, 2027):** the map opens with the gate low
+    in the picture and the fair behind it, and Home goes there. The car
+    parks fill with cars and buses by the day's crowd, from 6 percent for
+    the crews. The gate's picture stays up while the map loads. The walks
+    of the midway and the plaza have lamps, a third of them out at the
+    run-down fair, and Low shows lawns. Known: loading takes as long as
+    before, and the ground behind the gate is mostly lawn and trees.
+158. **The parade (January 2, 2027):** the plan's parade goes down the food
+    street in its hour, with a banner, flags, a band of 20 and exactly
+    the floats of the plan, of six designs. Guests clear the brick and
+    some watch. The confetti goes with it. Nothing feeds back into the
+    simulation. Known: it goes about 5 metres a second, since it has the
+    whole street to cover in its hour, so feet slide a little up close.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

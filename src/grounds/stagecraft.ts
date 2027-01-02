@@ -65,6 +65,9 @@ export class StageCraft {
     this.gear.visible = any && seen.height < G.far;
   }
 
+  /** The first number after those of the performers. */
+  get next(): number { return this.crowd.most + this.stages.length * MOST; }
+
   /** Gives back what the graphics card holds. */
   dispose(): void { this.gear.geometry.dispose(); (this.gear.material as Material).dispose(); }
 }

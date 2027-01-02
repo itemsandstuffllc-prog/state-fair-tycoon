@@ -7,6 +7,9 @@ export interface View { x: number; z: number; height: number; turn: number }
 /** The camera's settings, from style.json. Angles are in degrees. */
 export interface CameraSettings { pitch: number; heading: number; closest: number; zoomStep: number; edge: number }
 
+/** The view that the map opens on: how high it is and where on the screen the gate stands, as shares of its width and height, for wide screens and tall ones, and how many pixels the panels on the left of a wide one take. */
+export interface Home { turn: number; wide: { height: number; spot: readonly number[] }; tall: { height: number; spot: readonly number[] }; panel: number }
+
 /** What limits the camera: the size of the grounds, and the width of the screen divided by its height. */
 export interface Limits { width: number; height: number; aspect: number }
 
@@ -64,6 +67,15 @@ export function zoomView(view: View, factor: number, limits: Limits, s: CameraSe
   if (!pixel || !screen) return { ...view, height };
   const before = groundAt(view, pixel, screen, s), after = groundAt({ ...view, height }, pixel, screen, s);
   return { ...view, height, x: view.x + before[0] - after[0], z: view.z + before[1] - after[1] };
+}
+
+/** The view that opens the map: the main gate low in the picture, with the fair above it. On a wide screen the gate stands beside the panel that is open there, and a tall one shows it over the buttons. */
+export function homeView(gate: Point, half: number, screen: Screen, s: CameraSettings & { home: Home }): View {
+  const { turn, wide, tall, panel } = s.home, upright = screen.width < screen.height, { height, spot } = upright ? tall : wide, view = { x: gate[0], z: gate[1], height, turn };
+  const x = upright ? spot[0]! * screen.width : Math.max(spot[0]! * screen.width, Math.min(panel + (half * Math.cos(rad(s.heading)) * screen.height) / height, screen.width * 0.6));
+  // The view that has the gate in the middle, moved so that the gate comes to its place.
+  const at = groundAt(view, [screen.width - x, screen.height * (1 - spot[1]!)], screen, s);
+  return { ...view, x: at[0], z: at[1] };
 }
 
 /** One step of an eased move. Share is how much of the way to go. It ends exactly on the goal. */

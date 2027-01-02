@@ -19,7 +19,7 @@ vi.mock('../../../src/grounds/world.ts', () => ({ World: class {
   mark(target: unknown): void { drawn.marks.push(target); }
   draw(view: unknown): object { drawn.views.push(view); return { calls: 0, triangles: 0 }; }
   watchStages(): boolean { return false; }
-  warm(): void {} turn(): void {} settle(): void {} raise(): void {} dress(): void {} resize(): void {} setPeople(): void {} setAnimals(): void {} outline(): void {} setLight(): void {} setWeather(): void {} setShow(): void {} cool(): boolean { return false; } cook(): void {} parade(): void {} pose(seconds: number): void { drawn.seconds.push(seconds); }
+  warm(): void {} turn(): void {} settle(): void {} raise(): void {} dress(): void {} resize(): void {} setPeople(): void {} setAnimals(): void {} outline(): void {} setLight(): void {} setWeather(): void {} setShow(): void {} cool(): boolean { return false; } cook(): void {} parade(): void {} park(): void {} pose(seconds: number): void { drawn.seconds.push(seconds); }
 } }));
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); drawn.marks = []; drawn.views = []; drawn.broken = false; });
 
@@ -234,12 +234,37 @@ describe('a game stall in the address of the grounds', () => {
   });
 });
 
+describe('the wait for the grounds', () => {
+  it('shows the picture of the gate until the map is drawn, and takes it away at once where less motion is asked for', async () => {
+    for (const calm of [false, true]) {
+      const { page, picture } = await arrive(`?${FAIR}${QUIET}`, { calm }), wait = page.get('wait');
+      expect(wait.hidden).toBeFalsy(); expect(wait.classList.contains('gone')).toBe(false); expect(wait.textContent).toMatch(/Setting up the fair/);
+      vi.useFakeTimers();
+      picture();
+      expect(drawn.views.length).toBe(1); expect(wait.classList.contains('gone')).toBe(true);
+      vi.advanceTimersByTime(calm ? 1 : 700); expect(!!wait.hidden).toBe(calm);
+      vi.advanceTimersByTime(200); expect(wait.hidden).toBe(true);
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('the grounds while the people are still on their way', () => {
+  it('are not drawn half done, and the picture of the gate stays', async () => {
+    // Pictures that never come.
+    vi.stubGlobal('Image', class { decode(): Promise<void> { return new Promise(() => {}); } });
+    const { page, picture } = await arrive(`?${FAIR}&people=low&guests=realistic`);
+    picture(); picture();
+    expect(drawn.views).toEqual([]); expect(page.get('wait').classList.contains('gone')).toBe(false);
+  });
+});
+
 describe('the grounds page where the 3D view cannot start', () => {
   it('says so, and the day still runs to its end', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     drawn.broken = true;
     const { page, picture } = await arrive(`?${FAIR}${QUIET}`);
-    expect(page.get('notice').hidden).toBe(false); expect(page.get('notice').textContent).toMatch(/cannot show the 3D view.*day still runs/);
+    expect(page.get('wait').classList.contains('gone')).toBe(true); expect(page.get('notice').hidden).toBe(false); expect(page.get('notice').textContent).toMatch(/cannot show the 3D view.*day still runs/);
     let now = performance.now(); const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
     page.get('day-play').press();
     for (let i = 0; i < 20_000 && page.body.dataset.phase !== 'over'; i++) { now += 100; picture(); }

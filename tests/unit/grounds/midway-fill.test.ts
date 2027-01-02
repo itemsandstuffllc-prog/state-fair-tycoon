@@ -265,7 +265,7 @@ describe('what it costs and when it is shown', () => {
   });
   it('shows at low what the crowd walks round, and the rest from medium up', () => {
     const level = worldCode.slice(worldCode.indexOf('  private level()'), worldCode.indexOf('  /** Turns one of the switches'));
-    expect(level).toContain('this.fill.ground.visible = this.fill.lawns.visible = detail > 0;'); expect(level).toContain('setDrawRange(0, detail > 1 ? Infinity : detail ? this.fill.medium : this.fill.large)'); expect(worldCode).toContain('kitGeometry(plain, fine, high)'); expect(worldCode).toContain('large: plain.solid.triangles * 3');
+    expect(level).toContain('this.fill.ground.visible = detail > 0;'); expect(worldCode).not.toContain('fill.lawns.visible'); expect(level).toContain('setDrawRange(0, detail > 1 ? Infinity : detail ? this.fill.medium : this.fill.large)'); expect(worldCode).toContain('kitGeometry(plain, fine, high)'); expect(worldCode).toContain('large: plain.solid.triangles * 3');
     // Something stands on every round piece of ground in the plain form, and nothing in it is a lamp.
     const { plain } = drawn(today), p = plain.solid.points; for (const d of today.discs) expect(p.some((v, i) => i % 3 === 0 && Math.hypot(v - d.x, p[i + 2]! - d.z) < d.r)).toBe(true);
     expect(plain.glow.triangles).toBe(0);
