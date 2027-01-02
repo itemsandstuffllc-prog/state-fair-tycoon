@@ -2,7 +2,7 @@
   "seed": 417,
   "blur": 1,
   "track": { "wide": 1.5, "most": 34, "worn": 0.95, "tidy": 0.62 },
-  "lawn": { "more": 0.5, "kerb": 0.1, "every": 3, "deep": 0.6, "wide": 1.1, "worn": 0.95, "tidy": 0.72, "dry": { "worn": 0.5, "tidy": 0 } },
+  "lawn": { "more": 0.5, "kerb": 0.1, "every": 4, "deep": 0.6, "wide": 2.1, "worn": 1, "tidy": 0.9, "dry": { "worn": 0.5, "tidy": 0 } },
   "apron": { "out": 3.2, "deep": 5.4, "more": 2, "worn": 0.74, "tidy": 0.5 },
   "stain": { "each": 7, "wide": 4.4, "near": 2.4, "far": 6.6, "least": 0.4, "most": 1.3, "worn": 0.85, "tidy": 0.3 },
   "lot": { "worn": 1, "tidy": 0.8, "more": 1.2 },

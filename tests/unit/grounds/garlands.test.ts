@@ -33,7 +33,9 @@ describe('the strings of bulbs for High', () => {
     const { line } = map.foodSpine, gate = map.gates.find((g) => g.main)!.at, ways = today.more.hung.spans.map(({ from, to }) => along(today.more.posts[from]!, today.more.posts[to]!)), middle = (w: Point[]): Point => w[w.length >> 1]!;
     for (const side of [-1, 1]) expect(ways.filter((w) => { const m = middle(w), { at, along: d, distance } = nearestOn(m, line); return distance < 30 && ((m[0] - at[0]) * d[1] - (m[1] - at[1]) * d[0]) * side > 0; }).length).toBeGreaterThan(8);
     expect(ways.filter((w) => Math.hypot(middle(w)[0] - gate[0], middle(w)[1] - gate[1]) < S.gate).length).toBeGreaterThan(4);
-    expect(rundown.more.hung.spans.length).toBeLessThan(today.more.hung.spans.length * 0.7); expect(garlandsOf(map, today.walks, today.fill, false)).toEqual(today.more);
+    expect(rundown.more.hung.spans.length).toBeLessThan(today.more.hung.spans.length * 0.7);
+    // On the same posts too, since a run-down fair has fewer of them anyway.
+    expect(rundown.more.hung.spans.length).toBeLessThan(garlandsOf(map, rundown.walks, rundown.fill, false).hung.spans.length * 0.8); expect(garlandsOf(map, today.walks, today.fill, false)).toEqual(today.more);
     const had = new Set(today.fill.hung.spans.map(({ from, to }) => `${from} ${to}`)); expect(today.more.hung.spans.some(({ from, to }) => had.has(`${from} ${to}`))).toBe(false);
   });
   it('stay clear of the chairlift, and off every stand whose name they would hide', () => {
@@ -59,7 +61,9 @@ describe('the grass on the paving', () => {
   });
   it('has an edge that fades over some metres, so the picture of the ground can fray it', () => { const { f, w } = all[0]!; const soft = f.fill.open.filter((d) => d.r > 3).filter((d) => [0, 1, 2, 3].some((k) => { const v = w.bytes[cell(w, d.x + Math.sin(k * 1.57) * (d.r + 0.5), d.z + Math.cos(k * 1.57) * (d.r + 0.5))]!; return v > 40 && v < 215; })); expect(soft.length).toBeGreaterThan(100); });
   it('is trodden bare where the ways of people cross it, more and drier at a run-down fair', () => {
-    const [a, b] = all as [(typeof all)[0], (typeof all)[0]]; for (const { f, w } of all) { expect(w.cuts.length).toBeGreaterThan(40); for (const [p, q] of w.cuts) expect(f.fill.open.some((d) => nearestOn([d.x, d.z], [p, q]).distance < d.r)).toBe(true); }
+    const [a, b] = all as [(typeof all)[0], (typeof all)[0]]; for (const { f, w } of all) { expect(w.cuts.length).toBeGreaterThan(40);
+      // Deep enough for the shader to show earth in the middle of a track.
+      const deep = f.fill.open.filter((d) => d.r > 3 && w.cuts.some((c) => nearestOn([d.x, d.z], c).distance < 0.5)); expect(deep.length).toBeGreaterThan(5); expect(deep.filter((d) => w.bytes[cell(w, d.x, d.z) + 1]! > 130).length / deep.length).toBeGreaterThan(0.8); for (const [p, q] of w.cuts) expect(f.fill.open.some((d) => nearestOn([d.x, d.z], [p, q]).distance < d.r)).toBe(true); }
     const mean = ({ f, w }: (typeof all)[0], k: number): number => f.fill.open.reduce((n, d) => n + w.bytes[cell(w, d.x, d.z) + k]!, 0) / f.fill.open.length; expect(mean(b, 1)).toBeGreaterThan(mean(a, 1)); expect(mean(b, 3)).toBeGreaterThan(mean(a, 3) + 80);
   });
   it('replaces the flat green rounds, which are drawn no more', () => { expect(world).toContain('drawFillFine(fine, { ...fill, open: [] }, worn)'); expect(ground).toContain('if (loose && edge < .5 || kind == 3 && edge < .46) discard;'); });

@@ -348,6 +348,8 @@ He asked for "animations to live stock". Cow, pig, sheep, goat and horse are sim
 
 Defaults: High on desktop, Medium on touch, Low on software rendering.
 
+People drawn at most in the real game (`levels` in `crowd.json`): Low 1,500, Medium 3,000, High 12,000, Top and Ultra 13,500. More than that and the shade on a hot day has no room for its share. From High up people go over to plainer shapes sooner (`draw.people.many`), mesh by mesh, so that nobody is drawn twice.
+
 ### Measured frame costs
 
 Latest pass (7): Radeon RX 5500, Chrome, 1920 by 900, restored, no theme, flat. Times are ms. GPU is shadow plus main.
