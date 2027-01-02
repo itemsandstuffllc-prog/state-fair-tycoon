@@ -49,6 +49,9 @@ import { Model } from './model.ts';
 import { Movers } from './movers.ts';
 import { ParkedCars } from './parked.ts';
 import type { Stall } from './parked.ts';
+import { passingAt, paradeOf, streetOf } from '../crowd/parade.ts';
+import type { Parade, Street } from '../crowd/parade.ts';
+import { Floats } from './parade.ts';
 import { Particles, confettiAt, dusty, plumeOf, ventOf } from './particles.ts';
 import { animalsIn } from './pens.ts';
 import type { AnimalSetting } from './pens.ts';
@@ -145,6 +148,9 @@ export class World {
   private readonly stands: { kit: BufferGeometry; plain: number };
   /** What is down before the windows of the stands that are closed. */
   private readonly shutters: { mesh: InstancedMesh; each: readonly (Shutter | null)[] };
+  /** The way of the parade, and what goes out on the day that is open, once the plan has one. */
+  private readonly street: Street;
+  private marching: { key: string; parade: Parade; floats: Floats } | null = null;
   /** The second of the last picture, for the dust that rises between two. */
   private trod = 0;
   /** What stands on the car parks. */
@@ -342,6 +348,7 @@ export class World {
     this.close(new Set(stands.flatMap((_, i) => (gradeOf(i) === null ? [] : [i]))));
     this.beams = new Beams([...lampBeams(burning, STYLE.lamps.high), ...treeBeams([...trees.oaks, ...trees.pines]), ...stageBeams(lit)], lit.length);
     this.particles = new Particles(this.vents.length, map.foodSpine.line);
+    this.street = streetOf(map.foodSpine.line);
     this.scene.add(this.rain.mesh, this.beams.mesh, this.particles.mesh);
     this.setLight(stillLight(0));
   }
@@ -611,8 +618,20 @@ export class World {
     this.shineOn();
   }
 
-  /** Lets confetti fall over the food street while the parade goes by, by the share of its hour that has gone, or not at all. */
-  parade(share: number | null): void { this.particles.party(confettiAt(share)); }
+  /** Puts the parade where it is on the food street, with its confetti, by the share of its hour that has gone, or takes it off. What the plan sends out on this day is built as soon as it is known, so that no picture waits for it. */
+  parade(share: number | null, plan: { day: number; floats: number } | null = null): void {
+    const { people, scenery, street } = this, bodies = !people?.march, key = plan ? `${plan.day} ${plan.floats} ${bodies}` : '';
+    if ((this.marching?.key ?? '') !== key) {
+      if (this.marching) { this.scene.remove(this.marching.floats.group); this.marching.floats.dispose(); }
+      const parade = plan && paradeOf(this.seed ?? 0, plan.day, plan.floats);
+      this.marching = parade && { key, parade, floats: new Floats(parade, street, scenery.worn, bodies) };
+      if (this.marching) { this.scene.add(this.marching.floats.group); this.warm(); }
+    }
+    const { parade = null, floats } = this.marching ?? {}, now = parade && share !== null ? passingAt(share, parade, street) : null;
+    floats?.show(now, this.seconds, this.from, this.extras.glow > 0 && shared.night.value > 0.01);
+    if (people) { people.crowd.parade = now; people.march?.(parade, now); }
+    this.particles.party(now ? confettiAt(share) : 0, now ? Math.max(0, now.head - now.long) : 0, now ? Math.min(street.long, now.head) : 0);
+  }
 
   /** How full the car parks are, from 0 to 1. */
   full = 0;
@@ -733,7 +752,7 @@ export class World {
     const count = ({ calls, triangles }: Cost): void => { cost.calls += calls; cost.triangles += triangles; };
     if (water || on.corners || on.rays || on.blur) this.deep ??= new Deep();
     if (water) {
-      const flat = [this.ground, this.fill?.ground, this.halos, this.rain.mesh, this.beams.mesh, this.particles.mesh, this.marks, this.zoneLine, this.picked, ...(this.showLights?.meshes ?? []), ...(this.people?.meshes ?? []).filter((m) => m.material instanceof ShaderMaterial)];
+      const flat = [this.ground, this.fill?.ground, this.halos, this.rain.mesh, this.beams.mesh, this.particles.mesh, ...(this.marching?.floats.flat ?? []), this.marks, this.zoneLine, this.picked, ...(this.showLights?.meshes ?? []), ...(this.people?.meshes ?? []).filter((m) => m.material instanceof ShaderMaterial)];
       this.deep!.reflect(renderer, { scene, camera, sun, light }, flat.filter((m) => m != null), this.middle.set(view.x, 0, view.z));
       count(renderer.info.render);
     }

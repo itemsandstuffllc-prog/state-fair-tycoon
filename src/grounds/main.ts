@@ -461,12 +461,13 @@ function stepShow(passed: number): boolean {
 
 // The hour and the day that the smoke over the stands was last set for. It is worked out once an hour, since it goes through the books of every stand.
 let cooked = '';
-/** Lets the stands that serve in this hour smoke, and confetti fall while the parade goes by. */
+/** Lets the stands that serve in this hour smoke, and the parade go down the food street. With motion off it stands where it is at that minute. */
 function stepAir(): void {
   if (!world) return;
   const hour = `${day.day} ${day.readings.length} ${day.version} ${day.over} ${day.clock.hour > 0}`;
   if (hour !== cooked) { cooked = hour; world.cook(servingNow(day)); }
-  world.parade(paradeNow(day));
+  const plan = day.state.inputs.policy.extras?.parade, share = paradeNow(day);
+  world.parade(share === null || moving ? share : Math.floor(share * 60) / 60, plan?.days.includes(day.day) ? { day: day.day, floats: plan.floats } : null);
 }
 
 /** Moves the camera and the light a little, and draws if anything changed. */

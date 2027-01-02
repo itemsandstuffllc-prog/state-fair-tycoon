@@ -1,0 +1,31 @@
+{
+  "enter": 30,
+  "first": 1000000,
+  "steps": 2,
+  "uniforms": [
+    { "top": 8, "bottom": 7, "hat": "#a03f37", "trim": "#f0c64a" },
+    { "top": 5, "bottom": 7, "hat": "#26344f", "trim": "#f4efe2" },
+    { "top": 17, "bottom": 3, "hat": "#2f6a70", "trim": "#f0c64a" }
+  ],
+  "banner": { "side": 1.75, "room": 2.8 },
+  "flags": { "many": 4, "apart": 1.25, "room": 2.6, "colors": ["#c5372b", "#f0c64a", "#2f66a3", "#3f8a55"] },
+  "lead": { "room": 1.9 },
+  "band": { "wide": 4, "apart": 1.15, "rank": 1.65, "room": 2, "ranks": ["trumpet", "trombone", "clarinet", "tuba", "drum"] },
+  "walkers": { "many": 2, "side": 1, "room": 3, "alone": 6, "things": ["pennant", "balloons", "hoop"] },
+  "float": { "front": 7.7, "tail": 3.5, "deck": 1.05, "seat": 1.66, "driver": 5.02 },
+  "clips": { "wave_01": 0.68, "claphands_01": 0.2, "cheer_01": 0.12 },
+  "march": "walk_neutral_01",
+  "designs": {
+    "corn": { "tow": "tractor", "main": "#3f8a55", "second": "#f0c64a", "riders": [[-1.25, 2.5], [1.25, 2.5], [-1.25, -2.6], [1.25, -2.6]] },
+    "cow": { "tow": "truck", "main": "#2f66a3", "second": "#f4efe2", "riders": [[-1.3, 1.2], [1.3, 1.2], [-1.3, -2.6], [1.3, -2.6]] },
+    "pie": { "tow": "tractor", "main": "#c5372b", "second": "#f4efe2", "riders": [[-1.25, 2.6], [1.25, 2.6], [-1.25, -2.7], [1.25, -2.7]] },
+    "hay": { "tow": "tractor", "main": "#a5532f", "second": "#e8cf7f", "riders": [[-1, 1.9], [0.9, 2.2], [-0.9, 0.1], [1, 0.3], [0, -1.3]] },
+    "wheel": { "tow": "truck", "main": "#7b5aa0", "second": "#f2c1d3", "riders": [[-1.3, 2.6], [1.3, 2.6], [-1.3, -2.7], [1.3, -2.7]] },
+    "butterfly": { "tow": "tractor", "main": "#2f7f86", "second": "#f2b6c8", "riders": [[-1.3, 2.7], [1.3, 2.7], [-1.3, -2.7], [1.3, -2.7]] }
+  },
+  "guests": {
+    "clear": 4.6, "ahead": 42, "behind": 3, "late": 5, "look": 1.3,
+    "kerb": [5.05, 5.95, 6.85, 7.75, 8.65], "step": 0.9, "steps": 12, "gap": 0.3, "deep": 0.8,
+    "near": 17, "share": 0.8, "room": 0.38
+  }
+}
