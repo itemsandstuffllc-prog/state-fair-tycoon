@@ -238,6 +238,10 @@ In the real game (`games.json`) a stall's name can be read from all four sides t
 
 Plush colours: `#f0557a`, `#3fb6c9`, `#f6c22f`, `#7ac74f`, `#9a63d1`, `#f58a34`, `#f4f0ea`, `#4a7be0`.
 
+### Names on the vendor booths (`market.json`)
+
+**Rule: some carry their name, some their mark all over the cloth, some nothing.** Each market booth has a name and a flat mark that fit what it sells. A fixed draw shows them on the roof cloth, as a pattern, on a banner, along the edge or on a tall flag, each to be read from two sides or more, and leaves about one in ten plain, at a run-down fair about half. Letters on cloth have no ground of their own and do not glow like a lit board. Cloth is smoother than plaster and wood.
+
 ### Ticket booths (`booth`)
 
 Tall blue `#24507a`, yellow `#f2c230` sign box on all four sides with TICKETS in `#7c2236`, small hip roof, clerk, warm light.
@@ -252,6 +256,8 @@ Tall blue `#24507a`, yellow `#f2c230` sign box on all four sides with TICKETS in
 | Carousel | radius 6.6, roof `#f6efdf` and `#b8412f`; 0.35 rad/s |
 | Drop tower | 36 m mast `#d8dce0`, braces `#a34a78`, 12 seats on car `#e08ab0` |
 | Giant slide | 5 lanes `#c8452f`, `#e6b23c`, `#e9dfc6`, `#2f7f80`, `#d9743a`; 8.8 m high, 5.5 wide |
+
+**Two forms (`ride-looks.json`):** every ride has a plain form for far views and for Low, and a fine one below 92 m of camera height from High up. Spinners and the children's rides come in several forms. Rides near each other never share their paints. At a run-down fair panels are patched and lamps are dead.
 
 **Slide rule:** no outside stairs. Riders enter at ground level and face north going down.
 
@@ -488,7 +494,7 @@ Foods that are not cooked have neither smoke nor steam. All of it moves slowly a
 | Parade | not shown | as many floats as the plan has, six designs, a band, flags and people on foot, with guests at the edge of the brick. It goes about 5 m a second, since an hour of the fair is 90 seconds | a slower parade is open: the clock sets its pace |
 | Stands | 5 bodies, 15 colour pairs, drawn lettering and pictures, a worker at the counter, scale 1.32 | 6 bodies, 16 pairs, drawn pictures, 16 large foods, workers at the counter, one font, scale 1.4 | lettering in more fonts is open |
 | Pavilion | teal `#2a5556`, red `#7d2a26`, scales, sashes | teal `#1f5a5c`, red `#8c2f2a`, lettering, no scales or sashes | open |
-| Rides | ticket booths, low fences, signs | a pale pad with a broken line under each ride | open: the crowd must learn them first |
+| Rides | ticket booths, low fences, signs, people on the rides, long rails for the lines | the same but for people on the rides and long rails: each ride has a fine form near by and a plain one far off, its own name and paints | open: the crowd must learn to ride, and to come round the end of a rail |
 | Giant slide | 5 mixed-colour lanes, 8.8 m | 10 yellow lanes, 44 by 11 by 12 m, closer to the photo | not planned |
 | Chairlift canopies | as in section 9 | `#3f8a55`, `#c8402f`, `#e0b13a`, `#3a72a8` | not planned |
 | Lamps | 4.4 m, strength 1.25 | 4.6 m, reach 15, strength 1.7 at Low, 1.43 and warmer above it | close |

@@ -300,7 +300,7 @@ const TURNERS: Record<string, (b: Brush) => void> = {
       if (fine) { truss(m, from, to, 0.4, 7, MAIN, accent, 0.11); m.bar(spot(t, 0.8, 5.1), spot(t, 4.4, (3.7 * 1 + y) / 2 + 0.45), 0.08, C.steel); for (const q of [2.6, 4.1, 5.6]) lampAt(b, [Math.sin(t) * q, 4.02 + ((y - 3.7) * (q - 1.2)) / 4.9, Math.cos(t) * q], 0.12); } else m.bar(from, to, 0.34, MAIN);
       m.at(x, y - 0.8, z, t, () => {
         // A tub with a high back, a seat round its inside and a wheel to turn it by.
-        turned(m, [[0.8, 0], [1.25, 0.15], [1.45, 0.85], [1.5, 1.05]], fine ? [c, c, `${c}${DEEP}`] : c, fine ? 15 : 8); m.round(1.36, 0, 0.01, 0, 0.72, 0, C.wood, fine ? 15 : 8);
+        turned(m, [[0.8, 0], [1.25, 0.15], [1.45, 0.85], [1.5, 1.05]], fine ? [c, c, `${c}${DEEP}`] : c, fine ? 15 : 8); m.round(1.36, 0, 0.01, 0, 0.72, 0, fine ? C.wood : o, fine ? 15 : 8);
         if (!fine) return;
         tube(m, 1.48, [0, 1.05, 0], 0.08, accent, 20, { sides: 5, lying: true }); for (let q = -3; q <= 3; q++) { const a = Math.PI + q * 0.32, e = a + 0.32; for (const s of [1, -1]) { const u = spot(a, 1.46, 1.05), v = spot(e, 1.46, 1.05), h = (d: number): number => 1.05 + 0.85 * Math.cos(d * 0.42), g: Vec = [u[0] * 1.06, h(q), u[2] * 1.06], f: Vec = [v[0] * 1.06, h(q + 1), v[2] * 1.06]; if (s > 0) m.quad(u, v, f, g, c); else m.quad(v, u, g, f, `${c}${DEEP}`); } }
         sofa(m, 1.3, 0.62, 0.72, 0.24, `${o}#e8e8e8`); m.round(0.07, 0.07, 0.4, 0, 0.72, 0, C.steel, 6); m.round(0.36, 0.36, 0.06, 0, 1.1, 0, accent, 10); round(b, 5, 1.4, 0.48, () => emblem(m, 'star', [0, 0, 0.03], 0.24, accent, c));

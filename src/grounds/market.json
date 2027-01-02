@@ -13,7 +13,7 @@
     "tidy": { "print": 30, "pattern": 18, "banner": 17, "valance": 14, "flag": 11, "plain": 10 },
     "worn": { "print": 14, "pattern": 7, "banner": 15, "valance": 12, "flag": 4, "plain": 48 }
   },
-  "sign": { "pale": "#fdf6e3", "deep": "#26282e", "lift": 0.03, "valance": 0.38, "banner": [2.36, 3.06], "flag": { "low": 2.45, "high": 4.7, "wide": 0.84 }, "lit": 0.3, "apart": 24 },
+  "sign": { "pale": "#fdf6e3", "deep": "#26282e", "lift": 0.03, "valance": 0.38, "banner": [2.36, 3.06], "flag": { "low": 2.45, "high": 4.7, "wide": 0.84 }, "lit": 0.45, "apart": 24 },
   "names": {
     "hats": ["TIP TOP HATS", "BRIM & BAND", "STRAW BOSS", "THE HAT RACK", "FEATHER CAP", "WIDE BRIM", "HIGH CROWN", "LUCKY LID", "BONNET BOX", "SUN SHADE"],
     "jars": ["PICKLE PATCH", "HONEY HOUSE", "THE JAR BAR", "JAM SESSION", "RED LID FARM", "SWEET SPREAD", "PEPPER POT", "BERRY BARN", "DILL SHED", "SYRUP STOP"],
