@@ -545,7 +545,7 @@ function open(): void {
   // The graphics card makes its programs while the network of the crowd is laid, and nothing is drawn until all of it is there.
   const set = setCrowd(crowd);
   world.warm();
-  void set.catch((error: unknown) => console.error(error)).then(() => { world!.warm(); ready = true; });
+  void set.catch((error: unknown) => console.error(error)).then(() => { ready = true; });
   setNight(nightGoal === 1);
   setMotion(moving);
   setAnimals(animals);
