@@ -135,6 +135,21 @@ export function tread(map: GroundsMap, bytes: Uint8Array, tracks: readonly (read
   bare.cells.forEach((v, i) => { const k = i * 4 + 1; bytes[k] = Math.max(bytes[k]!, Math.round(v * 255)); });
 }
 
+/** The ways of people over the grass that lies open on the paving, some of them each once: where feet cut a corner often enough to wear it. */
+export function cutsOf({ knots, links, own }: { knots: readonly { x: number; z: number }[]; links: readonly (readonly { to: number; long: number }[])[]; own: number }, lawns: readonly { x: number; z: number; r: number }[]): [Point, Point][] {
+  const { every, deep } = data.lawn;
+  return knots.slice(0, own).flatMap((a, i) => links[i]!.flatMap(({ to, long }): [Point, Point][] => { const b = knots[to]!, way: [Point, Point] = [[a.x, a.z], [b.x, b.z]]; return to > i && to < own && (i + to) % every === 0 && long < data.track.most && lawns.some((l) => nearestOn([l.x, l.z], way).distance < l.r * deep) ? [way] : []; }));
+}
+
+/** Sows the lawns into the ground's wear: where they are the paving gives way to the grass below it, with the soft edge that all paving has, and the cuts are trodden bare. Lawns with a kerb keep a little inside it. */
+export function sow(map: GroundsMap, bytes: Uint8Array, { open, grass }: { open: readonly { x: number; z: number; r: number }[]; grass: readonly { x: number; z: number; r: number }[] }, cuts: readonly (readonly [Point, Point])[], worn: boolean): void {
+  const { lawn } = data, green = new Sheet(map.bounds.frame), bare = new Sheet(map.bounds.frame), dry = lawn.dry[worn ? 'worn' : 'tidy'];
+  for (const [list, more] of [[open, lawn.more], [grass, -lawn.kerb]] as const) for (const { x, z, r } of list) green.area(Array.from({ length: 20 }, (_, k): Point => [x + Math.sin((k * Math.PI) / 10) * (r + more), z + Math.cos((k * Math.PI) / 10) * (r + more)]));
+  for (const cut of cuts) bare.line(cut, lawn.wide, amount(lawn, worn));
+  green.blur(data.blur); bare.blur(data.blur);
+  green.cells.forEach((v, i) => { if (!v) return; const k = i * 4; bytes[k] = Math.min(bytes[k]!, Math.round((1 - v) * 255)); bytes[k + 1] = Math.max(bytes[k + 1]!, Math.round(bare.cells[i]! * v * 255)); bytes[k + 3] = Math.max(bytes[k + 3]!, Math.round(dry * v * 255)); });
+}
+
 /** One patch or pothole: where it is, its outline and its colour. */
 export interface Flaw { at: Point; ring: Point[]; color: string }
 

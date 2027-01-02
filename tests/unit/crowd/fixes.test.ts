@@ -99,7 +99,8 @@ describe('passers-by keep their spacing', () => {
   });
   /** The most walkers in one knot, for each time looked: people of more than one party, none in a line, each within a metre of another. */
   const knots = (seed: number, crowds: readonly HourCrowd[], from: number, seen: Seen): number[] => {
-    const crowd = start(seed), inner = crowd as unknown as Inner, out: number[] = [];
+    // With 6,000 people, which these numbers are for. What High draws now is looked at in many.test.ts, since a chain of people within a metre of the next grows with every one more on the same ground.
+    const crowd = start(seed, 6000), inner = crowd as unknown as Inner, out: number[] = [];
     let n = 0;
     run(crowd, crowds, from, from + 0.6, seen, () => {
       if (++n % 40 || n < 200) return;

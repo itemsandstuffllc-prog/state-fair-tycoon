@@ -1,4 +1,4 @@
-import { Color, ShaderLib, Texture, UniformsUtils, Vector2, Vector3 } from 'three';
+import { Color, ShaderLib, Texture, UniformsUtils, Vector3 } from 'three';
 import type { DataTexture, InstancedMesh, MeshLambertMaterial, WebGLProgramParametersWithUniforms, WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import { material, shared } from '../../../src/grounds/materials.ts';
@@ -37,7 +37,7 @@ describe('people from far off', () => {
     expect(farOut(STYLE.camera.home.height)).toBe(1);
   });
   it('grow by the same factor, whoever they are', () => {
-    const c = row(), sizes = (h: number): number[][] => { c.draw(seen(h), SUN); return PEOPLE.map((_, who) => { const m = bodies(c)[who * LEVELS.length]!.instanceMatrix.array, o = (who % TOGETHER) * 16; return [m[o]!, m[o + 5]!, m[o + 10]!]; }); };
+    const c = row(), sizes = (h: number): number[][] => { c.draw(seen(h), SUN); return PEOPLE.map((_, who) => { const m = LEVELS.map((level) => c.meshOf(who, level)).find((mesh) => mesh.count > 0)!.instanceMatrix.array, o = (who % TOGETHER) * 16; return [m[o]!, m[o + 5]!, m[o + 10]!]; }); };
     for (const h of HEIGHTS) { const all = sizes(h), a = afar(h); for (const [x, y, z] of all) { expect(x).toBeCloseTo(a.tall * a.wide, 5); expect(y).toBeCloseTo(a.tall, 5); expect(z).toBeCloseTo(x!, 6); } }
     expect(PEOPLE.some((_, who) => isChild(who))).toBe(true);
   });
@@ -100,7 +100,7 @@ describe('the colours of clothes from far off', () => {
     far.forEach((d, i) => expect(d).toEqual(liftCloth(near[i] as [number, number, number], afar(112).cloth)));
     shaders.forEach((s, i) => {
       const who = Math.floor(i / LEVELS.length);
-      expect((s.uniforms.uPicture!.value as Texture[])[who % TOGETHER]).toBe(blank[who]); expect((s.uniforms.uMarks!.value as Texture[])[who % TOGETHER]).toBe(marks[who]); expect((s.uniforms.uWho!.value as number[])[who % TOGETHER]).toBe(who); expect(s.uniforms.uTurn!.value).toBeInstanceOf(Vector2);
+      expect((s.uniforms.uPicture!.value as Texture[])[who % TOGETHER]).toBe(blank[who]); expect((s.uniforms.uMarks!.value as Texture[])[who % TOGETHER]).toBe(marks[who]); expect((s.uniforms.uWho!.value as number[])[who % TOGETHER]).toBe(who);
       expect(s.uniforms.uDyes).toBe(shaders[0]!.uniforms.uDyes);
     });
     shared.night.value = 1;

@@ -128,6 +128,8 @@ Posts are 4.4 m, `#26282d` with a `#e2ad3a` cap. Globe `#ffe9b8`, glow `#ffc46b`
 
 Add worn dirt tracks across lawns and dirt aprons in front of stands. Darken solid surfaces near the ground (to 0.6 at the base, clear by 1.6 m) with light grain.
 
+In the real game lawns on paving and brick are part of the ground itself (`lawn` in `wear.json`): mottled greens with small tufts, a frayed edge with a rim of dirt, and bare tracks where the ways of people cross them, dry and patchy at a run-down fair. Never lay a flat green shape on the paving. Paths are a little greyer than sand, with fine cracks at a tidy fair too.
+
 Plants (`tree`, `fullPlants`, `simplePlants`):
 
 | Plant | Colours |
@@ -202,7 +204,7 @@ Bodies: trailer (box, corner or wrapped), food truck, built stand, canopy tent, 
 
 In the real game (`fronts.json`, `toppers.json`) the camera turns in quarter turns, so **a stand's name can be read from all four sides**: along the front, across the roof and on the walls, with the food it sells painted beside it. From grade 3 that food also stands on the roof. A closed stand has a pale shutter with a red sign down before its window, and **its boards, bulbs, window and pool of light are out**, by day and at night. Workers and the bulbs along the edges are drawn only close up, and not at Low. Towers are slim and stepped under an arched crest. Steam and smoke rise beside the large food on the roof, never through it.
 
-At night the fronts are the brightest thing in a row: an open stand has lit boards and a warm pool on the ground before its counter, weaker at the poor grades, and the ground between is darker. For that the lamps reach 12 m and the strings of bulbs 7 m. Nothing flashes.
+At night the fronts are the brightest thing in a row: an open stand has lit boards and a warm pool on the ground before its counter, weaker at the poor grades, and the ground between is darker. For that the lamps reach 12 m and the strings of bulbs 7 m. More strings of bulbs hang from High up (`garlands` in `furnish.json`): along the lawns on both sides of the food street, over the walks to poles between the stands, and inside the gate. They keep 3 m off the chairlift and off the stands, and throw half the light of older strings.
 
 ### The ladder (`WAYS`)
 
@@ -345,6 +347,8 @@ He asked for "animations to live stock". Cow, pig, sheep, goat and horse are sim
 | True reflections, darker corners, light in haze, blur while the view moves | yes | no | no | no |
 
 Defaults: High on desktop, Medium on touch, Low on software rendering.
+
+People drawn at most in the real game (`levels` in `crowd.json`): Low 1,500, Medium 3,000, High 12,000, Top and Ultra 13,500. More than that and the shade on a hot day has no room for its share. From High up people go over to plainer shapes sooner (`draw.people.many`), mesh by mesh, so that nobody is drawn twice.
 
 ### Measured frame costs
 

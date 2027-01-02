@@ -41,7 +41,6 @@ if (limb.z < .995) { boneAt(who, boneB, placeB, turnB); objectNormal = mix(spin(
 const PLACE = `vec3 transformed = follow; vPic = uv; int dye = worn % ${SIDE}; vTop = dye > 0 ? uDyes[dye / 64] : vec3(-1.); vBottom = dye > 0 ? uDyes[${CROWD.clothes.tops.length} + dye % 64 - 1] : vec3(-1.);`;
 // The cloth keeps its own folds and wear: only its colour goes, and how much lighter or darker each spot is than the cloth on the whole stays.
 const CLOTH = `vec2 along = dFdx(vPic), down = dFdy(vPic), even = uEven[vSide];
-if (uTurn.y - uTurn.x < 1.) { float turn = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (turn < uTurn.x || turn >= uTurn.y) discard; }
 vec3 seen = vec3(0.), mark = vec3(0.);
 ${Array.from({ length: TOGETHER }, (_, k) => `if (vSide == ${k}) { seen = textureGrad(uPicture[${k}], vPic, along, down).rgb; mark = textureGrad(uMarks[${k}], vPic, along, down).rgb; }`).join('\n')}
 if (mark.b < .4) discard;
@@ -73,8 +72,8 @@ export function floored(m: MeshLambertMaterial, { uFloorDay, uFloorNight }: Comm
   return m;
 }
 
-/** The material of the people who share a mesh, by their numbers in the set: the grounds' own, with their bodies and pictures. Turn is the part of the pixels that this copy takes, from 0 to 1, while two levels of detail take turns. */
-export function skinOf(people: readonly number[], bones: DataTexture, pictures: readonly Texture[], marks: readonly Texture[], turn: { value: Vector2 } = { value: new Vector2(-1, 2) }, common: Common = commonOf()): MeshLambertMaterial {
+/** The material of the people who share a mesh, by their numbers in the set: the grounds' own, with their bodies and pictures. */
+export function skinOf(people: readonly number[], bones: DataTexture, pictures: readonly Texture[], marks: readonly Texture[], common: Common = commonOf()): MeshLambertMaterial {
   // Where the set is odd, the last mesh has one person, who then fills both places.
   const both = Array.from({ length: TOGETHER }, (_, k) => people[k] ?? people[0]!), m = material('solid'), grounds = m.onBeforeCompile;
   const rest = both.flatMap((who) => { const { places } = frameOf(who); return Array.from({ length: BONES }, (_, b) => new Vector3(places[b * 3], places[b * 3 + 1], places[b * 3 + 2])); }), even = both.map((who) => new Vector2(...brightnessOf(who).map((v) => (v > 0 ? 1 / v : 0))));
@@ -82,9 +81,9 @@ export function skinOf(people: readonly number[], bones: DataTexture, pictures: 
   m.side = DoubleSide;
   m.onBeforeCompile = (shader, renderer) => {
     grounds.call(m, shader, renderer);
-    Object.assign(shader.uniforms, { uBones: { value: bones }, uWho: { value: both }, uRest: { value: rest }, uPicture: { value: both.map((who) => pictures[who]!) }, uMarks: { value: both.map((who) => marks[who]!) }, uEven: { value: even }, uFold: { value: CROWD.clothes.fold }, uTurn: turn, ...common });
+    Object.assign(shader.uniforms, { uBones: { value: bones }, uWho: { value: both }, uRest: { value: rest }, uPicture: { value: both.map((who) => pictures[who]!) }, uMarks: { value: both.map((who) => marks[who]!) }, uEven: { value: even }, uFold: { value: CROWD.clothes.fold }, ...common });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${BODY}`).replace('#include <beginnormal_vertex>', SLOPE).replace('#include <begin_vertex>', PLACE);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uPicture[${TOGETHER}], uMarks[${TOGETHER}]; uniform vec3 uFloorDay, uFloorNight; uniform vec2 uEven[${TOGETHER}], uTurn; uniform float uFold; varying vec2 vPic; varying vec3 vTop, vBottom; flat varying int vSide;`).replace('#include <alphamap_fragment>', CLOTH).replace(HAZED, FLOOR + HAZED);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uPicture[${TOGETHER}], uMarks[${TOGETHER}]; uniform vec3 uFloorDay, uFloorNight; uniform vec2 uEven[${TOGETHER}]; uniform float uFold; varying vec2 vPic; varying vec3 vTop, vBottom; flat varying int vSide;`).replace('#include <alphamap_fragment>', CLOTH).replace(HAZED, FLOOR + HAZED);
   };
   m.customProgramCacheKey = () => 'people';
   return m;

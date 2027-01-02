@@ -25,9 +25,9 @@ import { StageCraft } from './stagecraft.ts';
 
 const D = CROWD.draw, WALK = ACTS.indexOf('walk'), PRAM = THINGS.indexOf('stroller');
 
-/** How much of the pixels each level of detail takes at a view height. They add up to 1. */
+/** How many of the people each level of detail draws at a view height, as shares that add up to 1. From High up there are so many people that they go over to the plainer shapes earlier. */
 export function sharesAt(height: number, level: Level): Shares {
-  const h = height / D.small[level], near = shareAt(h, D.people.near), far = shareAt(h, D.people.far);
+  const h = height / D.small[level], { near: close, far: wide } = level === 'low' || level === 'medium' ? D.people : D.people.many, near = shareAt(h, close), far = shareAt(h, wide);
   return [near, far - near, 1 - far];
 }
 

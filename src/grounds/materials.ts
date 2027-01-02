@@ -89,7 +89,9 @@ vec3 dirt = mix(vec3(.266, .178, .08), vec3(.392, .275, .133), n5.g) * (.78 + .4
 if (kind == 0) {
   vec3 grass = mix(vec3(.062, .122, .023), vec3(.159, .262, .045), clamp(n1.r * .8 + n2.g * .6 - .2, 0., 1.));
   grass = mix(grass, vec3(.29, .29, .078), smoothstep(.5, .8, n2.r * .6 + n1.b * .4) * .4) * (.78 + .44 * n3.r);
-  grass = grass * tint * 1.1 / dot(tint, vec3(.3, .6, .1));
+  grass = grass * mix(vec3(1.), tint / dot(tint, vec3(.3, .6, .1)), .6) * 1.02;
+  // Mottled: darker, cooler patches some metres wide, and close up small tufts with a dark side.
+  grass *= mix(vec3(.63, .74, .77), vec3(1.08, 1.04, 1.), smoothstep(.36, .6, n5.r * .5 + n1.b * .3 + n4.r * .2)); grass *= mix(1., .66, smoothstep(.6, .7, n3.g * .6 + n3.b * .4)) + .22 * smoothstep(.56, .66, n3.r);
   // Dry where nobody waters it, and at a fair in poor repair faded all over, with bald spots.
   grass = mix(grass, mix(vec3(.258, .238, .061), vec3(.397, .323, .107), n3.r), smoothstep(.3, .9, wear.a + (n1.r - .5) * .7) * .7);
   grass = mix(grass, mix(vec3(.309, .25, .078), vec3(.205, .212, .054), n5.g) * (.75 + .5 * n3.b), old * .5);
@@ -98,7 +100,9 @@ if (kind == 0) {
   diffuseColor.rgb = mix(grass, dirt * .9, smoothstep(.16, .44, edge) * .75);
 } else {
   // Paving has no straight edge: dirt and grass have come in over it.
-  bool loose = kind == 1 || kind == 2 || kind == 6; if (loose && edge < .5) discard;
+  bool loose = kind == 1 || kind == 2 || kind == 6; if (loose && edge < .5 || kind == 3 && edge < .46) discard;
+  // Paths are a little greyer than their colour on the map.
+  if (kind == 1) tint = mix(tint, vec3(1.02, 1., .95) * dot(tint, vec3(.3, .6, .1)), .4);
   diffuseColor.rgb = tint * (.84 + .2 * n1.r + .14 * n3.b) * (.9 + .2 * n2.b);
   if (loose) {
     float blot = smoothstep(.56, .66, n1.r * .5 + n5.r * .34 + n3.g * .16); diffuseColor.rgb *= mix(1.06, .86, blot);
@@ -108,8 +112,8 @@ if (kind == 0) {
     diffuseColor.rgb *= 1. - old * .34 * smoothstep(.6, .68, n1.b * .55 + n4.r * .45 + (n3.r - .5) * .15);
     if (uFine > .5 && kind != 6) {
       // Cracks, here and there at a tidy fair and nearly everywhere at a worn one, where grass has come up in them.
-      float crack = texture2D(uCracks, q.yx / 29. + (n5.rb - .5) * .012).r * smoothstep(.56 - .28 * old, .72 - .24 * old, n4.b * .6 + n2.g * .4);
-      diffuseColor.rgb *= 1. - crack * mix(.3, .62, old);
+      float crack = texture2D(uCracks, q.yx / 29. + (n5.rb - .5) * .012).r * smoothstep(.44 - .16 * old, .62 - .14 * old, n4.b * .6 + n2.g * .4);
+      diffuseColor.rgb *= 1. - crack * mix(.44, .62, old);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.11, .175, .04), old * crack * smoothstep(.42, .56, n4.r + (n3.r - .5) * .4) * .8);
     }
   }

@@ -80,6 +80,14 @@ describe('the crowd', () => {
     expect(c.meshes.filter((m) => m.visible)).toHaveLength(3);
     for (const name of Object.keys(CROWD.held)) expect(clipNumber(name)).toBeGreaterThan(0);
   });
+  it('draws everybody once while one level of detail goes over to the next, a part of them at each, with no draw call more', () => {
+    const c = crowd(), many = 600; for (let i = 0; i < many; i++) { c.enter(i, guest(i % PEOPLE.length)); c.put(i, (i % 30) - 15, Math.floor(i / 30) - 10, 0, STAND, 0); }
+    for (const shares of [[1, 0, 0], [0.5, 0.5, 0], [0, 0.25, 0.75], [0, 0, 1]] as const) {
+      c.draw(seen, SUN, { shares }); const drawn = LEVELS.map((level) => [...new Set(PEOPLE.map((_, who) => c.meshOf(who, level)))].reduce((n, mesh) => n + (mesh.visible ? mesh.count : 0), 0));
+      expect(drawn.reduce((a, b) => a + b, 0)).toBe(many); shares.forEach((share, l) => expect(Math.abs(drawn[l]! - share * many)).toBeLessThan(many * 0.06));
+      expect(PEOPLE.flatMap((_, who) => LEVELS.filter((level) => c.meshOf(who, level).visible))).toHaveLength(PEOPLE.length);
+    }
+  });
   it('shows less detail from higher up', () => { expect([20, 60, 300].map(levelAt)).toEqual([...LEVELS]); });
   it('finds the walk that suits a speed', () => { for (const who of [0, 8, 14]) { expect(walkFor(who, 0.3)).toBe(clipNumber('walk_stroll_02')); expect(walkFor(who, 1.4)).toBe(clipNumber('walk_neutral_01')); } });
 });
