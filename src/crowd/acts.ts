@@ -5,8 +5,8 @@ import data from './acts.json';
 // Which clip shows what a figure does. The mixes live in acts.json. Nothing here knows who a guest is: it is told what they do,
 // whether anybody is with them, and a number drawn for the purpose. Only the walk asks for the length of the legs, to keep the feet on the ground.
 
-/** Everything a figure can be doing, as the crowd tells it: walking, held up for a moment, in a line, waiting on a ride's own ground, eating, talking, before a stage with an act on, before one with none, at a fence or a landmark, in the shade, and at a game. */
-export const ACTS = ['walk', 'pause', 'line', 'board', 'eat', 'talk', 'stage', 'interval', 'look', 'rest', 'play'] as const;
+/** Everything a figure can be doing, as the crowd tells it: walking, held up for a moment, in a line, waiting on a ride's own ground, eating, talking, before a stage with an act on, before one with none, at a fence or a landmark, in the shade, at a game, and at the edge of the brick as the parade goes by. */
+export const ACTS = ['walk', 'pause', 'line', 'board', 'eat', 'talk', 'stage', 'interval', 'look', 'rest', 'play', 'parade'] as const;
 /** One of the things a figure can be doing. */
 export type Act = (typeof ACTS)[number];
 

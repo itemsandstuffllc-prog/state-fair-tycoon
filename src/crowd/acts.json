@@ -10,7 +10,8 @@
     "interval": { "alone": { "idle_neutral_01": 0.34, "idle_look_around_01": 0.26, "idle_breathe_01": 0.12, "cell_phone_textmessage": 0.28 }, "together": { "gestic_talk_relaxed_01": 0.28, "gestic_talk_neutral_01": 0.26, "idle_neutral_01": 0.18, "idle_look_around_01": 0.12, "cell_phone_textmessage": 0.16 } },
     "look": { "alone": { "idle_neutral_01": 0.45, "idle_breathe_01": 0.3, "idle_look_around_01": 0.25 } },
     "rest": { "alone": { "idle_breathe_01": 0.34, "idle_neutral_01": 0.3, "idle_look_around_01": 0.12, "cell_phone_textmessage": 0.24 } },
-    "play": { "alone": { "idle_neutral_01": 0.4, "idle_look_around_01": 0.16, "claphands_01": 0.2, "cheer_01": 0.18, "wave_01": 0.06 } }
+    "play": { "alone": { "idle_neutral_01": 0.4, "idle_look_around_01": 0.16, "claphands_01": 0.2, "cheer_01": 0.18, "wave_01": 0.06 } },
+    "parade": { "alone": { "wave_01": 0.26, "claphands_01": 0.24, "cheer_01": 0.16, "idle_look_around_01": 0.18, "idle_neutral_01": 0.16 } }
   },
   "perform": {
     "clips": { "gestic_talk_relaxed_01": 0.38, "gestic_talk_neutral_01": 0.34, "wave_01": 0.14, "claphands_01": 0.14 },
