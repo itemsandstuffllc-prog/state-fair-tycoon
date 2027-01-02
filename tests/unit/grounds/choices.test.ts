@@ -226,6 +226,11 @@ describe('the page', () => {
     expect(set).toMatch(/moving = on;/); expect(set).toMatch(/mark\('motion', on \? 'on' : 'off'\)/); expect(set).toMatch(/document\.body\.dataset\.motion = on \? 'on' : 'off'/); expect(set).toMatch(/stale = true/);
     expect(main).toMatch(/moving: \(\) => moving, motion: setMotion/); expect(main).not.toMatch(/get\('motion'\)/);
   });
+  it('keeps the numbers under the panel one height, so the buttons above never move under the pointer', () => {
+    const css = source('/src/grounds/grounds.css');
+    // Two lines of 13 pixels, and three of 11 on a phone.
+    expect([...css.matchAll(/#readout \{ min-height: (\d+)px/g)].map((m) => Number(m[1]))).toEqual([49, 57]);
+  });
   it('makes room for the open list of light switches, which would push the zones under the top bar', () => {
     const css = source('/src/grounds/grounds.css');
     expect(css).toContain('aside:has(#graphics-choices:not([hidden]) #effects[open]) #legend { display: none; }');
