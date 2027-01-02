@@ -142,7 +142,8 @@ describe('the shade on a hot day', () => {
     }
   }, 60_000);
   it('has few trees that more than one party shares, and more trees in use', () => {
-    const crowd = start(), trees: number[] = [], shared: number[] = [], many: number[] = [];
+    // With 10,000 people, which these numbers are for. More of them have the same trees, so more trees are shared.
+    const crowd = start(10_000), trees: number[] = [], shared: number[] = [], many: number[] = [];
     let n = 0;
     run(crowd, hot, 3.5, 5.5, null, (hour) => {
       if (hour < 4 || ++n % 10) return;
