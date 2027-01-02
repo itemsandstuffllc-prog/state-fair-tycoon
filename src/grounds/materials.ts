@@ -142,7 +142,7 @@ export type SurfaceName = keyof typeof SURFACES;
 
 // Lamps light whatever is near them, and less the higher up it is. They hang below the roofs, so the stronger lamps of the levels above Low leave those dark.
 const LAMP_ROOF = '\n#ifdef LID\n* (1. - .78 * smoothstep(2.9, 3.6, vWorld.y) * smoothstep(.3, .8, inverseTransformDirection(normalize(normal), viewMatrix).y))\n#endif\n';
-const LAMPLIGHT = 'outgoingLight += diffuseColor.rgb * lampOn(texture2D(uLamps, vWorld.xz / uSize + .5).rgb) * uNight * 1.7 * smoothstep(16., 1., vWorld.y)' + LAMP_ROOF + ';';
+const LAMPLIGHT = 'if (uNight > 0.) outgoingLight += diffuseColor.rgb * lampOn(texture2D(uLamps, vWorld.xz / uSize + .5).rgb) * uNight * 1.7 * smoothstep(16., 1., vWorld.y)' + LAMP_ROOF + ';';
 const LIGHT: Record<SurfaceName, string> = {
   solid: LAMPLIGHT, leaf: LAMPLIGHT, ground: LAMPLIGHT, beast: LAMPLIGHT, guest: LAMPLIGHT, thing: LAMPLIGHT,
   // Clear glass is lit by the lanterns behind it.
@@ -187,12 +187,15 @@ const MORE = `uniform vec2 uGain; uniform vec3 uDome[9], uSoft; uniform vec4 uTo
 #ifdef FX_REFLECT
 uniform sampler2D uMirror; uniform mat4 uMirrorAt;
 #endif
-// Lamps are as strong as the level has them. Above Low their colour is fuller, warm ones and cold ones alike, and their light carries further between them.
+// Lamps are as strong as the level has them. Faint light counts for less and strong light for more, so that it lies in pools with the dark of the night between them. Low has nearly the same in fewer steps. Above Low the colour of lamps is fuller, warm ones and cold ones alike.
 vec3 lampOn(vec3 c) {
 #ifdef FX_LAMPS
-float much = dot(c, vec3(.2126, .7152, .0722)); float warm = smoothstep(.1, .45, (c.g - c.b) / max(much, .001)); c = max(vec3(0.), mix(vec3(much), c, mix(1., uGain.y, warm))) * 1.4 / (much + .4); c.g -= .1 * warm * max(0., c.r - c.b);
+float much = dot(c, vec3(.2126, .7152, .0722)); float warm = smoothstep(.1, .45, (c.g - c.b) / max(much, .001)); c = max(vec3(0.), mix(vec3(much), c, mix(1., uGain.y, warm))); c.g -= .17 * warm * max(0., c.r - c.b);
+return c * uGain.x * ${EFFECTS.lamps.pool.most.toFixed(3)} * much * much / (much * much + ${(EFFECTS.lamps.pool.half ** 2).toFixed(4)});
+#else
+return c * c.g * ${EFFECTS.lamps.pool.low.toFixed(3)};
 #endif
-return c * uGain.x; }
+}
 #ifdef FX_SKY
 vec3 domeLight(vec3 d) { return max(vec3(0.), uDome[0] * .282095 + (uDome[1] * d.y + uDome[2] * d.z + uDome[3] * d.x) * .488603 + (uDome[4] * d.x * d.y + uDome[5] * d.y * d.z + uDome[7] * d.x * d.z) * 1.092548 + uDome[6] * .315392 * (3. * d.z * d.z - 1.) + uDome[8] * .546274 * (d.x * d.x - d.y * d.y)); }
 #endif

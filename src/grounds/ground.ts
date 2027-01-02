@@ -1,6 +1,7 @@
 import { GLASSHOUSE, glasshousesOf } from './glasshouse-plan.ts';
 import type { GroundsMap, Point } from './map.ts';
 import { dropOffOf, gatePlaza, servicesOf, trolleyRoute, wayOut } from './layout.ts';
+import type { Ride } from './layout.ts';
 import { Model } from './model.ts';
 import { grow } from './shapes.ts';
 import { plazaBrick, plazaPale } from './showcase.ts';
@@ -110,13 +111,14 @@ export function addLights(bytes: Uint8Array, lights: readonly Light[], size: { w
 }
 
 /** Where the night's lights stand: at the lamps, the stands, the rides, the main gate and the walls of buildings guests can enter. */
-export function nightLights(map: GroundsMap, lamps: readonly Point[], stands: readonly { x: number; z: number }[], rides: readonly { at: Point }[]): Light[] {
-  const warm = [1, 0.72, 0.36] as const, { reach } = STYLE.lamps, gate = map.gates.find((g) => g.main)!, edges = map.buildings.filter((b) => b.public !== false && b.zone);
+export function nightLights(map: GroundsMap, lamps: readonly Point[], stands: readonly { x: number; z: number }[], rides: readonly Pick<Ride, 'at' | 'kind'>[]): Light[] {
+  const warm = [1, 0.72, 0.36] as const, { reach, pools: P } = STYLE.lamps, room = STYLE.rideRoom as Record<string, number>, gate = map.gates.find((g) => g.main)!, edges = map.buildings.filter((b) => b.public !== false && b.zone);
   return [
-    ...lamps.map((at): Light => ({ at, reach, color: warm, power: 1.3 })),
-    ...stands.map((s): Light => ({ at: [s.x, s.z], reach: 10, color: [1, 0.78, 0.45], power: 0.9 })),
-    ...rides.map((r, i): Light => ({ at: r.at, reach: 30, color: ([[1, 0.6, 0.35], [0.5, 0.65, 1], [1, 0.5, 0.75]] as const)[i % 3]!, power: 1.4 })),
-    ...[-30, -10, 10, 30].map((d): Light => { const o = wayOut(gate, map); return { at: [gate.at[0] - o[1] * d, gate.at[1] + o[0] * d], reach: 26, color: warm, power: 1.1 }; }),
-    ...edges.flatMap((b) => { const ring = grow(b.polygon, 1); return ring.map((p, i): Light => { const q = ring[(i + 1) % ring.length]!; return { at: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], reach: 14, color: warm, power: 0.6 }; }); }),
+    ...lamps.map((at): Light => ({ at, reach, color: warm, power: P.lamp })),
+    ...stands.map((s): Light => ({ at: [s.x, s.z], reach: P.booth[0]!, color: [1, 0.78, 0.45], power: P.booth[1]! })),
+    // One warm round for each ride, a little wider than the ground it moves over, so that the walks between them stay dark.
+    ...rides.map((r, i): Light => ({ at: r.at, reach: room[r.kind]! * P.ride.over, color: P.ride.colors[i % P.ride.colors.length] as unknown as Light['color'], power: P.ride.power })),
+    ...[-30, -10, 10, 30].map((d): Light => { const o = wayOut(gate, map); return { at: [gate.at[0] - o[1] * d, gate.at[1] + o[0] * d], reach: P.gate[0]!, color: warm, power: P.gate[1]! }; }),
+    ...edges.flatMap((b) => { const ring = grow(b.polygon, 1); return ring.map((p, i): Light => { const q = ring[(i + 1) % ring.length]!; return { at: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], reach: P.wall[0]!, color: warm, power: P.wall[1]! }; }); }),
   ];
 }

@@ -29,6 +29,8 @@ export class Movers {
   readonly meshes: InstancedMesh[];
   /** The light strips on what turns. They are out of the picture by day. */
   readonly lights: InstancedMesh[] = [];
+  /** The chairlift's two wheels, which stay where they are. */
+  readonly wheels: { mesh: InstancedMesh; at: { x: number; z: number }[] } | null = null;
   private readonly movers: Mover[] = [];
   private readonly strips: Mover[] = [];
   private readonly shades: Shade[] = [];
@@ -37,10 +39,11 @@ export class Movers {
   private posed = -1;
   private lit = false;
   private readonly glow: Material;
+  private readonly worn: boolean;
 
-  /** Builds the rides' moving parts, the chairlift, and the tractor with its wagon. */
-  constructor(map: GroundsMap, rides: readonly Ride[], glow: Material = stripMaterial()) {
-    this.glow = glow;
+  /** Builds the rides' moving parts, the chairlift, and the tractor with its wagon. In poor repair the rides have fewer bulbs. */
+  constructor(map: GroundsMap, rides: readonly Ride[], glow: Material = stripMaterial(), worn = false) {
+    this.glow = glow; this.worn = worn;
     this.spot.rotation.order = 'YXZ';
     const skin = material('mixed', { paint: 'moving' }), turners = turnersOf(map, rides);
     for (const kind of ['wheel', 'tower', 'carousel', 'swing', 'spinner', 'loop']) this.addRides(kind, turners.filter((t) => t.kind === kind), skin);
@@ -51,6 +54,7 @@ export class Movers {
       // The wheels turn with the cable.
       const ends = [lift[0]!, lift.at(-1)!];
       this.add(liftWheel(), skin, 2, (i, t) => ({ x: ends[i]![0], y: cableHeight(0, length), z: ends[i]![1], turn: -(t * MOTION.chairs.speed) / apart }));
+      this.wheels = { mesh: this.movers.at(-1)!.mesh, at: ends.map(([x, z]) => ({ x, z })) };
       for (let i = 0; i < n; i++) this.shades.push({ size: [2.6, 2.2], at: (t) => { const p = chairAt(lift, i, n, t); return { ...p, y: p.y - 1.5 }; } });
     }
     const route = trolleyRoute(map);
@@ -100,7 +104,7 @@ export class Movers {
     };
     this.add(turner(kind), skin, list.length, at, (i) => [list[i]!.main, list[i]!.second], kind !== 'tower' && kind !== 'loop');
     if (LIT_TURNERS.includes(kind)) {
-      const mesh = new InstancedMesh(stripGeometry(turningLights(kind)), this.glow, list.length);
+      const mesh = new InstancedMesh(stripGeometry(turningLights(kind), this.worn), this.glow, list.length);
       mesh.visible = false;
       this.lights.push(mesh);
       this.strips.push({ mesh, at });
