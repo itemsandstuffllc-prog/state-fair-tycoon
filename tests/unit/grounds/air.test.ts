@@ -110,6 +110,10 @@ describe('the smoke', () => {
     for (let i = 0; i < 200; i++) p.tread(who(1.2), wear, i * 0.05, 0.05); expect(count(p, 3)).toBeGreaterThan(2); p.show(10, 1); expect(p.mesh.visible).toBe(true); p.show(13, 1); expect(p.mesh.visible).toBe(false);
     const at = p.mesh.geometry.getAttribute('position') as BufferAttribute; kinds(p).forEach((k, i) => { if (k === 3) expect(at.getX(i)).toBe(3); });
   });
+  it('is the same for the same address', () => {
+    const run = (): number[][] => { const p = new Particles(4, street), g = p.mesh.geometry.attributes as Record<string, BufferAttribute>; p.cook([{ at: [5, 4, 6], plume: 'fryer' }]); return Object.values(g).map((a) => [...(a.array as Float32Array)]); };
+    expect(run()).toEqual(run()); expect(treeBeams([{ x: 10, z: 20, turn: 0 }])).toEqual(treeBeams([{ x: 10, z: 20, turn: 0 }]));
+  });
   it('is never dust in the rain or on wet ground, nor after a storm until the ground is dry', () => {
     const at = (weather: 'fine' | 'hot' | 'rain' | 'storm', hour: number): boolean => { const { rain, wet } = fallingAt(hour, { weather, stormFrom: 5, stormTo: 7 }); return dusty(rain, wet); };
     for (const hour of [1, 5.5, 12]) { expect(at('fine', hour)).toBe(true); expect(at('hot', hour)).toBe(true); expect(at('rain', hour)).toBe(false); }
@@ -167,7 +171,7 @@ describe('the beams', () => {
   });
   it('come through the trees only while the sun is low and no cloud hides it', () => {
     const at = (weather: 'fine' | 'rain' | 'storm', hour: number): number => lowSun(clockLight(hour, { weather, stormFrom: -99, stormTo: 99 }));
-    expect(at('fine', 4.5)).toBe(0); expect(at('fine', 10.2)).toBeGreaterThan(0.2); expect(at('fine', 13)).toBeLessThan(0.01); expect(at('rain', 10.2)).toBeLessThan(at('fine', 10.2) * 0.5); expect(lowSun(stillLight(1))).toBe(0);
+    expect(at('fine', 4.5)).toBe(0); expect(at('fine', 10.2)).toBeGreaterThan(0.2); expect(at('fine', 13)).toBeLessThan(0.01); expect(at('rain', 10.2)).toBeLessThan(at('fine', 10.2) * 0.5); expect(lowSun(stillLight(1))).toBe(0); expect(lowSun({ ...clockLight(10.2, { weather: 'fine', stormFrom: -99, stormTo: 99 }), shadow: 0 })).toBe(0);
   });
 });
 

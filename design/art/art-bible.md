@@ -325,16 +325,17 @@ He asked for "animations to live stock". Cow, pig, sheep, goat and horse are sim
 
 **Rule: design for a mid-grade card; lower levels drop detail.** "Let's design for mid grade and we could take down the graphics in a setting."
 
-| Draws | High | Medium | Low |
-|---|---|---|---|
-| World | full, plus fine dairy, pavilion, props, full trees, flowers | full | simple: no giant slide, string lights or detailed extras |
-| Ground, fill light, haze | yes | yes | plain noise grass, no fill or haze |
-| Static shadows | 4096, 17 reads | 2048, 4 reads | 2048, 4 reads |
-| Moving shadows by day | real map | person patches | plain patches |
-| Full guest body (under 3,000) | yes | only under 60 m view height | never |
-| Carried things | all | strollers, scooters | strollers, scooters |
-| Stand halos | full | 0.8 | simpler stands |
-| Pixel ratio cap | 2 | 1.75 | 1.5 |
+| Draws | Ultra (the game only) | High | Medium | Low |
+|---|---|---|---|---|
+| World | as High | full, plus fine dairy, pavilion, props, full trees, flowers | full | simple: no giant slide, string lights or detailed extras |
+| Ground, fill light, haze | as High | yes | yes | plain noise grass, no fill or haze |
+| Static shadows | as High | 4096, 17 reads | 2048, 4 reads | 2048, 4 reads |
+| Moving shadows by day | as High | real map | person patches | plain patches |
+| Full guest body (under 3,000) | as High | yes | only under 60 m view height | never |
+| Carried things | as High | all | strollers, scooters | strollers, scooters |
+| Stand halos | as High | full | 0.8 | simpler stands |
+| Pixel ratio cap | as High | 2 | 1.75 | 1.5 |
+| True reflections, darker corners, light in haze, blur while the view moves | yes | no | no | no |
 
 Defaults: High on desktop, Medium on touch, Low on software rendering.
 
@@ -367,6 +368,26 @@ The real game, before and after graphics pass 2: same card, Chrome, 1920 by 900,
 | High, far out, night, crowd size Top | 3,722 | 5.3 | 6.3 | 59 | 1,759,959 |
 | Medium, food street, night | 257 | 3.5 | 4.2 | 62 | 1,110,949 |
 | Low, food street, day | 80 | 2.9 | 3.0 | 54 | 921,585 |
+
+The real game, before and after graphics pass 3: same card, window and fair, two turns each way, GPU ms. High draws two more calls, one for smoke, dust and confetti and one for the beams. Medium draws one more, Low none. A press of a switch in Settings no longer waits for the shaders: the longest hold was 0.17 s, against 1.6 to 2.2 s before.
+
+| Level, view, time | Guests in view | GPU before | GPU after | Draw calls | Triangles |
+|---|---|---|---|---|---|
+| High, food street, day | 354 | 5.4 | 5.5 | 66 | 1,536,711 |
+| High, food street, night | 526 | 5.9 | 6.0 | 71 | 1,639,154 |
+| High, food street, rain at night | 526 | 6.2 | 6.3 | 72 | 1,640,804 |
+| High, close up, day | 74 | 5.3 | 5.3 | 86 | 1,546,893 |
+| High, far out, night | 3,020 | 5.3 | 5.3 | 66 | 1,801,844 |
+| High, nature park, low sun | 34 | 5.0 | 5.1 | 55 | 1,406,293 |
+| Medium, food street, night | 249 | 4.3 to 5.1 | 4.3 to 5.3 | 68 | 1,218,947 |
+| Ultra, food street, day | 597 | none | 7.1 | 68 | 1,644,350 |
+| Ultra, food street, night | 752 | none | 7.6 | 73 | 1,743,615 |
+| Ultra, food street, rain at night | 752 | none | 10.6 | 138 | 3,455,569 |
+| Ultra, nature park, day | 38 | none | 7.3 | 106 | 2,736,763 |
+| Ultra, close up, night | 103 | none | 7.3 | 100 | 1,657,315 |
+| Ultra, far out, night | 4,931 | none | 7.6 | 68 | 2,070,747 |
+
+Where water is in view, Ultra draws the fair a second time for it, so its draw calls and triangles nearly double there.
 
 **Working limits**
 
@@ -424,6 +445,22 @@ Medium leaves out flower boxes, weeds, litter, crates, bales, strings, pennants,
 
 Level ground gets as much light from the new sky as it got before, so nothing is harder to see. Signs and lights are left out of the colour tone. People, what they carry and animals never fade.
 
+**Effects, after pass 3.** Made in code too, with the numbers in `effects.json`. Smoke, dust and confetti share one switch in Settings, and each other row has its own. Ultra is a new choice under Crowd size, above Top, with as many guests as Top. Nobody starts on it.
+
+| Part | Ultra | High and Top | Medium | Low |
+|---|---|---|---|---|
+| Smoke from grills, lighter smoke from fryers and steam, only over stands that sell in the hour that is on | yes | yes | fewer puffs | no |
+| Dust at the feet of guests who walk on bare dirt, on a dry day only | yes | yes | fewer puffs | no |
+| Confetti over the food street in the hour of a parade | yes | yes | less | no |
+| A soft glow behind lit signs and round bulbs, besides the one on lamps | yes | yes | no | no |
+| Light beams: cones under lamps after dark, shafts through trees while the sun is low, two beams to each pool of light on a stage | yes | yes | no | no |
+| The fair in still water: ponds and puddles | yes | sky only | no | no |
+| Darker corners where things meet | yes | no | no | no |
+| Light through haze round lamps and toward a low sun | yes | no | no | no |
+| A light blur while the view moves. Never with Motion off, nor on a device that asks for less motion | yes | no | no | no |
+
+Foods that are not cooked have neither smoke nor steam. All of it moves slowly and nothing flashes. Signs are drawn over their own glow, so letters stay sharp.
+
 **What still differs**
 
 | Area | Style test (approved) | Real game | Left for |
@@ -431,9 +468,9 @@ Level ground gets as much light from the new sky as it got before, so nothing is
 | Light levels, sun / sky | day 3.15 / 1.5, night sun 0.6 | close, set by the hour of the day; the sky's light comes from a picture | not planned |
 | Moving shadows | crowd map on High | oval patches | open |
 | Trees | many lobes, two greens, shrubs | four lobes, seven at High, two greens, no shrubs | open, with a far model |
-| Glow round bulbs and signs | halos on all | halos on lamps | pass 3 |
 | Camera | 5 steps, perspective option | continuous, flat only | not planned |
 | Gate | 2 booths, 15.4 m towers, 1.9 m letters on one edge | 4 booths, 16.5 m, 3.7 m letters on both edges, other font | not planned |
+| Parade | not shown | confetti in its hour, but no floats or marchers | open |
 | Stands | 5 bodies, 15 colour pairs, drawn lettering and pictures, a worker at the counter, scale 1.32 | 6 bodies, 8 pairs, one font, scale 1.4 | open |
 | Pavilion | teal `#2a5556`, red `#7d2a26`, scales, sashes | teal `#1f5a5c`, red `#8c2f2a`, lettering, no scales or sashes | open |
 | Rides | ticket booths, low fences, signs | a pale pad with a broken line under each ride | open: the crowd must learn them first |

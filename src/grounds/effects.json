@@ -39,8 +39,8 @@
   "glow": { "cell": 1.5, "bulb": { "size": 2.1, "power": 0.2, "near": 0.3 }, "sign": { "size": 2.4, "power": 0.24, "behind": 1.4 }, "lamp": { "size": 5.5, "power": 0.55, "color": [1, 0.72, 0.34] }, "least": [1.5, 6] },
   "beams": {
     "lamp": { "from": 0.5, "to": 4.2, "power": 1.1, "color": "#ffc071" },
-    "sun": { "each": 3, "from": 0.35, "to": 1.8, "long": 17, "power": 0.34, "low": [0.22, 0.52] },
-    "stage": { "high": 8.5, "out": 8, "apart": 4.5, "from": 0.18, "to": 1.7, "power": 0.5, "color": "#ffd092" },
+    "sun": { "each": 3, "from": 0.35, "to": 1.8, "long": 17, "power": 0.55, "low": [0.22, 0.52] },
+    "stage": { "high": 6.6, "out": 1.5, "apart": 2.6, "from": 0.18, "to": 1.7, "power": 0.48, "color": "#ffd092" },
     "wet": 0.5
   },
   "deep": {
