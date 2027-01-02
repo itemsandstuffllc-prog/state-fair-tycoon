@@ -82,7 +82,7 @@ describe('the rows of bulbs', () => {
 describe('the light on the ground at night', () => {
   const { width, height } = map.bounds.frame, columns = Math.ceil(width / 2), rows = Math.ceil(height / 2), field = lightField(nightLights(map, [], [], rides), { width, height }, columns, rows), { most, half } = EFFECTS.lamps.pool;
   /** How much of the lamps' light a spot gets, as the shader takes it. */
-  const lit = ([x, z]: readonly [number, number]): number => { const i = (Math.floor((z + height / 2) / 2) * columns + Math.floor((x + width / 2) / 2)) * 4, much = (0.2126 * field[i]! + 0.7152 * field[i + 1]! + 0.0722 * field[i + 2]!) / 255; return (most * much * much) / (much + half); };
+  const lit = ([x, z]: readonly [number, number]): number => { const i = (Math.floor((z + height / 2) / 2) * columns + Math.floor((x + width / 2) / 2)) * 4, much = (0.2126 * field[i]! + 0.7152 * field[i + 1]! + 0.0722 * field[i + 2]!) / 255; return (most * much ** 3) / (much ** 2 + half ** 2); };
   it('lies in a warm pool round each ride, with the dark of the night between two of them', () => {
     const midway = rides, room = (r: (typeof rides)[number]): number => (STYLE.rideRoom as Record<string, number>)[r.kind]!;
     for (const r of midway) { const i = (Math.floor((r.at[1] + height / 2) / 2) * columns + Math.floor((r.at[0] + width / 2) / 2)) * 4; expect(field[i]!, r.kind).toBeGreaterThan(field[i + 1]!); expect(field[i + 1]!).toBeGreaterThan(field[i + 2]!); expect(lit(r.at)).toBeGreaterThan(0.6); }
@@ -91,8 +91,8 @@ describe('the light on the ground at night', () => {
     expect(far.length).toBeGreaterThan(40); expect(Math.max(...far)).toBeLessThan(0.05);
   });
   it('counts for less where it is faint, at every level, and the shader says so', () => {
-    const share = (much: number): number => (most * much) / (much + half); expect(share(0.1)).toBeLessThan(0.5); expect(share(0.8)).toBeGreaterThan(1);
-    expect(materials).toContain('return c * uGain.x * ${EFFECTS.lamps.pool.most.toFixed(3)} * much / (much + ${EFFECTS.lamps.pool.half.toFixed(3)}); }');
+    const share = (much: number): number => (most * much ** 2) / (much ** 2 + half ** 2); expect(share(0.1)).toBeLessThan(0.1); expect(share(0.3)).toBeLessThan(0.6); expect(share(0.8)).toBeGreaterThan(1);
+    expect(materials).toContain('return c * uGain.x * ${EFFECTS.lamps.pool.most.toFixed(3)} * much * much / (much * much + ${(EFFECTS.lamps.pool.half ** 2).toFixed(4)}); }');
   });
 });
 

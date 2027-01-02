@@ -73,7 +73,7 @@
   },
   "lamps": {
     "every": 30, "side": 6.2, "street": 14, "high": 4.6, "reach": 11,
-    "pools": { "lamp": 1.5, "booth": [9, 1], "gate": [20, 1], "wall": [10, 0.6], "ride": { "over": 1.25, "power": 2.4, "colors": [[1, 0.62, 0.28], [1, 0.57, 0.36], [1, 0.66, 0.32]] } }
+    "pools": { "lamp": 1.5, "booth": [9, 1], "gate": [18, 2], "wall": [10, 0.6], "ride": { "over": 1.25, "power": 2.4, "colors": [[1, 0.62, 0.28], [1, 0.57, 0.36], [1, 0.66, 0.32]] } }
   },
   "roofs": {
     "seam": { "every": 2.6, "wide": 0.14, "ink": "#3c434a", "share": 0.34 },

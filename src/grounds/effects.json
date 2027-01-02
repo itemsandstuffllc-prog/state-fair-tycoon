@@ -6,7 +6,7 @@
   "high": { "surfaces": ["GRAIN", "FINE"], "sky": ["SKY", "MIRROR"], "shadows": ["SOFT"], "contact": ["CONTACT"], "cloth": ["THIN"], "grade": ["GRADE"], "particles": [], "glow": [], "beams": [], "reflections": [], "corners": [], "rays": [], "blur": [] },
   "ultra": { "reflections": ["REFLECT"] },
   "extras": { "particles": [0, 0.4, 1], "glow": [0, 0, 1], "beams": [0, 0, 1] },
-  "lamps": { "pool": { "most": 1.55, "half": 0.3 }, "plain": { "power": 1, "color": 1 }, "warm": { "power": 0.84, "color": 1.6 }, "worn": 0.86 },
+  "lamps": { "pool": { "most": 1.75, "half": 0.5 }, "plain": { "power": 1, "color": 1 }, "warm": { "power": 0.84, "color": 2.1 }, "worn": 0.86 },
   "grain": { "size": 128, "seed": 77, "slope": 7, "octaves": [[8, 0.3], [16, 0.3], [32, 0.25], [64, 0.15]] },
   "sky": {
     "size": 64, "most": 2, "horizon": 0.55, "glow": [[6, 0.35], [60, 1.2]], "tint": 0.6,
