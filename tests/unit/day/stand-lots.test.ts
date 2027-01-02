@@ -106,8 +106,9 @@ describe('the stands that the To fix list names', () => {
       zones.forEach((list, zone) => list.forEach((s) => { expect(s.lot!.zone).toBe(zone); }));
       const at = { kind: 'late', zone: 1, where: 0, dept: null } as const;
       expect(placeOf(at, zones)).toBe(`the ${zones[1]![0]!.name.replace(/^The /, '')} stand`);
-      for (let zone = 1; zone < 4; zone++) for (let i = 0; i < 40; i++) expect(placeOf({ ...at, zone, where: i / 40 }, zones)).not.toMatch(/the the /i);
-      expect(placeOf({ ...at, zone: 0 }, zones)).toBe('one stand');
+      for (let zone = 0; zone < 4; zone++) for (let i = 0; i < 40; i++) expect(placeOf({ ...at, zone, where: i / 40 }, zones)).not.toMatch(/the the /i);
+      // Since food stands stand behind the main gate, its zone has some to name too.
+      expect(zones[0]!.length).toBeGreaterThan(5); expect(placeOf({ ...at, zone: 0 }, zones)).toBe(`the ${zones[0]![0]!.name.replace(/^The /, '')} stand`);
     }
     expect(STANDS_IN.flat()).toHaveLength(120);
   });

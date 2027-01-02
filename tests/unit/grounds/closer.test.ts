@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import source from '../../../assets/data/ohio/map.json';
 import names from '../../../assets/data/ohio/names.json';
 import closer from '../../../tools/map/closer.json';
+import gate from '../../../tools/map/gate-stands.json';
 import looks from '../../../tools/map/looks.json';
 import { pullCloser, shrink } from '../../../tools/map/closer.ts';
 import { makeGameMap } from '../../../tools/map/game-map.ts';
@@ -31,7 +32,10 @@ describe('the closer map', () => {
     const lists = (m: GroundsMap): Record<string, string[]> => Object.fromEntries(Object.entries(m).flatMap(([k, v]) => (Array.isArray(v) ? [[k, v.map((f: { id?: string }) => f.id ?? '')]] : [])));
     expect(Object.keys(lists(wide)).length).toBeGreaterThan(8); 
     // The ways to the halls come after it, and the source map has none (see hall-paths.test.ts).
-    const { hallPaths = [], ...all } = near; expect(hallPaths.length).toBeGreaterThan(0); expect(lists(all)).toEqual(lists(wide));
+    const { hallPaths = [], ...all } = near; expect(hallPaths.length).toBeGreaterThan(0);
+    // The rows behind the main gate come after it too. Their lots are from other rows (see gate-stands.test.ts).
+    const moved = gate.rows.map((r) => r.id), old = { ...all, foodLots: all.foodLots.filter((r) => !moved.includes(r.id)) }; expect(lists(old)).toEqual(lists(wide));
+    const lots = (m: GroundsMap): number => m.foodLots.reduce((n, r) => n + r.count, 0); expect(lots(near)).toBe(lots(wide));
   });
   it('shrinks the halls and barns less than the ground between them, keeps small buildings whole, and lets none overlap', () => {
     const shares = wide.buildings.map((b, i) => { const [w, d] = size(b.polygon), [u, v] = size(near.buildings[i]!.polygon); expect(u / w, b.id).toBeCloseTo(v / d, 1); return { id: b.id, share: u / w, long: Math.max(w, d) }; }), own = closer.buildings.own as Record<string, number>;

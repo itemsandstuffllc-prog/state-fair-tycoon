@@ -15,7 +15,7 @@ const outdoor = map.foodLots.filter((r) => r.line);
 
 describe('laying out the grounds', () => {
   it('puts as many stands on each row as the map counts, off the buildings', () => {
-    expect(outdoor.length).toBe(9);
+    expect(outdoor.length).toBe(13);
     for (const row of outdoor) {
       const stands = standsOf(row, map);
       expect(stands.length, row.id).toBe(row.count);

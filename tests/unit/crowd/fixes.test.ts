@@ -117,7 +117,8 @@ describe('passers-by keep their spacing', () => {
     expect(mean(street, middle)).toBeLessThanOrEqual(13); expect(mean(street, largest)).toBeLessThanOrEqual(26);
     // On the closer map the same people stand on less than half the ground, and the way in between two stands of the avenue is half as wide. The midway's knots are larger for it: 11 and 18, where the wide map had up to 9 and 16.
     // One knot in one crowd can be four times as large as in the next, so it is the mean of eight crowds: 18 with the ways to the halls, and 29 without.
-    expect(mean(midway, middle)).toBeLessThanOrEqual(12); expect(mean(midway, largest)).toBeLessThanOrEqual(19);
+    // Six lots of the midway's far edge went to the main gate, which makes them a little larger: 12.3 and 19.9, and not 11 and 18.
+    expect(mean(midway, middle)).toBeLessThanOrEqual(13); expect(mean(midway, largest)).toBeLessThanOrEqual(21);
   }, 180_000);
   it('go on with their party when it does: nobody stays behind where it stood and talked', () => {
     const crowd = start(), seen = seenAt(...spotAt(-10, 80), 150);

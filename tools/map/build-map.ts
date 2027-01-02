@@ -29,8 +29,8 @@ if (process.argv.includes('--check')) {
 } else {
   // The ways to the halls go round what the page's own layout puts on the ground. That code takes its data files in without saying what they are, as its bundler lets it.
   registerHooks({ load: (url, context, next) => (url.endsWith('.json') ? { format: 'module', source: `export default ${readFileSync(fileURLToPath(url), 'utf8')}`, shortCircuit: true } : next(url, context)) });
-  const { withHallPaths } = await import('./hall-paths.ts'), { readMap } = await import('../../src/grounds/map.ts');
-  const text = `${JSON.stringify(withHallPaths(readMap(makeGameMap(source, names, read('tools/map/looks.json'), read('tools/map/signs.json'), read('tools/map/closer.json')))))}\n`;
+  const { withHallPaths } = await import('./hall-paths.ts'), { withGateStands } = await import('./gate-stands.ts'), { readMap } = await import('../../src/grounds/map.ts');
+  const text = `${JSON.stringify(withHallPaths(withGateStands(readMap(makeGameMap(source, names, read('tools/map/looks.json'), read('tools/map/signs.json'), read('tools/map/closer.json'))))))}\n`;
   check('the game map', text);
   writeFileSync(new URL('src/grounds/map.json', root), text);
   console.log(`src/grounds/map.json written, ${(text.length / 1024).toFixed(0)} kB.`);

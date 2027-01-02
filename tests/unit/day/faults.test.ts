@@ -50,7 +50,7 @@ describe('the names of what is broken', () => {
     expect(placeOf(fault('late', { zone: 1, where: 0 }))).toBe('the Lemon Stop stand');
   });
   it('fall back to plain words where the map has nothing to name', () => {
-    expect(placeOf(fault('late', { zone: 0 }))).toBe('one stand');
+    expect(placeOf(fault('late', { zone: 0 }), [[]])).toBe('one stand');
     expect(placeOf(fault('water', { zone: null }))).toBe('one restroom');
     expect(placeOf(fault('noshow', { dept: 'sanitation' }))).toBe('in cleaning');
   });

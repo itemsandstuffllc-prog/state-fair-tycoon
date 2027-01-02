@@ -1,0 +1,9 @@
+{
+  "note": "The food lots that stand behind the main gate, taken from the rows that the fewest guests walk past. Each new row comes right after the one it is taken from and has its kind, so every other lot keeps its place in the count of that kind. Lines are in map metres.",
+  "rows": [
+    { "id": "gate-walk-west", "name": "Inside the main gate, west side", "from": "midway-main-food", "count": 3, "line": [[343, 1042], [337, 1008]] },
+    { "id": "gate-walk-east", "name": "Inside the main gate, east side", "from": "midway-main-food", "count": 3, "line": [[371, 1042], [366, 1010]] },
+    { "id": "gate-plaza-west", "name": "West walk from the main gate", "from": "clocktower-square-paths", "count": 4, "line": [[329, 941], [326, 895]] },
+    { "id": "gate-plaza-east", "name": "East walk from the main gate", "from": "clocktower-square-paths", "count": 4, "line": [[392, 950], [386, 905]] }
+  ]
+}
