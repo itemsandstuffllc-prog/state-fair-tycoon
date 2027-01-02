@@ -89,6 +89,7 @@ describe('nobody is hit by a ride', () => {
       } else for (const [x, z] of low(turner(form, { fine }))) if (form !== 'tower') expect(Math.hypot(x, z), `${form} turns`).toBeLessThan(ring.r - inward);
     }
   });
+  it('has short rails that lead the line in, and end before the spot from where people join it', () => { expect(LOOKS.entrance.lead).toBeGreaterThan(0.7); expect(LOOKS.entrance.lead).toBeLessThan(1); });
   it('leaves the ways in and out, the line and everybody\'s spot free of the arch, the boards and the hut', () => {
     for (const fine of [false, true]) for (const rail of rails) {
       const { ring, ride } = rail; if (!ring) continue;

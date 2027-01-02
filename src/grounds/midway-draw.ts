@@ -54,6 +54,8 @@ export function drawEntrances(p: Parts, rails: readonly Rail[], looks: readonly 
     if (ring) gate(entry, wayOf(entry), (half) => {
       const { wide, high } = E.sign, y = E.high, top = y + high;
       for (const s of [-1, 1]) { m.box(E.post, top + 0.1, E.post, s * half, 0, 0, tone(K.steel)); m.box(E.post * 1.9, 0.5, E.post * 1.9, s * half, 0, 0, main); if (fine) { for (let k = 0; k < 5; k++) m.box(E.post + 0.03, 0.22, E.post + 0.03, s * half, 0.66 + k * 0.44, 0, k % 2 ? second : main); m.ball(0.2, s * half, top + 0.26, 0, accent); m.bar([s * half, y - 0.5, 0], [s * (half - 0.5), y, 0], 0.09, tone(K.steel)); } }
+      // Short rails that lead the line in. shortcut: no longer than this, as people join a short line from its side; longer ones need the crowd to come round their end.
+      for (const s of [-1, 1]) { const x = s * half; m.box(0.12, 1.15, 0.12, x, 0, E.lead, tone(K.steel)); if (fine) m.ball(0.1, x, 1.2, E.lead, accent); for (const v of [1.05, 0.55]) m.bar([x, v, 0], [x, v, E.lead], v > 1 ? 0.09 : 0.06, v > 1 ? main : second); }
       m.box(wide, high, 0.2, 0, y, 0, accent);
       if (!fine) bothSides(p, look.name, { wide: wide - 0.2, high: high - 0.2, y: y + 0.1, z: 0, off: 0.12, ink: tone(K.cream), ground: main, edge: accent, lines: 2 });
       else for (const t of [0, Math.PI]) place(p, 0, 0, 0, t, () => {

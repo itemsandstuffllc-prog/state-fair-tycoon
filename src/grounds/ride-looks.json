@@ -28,5 +28,5 @@
   "colors": { "steel": "#e9e4d6", "iron": "#4a4f55", "dark": "#2b2d33", "deck": "#8d9196", "deckLight": "#a3a7aa", "gold": "#e9b84a", "cream": "#f6efdd", "mirror": "#cfe6ee", "glass": "#2f4450", "wood": "#a9773f", "woodLight": "#bd8c52", "patch": "#a9a08c", "bulb": "#f3e2b0", "dead": "#4a463c", "water": "#5fb4c9", "ember": "#f08a24", "flame": "#f7c33c" },
   "horses": ["#f7f2e6", "#c98a55", "#4a4540", "#e9d9b8", "#9aa3ab"],
   "saddles": ["#c8402f", "#2f7f86", "#e0a92e", "#7b5aa0"],
-  "entrance": { "high": 2.7, "post": 0.24, "sign": { "wide": 4.2, "high": 1.1 }, "exit": { "high": 2.35, "wide": 2.5, "sign": 0.5 }, "hut": { "along": 6.5, "in": 0.9, "wide": 1.1, "high": 2.2 } }
+  "entrance": { "lead": 0.85, "high": 2.7, "post": 0.24, "sign": { "wide": 4.2, "high": 1.1 }, "exit": { "high": 2.35, "wide": 2.5, "sign": 0.5 }, "hut": { "along": 6.5, "in": 0.9, "wide": 1.1, "high": 2.2 } }
 }
