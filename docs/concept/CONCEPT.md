@@ -3211,6 +3211,14 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     food street and the gate from High up. Known: guests bunch more at
     12,000 than the old limit for 6,000 allowed, at the same walking pace
     and without jams. The gate takes up to 8 more draw calls.
+156. **The night of the style test (January 2, 2027):** the ground between
+    the lamps is dark, and light lies in warm pools before stands, under
+    lamps and round each ride, where the midway had a pink wash. Every
+    kind of ride has rows of bulbs, with gaps and dead ones at the
+    run-down fair. They drift slowly and stand still with Motion off. The
+    funhouse has a striped roof and painted sides. Known: the walks of
+    the midway and the plaza inside the gate are dark, and Low takes 1.4
+    percent more graphics time on the midway at night.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
