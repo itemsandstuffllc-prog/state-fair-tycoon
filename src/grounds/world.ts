@@ -18,6 +18,9 @@ import { Deep } from './deep.ts';
 import { drawStalls } from './games.ts';
 import { glasshouseLights } from './glasshouse-plan.ts';
 import { Flock } from './flock.ts';
+import { Insides } from './insides.ts';
+import type { Ask } from './insides-plan.ts';
+import type { Filled } from './insides-draw.ts';
 import { bulbGlows, glowGeometry, lampGlows, signGlows } from './halos.ts';
 import type { Glow } from './halos.ts';
 import { SURFACE, groundLayers, lightField, nightLights, strip } from './ground.ts';
@@ -27,9 +30,9 @@ import type { Copy } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
 import type { Guests } from './people.ts';
 import { StageLights, driftLights, stageLight, standingLights, stripGeometry, stripMaterial } from './lights.ts';
-import { drawBooths } from './market.ts';
+import { MARKET, drawBooths } from './market.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
-import { drawRails, drawTicketBooths } from './midway-draw.ts';
+import { drawEntrances, drawRails, drawTicketBooths } from './midway-draw.ts';
 import { MIDWAY } from './midway.ts';
 import { Cooling } from './cooling.ts';
 import type { Stations } from './cooling.ts';
@@ -37,7 +40,7 @@ import { drawGarlands, garlandLights } from './garlands.ts';
 import type { Garlands } from './garlands.ts';
 import { FILL } from './midway-fill.ts';
 import type { Fill } from './midway-fill.ts';
-import { drawFillFine, drawFillPlain, fillLights, fillTrees, pathLayer } from './midway-fill-draw.ts';
+import { drawFillClose, drawFillFine, drawFillPlain, fillLights, fillTrees, pathLayer } from './midway-fill-draw.ts';
 import type { Rail } from './midway.ts';
 import { EFFECTS, SWITCHES, effectsOf, extrasOf, mayBlur, toneOf } from './effects.ts';
 import type { Effect, Extras, Switch } from './effects.ts';
@@ -46,7 +49,7 @@ import { EMPTY_LOT } from '../labels.ts';
 import { FURNISH } from './furnish.ts';
 import type { Hung, Prop, Things } from './furnish.ts';
 import { Model } from './model.ts';
-import { Movers } from './movers.ts';
+import { Movers, cornersOf, formOf } from './movers.ts';
 import { ParkedCars } from './parked.ts';
 import type { Stall } from './parked.ts';
 import { passingAt, paradeOf, streetOf } from '../crowd/parade.ts';
@@ -58,7 +61,8 @@ import type { AnimalSetting } from './pens.ts';
 import { markersOf } from './places.ts';
 import { RAIN, Rain } from './rain.ts';
 import { drawFine, drawProps, spanLights } from './props.ts';
-import { drawRides } from './rides.ts';
+import { LOOKS } from './ride-parts.ts';
+import { drawRides, looksOf } from './rides.ts';
 import { StageRoofs, roofedStages } from './roofs.ts';
 import { StageTrees } from './stage-trees.ts';
 import type { StageTree } from './stage-trees.ts';
@@ -84,7 +88,7 @@ import type { WalkLamps } from './walk-lamps.ts';
 import { WEAR, contactField, contactUnder, crackPicture, flawsOf, lotsWorn, padsOf, sow, tread, wearField, withFlaws } from './wear.ts';
 
 /** What a page knows of the fair's state: whether it is in poor repair, and what hangs on its lamps. */
-export interface Scenery { worn: boolean; hung?: Hung; /** All that stands on the ground, when the page has worked it out already. */ solids?: Solids }
+export interface Scenery { worn: boolean; hung?: Hung; /** All that stands on the ground, when the page has worked it out already. */ solids?: Solids; /** What is in the big buildings, by their id. */ fills?: ReadonlyMap<string, Filled> }
 
 /** What the last drawing took. */
 export interface Cost { calls: number; triangles: number }
@@ -108,6 +112,9 @@ export class World {
   private readonly strips: Mesh;
   /** The roofs of the stages, and the markers, which step aside with them. */
   private readonly roofs: StageRoofs;
+  /** What is inside the big buildings, and their roofs when they are off. */
+  readonly insides: Insides;
+  private acting = false;
   private readonly stageTrees: StageTrees;
   private readonly groves: Record<StageTree['kind'], InstancedMesh>;
   /** The stages by name, and their light at night. */
@@ -120,6 +127,9 @@ export class World {
   private readonly markBase: readonly number[];
   private readonly spot = new Object3D();
   private readonly middle = new Vector3();
+  /** What has a plain and a fine form in one shape, with how many corners the plain one has, and which of them shows. */
+  private readonly forms: { geometry: BufferGeometry; plain: number }[] = [];
+  private finely: boolean | null = null;
   /** What moves on the game stalls. */
   private readonly play: StallPlay;
   /** The painted signs, and how much of them there is without the lot cards, which come last. */
@@ -232,7 +242,10 @@ export class World {
     drawBuildings(parts, map, scene.worn);
     drawGates(parts, map);
     drawSpots(parts, map);
-    drawRides(parts, rides);
+    // The rides are a mesh of their own, of smooth painted steel, with a plain form of each and a fine one behind it.
+    const still = newParts(), close = newParts();
+    drawRides({ ...still, signs: parts.signs }, rides, scene.worn);
+    drawRides(close, rides, scene.worn, true);
     drawPlots(parts, map);
     const lift = map.landmarks.find((l) => l.line), services = servicesOf(map);
     if (lift) drawLift(parts, lift);
@@ -262,19 +275,25 @@ export class World {
     this.ponds = map.water.map((w) => { const xs = w.polygon.map((p) => p[0]), zs = w.polygon.map((p) => p[1]); return { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, size: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 }; });
     const solid = this.solid = material('solid', { wet: true, paint: 'still' }), glow = material('glow');
     // The sign on the drop ride stands higher than anything else.
-    this.add([parts.solid], solid).customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1);
+    const whole = this.add([parts.solid], solid), low = whole.customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1), works = new Mesh(kitGeometry(still, close), material('mixed', { paint: 'moving' }));
+    Object.assign(works, { castShadow: true, receiveShadow: true, frustumCulled: false, customDepthMaterial: low });
+    this.scene.add(works);
+    this.forms.push({ geometry: works.geometry, plain: cornersOf(still) });
     this.roofs = new StageRoofs(roofedStages(map), parts.cover);
     this.scene.add(...this.roofs.meshes);
     // Drawn before the lights and shades that are also see-through, so windows never cover those.
-    this.add([parts.glass], material('glass'), false).renderOrder = -1;
-    this.add([parts.glow], glow, false);
+    const panes = this.add([parts.glass], material('glass'), false), bulbs = this.add([parts.glow], glow, false);
+    panes.renderOrder = -1;
 
     const stands = map.foodLots.flatMap((r) => standsOf(r, map)), booths = map.merchandise.flatMap((r) => boothsOf(r, map)), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
     // The stands are a mesh of their own, so a change of grade will only build them again.
     const kit = newParts(), small = newParts();
     drawStands(kit, stands, map.signs?.stands, gradeOf, onLot, EMPTY_LOT, small);
     drawMats(kit, stands, gradeOf);
-    drawBooths(kit, booths, gradeOf, stands.length);
+    // The names of the booths have a picture of their own: one for all would be more than a phone can hold.
+    const wares = { ...kit, signs: newParts().signs };
+    drawBooths(wares, booths, gradeOf, stands.length, { old: scene.worn, small });
+    this.local.push({ mesh: this.names(wares.signs, MARKET.sign.lit, touch), at: booths });
     const row = new Mesh(kitGeometry(kit, small), material('mixed', { paint: 'still' }));
     this.stands = { kit: row.geometry, plain: (kit.solid.triangles + kit.glow.triangles + kit.glass.triangles) * 3 };
     this.shutters = { mesh: this.copy(shutterShape(), solid, stands, false), each: shuttersOf(stands, gradeOf) };
@@ -297,6 +316,8 @@ export class World {
     signs.receiveShadow = true;
     signs.frustumCulled = false;
     this.scene.add(signs);
+    this.insides = new Insides(map, whole.geometry, [panes.geometry, bulbs.geometry, geometry], scene.fills ?? new Map(), { worn: scene.worn, seed: seed ?? 0, lids: roofedStages(map).length, changed: this.changed });
+    this.scene.add(this.insides.group);
     this.setAnimals(setting);
     const leaf = material('leaf');
     this.groves = { oak: this.grove(COPIES.oak(), leaf, trees.oaks), pine: this.grove(COPIES.pine(), leaf, trees.pines) };
@@ -355,6 +376,15 @@ export class World {
 
   /** Has the graphics card make all its programs at once, beside the rest of the opening, rather than one after another at the first picture. */
   warm(): void { this.renderer.compile(this.scene, this.camera); }
+
+  /** Names on cloth, as a mesh with a picture of their own. They are lit by what is round them, and less than a board. */
+  private names(signs: Model, lit: number, small = false): Mesh {
+    const { geometry, texture } = signSheet(signs, small, this.renderer.capabilities.getMaxAnisotropy()), mesh = new Mesh(geometry, signMaterial(texture));
+    lightBoards(geometry, 0, signs.colors.length, lit);
+    Object.assign(mesh, { receiveShadow: true, frustumCulled: false });
+    this.scene.add(mesh);
+    return mesh;
+  }
 
   private add(models: readonly Model[], m: Material, casts = true, layers?: Parameters<typeof geometryOf>[1]): Mesh {
     const mesh = new Mesh(geometryOf(models, layers), m);
@@ -422,6 +452,7 @@ export class World {
     for (const [x, z] of [...lit, ...out]) { plain.solid.round(0.2, 0.1, 0.5, x, 0, z, '#23252b', 5); plain.solid.round(0.09, 0.07, top, x, 0, z, '#23252b', 5); plain.solid.round(0.4, 0.1, 0.3, x, top + 0.5, z, '#e9b84a', 6); }
     for (const [x, z] of lit) fine.glow.round(0.2, 0.32, 0.5, x, top, z, '#ffe6b0', 6);
     if (more) drawGarlands(high, more, worn);
+    drawFillClose(high, fill, worn);
     const grass = new Model(), { high: kerb, wide } = FILL.kerb, turf = material('ground');
     for (const { x, z, r } of fill.grass) grass.sheet(Array.from({ length: 18 }, (_, k): Point => [x + Math.sin((k * Math.PI) / 9) * (r - wide * 0.8), z + Math.cos((k * Math.PI) / 9) * (r - wide * 0.8)]), kerb + 0.085, STYLE.ground.grass);
     turf.depthTest = turf.depthWrite = true;
@@ -441,7 +472,7 @@ export class World {
     this.fill = { kit, large: plain.solid.triangles * 3, medium: [plain, fine].reduce((n, p) => n + p.solid.triangles + p.glow.triangles + p.glass.triangles, 0) * 3, ground, lawns: this.add([grass], turf, false, [{ surface: SURFACE.grass, model: grass }]) };
     this.cooling = new Cooling(fill.cool, worn);
     this.scene.add(this.cooling.tents, this.cooling.mist);
-    this.local.push({ mesh: this.cooling.tents, at: fill.cool });
+    this.local.push({ mesh: this.cooling.tents, at: fill.cool }, { mesh: this.names(plain.signs, LOOKS.tents.lit), at: fill.tents });
     this.shine([...fillLights(fill, worn), ...(more ? garlandLights(more, worn) : []), ...lit.map((at) => ({ at, reach: walks.reach, power: walks.power, color: [1, 0.72, 0.36] as const }))]);
     this.shadow = { x: Infinity, z: 0, reach: 0 };
     this.level();
@@ -475,14 +506,15 @@ export class World {
 
   /** Puts up the fences round the rides and the ticket booths, which every level shows, since the crowd walks round them. The page calls it once, with the rest of what waits for the network. */
   raise(rails: readonly Rail[], booths: readonly Copy[]): void {
-    const kit = newParts(), { worn } = this.scenery;
-    drawRails(kit.solid, rails, worn);
-    drawTicketBooths(kit, booths, worn);
-    const mesh = new Mesh(kitGeometry(kit), material('mixed')), { geometry, texture } = signSheet(kit.signs, false, this.renderer.capabilities.getMaxAnisotropy()), words = new Mesh(geometry, signMaterial(texture));
+    const kit = newParts(), fine = newParts(), { worn } = this.scenery, looks = looksOf(furnitureOf(this.map).rides, worn);
+    for (const p of [kit, fine]) { drawRails(p.solid, rails, worn, looks); drawEntrances(p, rails, looks, worn, p === fine); drawTicketBooths(p, booths, worn); }
+    const mesh = new Mesh(kitGeometry(kit, fine), material('mixed')), { geometry, texture } = signSheet(kit.signs, false, this.renderer.capabilities.getMaxAnisotropy()), words = new Mesh(geometry, signMaterial(texture));
     mesh.castShadow = mesh.receiveShadow = words.receiveShadow = true;
     mesh.frustumCulled = words.frustumCulled = false;
     this.scene.add(mesh, words);
-    this.local.push({ mesh, at: [...rails.flatMap((r) => r.panels.map(([[x, z]]) => ({ x, z }))), ...booths] }, { mesh: words, at: booths });
+    this.forms.push({ geometry: mesh.geometry, plain: cornersOf(kit) });
+    this.finely = null;
+    this.local.push({ mesh, at: [...rails.flatMap((r) => r.panels.map(([[x, z]]) => ({ x, z }))), ...booths] }, { mesh: words, at: [...booths, ...rails.map((r) => ({ x: r.entry[0][0], z: r.entry[0][1] }))] });
     this.glowBy([kit.glow], [kit.signs]);
     // The bulbs of the booths light the ground round them.
     const { reach, power, color } = MIDWAY.booths.light;
@@ -518,6 +550,7 @@ export class World {
 
   private level(): void {
     const detail = this.shown;
+    this.insides.plain = detail === 0;
     const { props, large } = this.things;
     if (props) { props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large); }
     for (const mesh of this.things.fine) mesh.visible = detail > 1;
@@ -618,6 +651,9 @@ export class World {
     this.shineOn();
   }
 
+  /** Says how tonight's concert stands: how many sit in the hall and for how many hours its doors have been open, or null. It is seen with the roof of the hall off. */
+  sing(concert: Insides['concert']): void { this.insides.concert = concert; }
+
   /** Puts the parade where it is on the food street, with its confetti, by the share of its hour that has gone, or takes it off. What the plan sends out on this day is built as soon as it is known, so that no picture waits for it. */
   parade(share: number | null, plan: { day: number; floats: number } | null = null): void {
     const { people, scenery, street } = this, bodies = !people?.march, key = plan ? `${plan.day} ${plan.floats} ${bodies}` : '';
@@ -697,7 +733,24 @@ export class World {
   }
 
   /** Lets the roof of a stage that the view is close to fade, or come back, over some seconds, and with it the trees in the way. True while one is on its way. */
-  watchStages(view: View, screen: Screen, seconds: number): boolean {
+  watchStages(view: View, screen: Screen, seconds: number, ask?: Ask): boolean {
+    const inside = this.watchInsides(view, screen, seconds, ask);
+    return this.watchRoofs(view, screen, seconds) || inside;
+  }
+
+  /** The building whose roof is off now, by its id, or null. */
+  get opened(): string | null { return this.insides.opened; }
+
+  /** Lets the roof of the big building that the view is close to come off, or come back. Its lamps are lit while it is off, and the sun reaches its floor. */
+  private watchInsides(view: View, screen: Screen, seconds: number, ask?: Ask): boolean {
+    const { insides } = this, { moved, turned } = insides.watch(view, screen.width / screen.height, seconds, ask), act = insides.act;
+    if (this.flock) this.flock.open = insides.room?.id ?? null;
+    if (turned) this.shadow = { x: Infinity, z: 0, reach: 0 };
+    if (turned || act !== this.acting) { this.acting = act; this.power.within(insides.lamps); this.stageLights.redraw(); }
+    return moved;
+  }
+
+  private watchRoofs(view: View, screen: Screen, seconds: number): boolean {
     const { roofs } = this, before = roofs.shadows, moved = roofs.watch(view, screen.width / screen.height, seconds), turning = this.stageTrees.watch(roofs.on, view.turn, seconds, this.swapTree);
     if (!moved) return turning;
     // Without its roof the sun reaches a stage. The picture of the shadows is drawn again once for that, half way through.
@@ -724,11 +777,15 @@ export class World {
     this.play.pose(this.seconds, this.still, seenBy(view, screen, s));
     this.stands.kit.setDrawRange(0, this.shown > 0 && view.height < FRONTS.near ? Infinity : this.stands.plain);
     this.signs.geometry.setDrawRange(0, this.shown > 0 && view.height < STANDS.card.near ? Infinity : this.signs.plain);
+    const finely = this.shown > 1 && view.height < LOOKS.near;
+    if (finely !== this.finely) { this.finely = finely; this.movers.near(finely); for (const { geometry, plain } of this.forms) formOf(geometry, plain, finely); this.shadow = { x: Infinity, z: 0, reach: 0 }; }
     this.crowns.show(seenBy(view, screen, s), this.shown > 1);
     this.lightStages();
     const around = seenBy(view, screen, s);
     this.parked?.show(around, this.full, this.shown > 0);
     for (const { mesh, at } of this.local) mesh.visible = at.some((p) => inView(around, p, STYLE.far.local));
+    this.insides.pose(this.seconds, around, this.from, shared.night.value > 0.5, this.still);
+    if (this.people) { this.people.crowd.within = this.insides.guests; this.people.crowd.band = this.insides.band; }
     const start = performance.now();
     this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds, this.seconds);
     this.peopleTime = performance.now() - start;

@@ -230,18 +230,18 @@ float softShade(sampler2D map, vec2 size, float power, float bias, float radius,
 const SUNLIT = '#if defined(FX_SOFT) && defined(USE_SHADOWMAP)\n#define getShadow softShade\n#endif\n#include <lights_fragment_begin>\n#undef getShadow', DOMED = '#ifdef FX_SKY\nirradiance = domeLight(inverseTransformDirection(normal, viewMatrix));\n#endif\n#include <lights_fragment_end>';
 const TONED = '#ifdef FX_GRADE\n{ float plain = dot(outgoingLight, vec3(.2126, .7152, .0722)); outgoingLight = max(vec3(0.), mix(vec3(plain), outgoingLight, uTone.w)) * uTone.rgb; outgoingLight *= pow(max(plain, .0005) / ' + EFFECTS.grade.about.toFixed(3) + ', ' + (EFFECTS.grade.contrast - 1).toFixed(3) + '); }\n#endif\n';
 
-/** What paint and boards get above Low. At a fair in poor repair the paint is faded and rusty, and cloth is only faded. What stands still also has a grain with a slope that the light takes, laid on by its place in the fair: along a wall and up it, or flat over a roof. */
+/** What paint and boards get above Low. At a fair in poor repair the paint is faded and rusty, and cloth is only faded. What stands still also has a grain with a slope that the light takes, laid on by its place in the fair: along a wall and up it, or flat over a roof. Cloth is smoother than wood and plaster and takes less of it. */
 const painted = (at: string, still: boolean, only: string): string => `#ifdef FX_PAINT
 if (uWorn > 0.${only}) { float plain = dot(diffuseColor.rgb, vec3(.3, .6, .1)); vec2 spot = vec2(${at}.x + ${at}.z * .7, ${at}.y * .8 + ${at}.z * .2); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(plain) * vec3(.94, .89, .8) + .02, uWorn * (.18 + .4 * texture2D(uNoise, spot * .055).g));
 if (diffuseColor.a > .995) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.15, .068, .03), uWorn * (abs(inverseTransformDirection(normalize(normal), viewMatrix).y) > .5 ? .42 * smoothstep(.58, .78, texture2D(uNoise, ${at}.xz * vec2(.043, .037)).r + (texture2D(uNoise, spot * .31).b - .5) * .16) : .5 * smoothstep(.56, .8, texture2D(uNoise, vec2((${at}.x + ${at}.z) * .09, ${at}.y * .014)).b * .7 + texture2D(uNoise, spot * vec2(.37, .05)).g * .3))); }
 #endif
 ${still ? `#ifdef FX_GRAIN
 vec3 face = inverseTransformDirection(normalize(normal), viewMatrix); bool lid = abs(face.y) > .5; vec3 along = lid ? vec3(1., 0., 0.) : normalize(vec3(face.z, 0., -face.x)), up = lid ? vec3(0., 0., 1.) : vec3(0., 1., 0.);
-vec2 spotOn = vec2(dot(vWorld, along), dot(vWorld, up)); vec4 grain = texture2D(uGrain, spotOn / 2.9); vec2 slope = (grain.rg * 2. - 1.) * .34; float tall = grain.a - .5;
+vec2 spotOn = vec2(dot(vWorld, along), dot(vWorld, up)); vec4 grain = texture2D(uGrain, spotOn / 2.9); vec2 slope = (grain.rg * 2. - 1.) * .34; float tall = grain.a - .5, weave = diffuseColor.a > .995 ? 1. : .3;
 #ifdef FX_FINE
 grain = texture2D(uGrain, spotOn.yx / vec2(7.3, 1.3)); slope += (grain.gr * 2. - 1.) * .2; tall = tall * .7 + (grain.a - .5) * .5;
 #endif
-diffuseColor.rgb *= 1. + tall * .26; normal = normalize(normal + (viewMatrix * vec4(along * slope.x + up * slope.y, 0.)).xyz);
+slope *= weave; diffuseColor.rgb *= 1. + tall * .26 * weave; normal = normalize(normal + (viewMatrix * vec4(along * slope.x + up * slope.y, 0.)).xyz);
 #endif` : ''}`;
 // Roofs of tin and painted walls shine a little where the sun strikes them right, and a wet roof more.
 const SHEEN = `#ifdef FX_GRAIN
@@ -459,10 +459,10 @@ export function hideGeometry(h: Hide): BufferGeometry {
 
 /** Turns sets of parts, one after another, into one piece of geometry for the mixed material. The words for a copy's own colours are kept as a mark on the corner. */
 export function kitGeometry(...kits: Parts[]): BufferGeometry {
-  const models = kits.flatMap((p) => [p.solid, p.glow, p.glass]), own = (c: string): number => (c === MAIN ? 4 : c === SECOND ? 8 : 0), parts = new Float32Array(models.reduce((n, m) => n + m.colors.length, 0));
+  const models = kits.flatMap((p) => [p.solid, p.glow, p.glass]), own = (c: string): number => (c[0] === '#' ? 0 : c.startsWith(MAIN) ? 4 : c.startsWith(SECOND) ? 8 : 0), parts = new Float32Array(models.reduce((n, m) => n + m.colors.length, 0));
   let i = 0;
   models.forEach((m, k) => { for (const c of m.colors) parts[i++] = own(c) + (k % 3); });
-  const g = geometryOf(models.map((m) => (m.colors.some(own) ? { points: m.points, colors: m.colors.map((c) => (own(c) ? '#ffffff' : c)) } : m)));
+  const g = geometryOf(models.map((m) => (m.colors.some(own) ? { points: m.points, colors: m.colors.map((c) => (own(c) ? c.includes('#') ? c.slice(c.indexOf('#')) : '#ffffff' : c)) } : m)));
   g.setAttribute('part', new BufferAttribute(parts, 1));
   return g;
 }

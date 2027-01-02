@@ -1,3 +1,4 @@
+import { place } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import { FURNISH } from './furnish.ts';
 import type { Things } from './furnish.ts';
@@ -10,7 +11,7 @@ import type { Fill } from './midway-fill.ts';
 import { Model, thin } from './model.ts';
 import type { Vec } from './model.ts';
 import { drawFine, drawProps, spanLights } from './props.ts';
-import { STRIPES, gameTent } from './rides.ts';
+import { STRIPES, dressTent, gameTent, nameTent } from './rides.ts';
 import { random } from './shapes.ts';
 
 // How the scenery between the rides looks. Where it stands is worked out in midway-fill.ts.
@@ -27,7 +28,7 @@ const stripesOf = (group: number, i: number, tone: (c: string) => string): [stri
 export function drawFillPlain(p: Parts, { tents, trees, grass, tables, benches }: Fill, worn: boolean): void {
   const tone = toned(worn), { wide, high } = FILL.kerb, m = p.solid, { share, size, more } = FILL.patch;
   drawProps(p, { ...NOTHING, table: tables, bench: benches }, worn);
-  tents.forEach(({ x, z, turn, group }, i) => m.at(x, 0, z, turn, () => gameTent(m, 0, stripesOf(group, i, tone), tone(C.post))));
+  tents.forEach(({ x, z, turn, group }, i) => place(p, x, 0, z, turn, () => { const paints = stripesOf(group, i, tone); gameTent(m, 0, paints, tone(C.post)); nameTent(p, i, paints, worn); }));
   grass.forEach(({ x, z, r, group }) => { m.round(r, r, high, x, 0, z, tone(C.kerb), 18); m.round(r - wide, 0, 0.05, x, high + 0.01, z, worn ? C.dry : pick(C.grass, group), 18); });
   // Bare earth shows through a tired lawn.
   if (worn) grass.forEach(({ x, z, r }, i) => { for (let k = 0; k < more; k++) { const a = i * 2.4 + k * 2.1, d = (r - wide) * (1 - size) * share[k % share.length]!; m.round(r * size, 0, 0.01, x + Math.sin(a) * d, high + 0.07, z + Math.cos(a) * d, pick(C.bare, i + k), 7); } });
@@ -57,6 +58,12 @@ export function drawFillFine(p: Parts, fill: Fill, worn: boolean): void {
   const { high, thick } = FILL.pole;
   fill.poles.slice(0, fill.held).forEach(([x, z], i) => { m.round(thick, thick * 0.7, high, x, 0, z, C.pole, 5); (fill.hung.dark.has(i) ? m : p.glow).ball(0.3, x, high + 0.25, z, fill.hung.dark.has(i) ? B.out : B.bulb); });
   drawFine(p, NOTHING, { ...fill.hung, flags: fill.hung.flags.filter((i) => i < fill.held) }, fill.poles, worn);
+}
+
+/** Draws what only the levels from High up show on the game tents. */
+export function drawFillClose(p: Parts, { tents }: Fill, worn: boolean): void {
+  const tone = toned(worn), next = random(FILL.seed + 4);
+  tents.forEach(({ x, z, turn, group }, i) => place(p, x, 0, z, turn, () => dressTent({ p, worn, next }, stripesOf(group, i, tone), tone(C.post))));
 }
 
 /** The trees: one in each planter, and a few on each lawn. */

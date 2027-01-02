@@ -34,7 +34,7 @@ export class StageCraft {
     this.crowd = crowd; this.drawn = drawn; this.seed = seed;
     this.stages = (crowd.walks?.places ?? []).flatMap((p, place) => (p.deck ? [{ place, deck: p.deck }] : []));
     // Every number is taken up once from the first on, so that the list of who is drawn stays a plain one. With gaps in it, it is read much more slowly.
-    for (let i = 0; i < crowd.most + this.stages.length * MOST; i++) drawn.leave(i);
+    for (let i = 0; i < this.next; i++) drawn.leave(i);
     const m = new Model(), [w, h, d] = G.speaker as [number, number, number];
     for (const { deck } of this.stages) m.at(deck.x, deck.high, deck.z, deck.turn, () => {
       const front = deck.deep / 2 - edge;
@@ -48,8 +48,10 @@ export class StageCraft {
   /** Puts the performers where they are and lets them do something. Lived is how long everybody has lived in natural time, and fast how much faster than that the day runs. */
   update(seen: Seen, lived: number, fast: number, still: boolean): void {
     let any = false;
-    this.stages.forEach(({ place, deck }, k) => {
-      const near = inView(seen, deck, 12), cast = near ? castAt(deck, place, this.crowd.hourNow, this.seed) : [];
+    const { band } = this.crowd;
+    // The concert hall comes last. Its act is on for as long as the page says so, and nobody sees it come or go.
+    [...this.stages, null].forEach((stage, k) => {
+      const near = stage !== null && inView(seen, stage.deck, 12), cast = near ? castAt(stage.deck, stage.place, this.crowd.hourNow, this.seed) : !stage && band ? castAt(band.deck, this.crowd.walks.places.length, 0, this.seed, { number: band.number, since: 1e6, left: 1e6 }) : [];
       any ||= near;
       for (let i = 0; i < MOST; i++) {
         const slot = k * MOST + i, id = this.crowd.most + slot, p = cast[i];
@@ -66,7 +68,7 @@ export class StageCraft {
   }
 
   /** The first number after those of the performers. */
-  get next(): number { return this.crowd.most + this.stages.length * MOST; }
+  get next(): number { return this.crowd.most + (this.stages.length + 1) * MOST; }
 
   /** Gives back what the graphics card holds. */
   dispose(): void { this.gear.geometry.dispose(); (this.gear.material as Material).dispose(); }

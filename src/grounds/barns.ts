@@ -59,8 +59,11 @@ function straw(p: Parts, wide: number, deep: number, next: () => number): void {
 }
 
 /** Draws the pens under a roof: straw, rails between them or low boards for small animals, and what stands on their floors. A building without walls of its own needs a fence along the front as well. */
-export function drawPens(p: Parts, ring: readonly Point[], barn: string, next: () => number, front: boolean): void {
-  for (const pen of pensUnder(ring, barn)) place(p, pen.x, 0, pen.z, pen.turn, () => {
+export function drawPens(p: Parts, ring: readonly Point[], barn: string, next: () => number, front: boolean): void { for (const pen of pensUnder(ring, barn)) drawPen(p, pen, next, front); }
+
+/** Draws one pen under a roof. */
+export function drawPen(p: Parts, pen: Pen, next: () => number, front: boolean): void {
+  place(p, pen.x, 0, pen.z, pen.turn, () => {
     const w = pen.wide / 2, d = pen.deep / 2, sides: [Point, Point][] = [[[-w, -d], [w, -d]], [[-w, -d], [-w, d]]];
     if (front) sides.push([[-w, d], [w, d]], [[w, -d], [w, d]]);
     straw(p, pen.wide, pen.deep, next);

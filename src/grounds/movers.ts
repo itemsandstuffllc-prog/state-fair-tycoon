@@ -1,5 +1,5 @@
 import { Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Object3D, PlaneGeometry, Sphere, Vector3 } from 'three';
-import type { Material } from 'three';
+import type { BufferGeometry, Material } from 'three';
 import { trolleyRoute } from './layout.ts';
 import type { Ride } from './layout.ts';
 import type { GroundsMap } from './map.ts';
@@ -23,6 +23,12 @@ interface Mover { mesh: InstancedMesh; at: (index: number, seconds: number) => P
 /** A soft patch of shade under a moving thing: how wide and deep it is, and from what height up it is gone. */
 interface Shade { size: readonly [number, number]; at: (seconds: number) => Pose; gone?: number }
 
+/** How many corners a set of parts has in its geometry. */
+export const cornersOf = (p: Parts): number => (p.solid.triangles + p.glow.triangles + p.glass.triangles) * 3;
+
+/** Picks one of the two forms that lie one after the other in a shape: the plain one, or the fine one behind it. */
+export function formOf(geometry: BufferGeometry, plain: number, fine: boolean): void { geometry.setDrawRange(fine ? plain : 0, fine ? Infinity : plain); }
+
 /** Everything that moves. Each picture only sets where the copies are. No shape is ever built or sent again. */
 export class Movers {
   /** The meshes to put in the scene. */
@@ -40,13 +46,15 @@ export class Movers {
   private lit = false;
   private readonly glow: Material;
   private readonly worn: boolean;
+  /** The shapes that have a plain and a fine form in one, the plain one first, and how many corners that has. */
+  private readonly forms: { geometry: BufferGeometry; plain: number }[] = [];
 
   /** Builds the rides' moving parts, the chairlift, and the tractor with its wagon. In poor repair the rides have fewer bulbs. */
   constructor(map: GroundsMap, rides: readonly Ride[], glow: Material = stripMaterial(), worn = false) {
     this.glow = glow; this.worn = worn;
     this.spot.rotation.order = 'YXZ';
     const skin = material('mixed', { paint: 'moving' }), turners = turnersOf(map, rides);
-    for (const kind of ['wheel', 'tower', 'carousel', 'swing', 'spinner', 'loop']) this.addRides(kind, turners.filter((t) => t.kind === kind), skin);
+    for (const kind of ['wheel', 'tower', 'carousel', 'swing', 'spinner', 'cups', 'loop', 'ducks', 'planes', 'trucks']) this.addRides(kind, turners.filter((t) => t.kind === kind), skin);
     const lift = map.landmarks.find((l) => l.line)?.line;
     if (lift) {
       const n = chairCount(lift), { canopies, apart } = STYLE.lift, length = lengthOf(lift);
@@ -68,8 +76,8 @@ export class Movers {
     for (const mesh of [...this.meshes, ...this.lights]) { mesh.instanceMatrix.setUsage(DynamicDrawUsage); mesh.frustumCulled = mesh.boundingSphere !== null; }
   }
 
-  private add(parts: Parts, skin: Material, count: number, at: Mover['at'], tints?: (index: number) => readonly [string, string], casts = false): void {
-    const geometry = kitGeometry(parts), mesh = new InstancedMesh(geometry, skin, count), c = new Color();
+  private add(parts: Parts, skin: Material, count: number, at: Mover['at'], tints?: (index: number) => readonly [string, string], casts = false, fine?: Parts): void {
+    const geometry = fine ? kitGeometry(parts, fine) : kitGeometry(parts), mesh = new InstancedMesh(geometry, skin, count), c = new Color();
     (['tintA', 'tintB'] as const).forEach((name, k) => {
       const values = new Float32Array(count * 3).fill(1);
       if (tints) for (let i = 0; i < count; i++) c.set(tints(i)[k]!).toArray(values, i * 3);
@@ -79,7 +87,11 @@ export class Movers {
     mesh.castShadow = casts;
     mesh.receiveShadow = !casts;
     this.movers.push({ mesh, at });
+    if (fine) { this.forms.push({ geometry, plain: cornersOf(parts) }); formOf(geometry, cornersOf(parts), false); }
   }
+
+  /** Shows the rides in their fine form or in their plain one. */
+  near(fine: boolean): void { for (const { geometry, plain } of this.forms) formOf(geometry, plain, fine); }
 
   /** Leaves a mesh of rides out of the picture while none of them is in view. They never leave their places, so one round space holds them all. */
   private bound(mesh: InstancedMesh, list: readonly Turner[]): void {
@@ -102,7 +114,8 @@ export class Movers {
       const r = list[i]!, turn = turnAt(kind, t, r.share), y = kind === 'tower' ? dropHeight(t, r.share) : middle;
       return { x: r.at[0], y, z: r.at[1], turn: upright ? r.turn : r.turn + turn, spin: upright ? turn : 0, scale: r.scale };
     };
-    this.add(turner(kind), skin, list.length, at, (i) => [list[i]!.main, list[i]!.second], kind !== 'tower' && kind !== 'loop');
+    const form = (k: string, fine: boolean): Parts => turner(k, { fine, worn: this.worn });
+    this.add(form(kind, false), skin, list.length, at, (i) => [list[i]!.main, list[i]!.second], kind !== 'tower' && kind !== 'loop', form(kind, true));
     if (LIT_TURNERS.includes(kind)) {
       const mesh = new InstancedMesh(stripGeometry(turningLights(kind), this.worn), this.glow, list.length);
       mesh.visible = false;
@@ -112,10 +125,10 @@ export class Movers {
     if (kind !== 'wheel') return;
     // The cabins go round with the wheel but always hang straight down.
     const { reach, count } = CABINS, colors = ['#c8402f', '#e0a92e', '#2f7f86', '#7b5aa0', '#3f8a55'];
-    this.add(turner('cabin'), skin, list.length * count, (i, t) => {
+    this.add(form('cabin', false), skin, list.length * count, (i, t) => {
       const r = list[Math.floor(i / count)]!, a = turnAt(kind, t, r.share) + ((i % count) / count) * 2 * Math.PI, out = Math.cos(a) * reach;
       return { x: r.at[0] + Math.cos(r.turn) * out, y: middle + Math.sin(a) * reach, z: r.at[1] - Math.sin(r.turn) * out, turn: r.turn };
-    }, (i) => [colors[i % colors.length]!, '#ffffff']);
+    }, (i) => [colors[i % colors.length]!, '#ffffff'], false, form('cabin', true));
   }
 
   /** Turns the light strips on or off. While they are off they cost nothing. */

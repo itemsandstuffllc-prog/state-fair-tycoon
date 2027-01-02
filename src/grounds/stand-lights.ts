@@ -22,8 +22,8 @@ export function lotFinder(stands: readonly Copy[]): (x: number, z: number) => nu
 /** The pool of light that an open stand throws on the ground before its counter. A poor one has fewer lamps. */
 export const poolOf = (s: Copy, share = 1): Light => ({ at: [s.x + Math.sin(s.turn) * L.pool.ahead, s.z + Math.cos(s.turn) * L.pool.ahead], reach: L.pool.reach, power: L.pool.power * share, color: L.pool.color as [number, number, number] });
 
-/** The brightness of the boards of a game stall, as those of an open stand of the better grades. Stalls have no hours of their own. */
-export function lightBoards(signs: BufferGeometry, from: number, to: number): void { const lit = signs.getAttribute('lit') as BufferAttribute; for (let i = from; i < to; i++) lit.setX(i, L.board); }
+/** The brightness of the boards of a game stall, as those of an open stand of the better grades. Stalls have no hours of their own. Names on cloth are only lit by what is round them, so they have less power. */
+export function lightBoards(signs: BufferGeometry, from: number, to: number, power = L.board): void { const lit = signs.getAttribute('lit') as BufferAttribute; for (let i = from; i < to; i++) lit.setX(i, power); }
 
 /** Turns the lights of every stand on and off. */
 export class StandLights {
@@ -42,6 +42,8 @@ export class StandLights {
   private readonly size: { width: number; height: number };
   private readonly lots = new WeakMap<Glow, number>();
   private open: ReadonlySet<number> = new Set();
+  /** The lamps in the building whose roof is off. */
+  private indoors: readonly Light[] = [];
 
   /** Finds what belongs to each stand in their mesh and among the signs. The picture is the night's light on the ground, without the stands. */
   constructor(stands: readonly Copy[], gradeOf: GradeOf, kit: BufferGeometry, signs: BufferGeometry, picture: DataTexture, size: { width: number; height: number }) {
@@ -67,8 +69,11 @@ export class StandLights {
     this.part.needsUpdate = this.lit.needsUpdate = true;
     const { width, height, data } = this.picture.image as { width: number; height: number; data: Uint8Array };
     data.set(this.base);
-    addLights(data, this.stands.flatMap((s, lot) => (open.has(lot) ? [poolOf(s, this.share[lot])] : [])), this.size, width, height);
+    addLights(data, [...this.stands.flatMap((s, lot) => (open.has(lot) ? [poolOf(s, this.share[lot])] : [])), ...this.indoors], this.size, width, height);
   }
+
+  /** Lights the lamps of the building whose roof is off, in place of those of the last one. The stages' lights have to be drawn again after it. */
+  within(lights: readonly Light[]): void { this.indoors = lights; this.set(this.open); }
 
   /** Adds lights that always burn to the ground. */
   add(lights: readonly Light[]): void { const { width, height, data } = this.picture.image as { width: number; height: number; data: Uint8Array }; for (const bytes of [this.base, data]) addLights(bytes, lights, this.size, width, height); }

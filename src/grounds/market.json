@@ -8,5 +8,27 @@
   "seconds": ["#f6efdd", "#f6efdd", "#f4d35e", "#2f7f86", "#dfe3e5"],
   "cloths": ["#efe6d0", "#d9c7a0", "#7c8c93", "#8c3f35", "#3f6a5c", "#4c5f86"],
   "wares": ["#c8402f", "#e0a92e", "#2f7f86", "#7b5aa0", "#3f8a55", "#d65f8a", "#f1ead8", "#8a5a3a"],
+  "ways": {
+    "note": "How a booth shows its name, and how often each way turns up, at a tidy fair and at a run-down one. Print is the name on the roof cloth, pattern the logo all over it, and plain shows nothing.",
+    "tidy": { "print": 30, "pattern": 18, "banner": 17, "valance": 14, "flag": 11, "plain": 10 },
+    "worn": { "print": 14, "pattern": 7, "banner": 15, "valance": 12, "flag": 4, "plain": 48 }
+  },
+  "sign": { "pale": "#fdf6e3", "deep": "#26282e", "lift": 0.03, "valance": 0.38, "banner": [2.36, 3.06], "flag": { "low": 2.45, "high": 4.7, "wide": 0.84 }, "lit": 0.45, "apart": 24 },
+  "names": {
+    "hats": ["TIP TOP HATS", "BRIM & BAND", "STRAW BOSS", "THE HAT RACK", "FEATHER CAP", "WIDE BRIM", "HIGH CROWN", "LUCKY LID", "BONNET BOX", "SUN SHADE"],
+    "jars": ["PICKLE PATCH", "HONEY HOUSE", "THE JAR BAR", "JAM SESSION", "RED LID FARM", "SWEET SPREAD", "PEPPER POT", "BERRY BARN", "DILL SHED", "SYRUP STOP"],
+    "rugs": ["RUG RIOT", "WARP & WEFT", "WOOL WAGON", "LOOM ROOM", "THE BIG KNOT", "COZY CORNER", "THREAD BARN", "QUILT STOP", "SOFT STEP", "YARN YARD"],
+    "plants": ["FERN & FIG", "POT LUCK", "GREEN THUMB", "SPROUT HOUSE", "ROOT CELLAR", "PETAL CART", "SEED SHED", "LEAF & STEM", "CACTUS CLUB", "BLOOM ROOM"],
+    "boxes": ["TRINKET TIN", "TOY CRATE", "CARD TABLE", "PUZZLE BARN", "PAPER KITE", "WOOD & WICK", "SOAP SHED", "CANDLE BOX", "TINY TREASURE", "GIFT LOFT"],
+    "bags": ["TOTE BOAT", "LEATHER SHED", "THE GOOD GRIP", "BUCKLE BARN", "SADDLE SACK", "POCKET SHOP", "CARRY ALL", "STITCH & STRAP", "ZIP & SNAP", "KNAPSACK CO"]
+  },
+  "logos": {
+    "hats": [["ink", [0, 0.42, 1, 0.27]], ["ink", [[-0.56, 0.4], [-0.47, -0.5], [-0.16, -0.66], [0, -0.52], [0.16, -0.66], [0.47, -0.5], [0.56, 0.4]]], ["ground", [[-0.53, 0.06], [0.53, 0.06], [0.55, 0.26], [-0.55, 0.26]]]],
+    "jars": [["ink", [[-0.34, -0.5], [0.34, -0.5], [0.58, -0.2], [0.58, 0.84], [0.46, 0.96], [-0.46, 0.96], [-0.58, 0.84], [-0.58, -0.2]]], ["ink", [[-0.44, -0.96], [0.44, -0.96], [0.44, -0.6], [-0.44, -0.6]]], ["ground", [[-0.58, 0], [0.58, 0], [0.58, 0.56], [-0.58, 0.56]]], ["ink", [-0.28, 0.28, 0.14, 0.17]], ["ink", [0, 0.28, 0.14, 0.17]], ["ink", [0.28, 0.28, 0.14, 0.17]]],
+    "rugs": [["ink", [[-0.86, -0.6], [0.86, -0.6], [0.86, 0.6], [-0.86, 0.6]]], ["ground", [[-0.6, 0], [0, -0.46], [0.6, 0], [0, 0.46]]], ["ink", [[-0.3, 0], [0, -0.23], [0.3, 0], [0, 0.23]]], ["ink", [[-0.86, -0.55], [-1, -0.4], [-0.86, -0.25]]], ["ink", [[-0.86, 0.25], [-1, 0.4], [-0.86, 0.55]]], ["ink", [[0.86, -0.55], [1, -0.4], [0.86, -0.25]]], ["ink", [[0.86, 0.25], [1, 0.4], [0.86, 0.55]]]],
+    "plants": [["ink", [[-0.48, 0.28], [0.48, 0.28], [0.34, 0.96], [-0.34, 0.96]]], ["ink", [[0, 0.2], [-0.24, -0.36], [0, -0.98], [0.24, -0.36]]], ["ink", [[-0.08, 0.2], [-0.62, 0.04], [-0.92, -0.56], [-0.34, -0.38]]], ["ink", [[0.08, 0.2], [0.62, 0.04], [0.92, -0.56], [0.34, -0.38]]]],
+    "boxes": [["ink", [[-0.76, -0.16], [0.76, -0.16], [0.76, 0.9], [-0.76, 0.9]]], ["ink", [-0.34, -0.5, 0.36, 0.26]], ["ink", [0.34, -0.5, 0.36, 0.26]], ["ground", [-0.34, -0.5, 0.15, 0.1]], ["ground", [0.34, -0.5, 0.15, 0.1]], ["ground", [[-0.1, -0.16], [0.1, -0.16], [0.1, 0.9], [-0.1, 0.9]]], ["ground", [[-0.76, 0.12], [0.76, 0.12], [0.76, 0.22], [-0.76, 0.22]]]],
+    "bags": [["ink", [0, -0.24, 0.46, 0.66]], ["ground", [0, -0.2, 0.3, 0.48]], ["ink", [[-0.74, -0.12], [0.74, -0.12], [0.92, 0.9], [-0.92, 0.9]]], ["ground", [0, 0.3, 0.16, 0.16]]]
+  },
   "colors": { "pole": "#dfe3e5", "foot": "#6b7074", "faded": "#c4bcaa", "patch": "#a9a08c", "wood": "#a9793f", "leaf": "#4f7d36", "pot": "#b5653f", "bulb": "#ffe3a0", "wire": "#33363d" }
 }

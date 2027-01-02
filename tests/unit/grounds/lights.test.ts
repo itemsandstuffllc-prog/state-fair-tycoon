@@ -112,10 +112,10 @@ describe('the funhouse', () => {
 });
 
 describe('what stands at a few spots only', () => {
-  it('is left out while none of them is near the picture: the midway\'s fences and booths, the cooling tents and the wheels of the chairlift', () => {
+  it('is left out while none of them is near the picture: the midway\'s fences and booths, the cooling tents, the names of the market booths and the wheels of the chairlift', () => {
     const { wheels, meshes } = new Movers(map, rides), line = map.landmarks.find((l) => l.line)!.line!;
     expect(meshes).toContain(wheels!.mesh); expect(wheels!.at).toEqual([line[0], line.at(-1)].map((q) => ({ x: q![0], z: q![1] })));
-    expect(world.match(/this\.local\.push\(/g)).toHaveLength(3); expect(world).toContain('mesh.visible = at.some((p) => inView(around, p, STYLE.far.local));'); expect(STYLE.far.local).toBeGreaterThanOrEqual(20);
+    expect(world.match(/this\.local\.push\(/g)).toHaveLength(4); expect(world).toContain('mesh.visible = at.some((p) => inView(around, p, STYLE.far.local));'); expect(STYLE.far.local).toBeGreaterThanOrEqual(20);
   });
 });
 

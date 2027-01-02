@@ -39,6 +39,9 @@ export const EMPTY_LOT = { name: 'OPEN LOT', line: 'ROOM FOR A STAND' };
 /** The word on every side of a ticket booth between the rides. */
 export const TICKETS = 'TICKETS';
 
+/** The word over the opening by which riders leave a ride. */
+export const WAY_OUT = 'WAY OUT';
+
 /** What each difficulty level means, in a line under the choice. */
 export const LEVEL_LINES: Record<Level, string> = {
   easy: 'The lender forgives a second missed payment, evenings stay calmer, rides break down less often, less is stolen or broken after closing, and guests mind a high price less.',
@@ -264,6 +267,9 @@ export const SHOW_NEWS = {
     wind: 'The closing show was called off because the wind is too strong for the drones.', closed: 'The closing show was called off because the grounds closed early.',
   },
 };
+
+/** The words of the button that takes the roof off a big building on the grounds, and puts it back. */
+export const LOOK_LABELS = { open: 'Look inside', close: 'Close the roof' };
 
 /** The words of the switches for the light and the surfaces, in the panel of the page's choices, each with a line that says what it does. */
 export const EFFECT_LABELS = {
