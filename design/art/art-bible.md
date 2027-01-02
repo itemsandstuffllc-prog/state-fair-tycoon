@@ -484,7 +484,7 @@ Foods that are not cooked have neither smoke nor steam. All of it moves slowly a
 | Giant slide | 5 mixed-colour lanes, 8.8 m | 10 yellow lanes, 44 by 11 by 12 m, closer to the photo | not planned |
 | Chairlift canopies | as in section 9 | `#3f8a55`, `#c8402f`, `#e0b13a`, `#3a72a8` | not planned |
 | Lamps | 4.4 m, strength 1.25 | 4.6 m, reach 15, strength 1.7 at Low, 1.43 and warmer above it | close |
-| Density | a small corner, about 150 m | the whole map, 1,027 by 1,800 m, so open paving stays open | the map |
+| Density | a small corner, about 150 m | the whole map, pulled to about 70 percent of the site's distances (758 by 1,182 m). Halls and barns shrink less, stands, rides and people not at all. Lawns, trees, tables and strings of bulbs fill the midway, the middle of the food street and the plaza inside the main gate. The brick of the street stays clear. Land round the halls stays open | the map |
 
 **Still missing:** theme days, states of repair between run-down and restored, the test's fonts.
 

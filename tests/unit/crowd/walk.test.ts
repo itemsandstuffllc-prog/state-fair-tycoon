@@ -104,6 +104,6 @@ describe('the gaps between two stands', () => {
   it('each have a way through where there is room, so that an avenue has more than two or three ways in', () => {
     const { body, margin, least } = CROWD.ground, row = standsOf(map.foodLots.find((r) => r.id === 'firefly-avenue-midway-side')!, map), middles = row.slice(1).map((b, i): [number, number] => [(row[i]!.x + b.x) / 2, (row[i]!.z + b.z) / 2]);
     const open = middles.filter(([x, z]) => walks.ground.roomAt(x, z) >= body + margin + least), through = open.filter(([x, z]) => walks.links.some((list, i) => list.some((l) => nearestOn([x, z], [[walks.knots[i]!.x, walks.knots[i]!.z], [walks.knots[l.to]!.x, walks.knots[l.to]!.z]]).distance < 1)));
-    expect(open.length).toBeGreaterThan(18); expect(through.length).toBeGreaterThan(open.length * 0.5);
+    expect(open.length).toBeGreaterThan(18); expect(through.length).toBeGreaterThan(open.length * 0.6);
   });
 });

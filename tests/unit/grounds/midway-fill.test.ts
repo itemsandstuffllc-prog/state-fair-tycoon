@@ -82,7 +82,7 @@ describe('the scenery between the rides', () => {
     // All the new places are seats, each at the end of a way of its own that leads nowhere else. All other new knots are on a path.
     expect(today.walks.places.length).toBeGreaterThan(plain.places.length + 50);
     for (const { walks, before } of both) for (const p of walks.places) { expect(p.knot >= before.length, p.id).toBe(p.late !== undefined); expect(walks.through(p.knot), p.id).toBe(p.knot < walks.own); if (p.late) { expect(p.kind).toBe('shade'); expect(walks.links[p.knot]).toHaveLength(1); } }
-    for (const { walks, before, fill } of both) { const seats = new Set(walks.places.flatMap((p) => (p.late ? [p.knot] : []))), paved = walks.knots.slice(before.length).filter((_, i) => !seats.has(before.length + i)); expect(paved.length).toBeGreaterThan(fill.paths.length); for (const k of paved) expect(Math.min(...fill.paths.map((p) => nearestOn([k.x, k.z], p).distance))).toBeLessThan(0.01); }
+    for (const { walks, before, fill } of both) { const seats = new Set(walks.places.flatMap((p) => (p.late ? [p.knot] : []))), paved = walks.knots.slice(before.length).filter((_, i) => !seats.has(before.length + i)); expect(paved.length).toBeGreaterThan(fill.paths.length / 2); for (const k of paved) expect(Math.min(...fill.paths.map((p) => nearestOn([k.x, k.z], p).distance))).toBeLessThan(0.01); }
     for (const { walks, before } of both) walks.links.slice(0, before.length).forEach((list, i) => { for (const l of list.filter((q) => q.to < before.length)) { const was = before[i]!.find((q) => q.to === l.to); if (!was || l.room < Math.min(was.room, CROWD.ground.beside)) { const a = walks.knots[i]!, b = walks.knots[l.to]!; expect(l.long).toBeLessThanOrEqual(CROWD.ground.cross); expect(walks.ground.roomAlong([a.x, a.z], [b.x, b.z])).toBeGreaterThan(0); continue; } expect(l.room).toBeLessThanOrEqual(was.room); expect(l.room).toBeGreaterThanOrEqual(Math.min(was.room, CROWD.ground.beside)); expect(walks.links[l.to]!.some((q) => q.to === i && Math.abs(q.room - l.room) < 1e-6)).toBe(true); } });
     for (const { walks } of both) { expect(walks.links.flat().length).toBeGreaterThan(today.before.flat().length * 0.75); for (const r of railsOf(walks)) expect(walks.links[r.knot]!.length).toBeGreaterThan(0); }
   });
@@ -96,7 +96,7 @@ describe('the scenery between the rides', () => {
   it('is the same every time the same fair is opened', () => { expect(fairAt('today').fill).toEqual(today.fill); expect(pathsOf(map)).toEqual(today.fill.paths); });
   it('fills every ride area at today\'s fair, and has about half at the run-down one', () => {
     for (const [id, least] of [['midway-main', 60], ['midway-small', 7], ['little-acorn-land', 20], ['food-spine', 50], ['main-gate', 8]] as const) expect(today.discs.filter((d) => inside([d.x, d.z], areas.find((a) => a.id === id)!.polygon)).length, id).toBeGreaterThan(least);
-    expect(today.fill.tents.length).toBeGreaterThan(10); expect(groups(today)).toBeGreaterThan(60);
+    expect(today.fill.tents.length).toBeGreaterThan(50); expect(run.fill.tents.length).toBeGreaterThan(15); expect(run.fill.tents.length).toBeLessThan(today.fill.tents.length * 0.6); expect(groups(today)).toBeGreaterThan(60);
     expect(groups(run)).toBeGreaterThan(groups(today) * 0.4); expect(groups(run)).toBeLessThan(groups(today) * 0.6);
     expect(run.fill.hung.spans.length).toBeLessThan(today.fill.hung.spans.length * 0.6); expect(run.fill.hung.spans.length).toBeGreaterThan(5); expect(run.fill.hung.dark.size).toBeGreaterThan(0); expect(today.fill.hung.dark.size).toBe(0);
   });
@@ -125,7 +125,7 @@ describe('the lawns', () => {
   });
   it('are larger than a round, and have a few trees', () => {
     const sizes = new Map<number, number>(); for (const d of today.fill.grass) sizes.set(d.group, (sizes.get(d.group) ?? 0) + 1);
-    expect([...sizes.values()].filter((n) => n >= 3).length).toBeGreaterThan(7); expect(Math.max(...today.fill.grass.map((d) => d.r))).toBeGreaterThan(8);
+    expect([...sizes.values()].filter((n) => n >= 3).length).toBeGreaterThan(7); expect(Math.max(...today.fill.grass.map((d) => d.r))).toBeGreaterThan(6);
     const trees = fillTrees(today.fill, false); for (const g of sizes.keys()) expect(trees.some((t) => today.fill.grass.some((d) => d.group === g && far([t.x, t.z], [d.x, d.z]) < d.r))).toBe(true);
     expect(trees.length).toBeLessThan(200);
   });

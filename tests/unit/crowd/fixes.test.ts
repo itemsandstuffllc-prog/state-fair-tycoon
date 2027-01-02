@@ -114,8 +114,8 @@ describe('passers-by keep their spacing', () => {
     // Before this was fixed the middle one was 17 to 19 on the street and 10 at the midway, and the largest 29 to 38 and 20. Three crowds of each, since the largest knot of one hangs on a moment.
     const street = [1, 2, 3].map((seed) => knots(seed, saturday, 3.3, seenAt(...spotAt(-10, 80), 150))), midway = [1, 2, 3].map((seed) => knots(seed, evening, 10.3, seenAt(...spotAt(320, 60), 150))), mean = (list: number[][], of: (l: number[]) => number): number => list.reduce((n, l) => n + of(l), 0) / list.length, middle = (l: number[]): number => l[l.length >> 1]!, largest = (l: number[]): number => l.at(-1)!;
     expect(mean(street, middle)).toBeLessThanOrEqual(13); expect(mean(street, largest)).toBeLessThanOrEqual(26);
-    // On the closer map the same people stand on less than half the ground, and the way in between two stands of the avenue is half as wide. The midway's knots are larger for it: 11 and 15 to 27, where the wide map had up to 9 and 16.
-    expect(mean(midway, middle)).toBeLessThanOrEqual(12); expect(mean(midway, largest)).toBeLessThanOrEqual(28);
+    // On the closer map the same people stand on less than half the ground, and the way in between two stands of the avenue is half as wide. The midway's knots are larger for it: 11 and 18, where the wide map had up to 9 and 16.
+    expect(mean(midway, middle)).toBeLessThanOrEqual(12); expect(mean(midway, largest)).toBeLessThanOrEqual(19);
   }, 180_000);
   it('go on with their party when it does: nobody stays behind where it stood and talked', () => {
     const crowd = start(), seen = seenAt(...spotAt(-10, 80), 150);

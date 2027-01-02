@@ -75,7 +75,7 @@ function cross([a, b]: readonly [Point, Point], [c, d]: readonly [Point, Point])
  * The loose net of the crowd gives way to each group, and a group that would cut anybody off is left out. A worn fair has half as many. The same fair always gets the same.
  */
 export function plantMidway(map: GroundsMap, walks: Walks, things: Things, booths: readonly Copy[], worn: boolean): Fill {
-  const { walk, line, rooms, groups, again, paths: P } = data, next = random(data.seed), { ground } = walks, areas = filledAreas(map), quiet = new Quiet(walks, map, CROWD.ground.body, false, data.lawn.most + line), paths = pathsOf(map);
+  const { walk, line, rooms, groups, again, paths: P } = data, { ground } = walks, areas = filledAreas(map), quiet = new Quiet(walks, map, CROWD.ground.body, false, data.street.most + line), paths = pathsOf(map);
   const fill: Fill = { tents: [], trees: [], grass: [], open: [], tables: [], benches: [], cool: [], poles: [], held: 0, hung: { spans: [], flags: [], dark: new Set() }, paths };
   // The brick of the food street, which is the parade's way, the paved paths and the walkways of the map stay clear too. Those need less room than a line, so what a line has beside it is taken off.
   for (const { way, half } of [...paths.map((way) => ({ way, half: P.wide / 2 })), ...map.walkways.map((w) => ({ way: w.line, half: (w.width ?? STYLE.widths.path) / 2 })), { way: map.foodSpine.line, half: STYLE.widths.brick / 2 + STYLE.widths.band }]) for (let i = 0; i + 1 < way.length; i++) quiet.keep(...way[i]!, ...way[i + 1]!, half + P.clear - line - FURNISH.gap);
@@ -88,15 +88,15 @@ export function plantMidway(map: GroundsMap, walks: Walks, things: Things, booth
     const g = { tables: [] as number[][], cool: [] as number[][], ...part } as Record<'tents' | 'trees' | 'tables' | 'cool' | 'poles', number[][]>;
     return [name, { ...g, rounds: [...g.tents.map(([u, v]) => [u!, v!, rooms.tent]), ...g.trees.map(([u, v]) => [u!, v!, rooms.tree]), ...g.tables.map(([u, v]) => [u!, v!, rooms.table]), ...g.cool.map(([u, v]) => [u!, v!, rooms.cool])] }] as const;
   }));
-  const { most: wides, rounds, long, lap, over, pole, bend, near: close, large } = data.lawn;
+  const { long, lap, over, pole, bend, near: close, large } = data.lawn;
   walks.pave(paths);
   const lifts = map.landmarks.flatMap((l) => (l.line ? [l.line] : [])), low = ({ x, z }: { x: number; z: number }): boolean => lifts.some((l) => nearestOn([x, z], l).distance < data.tree.lift.side);
   let group = 0;
   for (const [index, area] of areas.entries()) {
     // The food street and the plaza have no game tents, and a pole on every lawn, since the lamps of the walkways stand at the stands.
-    const street = !map.rideAreas.some((a) => a.id === area.id), { order, small, tries, least, step, stay } = street ? data.street : { ...data, ...data.lawn }, spots = wants[index] ?? [], lit = street ? data.street.pole : pole;
+    const street = !map.rideAreas.some((a) => a.id === area.id), { seed, worn: kept, order, small, tries, least, most: wides, rounds, step, stay } = street ? data.street : { ...data, ...data.lawn }, spots = wants[index] ?? [], lit = street ? data.street.pole : pole, next = random(seed + index);
     const xs = area.polygon.map((p) => p[0]), zs = area.polygon.map((p) => p[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), wide = Math.max(...xs) - x0, deep = Math.max(...zs) - z0;
-    const count = (data.areas as Record<string, number>)[area.id] ?? 0, most = Math.round(count * (worn ? data.worn : 1));
+    const count = (data.areas as Record<string, number>)[area.id] ?? 0, most = Math.round(count * (worn ? kept : 1));
     /** The spots that are free for a round of grass, each with how big it may be and how far everything solid is. */
     const free = (gap: number, least: number, step: number): (Disc & { solid: number })[] => {
       const out: (Disc & { solid: number })[] = [], near = stood.filter((q) => q.x > x0 - wides && q.x < x0 + wide + wides && q.z > z0 - wides && q.z < z0 + deep + wides);
@@ -134,10 +134,10 @@ export function plantMidway(map: GroundsMap, walks: Walks, things: Things, booth
         if (first.r > lit) fill.poles.push([first.x, first.z]);
       }
     };
-    // A few large lawns go down first, while there is room for them.
-    lay(true, free(walk, large.least, large.step), large.least, group, Math.round(count * large.share));
+    // On the street a few large lawns go down first, while there is room for them. Between the rides the game tents do, and the lawns are small patches round them.
+    if (street) lay(true, free(walk, large.least, large.step), large.least, group, Math.round(count * large.share));
     for (let n = -spots.length, missed = 0; n < most && missed < order.length + small.length; ) {
-      const names = missed < order.length ? order : small, g = shapes.get(n < 0 ? 'cool' : names[(n + missed) % names.length]!)!;
+      const names = missed < order.length && (street || !worn) ? order : small, g = shapes.get(n < 0 ? 'cool' : names[(n + missed) % names.length]!)!;
       let best: { at: (p: readonly number[]) => Point; discs: Disc[]; turn: number } | null = null, room = walk;
       for (let t = 0; t < tries; t++) {
         const x = x0 + next() * wide, z = z0 + next() * deep, turn = street ? turnTo(nearestOn([x, z], map.foodSpine.line).along) + Math.PI / 2 : next() * Math.PI * 2;
@@ -188,12 +188,24 @@ function seat(walks: Walks, fill: Fill): void {
   const S = data.seat, { rooms } = data, sides = [-S.apart, S.apart], on = ({ x, z, turn }: Copy, u: number, v: number): Point => [x + u * Math.cos(turn) + v * Math.sin(turn), z - u * Math.sin(turn) + v * Math.cos(turn)];
   // Two sit on each side of a table and look at it.
   for (const g of new Set(fill.tables.map((t) => t.group))) {
-    const own = fill.tables.filter((t) => t.group === g), x = own.reduce((n, t) => n + t.x, 0) / own.length, z = own.reduce((n, t) => n + t.z, 0) / own.length;
+    const own = fill.tables.filter((t) => t.group === g), [only] = own;
+    // A table of its own has them come to it from any side.
+    if (own.length === 1) {
+      for (let k = 0; k < 8; k++) {
+        const from = only!.turn + (k * Math.PI) / 4, out = rooms.table + S.front, at: Slot = { x: only!.x + Math.sin(from) * out, z: only!.z + Math.cos(from) * out, turn: from + Math.PI };
+        if (walks.sit(`picnic-${g}`, at, [-1, 1].flatMap((k) => sides.map((u): Slot => { const [x, z] = on(only!, u, k * S.table); return { x, z, turn: only!.turn + (k > 0 ? Math.PI : 0), seat: S.high, ways: waysTo({ ...only!, r: rooms.table }, from, [x, z], on(only!, u, k * (rooms.table + S.round))) }; })), 2)) break;
+      }
+      continue;
+    }
+    const x = own.reduce((n, t) => n + t.x, 0) / own.length, z = own.reduce((n, t) => n + t.z, 0) / own.length;
     const slots = own.flatMap((t) => [-1, 1].flatMap((k) => sides.map((u): Slot => { const at = on(t, u, k * S.table); return { x: at[0], z: at[1], turn: t.turn + (k > 0 ? Math.PI : 0), seat: S.high, ways: waysTo({ ...t, r: rooms.table }, turnTo([x - t.x, z - t.z]), at, on(t, u, k * (rooms.table + S.round))) }; })));
     // They meet in the middle of the tables, or come in between two of them where the middle is not in sight of any way.
     if (walks.sit(`picnic-${g}`, { x, z, turn: 0 }, slots, 2)) continue;
     const middle: Point = [x, z], through = slots.map((s): Slot => ({ ...s, ways: [[middle, ...s.ways![0]], [middle, ...s.ways![1]]] })), t = own[0]!.turn;
-    for (let k = 0; k < 4; k++) { const a = t + (k * Math.PI) / 2; if (walks.sit(`picnic-${g}`, { x: x + Math.sin(a) * S.outside, z: z + Math.cos(a) * S.outside, turn: a + Math.PI }, through, 2)) break; }
+    for (let k = 0; k < 8; k++) {
+      const turn = t + (k * Math.PI) / 4 + Math.PI, at: Slot = { x: x - Math.sin(turn) * S.outside, z: z - Math.cos(turn) * S.outside, turn };
+      if (own.every((q) => nearestOn([q.x, q.z], [middle, [at.x, at.z]]).distance > rooms.table) && walks.sit(`picnic-${g}`, at, through, 2)) break;
+    }
   }
   // Four benches look out from under the tent, or from round the flowers where there is none.
   for (const c of fill.cool) {

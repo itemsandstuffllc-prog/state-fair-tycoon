@@ -1570,7 +1570,8 @@ export class Crowd {
         if (on > 0.1 && off < 0.42 && off > -0.42) { const w = (0.8 * (1 - on / far)) * (off > 0.12 ? -1 : 1); ax += -c * w; az += s * w; }
       }
       const d = Math.sqrt(ax * ax + az * az);
-      if (d > 0) { const k = Math.min(1, d) * most / d; x[f] = px + ax * k; z[f] = pz + az * k; }
+      // On a tight way by a fence or a kerb nobody is pushed over it.
+      if (d > 0) { const k = Math.min(1, d) * most / d, u = px + ax * k, v = pz + az * k; if (!this.partyOf[f]!.fenced || this.walks.ground.roomAt(u, v) > 0) { x[f] = u; z[f] = v; } }
       if (by || (this.lining && dt > 0.4)) this.keepOff(f, i, by, dt > 0.4 ? bin : null);
     }
   }
