@@ -21,10 +21,10 @@ export type Plume = (typeof KINDS)[number];
 /** What a food sends up as it is made, or null for one that nobody cooks, such as a drink. */
 export const plumeOf = (food: string): Plume | null => (P.cooks as Record<string, Plume>)[food] ?? null;
 
-/** Where a stand's smoke comes out: over its roof, off to the side of its large food. Of the four ways in which it rises beside the food at all turns of the camera, it is the one with the most roof, and rather downwind, so that it does not blow over the food. */
+/** Where a stand's smoke comes out: over its roof, off to the side of its large food. Of the four ways in which it rises beside the food at all turns of the camera, it is the one with the most roof, and rather downwind, so that it does not blow over the food. A way that ends too near the food is only taken when there is no other. */
 export function ventOf({ x, z, turn, scale = 1 }: Copy, index: number, grade: Grade): [number, number, number] {
-  const look = standLook(index, grade), { at: [fx, , fz], edge: [x0, x1, z0, z1] } = foodSpot(look), { roof } = (STANDS.types as unknown as Record<string, { roof?: number }>)[look.type]!, { up, angle, reach, wind, pull } = P.vent, k = STANDS.scale * scale, s = Math.sin(turn), c = Math.cos(turn);
-  const ways = [0, 1, 2, 3].map((q) => { const a = (angle * Math.PI) / 180 + (q * Math.PI) / 2, e = Math.sin(a), n = Math.cos(a), u = e * c - n * s, v = e * s + n * c, far = Math.min((u > 0 ? x1 - fx : x0 - fx) / u, (v > 0 ? z1 - fz : z0 - fz) / v) * reach; return { u, v, far, worth: far * (1 + pull * (e * wind[0]! + n * wind[1]!)) }; }), { u, v, far } = ways.reduce((a, b) => (b.worth > a.worth ? b : a)), px = (fx + u * far) * k, pz = (fz + v * far) * k;
+  const look = standLook(index, grade), { at: [fx, , fz], edge: [x0, x1, z0, z1] } = foodSpot(look), { roof } = (STANDS.types as unknown as Record<string, { roof?: number }>)[look.type]!, { up, angle, reach, least, wind, pull } = P.vent, k = STANDS.scale * scale, s = Math.sin(turn), c = Math.cos(turn);
+  const all = [0, 1, 2, 3].map((q) => { const a = (angle * Math.PI) / 180 + (q * Math.PI) / 2, e = Math.sin(a), n = Math.cos(a), u = e * c - n * s, v = e * s + n * c, far = Math.min((u > 0 ? x1 - fx : x0 - fx) / u, (v > 0 ? z1 - fz : z0 - fz) / v) * reach; return { u, v, far, worth: far * (1 + pull * (e * wind[0]! + n * wind[1]!)) }; }), long = all.filter((w) => w.far * k >= least), { u, v, far } = (long.length ? long : all).reduce((a, b) => (b.worth > a.worth ? b : a)), px = (fx + u * far) * k, pz = (fz + v * far) * k;
   return [x + px * c + pz * s, (roof ?? STANDS.types.trailer.roof) * k + up, z - px * s + pz * c];
 }
 
