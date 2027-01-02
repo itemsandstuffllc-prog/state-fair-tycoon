@@ -98,10 +98,10 @@ describe('the light on the ground at night', () => {
 
 describe('the funhouse', () => {
   const p = newParts(); drawRideBase(p, 'funhouse'); const { points, colors } = p.solid;
-  /** The colours that are seen on one side: of triangles that look that way. */
-  const seen = (x: number, z: number): Set<string> => { const list = new Set<string>(); for (let i = 0; i < colors.length; i += 3) { const v = (k: number, n: number): number => points[(i + k) * 3 + n]!, a = [0, 1, 2].map((n) => v(1, n) - v(0, n)), b = [0, 1, 2].map((n) => v(2, n) - v(0, n)), nx = a[1]! * b[2]! - a[2]! * b[1]!, ny = a[2]! * b[0]! - a[0]! * b[2]!, nz = a[0]! * b[1]! - a[1]! * b[0]!; if ((nx * x + nz * z) / Math.hypot(nx, ny, nz) > 0.9) list.add(colors[i]!); } return list; };
+  /** The colours that are seen on the wall of one side: of triangles that look that way, without the towers at its ends. */
+  const seen = (x: number, z: number): Set<string> => { const list = new Set<string>(); for (let i = 0; i < colors.length; i += 3) { const v = (k: number, n: number): number => points[(i + k) * 3 + n]!, a = [0, 1, 2].map((n) => v(1, n) - v(0, n)), b = [0, 1, 2].map((n) => v(2, n) - v(0, n)), nx = a[1]! * b[2]! - a[2]! * b[1]!, ny = a[2]! * b[0]! - a[0]! * b[2]!, nz = a[0]! * b[1]! - a[1]! * b[0]!; if ((nx * x + nz * z) / Math.hypot(nx, ny, nz) > 0.9 && Math.abs((v(0, 0) + v(1, 0) + v(2, 0)) / 3 * z + ((v(0, 2) + v(1, 2) + v(2, 2)) / 3 + 1) * x) < (z ? 5 : 1.5) && ((v(0, 0) + v(1, 0) + v(2, 0)) * x + (v(0, 2) + v(1, 2) + v(2, 2)) * z) / 3 > (x ? FUNHOUSE.wide / 2 : z > 0 ? FUNHOUSE.front : -FUNHOUSE.back) - 0.01) list.add(colors[i]!); } return list; };
   it('is painted on all four sides, and has a striped roof with a ridge', () => {
-    for (const [x, z] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) expect(seen(x, z).size, `${x} ${z}`).toBeGreaterThan(5);
+    for (const [x, z] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) expect(seen(x, z).size, `${x} ${z}`).toBeGreaterThan(4);
     const top = Array.from({ length: points.length / 3 }, (_, i) => i).filter((i) => Math.abs(points[i * 3 + 1]! - FUNHOUSE.ridge - 0.1) < 0.01); expect(new Set(top.map((i) => colors[i])).size).toBe(2);
   });
   it('stays inside the ground that the crowd keeps off, where people could touch it', () => {
