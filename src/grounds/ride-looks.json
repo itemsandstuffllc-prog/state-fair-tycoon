@@ -21,6 +21,8 @@
     "planes": { "today": ["BABY BARNSTORMERS", "FLOPPY EAR FLYERS"], "rundown": ["JUNIOR JETS", "BABY BARNSTORMERS"] },
     "trucks": { "today": ["TINY TILLER TRACTORS", "MUD BOG RIGS"], "rundown": ["LITTLE RED TRUCKS", "TINY TILLER TRACTORS"] }
   },
+  "games": ["RING TOSS", "HOOP IT UP", "LUCKY TOSS", "MILK CAN ROLL", "WHIRL & WIN", "FROG HOP", "DART BARN", "FISH BOWL TOSS", "TIN CAN ALLEY", "PRIZE PARADE", "BEAN BAG BOWL", "CORN COB RACE"],
+  "tents": { "print": 0.55, "board": 0.5, "worn": 0.55, "lit": 0.5 },
   "forms": { "spinner": ["spinner", "cups"], "small": ["ducks", "planes", "trucks"] },
   "emblems": ["star", "sun", "diamond", "bolt"],
   "colors": { "steel": "#e9e4d6", "iron": "#4a4f55", "dark": "#2b2d33", "deck": "#8d9196", "deckLight": "#a3a7aa", "gold": "#e9b84a", "cream": "#f6efdd", "mirror": "#cfe6ee", "glass": "#2f4450", "wood": "#a9773f", "woodLight": "#bd8c52", "patch": "#a9a08c", "bulb": "#f3e2b0", "dead": "#4a463c", "water": "#5fb4c9", "ember": "#f08a24", "flame": "#f7c33c" },

@@ -22,8 +22,8 @@ export function lotFinder(stands: readonly Copy[]): (x: number, z: number) => nu
 /** The pool of light that an open stand throws on the ground before its counter. A poor one has fewer lamps. */
 export const poolOf = (s: Copy, share = 1): Light => ({ at: [s.x + Math.sin(s.turn) * L.pool.ahead, s.z + Math.cos(s.turn) * L.pool.ahead], reach: L.pool.reach, power: L.pool.power * share, color: L.pool.color as [number, number, number] });
 
-/** The brightness of the boards of a game stall, as those of an open stand of the better grades. Stalls have no hours of their own. */
-export function lightBoards(signs: BufferGeometry, from: number, to: number): void { const lit = signs.getAttribute('lit') as BufferAttribute; for (let i = from; i < to; i++) lit.setX(i, L.board); }
+/** The brightness of the boards of a game stall, as those of an open stand of the better grades. Stalls have no hours of their own. Names on cloth are only lit by what is round them, so they have less power. */
+export function lightBoards(signs: BufferGeometry, from: number, to: number, power = L.board): void { const lit = signs.getAttribute('lit') as BufferAttribute; for (let i = from; i < to; i++) lit.setX(i, power); }
 
 /** Turns the lights of every stand on and off. */
 export class StandLights {

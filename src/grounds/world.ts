@@ -27,7 +27,7 @@ import type { Copy } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
 import type { Guests } from './people.ts';
 import { StageLights, driftLights, stageLight, standingLights, stripGeometry, stripMaterial } from './lights.ts';
-import { drawBooths } from './market.ts';
+import { MARKET, drawBooths } from './market.ts';
 import { drawMarquees, marqueesOf } from './marquees.ts';
 import { drawEntrances, drawRails, drawTicketBooths } from './midway-draw.ts';
 import { MIDWAY } from './midway.ts';
@@ -37,7 +37,7 @@ import { drawGarlands, garlandLights } from './garlands.ts';
 import type { Garlands } from './garlands.ts';
 import { FILL } from './midway-fill.ts';
 import type { Fill } from './midway-fill.ts';
-import { drawFillFine, drawFillPlain, fillLights, fillTrees, pathLayer } from './midway-fill-draw.ts';
+import { drawFillClose, drawFillFine, drawFillPlain, fillLights, fillTrees, pathLayer } from './midway-fill-draw.ts';
 import type { Rail } from './midway.ts';
 import { EFFECTS, SWITCHES, effectsOf, extrasOf, mayBlur, toneOf } from './effects.ts';
 import type { Effect, Extras, Switch } from './effects.ts';
@@ -284,7 +284,9 @@ export class World {
     const kit = newParts(), small = newParts();
     drawStands(kit, stands, map.signs?.stands, gradeOf, onLot, EMPTY_LOT, small);
     drawMats(kit, stands, gradeOf);
-    drawBooths(kit, booths, gradeOf, stands.length);
+    // The names on the cloth of the booths come last and have no glow.
+    const boards = kit.signs.colors.length;
+    drawBooths(kit, booths, gradeOf, stands.length, { old: scene.worn, small });
     const row = new Mesh(kitGeometry(kit, small), material('mixed', { paint: 'still' }));
     this.stands = { kit: row.geometry, plain: (kit.solid.triangles + kit.glow.triangles + kit.glass.triangles) * 3 };
     this.shutters = { mesh: this.copy(shutterShape(), solid, stands, false), each: shuttersOf(stands, gradeOf) };
@@ -293,16 +295,18 @@ export class World {
     row.frustumCulled = false;
     this.scene.add(row);
     // Every lettered sign shares one picture.
+    const cloth = parts.signs.colors.length + boards;
     parts.signs.points.push(...kit.signs.points);
     parts.signs.colors.push(...kit.signs.colors);
     const unnumbered = parts.signs.colors.length;
     // The cards on the lots come after this and have no glow.
-    this.unlit = { bulbs: [parts.glow, kit.glow, small.glow], signs: [{ points: parts.signs.points.slice(), colors: parts.signs.colors.slice() }] };
+    this.unlit = { bulbs: [parts.glow, kit.glow, small.glow], signs: [{ points: parts.signs.points.slice(0, cloth * 3), colors: parts.signs.colors.slice(0, cloth) }] };
     this.vents = stands.map((s, i) => { const grade = gradeOf(i); return grade === null ? null : ventOf(s, i, grade); });
     drawLotCards(parts, lotsOf(map, gradeOf));
     const { geometry, texture: painted } = signSheet(parts.signs, touch, this.renderer.capabilities.getMaxAnisotropy()), signs = new Mesh(geometry, signMaterial(painted));
     this.signs = { geometry, plain: unnumbered };
     lightBoards(geometry, games[0]!, games[1]!);
+    lightBoards(geometry, cloth, unnumbered, MARKET.sign.lit);
     // The boards behind the words are solid and cast the shadow.
     signs.receiveShadow = true;
     signs.frustumCulled = false;
@@ -432,6 +436,7 @@ export class World {
     for (const [x, z] of [...lit, ...out]) { plain.solid.round(0.2, 0.1, 0.5, x, 0, z, '#23252b', 5); plain.solid.round(0.09, 0.07, top, x, 0, z, '#23252b', 5); plain.solid.round(0.4, 0.1, 0.3, x, top + 0.5, z, '#e9b84a', 6); }
     for (const [x, z] of lit) fine.glow.round(0.2, 0.32, 0.5, x, top, z, '#ffe6b0', 6);
     if (more) drawGarlands(high, more, worn);
+    drawFillClose(high, fill, worn);
     const grass = new Model(), { high: kerb, wide } = FILL.kerb, turf = material('ground');
     for (const { x, z, r } of fill.grass) grass.sheet(Array.from({ length: 18 }, (_, k): Point => [x + Math.sin((k * Math.PI) / 9) * (r - wide * 0.8), z + Math.cos((k * Math.PI) / 9) * (r - wide * 0.8)]), kerb + 0.085, STYLE.ground.grass);
     turf.depthTest = turf.depthWrite = true;
@@ -451,7 +456,12 @@ export class World {
     this.fill = { kit, large: plain.solid.triangles * 3, medium: [plain, fine].reduce((n, p) => n + p.solid.triangles + p.glow.triangles + p.glass.triangles, 0) * 3, ground, lawns: this.add([grass], turf, false, [{ surface: SURFACE.grass, model: grass }]) };
     this.cooling = new Cooling(fill.cool, worn);
     this.scene.add(this.cooling.tents, this.cooling.mist);
-    this.local.push({ mesh: this.cooling.tents, at: fill.cool });
+    // The names on the game tents, which hang or are printed on the cloth.
+    const { geometry, texture } = signSheet(plain.signs, false, this.renderer.capabilities.getMaxAnisotropy()), names = new Mesh(geometry, signMaterial(texture));
+    lightBoards(geometry, 0, plain.signs.colors.length, LOOKS.tents.lit);
+    Object.assign(names, { receiveShadow: true, frustumCulled: false });
+    this.scene.add(names);
+    this.local.push({ mesh: this.cooling.tents, at: fill.cool }, { mesh: names, at: fill.tents });
     this.shine([...fillLights(fill, worn), ...(more ? garlandLights(more, worn) : []), ...lit.map((at) => ({ at, reach: walks.reach, power: walks.power, color: [1, 0.72, 0.36] as const }))]);
     this.shadow = { x: Infinity, z: 0, reach: 0 };
     this.level();

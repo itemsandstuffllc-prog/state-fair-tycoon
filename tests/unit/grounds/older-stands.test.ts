@@ -5,6 +5,7 @@ import type { Parts } from '../../../src/grounds/buildings.ts';
 import { drawStalls, GAMES } from '../../../src/grounds/games.ts';
 import { HUTS, HUT_KINDS, hutPlan } from '../../../src/grounds/huts.ts';
 import { boothsOf, stallsOf, standsOf } from '../../../src/grounds/layout.ts';
+import { wayOf } from '../../../src/grounds/market-names.ts';
 import { MARKET, drawBooth, drawBooths, marketPlan } from '../../../src/grounds/market.ts';
 import { readMap, sceneMap } from '../../../src/grounds/map.ts';
 import type { Point } from '../../../src/grounds/map.ts';
@@ -61,7 +62,7 @@ describe('the market booths', () => {
   it('are not all alike: next to each other they differ in shape as well as in colour', () => { const shape = booths.map((_, i) => told(drawn((p) => drawBooth(p, { x: 0, z: 0, turn: 0, color: '#c8402f' }, i, 2)))); let same = 0; shape.slice(1).forEach((s, i) => { if (s === shape[i]) same++; }); expect(same).toBe(0); expect(new Set(shape).size).toBeGreaterThan(shape.length * 0.6); });
   it('keep to the ground that guests walk round', () => {
     const half = CROWD.blocks.booth / 2;
-    for (let i = 0; i < 60; i++) for (const g of GRADES) { const p = drawn((q) => drawBooth(q, { x: 0, z: 0, turn: 0, color: '#c8402f' }, i, g)); for (const m of [p.solid, p.glass, p.glow]) m.points.forEach((v, k) => { if (k % 3 !== 1) expect(Math.abs(v), `${i} ${g}`).toBeLessThanOrEqual(half + 0.08); else expect(v).toBeGreaterThanOrEqual(0); }); expect(p.signs.triangles).toBe(0); }
+    for (let i = 0; i < 60; i++) for (const g of GRADES) { const p = drawn((q) => drawBooth(q, { x: 0, z: 0, turn: 0, color: '#c8402f' }, i, g)); for (const m of [p.solid, p.glass, p.glow]) m.points.forEach((v, k) => { if (k % 3 !== 1) expect(Math.abs(v), `${i} ${g}`).toBeLessThanOrEqual(half + 0.08); else expect(v).toBeGreaterThanOrEqual(0); }); expect(p.signs.triangles > 0, `${i} ${g}`).toBe(wayOf(i, false) !== 'plain'); }
   });
 });
 

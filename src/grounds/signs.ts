@@ -2,11 +2,15 @@ import { BufferAttribute, BufferGeometry, CanvasTexture, SRGBColorSpace } from '
 import type { Parts } from './buildings.ts';
 import { FOODS } from './foods.ts';
 import type { Food } from './foods.ts';
+import market from './market.json';
 import type { Model, Vec } from './model.ts';
 import { STYLE } from './style.ts';
 
 /** What is painted on one sign. A sign without a ground is only its letters. The aspect is its width over its height. With a food it has pictures of that food: at both ends of a wide board, over the words of a tall one and, with no lines, a picture alone on a field of rays. */
-export interface SignPaint { text: string; ink: string; ground: string | null; aspect: number; lines: number; edge?: string; food?: Food }
+export interface SignPaint { text: string; ink: string; ground: string | null; aspect: number; lines: number; edge?: string; food?: Food; /** The mark of a market booth, in the sign's own two colours, in place of a food. */ logo?: Logo }
+
+/** The name of a booth's mark. They are made of flat pieces, like the foods, and live in market.json. */
+export type Logo = keyof typeof market.logos;
 
 /** The mark a corner of a sign carries in place of a colour: the paint, then which corner it is. */
 const markOf = (paint: string, corner: number): string => `${paint}#${corner}`;
@@ -20,12 +24,12 @@ export function signQuad(m: Model, a: Vec, b: Vec, c: Vec, d: Vec, paint: SignPa
 }
 
 /** Where an upright sign hangs: its size, its middle, its lower edge and its depth. With an aspect it is painted in that shape and stretched to its size, so that boards of nearly the same shape share one picture. */
-export interface SignPlace { wide: number; high: number; x?: number; y: number; z: number; ink: string; ground: string | null; edge?: string; lines: number; back?: boolean; food?: Food; aspect?: number }
+export interface SignPlace { wide: number; high: number; x?: number; y: number; z: number; ink: string; ground: string | null; edge?: string; lines: number; back?: boolean; food?: Food; logo?: Logo; aspect?: number }
 
 /** An upright sign that looks along +z, or along -z when it is a back. */
-export function signFace(p: Pick<Parts, 'signs'>, text: string, { wide, high, x = 0, y, z, ink, ground, edge, lines, back, food, aspect = wide / high }: SignPlace): void {
+export function signFace(p: Pick<Parts, 'signs'>, text: string, { wide, high, x = 0, y, z, ink, ground, edge, lines, back, food, logo, aspect = wide / high }: SignPlace): void {
   const w = (wide / 2) * (back ? -1 : 1);
-  signQuad(p.signs, [x - w, y, z], [x + w, y, z], [x + w, y + high, z], [x - w, y + high, z], { text, ink, ground, aspect, lines, ...(edge ? { edge } : {}), ...(food ? { food } : {}) });
+  signQuad(p.signs, [x - w, y, z], [x + w, y, z], [x + w, y + high, z], [x - w, y + high, z], { text, ink, ground, aspect, lines, ...(edge ? { edge } : {}), ...(food ? { food } : {}), ...(logo ? { logo } : {}) });
 }
 
 /** The same sign on the front and the back of a board. Off is how far each stands from the middle of the board. */
@@ -79,19 +83,21 @@ export function packSigns(aspects: readonly number[], width: number, high: numbe
 /** Every paint used in a model of signs, each once. */
 export function paintsOf(m: Model): string[] { return [...new Set(m.colors.map((c) => c.slice(0, c.lastIndexOf('#'))))]; }
 
-/** Paints a food round a spot of the picture of signs. The size is half its height. */
-function paintPicture(g: CanvasRenderingContext2D, food: Food, x: number, y: number, size: number): void {
-  for (const [color, shape] of FOODS.pictures[food] as [string, (number | number[])[]][]) {
-    g.fillStyle = color;
+/** Paints a food or a booth's mark round a spot of the picture of signs. The size is half its height. What a mark leaves open on cloth without a ground is cut out. */
+function paintPicture(g: CanvasRenderingContext2D, { food, logo, ink, ground }: SignPaint, x: number, y: number, size: number): void {
+  for (const [color, shape] of (food ? FOODS.pictures[food] : market.logos[logo!]) as [string, (number | number[])[]][]) {
+    g.globalCompositeOperation = color === 'ground' && !ground ? 'destination-out' : 'source-over';
+    g.fillStyle = color === 'ink' ? ink : color === 'ground' ? ground ?? '#000000' : color;
     g.beginPath();
     if (typeof shape[0] === 'number') { const [a, b, c, d] = shape as [number, number, number, number]; g.ellipse(x + a * size, y + b * size, c * size, d * size, 0, 0, 2 * Math.PI); } else for (const [a, b] of shape as [number, number][]) g.lineTo(x + a * size, y + b * size);
     g.fill();
   }
+  g.globalCompositeOperation = 'source-over';
 }
 
 /** Where the words of a sign go in its cell, and its pictures, each told as its middle and half its height. None covers the words. */
-export function spotsOf({ food, lines, aspect }: Pick<SignPaint, 'food' | 'lines' | 'aspect'>, { x, y, w, h }: Cell): { words: Cell; pictures: [number, number, number][] } {
-  if (!food) return { words: { x, y, w, h }, pictures: [] };
+export function spotsOf({ food, logo, lines, aspect }: Pick<SignPaint, 'food' | 'logo' | 'lines' | 'aspect'>, { x, y, w, h }: Cell): { words: Cell; pictures: [number, number, number][] } {
+  if (!food && !logo) return { words: { x, y, w, h }, pictures: [] };
   if (lines === 0) return { words: { x, y, w: 0, h: 0 }, pictures: [[x + w / 2, y + h / 2, Math.min(w, h) * 0.38]] };
   if (aspect < 2) return { words: { x, y: y + h * 0.52, w, h: h * 0.46 }, pictures: [[x + w / 2, y + h * 0.28, h * 0.21]] };
   const size = Math.min(h * 0.33, w * 0.07), room = size * 2.5;
@@ -100,9 +106,9 @@ export function spotsOf({ food, lines, aspect }: Pick<SignPaint, 'food' | 'lines
 
 /** Paints one sign into its cell, with its words as large as they fit. */
 function paintSign(g: CanvasRenderingContext2D, paint: SignPaint, cell: Cell): void {
-  const { text, ink, ground, edge, lines, food } = paint, { words, pictures } = spotsOf(paint, cell);
+  const { text, ink, ground, edge, lines } = paint, { words, pictures } = spotsOf(paint, cell);
   paintBoard(g, paint, cell);
-  for (const [a, b, size] of pictures) paintPicture(g, food!, a, b, size);
+  for (const [a, b, size] of pictures) paintPicture(g, paint, a, b, size);
   if (lines === 0) return;
   const { x, y, w, h } = words;
   const pad = ground ? h * (edge ? 0.14 : 0.07) : h * 0.01, font = (size: number): string => `${size}px ${STYLE.signs.font}`;

@@ -2,12 +2,13 @@ import { newParts, place } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import type { GroundsMap, Point } from './map.ts';
 import type { Ride } from './layout.ts';
+import { inkOn } from './market-names.ts';
 import type { Model, Vec } from './model.ts';
 import { flat, lean, oval, rod, starRing } from './pieces.ts';
 import { LOOKS, bigTop, boards, chair, deck, emblem, horse, lampAt, loft, mended, pennant, round, scallops, spot, truss, tube, turned } from './ride-parts.ts';
 import type { Brush, RideLook } from './ride-parts.ts';
 import { random } from './shapes.ts';
-import { bothSides, signFace } from './signs.ts';
+import { bothSides, signFace, signQuad } from './signs.ts';
 import { STYLE } from './style.ts';
 
 /** Two colours that take turns on a game tent. */
@@ -26,6 +27,31 @@ export function gameTent(m: Model, x: number, [main, second]: readonly [string, 
   m.box(5.4, 1.2, 5.4, x, 0, 0, main);
   for (const a of [-2.5, 2.5]) for (const b of [-2.5, 2.5]) m.box(0.18, 3, 0.18, x + a, 0, b, post);
   m.at(x, 0, 0, Math.PI / 4, () => m.round(4.2, 0, 2.6, 0, 3, 0, [main, second], 8));
+}
+
+/** The name of a game tent and how it is shown, by its number: printed on four of the slopes of its roof, on a board along each side, both or, for a few, not at all. The words, which are signs, come from nameTent, and what only shows close up from dressTent. */
+export function tentLook(i: number, worn = false): { name: string; print: boolean; board: boolean } { const next = random(i * 41 + 7), { print, board, worn: kept } = LOOKS.tents; next(); const some = !worn || next() < kept; return { name: LOOKS.games[(i * 5) % LOOKS.games.length]!, print: next() < print && some, board: next() < board && some }; }
+
+/** The words on a game tent, round its own middle. The boards hang from the corners of its roof, over everybody's head. */
+export function nameTent(p: Parts, i: number, [main, second]: readonly [string, string], worn = false): void {
+  const { name, print, board } = tentLook(i, worn), apothem = 4.2 * Math.cos(Math.PI / 8), slope = Math.hypot(apothem, 2.6);
+  for (let k = 0; k < 4; k++) {
+    // The pale slopes take the name in the paint of the others. The roof has eight, and every other one is pale.
+    if (print) place(p, 0, 0, 0, ((k * 2 + 1) * Math.PI) / 4 + Math.PI / 4 + Math.PI / 8, () => { const at = (u: number, up: number): Vec => [u, 3 + 2.6 * up + 0.03, apothem * (1 - up) + 0.03], w = 0.98, low = 0.05, high = 0.4; signQuad(p.signs, at(-w, low), at(w, low), at(w, high), at(-w, high), { text: name, ink: inkOn(second) === '#fdf6e3' ? '#fdf6e3' : main, ground: null, aspect: (2 * w) / ((high - low) * slope), lines: 2 }); });
+    if (board) place(p, 0, 0, 0, (k * Math.PI) / 2, () => { p.solid.box(3.6, 0.84, 0.1, 0, 2.5, 4.2, second); signFace(p, name, { wide: 3.4, high: 0.7, y: 2.57, z: 4.26, ink: inkOn(main), ground: main, edge: second, lines: 1 }); });
+  }
+}
+
+/** What only shows close up on a game tent: ribs and a cap on its roof, a scalloped edge, painted panels round its counter, prizes that hang in its openings, and a flag. */
+export function dressTent(b: Pick<Brush, 'p' | 'worn' | 'next'>, [main, second]: readonly [string, string], post = '#f4efe2'): void {
+  const m = b.p.solid;
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * TURN + Math.PI / 4; m.bar(spot(a, 4.22, 3.02), spot(a, 0.5, 5.33), 0.08, post); }
+  scallops(m, 4.2, 3.04, 0.42, 40, [second, main]); turned(m, [[0.75, 0], [0.55, 0.5], [0, 0.95]], [second, main], 8, [0, 5.16, 0]); m.ball(0.15, 0, 6.12, 0, LOOKS.colors.gold);
+  for (let q = 0; q < 4; q++) m.at(0, 0, 0, (q * Math.PI) / 2, () => {
+    for (let k = 0; k < 5; k++) { const x = -2.1 + k * 1.05; flat(m, [[x - 0.46, 0.14], [x + 0.46, 0.14], [x + 0.46, 1.06], [x - 0.46, 1.06]], [0, 0, 2.71], mended(b, k % 2 ? main : second)); emblem(m, k % 2 ? 'star' : 'diamond', [x, 0.6, 2.725], 0.3, k % 2 ? second : main, k % 2 ? main : second); }
+    m.box(5.6, 0.1, 0.34, 0, 1.18, 2.62, post);
+    for (let k = 0; k < (b.worn ? 2 : 5); k++) { const x = -1.8 + k * 0.9, c = LOOKS.saddles[(k + q) % 4]!; m.ball(0.24, x, 1.98, 2.3, c); m.ball(0.17, x, 2.3, 2.34, c); m.box(0.4, 0.1, 0.06, x, 2.4, 2.32, c); }
+  });
 }
 
 /** The funhouse: how wide it is, where its walls stand in front and behind, how high they and the ridge of its roof are, and how far the roof reaches over them, in metres. */
@@ -170,7 +196,7 @@ const BASES: Record<string, Draw> = {
     for (const [x, s] of [[-3.6, -1], [3.6, -1], [0, -1]] as const) m.at(x, 7.1, mid + s * 1.75, Math.PI, () => { m.box(1.5, 0.9, 1.2, 0, -0.55, 0, pale); m.quad([-0.5, -0.3, 0.62], [0.5, -0.3, 0.62], [0.5, 0.3, 0.62], [-0.5, 0.3, 0.62], '#f4d27a'); for (const q of [-1, 1]) lean(m, [1.15, 0.1, 1.7], [q * 0.46, 0.68, 0.05], roof, { tip: q * -0.62 }); });
   },
   // Three game tents side by side.
-  tents: (b, { turn }) => { const i = Math.round(turn * 100); [-6.6, 0, 6.6].forEach((x, k) => { gameTent(b.p.solid, x, STRIPES[(i + k) % 5]!); b.p.glow.box(4.6, 0.25, 0.25, x, 2.8, 2.7, '#ffe08a'); }); },
+  tents: (b, { turn }) => { const i = Math.round(turn * 100); [-6.6, 0, 6.6].forEach((x, k) => { const paints = STRIPES[(i + k) % 5]!; gameTent(b.p.solid, x, paints); place(b.p, x, 0, 0, 0, () => { nameTent(b.p, i + k, paints, b.worn); if (b.fine) dressTent(b, paints); }); b.p.glow.box(4.6, 0.25, 0.25, x, 2.8, 2.7, '#ffe08a'); }); },
   // The children's rides: a low round stage, with water or a road on it, and a post with a small roof in its middle that stands still.
   ducks: (b) => { const m = b.p.solid; deck(b, 4.6, 0.62, { sides: 20, badge: 'sun', step: 0.35 }); turned(m, [[4.25, 0.64], [2, 0.66], [0, 0.66]], [C.water, '#6fc2d4'], 20); if (b.fine) for (let k = 0; k < 14; k++) { const a = k * 2.4, r = 2.3 + (k % 4) * 0.5; m.tri(spot(a, r, 0.69), spot(a + 0.16, r + 0.05, 0.69), spot(a + 0.08, r + 0.2, 0.69), '#dff3f6'); } middlePost(b); },
   planes: (b) => { deck(b, 4.6, 0.5, { sides: 20, badge: 'star', step: 0.35 }); middlePost(b); },

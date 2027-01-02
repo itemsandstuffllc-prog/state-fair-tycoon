@@ -62,7 +62,7 @@ describe('the two forms of a ride', () => {
   });
   it('have mended panels and dead lamps at a run-down fair only', () => {
     const { patch, dead } = LOOKS.colors; for (const [worn, some] of [[true, true], [false, false]] as const) { const { colors } = still(true, worn).solid; expect(colors.includes(patch)).toBe(some); expect(colors.includes(dead)).toBe(some); }
-    expect(still(true, true).glow.triangles / still(true).glow.triangles).toBeLessThan(0.75); expect(still(true, true).solid.triangles + still(true, true).glow.triangles).toBe(size(still(true)));
+    expect(still(true, true).glow.triangles / still(true).glow.triangles).toBeLessThan(0.75); const old = still(true, true).solid.triangles + still(true, true).glow.triangles; expect(old).toBeLessThan(size(still(true))); expect(old).toBeGreaterThan(size(still(true)) * 0.75);
   });
 });
 
