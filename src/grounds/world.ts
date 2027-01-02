@@ -65,7 +65,8 @@ import type { Target } from './press.ts';
 import { closed } from './shapes.ts';
 import { showcaseLamps, showcaseLights } from './showcase-plan.ts';
 import { FRONTS, shutterShape, shuttersOf } from './fronts.ts';
-import { StandLights } from './stand-lights.ts';
+import { Crowns } from './crowns.ts';
+import { StandLights, lightBoards, poolOf } from './stand-lights.ts';
 import type { Shutter } from './fronts.ts';
 import { drawMats, drawStands, plainGrade } from './stands.ts';
 import type { GradeOf, OnLot } from './stands.ts';
@@ -127,6 +128,7 @@ export class World {
   /** The soft glows, those of the lamps first, and how many of them are the lamps'. What is lit waits here until the first picture is up. */
   private glows: Glow[] = [];
   private readonly power: StandLights;
+  private readonly crowns: Crowns;
   private readonly lampCount: number;
   private unlit: { bulbs: Model[]; signs: Pick<Model, 'points' | 'colors'>[] } | null = null;
   private readonly beams: Beams;
@@ -221,7 +223,9 @@ export class World {
     drawServices(parts, map, services);
     drawStops(parts, map);
     const stalls = stallsOf(map);
+    const games = [parts.signs.colors.length];
     drawStalls(parts, stalls, map.signs?.games);
+    games.push(parts.signs.colors.length);
     drawYards(parts, yardsOf(map));
     drawIslands(parts, islandsOf(map), scene.worn);
     drawMarquees(parts, marqueesOf(map, rides));
@@ -273,6 +277,7 @@ export class World {
     drawLotCards(parts, lotsOf(map, gradeOf));
     const { geometry, texture: painted } = signSheet(parts.signs, touch, this.renderer.capabilities.getMaxAnisotropy()), signs = new Mesh(geometry, signMaterial(painted));
     this.signs = { geometry, plain: unnumbered };
+    lightBoards(geometry, games[0]!, games[1]!);
     // The boards behind the words are solid and cast the shadow.
     signs.receiveShadow = true;
     signs.frustumCulled = false;
@@ -284,6 +289,9 @@ export class World {
     this.scene.add(this.stageTrees.mesh);
     // A tree that can fade before a stage keeps its plain crown.
     const fading = new Set(this.stageTrees.trees.flatMap((q) => (q.kind === 'oak' ? [q.index] : []))), lobes = this.grove(COPIES.oakLobes(), leaf, trees.oaks.filter((_, i) => !fading.has(i)));
+    this.crowns = new Crowns(leaf);
+    this.crowns.add(trees.oaks.filter((_, i) => !fading.has(i)));
+    this.scene.add(this.crowns.mesh);
     this.copy(COPIES.lamp(), solid, posts);
     const dark = scene.hung?.dark ?? new Set<number>();
     this.copy(COPIES.lampLight(), glow, posts.filter((_, i) => !dark.has(i)), false);
@@ -311,7 +319,7 @@ export class World {
     this.scene.add(this.halos);
 
     const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
-    const field = lightField([...glasshouseLights(map), ...showcaseLights(map), ...spanLights(scene.hung, lamps, scene.worn), ...nightLights(map, lamps.filter((_, i) => !dark.has(i)), [...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows);
+    const field = lightField([...glasshouseLights(map), ...stalls.map((s) => poolOf(s)), ...showcaseLights(map), ...spanLights(scene.hung, lamps, scene.worn), ...nightLights(map, lamps.filter((_, i) => !dark.has(i)), [...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows);
     dryInto(field, coversOf(map, gradeOf).flatMap((c) => (c.dry ? [c.dry] : [])), { width, height }, columns, rows);
     const texture = new DataTexture(field, columns, rows);
     texture.magFilter = texture.minFilter = LinearFilter;
@@ -398,6 +406,7 @@ export class World {
     this.scene.add(kit);
     const trees = fillTrees(fill, worn);
     rounded(this.copy(COPIES.oak(), material('leaf'), trees).geometry);
+    this.crowns.add(trees);
     this.beams.add(treeBeams(trees));
     this.glowBy([fine.glow], []);
     const ground = this.add([paths.model], material('ground'), false, [paths]);
@@ -667,6 +676,7 @@ export class World {
     this.play.pose(this.seconds, this.still, seenBy(view, screen, s));
     this.stands.kit.setDrawRange(0, this.shown > 0 && view.height < FRONTS.near ? Infinity : this.stands.plain);
     this.signs.geometry.setDrawRange(0, this.shown > 0 && view.height < STANDS.card.near ? Infinity : this.signs.plain);
+    this.crowns.show(seenBy(view, screen, s), this.shown > 1);
     this.lightStages();
     const start = performance.now();
     this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds, this.seconds);

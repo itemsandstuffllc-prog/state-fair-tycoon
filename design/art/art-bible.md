@@ -135,6 +135,7 @@ Plants (`tree`, `fullPlants`, `simplePlants`):
 | Broad crowns | `#4c7331`, `#416729`, `#477030`, `#3d6227`, `#4a7431`, `#5d8a3c`, `#567f38` |
 | Trunk / birch trunk | `#6d5442` / `#e6e3da` |
 | Birch leaves | `#7f9f45`, `#8fae50`, `#88a84a`, `#9abb5a` |
+| Round crowns in the real game (`crowns.json`, High and up, close up only) | `#44702f` low to `#719c48` at the top |
 | Bushes / blossom | `#4d7a34`, `#5a8a3b` / `#e79ab4`, `#f2c1cf` |
 | Tufts / weeds | `#a39a52`, `#8a8d45` / `#7f9446`, `#99954c`, `#6a8638` |
 | Pot flowers (`BLOOM`) | `#d8402f`, `#f2c230`, `#e77fa4`, `#f4f0e2`, `#a678d0` |
@@ -199,7 +200,9 @@ Sign faces are drawn once into one atlas (`signX`). Signs glow more at night (em
 
 Bodies: trailer (box, corner or wrapped), food truck, built stand, canopy tent, cart. A seed picks the parts, so the same seed gives the same stand. Drawn food pictures and lettering; food toppers include corn, lemon, pretzel, cone, donut, pizza, taco and cake. Workers wear aprons behind a warm window `#e9b877`. Stands sit slightly off square.
 
-In the real game (`fronts.json`, `toppers.json`) the camera turns in quarter turns, so **a stand's name can be read from all four sides**: along the front, across the roof and on the walls, with the food it sells painted beside it. From grade 3 that food also stands on the roof. A closed stand has a pale shutter with a red sign down before its window. Workers and the bulbs along the edges are drawn only close up, and not at Low.
+In the real game (`fronts.json`, `toppers.json`) the camera turns in quarter turns, so **a stand's name can be read from all four sides**: along the front, across the roof and on the walls, with the food it sells painted beside it. From grade 3 that food also stands on the roof. A closed stand has a pale shutter with a red sign down before its window, and **its boards, bulbs, window and pool of light are out**, by day and at night. Workers and the bulbs along the edges are drawn only close up, and not at Low. Towers are slim and stepped under an arched crest. Steam and smoke rise beside the large food on the roof, never through it.
+
+At night the fronts are the brightest thing in a row: an open stand has lit boards and a warm pool on the ground before its counter, weaker at the poor grades, and the ground between is darker. For that the lamps reach 12 m and the strings of bulbs 7 m. Nothing flashes.
 
 ### The ladder (`WAYS`)
 
@@ -226,6 +229,8 @@ Some vendors override a slot. A restored fair has 19 food stands and 4 games (`V
 | Star Toss | square, striped peaked top with stars, prizes on all sides |
 | Prize Patch | striped awning, prizes fill the front |
 | Duck Pond | painted trailer, pond trough of ducks |
+
+In the real game (`games.json`) a stall's name can be read from all four sides too, its boards are lit and it has a pool of light like an open stand. Bulbs run along the edges of its roof, and a large round bear sits on some roofs.
 
 Plush colours: `#f0557a`, `#3fb6c9`, `#f6c22f`, `#7ac74f`, `#9a63d1`, `#f58a34`, `#f4f0ea`, `#4a7be0`.
 

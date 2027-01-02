@@ -7,7 +7,8 @@ import type { GroundsMap, Point } from './map.ts';
 import { cornersOf, edgesOf, patchFree } from './pens.ts';
 import { inside, nearestOn, pointAlong, turnTo } from './shapes.ts';
 import type { Taken } from './shapes.ts';
-import { STALLS } from './stalls.ts';
+import { drawStallFront } from './stall-fronts.ts';
+import { ROW, STALLS, shiftOf } from './stalls.ts';
 import { STYLE } from './style.ts';
 
 /** A game stall: which design it is, the ride area it belongs to, where it stands and which way its counter looks. */
@@ -62,8 +63,8 @@ export function drawStalls(p: Parts, stalls: readonly Stall[], names: readonly {
   const seen = new Map<string, number>();
   for (const s of stalls) {
     // The same game in another ride area belongs to somebody else, and has other colours.
-    const many = seen.get(s.kind) ?? 0, name = stallName(s.kind, names), draw = FIRST_GAMES[s.kind];
+    const many = seen.get(s.kind) ?? 0, name = stallName(s.kind, names), draw = FIRST_GAMES[s.kind], looks = (data.looks as Partial<Record<string, { second: string; third: string; pale: string }[]>>)[s.kind], [x, z] = shiftOf(s.kind);
     seen.set(s.kind, many + 1);
-    place(p, s.x, 0, s.z, s.turn, () => { if (draw) draw(p, name, many); else STALLS[s.kind]!(p, name); });
+    place(p, s.x, 0, s.z, s.turn, () => { if (draw) draw(p, name, many); else STALLS[s.kind]!(p, name); place(p, x, 0, z, 0, () => drawStallFront(p, s.kind, name, looks?.[many % looks.length]), ROW.scale); });
   }
 }
