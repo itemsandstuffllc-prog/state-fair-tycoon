@@ -464,7 +464,7 @@ Level ground gets as much light from the new sky as it got before, so nothing is
 |---|---|---|---|---|
 | Smoke from grills, lighter smoke from fryers and steam, only over stands that sell in the hour that is on | yes | yes | fewer puffs | no |
 | Dust at the feet of guests who walk on bare dirt, on a dry day only | yes | yes | fewer puffs | no |
-| Confetti over the food street in the hour of a parade | yes | yes | less | no |
+| Confetti over the parade as it goes down the food street | yes | yes | less | no |
 | A soft glow behind lit signs and round bulbs, besides the one on lamps | yes | yes | no | no |
 | Light beams: cones under lamps after dark, shafts through trees while the sun is low, two beams to each pool of light on a stage | yes | yes | no | no |
 | The fair in still water: ponds and puddles | yes | sky only | no | no |
@@ -483,7 +483,7 @@ Foods that are not cooked have neither smoke nor steam. All of it moves slowly a
 | Trees | many lobes, two greens, shrubs | four lobes, seven at High, soft light on the crowns, two greens, no shrubs | open, with a far model |
 | Camera | 5 steps, perspective option | continuous, flat only | not planned |
 | Gate | 2 booths, 15.4 m towers, 1.9 m letters on one edge | 4 booths, 16.5 m, 3.7 m letters on both edges, other font | not planned |
-| Parade | not shown | confetti in its hour, but no floats or marchers | open |
+| Parade | not shown | as many floats as the plan has, six designs, a band, flags and people on foot, with guests at the edge of the brick. It goes about 5 m a second, since an hour of the fair is 90 seconds | a slower parade is open: the clock sets its pace |
 | Stands | 5 bodies, 15 colour pairs, drawn lettering and pictures, a worker at the counter, scale 1.32 | 6 bodies, 16 pairs, drawn pictures, 16 large foods, workers at the counter, one font, scale 1.4 | lettering in more fonts is open |
 | Pavilion | teal `#2a5556`, red `#7d2a26`, scales, sashes | teal `#1f5a5c`, red `#8c2f2a`, lettering, no scales or sashes | open |
 | Rides | ticket booths, low fences, signs | a pale pad with a broken line under each ride | open: the crowd must learn them first |

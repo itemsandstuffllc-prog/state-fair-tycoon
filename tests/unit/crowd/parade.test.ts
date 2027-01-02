@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Crowd } from '../../../src/crowd/crowd.ts';
 import type { HourCrowd } from '../../../src/crowd/numbers.ts';
 import { DESIGNS, PARADE, kerbsBy, onStreet, paradeOf, passingAt, spotOn, streetOf } from '../../../src/crowd/parade.ts';
@@ -70,6 +70,17 @@ describe('guests and the parade', () => {
     // Nobody is lost to a zone by it: each has about as many as without a parade.
     const a = sums(c), b = sums(plain); a.forEach((n, i) => { expect(Math.abs(n - b[i]!)).toBeLessThan(Math.max(60, b[i]! * 0.08)); });
   }, 240_000);
+  it('never cross in front of it, even where one edge has no room for anybody', () => {
+    const { ground } = walks, plain = ground.roomAt.bind(ground), c = new Crowd(walks, 12000, 1); let cut = 0, over = 0;
+    now(c, (H * HOUR - 20) / HOUR);
+    const spy = vi.spyOn(ground, 'roomAt').mockImplementation((x, z) => { const { side } = onStreet(street, x, z); return side > 5 && side < 9 ? 0 : plain(x, z); });
+    for (let t = H * HOUR; t < (H + 0.9) * HOUR; t += 0.2) {
+      now(c, t / HOUR); if (!c.parade) continue;
+      const { head, long } = c.parade;
+      for (const p of c.parties) if (p.aside === 1) { const { at, side } = onStreet(street, p.x0, p.z0); if (side * onStreet(street, p.x1, p.z1).side >= 0) continue; over++; if (at < head + 3 && at > head - long) cut++; }
+    }
+    spy.mockRestore(); expect(over).toBeGreaterThan(20); expect(cut).toBe(0);
+  }, 120_000);
   it('are out of its way at once when the clock jumps into its hour', () => {
     const c = new Crowd(walks, 6000, 1); now(c, H - 1); now(c, H + 0.5); const b = beside(c);
     expect(b.near).toBeGreaterThan(20); expect(b.hit).toBe(0); expect(c.parties.some((p) => p.aside === 2)).toBe(true);
