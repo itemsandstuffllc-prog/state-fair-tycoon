@@ -9,6 +9,8 @@ export interface Building extends Feature { kind: string; polygon: Point[]; styl
 export interface Gate extends Feature { at: Point; type: string; main?: boolean; style?: string }
 /** A way. A path that is narrower than the fair's main ones has a width of its own, in metres. */
 export interface Path extends Feature { line: Point[]; width?: number }
+/** A way to the doors of a hall, from the door out. Before a front door its first piece is a court, so wide. */
+export interface HallPath extends Path { width: number; court?: number }
 export interface Area extends Feature { polygon: Point[] }
 export interface Spot extends Feature { at: Point; building?: string; faces?: string }
 export interface Landmark extends Feature { at?: Point; building?: string; faces?: string; line?: Point[]; stations?: Spot[] }
@@ -30,6 +32,8 @@ export interface GroundsMap {
   bounds: { frame: { width: number; height: number }; site: Area; gatedGrounds: Area[]; streets: Path[]; railroad: Path };
   gates: Gate[]; zones: Zone[]; buildings: Building[]; landmarks: Landmark[]; rideAreas: Area[]; stages: Spot[]; attractions: Spot[];
   water: Area[]; foodSpine: Path & Area; walkways: Path[]; parking: Parking[]; guestServices: Service[]; foodLots: Row[]; merchandise: Row[]; parcels: Parcel[];
+  /** The paved ways to the doors of the halls, which the build step lays by rule round all that the map places (tools/map/hall-paths.ts). */
+  hallPaths?: HallPath[];
   signs?: Signs;
   /** The ids of the game stalls that the fair's carnival has brought. Left out, every place for one has its stall. */
   stalls?: readonly string[];
@@ -64,6 +68,7 @@ export function readMap(data: unknown): GroundsMap {
   for (const list of LISTS) for (const f of map[list]) checkFeature(f as Partial<Landmark & Zone & Building>);
   for (const f of [map.bounds.site, ...map.bounds.gatedGrounds, ...map.bounds.streets, map.bounds.railroad, map.foodSpine]) checkFeature(f);
   for (const w of map.walkways) need(w.width === undefined || w.width > 0, `${w.id} has a bad width`);
+  for (const w of map.hallPaths ?? []) { checkFeature(w); need(w.width > 0 && (w.court ?? w.width) >= w.width, `${w.id} has a bad width`); }
   for (const b of map.buildings) need(b.polygon && b.kind, `${b.id} has no outline or kind`);
   for (const line of [...(map.transport?.shuttles ?? []), ...(map.transport?.trolley ? [map.transport.trolley] : [])]) { checkFeature(line); need(Array.isArray(line.stops), `${line.id} has no stops`); line.stops.forEach(checkFeature); }
   if (map.signs) need(map.signs.stands?.length > 0 && map.signs.stands.every((s) => typeof s.sign === 'string' && s.sign !== '' && s.grade >= 1 && s.grade <= 4) && map.signs.dropTower && map.signs.restroom?.length === 2 && map.signs.games?.length > 0, 'a sign has no words');
@@ -75,6 +80,9 @@ export function readMap(data: unknown): GroundsMap {
 
 /** The fair's main ways: all but the small paths that have a width of their own. Buildings and landmarks look toward these. */
 export const mainWays = (map: GroundsMap): Path[] => map.walkways.filter((w) => w.width === undefined);
+
+/** The ways to the halls, and before each front door a court: a short wide piece of its way. */
+export const hallWays = (map: GroundsMap): (Path & { width: number })[] => (map.hallPaths ?? []).flatMap((w) => [...(w.court ? [{ ...w, line: w.line.slice(0, 2), width: w.court }] : []), w]);
 
 /** Turns one map point into scene units: the middle of the map is the origin, x runs east and z runs south. */
 export function toScene([east, north]: Point, frame: { width: number; height: number }): Point {

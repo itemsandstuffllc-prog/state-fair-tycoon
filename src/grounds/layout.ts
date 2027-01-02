@@ -1,4 +1,4 @@
-import { mainWays } from './map.ts';
+import { hallWays, mainWays } from './map.ts';
 import type { Gate, GroundsMap, Path, Point, Row, Service, Spot } from './map.ts';
 import { onLoop, roundCorners } from './motion.ts';
 import type { Route } from './motion.ts';
@@ -338,9 +338,26 @@ export function treesOf(map: GroundsMap, taken: Taken): Copy[] {
   return trees;
 }
 
-/** The trees by kind: every fifth is a pine. The ones over the ground of the butterfly house and the showcase hall and over the small paths are left out last, so that every other tree keeps its place and its kind. */
+/** The trees with those that would stand on a way to a hall moved to the nearest free ground beside it. */
+function offHallWays(map: GroundsMap, taken: Taken, trees: readonly Copy[]): Copy[] {
+  const { pathGap, liftSide } = STYLE.trees, halls = hallWays(map), paths = [...halls, ...smallPaths(map)], lifts = map.landmarks.flatMap((l) => (l.line ? [l.line] : [])), on = (p: Point, ways: readonly { line: Point[]; width?: number }[]): boolean => ways.some((w) => nearestOn(p, w.line).distance < w.width! / 2 + pathGap), glass = glasshouseGround(map), hall = showcaseGround(map), out = [...trees];
+  trees.forEach((t, i) => {
+    if (!on([t.x, t.z], halls)) return;
+    // Wider and wider rings round where it stood.
+    for (let k = 1; k < 2000; k++) {
+      const a = k * 2.4, far = Math.sqrt(k) * 0.9, p: Point = [t.x + Math.cos(a) * far, t.z + Math.sin(a) * far];
+      if (!taken.free(p) || on(p, paths) || glass(p) || hall(p) || nearestWay(p, mainWays(map)).distance < STYLE.widths.path / 2 + 2.5 || lifts.some((l) => nearestOn(p, l).distance < liftSide) || map.rideAreas.some((r) => inside(p, r.polygon)) || out.some((q, j) => j !== i && Math.hypot(q.x - p[0], q.z - p[1]) < 5)) continue;
+      out[i] = { ...t, x: p[0], z: p[1] };
+      return;
+    }
+    throw new Error(`no ground for the tree at ${t.x.toFixed(0)}, ${t.z.toFixed(0)}`);
+  });
+  return out;
+}
+
+/** The trees by kind: every fifth is a pine. The ones over the ground of the butterfly house and the showcase hall and over the small paths are left out last, so that every other tree keeps its place and its kind. Those on a way to a hall step aside instead. */
 export function treeKinds(map: GroundsMap, taken: Taken): { oaks: Copy[]; pines: Copy[] } {
-  const trees = treesOf(map, taken), glass = glasshouseGround(map), hall = showcaseGround(map), paths = smallPaths(map), { pathGap } = STYLE.trees;
+  const trees = offHallWays(map, taken, treesOf(map, taken)), glass = glasshouseGround(map), hall = showcaseGround(map), paths = smallPaths(map), { pathGap } = STYLE.trees;
   const over = (p: Point): boolean => glass(p) || hall(p) || paths.some((w) => nearestOn(p, w.line).distance < w.width! / 2 + pathGap), keep = (pine: boolean): Copy[] => trees.filter((t, i) => (i % 5 === 0) === pine && !over([t.x, t.z]));
   return { oaks: keep(false), pines: keep(true) };
 }

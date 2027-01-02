@@ -8,6 +8,7 @@
   "party": 1.1,
   "elbow": 0.45,
   "drive": 1.2,
+  "halls": { "seed": 744, "every": 9, "order": ["bench", "tree", "planter", "tree"], "edge": { "bench": 1.3, "planter": 1.2, "tree": 3 }, "worn": 0.5, "tree": { "room": 0.9, "gap": 9, "wall": 5, "edge": 2.6, "scale": [0.9, 1.5] } },
   "kinds": {
     "table": { "solid": true, "room": 1.7, "apart": 6.5, "worn": 110, "tidy": 210 },
     "bench": { "solid": true, "room": 1.05, "apart": 9, "worn": 150, "tidy": 300 },

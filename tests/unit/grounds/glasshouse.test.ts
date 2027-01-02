@@ -97,7 +97,8 @@ describe('the spot of the butterfly house', () => {
     for (const s of spots) { for (const g of grounds) expect(gap(g, [[s.x - 3, s.z - 3], [s.x + 3, s.z - 3], [s.x + 3, s.z + 3]])).toBeGreaterThan(4); }
   });
   it('has no tree in it or over a small path, and leaves every other tree as it was', () => {
-    const over = (p: Point): boolean => glasshouseGround(map)(p) || showcaseGround(map)(p) || smallPaths(map).some((w) => nearestOn(p, w.line).distance < w.width! / 2 + STYLE.trees.pathGap), { oaks, pines } = treeKinds(map, takenGround(map)), without = { ...map, attractions: map.attractions.map((a) => (a.id === house.id ? { ...a, look: 'mesh-house' } : a)) };
+    // The ways to the halls move a few trees of their own (see hall-paths.test.ts).
+    const over = (p: Point): boolean => glasshouseGround(map)(p) || showcaseGround(map)(p) || smallPaths(map).some((w) => nearestOn(p, w.line).distance < w.width! / 2 + STYLE.trees.pathGap), { oaks, pines } = treeKinds({ ...map, hallPaths: [] }, takenGround(map)), without = { ...map, attractions: map.attractions.map((a) => (a.id === house.id ? { ...a, look: 'mesh-house' } : a)) };
     expect(over(house.at)).toBe(true);
     expect([...oaks, ...pines].some((t) => over([t.x, t.z]))).toBe(false);
     const before = treesOf(without, takenGround(without));

@@ -72,7 +72,8 @@ describe('the walking network', () => {
       const p = walks.places.find((q) => q.id === id)!, next = walks.wayTo(p.knot);
       let k = walks.doors.find((d) => d.id === 'gate-8')!.knots[0]!, on = 0;
       while (k !== p.knot) { const { x, z } = walks.knots[k]!; if (paths.some((w) => nearestOn([x, z], w.line).distance < 1)) on++; k = next[k]!; }
-      expect(on, id).toBeGreaterThan(5);
+      // The way to the songbirds goes by the path to a hall for a part of it.
+      expect(on, id).toBeGreaterThan(3);
     }
   });
   it('takes in the path by the cattle yards, with a row of spots at each fence, looking in', () => {

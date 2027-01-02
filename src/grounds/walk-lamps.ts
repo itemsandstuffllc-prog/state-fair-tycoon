@@ -12,16 +12,16 @@ import { STYLE } from './style.ts';
 /** More lamps, where the way was dark: which of them are out at a worn fair is part of it. */
 export interface WalkLamps { lit: Point[]; out: Point[] }
 
-/** The ways that get them: the paved paths from ride to ride, the walkways behind the main gate, and across its plaza. */
-export function lampWays(map: GroundsMap, fill: Pick<Fill, 'paths'>): { line: readonly Point[]; half: number }[] {
-  const gate = map.gates.find((g) => g.main)!.at, { half, spot } = gatePlaza(map), { across } = STYLE.lamps.walks;
-  return [...fill.paths.map((line) => ({ line, half: 3 })), ...map.walkways.filter((w) => Math.hypot(w.line[0]![0] - gate[0], w.line[0]![1] - gate[1]) < 2).map((w) => ({ line: w.line, half: (w.width ?? STYLE.widths.path) / 2 })), ...across.map((b) => ({ line: [spot(-half, b), spot(half, b)], half: 0 }))];
+/** The ways that get them: the paved paths from ride to ride, the walkways behind the main gate, across its plaza, and the ways to the halls, which need fewer. */
+export function lampWays(map: GroundsMap, fill: Pick<Fill, 'paths'>): { line: readonly Point[]; half: number; every?: number }[] {
+  const gate = map.gates.find((g) => g.main)!.at, { half, spot } = gatePlaza(map), { across, halls } = STYLE.lamps.walks;
+  return [...fill.paths.map((line) => ({ line, half: 3 })), ...map.walkways.filter((w) => Math.hypot(w.line[0]![0] - gate[0], w.line[0]![1] - gate[1]) < 2).map((w) => ({ line: w.line, half: (w.width ?? STYLE.widths.path) / 2 })), ...across.map((b) => ({ line: [spot(-half, b), spot(half, b)], half: 0 })), ...(map.hallPaths ?? []).map(({ line, width }) => ({ line, half: width / 2, every: halls }))];
 }
 
 /** Puts lamps beside the walks of the midway and behind the main gate, where nobody walks and no other lamp is near. They come after everything else, and the crowd is told of them. */
 export function walkLamps(map: GroundsMap, walks: Walks, fill: Fill, worn: boolean): WalkLamps {
   const { every, sides, apart, wide, around, room, dead } = STYLE.lamps.walks, quiet = new Quiet(walks, map, CROWD.ground.body), near: Point[] = [...furnitureOf(map).lamps, ...fill.poles.slice(0, fill.held)], lamps: Point[] = [];
-  for (const { line, half } of lampWays(map, fill)) spread(line, Math.max(1, Math.round(lengthOf(line) / every))).forEach(({ at, along }, i) => {
+  for (const { line, half, every: gap = every } of lampWays(map, fill)) spread(line, Math.max(1, Math.round(lengthOf(line) / gap))).forEach(({ at, along }, i) => {
     for (const off of sides) for (const k of i % 2 ? [1, -1] : [-1, 1]) {
       const p: Point = [at[0] - along[1] * (half + off) * k, at[1] + along[0] * (half + off) * k];
       if (near.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < apart) || walks.ground.roomAt(...p) < room || !quiet.free(p, room)) continue;

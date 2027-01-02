@@ -5,6 +5,7 @@ import { FURNISH, Quiet, hang } from './furnish.ts';
 import type { Hung, Things } from './furnish.ts';
 import { furnitureOf, gatePlaza } from './layout.ts';
 import type { Copy } from './layout.ts';
+import { hallWays } from './map.ts';
 import type { GroundsMap, Point } from './map.ts';
 import data from './midway-fill.json';
 import { MIDWAY, emptyLots } from './midway.ts';
@@ -78,7 +79,7 @@ export function plantMidway(map: GroundsMap, walks: Walks, things: Things, booth
   const { walk, line, rooms, groups, again, paths: P } = data, { ground } = walks, areas = filledAreas(map), quiet = new Quiet(walks, map, CROWD.ground.body, false, data.street.most + line), paths = pathsOf(map);
   const fill: Fill = { tents: [], trees: [], grass: [], open: [], tables: [], benches: [], cool: [], poles: [], held: 0, hung: { spans: [], flags: [], dark: new Set() }, paths };
   // The brick of the food street, which is the parade's way, the paved paths and the walkways of the map stay clear too. Those need less room than a line, so what a line has beside it is taken off.
-  for (const { way, half } of [...paths.map((way) => ({ way, half: P.wide / 2 })), ...map.walkways.map((w) => ({ way: w.line, half: (w.width ?? STYLE.widths.path) / 2 })), { way: map.foodSpine.line, half: STYLE.widths.brick / 2 + STYLE.widths.band }]) for (let i = 0; i + 1 < way.length; i++) quiet.keep(...way[i]!, ...way[i + 1]!, half + P.clear - line - FURNISH.gap);
+  for (const { way, half } of [...paths.map((way) => ({ way, half: P.wide / 2 })), ...[...map.walkways, ...hallWays(map)].map((w) => ({ way: w.line, half: (w.width ?? STYLE.widths.path) / 2 })), { way: map.foodSpine.line, half: STYLE.widths.brick / 2 + STYLE.widths.band }]) for (let i = 0; i + 1 < way.length; i++) quiet.keep(...way[i]!, ...way[i + 1]!, half + P.clear - line - FURNISH.gap);
   // An empty lot stays empty.
   const stood: Disc[] = [...emptyLots(map, walks), ...booths.map((b) => ({ x: b.x, z: b.z, r: MIDWAY.booths.room })), ...(Object.keys(things) as (keyof Things)[]).flatMap((k) => (FURNISH.kinds[k].solid ? things[k].map((t) => ({ x: t.x, z: t.z, r: FURNISH.kinds[k].room })) : []))].filter((d) => areas.some((a) => inside([d.x, d.z], a.polygon) || nearestOn([d.x, d.z], closed(a.polygon)).distance < walk * 2));
   const all: Disc[] = [], put = (more: number, most = Infinity): void => { for (const d of all) ground.stand([d.x, d.z], Math.min(d.r, most) + more); };

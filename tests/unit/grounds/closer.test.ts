@@ -29,7 +29,9 @@ describe('the closer map', () => {
   });
   it('loses nothing: as many of everything as on the source map, by the same ids', () => {
     const lists = (m: GroundsMap): Record<string, string[]> => Object.fromEntries(Object.entries(m).flatMap(([k, v]) => (Array.isArray(v) ? [[k, v.map((f: { id?: string }) => f.id ?? '')]] : [])));
-    expect(Object.keys(lists(wide)).length).toBeGreaterThan(8); expect(lists(near)).toEqual(lists(wide));
+    expect(Object.keys(lists(wide)).length).toBeGreaterThan(8); 
+    // The ways to the halls come after it, and the source map has none (see hall-paths.test.ts).
+    const { hallPaths = [], ...all } = near; expect(hallPaths.length).toBeGreaterThan(0); expect(lists(all)).toEqual(lists(wide));
   });
   it('shrinks the halls and barns less than the ground between them, keeps small buildings whole, and lets none overlap', () => {
     const shares = wide.buildings.map((b, i) => { const [w, d] = size(b.polygon), [u, v] = size(near.buildings[i]!.polygon); expect(u / w, b.id).toBeCloseTo(v / d, 1); return { id: b.id, share: u / w, long: Math.max(w, d) }; }), own = closer.buildings.own as Record<string, number>;

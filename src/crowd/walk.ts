@@ -1,21 +1,20 @@
 import { DAY } from '../day/settings.ts';
 import { doorSide, sideFacing } from '../grounds/buildings.ts';
-import { dairyDoor } from '../grounds/dairy-plan.ts';
 import { stallGround } from '../grounds/games.ts';
 import { dropOffOf, furnitureOf, servicesOf, slideOf, smallPaths, spotTurn, stallsOf, standsOf, trolleyStop, wayOut, yardsOf } from '../grounds/layout.ts';
 import { mainWays } from '../grounds/map.ts';
 import type { GroundsMap, Point } from '../grounds/map.ts';
-import { doorsOf, isOpenBarn } from '../grounds/pens.ts';
 import { LANDMARK_CAROUSEL } from '../grounds/rides.ts';
-import { boxOf, centroid, closed, inside, intoBox, lengthOf, nearestOn, pointAlong, random, turnTo } from '../grounds/shapes.ts';
+import { boxOf, centroid, closed, inside, lengthOf, nearestOn, pointAlong, random, turnTo } from '../grounds/shapes.ts';
 import { glasshousesOf } from '../grounds/glasshouse-plan.ts';
 import { plainGrade } from '../grounds/stands.ts';
 import type { GradeOf } from '../grounds/stands.ts';
 import { fenceRides } from '../grounds/midway.ts';
 import type { Rail } from '../grounds/midway.ts';
-import { SHOWCASE, inFront, plainBricksOf, showcasesOf } from '../grounds/showcase-plan.ts';
+import { SHOWCASE, inFront, showcasesOf } from '../grounds/showcase-plan.ts';
 import type { Standing } from '../grounds/showcase-plan.ts';
 import { STYLE } from '../grounds/style.ts';
+import { doorSpots, isVisited } from './doors.ts';
 import { Ground, solidsOf, standsIn } from './ground.ts';
 import { coversOf } from './cover.ts';
 import { kidGround, onKidGround } from './kids.ts';
@@ -67,6 +66,8 @@ export class Walks {
   readonly own: number;
   /** The first of the knots on paths that were paved later, and the one after the last of them. People walk over these as over the first ones. */
   private later: [number, number] = [0, 0];
+  /** The same for the knots on the paths to the halls. */
+  private halls: [number, number] = [0, 0];
   private readonly map: GroundsMap;
   /** What stands on each lot, or null for an empty one. */
   readonly gradeOf: GradeOf;
@@ -101,6 +102,7 @@ export class Walks {
     this.near = new Int32Array(cells).fill(-1); this.mark = new Int32Array(cells); this.spent = new Float64Array(cells); this.came = new Int32Array(cells);
     this.layWays();
     this.layPlazas();
+    this.layHallPaths();
     this.layGates();
     this.join();
     this.layGateLines();
@@ -209,6 +211,27 @@ export class Walks {
       for (let i = first; i < this.knots.length; i++) for (const k of this.about(this.knots[i]!.x, this.knots[i]!.z, G.link)) this.link(i, k);
     }
   }
+
+  /** Ways along the paths to the halls, joined to each other and to the walks wherever the ground between is paved. They are laid after the others, so that they move none of them. */
+  private layHallPaths(): void {
+    const first = this.knots.length;
+    for (const w of this.map.hallPaths ?? []) {
+      let last = -1;
+      for (let i = 0; i + 1 < w.line.length; i++) {
+        const part = [w.line[i]!, w.line[i + 1]!], long = lengthOf(part), n = Math.max(1, Math.round(long / G.step));
+        for (let k = i ? 1 : 0; k <= n; k++) {
+          const { at } = pointAlong(part, (long * k) / n), me = this.about(at[0], at[1], 1)[0] ?? (this.ground.roomAt(at[0], at[1]) > G.body ? this.knot(at) : -1);
+          if (me >= 0 && last >= 0) this.link(last, me, w.width / 2 - 0.5, G.slim);
+          last = me;
+        }
+      }
+    }
+    for (let i = first; i < this.knots.length; i++) { const p = this.knots[i]!; for (const k of this.about(p.x, p.z, G.link)) if (this.ground.pavedAlong([p.x, p.z], [this.knots[k]!.x, this.knots[k]!.z])) this.link(i, k); }
+    this.halls = [first, this.knots.length];
+  }
+
+  /** True for a knot on a path to a hall. A new way from a place goes to the walks as it always has, though such a path may be nearer: most people come from there. */
+  onHallPath(knot: number): boolean { return knot >= this.halls[0] && knot < this.halls[1]; }
 
   /** How many links apart two knots are, up to a limit. */
   private hops(a: number, b: number, most: number): number {
@@ -337,7 +360,7 @@ export class Walks {
     const near = this.about(at[0], at[1], G.direct).filter((k) => this.links[k]!.length > 0 && this.knots[k]!.zone >= 0);
     for (const k of near) if (this.ground.roomAlong([this.knots[k]!.x, this.knots[k]!.z], at) >= G.body + G.margin) { const me = this.knot(at); this.link(k, me, 1.2, G.slim); return me; }
     // Stepping out to where there is room first helps a place in a corner.
-    const path = this.trace(at, (k) => this.links[k]!.length > 0 && this.knots[k]!.zone >= 0);
+    const path = this.trace(at, (k) => this.links[k]!.length > 0 && this.knots[k]!.zone >= 0 && !this.onHallPath(k));
     return path ? this.lay(path)[0]! : null;
   }
 
@@ -352,7 +375,7 @@ export class Walks {
 
   /** The spots of a line from its head: straight out for a little, then round to the side that has room, with gaps to walk through. It keeps off the middle of the walkways and out of other lines. */
   private lineFrom(head: Slot, count: number, taken: Point[]): Slot[] {
-    const { gap, off } = P, out: Point = [-Math.sin(head.turn), -Math.cos(head.turn)], spots: Point[] = [[head.x, head.z]], ways = [...this.map.walkways];
+    const { gap, off } = P, out: Point = [-Math.sin(head.turn), -Math.cos(head.turn)], spots: Point[] = [[head.x, head.z]], ways = [...this.map.walkways, ...this.map.hallPaths ?? []];
     const good = (p: Point): boolean => this.ground.roomAt(p[0], p[1]) >= G.body + 0.1 && !taken.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < gap * 0.95) && !spots.slice(0, -1).some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < gap * 0.95) && !ways.some((w) => nearestOn(p, w.line).distance < ((w.width ?? STYLE.widths.path) / 2) * off);
     let along = out;
     while (spots.length < count) {
@@ -373,7 +396,7 @@ export class Walks {
   /** Spots in rows before a stage, looking at it. */
   private audience(at: Point, turn: number, near: number, count: number, wide: number, seats = false): Slot[] {
     const next = random(Math.round(at[0] * 7 + at[1])), list: Point[] = [];
-    for (let row = 0; list.length < count && row < 16; row++) { const r = near + row * 1.25, n = Math.floor((r * wide) / 0.95); for (let i = 0; i < n && list.length < count; i++) { const a = turn + ((i + 0.5) / n - 0.5) * wide + (next() - 0.5) * 0.02, p: Point = [at[0] + Math.sin(a) * (r + (next() - 0.5) * 0.4), at[1] + Math.cos(a) * (r + (next() - 0.5) * 0.4)]; if (seats || (this.ground.roomAt(p[0], p[1]) > G.body + 0.1 && !this.map.walkways.some((w) => nearestOn(p, w.line).distance < (w.width ?? STYLE.widths.path) / 2 * 0.7))) list.push(p); } }
+    for (let row = 0; list.length < count && row < 16; row++) { const r = near + row * 1.25, n = Math.floor((r * wide) / 0.95); for (let i = 0; i < n && list.length < count; i++) { const a = turn + ((i + 0.5) / n - 0.5) * wide + (next() - 0.5) * 0.02, p: Point = [at[0] + Math.sin(a) * (r + (next() - 0.5) * 0.4), at[1] + Math.cos(a) * (r + (next() - 0.5) * 0.4)]; if (seats || (this.ground.roomAt(p[0], p[1]) > G.body + 0.1 && ![...this.map.walkways, ...this.map.hallPaths ?? []].some((w) => nearestOn(p, w.line).distance < (w.width ?? STYLE.widths.path) / 2 * 0.7))) list.push(p); } }
     return slotsOf(list, at);
   }
 
@@ -382,7 +405,7 @@ export class Walks {
     const knot = this.about(at[0], at[1], 0.8)[0], { near, times } = P.shorten;
     if (knot === undefined) return;
     this.search(knot);
-    const far = this.far.get(knot)!, path = this.trace(at, (k) => { const p = this.knots[k]!, d = Math.hypot(p.x - at[0], p.z - at[1]); return p.zone >= 0 && d < near && this.links[k]!.length > 0 && far[k]! > d * times; }, P.shorten.need);
+    const far = this.far.get(knot)!, path = this.trace(at, (k) => { const p = this.knots[k]!, d = Math.hypot(p.x - at[0], p.z - at[1]); return p.zone >= 0 && !this.onHallPath(k) && d < near && this.links[k]!.length > 0 && far[k]! > d * times; }, P.shorten.need);
     this.far.clear();
     if (path) this.lay(path, knot);
   }
@@ -404,7 +427,7 @@ export class Walks {
   }
 
   private layPlaces(): void {
-    const { map, zoneOf } = this, taken: Point[] = [], drawn = new Map([...showcasesOf(map), ...plainBricksOf(map)].map((h) => [h.id, h.frame])), ahead = (x: number, z: number, turn: number, d: number): Slot => ({ x: x + Math.sin(turn) * d, z: z + Math.cos(turn) * d, turn: turn + Math.PI });
+    const { map, zoneOf } = this, taken: Point[] = [], ahead = (x: number, z: number, turn: number, d: number): Slot => ({ x: x + Math.sin(turn) * d, z: z + Math.cos(turn) * d, turn: turn + Math.PI });
     const nearest = (p: Point): Point => { const k = this.knots[this.about(p[0], p[1], 90)[0] ?? 0]!; return [k.x, k.z]; }, stand = G.body + 0.3;
     // Heads of lines are set before any line is laid, so that no line stands in another's way.
     const lines: (() => void)[] = [], line = (kind: PlaceKind, id: string, zone: number, head: Slot, count: number, sort = 0, inside = false): void => { if (zone < 0) return; taken.push([head.x, head.z]); lines.push(() => { taken.splice(taken.findIndex((q) => q[0] === head.x && q[1] === head.z), 1); this.add(kind, id, zone, head, this.lineFrom(head, count, taken), { line: true, sort, inside }); }); };
@@ -425,23 +448,7 @@ export class Walks {
       if (h.kind === 'restroom') line('restroom', h.id, zoneOf(h.zone), spot, P.restroom, 0, true); else line('service', h.id, zoneOf(h.zone), spot, P.service);
     }
     for (const s of stallsOf(map)) { const { front } = stallGround(s.kind), spot = ahead(s.x, s.z, s.turn, front + stand); this.add('game', `${s.area}-${s.kind}`, zoneOf(map.rideAreas.find((r) => r.id === s.area)?.zone), spot, this.audience([s.x - Math.sin(s.turn) * 2, s.z - Math.cos(s.turn) * 2], s.turn, front + 2 + stand, P.game, 0.9)); }
-    for (const b of map.buildings) {
-      if (b.public === false || !b.zone || b.kind === 'stage' || (b.kind === 'service' && b.look !== 'restroom-block')) continue;
-      const box = boxOf(b.polygon), c = Math.cos(box.turn), s = Math.sin(box.turn), from = (u: number, v: number): Point => [box.x + u * c + v * s, box.z + v * c - u * s], doors: Slot[] = [];
-      const door = dairyDoor(b, map);
-      // The showcase hall and the gallery are drawn with one front door, in the middle of the wall that looks at the way.
-      const face = drawn.get(b.id);
-      if (face) { const [x, z] = inFront(face, 0, P.door); doors.push({ x, z, turn: face.turn + Math.PI }); }
-      // The dairy building's doors are at one corner of its front.
-      else if (door) doors.push({ x: door.at[0] + Math.sin(door.turn) * P.door, z: door.at[1] + Math.cos(door.turn) * P.door, turn: door.turn + Math.PI });
-      else if (isOpenBarn(b)) for (const d of doorsOf(b.polygon.map((q) => intoBox(q, box)))) { const at = from(d.at[0] + d.out[0] * P.door, d.at[1] + d.out[1] * P.door); doors.push({ x: at[0], z: at[1], turn: turnTo(from(d.at[0] - d.out[0], d.at[1] - d.out[1]).map((v, i) => v - at[i]!) as unknown as Point) }); }
-      else {
-        // The front door, and one on each other side of a big hall that has room.
-        const front = sideFacing(box, doorSide(b, map)), big = box.length > 45;
-        for (const side of big ? [front, (front + 2) % 4, (front + 1) % 4, (front + 3) % 4] : [front]) { const [u, v] = [[0, 1], [1, 0], [0, -1], [-1, 0]][side]!, a = from(u! * (box.length / 2 + 60), v! * (box.width / 2 + 60)), hit = edgeAt(b.polygon, from(0, 0), a); if (hit) { const d: Point = [(a[0] - box.x), (a[1] - box.z)], l = Math.hypot(...d); doors.push({ x: hit[0] + (d[0] / l) * P.door, z: hit[1] + (d[1] / l) * P.door, turn: turnTo([-d[0], -d[1]]) }); } }
-      }
-      doors.forEach((d, i) => { if (this.ground.roomAt(d.x, d.z) >= G.body) this.add(b.look === 'restroom-block' ? 'restroom' : 'hall', `${b.id}-${i + 1}`, zoneOf(b.zone), d, [d], { inside: true }); });
-    }
+    for (const b of map.buildings) if (isVisited(b)) doorSpots(b, map).forEach((d, i) => { if (this.ground.roomAt(d.x, d.z) >= G.body) this.add(b.look === 'restroom-block' ? 'restroom' : 'hall', `${b.id}-${i + 1}`, zoneOf(b.zone), d, [d], { inside: true }); });
     for (const g of glasshousesOf(map)) { const spot = ahead(g.at[0], g.at[1], g.turn, 12.8); this.add('hall', g.id, zoneOf('painted-pony-district'), spot, [spot], { inside: true }); }
     const birds = map.attractions.find((a) => a.look === 'mesh-house');
     if (birds) { const way = mainWays(map).map((w) => nearestOn(birds.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, spot = ahead(birds.at[0], birds.at[1], turnTo([way[0] - birds.at[0], way[1] - birds.at[1]]), 5.4 + stand + 0.4); this.add('hall', birds.id, zoneOf(birds.zone), spot, [spot], { inside: true }); }
@@ -633,16 +640,3 @@ export function gateFiles(): number[] {
   }
   return files;
 }
-
-/** Where a line from inside an outline to a spot far away crosses its edge last. */
-function edgeAt(ring: readonly Point[], from: Point, to: Point): Point | null {
-  let best: Point | null = null, most = -1;
-  ring.forEach((a, i) => {
-    const b = ring[(i + 1) % ring.length]!, dx = to[0] - from[0], dz = to[1] - from[1], ex = b[0] - a[0], ez = b[1] - a[1], d = dx * ez - dz * ex;
-    if (Math.abs(d) < 1e-9) return;
-    const t = ((a[0] - from[0]) * ez - (a[1] - from[1]) * ex) / d, u = ((a[0] - from[0]) * dz - (a[1] - from[1]) * dx) / d;
-    if (t >= 0 && t <= 1 && u >= -1e-9 && u <= 1 + 1e-9 && t > most) { most = t; best = [from[0] + dx * t, from[1] + dz * t]; }
-  });
-  return best;
-}
-

@@ -4,7 +4,9 @@ import names from '../../../assets/data/ohio/names.json';
 import looks from '../../../tools/map/looks.json';
 import closer from '../../../tools/map/closer.json';
 import words from '../../../tools/map/signs.json';
+import { withHallPaths } from '../../../tools/map/hall-paths.ts';
 import { displayNames, facingOf, makeGameMap, replacedIds } from '../../../tools/map/game-map.ts';
+import { readMap } from '../../../src/grounds/map.ts';
 import { closedNames, findNames, isOpen, nameKeys, plainWords } from '../../../tools/map/real-names.ts';
 
 // What is in the repo and in dist/, as text. The bundler reads the files, so the test needs no file access of its own.
@@ -61,7 +63,7 @@ describe('making the game map', () => {
     expect(facingOf(undefined)).toBeNull();
   });
   it('has the saved file up to date with the map and the names', () => {
-    expect(saved?.trim(), 'run npm run map').toBe(JSON.stringify(makeGameMap(source, names, looks, words, closer)));
+    expect(saved?.trim(), 'run npm run map').toBe(JSON.stringify(withHallPaths(readMap(makeGameMap(source, names, looks, words, closer)))));
   });
 });
 

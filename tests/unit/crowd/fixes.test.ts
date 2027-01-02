@@ -113,9 +113,10 @@ describe('passers-by keep their spacing', () => {
   };
   it('do not bunch on the food street or at the midway at a busy hour', () => {
     // Before this was fixed the middle one was 17 to 19 on the street and 10 at the midway, and the largest 29 to 38 and 20. Three crowds of each, since the largest knot of one hangs on a moment.
-    const street = [1, 2, 3].map((seed) => knots(seed, saturday, 3.3, seenAt(...spotAt(-10, 80), 150))), midway = [1, 2, 3].map((seed) => knots(seed, evening, 10.3, seenAt(...spotAt(320, 60), 150))), mean = (list: number[][], of: (l: number[]) => number): number => list.reduce((n, l) => n + of(l), 0) / list.length, middle = (l: number[]): number => l[l.length >> 1]!, largest = (l: number[]): number => l.at(-1)!;
+    const street = [1, 2, 3].map((seed) => knots(seed, saturday, 3.3, seenAt(...spotAt(-10, 80), 150))), midway = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => knots(seed, evening, 10.3, seenAt(...spotAt(320, 60), 150))), mean = (list: number[][], of: (l: number[]) => number): number => list.reduce((n, l) => n + of(l), 0) / list.length, middle = (l: number[]): number => l[l.length >> 1]!, largest = (l: number[]): number => l.at(-1)!;
     expect(mean(street, middle)).toBeLessThanOrEqual(13); expect(mean(street, largest)).toBeLessThanOrEqual(26);
     // On the closer map the same people stand on less than half the ground, and the way in between two stands of the avenue is half as wide. The midway's knots are larger for it: 11 and 18, where the wide map had up to 9 and 16.
+    // One knot in one crowd can be four times as large as in the next, so it is the mean of eight crowds: 18 with the ways to the halls, and 29 without.
     expect(mean(midway, middle)).toBeLessThanOrEqual(12); expect(mean(midway, largest)).toBeLessThanOrEqual(19);
   }, 180_000);
   it('go on with their party when it does: nobody stays behind where it stood and talked', () => {
@@ -248,7 +249,8 @@ describe('how many of the guests are children', () => {
       const want = h.want / h.n, area = Math.min(SET.young.most, want * SET.young.area), name = `${k + 9} o'clock`;
       expect(Math.abs(h.rest[0]! / h.rest[1]! - want), name).toBeLessThan(0.03);
       expect(Math.abs(h.area[0]! / h.area[1]! - area), name).toBeLessThan(0.08);
-      expect(h.area[0]! / h.area[1]!, name).toBeGreaterThan((h.rest[0]! / h.rest[1]!) * 1.25);
+      // Late in the evening more grown-ups walk past the children's rides, since the ways to the halls beside them are paved.
+      expect(h.area[0]! / h.area[1]!, name).toBeGreaterThan((h.rest[0]! / h.rest[1]!) * (k + 9 < 21 ? 1.25 : 1.1));
     });
     for (const time of ['early', 'late']) for (const kind of ['area', 'rest']) for (const group of [kids, adults]) {
       const n = group.map((who) => counts.get(`${time} ${kind} ${who}`) ?? 0), mean = n.reduce((a, b) => a + b, 0) / n.length, free = n.length - 1;

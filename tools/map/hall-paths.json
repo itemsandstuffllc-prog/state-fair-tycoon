@@ -1,0 +1,14 @@
+{
+  "note": "The paved ways to the doors of the halls, the barns and the arenas, which the build step lays by rule (hall-paths.ts). All numbers are in metres, but for the costs, which are for each metre against 1 on open grass.",
+  "wide": { "least": 4, "most": 8, "tight": 3, "small": 30, "large": 100, "side": 0.65, "link": 5 },
+  "court": { "deep": [10, 7, 4], "more": 7, "room": 1 },
+  "step": [2, 0],
+  "door": { "pass": 0.75, "from": 4, "each": 0.4 },
+  "clear": 0.5,
+  "pass": 1.1,
+  "strip": 5.5,
+  "line": 5,
+  "audience": 12,
+  "cost": { "paved": 0.35, "apron": 0.8, "strip": 1.6, "tree": 1.4, "loop": 1.15 },
+  "loop": { "most": 220, "times": 1.6, "saves": 200, "apart": 2000, "end": 18 }
+}

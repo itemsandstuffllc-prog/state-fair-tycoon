@@ -3,6 +3,7 @@ import type { Walks } from '../crowd/walk.ts';
 import { Quiet } from './furnish.ts';
 import { furnitureOf, gatePlaza, nearestWay } from './layout.ts';
 import type { Copy } from './layout.ts';
+import { hallWays } from './map.ts';
 import type { GroundsMap, Point } from './map.ts';
 import { closed, inside, nearestOn, random } from './shapes.ts';
 import { STYLE } from './style.ts';
@@ -19,7 +20,7 @@ export function gateTrees(map: GroundsMap, walks: Walks, worn: boolean): Copy[] 
   const near: { x: number; z: number }[] = [...oaks, ...pines].filter((t) => t.x > x0 - gap && t.x < x0 + wide + gap && t.z > z0 - gap && t.z < z0 + deep + gap);
   for (let i = 0; i < tries; i++) {
     const p: Point = [x0 + next() * wide, z0 + next() * deep], turn = next() * 6.28, size = scale[0]! + next() * (scale[1]! - scale[0]!), color = tints[Math.floor(next() * tints.length)]!;
-    if (!inside(p, ring) || inside(p, plaza) || walks.ground.roomAt(...p) < least || near.some((t) => Math.hypot(t.x - p[0], t.z - p[1]) < gap) || halls.some((h) => nearestOn(p, h).distance < wall) || nearestWay(p, map.walkways).distance < off || !quiet.free(p, room)) continue;
+    if (!inside(p, ring) || inside(p, plaza) || walks.ground.roomAt(...p) < least || near.some((t) => Math.hypot(t.x - p[0], t.z - p[1]) < gap) || halls.some((h) => nearestOn(p, h).distance < wall) || nearestWay(p, map.walkways).distance < off || hallWays(map).some((w) => nearestOn(p, w.line).distance < w.width / 2 + STYLE.trees.pathGap) || !quiet.free(p, room)) continue;
     near.push({ x: p[0], z: p[1] });
     if (next() < (worn ? kept : 1)) list.push({ x: p[0], z: p[1], turn, scale: size, color });
   }

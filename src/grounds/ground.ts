@@ -1,4 +1,5 @@
 import { GLASSHOUSE, glasshousesOf } from './glasshouse-plan.ts';
+import { hallWays } from './map.ts';
 import type { GroundsMap, Point } from './map.ts';
 import { dropOffOf, gatePlaza, servicesOf, trolleyRoute, wayOut } from './layout.ts';
 import type { Ride } from './layout.ts';
@@ -53,7 +54,7 @@ export function groundLayers(map: GroundsMap): Layer[] {
     for (const b of map.buildings) if (b.public !== false && b.zone) m.sheet(grow(b.polygon, w.apron), 0, c.apron);
     for (const row of [...map.foodLots, ...map.merchandise]) if (row.line) strip(m, row.line, 11, c.apron);
     for (const s of [...servicesOf(map).filter((q) => !q.indoors), dropOffOf(map)]) if (s) m.sheet(Array.from({ length: 14 }, (_, i): Point => [s.at[0] + Math.sin((i / 7) * Math.PI) * 5.4, s.at[1] + Math.cos((i / 7) * Math.PI) * 5.4]), 0, c.apron);
-    for (const p of map.walkways) strip(m, p.line, p.width ?? w.path, c.path);
+    for (const p of [...hallWays(map), ...map.walkways]) strip(m, p.line, p.width ?? w.path, c.path);
     m.sheet(map.foodSpine.polygon, 0, c.path);
     // The butterfly house has a pale forecourt, laid in slabs. The map's path comes up to its side.
     for (const { yard } of glasshousesOf(map)) {

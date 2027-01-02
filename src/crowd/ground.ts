@@ -4,7 +4,7 @@ import { dairyOutside } from '../grounds/dairy-plan.ts';
 import { glasshousesOf } from '../grounds/glasshouse-plan.ts';
 import { boothsOf, furnitureOf, servicesOf, slideOf, stallsOf, standsOf, wayOut, yardsOf } from '../grounds/layout.ts';
 import type { Copy } from '../grounds/layout.ts';
-import { mainWays } from '../grounds/map.ts';
+import { hallWays, mainWays } from '../grounds/map.ts';
 import type { GroundsMap, Point } from '../grounds/map.ts';
 import { cornersOf } from '../grounds/pens.ts';
 import { LANDMARK_CAROUSEL } from '../grounds/rides.ts';
@@ -159,6 +159,9 @@ export class Ground {
   /** True when a spot is made for walking. */
   isPaved(x: number, z: number): boolean { const i = this.cellOf(x, z); return i >= 0 && this.paved[i] === 1; }
 
+  /** True when a straight line is over paving all the way. */
+  pavedAlong(a: Point, b: Point): boolean { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])) || 1; for (let i = 0; i <= n; i++) if (!this.isPaved(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n)) return false; return true; }
+
   private near(points: readonly Point[], margin: number, hit: (p: Point, cell: number) => void): void {
     const c = G.cell, xs = points.map((p) => p[0]), zs = points.map((p) => p[1]);
     const a = Math.max(0, Math.floor((Math.min(...xs) - margin - this.left) / c)), b = Math.min(this.wide - 1, Math.floor((Math.max(...xs) + margin - this.left) / c)), d = Math.max(0, Math.floor((Math.min(...zs) - margin - this.top) / c)), e = Math.min(this.deep - 1, Math.floor((Math.max(...zs) + margin - this.top) / c));
@@ -186,7 +189,7 @@ export class Ground {
 
   private pave(map: GroundsMap): void {
     const { paved } = this, area = (ring: readonly Point[]): void => this.near(ring, 0, (p, i) => { if (!paved[i] && inside(p, ring)) paved[i] = 1; });
-    for (const w of [...map.walkways, map.foodSpine]) for (let i = 0; i + 1 < w.line.length; i++) { const part = [w.line[i]!, w.line[i + 1]!], half = (w.width ?? STYLE.widths.path) / 2; this.near(part, half, (p, k) => { if (nearestOn(p, part).distance < half) paved[k] = 1; }); }
+    for (const w of [...map.walkways, ...hallWays(map), map.foodSpine]) for (let i = 0; i + 1 < w.line.length; i++) { const part = [w.line[i]!, w.line[i + 1]!], half = (w.width ?? STYLE.widths.path) / 2; this.near(part, half, (p, k) => { if (nearestOn(p, part).distance < half) paved[k] = 1; }); }
     area(map.foodSpine.polygon);
     for (const r of map.rideAreas) area(r.polygon);
     for (const b of map.buildings) if (b.public !== false && b.zone) area(grow(b.polygon, STYLE.widths.apron));

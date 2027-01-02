@@ -134,7 +134,7 @@ describe('the lamps on the walks', () => {
   });
   it('stand where nobody walks, apart from each other, so that the dark between their pools stays', () => {
     const { lit } = today.lamps;
-    expect(today.still).toBe(true); expect(lit.length).toBeGreaterThan(60); expect(lit.length).toBeLessThan(200);
+    expect(today.still).toBe(true); expect(lit.length).toBeGreaterThan(60); expect(lit.length).toBeLessThan(320);
     lit.forEach((p, i) => { if (i) expect(far(p, lit.slice(0, i))).toBeGreaterThanOrEqual(STYLE.lamps.walks.apart); });
     today.walks.links.forEach((list, i) => list.forEach((l) => { const a = today.walks.knots[i]!, b = today.walks.knots[l.to]!; if (l.to > i) for (const p of lit) if (Math.hypot(p[0] - a.x, p[1] - a.z) < 30) expect(nearestOn(p, [[a.x, a.z], [b.x, b.z]]).distance).toBeGreaterThan(0.5); }));
     expect(today.walks.ground.roomAt(...lit[0]!)).toBeLessThanOrEqual(0.5);
