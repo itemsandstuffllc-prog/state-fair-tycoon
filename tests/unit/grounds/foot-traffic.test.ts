@@ -1,4 +1,4 @@
-// The simulation plays by a number for the foot traffic past each game stall, worked out once from this map. A stall, path, hut, ride or food row that moves makes the numbers stale.
+// The simulation plays by a number for the foot traffic past each game stall, worked out once from the source map, before it is pulled closer for the eye. A stall, path, hut, ride or food row that moves makes the numbers stale.
 import { expect, test } from 'vitest';
 import { footTraffic, readPage } from '@sim/runners/foot_traffic.ts';
 import { TUNABLES } from '@sim/tunables.ts';

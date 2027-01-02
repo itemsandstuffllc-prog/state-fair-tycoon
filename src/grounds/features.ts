@@ -3,9 +3,8 @@ import { place } from './buildings.ts';
 import type { Parts } from './buildings.ts';
 import { drawMainGate, letters } from './gate.ts';
 import { drawGlasshouse } from './glasshouse.ts';
-import { slideOf, wayOut } from './layout.ts';
+import { slideOf, spotTurn, wayOut } from './layout.ts';
 import type { Copy } from './layout.ts';
-import { mainWays } from './map.ts';
 import type { GroundsMap, Landmark, Point, Spot } from './map.ts';
 import { Model } from './model.ts';
 import type { Vec } from './model.ts';
@@ -144,12 +143,6 @@ const SPOTS: Record<string, (p: Parts, i: number, s: Spot) => void> = {
     p.solid.ball(1.7, 0, 2.1, 0.6, '#c8402f', { fine: true, tall: 0.9 }); p.solid.bar([0, 2.4, -1], [0, 2.7, -6.4], 0.45, '#c8402f'); p.solid.box(0.15, 1.6, 0.9, 0, 2.4, -6.5, '#f4efe2'); p.solid.box(9.6, 0.1, 0.35, 0, 4.1, 0.4, '#33363d'); p.solid.box(0.35, 0.1, 9.6, 0, 4.1, 0.4, '#33363d'); p.solid.box(0.25, 0.6, 0.25, 0, 3.5, 0.4, '#33363d'); for (const x of [-1.2, 1.2]) p.solid.box(0.18, 0.18, 4.4, x, 0.4, 0.4, '#33363d');
   },
 };
-
-/** Which way a landmark, a stage or an attraction looks: toward the nearest main way. The timber stage has the pond at its back, and its audience before it. */
-export function spotTurn(map: GroundsMap, s: Spot): number {
-  const near = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)), pond = map.water.map((w) => centroid(w.polygon)).sort((a, b) => Math.hypot(a[0] - s.at[0], a[1] - s.at[1]) - Math.hypot(b[0] - s.at[0], b[1] - s.at[1]))[0];
-  return s.look === 'timber-stage' && pond ? turnTo([s.at[0] - pond[0], s.at[1] - pond[1]]) : turnTo([near.at[0] - s.at[0], near.at[1] - s.at[1]]);
-}
 
 /** Draws the landmarks, stages and attractions that have a shape of their own. */
 export function drawSpots(p: Parts, map: GroundsMap): void {

@@ -11,7 +11,7 @@ const map = sceneMap(readMap(data)), services = servicesOf(map), building = map.
 
 describe('restroom buildings', () => {
   it('stand inside their outline on the map, under their name marker', () => {
-    const p = newParts(), ring = grow(building.polygon, 0.6);
+    const p = newParts(), ring = grow(building.polygon, 0.6 + 1e-6);
     drawServices(p, map, services.filter((s) => s.building === building.id));
     expect(p.solid.triangles).toBeGreaterThan(100);
     for (let i = 0; i < p.solid.points.length; i += 3) { expect(inside([p.solid.points[i]!, p.solid.points[i + 2]!], ring)).toBe(true); expect(p.solid.points[i + 1]!).toBeLessThan(roofTop(building) + 1); }

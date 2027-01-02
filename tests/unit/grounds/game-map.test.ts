@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import source from '../../../assets/data/ohio/map.json';
 import names from '../../../assets/data/ohio/names.json';
 import looks from '../../../tools/map/looks.json';
+import closer from '../../../tools/map/closer.json';
 import words from '../../../tools/map/signs.json';
 import { displayNames, facingOf, makeGameMap, replacedIds } from '../../../tools/map/game-map.ts';
 import { closedNames, findNames, isOpen, nameKeys, plainWords } from '../../../tools/map/real-names.ts';
@@ -60,7 +61,7 @@ describe('making the game map', () => {
     expect(facingOf(undefined)).toBeNull();
   });
   it('has the saved file up to date with the map and the names', () => {
-    expect(saved?.trim(), 'run npm run map').toBe(JSON.stringify(makeGameMap(source, names, looks, words)));
+    expect(saved?.trim(), 'run npm run map').toBe(JSON.stringify(makeGameMap(source, names, looks, words, closer)));
   });
 });
 

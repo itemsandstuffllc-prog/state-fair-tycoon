@@ -1,7 +1,7 @@
 {
   "scale": 1.4,
   "grade": 2,
-  "room": { "wide": 9.8, "deep": 7.4, "street": 24 },
+  "room": { "wide": 9.8, "deep": 7.4, "street": 20 },
   "families": ["trailer", "truck", "tent", "booth"],
   "seed": 28,
   "mix": {

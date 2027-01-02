@@ -1,4 +1,3 @@
-import furnishing from './furnish.json';
 import { mainWays } from './map.ts';
 import type { Gate, GroundsMap, Path, Point, Row, Service, Spot } from './map.ts';
 import { onLoop, roundCorners } from './motion.ts';
@@ -194,6 +193,18 @@ export function wayOut(gate: Gate, map: GroundsMap): Point {
   return inside(test, near.g.polygon) ? [-out[0], -out[1]] : out;
 }
 
+/** The brick plaza at the main gate: how far it reaches to either side, and a spot of it, so far along the fence and so far outside. The fair's side is below zero. */
+export function gatePlaza(map: GroundsMap): { half: number; spot: (along: number, out: number) => Point } {
+  const gate = map.gates.find((g) => g.main)!, out = wayOut(gate, map);
+  return { half: STYLE.gate.span / 2 + 6, spot: (a, b) => [gate.at[0] - out[1] * a + out[0] * b, gate.at[1] + out[0] * a + out[1] * b] };
+}
+
+/** Which way a landmark, a stage or an attraction looks: toward the nearest main way. The timber stage has the pond at its back, and its audience before it. */
+export function spotTurn(map: GroundsMap, s: Spot): number {
+  const near = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)), pond = map.water.map((w) => centroid(w.polygon)).sort((a, b) => Math.hypot(a[0] - s.at[0], a[1] - s.at[1]) - Math.hypot(b[0] - s.at[0], b[1] - s.at[1]))[0];
+  return s.look === 'timber-stage' && pond ? turnTo([s.at[0] - pond[0], s.at[1] - pond[1]]) : turnTo([near.at[0] - s.at[0], near.at[1] - s.at[1]]);
+}
+
 /** The giant slide's place: beside the chairlift, running the same way, with riders going down the way the map says. */
 export function slideOf(map: GroundsMap): Copy | null {
   const slide = map.landmarks.find((l) => l.look === 'giant-slide'), lift = map.landmarks.find((l) => l.line);
@@ -277,13 +288,14 @@ export function ridesOf(map: GroundsMap, taken: Taken): Ride[] {
 
 /** Lamp posts down both sides of the main ways, or of the ways given, taking turns. */
 export function lampsOf(map: GroundsMap, taken: Taken, ways: readonly Path[] = waysOf(map)): Point[] {
-  const { every, side: far } = STYLE.lamps, lamps: Point[] = [];
+  const { every, side: far, street } = STYLE.lamps, lamps: Point[] = [];
   for (const way of ways) spread(way.line, Math.max(1, Math.round(lengthOf(way.line) / every))).forEach(({ at, along }, i) => {
     // Lamps stand as far from the edge of a small path as from that of a wide one.
     const side = far + ((way.width ?? STYLE.widths.path) - STYLE.widths.path) / 2;
     for (const k of i % 2 ? [1, -1] : [-1, 1]) {
       const spot: Point = [at[0] - along[1] * side * k, at[1] + along[0] * side * k];
-      if (taken.free(spot) && !map.walkways.some((w) => nearestOn(spot, w.line).distance < (w.width ?? STYLE.widths.path) / 2) && !lamps.some((l) => Math.hypot(l[0] - spot[0], l[1] - spot[1]) < every * 0.6)) { lamps.push(spot); break; }
+      // The middle of the food street is lit from its lawns.
+      if (taken.free(spot) && !(inside(spot, map.foodSpine.polygon) && nearestOn(spot, map.foodSpine.line).distance < street) && !map.walkways.some((w) => nearestOn(spot, w.line).distance < (w.width ?? STYLE.widths.path) / 2) && !lamps.some((l) => Math.hypot(l[0] - spot[0], l[1] - spot[1]) < every * 0.6)) { lamps.push(spot); break; }
     }
   });
   return lamps;
@@ -343,18 +355,6 @@ export const furnitureOf = once((map: GroundsMap): Furniture => {
   const trees = treeKinds(map, taken);
   // Lamps by the small paths come last, so that they move nothing else.
   return { rides, lamps: [...lamps, ...lampsOf(map, taken, smallPaths(map))], trees, fences: fencesOf(map) };
-});
-
-/** The round planters of the food street, each round the foot of one of its lamps: a fair share of the lamps, well clear of the stands and of each other. */
-export const islandsOf = once((map: GroundsMap): Point[] => {
-  const { room, apart, clear } = furnishing.islands, list: Point[] = [], solid = [...map.buildings, ...map.water], stands = map.foodLots.flatMap((r) => standsOf(r, map)), huts = servicesOf(map).filter((s) => !s.indoors), lifts = map.landmarks.flatMap((l) => (l.line ? [l.line] : []));
-  for (const l of furnitureOf(map).lamps) {
-    const far = (q: Point): number => Math.hypot(q[0] - l[0], q[1] - l[1]);
-    if (!inside(l, map.foodSpine.polygon) || nearestOn(l, closed(map.foodSpine.polygon)).distance < room || list.some((q) => far(q) < apart) || stands.some((s) => far([s.x, s.z]) < clear) || huts.some((h) => far(h.at) < clear)) continue;
-    if (lifts.some((line) => nearestOn(l, line).distance < room + 2) || solid.some((b) => inside(l, b.polygon) || nearestOn(l, closed(b.polygon)).distance < clear)) continue;
-    list.push(l);
-  }
-  return list;
 });
 
 /** Fence posts around an outline, leaving out the places a test opens. Each post carries the panel to the next one. */

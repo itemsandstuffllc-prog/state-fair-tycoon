@@ -7,7 +7,7 @@ import { boothsOf, furnitureOf, servicesOf, slideOf, stallsOf, standsOf, takenGr
 import { readMap, sceneMap } from '../../../src/grounds/map.ts';
 import type { GroundsMap, Point } from '../../../src/grounds/map.ts';
 import { cornersOf } from '../../../src/grounds/pens.ts';
-import { closed, inside, lengthOf, nearestOn, pointAlong } from '../../../src/grounds/shapes.ts';
+import { closed, grow, inside, lengthOf, nearestOn, pointAlong } from '../../../src/grounds/shapes.ts';
 import { drawPlainBrick, drawShowcase, lastWord } from '../../../src/grounds/showcase.ts';
 import { SHOWCASE, frontOf, openBeside, plainBricksOf, showcaseGround, showcaseLamps, showcaseLights, showcasesOf } from '../../../src/grounds/showcase-plan.ts';
 import { paintsOf } from '../../../src/grounds/signs.ts';
@@ -59,7 +59,7 @@ describe('the sides of the showcase', () => {
   });
   it('changes sides when the other side is the open one', () => {
     // A pond on the open side leaves the other one.
-    const [a, b, c, d] = site.steps as [Point, Point, Point, Point], pond = { id: 'pond', name: 'Pond', polygon: [a, b, c, d] }, other: GroundsMap = { ...map, water: [...map.water, pond] };
+    const [a, b, c, d] = site.steps as [Point, Point, Point, Point], pond = { id: 'pond', name: 'Pond', polygon: grow([a, b, c, d], 12) }, other: GroundsMap = { ...map, water: [...map.water, pond] };
     expect(showcasesOf(other)[0]!.side).toBe(-site.side);
     const p = newParts();
     drawShowcase(p, showcasesOf(other)[0]!);
