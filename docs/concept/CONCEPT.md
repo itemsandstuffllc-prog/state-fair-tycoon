@@ -3159,6 +3159,11 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     longer slides under the top bar when "Light and surfaces" is open.
     Still looser than the approved style test: closer would need narrower
     walks or rides moved.
+150. **The designer's answers on hard and the strings (January 1, 2027):**
+    hard stays as it is for a cautious manager. Hard is meant to end about
+    five times as many runs as standard, four to six, which is goal 200
+    and takes the place of 151. Medium keeps the strings of bulbs. The
+    Settings panel no longer moves when the numbers under it change.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

@@ -22,7 +22,7 @@ The report has seventeen parts. Part 1 is the spec and Addendum 1, run in the `t
 | 14. Game stalls with books of their own | 172 to 175 | 4 of 7 |
 | 15. Game stalls that get full, and differ by where they stand | 176 to 185 | 14 of 14 |
 | 16. Restrooms and shade at today's fair | 186 to 192 | 8 of 10 |
-| 17. Overcharging and hard that bite again | 193 to 199 | 10 of 10 |
+| 17. Overcharging and hard that bite again | 193 to 200 | 11 of 11 |
 
 Dollar figures come from the model. Only the "real anchor" column and the constants marked ANCHOR in `src/tunables.ts` are real-world numbers.
 
@@ -5121,7 +5121,7 @@ The second Saturday by itself, the balanced manager on standard, 300 seeds. He h
 
 One rule, `balance.levelsAgain`, off in every older run and part of the game's rules. It changes no rule of the fair, only some numbers of the levels standard and hard, which are in `levelsAgain` in `src/tunables.ts`. Easy is as it was. The reasons are in `design/balance/addendum-17-hard-again.md`.
 
-### Targets 193 to 199
+### Targets 193 to 200
 
 | id | target | goal | measured | result |
 |---|---|---|---|---|
@@ -5135,8 +5135,9 @@ One rule, `balance.levelsAgain`, off in every older run and part of the game's r
 | 197 | Standard at the run-down fair, six seasons of the four managers who do not overcharge | nothing changes | 0 of 160 runs changed | hit |
 | 198 | Easy, six seasons of every manager at both fairs | nothing changes | 0 of 400 runs changed | hit |
 | 199 | Three seasons without the rule against the code from before it, every manager and level at both fairs, five seeds each | nothing changes | 0 of 30 groups of runs changed | hit |
+| 200 | Hard against standard, run-down fair: how often the lender ends the balanced manager's run. Takes the place of goal 117, and so of row 151 | four to six times as often as on standard, about five, and in at most 35% of runs | 25.6% against 5.1%, 5.0 times, where it was 17.1% against 5.1%, 3.4 times | hit |
 
-All 10 hit.
+All 11 hit.
 
 ### The numbers
 

@@ -1109,4 +1109,4 @@ Easy has none. So on standard the extra slope of K2 is `overcharge.steeper x 1.2
 137 the numbers, 138 the managers over ten seasons, 139 overcharging at the run-down fair on standard, on the twelve forecast fairs and on more seeds, 140 overcharging on hard in a first season, 141 the goals of Addenda 12 and 13 again. `node src/runners/addendum17.ts` runs only these and puts them into `results/`, in pieces that its first lines explain. Run it after `addendum16.ts`, never before.
 
 ### Extra targets
-193 is the forecast and the loss of about $1.0M, 194 a tenth over on hard, 195 how hard hard is, 196 to 198 what stays as it was, 199 the older runs. Table 141 has no rows in `targets.csv`. The goals are part 6 of the long test.
+193 is the forecast and the loss of about $1.0M, 194 a tenth over on hard, 195 how hard hard is, 196 to 198 what stays as it was, 199 the older runs, 200 hard against standard, which takes the place of 117 and 151: the designer set it to about five times on January 1, 2027. Table 141 has no rows in `targets.csv`. The goals are part 6 of the long test.

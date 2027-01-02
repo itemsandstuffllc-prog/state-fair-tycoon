@@ -483,7 +483,7 @@ export function checkStallTargets(m: Record<string, number>): Target[] {
   return out;
 }
 
-/** Targets 193 to 199, Addendum 17: the designer's answers of December 31, 2026 about overcharging and hard. The older goals measured again are a result table of their own (141) and no rows here. */
+/** Targets 193 to 200, Addendum 17: the designer's answers of December 31, 2026 and January 1, 2027 about overcharging and hard. The older goals measured again are a result table of their own (141) and no rows here. */
 export function checkLevelsAgainTargets(m: Record<string, number>): Target[] {
   const { out, num, usd, mil, pct, rule } = checker(m), v = (k: string) => m[k]!, k0 = (x: number) => usd(Math.round(x / 1000) * 1000, 0), both = ['rd', 'td'] as const;
   const last = (place: string, level: string, f: string, say: (x: number) => string) => `${say(v(`la_${place}_${level}_balanced_on_${f}`))}, where it was ${say(v(`la_${place}_${level}_balanced_off_${f}`))}`;
@@ -501,6 +501,8 @@ export function checkLevelsAgainTargets(m: Record<string, number>): Target[] {
   rule('197', 'Standard at the run-down fair, six seasons of the four managers who do not overcharge', 'nothing changes', `${num(v('lx_honest_changed'))} of ${num(v('lx_honest'))} runs changed`, v('lx_honest_changed') === 0);
   rule('198', 'Easy, six seasons of every manager at both fairs', 'nothing changes', `${num(v('lx_easy_changed'))} of ${num(v('lx_easy'))} runs changed`, v('lx_easy_changed') === 0);
   rule('199', 'Three seasons without the rule against the code from before it, every manager and level at both fairs, five seeds each', 'nothing changes', `${num(v('lx_moved'))} of ${num(v('lx_prints'))} groups of runs changed`, v('lx_moved') === 0);
+  const often = (rules: string) => { const [hard, standard] = ['hard', 'standard'].map((l) => v(`la_rd_${l}_balanced_${rules}_end`)) as [number, number]; return { hard, more: hard / Math.max(1e-9, standard), say: `${pct(hard)} against ${pct(standard)}, ${num(hard / Math.max(1e-9, standard), 1)} times` }; }, now = often('on');
+  rule('200', "Hard against standard, run-down fair: how often the lender ends the balanced manager's run. Takes the place of goal 117, and so of row 151", 'four to six times as often as on standard, about five, and in at most 35% of runs', `${now.say}, where it was ${often('off').say}`, now.more >= 4 && now.more <= 6 && now.hard <= 0.35);
   return out;
 }
 
