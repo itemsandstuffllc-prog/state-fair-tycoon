@@ -61,7 +61,7 @@
     "coats": { "cow": ["#f4efe6", "#a5623c", "#4a4340", "#d8b48a"], "horse": ["#7a4a2c", "#4b3226", "#a8713f", "#d9cfc0"], "pig": ["#eeb0a4", "#e6a093", "#6b5a55", "#d9b9a4"], "sheep": ["#f3eee2", "#e6dfcf", "#fbf7ee"], "goat": ["#b98558", "#f0e8da", "#7a6350", "#d2a878"], "donkey": ["#8f877e", "#a39a8e", "#77695c"], "chicken": ["#f6f1e6", "#b5713c", "#8a5230"], "duck": ["#f7f3ea", "#a08a6c"], "goose": ["#f7f4ec", "#a9a39a"] },
     "colors": { "trim": "#f3ecdd", "door": "#7f2d22", "rail": "#e9e2d2", "straw": "#c9a655", "strawLight": "#dcbf70", "strawDark": "#b08f45", "dirt": "#a98c62", "aisle": "#b9b09c", "trough": "#8b9094", "dark": "#33363d" }
   },
-  "far": { "animals": 200, "animalShadows": 130 },
+  "far": { "animals": 200, "animalShadows": 130, "local": 25 },
   "air": {
     "fill": { "day": "#b4cdea", "night": "#4a6690", "dayPower": 0.42, "nightPower": 0.2 },
     "haze": { "day": "#c9d6d2", "night": "#22344c", "most": 0.42, "from": 30, "over": 46, "near": 0.05, "far": 1.15 }
@@ -71,7 +71,10 @@
     "face": "#1a1b1f", "ink": "#f6bb3e", "rim": "#c8402f", "bulb": "#ffe3a0", "spacing": 0.44, "size": 0.2, "deep": 0.5,
     "tower": { "wide": 6, "high": 3.6, "y": 36.4 }, "slide": { "wide": 11.4, "high": 2.8, "over": 4.6, "ahead": 1.2 }
   },
-  "lamps": { "every": 30, "side": 6.2, "street": 14, "high": 4.6, "reach": 12 },
+  "lamps": {
+    "every": 30, "side": 6.2, "street": 14, "high": 4.6, "reach": 11,
+    "pools": { "lamp": 1.5, "booth": [9, 1], "gate": [20, 1], "wall": [10, 0.6], "ride": { "over": 1.25, "power": 2.4, "colors": [[1, 0.62, 0.28], [1, 0.57, 0.36], [1, 0.66, 0.32]] } }
+  },
   "roofs": {
     "seam": { "every": 2.6, "wide": 0.14, "ink": "#3c434a", "share": 0.34 },
     "cap": { "wide": 0.7, "piece": 6 },

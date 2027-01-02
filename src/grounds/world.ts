@@ -146,6 +146,8 @@ export class World {
   private trod = 0;
   /** What only Ultra draws, from the first time that it is asked for. */
   private deep: Deep | null = null;
+  /** Things that stand at a few spots only, with those spots. They are left out of the picture while none of them is near it, so that the rest of the fair costs no draw call for them. */
+  private readonly local: { mesh: Object3D; at: readonly { x: number; z: number }[] }[] = [];
   /** The ponds: where each is and how far it reaches. */
   private readonly ponds: readonly { x: number; z: number; size: number }[];
   private readonly ground: Mesh;
@@ -306,11 +308,11 @@ export class World {
     this.markBase = this.markers.map((m) => m.y);
     this.marks = this.copy(COPIES.marker(), glow, this.markers.map((m, i): Copy => ({ x: m.at[0], y: m.y, z: m.at[1], turn: 0, ...(i < named.length ? { color: STYLE.markerColor } : { color: mark, scale: markSize }) })), false);
     const strips = stripMaterial();
-    this.movers = new Movers(map, rides, strips);
-    this.strips = new Mesh(stripGeometry(standingLights(map, rides)), strips);
-    this.strips.frustumCulled = false;
+    this.movers = new Movers(map, rides, strips, scene.worn);
+    this.strips = new Mesh(stripGeometry(standingLights(map, rides), scene.worn), strips);
     this.play = new StallPlay(stalls);
     this.scene.add(...this.play.meshes, ...this.movers.meshes, ...this.movers.lights, this.strips);
+    if (this.movers.wheels) this.local.push(this.movers.wheels);
     this.pose(0);
 
     const burning = lamps.filter((_, i) => !dark.has(i));
@@ -425,6 +427,7 @@ export class World {
     this.fill = { kit, large: plain.solid.triangles * 3, medium: [plain, fine].reduce((n, p) => n + p.solid.triangles + p.glow.triangles + p.glass.triangles, 0) * 3, ground, lawns: this.add([lawns], turf, false, [{ surface: SURFACE.grass, model: lawns }]) };
     this.cooling = new Cooling(fill.cool, worn);
     this.scene.add(this.cooling.tents, this.cooling.mist);
+    this.local.push({ mesh: this.cooling.tents, at: fill.cool });
     this.shine([...fillLights(fill, worn), ...(more ? garlandLights(more, worn) : [])]);
     this.shadow = { x: Infinity, z: 0, reach: 0 };
     this.level();
@@ -465,6 +468,7 @@ export class World {
     mesh.castShadow = mesh.receiveShadow = words.receiveShadow = true;
     mesh.frustumCulled = words.frustumCulled = false;
     this.scene.add(mesh, words);
+    this.local.push({ mesh, at: [...rails.flatMap((r) => r.panels.map(([[x, z]]) => ({ x, z }))), ...booths] }, { mesh: words, at: booths });
     this.glowBy([kit.glow], [kit.signs]);
     // The bulbs of the booths light the ground round them.
     const { reach, power, color } = MIDWAY.booths.light;
@@ -689,6 +693,8 @@ export class World {
     this.signs.geometry.setDrawRange(0, this.shown > 0 && view.height < STANDS.card.near ? Infinity : this.signs.plain);
     this.crowns.show(seenBy(view, screen, s), this.shown > 1);
     this.lightStages();
+    const around = seenBy(view, screen, s);
+    for (const { mesh, at } of this.local) mesh.visible = at.some((p) => inView(around, p, STYLE.far.local));
     const start = performance.now();
     this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds, this.seconds);
     this.peopleTime = performance.now() - start;

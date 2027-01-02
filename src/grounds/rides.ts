@@ -22,6 +22,9 @@ export function gameTent(m: Model, x: number, [main, second]: readonly [string, 
   m.at(x, 0, 0, Math.PI / 4, () => m.round(4.2, 0, 2.6, 0, 3, 0, [main, second], 8));
 }
 
+/** The funhouse: how wide it is, where its walls stand in front and behind, how high they and the ridge of its roof are, and how far the roof reaches over them, in metres. */
+export const FUNHOUSE = { wide: 14, front: 2, back: -4, wall: 6, ridge: 8.6, over: 0.5 } as const;
+
 /** The part of each ride that stands still, round the ride's own middle. */
 const BASES: Record<string, (p: Parts, i: number) => void> = {
   wheel: (p) => { for (const z of [-1.6, 1.6]) for (const x of [-7, 7]) p.solid.bar([x, 0, z * 2], [0, HUB.wheel, z * 1.25], 0.7, '#f4efe2'); p.solid.box(16, 0.8, 9, 0, 0, 0, BASE); },
@@ -40,8 +43,20 @@ const BASES: Record<string, (p: Parts, i: number) => void> = {
     for (let k = 0; k < 28; k++) { const t = (k / 28) * TURN; p.glow.box(0.4, 0.4, 0.4, Math.cos(t) * 9.3, HUB.loop + Math.sin(t) * 9.3, 1.3, k % 2 ? '#b98cff' : '#6be0d0'); }
     for (const x of [-8, 8]) p.solid.bar([x, 0, 0], [x * 0.75, 6, 0], 0.8, '#c8402f');
   },
-  funhouse: (p) => {
-    p.solid.box(14, 6, 6, 0, 0, -1, '#7b5aa0', '#a9a3b5'); p.solid.box(15, 3, 0.6, 0, 5, 2.3, '#e0a92e'); p.solid.box(4, 3.4, 0.3, -3, 0, 2.1, '#23262b');
+  funhouse: (p, i) => {
+    const m = p.solid, H = FUNHOUSE, half = H.wide / 2, [roof, pale] = STRIPES[(i + 1) % 5]!, parts = 14;
+    m.box(H.wide, H.wall, H.front - H.back, 0, 0, (H.front + H.back) / 2, '#7b5aa0');
+    // A striped roof with its ridge along the front, and gables under both its ends.
+    const mid = (H.front + H.back) / 2, edge = half + H.over, foot = H.wall - 0.25, high = H.ridge + 0.1, a = H.back - H.over, b = H.front;
+    for (let k = 0; k < parts; k++) { const u = -edge + (2 * edge * k) / parts, v = u + (2 * edge) / parts, c = k % 2 ? roof : pale; m.quad([u, foot, b], [v, foot, b], [v, high, mid], [u, high, mid], c); m.quad([v, foot, a], [u, foot, a], [u, high, mid], [v, high, mid], c); }
+    for (const s of [-1, 1]) { const x = s * half, [q, r] = s > 0 ? [H.front, H.back] : [H.back, H.front]; m.tri([x, H.wall, q], [x, H.wall, r], [x, H.ridge, mid], '#e0a92e'); }
+    // A small round tower with a pointed hat at each corner behind, inside the ground that the crowd keeps off.
+    for (const s of [-1, 1]) { const x = s * (half - 0.45), z = H.back + 0.8; m.round(0.95, 0.95, 7.4, x, 0, z, [pale, roof], 8); m.round(1.35, 0, 2.2, x, 7.4, z, '#e0a92e', 8); m.ball(0.3, x, 9.7, z, '#c8402f'); }
+    // Diamonds all over the walls that have no door, and a sun on the one behind.
+    const diamonds = (wide: number): void => { const n = Math.floor(wide / 1.9); for (let k = 0; k < n; k++) for (let row = 0; row < 3; row++) { const x = (k - (n - 1) / 2) * 1.9, y = 1.25 + row * 1.75; m.quad([x - 0.8, y, 0], [x, y - 0.8, 0], [x + 0.8, y, 0], [x, y + 0.8, 0], STRIPES[(k + row * 2) % 5]![(k + row) % 2]!); } };
+    m.at(0, 0, H.back - 0.06, Math.PI, () => { diamonds(H.wide - 2); for (let k = 0; k < 24; k++) { const t = (k / 24) * TURN, u = ((k + 1) / 24) * TURN, r = k % 2 ? 2.5 : 2.1; m.tri([0, 3.1, 0.06], [Math.cos(t) * r, 3.1 + Math.sin(t) * r, 0.06], [Math.cos(u) * r, 3.1 + Math.sin(u) * r, 0.06], k % 4 < 2 ? '#e0a92e' : '#c8402f'); } });
+    for (const s of [-1, 1]) m.at(s * (half + 0.06), 0, mid, (s * Math.PI) / 2, () => diamonds(H.front - H.back - 1));
+    p.solid.box(15, 3, 0.6, 0, 5, 2.3, '#e0a92e'); p.solid.box(4, 3.4, 0.3, -3, 0, 2.1, '#23262b');
     for (let k = 0; k < 5; k++) p.solid.box(1.8, 1.8, 0.2, -5.6 + k * 2.8, 5.6, 2.7, STRIPES[k]![0]);
   },
   // Three game tents side by side.
