@@ -261,7 +261,7 @@ describe('what it costs and when it is shown', () => {
   const drawn = ({ fill, worn }: typeof today) => { const plain = newParts(), fine = newParts(); drawFillPlain(plain, fill, worn); drawFillFine(fine, fill, worn); return { plain, fine, trees: fillTrees(fill, worn), path: pathLayer(fill, worn).model }; };
   it('stays inside the budget, in five draw calls: the last two are the grass on the lawns with a kerb and the names on the tents', () => {
     for (const f of both) { const { plain, fine, trees, path } = drawn(f); expect(fine.glass.triangles + fine.signs.triangles + fine.cover.triangles).toBe(0); expect(plain.solid.triangles + fine.solid.triangles + fine.glow.triangles + path.triangles + trees.length * 100).toBeLessThan(175_000); expect(plain.solid.triangles).toBeLessThan(60_000); }
-    const dress = worldCode.slice(worldCode.indexOf('  dress('), worldCode.indexOf('  /** Puts in what waits')); expect(dress.match(/new Mesh\(|this\.copy\(|this\.add\(/g)).toHaveLength(5);
+    const dress = worldCode.slice(worldCode.indexOf('  dress('), worldCode.indexOf('  /** Puts in what waits')); expect(dress.match(/new Mesh\(|this\.copy\(|this\.add\(|this\.names\(/g)).toHaveLength(5);
   });
   it('shows at low what the crowd walks round, and the rest from medium up', () => {
     const level = worldCode.slice(worldCode.indexOf('  private level()'), worldCode.indexOf('  /** Turns one of the switches'));

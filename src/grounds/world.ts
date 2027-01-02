@@ -1,4 +1,4 @@
-import { BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, Object3D, OrthographicCamera, PCFShadowMap, Points, RedFormat, RepeatWrapping, SRGBColorSpace, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three';
+import { BufferGeometry, Color, DataTexture, DirectionalLight, HemisphereLight, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, Object3D, OrthographicCamera, PCFShadowMap, Points, RedFormat, RepeatWrapping, SRGBColorSpace, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three';
 import type { Material } from 'three';
 import { coversOf, dryInto } from '../crowd/cover.ts';
 import { solidsOf } from '../crowd/ground.ts';
@@ -269,8 +269,10 @@ export class World {
     this.ponds = map.water.map((w) => { const xs = w.polygon.map((p) => p[0]), zs = w.polygon.map((p) => p[1]); return { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, size: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 }; });
     const solid = this.solid = material('solid', { wet: true, paint: 'still' }), glow = material('glow');
     // The sign on the drop ride stands higher than anything else.
-    const low = this.add([parts.solid], solid).customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1), works = new Mesh(kitGeometry(still, close), material('mixed', { paint: 'moving' }));
+    const low = this.add([parts.solid], solid).customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1), works = new InstancedMesh(kitGeometry(still, close), material('mixed', { paint: 'moving' }), 1);
     Object.assign(works, { castShadow: true, receiveShadow: true, frustumCulled: false, customDepthMaterial: low });
+    // One copy, so that it takes the same shader as the rides' moving parts.
+    works.setMatrixAt(0, new Matrix4());
     this.scene.add(works);
     this.forms.push({ geometry: works.geometry, plain: cornersOf(still) });
     this.roofs = new StageRoofs(roofedStages(map), parts.cover);
@@ -284,9 +286,10 @@ export class World {
     const kit = newParts(), small = newParts();
     drawStands(kit, stands, map.signs?.stands, gradeOf, onLot, EMPTY_LOT, small);
     drawMats(kit, stands, gradeOf);
-    // The names on the cloth of the booths come last and have no glow.
-    const boards = kit.signs.colors.length;
-    drawBooths(kit, booths, gradeOf, stands.length, { old: scene.worn, small });
+    // The names of the booths have a picture of their own: one for all would be more than a phone can hold.
+    const wares = { ...kit, signs: newParts().signs };
+    drawBooths(wares, booths, gradeOf, stands.length, { old: scene.worn, small });
+    this.local.push({ mesh: this.names(wares.signs, MARKET.sign.lit, touch), at: booths });
     const row = new Mesh(kitGeometry(kit, small), material('mixed', { paint: 'still' }));
     this.stands = { kit: row.geometry, plain: (kit.solid.triangles + kit.glow.triangles + kit.glass.triangles) * 3 };
     this.shutters = { mesh: this.copy(shutterShape(), solid, stands, false), each: shuttersOf(stands, gradeOf) };
@@ -295,18 +298,16 @@ export class World {
     row.frustumCulled = false;
     this.scene.add(row);
     // Every lettered sign shares one picture.
-    const cloth = parts.signs.colors.length + boards;
     parts.signs.points.push(...kit.signs.points);
     parts.signs.colors.push(...kit.signs.colors);
     const unnumbered = parts.signs.colors.length;
     // The cards on the lots come after this and have no glow.
-    this.unlit = { bulbs: [parts.glow, kit.glow, small.glow], signs: [{ points: parts.signs.points.slice(0, cloth * 3), colors: parts.signs.colors.slice(0, cloth) }] };
+    this.unlit = { bulbs: [parts.glow, kit.glow, small.glow], signs: [{ points: parts.signs.points.slice(), colors: parts.signs.colors.slice() }] };
     this.vents = stands.map((s, i) => { const grade = gradeOf(i); return grade === null ? null : ventOf(s, i, grade); });
     drawLotCards(parts, lotsOf(map, gradeOf));
     const { geometry, texture: painted } = signSheet(parts.signs, touch, this.renderer.capabilities.getMaxAnisotropy()), signs = new Mesh(geometry, signMaterial(painted));
     this.signs = { geometry, plain: unnumbered };
     lightBoards(geometry, games[0]!, games[1]!);
-    lightBoards(geometry, cloth, unnumbered, MARKET.sign.lit);
     // The boards behind the words are solid and cast the shadow.
     signs.receiveShadow = true;
     signs.frustumCulled = false;
@@ -369,6 +370,15 @@ export class World {
 
   /** Has the graphics card make all its programs at once, beside the rest of the opening, rather than one after another at the first picture. */
   warm(): void { this.renderer.compile(this.scene, this.camera); }
+
+  /** Names on cloth, as a mesh with a picture of their own. They are lit by what is round them, and less than a board. */
+  private names(signs: Model, lit: number, small = false): Mesh {
+    const { geometry, texture } = signSheet(signs, small, this.renderer.capabilities.getMaxAnisotropy()), mesh = new Mesh(geometry, signMaterial(texture));
+    lightBoards(geometry, 0, signs.colors.length, lit);
+    Object.assign(mesh, { receiveShadow: true, frustumCulled: false });
+    this.scene.add(mesh);
+    return mesh;
+  }
 
   private add(models: readonly Model[], m: Material, casts = true, layers?: Parameters<typeof geometryOf>[1]): Mesh {
     const mesh = new Mesh(geometryOf(models, layers), m);
@@ -456,12 +466,7 @@ export class World {
     this.fill = { kit, large: plain.solid.triangles * 3, medium: [plain, fine].reduce((n, p) => n + p.solid.triangles + p.glow.triangles + p.glass.triangles, 0) * 3, ground, lawns: this.add([grass], turf, false, [{ surface: SURFACE.grass, model: grass }]) };
     this.cooling = new Cooling(fill.cool, worn);
     this.scene.add(this.cooling.tents, this.cooling.mist);
-    // The names on the game tents, which hang or are printed on the cloth.
-    const { geometry, texture } = signSheet(plain.signs, false, this.renderer.capabilities.getMaxAnisotropy()), names = new Mesh(geometry, signMaterial(texture));
-    lightBoards(geometry, 0, plain.signs.colors.length, LOOKS.tents.lit);
-    Object.assign(names, { receiveShadow: true, frustumCulled: false });
-    this.scene.add(names);
-    this.local.push({ mesh: this.cooling.tents, at: fill.cool }, { mesh: names, at: fill.tents });
+    this.local.push({ mesh: this.cooling.tents, at: fill.cool }, { mesh: this.names(plain.signs, LOOKS.tents.lit), at: fill.tents });
     this.shine([...fillLights(fill, worn), ...(more ? garlandLights(more, worn) : []), ...lit.map((at) => ({ at, reach: walks.reach, power: walks.power, color: [1, 0.72, 0.36] as const }))]);
     this.shadow = { x: Infinity, z: 0, reach: 0 };
     this.level();

@@ -9,9 +9,10 @@ import { drawNames, inkOn, nameOf, wayOf } from '../../../src/grounds/market-nam
 import { MARKET, drawBooth, drawBooths, marketPlan, numbered } from '../../../src/grounds/market.ts';
 import { LOOKS } from '../../../src/grounds/ride-parts.ts';
 import { dressTent, gameTent, nameTent, tentLook } from '../../../src/grounds/rides.ts';
-import { linesOf, paintsOf, spotsOf } from '../../../src/grounds/signs.ts';
+import { linesOf, packSigns, paintsOf, spotsOf } from '../../../src/grounds/signs.ts';
 import type { SignPaint } from '../../../src/grounds/signs.ts';
 import { plainGrade } from '../../../src/grounds/stands.ts';
+import { STYLE } from '../../../src/grounds/style.ts';
 import worldCode from '../../../src/grounds/world.ts?raw';
 import { closedNames, findNames, nameKeys } from '../../../tools/map/real-names.ts';
 import { map } from '../crowd/grounds.ts';
@@ -65,10 +66,10 @@ describe('the game tents', () => {
 });
 
 describe('what the names cost', () => {
-  it('is one more draw call between the rides and none in the market, and cloth glows less than a lit board', () => {
-    expect(worldCode).toContain('lightBoards(geometry, cloth, unnumbered, MARKET.sign.lit);'); expect(worldCode).toContain('signs: [{ points: parts.signs.points.slice(0, cloth * 3), colors: parts.signs.colors.slice(0, cloth) }]'); expect(MARKET.sign.lit).toBeLessThan(0.5);
-    const dress = worldCode.slice(worldCode.indexOf('  dress('), worldCode.indexOf('  /** Shows the cooling stations')); expect(dress.match(/signSheet\(/g)).toHaveLength(1);
+  it('is one draw call in the market and one between the rides, drawn only where they are in view, and cloth glows less than a lit board', () => {
+    expect(worldCode.match(/this\.names\(/g)).toHaveLength(2); expect(worldCode).toContain('{ mesh: this.names(wares.signs, MARKET.sign.lit, touch), at: booths }'); expect(worldCode).toContain('{ mesh: this.names(plain.signs, LOOKS.tents.lit), at: fill.tents }'); expect(Math.max(MARKET.sign.lit, LOOKS.tents.lit)).toBeLessThanOrEqual(0.5);
   });
+  it('fits the names of all booths into half the picture that the signs of the stands have, as a phone holds no larger one', () => { for (const old of [false, true]) { const p = drawn((q) => drawBooths(q, booths, plainGrade, 0, { old })); expect(packSigns(read(p).map((s) => s.aspect), STYLE.signs.width, STYLE.signs.high).height).toBeLessThanOrEqual(2048); } });
   it('keeps the small things of a booth apart, so that only a close view has them', () => { const p = newParts(), small = newParts(); drawBooths(p, booths, plainGrade, 0, { small }); expect(small.solid.triangles).toBeGreaterThan(booths.length * 50); expect(small.signs.triangles).toBe(0); expect(small.solid.triangles).toBeLessThan(60_000);
     // Each lies on its own booth, and not all in one heap.
     for (const b of booths) expect(small.solid.points.some((x, i) => i % 3 === 0 && Math.abs(x - b.x) < 2.3 && Math.abs(small.solid.points[i + 2]! - b.z) < 2.3)).toBe(true);

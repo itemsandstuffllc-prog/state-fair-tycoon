@@ -34,7 +34,7 @@ export function drawNames(p: Parts, way: string, { goods, nth, roof, main, secon
   const text = nameOf(goods, nth), logo = goods as Logo, { wide: w, eave, rise, ridge } = roof, m = p.solid, faded = (c: string): string => (old ? mixColors(c, data.colors.faded, 0.3) : c), ink = faded(inkOn(main)), long = Math.hypot(w, rise), lift: Point = [(S.lift * w) / long, (S.lift * rise) / long], gable = ridge === w;
   /** A spot on one of the four slopes, drawn with that slope in front: how far across and, as a share, how far up. */
   const reach = (q: number): number => (q % 2 ? ridge : 0), half = (q: number, up: number): number => (q % 2 ? w * (1 - up) : w + (ridge - w) * up), on = (q: number, u: number, up: number): Vec => [u, eave + rise * up + lift[0]!, w + (reach(q) - w) * up + lift[1]!];
-  const lay = (q: number, x: number, wide: number, low: number, high: number, paint: { lines: number; logo?: Logo }): void => signQuad(p.signs, on(q, x - wide / 2, low), on(q, x + wide / 2, low), on(q, x + wide / 2, high), on(q, x - wide / 2, high), { text, ink, ground: null, aspect: wide / ((high - low) * long), ...paint });
+  const lay = (q: number, x: number, wide: number, low: number, high: number, paint: { lines: number; logo?: Logo }): void => signQuad(p.signs, on(q, x - wide / 2, low), on(q, x + wide / 2, low), on(q, x + wide / 2, high), on(q, x - wide / 2, high), { text: paint.logo ? ' ' : text, ink, ground: null, aspect: wide / ((high - low) * long), ...paint });
   const slopes = (gable ? [0, 2] : [0, 1, 2, 3]).filter((q) => !(roof.droop && (q === 2 || q === 3)));
   if (way === 'print') for (const q of slopes) place(p, 0, 0, 0, (q * Math.PI) / 2, () => { const high = gable ? 0.62 : 0.45, wide = Math.min(half(q, high) * 1.94, 2.9); lay(q, 0, wide, 0.05, high, { lines: 2 }); const size = gable ? 0.6 : 0.5; lay(q, 0, size, high + 0.03, high + 0.03 + size / long, { lines: 0, logo }); });
   if (way === 'pattern') for (const q of slopes) place(p, 0, 0, 0, (q * Math.PI) / 2, () => { [0.04, 0.3, 0.56].forEach((up, row) => { const size = 0.46, top = up + size / long, room = half(q, top) * 2 - 0.08, n = Math.floor(room / (size * 1.2)) - (gable ? row % 2 : 0); if (top < 1) for (let k = 0; k < n; k++) lay(q, (k - (n - 1) / 2) * size * 1.32, size, up, top, { lines: 0, logo }); }); });
@@ -54,7 +54,7 @@ export function drawNames(p: Parts, way: string, { goods, nth, roof, main, secon
       flat(m, ring.map(([u, v]): Point => [u * f, v]), [0, 0, deep], main);
       // The name runs up the flag, with the mark over it.
       signQuad(p.signs, [b, low + 0.2, deep + 0.012], [b, high - 0.72, deep + 0.012], [a, high - 0.72, deep + 0.012], [a, low + 0.2, deep + 0.012], { text, ink, ground: null, aspect: (high - low - 0.92) / (b - a), lines: 1 });
-      const r = 0.25, c = f * (x - side * 0.3); signQuad(p.signs, [c - r, high - 0.66, deep + 0.012], [c + r, high - 0.66, deep + 0.012], [c + r, high - 0.16, deep + 0.012], [c - r, high - 0.16, deep + 0.012], { text, ink, ground: null, aspect: 1, lines: 0, logo });
+      const r = 0.25, c = f * (x - side * 0.3); signQuad(p.signs, [c - r, high - 0.66, deep + 0.012], [c + r, high - 0.66, deep + 0.012], [c + r, high - 0.16, deep + 0.012], [c - r, high - 0.16, deep + 0.012], { text: ' ', ink, ground: null, aspect: 1, lines: 0, logo });
     });
   }
 }
