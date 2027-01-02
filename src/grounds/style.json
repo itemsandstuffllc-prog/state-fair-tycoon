@@ -1,5 +1,5 @@
 {
-  "camera": { "pitch": 40, "heading": 28, "closest": 24, "zoomStep": 1.5, "edge": 0.2, "home": { "height": 112, "turn": 2, "ahead": -16 } },
+  "camera": { "pitch": 40, "heading": 28, "closest": 24, "zoomStep": 1.5, "edge": 0.2, "home": { "turn": 2, "wide": { "height": 160, "spot": [0.42, 0.78] }, "tall": { "height": 220, "spot": [0.44, 0.565] }, "panel": 366 } },
   "zoneColors": ["#d98a4e", "#e6c04a", "#b87fc0", "#6fae7a", "#5fa9b8", "#b5865a", "#cf6f6a"],
   "ground": {
     "grass": "#ffffff", "outside": "#c9d2b4", "zoneTint": 0.42, "apron": "#a9a08e", "path": "#b3a88f", "street": "#77756f", "streetLine": "#d8cf9a", "asphalt": "#8d8980",
@@ -46,7 +46,7 @@
   "services": { "room": 7, "band": "#2f66a3", "mark": "#6fb3e0", "markSize": 0.62 },
   "plot": { "wide": 60, "deep": 90, "apart": 10 },
   "booths": { "colors": ["#c8402f", "#e0a92e", "#2f7f86", "#d8683a", "#7b5aa0", "#3f8a55", "#d65f8a", "#3a72a8"] },
-  "trees": { "woods": { "zone": "painted-pony-district", "polygon": 1, "gap": 7.6 }, "park": { "zone": "painted-pony-district", "polygon": 0, "gap": 15 }, "square": { "zone": "clocktower-square-district", "polygon": 0, "gap": 24 }, "pathEvery": 19, "pathSide": 9, "pathGap": 3, "liftSide": 11, "outsideEvery": 48, "edge": 220 },
+  "trees": { "woods": { "zone": "painted-pony-district", "polygon": 1, "gap": 7.6 }, "park": { "zone": "painted-pony-district", "polygon": 0, "gap": 15 }, "square": { "zone": "clocktower-square-district", "polygon": 0, "gap": 24 }, "gate": { "zone": "gate-plaza", "polygon": 0, "seed": 612, "gap": 11, "tries": 5000, "room": 0.9, "off": 7.5, "wall": 6, "least": 2.4, "scale": [0.95, 1.7], "worn": 0.5, "tints": ["#ffffff", "#e2efb0", "#c4dba4", "#f2e3a0", "#b9d0a8"] }, "pathEvery": 19, "pathSide": 9, "pathGap": 3, "liftSide": 11, "outsideEvery": 48, "edge": 220 },
   "restroom": {
     "hut": { "wide": 7.2, "deep": 4.4, "high": 2.75 }, "building": { "margin": 0.5, "front": 1.8, "high": 3.2 },
     "brick": "#a0614a", "block": "#e4dcc8", "line": "#cfc6b0", "roof": "#55786a", "seam": "#476659", "trim": "#f3eee0", "frame": "#3f6a5c", "dark": "#23262b", "sign": "#24507a", "ink": "#fdf6e3", "vent": "#a9adb0",

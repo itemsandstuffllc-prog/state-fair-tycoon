@@ -80,7 +80,12 @@
   <button type="button" data-do="in" aria-label="Zoom in" title="Zoom in (+)">+</button>
 </div>
 <div id="fair-day"></div>
-<p id="notice" class="card" role="status">Laying out the grounds.</p>
+<p id="notice" class="card" role="status" hidden></p>
+<!-- The picture of the front page stays up until the grounds are ready. -->
+<div id="wait">
+  <picture><source media="(max-width: 52rem)" srcset="./src/front/gate-night-tall.webp"><img src="./src/front/gate-night.webp" alt="" width="2400" height="1350"></picture>
+  <p role="status">Setting up the fair. It takes a few seconds.</p>
+</div>
 <dialog id="credits" class="card" aria-labelledby="credits-title">
   <h2 id="credits-title">Credits</h2>
   <p>These parts of the game were made by other people.</p>

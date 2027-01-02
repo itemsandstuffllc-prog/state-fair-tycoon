@@ -47,6 +47,8 @@ import { FURNISH } from './furnish.ts';
 import type { Hung, Prop, Things } from './furnish.ts';
 import { Model } from './model.ts';
 import { Movers } from './movers.ts';
+import { ParkedCars } from './parked.ts';
+import type { Stall } from './parked.ts';
 import { Particles, confettiAt, dusty, plumeOf, ventOf } from './particles.ts';
 import { animalsIn } from './pens.ts';
 import type { AnimalSetting } from './pens.ts';
@@ -144,6 +146,8 @@ export class World {
   private readonly shutters: { mesh: InstancedMesh; each: readonly (Shutter | null)[] };
   /** The second of the last picture, for the dust that rises between two. */
   private trod = 0;
+  /** What stands on the car parks. */
+  private parked: ParkedCars | null = null;
   /** What only Ultra draws, from the first time that it is asked for. */
   private deep: Deep | null = null;
   /** Things that stand at a few spots only, with those spots. They are left out of the picture while none of them is near it, so that the rest of the fair costs no draw call for them. */
@@ -400,7 +404,7 @@ export class World {
   }
 
   /** Puts up the scenery between the rides. Every level shows what the crowd walks round, in its plain form, and the trees; medium and high show the rest of it and the paths. The page calls it once, after the fences. */
-  dress(fill: Fill, cuts: readonly (readonly [Point, Point])[] = [], more?: Garlands): void {
+  dress(fill: Fill, cuts: readonly (readonly [Point, Point])[] = [], more?: Garlands, lawns: readonly Copy[] = []): void {
     const plain = newParts(), fine = newParts(), { worn } = this.scenery, paths = pathLayer(fill, worn);
     drawFillPlain(plain, fill, worn);
     // Grass without a kerb is part of the ground itself, and the lawns with one get the same grass on top.
@@ -408,14 +412,14 @@ export class World {
     sow(this.map, shared.wear.value!.image.data as Uint8Array, fill, cuts, worn); shared.wear.value!.needsUpdate = true;
     const high = newParts();
     if (more) drawGarlands(high, more, worn);
-    const lawns = new Model(), { high: kerb, wide } = FILL.kerb, turf = material('ground');
-    for (const { x, z, r } of fill.grass) lawns.sheet(Array.from({ length: 18 }, (_, k): Point => [x + Math.sin((k * Math.PI) / 9) * (r - wide * 0.8), z + Math.cos((k * Math.PI) / 9) * (r - wide * 0.8)]), kerb + 0.085, STYLE.ground.grass);
+    const grass = new Model(), { high: kerb, wide } = FILL.kerb, turf = material('ground');
+    for (const { x, z, r } of fill.grass) grass.sheet(Array.from({ length: 18 }, (_, k): Point => [x + Math.sin((k * Math.PI) / 9) * (r - wide * 0.8), z + Math.cos((k * Math.PI) / 9) * (r - wide * 0.8)]), kerb + 0.085, STYLE.ground.grass);
     turf.depthTest = turf.depthWrite = true;
     const kit = new Mesh(kitGeometry(plain, fine, high), material('mixed'));
     kit.castShadow = kit.receiveShadow = true;
     kit.frustumCulled = false;
     this.scene.add(kit);
-    const trees = fillTrees(fill, worn);
+    const trees = [...fillTrees(fill, worn), ...lawns];
     rounded(this.copy(COPIES.oak(), material('leaf'), trees).geometry);
     this.crowns.add(trees);
     this.beams.add(treeBeams(trees));
@@ -424,7 +428,7 @@ export class World {
     this.shineOn();
     const ground = this.add([paths.model], material('ground'), false, [paths]);
     ground.renderOrder = -1;
-    this.fill = { kit, large: plain.solid.triangles * 3, medium: [plain, fine].reduce((n, p) => n + p.solid.triangles + p.glow.triangles + p.glass.triangles, 0) * 3, ground, lawns: this.add([lawns], turf, false, [{ surface: SURFACE.grass, model: lawns }]) };
+    this.fill = { kit, large: plain.solid.triangles * 3, medium: [plain, fine].reduce((n, p) => n + p.solid.triangles + p.glow.triangles + p.glass.triangles, 0) * 3, ground, lawns: this.add([grass], turf, false, [{ surface: SURFACE.grass, model: grass }]) };
     this.cooling = new Cooling(fill.cool, worn);
     this.scene.add(this.cooling.tents, this.cooling.mist);
     this.local.push({ mesh: this.cooling.tents, at: fill.cool });
@@ -606,6 +610,12 @@ export class World {
   /** Lets confetti fall over the food street while the parade goes by, by the share of its hour that has gone, or not at all. */
   parade(share: number | null): void { this.particles.party(confettiAt(share)); }
 
+  /** How full the car parks are, from 0 to 1. */
+  full = 0;
+
+  /** Lets cars stand on these stalls. The page calls it once, with the rest of what waits for the network, since guests walk in through the lots. */
+  park(stalls: readonly Stall[]): void { this.parked = new ParkedCars(stalls, this.solid); this.scene.add(...this.parked.meshes); }
+
   /** Draws the closing show as it stands, with fewer points when asked. Nothing is made for it until there is one. */
   setShow(show: ClosingShow, few: boolean): void {
     if (!show.kind && !this.showLights) return;
@@ -694,6 +704,7 @@ export class World {
     this.crowns.show(seenBy(view, screen, s), this.shown > 1);
     this.lightStages();
     const around = seenBy(view, screen, s);
+    this.parked?.show(around, this.full, this.shown > 0);
     for (const { mesh, at } of this.local) mesh.visible = at.some((p) => inView(around, p, STYLE.far.local));
     const start = performance.now();
     this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds, this.seconds);

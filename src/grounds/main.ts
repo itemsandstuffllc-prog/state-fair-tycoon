@@ -25,12 +25,12 @@ import { RealPeople } from './realistic.ts';
 import { CROWD } from '../crowd/settings.ts';
 import { Ground, solidsOf } from '../crowd/ground.ts';
 import { Walks, zoneIndex } from '../crowd/walk.ts';
-import { clampView, easeView, groundAt, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
+import { clampView, easeView, groundAt, homeView, panView, pixelOf, readAddress, seenBy, turnView, zoomView } from './camera.ts';
 import type { Limits, Screen, View } from './camera.ts';
 import { mark, openChoices } from './choices.ts';
 import { SWITCHES, setUpSwitches } from './effects.ts';
 import { furnish, hang, standIn } from './furnish.ts';
-import { furnitureOf, wayOut, withPlots, withStalls } from './layout.ts';
+import { furnitureOf, withPlots, withStalls } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
 import { fillMidway, railsOf } from './midway.ts';
@@ -39,11 +39,13 @@ import { pressedAt, targetsOf } from './press.ts';
 import type { Target } from './press.ts';
 import { gradesOn } from './stands.ts';
 import type { AnimalSetting } from './pens.ts';
+import { lotsFull, stallsOfLots } from './parked.ts';
 import { placesOf, searchPlaces } from './places.ts';
 import type { Place } from './places.ts';
 import { boxOf, centroid, inside } from './shapes.ts';
 import { ClosingShow } from './show.ts';
 import { STANDS, STYLE } from './style.ts';
+import { gateTrees } from './grove.ts';
 import { garlandsOf } from './garlands.ts';
 import { cutsOf, lotsWorn, tracksOf } from './wear.ts';
 import { World } from './world.ts';
@@ -64,13 +66,9 @@ const limits = (): Limits => ({ width: frame.width, height: frame.height, aspect
 const keep = (view: View): View => clampView(view, limits(), settings);
 
 /** The view over the main gate, from outside, so the fair's name reads the right way round. */
-function homeView(): View {
-  const gate = map.gates.find((g) => g.main)!, out = wayOut(gate, map), { height, turn, ahead } = settings.home;
-  // A narrow screen needs more height to fit the whole gate.
-  return keep({ x: gate.at[0] + out[0] * ahead, z: gate.at[1] + out[1] * ahead, turn, height: height * Math.max(1, 1.15 / limits().aspect) });
-}
+const home = (): View => keep(homeView(map.gates.find((g) => g.main)!.at, STYLE.gate.span / 2, screen, settings));
 
-const address = readAddress(location.search), start = homeView();
+const address = readAddress(location.search), start = home();
 const [sx, sz] = address.at ? toScene(address.at, frame) : [start.x, start.z];
 let goal = keep({ x: sx, z: sz, height: address.height ?? start.height, turn: address.turn ?? start.turn }), view = goal;
 let night = address.night ? 1 : 0, nightGoal = night, stale = true, world: World | null = null, cost: Cost = { calls: 0, triangles: 0 };
@@ -103,7 +101,7 @@ const flyTo = (p: Place): void => go({ ...goal, x: p.at[0], z: p.at[1], height: 
 const nudge = (right: number, down: number): void => go(panView(goal, -right * screen.height * 0.18, -down * screen.height * 0.18, screen, settings));
 
 const ACTIONS: Record<string, () => void> = {
-  left: () => go(turnView(goal, -1)), right: () => go(turnView(goal, 1)), home: () => go(homeView()),
+  left: () => go(turnView(goal, -1)), right: () => go(turnView(goal, 1)), home: () => go(home()),
   in: () => go(zoomView(goal, 1 / settings.zoomStep, limits(), settings)), out: () => go(zoomView(goal, settings.zoomStep, limits(), settings)),
   up: () => nudge(0, -1), down: () => nudge(0, 1), west: () => nudge(-1, 0), east: () => nudge(1, 0),
 };
@@ -152,7 +150,8 @@ function layNetwork(): void {
   world.settle(map, things, tracksOf(walks));
   world.raise(railsOf(walks), booths);
   const fill = plantMidway(map, walks, things, booths, worn);
-  world.dress(fill, cutsOf(walks, fill.open), garlandsOf(map, walks, fill, worn));
+  world.dress(fill, cutsOf(walks, fill.open), garlandsOf(map, walks, fill, worn), gateTrees(map, walks, worn));
+  world.park(stallsOfLots(map, walks));
   stale = true;
 }
 
@@ -175,12 +174,12 @@ async function setGuests(setting: GuestSetting): Promise<void> {
 }
 
 /** Changes how many guests there may be. The grounds fill at once, as they do for another way to draw them. */
-function setCrowd(level: Graphics['crowd']): void {
+function setCrowd(level: Graphics['crowd']): Promise<void> {
   crowd = level;
   mark('crowd', level);
   const shown = level === 'none' ? levelFor(touch) : level;
   if (world) { world.ultra = shown === 'ultra'; world.detail = shown === 'low' ? 0 : shown === 'medium' ? 1 : 2; }
-  void setGuests(guests);
+  return setGuests(guests);
 }
 
 function hideTip(): void { tip.hidden = true; }
@@ -248,7 +247,7 @@ get('night').addEventListener('click', () => setNight(true));
 choices.listen({
   moving: () => moving, motion: setMotion, animals: setAnimals,
   guests: (to) => { if (guests !== to) void setGuests(to); },
-  crowd: (to) => { if (crowd !== to) setCrowd(to); },
+  crowd: (to) => { if (crowd !== to) void setCrowd(to); },
 });
 const switches = setUpSwitches(location.search, (s, on) => { world?.turn(s, on); stale = true; }, EFFECT_LABELS);
 get('graphics-open').addEventListener('click', () => openGraphics(get('graphics-open').ariaExpanded !== 'true'));
@@ -437,6 +436,8 @@ function placeLabels(): void {
   }
 }
 
+// Whether all of the grounds is there to be drawn.
+let ready = false;
 let last = 0, drawn = 0, told = 0, running = 0, frames: number[] = [], rate = 0;
 /** Shows what the picture costs. The rate is measured only while pictures follow each other, since nothing is drawn at rest. */
 function showCost(resting: boolean): void {
@@ -485,7 +486,7 @@ function tick(now: number): void {
   // The stations follow the plan and the day that are open.
   if (world?.cool(stationsOf(day.state.inputs))) stale = true;
   if (world?.watchStages(view, screen, calm ? Infinity : passed / 1000)) stale = true;
-  if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
+  if (!ready || !stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
   const dark = night * night * (3 - 2 * night), still = look ? stillUnder(dark, look) : stillLight(dark);
   world.setLight(onClock > 0 ? mixLight(still, panels.light, onClock) : still, day.clock.hour);
@@ -495,6 +496,7 @@ function tick(now: number): void {
   panels.glow(glow);
   world.setShow(closing, crowd === 'low' || crowd === 'none');
   stepAir();
+  world.full = lotsFull(day.crowds, day.clock.hour);
   world.pose(seconds, !moving);
   const from = performance.now();
   // The people live by the day's clock, so they stand still when it does and hurry when it is quick.
@@ -505,13 +507,22 @@ function tick(now: number): void {
   spent = spent * 0.9 + (lived + world.peopleTime) * 0.1;
   if (labelled !== view) placeLabels();
   labelled = view;
+  uncover();
   frames = [...frames, now - drawn].slice(-40);
   drawn = now;
   // Often enough to read, without writing on every picture.
   if (!moving || now - told > 400) { told = now; showCost(false); }
 }
 
-function fail(text: string): void { get('notice').textContent = text; get('notice').hidden = false; }
+/** Takes the picture of the gate away: it fades, or goes at once where less motion is asked for. */
+function uncover(): void {
+  const cover = document.getElementById('wait');
+  if (!cover || cover.classList.contains('gone')) return;
+  cover.classList.add('gone');
+  setTimeout(() => { cover.hidden = true; }, calm ? 0 : 800);
+}
+
+function fail(text: string): void { uncover(); get('notice').textContent = text; get('notice').hidden = false; }
 
 /** Builds the fair once the page has had a chance to draw. */
 function open(): void {
@@ -530,9 +541,10 @@ function open(): void {
   world.resize(screen);
   world.mark(picked, goal.height);
   for (const s of SWITCHES) if (!switches[s]) world.turn(s, false);
-  setCrowd(crowd);
+  // The graphics card makes its programs while the network of the crowd is laid, and nothing is drawn until all of it is there.
+  const set = setCrowd(crowd);
   world.warm();
-  get('notice').hidden = true;
+  void set.catch((error: unknown) => console.error(error)).then(() => { world!.warm(); ready = true; });
   setNight(nightGoal === 1);
   setMotion(moving);
   setAnimals(animals);
@@ -567,4 +579,5 @@ get('fair-level').textContent = onLevel(day.settings.level);
 document.title = `The grounds of the ${map.fair}: State Fair Tycoon`;
 get<HTMLDetailsElement>('legend').open = innerWidth > 900 && innerHeight > 650;
 arriveAtStand();
-setTimeout(open, 30);
+// The picture of the gate is up before the page gets busy.
+void (document.querySelector<HTMLImageElement>('#wait img')?.decode?.() ?? Promise.resolve()).catch(() => undefined).then(() => setTimeout(open, 30));

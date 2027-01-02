@@ -7,7 +7,6 @@ import { readMap, sceneMap } from '../../../src/grounds/map.ts';
 import type { Vec } from '../../../src/grounds/model.ts';
 import { drawPlainBrick, drawShowcase } from '../../../src/grounds/showcase.ts';
 import { SHOWCASE as S, inFront, plainBricksOf, showcaseLights, showcasesOf } from '../../../src/grounds/showcase-plan.ts';
-import { STYLE } from '../../../src/grounds/style.ts';
 import { HEADINGS, PITCH, hits, near, toCamera } from './sight.ts';
 
 const map = sceneMap(readMap(data)), site = showcasesOf(map)[0]!, { frame, side } = site, hall = newParts(), brick = newParts(), gallery = map.buildings.find((b) => b.id === 'willow-art-gallery')!, plain = plainBricksOf(map)[0]!;
@@ -73,8 +72,8 @@ describe('the planting bed at night', () => {
 });
 
 describe('the name on the information post', () => {
-  it('has letters that can be read at the zoom the page opens with', () => {
-    const { board } = S.post, tall = (board.high / 2) * 0.72 * Math.cos(PITCH), dots = 900 / STYLE.camera.home.height;
+  it('has letters that can be read from a view of 112 metres', () => {
+    const { board } = S.post, tall = (board.high / 2) * 0.72 * Math.cos(PITCH), dots = 900 / 112;
     expect(tall * dots).toBeGreaterThan(5.5);
     // It hangs over people's heads, clear of the umbrella and the lamps.
     expect(board.y).toBeGreaterThan(2.3);

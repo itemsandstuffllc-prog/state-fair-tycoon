@@ -1,0 +1,17 @@
+{
+  "seed": 418,
+  "stall": { "wide": 2.8, "every": 17, "deep": 5.2 },
+  "clear": { "street": 6.2, "lane": 4.4, "shuttle": 4, "gate": 9, "plaza": 1.5, "way": 2.4, "feet": 0.9, "ring": 0.3 },
+  "few": 0.06,
+  "scatter": 90,
+  "backed": 0.25,
+  "loose": { "along": 0.25, "across": 0.14, "turn": 0.035 },
+  "pickup": 0.24,
+  "buses": { "many": 8, "aside": 74, "every": 2 },
+  "far": 230,
+  "colors": {
+    "car": ["#e9e7e1", "#e9e7e1", "#c9ccd0", "#8b9197", "#3b4048", "#3b4048", "#b23a30", "#2f5f95", "#1f3a5c", "#6c8f5a", "#cfa13c", "#7c2f3a", "#4f8f96", "#d8c7a2"],
+    "bus": ["#e6ae34", "#e6ae34", "#f0ece2", "#3f7fa6", "#f0ece2"],
+    "glass": "#3a434c", "tyre": "#26282c", "light": "#f4ecd2", "back": "#9c2f28", "shade": "#2e2e30", "bed": "#4a4b4e"
+  }
+}
