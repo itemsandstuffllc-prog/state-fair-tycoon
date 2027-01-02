@@ -92,7 +92,9 @@ describe('the light on the ground at night', () => {
   });
   it('counts for less where it is faint, at every level, and the shader says so', () => {
     const share = (much: number): number => (most * much ** 2) / (much ** 2 + half ** 2); expect(share(0.1)).toBeLessThan(0.1); expect(share(0.3)).toBeLessThan(0.6); expect(share(0.8)).toBeGreaterThan(1);
-    expect(materials).toContain('return c * uGain.x * ${EFFECTS.lamps.pool.most.toFixed(3)} * much * much / (much * much + ${(EFFECTS.lamps.pool.half ** 2).toFixed(4)}); }');
+    for (const much of [0.1, 0.3, 0.5, 0.8]) expect(Math.abs(EFFECTS.lamps.pool.low * much - share(much))).toBeLessThan(0.15);
+    expect(materials).toContain('return c * c.g * ${EFFECTS.lamps.pool.low.toFixed(3)};');
+    expect(materials).toContain('return c * uGain.x * ${EFFECTS.lamps.pool.most.toFixed(3)} * much * much / (much * much + ${(EFFECTS.lamps.pool.half ** 2).toFixed(4)});');
   });
 });
 
