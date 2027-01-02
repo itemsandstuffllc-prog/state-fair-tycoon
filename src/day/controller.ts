@@ -111,6 +111,9 @@ export class DayController {
   /** The settings of the season, with the ride inspection as it stands. */
   get settings(): Settings { return this.asked; }
 
+  /** The fair as the season opens: what is let, built and repaired. */
+  get fair(): Readonly<FairState> { return this.opening; }
+
   /** True once every hour has been played and the clock stands at 23:00. */
   get over(): boolean { return this.clock.hour >= FAIR_HOURS; }
 

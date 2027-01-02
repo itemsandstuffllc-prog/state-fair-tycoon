@@ -1,0 +1,38 @@
+{
+  "open": 90, "shut": 100, "near": 4, "hold": 10, "look": { "fill": 0.94, "slack": 1.12 }, "seconds": 0.5,
+  "cut": 0.75, "over": 1.7, "floor": 0.03,
+  "wall": { "thick": 0.45, "ink": "#ece4d2", "foot": "#b3a486", "high": 1.1, "top": "#f6f1e4" },
+  "aisle": { "ends": 4.4, "wall": 0.5 },
+  "booth": {
+    "colors": ["#c8402f", "#3a72a8", "#7b5aa0", "#e0a92e", "#2f9fa6", "#d8683a", "#d65f8a", "#3f8a55", "#8fbf5a", "#27407a"],
+    "high": 2.3, "side": 0.95, "table": { "high": 0.8, "deep": 0.8, "share": 0.66 }, "cloth": "#f3eddc", "gap": 0.35, "chalk": "#d8d2c2", "line": 0.1, "faded": 0.34
+  },
+  "food": { "wide": 6.4, "deep": 3.6, "high": 2.9, "counter": 1.1, "topper": 0.85, "table": { "every": 3.4, "size": 1.5 } },
+  "seat": { "wide": 0.47, "deep": 0.44, "high": 0.42, "back": 0.86, "ink": "#7c2236", "under": "#4a4d55" },
+  "stage": { "high": 1.3, "behind": 2.4, "share": 0.62, "deck": "#3b3733", "drape": "#23202b", "truss": "#8a9097", "lamps": ["#ff8f6b", "#ffe08a", "#8fd0ff", "#d79bff"], "case": "#1f2126" },
+  "ring": { "dirt": "#a98c62", "rake": "#9a7e55", "rail": "#f4f1e8", "high": 1.35 },
+  "tier": { "rise": 0.42, "deep": 0.85, "ink": "#b9a27c", "step": "#8b8578" },
+  "people": { "stop": [9, 30], "off": 1.5, "share": 0.72, "tries": 14, "hop": 7 },
+  "light": { "every": 11, "reach": 17, "power": 0.8, "dim": 0.25, "color": [1, 0.86, 0.64], "stage": { "reach": 19, "power": 5, "color": [0.95, 0.72, 1] } },
+  "concert": { "low": 3, "fill": 0.4, "after": 0.25 },
+  "rooms": {
+    "red-brick-marketplace": { "floor": "#a8a296", "cross": 5, "rows": [["food", 13], ["booths", 6.8], ["booths", 6.8], ["booths", 6.8], ["booths", 6.8], ["booths", 6.8], ["booths", 6.8]] },
+    "attic-treasures-market": { "floor": null, "over": 7, "ends": 3.6, "cross": 3.4, "rows": [["booths", 5.6], ["booths", 5.6]] },
+    "harvest-center": { "floor": "#b0a890", "cross": 5, "rect": [-48, -54, 50.8, 31], "rows": [["food", 13], ["produce", 5], ["pens", 9.2], ["produce", 5], ["pens", 9.2], ["produce", 5], ["tables", 5]] },
+    "maple-hall": { "floor": "#b9ad97", "cross": 6, "rows": [["tables", 5], ["panels", 2.4], ["tables", 5], ["panels", 2.4], ["tables", 5]] },
+    "young-sprouts-discovery-barn": { "floor": "#bfae8c", "cross": 5, "rows": [["pens", 9.2], ["tables", 5], ["produce", 5]] },
+    "starlight-pavilion": { "cut": 5.5, "floor": "#6d6a70", "ends": 3.2, "stage": 13, "rows": [["seats", 12.7], ["seats", 12.7], ["seats", 12.7], ["seats", 12.7]] },
+    "cluck-oink-yard": { "floor": "#a98c62", "rows": [["pens", 9.2], ["pens", 9.2]] },
+    "woolly-barn": { "floor": null, "in": 6, "cross": 5, "rows": [["pens", 9.2], ["pens", 9.2], ["pens", 9.2]] },
+    "long-stable-complex": { "floor": null, "in": 6.5, "cross": 5, "rect": [-73, -33, 69, 28.7], "rows": [["pens", 9.2], ["pens", 9.2], ["pens", 9.2]] },
+    "prairie-stock-center": { "floor": null, "in": 6, "cross": 5, "rows": [["pens", 9.2], ["pens", 9.2], ["pens", 9.2]] },
+    "happy-hog-barn": { "floor": null, "in": 6, "cross": 5, "rows": [["pens", 9.2], ["pens", 9.2], ["pens", 9.2], ["pens", 9.2]] },
+    "hutch-coop-pavilion": { "floor": null, "over": 7, "in": 5.4, "cross": 4, "rows": [["pens", 7]] },
+    "oakwood-coliseum": { "floor": "#9c9484", "rows": [["tiers", 9.5], ["ring", 26], ["tiers", 9.5]] },
+    "clover-arena": { "floor": "#9c9484", "rows": [["tiers", 4.2], ["ring", 14], ["tiers", 4.2]] },
+    "butter-sculpture-dairy-barn": { "cut": 3.5, "over": 3.4, "floor": "#cfc4ad", "ends": 3, "walls": [[7.8, 15.35], [-19.8, 15.35], [-19.8, -17.95], [7.8, -17.95]], "rect": [-19.8, -17.95, 7.8, 15.35], "rows": [["tables", 5], ["cases", 3], ["tables", 5]] },
+    "hometown-showcase": { "cut": 4.4, "floor": "#b9ad97", "ends": 4, "rows": [["food", 9], ["cases", 3], ["cases", 3]] },
+    "tractor-shed-social-hall": { "floor": null, "over": 7, "cross": 5, "rows": [["tables", 5], ["tractors", 5], ["tables", 5]] },
+    "willow-art-gallery": { "floor": "#c9bda6", "rows": [["panels", 2], ["plinths", 2], ["panels", 2]] }
+  }
+}

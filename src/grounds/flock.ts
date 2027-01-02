@@ -21,6 +21,8 @@ export class Flock {
   readonly meshes: InstancedMesh[];
   /** What the animals do. */
   readonly herd: Herd;
+  /** The barn whose roof is off, by its id. Its pens can be seen into from every side. */
+  open: string | null = null;
   private readonly pens: readonly Pen[];
   private readonly kinds: { mesh: InstancedMesh; play: InstancedBufferAttribute; beasts: Beast[]; full: number; far: number; ready: () => boolean }[];
   private readonly shade: InstancedMesh;
@@ -49,7 +51,7 @@ export class Flock {
   /** Puts every animal that can be seen where it is at a second. Nothing is sent and nothing drawn for the rest. Sun is where the sun stands, one long. Still holds each in a pose. */
   pose(seconds: number, seen: Seen, sun: Vector3, night: boolean, still: boolean): void {
     this.herd.advance(seconds, night);
-    const o = this.spot, { wide, long, lean, most } = FARM.shade, open = this.pens.map((p) => facesCamera(p, seen.heading) && inView(seen, p, Math.hypot(p.wide, p.deep) / 2 + 2)), slant = Math.min(most, lean * Math.hypot(sun.x, sun.z) / Math.max(0.2, sun.y)), way = Math.hypot(sun.x, sun.z) || 1;
+    const o = this.spot, { wide, long, lean, most } = FARM.shade, open = this.pens.map((p) => (p.barn === this.open || facesCamera(p, seen.heading)) && inView(seen, p, Math.hypot(p.wide, p.deep) / 2 + 2)), slant = Math.min(most, lean * Math.hypot(sun.x, sun.z) / Math.max(0.2, sun.y)), way = Math.hypot(sun.x, sun.z) || 1;
     let patches = 0;
     for (const k of this.kinds) {
       let n = 0;

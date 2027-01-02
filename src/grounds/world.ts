@@ -18,6 +18,9 @@ import { Deep } from './deep.ts';
 import { drawStalls } from './games.ts';
 import { glasshouseLights } from './glasshouse-plan.ts';
 import { Flock } from './flock.ts';
+import { Insides } from './insides.ts';
+import type { Ask } from './insides-plan.ts';
+import type { Filled } from './insides-draw.ts';
 import { bulbGlows, glowGeometry, lampGlows, signGlows } from './halos.ts';
 import type { Glow } from './halos.ts';
 import { SURFACE, groundLayers, lightField, nightLights, strip } from './ground.ts';
@@ -85,7 +88,7 @@ import type { WalkLamps } from './walk-lamps.ts';
 import { WEAR, contactField, contactUnder, crackPicture, flawsOf, lotsWorn, padsOf, sow, tread, wearField, withFlaws } from './wear.ts';
 
 /** What a page knows of the fair's state: whether it is in poor repair, and what hangs on its lamps. */
-export interface Scenery { worn: boolean; hung?: Hung; /** All that stands on the ground, when the page has worked it out already. */ solids?: Solids }
+export interface Scenery { worn: boolean; hung?: Hung; /** All that stands on the ground, when the page has worked it out already. */ solids?: Solids; /** What is in the big buildings, by their id. */ fills?: ReadonlyMap<string, Filled> }
 
 /** What the last drawing took. */
 export interface Cost { calls: number; triangles: number }
@@ -109,6 +112,9 @@ export class World {
   private readonly strips: Mesh;
   /** The roofs of the stages, and the markers, which step aside with them. */
   private readonly roofs: StageRoofs;
+  /** What is inside the big buildings, and their roofs when they are off. */
+  readonly insides: Insides;
+  private acting = false;
   private readonly stageTrees: StageTrees;
   private readonly groves: Record<StageTree['kind'], InstancedMesh>;
   /** The stages by name, and their light at night. */
@@ -269,15 +275,15 @@ export class World {
     this.ponds = map.water.map((w) => { const xs = w.polygon.map((p) => p[0]), zs = w.polygon.map((p) => p[1]); return { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, size: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 }; });
     const solid = this.solid = material('solid', { wet: true, paint: 'still' }), glow = material('glow');
     // The sign on the drop ride stands higher than anything else.
-    const low = this.add([parts.solid], solid).customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1), works = new Mesh(kitGeometry(still, close), material('mixed', { paint: 'moving' }));
+    const whole = this.add([parts.solid], solid), low = whole.customDepthMaterial = lowShade(STYLE.marquee.tower.y - 0.1), works = new Mesh(kitGeometry(still, close), material('mixed', { paint: 'moving' }));
     Object.assign(works, { castShadow: true, receiveShadow: true, frustumCulled: false, customDepthMaterial: low });
     this.scene.add(works);
     this.forms.push({ geometry: works.geometry, plain: cornersOf(still) });
     this.roofs = new StageRoofs(roofedStages(map), parts.cover);
     this.scene.add(...this.roofs.meshes);
     // Drawn before the lights and shades that are also see-through, so windows never cover those.
-    this.add([parts.glass], material('glass'), false).renderOrder = -1;
-    this.add([parts.glow], glow, false);
+    const panes = this.add([parts.glass], material('glass'), false), bulbs = this.add([parts.glow], glow, false);
+    panes.renderOrder = -1;
 
     const stands = map.foodLots.flatMap((r) => standsOf(r, map)), booths = map.merchandise.flatMap((r) => boothsOf(r, map)), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
     // The stands are a mesh of their own, so a change of grade will only build them again.
@@ -310,6 +316,8 @@ export class World {
     signs.receiveShadow = true;
     signs.frustumCulled = false;
     this.scene.add(signs);
+    this.insides = new Insides(map, whole.geometry, [panes.geometry, bulbs.geometry, geometry], scene.fills ?? new Map(), { worn: scene.worn, seed: seed ?? 0, lids: roofedStages(map).length, changed: this.changed });
+    this.scene.add(this.insides.group);
     this.setAnimals(setting);
     const leaf = material('leaf');
     this.groves = { oak: this.grove(COPIES.oak(), leaf, trees.oaks), pine: this.grove(COPIES.pine(), leaf, trees.pines) };
@@ -542,6 +550,7 @@ export class World {
 
   private level(): void {
     const detail = this.shown;
+    this.insides.plain = detail === 0;
     const { props, large } = this.things;
     if (props) { props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large); }
     for (const mesh of this.things.fine) mesh.visible = detail > 1;
@@ -642,6 +651,9 @@ export class World {
     this.shineOn();
   }
 
+  /** Says how tonight's concert stands: how many sit in the hall and for how many hours its doors have been open, or null. It is seen with the roof of the hall off. */
+  sing(concert: Insides['concert']): void { this.insides.concert = concert; }
+
   /** Puts the parade where it is on the food street, with its confetti, by the share of its hour that has gone, or takes it off. What the plan sends out on this day is built as soon as it is known, so that no picture waits for it. */
   parade(share: number | null, plan: { day: number; floats: number } | null = null): void {
     const { people, scenery, street } = this, bodies = !people?.march, key = plan ? `${plan.day} ${plan.floats} ${bodies}` : '';
@@ -721,7 +733,24 @@ export class World {
   }
 
   /** Lets the roof of a stage that the view is close to fade, or come back, over some seconds, and with it the trees in the way. True while one is on its way. */
-  watchStages(view: View, screen: Screen, seconds: number): boolean {
+  watchStages(view: View, screen: Screen, seconds: number, ask?: Ask): boolean {
+    const inside = this.watchInsides(view, screen, seconds, ask);
+    return this.watchRoofs(view, screen, seconds) || inside;
+  }
+
+  /** The building whose roof is off now, by its id, or null. */
+  get opened(): string | null { return this.insides.opened; }
+
+  /** Lets the roof of the big building that the view is close to come off, or come back. Its lamps are lit while it is off, and the sun reaches its floor. */
+  private watchInsides(view: View, screen: Screen, seconds: number, ask?: Ask): boolean {
+    const { insides } = this, { moved, turned } = insides.watch(view, screen.width / screen.height, seconds, ask), act = insides.act;
+    if (this.flock) this.flock.open = insides.room?.id ?? null;
+    if (turned) this.shadow = { x: Infinity, z: 0, reach: 0 };
+    if (turned || act !== this.acting) { this.acting = act; this.power.within(insides.lamps); this.stageLights.redraw(); }
+    return moved;
+  }
+
+  private watchRoofs(view: View, screen: Screen, seconds: number): boolean {
     const { roofs } = this, before = roofs.shadows, moved = roofs.watch(view, screen.width / screen.height, seconds), turning = this.stageTrees.watch(roofs.on, view.turn, seconds, this.swapTree);
     if (!moved) return turning;
     // Without its roof the sun reaches a stage. The picture of the shadows is drawn again once for that, half way through.
@@ -755,6 +784,8 @@ export class World {
     const around = seenBy(view, screen, s);
     this.parked?.show(around, this.full, this.shown > 0);
     for (const { mesh, at } of this.local) mesh.visible = at.some((p) => inView(around, p, STYLE.far.local));
+    this.insides.pose(this.seconds, around, this.from, shared.night.value > 0.5, this.still);
+    if (this.people) { this.people.crowd.within = this.insides.guests; this.people.crowd.band = this.insides.band; }
     const start = performance.now();
     this.people?.update(seenBy(view, screen, s), shared.pixels.value, this.from, this.still, this.peopleSeconds, this.seconds);
     this.peopleTime = performance.now() - start;

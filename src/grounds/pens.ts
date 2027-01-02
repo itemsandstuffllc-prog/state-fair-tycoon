@@ -44,7 +44,7 @@ const box = (kind: Fit['kind'], size: { wide: number; deep: number; high: number
 const drum = (kind: Fit['kind'], size: { round: number; high: number }, u: number, v: number): Fit => ({ kind, u, v, wide: 0, deep: 0, round: size.round, high: size.high });
 
 /** Gives a pen under a roof its animals and its trough. A pen for small animals becomes a few smaller ones side by side. */
-function furnished(p: Omit<Pen, 'kinds' | 'small' | 'fits'>, index: number): Pen[] {
+export function furnished(p: Omit<Pen, 'kinds' | 'small' | 'fits'>, index: number): Pen[] {
   const { pens } = holdsOf(p.barn), kinds = pens[index % pens.length] ?? [], { fits, small } = FARM, back = -p.deep / 2;
   if (!kinds.some((k) => small.kinds.includes(k))) {
     // Every so many pens there is a bale beside the trough.

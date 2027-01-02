@@ -33,6 +33,8 @@ export interface DayHooks {
   onSpeed?(times: number): void;
   /** What the panel of the stands is on now: a stand, a hall or a game stall, or null when it is on none or shut. With `show` the player asks to see it on the map. */
   onStand?(pick: StandPick | null, show: boolean): void;
+  /** The player wants to look into a building, or to close it again. */
+  onLook?(building: string): void;
   /** The day has left 9:00, ended or gone back to 9:00. */
   onPhase(phase: Phase): void;
 }
@@ -103,7 +105,7 @@ export class DayView {
     this.fix = new FixPanel(day, () => this.changed());
     this.fixSheet = this.addSheet('day-fix', FIX_TITLE, this.fix.body);
     this.fixSheet.button!.append(this.fixCount);
-    this.stands = new StandPanel(day, (pick, show) => hooks.onStand?.(pick, show));
+    this.stands = new StandPanel(day, (pick, show) => hooks.onStand?.(pick, show), (building) => hooks.onLook?.(building));
     this.standsSheet = this.addSheet('day-stands', STANDS_TITLE, this.stands.body);
     this.standsSheet.panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { this.openSheet(this.standsSheet, false); this.standsSheet.button!.focus({ preventScroll: true }); } });
 
@@ -199,6 +201,9 @@ export class DayView {
     if (!this.standsSheet.panel.classList.contains('open')) this.openSheet(this.standsSheet, true);
     if (focus) this.stands.focus();
   }
+
+  /** Tells the panel of the stands which building has its roof off. */
+  tellOpen(building: string | null): void { this.stands.tellOpen(building); }
 
   /** Puts a panel away by its id. */
   closeSheet(id: string): void { const sheet = this.sheets.find((s) => s.panel.id === id); if (sheet) this.openSheet(sheet, false); }
