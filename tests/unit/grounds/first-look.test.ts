@@ -19,7 +19,8 @@ import { Walks } from '../../../src/crowd/walk.ts';
 import { nobody } from '../../../src/crowd/numbers.ts';
 import { seenBy } from '../../../src/grounds/camera.ts';
 import { gatePlaza, trolleyRoute } from '../../../src/grounds/layout.ts';
-import { PARKED, ParkedCars, lotsFull, parkedShape, stallsOfLots } from '../../../src/grounds/parked.ts';
+import { lotsFull } from '../../../src/day/parking.ts';
+import { PARKED, ParkedCars, parkedShape, stallsOfLots } from '../../../src/grounds/parked.ts';
 import { closed, nearestOn } from '../../../src/grounds/shapes.ts';
 import { plainGrade } from '../../../src/grounds/stands.ts';
 import { MOTION } from '../../../src/grounds/style.ts';
@@ -93,9 +94,11 @@ describe('the cars on the car parks', () => {
   });
   it('are as many as the simulation has guests who come by car, for the size of its lots', () => {
     const { carShare, guestsPerCar, onSiteSpaces } = TUNABLES.access, hour = (h: number, guests: number) => { const c = nobody(h); c.zones[0]![0] = guests; return c; }, fits = (onSiteSpaces * guestsPerCar) / carShare;
-    expect(lotsFull([], 0)).toBe(PARKED.few); expect(lotsFull([hour(0, 100)], 1)).toBe(PARKED.few);
+    expect(lotsFull([], 0)).toBe(0);
+    // Before anybody has come there are the few of those who work here.
+    const cars = new ParkedCars(stalls, new MeshBasicMaterial()); expect(cars.parked(0)).toBe(Math.round(stalls.length * PARKED.few)); expect(cars.parked(0)).toBeGreaterThan(50); expect(cars.parked(1)).toBe(stalls.length);
     expect(lotsFull([hour(0, fits / 4), hour(1, fits / 2)], 2)).toBeCloseTo(0.5, 9); expect(lotsFull([hour(0, fits / 4), hour(1, fits / 2)], 1.5)).toBeCloseTo(0.375, 9);
-    expect(lotsFull([hour(0, fits * 2)], 1)).toBe(1); expect(lotsFull([hour(0, fits), nobody(1)], 2)).toBe(PARKED.few);
+    expect(lotsFull([hour(0, fits * 2)], 1)).toBe(1); expect(lotsFull([hour(0, fits), nobody(1)], 2)).toBe(0);
   });
   it('are drawn only where they are in view, in three draw calls at most, and plain from far off and on Low', () => {
     const cars = new ParkedCars(stalls, new MeshBasicMaterial()), screen = { width: 1366, height: 820 }, at = (x: number, z: number, height: number) => seenBy({ x, z, height, turn: 2 }, screen, s), drawn = () => cars.meshes.reduce((n, m) => n + (m.visible ? m.count : 0), 0), corners = () => cars.meshes.map((m) => m.geometry.drawRange.count);

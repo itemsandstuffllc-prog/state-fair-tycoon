@@ -1,10 +1,6 @@
-import { TUNABLES } from '@sim/tunables.ts';
 import { Color, InstancedMesh, Object3D } from 'three';
 import type { Material } from 'three';
-import { allIn } from '../crowd/numbers.ts';
-import type { HourCrowd } from '../crowd/numbers.ts';
 import type { Walks } from '../crowd/walk.ts';
-import { inHour } from '../day/clock.ts';
 import { inView } from './camera.ts';
 import type { Seen } from './camera.ts';
 import { dropOffOf, gatePlaza, trolleyRoute, wayOut } from './layout.ts';
@@ -24,12 +20,6 @@ export const PARKED = data;
 export type Parked = 'car' | 'pickup' | 'bus';
 /** One taken stall, or two end to end for a bus. They stand in the order in which the lots fill up. */
 export interface Stall extends Copy { kind: Parked; color: string }
-
-/** How full the lots are, from 0 to 1: the guests on the grounds who come by car, by the simulation's own numbers for its lots. A few cars of those who work here are always there. */
-export function lotsFull(crowds: readonly HourCrowd[], hour: number): number {
-  const { carShare, guestsPerCar, onSiteSpaces } = TUNABLES.access, last = crowds.at(-1), was = crowds.at(-2), now = last ? allIn(last) : 0, from = was ? allIn(was) : 0;
-  return Math.min(1, Math.max(data.few, ((from + (now - from) * inHour(hour)) * carShare) / (guestsPerCar * onSiteSpaces)));
-}
 
 /** Every stall that something can stand on: inside the painted lots and off the streets, the lanes of the tractor and the shuttles, the gates, the brick before the main gate and the ways of those who walk in. */
 export function stallsOfLots(map: GroundsMap, walks: Walks): Stall[] {
@@ -108,8 +98,8 @@ export class ParkedCars {
     this.meshes = this.kinds.map((k) => k.mesh);
   }
 
-  /** How many stand on the lots when they are so full. */
-  parked(full: number): number { return Math.round(this.all * full); }
+  /** How many stand on the lots when they are so full. A few cars of those who work here are always there. */
+  parked(full: number): number { return Math.round(this.all * Math.max(data.few, full)); }
 
   /** Puts the cars of the moment on those stalls that are in view. */
   show(seen: Seen, full: number, fine: boolean): void {

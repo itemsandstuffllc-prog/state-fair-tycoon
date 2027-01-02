@@ -3,6 +3,7 @@ import { followDay, keepAddress, planAddress, readDay, seasonAddress, stallAsked
 import { DayController } from '../day/controller.ts';
 import { setUpNews } from '../day/news.ts';
 import { servingNow } from '../day/serving.ts';
+import { lotsFull } from '../day/parking.ts';
 import { paradeNow, showNow, showShare } from '../day/show.ts';
 import { openSpeed } from '../day/speed.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
@@ -39,7 +40,7 @@ import { pressedAt, targetsOf } from './press.ts';
 import type { Target } from './press.ts';
 import { gradesOn } from './stands.ts';
 import type { AnimalSetting } from './pens.ts';
-import { lotsFull, stallsOfLots } from './parked.ts';
+import { stallsOfLots } from './parked.ts';
 import { placesOf, searchPlaces } from './places.ts';
 import type { Place } from './places.ts';
 import { boxOf, centroid, inside } from './shapes.ts';
