@@ -3202,6 +3202,15 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     boards and a warm pool of light before it, and lamps reach 12 m, 15
     before. Game stalls have their names on all sides. Trees are rounder
     up close on High.
+155. **A crowd, grass and strings like the style test's (January 2, 2027):**
+    High draws up to 12,000 guests, 6,000 before, and Top and Ultra
+    13,500. At the busiest hour about 1,000 are in view on the food
+    street. Small days stay emptier in the same proportion, and Low and
+    Medium are unchanged. Lawns are part of the ground picture, with
+    frayed edges and worn tracks. 51 more strings of bulbs hang over the
+    food street and the gate from High up. Known: guests bunch more at
+    12,000 than the old limit for 6,000 allowed, at the same walking pace
+    and without jams. The gate takes up to 8 more draw calls.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
