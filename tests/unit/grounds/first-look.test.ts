@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { clampView, groundAt, homeView, pixelOf } from '../../../src/grounds/camera.ts';
+import { CROWD } from '../../../src/crowd/settings.ts';
+import { furnish, standIn } from '../../../src/grounds/furnish.ts';
+import { fillMidway } from '../../../src/grounds/midway.ts';
+import { plantMidway } from '../../../src/grounds/midway-fill.ts';
+import { lampWays, walkLamps } from '../../../src/grounds/walk-lamps.ts';
+import { lotsWorn } from '../../../src/grounds/wear.ts';
 import { gateTrees } from '../../../src/grounds/grove.ts';
 import { furnitureOf } from '../../../src/grounds/layout.ts';
 import data from '../../../src/grounds/map.json';
 import { readMap, sceneMap } from '../../../src/grounds/map.ts';
-import { inside } from '../../../src/grounds/shapes.ts';
+import { inside, lengthOf, spread } from '../../../src/grounds/shapes.ts';
 import { STYLE } from '../../../src/grounds/style.ts';
 
 import { TUNABLES } from '@sim/tunables.ts';
@@ -103,4 +109,32 @@ describe('the cars on the car parks', () => {
     cars.show(at(gate[0], gate[1], 100), 1, false); expect(corners()).toEqual(plain);
     for (const kind of ['car', 'pickup', 'bus'] as const) expect(parkedShape(kind).model.triangles).toBeLessThan(75);
   });
+});
+
+describe('the lamps on the walks', () => {
+  /** The grounds as the page lays them out, with the lamps that come last. */
+  const laid = (worn: boolean) => {
+    const walks = new Walks(map, plainGrade), things = furnish(map, walks, CROWD.ground.body, worn, lotsWorn(map, plainGrade));
+    standIn(walks.ground, things);
+    const fill = plantMidway(map, walks, things, fillMidway(map, walks, things, worn), worn), ways = JSON.stringify(walks.links), lamps = walkLamps(map, walks, fill, worn);
+    return { walks, fill, lamps, still: JSON.stringify(walks.links) === ways };
+  };
+  const today = laid(false), old = laid(true), far = (p: readonly number[], list: readonly (readonly number[])[]): number => Math.min(...list.map((q) => Math.hypot(q[0]! - p[0]!, q[1]! - p[1]!)));
+  const spots = (only: (p: readonly number[]) => boolean): [number, number][] => lampWays(map, today.fill).flatMap(({ line }) => spread(line, Math.ceil(lengthOf(line) / 3)).map((s): [number, number] => [s.at[0], s.at[1]])).filter(only);
+
+  it('light the walks of the midway and the way in from the gate, which the older lamps left dark', () => {
+    const { reach } = STYLE.lamps.walks, before = [...furnitureOf(map).lamps, ...today.fill.poles.slice(0, today.fill.held)], now = [...before, ...today.lamps.lit], plaza = (p: readonly number[]): boolean => Math.hypot(p[0]! - gate[0], p[1]! - gate[1]) < 90;
+    for (const [name, where, most, least] of [['midway', (p: readonly number[]) => !plaza(p), 0.5, 0.7], ['gate', plaza, 0.65, 0.85]] as const) {
+      const all = spots(where), lit = (list: readonly (readonly number[])[]): number => all.filter((p) => far(p, list) < reach * 0.7).length / all.length;
+      expect(all.length, name).toBeGreaterThan(40); expect(lit(before), name).toBeLessThan(most); expect(lit(now), name).toBeGreaterThan(least);
+    }
+  });
+  it('stand where nobody walks, apart from each other, so that the dark between their pools stays', () => {
+    const { lit } = today.lamps;
+    expect(today.still).toBe(true); expect(lit.length).toBeGreaterThan(60); expect(lit.length).toBeLessThan(200);
+    lit.forEach((p, i) => { if (i) expect(far(p, lit.slice(0, i))).toBeGreaterThanOrEqual(STYLE.lamps.walks.apart); });
+    today.walks.links.forEach((list, i) => list.forEach((l) => { const a = today.walks.knots[i]!, b = today.walks.knots[l.to]!; if (l.to > i) for (const p of lit) if (Math.hypot(p[0] - a.x, p[1] - a.z) < 30) expect(nearestOn(p, [[a.x, a.z], [b.x, b.z]]).distance).toBeGreaterThan(0.5); }));
+    expect(today.walks.ground.roomAt(...lit[0]!)).toBeLessThanOrEqual(0.5);
+  });
+  it('are out in part at the run-down fair, and all lit at today\'s', () => { expect(today.lamps.out).toEqual([]); expect(old.lamps.out.length).toBeGreaterThan(old.lamps.lit.length * 0.3); });
 });

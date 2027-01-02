@@ -77,6 +77,7 @@ import { drawMats, drawStands, plainGrade } from './stands.ts';
 import type { GradeOf, OnLot } from './stands.ts';
 import { skyOf } from './sky.ts';
 import { STANDS, STYLE } from './style.ts';
+import type { WalkLamps } from './walk-lamps.ts';
 import { WEAR, contactField, contactUnder, crackPicture, flawsOf, lotsWorn, padsOf, sow, tread, wearField, withFlaws } from './wear.ts';
 
 /** What a page knows of the fair's state: whether it is in poor repair, and what hangs on its lamps. */
@@ -403,14 +404,16 @@ export class World {
     this.warm();
   }
 
-  /** Puts up the scenery between the rides. Every level shows what the crowd walks round, in its plain form, and the trees; medium and high show the rest of it and the paths. The page calls it once, after the fences. */
-  dress(fill: Fill, cuts: readonly (readonly [Point, Point])[] = [], more?: Garlands, lawns: readonly Copy[] = []): void {
+  /** Puts up the scenery between the rides. Every level shows what the crowd walks round, in its plain form, the trees, the grass and the paths; medium and high show the rest of it. The page calls it once, after the fences. */
+  dress(fill: Fill, cuts: readonly (readonly [Point, Point])[] = [], more?: Garlands, last: { trees: readonly Copy[]; lamps: WalkLamps } = { trees: [], lamps: { lit: [], out: [] } }): void {
     const plain = newParts(), fine = newParts(), { worn } = this.scenery, paths = pathLayer(fill, worn);
     drawFillPlain(plain, fill, worn);
     // Grass without a kerb is part of the ground itself, and the lawns with one get the same grass on top.
     drawFillFine(fine, { ...fill, open: [] }, worn);
     sow(this.map, shared.wear.value!.image.data as Uint8Array, fill, cuts, worn); shared.wear.value!.needsUpdate = true;
-    const high = newParts();
+    const high = newParts(), { lit, out } = last.lamps, { high: top, walks } = STYLE.lamps;
+    for (const [x, z] of [...lit, ...out]) { plain.solid.round(0.2, 0.1, 0.5, x, 0, z, '#23252b', 5); plain.solid.round(0.09, 0.07, top, x, 0, z, '#23252b', 5); plain.solid.round(0.4, 0.1, 0.3, x, top + 0.5, z, '#e9b84a', 6); }
+    for (const [x, z] of lit) fine.glow.round(0.2, 0.32, 0.5, x, top, z, '#ffe6b0', 6);
     if (more) drawGarlands(high, more, worn);
     const grass = new Model(), { high: kerb, wide } = FILL.kerb, turf = material('ground');
     for (const { x, z, r } of fill.grass) grass.sheet(Array.from({ length: 18 }, (_, k): Point => [x + Math.sin((k * Math.PI) / 9) * (r - wide * 0.8), z + Math.cos((k * Math.PI) / 9) * (r - wide * 0.8)]), kerb + 0.085, STYLE.ground.grass);
@@ -419,7 +422,7 @@ export class World {
     kit.castShadow = kit.receiveShadow = true;
     kit.frustumCulled = false;
     this.scene.add(kit);
-    const trees = [...fillTrees(fill, worn), ...lawns];
+    const trees = [...fillTrees(fill, worn), ...last.trees];
     rounded(this.copy(COPIES.oak(), material('leaf'), trees).geometry);
     this.crowns.add(trees);
     this.beams.add(treeBeams(trees));
@@ -432,7 +435,7 @@ export class World {
     this.cooling = new Cooling(fill.cool, worn);
     this.scene.add(this.cooling.tents, this.cooling.mist);
     this.local.push({ mesh: this.cooling.tents, at: fill.cool });
-    this.shine([...fillLights(fill, worn), ...(more ? garlandLights(more, worn) : [])]);
+    this.shine([...fillLights(fill, worn), ...(more ? garlandLights(more, worn) : []), ...lit.map((at) => ({ at, reach: walks.reach, power: walks.power, color: [1, 0.72, 0.36] as const }))]);
     this.shadow = { x: Infinity, z: 0, reach: 0 };
     this.level();
   }
@@ -511,7 +514,7 @@ export class World {
     const { props, large } = this.things;
     if (props) { props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large); }
     for (const mesh of this.things.fine) mesh.visible = detail > 1;
-    if (this.fill) { this.fill.ground.visible = this.fill.lawns.visible = detail > 0; this.fill.kit.geometry.setDrawRange(0, detail > 1 ? Infinity : detail ? this.fill.medium : this.fill.large); }
+    if (this.fill) this.fill.kit.geometry.setDrawRange(0, detail > 1 ? Infinity : detail ? this.fill.medium : this.fill.large);
     shared.fine.value = detail > 0 ? 1 : 0;
     this.extras = extrasOf(detail, this.switches, this.deepest);
     this.halos.geometry.setDrawRange(0, this.extras.glow > 0 ? Infinity : this.lampCount);

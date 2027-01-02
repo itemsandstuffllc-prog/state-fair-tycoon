@@ -47,6 +47,7 @@ import { ClosingShow } from './show.ts';
 import { STANDS, STYLE } from './style.ts';
 import { gateTrees } from './grove.ts';
 import { garlandsOf } from './garlands.ts';
+import { walkLamps } from './walk-lamps.ts';
 import { cutsOf, lotsWorn, tracksOf } from './wear.ts';
 import { World } from './world.ts';
 import type { Cost } from './world.ts';
@@ -150,7 +151,7 @@ function layNetwork(): void {
   world.settle(map, things, tracksOf(walks));
   world.raise(railsOf(walks), booths);
   const fill = plantMidway(map, walks, things, booths, worn);
-  world.dress(fill, cutsOf(walks, fill.open), garlandsOf(map, walks, fill, worn), gateTrees(map, walks, worn));
+  world.dress(fill, cutsOf(walks, fill.open), garlandsOf(map, walks, fill, worn), { lamps: walkLamps(map, walks, fill, worn), trees: gateTrees(map, walks, worn) });
   world.park(stallsOfLots(map, walks));
   stale = true;
 }

@@ -73,6 +73,7 @@
   },
   "lamps": {
     "every": 30, "side": 6.2, "street": 14, "high": 4.6, "reach": 11,
+    "walks": { "every": 14, "sides": [0.6, 1.2, 1.8, 2.6, 0, -0.8], "apart": 9.5, "wide": 14, "around": 24, "room": 0.35, "dead": 3, "across": [-13, -27], "reach": 13, "power": 1.5 },
     "pools": { "lamp": 1.5, "booth": [9, 1], "gate": [18, 2], "wall": [10, 0.6], "ride": { "over": 1.25, "power": 2.4, "colors": [[1, 0.62, 0.28], [1, 0.57, 0.36], [1, 0.66, 0.32]] } }
   },
   "roofs": {
