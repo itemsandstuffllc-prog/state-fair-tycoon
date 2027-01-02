@@ -33,7 +33,7 @@
     },
     "vent": { "up": 0.35, "angle": 73, "reach": 0.92, "least": 1.7, "wind": [0.93, 0.37], "pull": 0.5 },
     "dust": { "most": 400, "lasts": 1.9, "rate": 2.5, "rise": 0.55, "from": 0.35, "to": 1.9, "power": 0.75, "color": "#dccaa6", "bare": 0.36, "overPaving": 0.5, "slowest": 0.3, "close": 190 },
-    "confetti": { "count": 4500, "edge": 6, "high": 11, "lasts": 9, "size": 0.36, "sway": 0.8, "ease": 0.04, "wide": 9, "power": 0.9, "colors": ["#e24a3b", "#f2c230", "#3f9ad0", "#5fae57", "#e77fa4", "#f4f0e2"] },
+    "confetti": { "count": 2400, "edge": 6, "high": 11, "lasts": 9, "size": 0.24, "sway": 0.8, "ease": 0.04, "wide": 9, "power": 0.9, "colors": ["#e24a3b", "#f2c230", "#3f9ad0", "#5fae57", "#e77fa4", "#f4f0e2"] },
     "night": 0.34, "thin": 0.55
   },
   "glow": { "cell": 1.5, "bulb": { "size": 2.1, "power": 0.2, "near": 0.3 }, "sign": { "size": 2.4, "power": 0.24, "behind": 1.4 }, "lamp": { "size": 5.5, "power": 0.55, "color": [1, 0.72, 0.34] }, "least": [1.5, 6] },
