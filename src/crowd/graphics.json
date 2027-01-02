@@ -1,5 +1,5 @@
 {
   "open": { "width": 900, "height": 620 },
-  "choices": { "motion": ["on", "off"], "animals": ["realistic", "modeled", "code"], "guests": ["realistic", "code"], "crowd": ["low", "medium", "high", "top"] },
+  "choices": { "motion": ["on", "off"], "animals": ["realistic", "modeled", "code"], "guests": ["realistic", "code"], "crowd": ["low", "medium", "high", "top", "ultra"] },
   "kept": { "motion": "state-fair-tycoon.motion", "animals": "state-fair-tycoon.animals", "guests": "state-fair-tycoon.guests", "crowd": "state-fair-tycoon.crowd-size" }
 }

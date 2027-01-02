@@ -12,7 +12,7 @@ const day = new DayController({ ...DEFAULT_SETTINGS, seed: 1, start: 'today' });
 day.open(3); day.goTo(14);
 
 describe('how many people are drawn', () => {
-  it('has the four most the designer asked for', () => expect(CROWD.levels).toEqual({ low: 1500, medium: 3000, high: 6000, top: 10000 }));
+  it('has the four most the designer asked for, and Ultra as many as Top', () => expect(CROWD.levels).toEqual({ low: 1500, medium: 3000, high: 6000, top: 10000, ultra: 10000 }));
   it('grows with the crowd and never goes over the most', () => {
     for (const most of Object.values(CROWD.levels)) {
       expect(drawnFor(0, most)).toBe(0);

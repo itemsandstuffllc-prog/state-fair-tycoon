@@ -1,0 +1,8 @@
+{
+  "seed": 417,
+  "tent": { "post": 2.6, "thick": 0.16, "high": 2.9, "wide": 4.15, "rise": 1.7, "rim": 0.24, "pipe": 0.1, "nozzles": 4 },
+  "water": { "r": 0.36, "high": 0.8, "foot": 0.75, "cup": 0.09, "off": 2.75, "beside": 1.75 },
+  "flowers": { "r": 0.95, "high": 0.5 },
+  "mist": { "drops": 48, "size": 2.6, "life": [5, 9], "fall": 1.7, "drift": 1.1, "power": 0.5, "night": 0.45, "color": "#eef6fa" },
+  "colors": { "cloth": ["#f3f6f4", "#5fa9b8"], "worn": ["#cfc9b8", "#8aa3a3"], "post": "#f4efe2", "pipe": "#8f9aa0", "tank": "#3f8fb0", "lid": "#f4f0e2", "foot": "#8b6a45", "cup": "#ffffff", "stone": "#b5aa95", "soil": "#4a3323" }
+}

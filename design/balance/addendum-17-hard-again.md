@@ -137,6 +137,7 @@ His own price loses 4.5% of runs on the 200 seeds, and 16.7% of the twelve, whic
 | 197 | Standard at the run-down fair as it was without overcharging | 0 of 160 runs changed | hit |
 | 198 | Easy as it was | 0 of 400 runs changed | hit |
 | 199 | Without the rule nothing moves | 0 of 30 groups of runs changed | hit |
+| 200 | Hard ends about five times as many runs as standard (four to six), and at most 35% | 25.6% against 5.1%, 5.0 times | hit |
 
 The ranges in 193b and 195c are this job's reading of "about". With 1,000 seeds a share near 25% is good to about 1.4 points, and one near 50% to 1.6.
 
@@ -163,3 +164,5 @@ Done on January 1, 2027. The sentence on the Prices tab now turns at a `stayHome
 2. **Should a tenth over on standard hurt more as well?** It hardly moved.
 3. **Hard is a good deal harder for a cautious manager:** the lender ends 60.5% of his runs at the run-down fair, where it was 44%.
 4. **Goal 151,** hard against standard: drop it, or write it again as about five times?
+
+**Decided on January 1, 2027:** question 3, hard stays as it is. Question 4, about five times. That is goal 200. Row 151 keeps its old words, because 117 still holds for the runs without this rule.

@@ -180,6 +180,8 @@ export class Crowd {
   private readonly stages: number[];
   /** The places with seats that are not before a stage. */
   private readonly tables: number[];
+  /** The seats between the rides. */
+  private readonly seats: number[];
   /** About how far it is from where people come to a stage to their spot there, in metres, by its place. */
   private readonly toSeat: Map<number, number>;
   /** The fullest audience of the act that is on at each stage, set as it began. */
@@ -236,7 +238,7 @@ export class Crowd {
   /** Sets up the people of a network of ways. Maker says who comes, one party after another. Left out, it is the box figures. */
   constructor(walks: Walks, most: number, seed: number, maker: () => Maker = () => (serial, kind) => makeParty(seed, serial, kind)) {
     this.start = maker; this.make = maker();
-    this.walks = walks; this.most = most; this.seed = seed; this.next = random(seed * 6151 + 17); this.places = walks.places; this.fences = [...railsOf(walks).map(middleOf), ...walks.stood]; this.stages = walks.places.flatMap((p, i) => (p.kind === 'stage' ? [i] : [])); this.tables = walks.places.flatMap((p, i) => (p.kind !== 'stage' && p.slots[0]?.ways ? [i] : []));
+    this.walks = walks; this.most = most; this.seed = seed; this.next = random(seed * 6151 + 17); this.places = walks.places; this.fences = [...railsOf(walks).map(middleOf), ...walks.stood]; this.stages = walks.places.flatMap((p, i) => (p.kind === 'stage' ? [i] : [])); this.tables = walks.places.flatMap((p, i) => (p.kind !== 'stage' && p.slots[0]?.ways && !p.late ? [i] : [])); this.seats = walks.places.flatMap((p, i) => (p.late ? [i] : []));
     this.toSeat = new Map(this.stages.map((i) => { const { slots, at } = this.places[i]!; return [i, slots.reduce((n, s) => n + (s.ways ? Math.min(...s.ways.map(lengthOf)) : Math.hypot(s.x - at.x, s.z - at.z)), 0) / slots.length]; }));
     this.who = Array<Person | null>(most).fill(null);
     this.came = walks.doors.map(() => 0);
@@ -249,10 +251,11 @@ export class Crowd {
     this.spots = Array.from({ length: ZONES }, (_, z) => Object.fromEntries(KINDS_OF_PLACE.map((k) => [k, this.places.flatMap((p, i) => (p.zone === z && p.kind === k ? [i] : []))])) as Record<PlaceKind, number[]>);
     this.gateKnots = new Set(walks.doors.flatMap((d) => (d.kind === 'gate' ? d.knots.slice(1) : [])));
     const outside = new Set(walks.doors.flatMap((d) => (d.kind === 'bus' ? [] : d.knots.slice(0, 2))));
-    this.knotsIn = Array.from({ length: ZONES }, (_, z) => walks.knots.flatMap((k, i) => (k.zone === z && i < walks.own && !outside.has(i) && walks.links[i]!.some((l) => l.to < walks.own && l.room > W.room) ? [i] : [])));
+    this.knotsIn = Array.from({ length: ZONES }, (_, z) => walks.knots.flatMap((k, i) => (k.zone === z && walks.through(i) && !outside.has(i) && walks.links[i]!.some((l) => walks.through(l.to) && l.room > W.room) ? [i] : [])));
     this.goalsIn = this.knotsIn.map((list) => { const every = Math.max(1, list.length / W.goals); return Array.from({ length: Math.min(W.goals, list.length) }, (_, i) => list[Math.floor(i * every)]!); });
     this.places.forEach((p, i) => this.indexOf.set(p, i));
-    this.places.forEach((p, i) => { if (p.kind !== 'cover' && p.kind !== 'shade') return; const key = patchOf(p.at.x, p.at.z), list = this.covers.get(key); if (list) list.push(i); else this.covers.set(key, [i]); });
+    // The benches round the lawns stand in the sun, so nobody goes there for shade.
+    this.places.forEach((p, i) => { if ((p.kind !== 'cover' && p.kind !== 'shade') || p.late === 1) return; const key = patchOf(p.at.x, p.at.z), list = this.covers.get(key); if (list) list.push(i); else this.covers.set(key, [i]); });
     const trees = new Map<string, number[]>();
     this.places.forEach((p, i) => { const tree = /^tree-(?:shade-)?(\d+)$/.exec(p.id)?.[1]; if (!tree) return; const list = trees.get(tree); if (list) list.push(i); else trees.set(tree, [i]); });
     for (const list of trees.values()) if (list.length > 1) for (const i of list) this.shadeOf.set(i, list);
@@ -734,6 +737,13 @@ export class Crowd {
     // Whoever comes by the picnic tables sits down at them now and then.
     const table = p.place?.slots[0]?.ways ? undefined : this.tables.find((i) => this.places[i]!.zone === zone && this.walks.farTo(this.places[i]!.knot)[p.knot]! < WANT.tables.far && this.open(this.places[i]!) && this.roomAt(i, p));
     if (table !== undefined && this.next() < WANT.tables.share) { this.head(p, table); return; }
+    // Between the rides some of those who walk by a free bench or table rest there for a while.
+    if (this.seats.length && !p.place?.late && this.next() < WANT.seats.share) {
+      const [x, z] = this.spotOf(p), near = this.seats.filter((i) => { const q = this.places[i]!; return q.zone === zone && Math.hypot(q.at.x - x, q.at.z - z) < WANT.seats.far && this.open(q) && this.roomAt(i, p); });
+      // Of a few they take the one they like best, so that the tables are as busy as the many benches.
+      const picks = Array.from({ length: near.length && WANT.seats.look }, () => near[Math.floor(this.next() * near.length)]!);
+      if (picks.length) { this.head(p, picks.reduce((a, b) => (this.places[a]!.late! < this.places[b]!.late! ? b : a))); return; }
+    }
     // An act draws people of the zone, while there is still room before the stage. Out of sight they take the short way to it, or it would be over before they came.
     if (p.place?.kind !== 'stage') {
       const on = spots.stage.filter((i) => (this.open(this.places[i]!) || this.showEnd(i) > 0) && p.show !== actAt(i, this.clock) - 1 && this.roomAt(i, p));
@@ -1026,7 +1036,7 @@ export class Crowd {
 
   /** In the rain people keep closer to the buildings, and with their umbrellas up a crowd that all takes the one shortest way looks like a heap. So each keeps to a side of its own, by its number, among the ways on from here that are hardly longer. */
   private anotherWay(p: Party, next: number): number {
-    const { walks } = this, at = walks.knots[p.knot]!, to = walks.knots[next]!, far = walks.farTo(p.goal), here = far[p.knot]! + COVER.spread.detour, ways = walks.links[p.knot]!.filter((l) => l.to === next || (l.to < walks.own && l.room > W.room && walks.knots[l.to]!.zone >= 0 && far[l.to]! < far[p.knot]! - COVER.spread.on && l.cost + far[l.to]! < here && !this.amongLines(walks.knots[l.to]!.x, walks.knots[l.to]!.z)));
+    const { walks } = this, at = walks.knots[p.knot]!, to = walks.knots[next]!, far = walks.farTo(p.goal), here = far[p.knot]! + COVER.spread.detour, ways = walks.links[p.knot]!.filter((l) => l.to === next || (walks.through(l.to) && l.room > W.room && walks.knots[l.to]!.zone >= 0 && far[l.to]! < far[p.knot]! - COVER.spread.on && l.cost + far[l.to]! < here && !this.amongLines(walks.knots[l.to]!.x, walks.knots[l.to]!.z)));
     if (ways.length < 2) return next;
     // From the left of the straight way to the right of it.
     const long = Math.hypot(to.x - at.x, to.z - at.z) || 1, off = (k: number): number => ((walks.knots[k]!.z - at.z) * (to.x - at.x) - (walks.knots[k]!.x - at.x) * (to.z - at.z)) / long / (Math.hypot(walks.knots[k]!.x - at.x, walks.knots[k]!.z - at.z) || 1);
@@ -1282,7 +1292,7 @@ export class Crowd {
     // In the rain nobody stops to do that beside a cover: they go under it, or on when it is full.
     if (this.hour?.sky === 'rain') { const i = this.coverFor(p); if (i >= 0) { this.head(p, i); return; } const was = p.goal; if (this.besideCover(p)) { this.stroll(p, p.zone); if (p.goal !== was) return; } }
     this.setDoing(p, 'stay'); p.busy = 'talk';
-    const at = this.walks.knots[p.knot]!, room = Math.max(0, Math.min(1.1, this.walks.links[p.knot]!.reduce((n, l) => (l.to < this.walks.own ? Math.max(n, l.room) : n), 0))) * 0.6, side = this.next() * TAU;
+    const at = this.walks.knots[p.knot]!, room = Math.max(0, Math.min(1.1, this.walks.links[p.knot]!.reduce((n, l) => (this.walks.through(l.to) ? Math.max(n, l.room) : n), 0))) * 0.6, side = this.next() * TAU;
     this.ring(p, at.x + Math.sin(side) * room, at.z + Math.cos(side) * room);
     this.hold(p, between(STAY.talk, this.next()));
   }

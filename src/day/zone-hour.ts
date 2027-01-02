@@ -33,9 +33,12 @@ export interface ZoneHour {
 const Z = T.zones.comfort.length, sum = (list: readonly number[]): number => list.reduce((a, b) => a + b, 0);
 const only = (...zones: readonly number[]): number[] => Array.from({ length: Z }, (_, z) => zones.filter((q) => q === z).length);
 
+/** The cooling stations of a day by the simulation's own rule: how many the plan sets in each zone, and whether they run, which is on a hot day, or every day when the plan says so. */
+export const stationsOf = ({ policy: p, ctx }: Pick<DayState['inputs'], 'policy' | 'ctx'>): { set: readonly number[]; run: boolean } => ({ set: p.cooling, run: !p.coolingHotDaysOnly || ctx.weather === 'hot' });
+
 /** The share of the heat that the cooling stations of a zone take away for a crowd, by the simulation's own rule. */
 function cooledIn({ inputs, now }: DayState, z: number, guests: number): number {
-  const { policy: p, ctx, site, balance } = inputs, n = (!p.coolingHotDaysOnly || ctx.weather === 'hot' ? p.cooling[z]! : 0) + now.coolRooms[z]! + (site.extras ? site.extras.stations[z]! : 0);
+  const { site, balance } = inputs, { set, run } = stationsOf(inputs), n = (run ? set[z]! : 0) + now.coolRooms[z]! + (site.extras ? site.extras.stations[z]! : 0);
   return n <= 0 ? 0 : T.cooling.maxRelief * Math.min(1, (n * (balance.coolingCapacity ? T.balance.cooling.guestsPerStation : T.cooling.guestsPerStation)) / Math.max(1, guests));
 }
 

@@ -2,15 +2,17 @@ import { setUpCredits } from '../credits.ts';
 import { followDay, keepAddress, planAddress, readDay, seasonAddress, stallAsked, standAsked, withoutStand } from '../day/address.ts';
 import { DayController } from '../day/controller.ts';
 import { setUpNews } from '../day/news.ts';
-import { showNow, showShare } from '../day/show.ts';
+import { servingNow } from '../day/serving.ts';
+import { paradeNow, showNow, showShare } from '../day/show.ts';
 import { openSpeed } from '../day/speed.ts';
 import { mixLight, stillLight, stillUnder } from '../day/light.ts';
 import { DAY } from '../day/settings.ts';
-import { EFFECT_LABELS, onLevel } from '../labels.ts';
+import { EFFECT_LABELS, coolingText, onLevel } from '../labels.ts';
 import { arriveAt } from '../season-memory.ts';
 import { DayView, LEFT } from '../day/view.ts';
 import type { StandPick } from '../day/stand-panel.ts';
 import { cloudGlow, fallingAt, weatherAsked } from '../day/weather.ts';
+import { stationsOf } from '../day/zone-hour.ts';
 import { levelFor, panelOpen } from '../crowd/address.ts';
 import type { Graphics, GuestSetting } from '../crowd/address.ts';
 import { Crowd } from '../crowd/crowd.ts';
@@ -32,7 +34,7 @@ import { furnitureOf, wayOut, withPlots, withStalls } from './layout.ts';
 import { readMap, sceneMap, toScene } from './map.ts';
 import type { Point } from './map.ts';
 import { fillMidway, railsOf } from './midway.ts';
-import { plantMidway } from './midway-fill.ts';
+import { FILL, plantMidway } from './midway-fill.ts';
 import { pressedAt, targetsOf } from './press.ts';
 import type { Target } from './press.ts';
 import { gradesOn } from './stands.ts';
@@ -175,7 +177,7 @@ function setCrowd(level: Graphics['crowd']): void {
   crowd = level;
   mark('crowd', level);
   const shown = level === 'none' ? levelFor(touch) : level;
-  if (world) world.detail = shown === 'low' ? 0 : shown === 'medium' ? 1 : 2;
+  if (world) { world.ultra = shown === 'ultra'; world.detail = shown === 'low' ? 0 : shown === 'medium' ? 1 : 2; }
   void setGuests(guests);
 }
 
@@ -193,7 +195,7 @@ function markerAt(at: Point, slack: number): { name: string; at: Point; spot: Po
 /** Shows the name of what is under a pixel: a marker first, then a stand or a stall, then a building. */
 function point(at: Point, slack: number): void {
   if (!world) return;
-  const near = markerAt(at, slack), ground = groundAt(view, at, screen, settings), met = near ? null : pressedAt(targets, view, at, screen, settings), name = near?.name ?? (met && targetName(met)) ?? map.buildings.find((b) => inside(ground, b.polygon))?.name;
+  const near = markerAt(at, slack), ground = groundAt(view, at, screen, settings), met = near ? null : pressedAt(targets, view, at, screen, settings), name = near?.name ?? (met && targetName(met)) ?? coolingText(world.cooling?.at(ground[0], ground[1], FILL.rooms.cool)) ?? map.buildings.find((b) => inside(ground, b.polygon))?.name;
   if (!name) return hideTip();
   tip.textContent = name;
   tip.hidden = false;
@@ -452,6 +454,16 @@ function stepShow(passed: number): boolean {
   return closing.step(kind, moment);
 }
 
+// The hour and the day that the smoke over the stands was last set for. It is worked out once an hour, since it goes through the books of every stand.
+let cooked = '';
+/** Lets the stands that serve in this hour smoke, and confetti fall while the parade goes by. */
+function stepAir(): void {
+  if (!world) return;
+  const hour = `${day.day} ${day.readings.length} ${day.version} ${day.over} ${day.clock.hour > 0}`;
+  if (hour !== cooked) { cooked = hour; world.cook(servingNow(day)); }
+  world.parade(paradeNow(day));
+}
+
 /** Moves the camera and the light a little, and draws if anything changed. */
 function tick(now: number): void {
   running = requestAnimationFrame(tick);
@@ -468,6 +480,8 @@ function tick(now: number): void {
   if (step !== lit) { lit = step; stale = true; }
   if (moving) { seconds += passed / 1000; stale = true; }
   if (stepShow(passed / 1000)) stale = true;
+  // The stations follow the plan and the day that are open.
+  if (world?.cool(stationsOf(day.state.inputs))) stale = true;
   if (world?.watchStages(view, screen, calm ? Infinity : passed / 1000)) stale = true;
   if (!stale || !world) { if (frames.length > 0) { showCost(true); frames = []; } return; }
   stale = false;
@@ -478,6 +492,7 @@ function tick(now: number): void {
   world.setWeather({ rain: falling.rain * part, wet: falling.wet * part }, glow);
   panels.glow(glow);
   world.setShow(closing, crowd === 'low' || crowd === 'none');
+  stepAir();
   world.pose(seconds, !moving);
   const from = performance.now();
   // The people live by the day's clock, so they stand still when it does and hurry when it is quick.
@@ -509,6 +524,7 @@ function open(): void {
     return run();
   }
   world.onChange = () => { stale = true; };
+  world.calm = calm;
   world.resize(screen);
   world.mark(picked, goal.height);
   for (const s of SWITCHES) if (!switches[s]) world.turn(s, false);
