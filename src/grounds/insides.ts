@@ -126,7 +126,16 @@ export class Insides {
     const m = this.made.get(k) ?? this.make(k);
     this.open = k; this.faded = 0;
     this.fold(m, true);
-    this.group.add(m.inside, m.roof, ...(m.flock?.meshes ?? []), ...(m.crowd ? [m.crowd] : []));
+    this.group.add(m.inside, m.roof, ...(m.flock?.meshes ?? []));
+    this.seat(m);
+  }
+
+  /** Gives the concert hall its audience, thinner on Low. */
+  private seat(m: Made): void {
+    const room = this.room!, seats = this.fills.get(room.id)?.seats, each = this.plain ? D.concert.low : 1;
+    if (!room.stage || !seats) return;
+    if (m.crowd?.userData.each !== each) { if (m.crowd) { this.group.remove(m.crowd); m.crowd.geometry.dispose(); m.crowd.dispose(); } m.crowd = this.sitters(room, seats, each); }
+    this.group.add(m.crowd!);
   }
 
   /** Puts the roof back. */
@@ -152,20 +161,20 @@ export class Insides {
     own.castShadow = own.receiveShadow = lid.receiveShadow = true;
     own.frustumCulled = lid.frustumCulled = false;
     lid.renderOrder = 1;
-    const made: Made = { inside: own, plain: walls!.getAttribute('position').count + (p.solid.triangles + p.glow.triangles + p.glass.triangles) * 3, roof: lid, folds, flock: pens.some((q) => q.kinds.length) ? new Flock(pens, this.seed + k, 'realistic', this.changed) : null, crowd: room.stage && fill.seats ? this.sitters(room, fill.seats) : null };
+    const made: Made = { inside: own, plain: walls!.getAttribute('position').count + (p.solid.triangles + p.glow.triangles + p.glass.triangles) * 3, roof: lid, folds, flock: pens.some((q) => q.kinds.length) ? new Flock(pens, this.seed + k, 'realistic', this.changed) : null, crowd: null };
     this.made.set(k, made);
     return made;
   }
 
-  /** Everybody who can sit in the hall, in the order in which the seats fill. Who somebody is and what they wear are even draws that know nothing of the seat. */
-  private sitters(room: Room, seats: number): InstancedMesh {
-    const list = seatsOf(room, seats), g = sitter(), mesh = new InstancedMesh(g, material('mixed', { paint: 'moving' }), list.length), o = new Object3D(), c = new Color(), { skin, hair, tops } = CROWD.looks, next = random(this.seed * 31 + 5), pick = (from: readonly string[]): string => from[Math.floor(next() * from.length)]!;
+  /** Everybody who can sit in the hall, or one of so many, in the order in which the seats fill. Who somebody is and what they wear are even draws that know nothing of the seat. */
+  private sitters(room: Room, seats: number, each: number): InstancedMesh {
+    const list = seatsOf(room, seats).filter((_, i) => i % each === 0), g = sitter(), mesh = new InstancedMesh(g, material('mixed', { paint: 'moving' }), list.length), o = new Object3D(), c = new Color(), { skin, hair, tops } = CROWD.looks, next = random(this.seed * 31 + 5), pick = (from: readonly string[]): string => from[Math.floor(next() * from.length)]!;
     const tints = [new Float32Array(list.length * 3), new Float32Array(list.length * 3)];
     // From behind it is the hair that is seen.
     const turn = room.box.turn - room.stage!.face * (Math.PI / 2), heads = [...hair, ...skin.slice(0, 2)];
     list.forEach((at, i) => { const [x, z] = outOf(at, room.box), size = 0.9 + next() * 0.16; o.position.set(x, (1 - size) * D.seat.high, z); o.rotation.set(0, turn + (next() - 0.5) * 0.3, 0); o.scale.setScalar(size); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); c.set(pick(tops)).toArray(tints[0]!, i * 3); c.set(pick(heads)).toArray(tints[1]!, i * 3); });
     g.setAttribute('tintA', new InstancedBufferAttribute(tints[0]!, 3)); g.setAttribute('tintB', new InstancedBufferAttribute(tints[1]!, 3));
-    mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.count = 0;
+    mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.count = 0; mesh.userData.each = each;
     return mesh;
   }
 
@@ -175,8 +184,9 @@ export class Insides {
     if (!m) return;
     m.inside.geometry.setDrawRange(0, this.plain ? m.plain : Infinity);
     m.flock?.pose(seconds, seen, sun, night, still);
+    if (m.crowd && m.crowd.userData.each !== (this.plain ? D.concert.low : 1)) this.seat(m);
     // The seats fill as the doors open.
-    if (m.crowd) { m.crowd.count = this.concert ? Math.round(this.concert.people * Math.min(1, this.concert.since / D.concert.fill)) : 0; m.crowd.visible = m.crowd.count > 0; }
+    if (m.crowd) { m.crowd.count = this.concert ? Math.round((this.concert.people * Math.min(1, this.concert.since / D.concert.fill)) / m.crowd.userData.each) : 0; m.crowd.visible = m.crowd.count > 0; }
   }
 
   /** The lamps of the open building. */

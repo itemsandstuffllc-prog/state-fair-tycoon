@@ -14,7 +14,7 @@ import { massOf } from './style.ts';
 /**
  * When a roof comes off, how the rooms are laid out and how everything in them looks. The roof of the building that the middle of the view is on opens when the
  * narrow side of the screen shows no more than `open` metres, or `asked` while the panel of that building is open, and closes again past `shut`. `near` and `hold` are
- * how far the middle may be from its walls, to open and to stay open. The lengths are metres, the times seconds, and those under `concert` hours.
+ * how far the middle may be from its walls, to open and to stay open. The lengths are metres, the times seconds, and those under `concert` hours, where `low` is how many of an audience one person stands for on Low.
  */
 export const INSIDES = data;
 

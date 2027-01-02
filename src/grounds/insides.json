@@ -14,7 +14,7 @@
   "tier": { "rise": 0.42, "deep": 0.85, "ink": "#b9a27c", "step": "#8b8578" },
   "people": { "stop": [9, 30], "off": 1.5, "share": 0.72, "tries": 14, "hop": 7 },
   "light": { "every": 11, "reach": 10, "power": 0.75, "dim": 0.4, "color": [1, 0.86, 0.64], "stage": { "reach": 19, "power": 5, "color": [0.95, 0.72, 1] } },
-  "concert": { "fill": 0.4, "after": 0.25 },
+  "concert": { "low": 3, "fill": 0.4, "after": 0.25 },
   "rooms": {
     "red-brick-marketplace": { "floor": "#a8a296", "cross": 5, "rows": [["food", 13], ["booths", 6.8], ["booths", 6.8], ["booths", 6.8], ["booths", 6.8], ["booths", 6.8], ["booths", 6.8]] },
     "attic-treasures-market": { "floor": null, "over": 7, "ends": 3.6, "cross": 3.4, "rows": [["booths", 5.6], ["booths", 5.6]] },

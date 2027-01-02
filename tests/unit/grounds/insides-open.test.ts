@@ -109,6 +109,8 @@ describe('the concert', () => {
     of.pose(0, seen, sun, true, true); expect(crowd.visible).toBe(false); expect(of.band).toBe(null); expect(of.guests).not.toBe(null);
     of.concert = { people: 4321, since: INSIDES.concert.fill / 2, day: 3 }; of.pose(0, seen, sun, true, true); expect(crowd.count).toBe(2161); expect(of.guests).toBe(null);
     of.concert = { people: 4321, since: 2, day: 3 }; of.pose(0, seen, sun, true, true); expect(crowd.count).toBe(4321); expect(of.band!.number).toBe(3);
+    // On Low one person stands for three, over the same seats.
+    of.plain = true; of.pose(0, seen, sun, true, true); expect((of.group.children.at(-1) as unknown as { count: number }).count).toBe(1440); of.plain = false; of.pose(0, seen, sun, true, true);
     expect(of.lamps.length).toBeGreaterThan(3);
     // With the roof on, nobody hears of it.
     of.watch(FAR, 1.6, Infinity); expect(of.band).toBe(null);
