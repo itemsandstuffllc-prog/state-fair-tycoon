@@ -107,7 +107,7 @@ const DRAW: Record<HutKind, (h: Hut) => void> = {
     for (const s of twin ? [-1, 1] : [0]) m.at((s * edge) / 2, 0, 0, 0, () => {
       canopy(m, roof, ink);
       if (roof.ridge < edge && !worn) m.at(0, 0, 0, 0, () => canopy(m, { ...roof, wide: roof.ridge + cap * (twin ? 0.5 : 1) * 1.27, deep: cap * 1.27, eave: eave + rise * (1 - (cap * 1.27) / edge) + 0.05, rise: (rise * cap * 1.27) / edge, stripes: 2 }, () => look.second));
-      if (has.has('flag') || s) pennant(h, (roof.ridge < edge ? roof.ridge : edge - 0.1) * side, eave + rise - 0.04, 0); else if (roof.ridge === 0) m.round(0.07, 0.02, 0.22, 0, eave + rise - 0.03, 0, C.pole, 5);
+      if (s ? look.grade < 3 || s !== side : has.has('flag') && (look.grade < 3 || roof.ridge > 0)) pennant(h, (roof.ridge < edge ? roof.ridge : edge - 0.1) * side, eave + rise - 0.04, 0); else if (roof.ridge === 0 && look.grade < 3) m.round(0.07, 0.02, 0.22, 0, eave + rise - 0.03, 0, C.pole, 5);
     });
     hem(m, whole, { high: deep * 0.75, pieces: stripes + 2, scallops: has.has('scallops'), torn: worn ? 0.14 : 0, next }, (i) => cloth(h, i + 1));
     if (has.has('patch')) { patch(m, whole, side * 0.55, 0.5 + next() * 0.12, 0.62, C.patch[look.index % 3]!, mixColors(look.main, '#3a332b', 0.5)); if (worn) patch(m, whole, -side * 0.75, 0.24, 0.44, C.patch[(look.index + 1) % 3]!, mixColors(look.main, '#3a332b', 0.5)); }
@@ -120,7 +120,7 @@ const DRAW: Record<HutKind, (h: Hut) => void> = {
     }
     // The back wall in broad strips, and walls down the sides of some.
     box(p, w * 2, eave - 0.3, 0.04, 0, (eave - 0.3) / 2, -w, mixColors(look.body, C.cloth, 0.4));
-    place(p, 0, 0, -w - 0.022, Math.PI, () => boards(m, [-w, w], [0.04, eave - 0.34], 0.004, 6, true, (i) => mixColors(i % 2 ? look.body : C.cloth, look.main, i % 2 ? 0.15 : 0.05)));
+    place(p, 0, 0, -w - 0.022, Math.PI, () => boards(m, [-w, w], [0.04, eave - 0.34], 0.004, 6, true, (i) => (worn ? mixColors(i % 2 ? look.body : C.cloth, look.main, i % 2 ? 0.15 : 0.05) : mixColors(i % 2 ? look.main : look.second, C.cloth, 0.15))));
     if (has.has('sides')) for (const s of worn ? [side] : [-1, 1]) { const high = worn ? 1.9 : 1.05; m.at(s * w, 0, -0.2, (s * Math.PI) / 2, () => { m.box(w * 1.55, high, 0.03, 0, 0, 0, look.body); boards(m, [-w * 0.77, w * 0.77], [0.04, high - 0.04], 0.02, 6, true, (i) => cloth(h, i)); }); }
     counter(h, w - 0.12, z, 0.92);
     if (!worn) badge(h, -0.55 * side - 0.3, 0.47, z + 0.02, 0.27);
@@ -139,14 +139,14 @@ const DRAW: Record<HutKind, (h: Hut) => void> = {
   // A square hut of boards on a plank floor, with posts at its corners, a counter all across its front and a striped flap over that.
   booth: (h) => {
     const { p, look, plan, worn, next } = h, { half: w, back: b, front: f, wall, eave, rise, over, planks, awning } = data.booth, { has } = plan, m = p.solid, side = plan.mirror ? -1 : 1, d = f - b, mid = (f + b) / 2;
-    const board = mixColors(mixColors(look.body, C.plank, 0.35), '#7f7768', worn ? 0.22 : 0), ink = (i: number): string => (worn && next() < 0.18 ? C.patch[i % 3]! : mixColors(board, i % 2 ? '#3a2a1c' : '#ffffff', i % 2 ? 0.1 : 0.06)), upright = plan.tone < 0.55, band = has.has('wraps') ? look.main : board;
+    const board = mixColors(mixColors(look.body, C.plank, 0.35), '#7f7768', worn ? 0.22 : 0), ink = (i: number): string => (worn && next() < 0.18 ? C.patch[i % 3]! : mixColors(board, i % 2 ? '#3a2a1c' : '#ffffff', i % 2 ? 0.1 : 0.06)), upright = plan.tone < 0.55, band = has.has('wraps') ? look.main : board, paint = (i: number): string => (look.grade > 2 ? (i % 2 ? look.second : look.main) : ink(i));
     box(p, w * 2 + 0.2, 0.1, d + 0.3, 0, 0.05, mid, C.woodDark, C.floor);
     // Low walls all round and high ones behind, faced with boards.
     box(p, w * 2, eave, 0.08, 0, eave / 2, b + 0.04, mixColors(board, '#3a2a1c', 0.4)); box(p, w * 2, wall, 0.08, 0, wall / 2, f - 0.04, mixColors(board, '#3a2a1c', 0.4));
     for (const s of [-1, 1]) { box(p, 0.08, wall, d, s * (w - 0.04), wall / 2, mid, mixColors(board, '#3a2a1c', 0.4)); box(p, 0.08, eave, d * 0.46, s * (w - 0.04), eave / 2, b + d * 0.23, mixColors(board, '#3a2a1c', 0.4)); }
     boards(m, [-w, w], [0.1, wall - 0.04], f + 0.006, upright ? planks : 4, upright, (i) => (has.has('stripes') && upright ? (i % 2 ? look.second : look.main) : has.has('wraps') ? mixColors(band, '#000000', (i % 2) * 0.1) : ink(i)));
-    place(p, 0, 0, b, Math.PI, () => { boards(m, [-w, w], [0.1, eave], 0.006, upright ? planks : 8, upright, ink); box(p, 0.8, 1.9, 0.05, 0.6 * side, 1.05, 0.02, look.main); box(p, 0.06, 0.16, 0.05, 0.6 * side + 0.28, 1, 0.06, C.dark); });
-    for (const s of [-1, 1]) m.at(s * w, 0, mid, (s * Math.PI) / 2, () => { boards(m, [-d / 2, d / 2], [0.1, wall - 0.04], 0.006, upright ? 6 : 4, upright, ink); const x0 = s > 0 ? d * 0.04 : -d / 2; boards(m, [x0, x0 + d * 0.46], [wall, eave], 0.006, upright ? 3 : 5, upright, ink); });
+    place(p, 0, 0, b, Math.PI, () => { boards(m, [-w, w], [0.1, eave], 0.006, upright ? planks : 8, upright, paint); box(p, 0.8, 1.9, 0.05, 0.6 * side, 1.05, 0.02, look.main); box(p, 0.06, 0.16, 0.05, 0.6 * side + 0.28, 1, 0.06, C.dark); });
+    for (const s of [-1, 1]) m.at(s * w, 0, mid, (s * Math.PI) / 2, () => { boards(m, [-d / 2, d / 2], [0.1, wall - 0.04], 0.006, upright ? 6 : 4, upright, paint); const x0 = s > 0 ? d * 0.04 : -d / 2; boards(m, [x0, x0 + d * 0.46], [wall, eave], 0.006, upright ? 3 : 5, upright, paint); });
     for (const x of [-1, 1]) for (const z of [b + 0.05, f - 0.05]) box(p, 0.15, eave, 0.15, x * (w - 0.02), eave / 2, z, look.main);
     if (worn) { m.at(-side * w, 0, mid, (-side * Math.PI) / 2, () => lean(m, [0.14, 1.5, 0.03], [0, 0.6, 0.03], C.wood, { tip: 1 })); flat(m, [[-0.26, -0.13], [0.22, -0.11], [0.25, 0.12], [-0.22, 0.14]], [side * 0.9, 0.42, f + 0.012], C.woodDark); }
     // The roof: tin that rusts, a flat one with its hatch, or cloth that rises to a ridge.
@@ -193,7 +193,7 @@ const DRAW: Record<HutKind, (h: Hut) => void> = {
       inside(r, 1.95);
       // Ribs along the walls, a line of colour round the waist, and the food painted on the far side.
       for (const s of [1, -1] as const) place(p, 0, 0, s * s0, s < 0 ? Math.PI : 0, () => { for (const y of [0.85, 1.05, 2.75, 2.9]) box(p, long - 0.08, 0.03, 0.02, s * mid, y, 0.012, seam); box(p, long - 0.06, 0.16, 0.024, s * mid, 1.24, 0.014, look.main); if (!worn) box(p, long - 0.06, 0.05, 0.026, s * mid, 1.36, 0.014, look.second); });
-      place(p, 0, 0, -s0, Math.PI, () => { if (worn) for (const u of [-1.2, 0.2, 1.3]) box(p, 0.03, 2, 0.02, u - mid, 1.7, 0.01, seam); else { paintFood(m, r.food, -mid, 2.06, 0.024, 0.56); boards(m, [-xb + 0.1, -xa - 0.1], [fl + 0.05, 0.8], 0.02, 10, true, (i) => cloth(h, i)); } });
+      place(p, 0, 0, -s0, Math.PI, () => { if (worn) for (const u of [-1.2, 0.2, 1.3]) box(p, 0.03, 2, 0.02, u - mid, 1.7, 0.01, seam); else { boards(m, [-xb + 0.1, -xa - 0.1], [fl + 0.05, 0.8], 0.02, 10, true, (i) => cloth(h, i)); } });
       wheels(r, [mid - 0.42, mid + 0.52], 0.4, worn ? C.metal : C.lid, worn ? C.tinDark : look.main);
       if (has.has('stripes')) { const n = 12; for (const s of [1, -1]) m.at(mid, 0, s * (s0 + 0.13), s < 0 ? Math.PI : 0, () => boards(m, [-long / 2, long / 2], [0.05, fl + 0.05], 0, n, true, (i) => cloth(h, i))); }
       for (const x of [xa + 0.3, xb - 0.2]) for (const s of [-1, 1]) box(p, 0.08, fl, 0.08, x, fl / 2, s * (s0 - 0.15), C.iron);

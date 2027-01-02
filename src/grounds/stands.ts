@@ -1,5 +1,7 @@
 import { place } from './buildings.ts';
 import type { Parts } from './buildings.ts';
+import { foodOf } from './foods.ts';
+import { drawFront } from './fronts.ts';
 import { mixColors } from './ground.ts';
 import type { Point } from './map.ts';
 import type { Copy } from './layout.ts';
@@ -62,18 +64,18 @@ export function standLook(index: number, grade: Grade): StandLook {
 const DARK = '#2b2d33';
 
 /** Where a type of stand carries its signs. Board is where a sandwich board stands and half its width. Slope is the awning's own lettering: its middle, its width, and its back and front edges as height and depth. */
-interface SignSpot { roof: number; sign: number; hang: number; wide: number; board: number[]; slope: { x: number; wide: number; back: number[]; front: number[] } }
+interface SignSpot { roof: number; sign: number; hang: number; wide: number; x?: number; board: number[]; slope: { x: number; wide: number; back: number[]; front: number[] } }
 
-/** The sign shapes, by kind. They grow with the grade. None carries bulbs: those are for the landmarks. */
+/** The sign shapes of its front, by kind. They grow with the grade. None carries bulbs: those are for the landmarks. The name on its other sides, and a board on its roof, are in fronts.ts. */
 const SIGNS: Record<string, (p: Parts, l: StandLook, s: SignSpot, words: string) => void> = {
   // Big letters standing on a rail on the roof, with nothing behind them.
   letters: (p, l, s, words) => {
-    const h = 0.95 * STANDS.grades[l.grade - 1]!.tall, wide = Math.min(s.wide, words.length * h * 0.8), y = s.roof + 0.25;
-    p.solid.box(wide + 0.2, 0.12, 0.3, 0, y - 0.12, s.sign, DARK);
-    for (const x of [-wide / 2.4, wide / 2.4]) p.solid.box(0.12, 0.25, 0.2, x, s.roof - 0.1, s.sign, DARK);
-    // A few dark copies behind the bright one make the letters look thick.
-    for (const [z, ink] of [[-0.12, 1], [-0.04, 1], [0.04, 1], [0.12, 0]] as const) signFace(p, words, { wide, high: h, y, z: s.sign + z, ink: ink ? shadeOf(l) : l.second, ground: null, lines: 1 });
-    signFace(p, words, { wide, high: h, y, z: s.sign - 0.14, ink: l.second, ground: null, lines: 1, back: true });
+    const { x = 0 } = s, { deep, copies } = STANDS.letters, h = 0.95 * STANDS.grades[l.grade - 1]!.tall, wide = Math.min(s.wide, words.length * h * 0.8), y = s.roof + 0.25, at = { wide, high: h, x, y, ground: null, lines: 1 };
+    p.solid.box(wide + 0.2, 0.12, deep + 0.1, x, y - 0.12, s.sign, DARK);
+    for (const u of [-wide / 2.4, wide / 2.4]) p.solid.box(0.12, 0.25, 0.2, x + u, s.roof - 0.1, s.sign, DARK);
+    // Dark copies between the two bright faces make the letters look thick.
+    for (let k = 1; k < copies; k++) signFace(p, words, { ...at, z: s.sign + deep * (k / copies - 0.5), ink: shadeOf(l) });
+    bothSides(p, words, { ...at, z: s.sign, off: deep / 2, ink: l.second });
   },
   // The name painted across the awning.
   awning: (p, l, { slope: { x, wide, back, front } }, words) => {
@@ -81,21 +83,13 @@ const SIGNS: Record<string, (p: Parts, l: StandLook, s: SignSpot, words: string)
     p.solid.quad([x - w, y0 - 0.2, z0], [x + w, y0 - 0.2, z0], [x + w, y0 + lift, z0], [x - w, y0 + lift, z0], l.second);
     signQuad(p.signs, [x - w, y0 + lift, z0], [x + w, y0 + lift, z0], [x + w, y1 + lift, z1], [x - w, y1 + lift, z1], { text: words, ink: l.second, ground: l.main, edge: l.second, aspect: wide / Math.hypot(y1 - y0, z1 - z0), lines: 2 });
   },
-  // One painted board standing on the roof, with a raised middle.
-  board: (p, l, s, words) => {
-    const h = 1.3 * STANDS.grades[l.grade - 1]!.tall, y = s.roof;
-    for (const x of [-1.2, 1.2]) p.solid.box(0.14, 0.4, 0.2, x, y - 0.1, s.sign - 0.02, DARK);
-    p.solid.box(3.9, h, 0.18, 0, y + 0.3, s.sign, l.main);
-    p.solid.box(1.8, 0.3, 0.18, 0, y + 0.3 + h, s.sign, l.main);
-    bothSides(p, words, { wide: 3.8, high: h - 0.08, y: y + 0.34, z: s.sign, off: 0.11, ink: l.second, ground: l.main, edge: l.second, lines: 2 });
-  },
   // Cloth between two poles, with a band along its top and bottom.
   banner: (p, l, s, words) => {
-    const h = 2.1 * STANDS.grades[l.grade - 1]!.tall, y = s.roof - 0.1, low = y + h - 1.25;
+    const h = 1.9 * STANDS.grades[l.grade - 1]!.tall, y = s.roof - 0.1, low = y + h - 1.25;
     for (const x of [-2, 2]) { p.solid.box(0.12, h + 0.2, 0.12, x, y, s.sign, '#d9dee1'); p.solid.box(0.24, 0.24, 0.24, x, y + h + 0.2, s.sign, l.main); }
     p.solid.box(3.9, 1.3, 0.05, 0, low, s.sign, l.second);
     for (const v of [0, 1.12]) p.solid.box(3.92, 0.18, 0.1, 0, low + v, s.sign, l.main);
-    bothSides(p, words, { wide: 3.84, high: 0.92, y: low + 0.19, z: s.sign, off: 0.04, ink: l.main, ground: l.second, lines: 2 });
+    bothSides(p, words, { wide: 3.84, high: 0.92, y: low + 0.19, z: s.sign, off: 0.04, ink: l.main, ground: l.second, lines: 2, food: foodOf(words) });
   },
   // A post at the corner with an iron arm, and a board hanging from it.
   hanging: (p, l, s, words) => {
@@ -104,7 +98,7 @@ const SIGNS: Record<string, (p: Parts, l: StandLook, s: SignSpot, words: string)
     p.solid.box(2.5, 0.12, 0.12, x, top, s.sign, DARK);
     for (const q of [-0.8, 0.6]) p.solid.box(0.05, 0.25, 0.05, x + q, top - 0.25, s.sign, DARK);
     p.solid.box(2, tall, 0.14, x - 0.1, y, s.sign, l.second);
-    bothSides(p, words, { wide: 1.96, high: tall - 0.04, x: x - 0.1, y: y + 0.02, z: s.sign, off: 0.09, ink: l.main, ground: l.second, edge: l.main, lines: 3 });
+    bothSides(p, words, { wide: 1.96, high: tall - 0.04, x: x - 0.1, y: y + 0.02, z: s.sign, off: 0.09, ink: l.main, ground: l.second, edge: l.main, lines: 3, food: foodOf(words) });
   },
   // Two boards leaning together on the ground beside the counter.
   sandwich: (p, l, s, words) => {
@@ -146,13 +140,15 @@ function drawMat(p: Pick<Parts, 'solid'>, { type, grade, main }: StandLook): voi
   for (let i = 0; i < across; i++) for (let k = 0; k < down; k++) { const a = -w / 2 + (w * i) / across, b = a + w / across, c = z + (deep * k) / down, d = c + deep / down; p.solid.sheet([[a, c], [b, c], [b, d], [a, d]], high, (i + k) % 2 ? pale : mixColors(main, '#1c1a1a', 0.12)); }
 }
 
-/** Draws one stand of any type, sign and grade round its own middle, with its counter toward +z and its name on its sign. */
-export function drawStand(p: Parts, look: StandLook, size = 1, words = ''): void {
+/** Draws one stand of any type, sign and grade round its own middle, with its counter toward +z and its name on its signs. What is too small to see from afar goes into `fine`. */
+export function drawStand(p: Parts, look: StandLook, size = 1, words = '', fine = p): void {
   const spot = (STANDS.types as unknown as Record<string, SignSpot>)[look.type]!, { type } = look;
-  place(p, 0, 0, 0, 0, () => {
-    // A truck carries its name on its own sides and roof. The only other sign it may have is a board on the ground.
-    if (isRig(type)) { drawRig(p, type, look, words); if (look.sign === 'sandwich') SIGNS.sandwich!(p, look, spot, words); } else { if (isHut(type)) drawHut(p, type, look, words); SIGNS[look.sign]!(p, look, spot, words); }
-  }, STANDS.scale * size);
+  const draw = (): void => {
+    // A truck carries its name on its own sides too. Of the signs here it may have letters on its roof or a board on the ground.
+    if (isRig(type)) { drawRig(p, type, look, words); if (look.sign === 'sandwich' || (look.sign === 'letters' && look.grade > 1)) SIGNS[look.sign]!(p, look, spot, words); } else { if (isHut(type)) drawHut(p, type, look, words); SIGNS[look.sign]?.(p, look, spot, words); }
+    drawFront(p, fine, look, words);
+  };
+  place(p, 0, 0, 0, 0, fine === p ? draw : () => place(fine, 0, 0, 0, 0, draw, STANDS.scale * size), STANDS.scale * size);
 }
 
 /** Marks out a lot that nobody has taken: a broken line round its bare ground, worn thin by feet, and a peg at each corner. The bare ground itself is in wear.ts. */
@@ -197,10 +193,11 @@ export function drawMats(p: Parts, stands: readonly Copy[], gradeOf: GradeOf = p
   stands.forEach((s, i) => { const grade = gradeOf(i); if (grade !== null) place(p, s.x, 0, s.z, s.turn, () => drawMat(p, standLook(i, grade)), STANDS.scale * (s.scale ?? 1)); });
 }
 
-/** Draws all the stands. Their number in the list picks their looks, and their names where `signs` gives none. A lot without a grade stands empty, with a board that carries the given words. */
-export function drawStands(p: Parts, stands: readonly Copy[], names: readonly { sign: string; grade: number }[] = [], gradeOf: GradeOf = plainGrade, signs?: OnLot, board?: BoardWords): void {
+/** Draws all the stands. Their number in the list picks their looks, and their names where `signs` gives none. A lot without a grade stands empty, with a board that carries the given words. What is too small to see from afar goes into `fine`. */
+export function drawStands(p: Parts, stands: readonly Copy[], names: readonly { sign: string; grade: number }[] = [], gradeOf: GradeOf = plainGrade, signs?: OnLot, board?: BoardWords, fine = p): void {
   stands.forEach((s, i) => {
     const grade = gradeOf(i);
-    place(p, s.x, 0, s.z, s.turn, () => { if (grade === null) { const b = boardSpot(s.turn), k = s.scale ?? 1; drawEmptyLot(p, k); place(p, b.u * k, 0, b.v * k, b.turn, () => drawLotBoard(p, i + 1, k, board)); } else drawStand(p, standLook(i, grade), s.scale, signs ? signs[i]?.sign : standName(i, grade, names)); });
+    const draw = (): void => { if (grade === null) { const b = boardSpot(s.turn), k = s.scale ?? 1; drawEmptyLot(p, k); place(p, b.u * k, 0, b.v * k, b.turn, () => drawLotBoard(p, i + 1, k, board)); } else drawStand(p, standLook(i, grade), s.scale, signs ? signs[i]?.sign : standName(i, grade, names), fine); };
+    place(p, s.x, 0, s.z, s.turn, fine === p ? draw : () => place(fine, s.x, 0, s.z, s.turn, draw));
   });
 }

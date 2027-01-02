@@ -1,0 +1,39 @@
+{
+  "note": "What makes a food stand an eye-catcher from all four sides: the boards on its roof and its walls, the food on top, flags, bulbs, staff, and the shutter that is down when it is closed. Measures are in metres before the stands' own scale. A deck is the flat roof of a truck or a trailer, a ring is the edge of a tent or a hut, with a board on three of its sides.",
+  "near": 90,
+  "shapes": {
+    "plain": { "half": [[1, 0], [1, 1]] },
+    "peak": { "half": [[1, 0], [1, 1], [0, 1.38]] },
+    "raised": { "half": [[1, 0], [1, 1], [0.56, 1], [0.44, 1.3], [0.3, 1.72]], "picture": [1.3, 0.66] },
+    "arch": { "half": [[1, 0], [1, 0.95], [0.66, 1.05], [0.44, 1.36], [0.24, 1.66], [0, 1.78]], "picture": [1.31, 0.68] },
+    "crown": { "half": [[1, 0], [1, 1], [0.76, 1], [0.76, 1.34], [0.44, 1.34], [0.44, 1.8], [0, 2.1]], "picture": [1.4, 0.82], "rays": [1.25, 0.98] }
+  },
+  "kinds": [["plain"], ["plain", "peak"], ["raised", "arch"], ["crown", "arch", "crown"]],
+  "high": [0.8, 1.1, 1.2, 0.96],
+  "aspect": 3.2,
+  "board": { "deep": 0.16, "rim": 0.09, "lift": 0.3, "leg": 0.1, "iron": "#2a2c31", "cloth": "#e9e3d2", "pole": "#d9dee1", "share": 0.78 },
+  "tower": { "wide": 3.3, "high": 1.75, "deep": 2.2, "post": 0.14, "food": 0.55 },
+  "decks": {
+    "trailer": { "y": 3.17, "front": [0, 0.42, 4.5], "cross": [2.48, -0.6, 3], "food": [0.35, -0.95, 1.15], "tower": [0.9, -0.6], "edge": [-2.24, 2.99, -1.79, 0.59] },
+    "tandem": { "y": 3.06, "front": [0.42, 0.75, 4], "cross": [2.72, 0, 3.2], "food": [0.35, -0.4, 1.15], "tower": [1.1, 0], "edge": [-2.11, 2.94, -1.34, 1.34] },
+    "step": { "y": 3.28, "front": [0.43, 0.75, 3.8], "cross": [2.47, 0, 3.2], "food": [-1.6, 0.25, 1.1], "tower": [0.75, 0], "edge": [-2.33, 3, -1.26, 1.26] },
+    "van": { "y": 2.6, "front": [0.35, 0.8, 2.8], "cross": [2.25, 0, 2.8], "food": [-0.45, -0.35, 1], "edge": [-1.1, 2.56, -1.05, 1.05] }
+  },
+  "rings": {
+    "tent": { "y": 2.22, "side": [2.6, 0, 3.5], "back": [2.55, 3.7], "food": [0, 0, 0.9], "edge": [-2.54, 2.54, -2.56, 2.56], "drop": 0.06 },
+    "booth": { "y": 2.5, "side": [1.98, -0.38, 2.7], "back": [1.98, 3.3], "food": [0, -0.38, 1.1], "edge": [-1.93, 1.93, -1.93, 1.18], "drop": 0.02 }
+  },
+  "walls": {
+    "step": [{ "on": "right", "at": 2.99, "mid": 0, "name": [0, 2.3, 2.1, 0.66], "food": [[0, 1.02, 1.16]] }, { "on": "back", "at": 1.26, "mid": 0.5, "name": [0, 1.35, 3.6, 0.9], "food": [], "most": 1 }],
+    "van": [{ "on": "right", "at": 2.57, "mid": 0, "name": [0, 1.6, 1.7, 0.5], "food": [[0, 0.68, 0.84]] }, { "on": "back", "at": 1.07, "mid": 0.6, "name": [0, 1.35, 2.8, 0.74], "food": [] }],
+    "tandem": [{ "on": "left", "at": 2.12, "mid": 0, "name": [0, 2.06, 2.3, 0.74], "food": [[0, 1.26, 0.74]] }, { "on": "right", "at": 2.95, "mid": 0, "name": [0, 2.56, 1.25, 0.39], "food": [[-0.88, 1.5, 0.74], [0.88, 1.5, 0.74]] }, { "on": "back", "at": 1.34, "mid": 0.4, "name": [0, 1.4, 3.6, 0.9], "food": [], "most": 1 }],
+    "trailer": [{ "on": "left", "at": 2.25, "mid": -0.6, "name": [0, 2.2, 2.05, 0.68], "food": [[0, 1.4, 0.72]] }, { "on": "right", "at": 3, "mid": -0.6, "name": [0, 2.62, 1.2, 0.37], "food": [[-0.76, 1.5, 0.64], [0.76, 1.5, 0.64]] }, { "on": "back", "at": 1.79, "mid": -0.37, "name": [0, 1.52, 3.6, 1.06], "food": [] }],
+    "booth": [{ "on": "left", "at": 1.78, "mid": -1.12, "food": [[0, 1.16, 1.16]] }, { "on": "right", "at": 1.78, "mid": -1.12, "food": [[0, 1.16, 1.16]] }, { "on": "back", "at": 1.79, "mid": 0, "food": [[0.8, 0.7, 1.3]], "mirrored": true }],
+    "tent": [{ "on": "back", "at": 2.385, "mid": 0, "food": [[0, 0.5, 1.5]] }]
+  },
+  "flags": { "high": 1.9, "thick": 0.06, "wide": 0.62, "in": 0.16, "stripe": 0.2, "pole": "#e6e2d6", "ball": "#e7b549" },
+  "bulbs": { "every": 0.55, "size": 0.08, "color": "#ffe3a0" },
+  "staff": { "seed": 291, "trailer": [[-0.1, 0.62, 1.47], [1.3, 0.62, 1.47]], "tandem": [[0.55, 1.36, 1.46]], "step": [[-0.35, 1.28, 1.51], [0.75, 1.28, 1.51]], "van": [[0.35, 1.04, 1.45]], "tent": [[-0.45, 1.95, 0.98], [0.95, 1.95, 0.98]], "booth": [[-0.5, 1.06, 1.08], [0.62, 1.06, 1.08]], "apron": "#f4efe2" },
+  "awnings": { "step": [0.18, 2.72, 2.24, 2.7], "tandem": [0.34, 2.66, 2.32, 2.3], "van": [0.5, 2.16, 1.64, 2.5] },
+  "shutters": { "trailer": [0.35, 1.3, 1.1, 3, 1.35], "booth": [0, 1.08, 1.43, 3.4, 1.5], "tent": [0, 0.98, 2.32, 4.5, 1.22], "rig": { "step": [1.2, 1.35], "van": [1.2, 0.95], "tandem": [1.15, 1.35] }, "out": 0.46, "slats": 7, "deep": 0.06, "pale": "#dfe2e1", "dark": "#9fa5a7", "red": "#b5302a", "bar": "#f4efe2" }
+}

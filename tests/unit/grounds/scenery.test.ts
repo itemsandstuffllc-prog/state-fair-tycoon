@@ -103,7 +103,7 @@ describe('what each level of graphics shows', () => {
     expect([...PLAIN, ...SMALL].sort()).toEqual([...kinds].sort());
     for (const { plan, worn, lamps } of both) { const at = (list: readonly Prop[], draw: (p: Parts) => void): void => { const empty = drawn(draw), none = { ...plan, things: Object.fromEntries(kinds.map((k) => [k, list.includes(k) ? [] : plan.things[k]])) as typeof plan.things }; expect(size(empty)).toBeGreaterThan(size(drawn((p) => (list === PLAIN ? drawProps(p, none.things, worn) : drawFine(p, none.things, none, lamps, worn))))); }; at(PLAIN, (p) => drawProps(p, plan.things, worn)); at(SMALL, (p) => drawFine(p, plan.things, plan, lamps, worn)); }
     expect(main).toContain("world.detail = shown === 'low' ? 0 : shown === 'medium' ? 1 : 2");
-    expect(worldCode).toContain('props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large);'); expect(worldCode).toContain('drawStands(kit, stands, map.signs?.stands, gradeOf, onLot, EMPTY_LOT);'); expect(worldCode).toContain('of this.things.fine) mesh.visible = detail > 1;');
+    expect(worldCode).toContain('props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large);'); expect(worldCode).toContain('drawStands(kit, stands, map.signs?.stands, gradeOf, onLot, EMPTY_LOT, small);'); expect(worldCode).toContain('of this.things.fine) mesh.visible = detail > 1;');
   });
   it('stays inside what each level may cost', () => {
     for (const { plan, worn, lamps } of both) {

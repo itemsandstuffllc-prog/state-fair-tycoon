@@ -66,7 +66,7 @@
     "fill": { "day": "#b4cdea", "night": "#4a6690", "dayPower": 0.42, "nightPower": 0.2 },
     "haze": { "day": "#c9d6d2", "night": "#22344c", "most": 0.42, "from": 30, "over": 46, "near": 0.05, "far": 1.15 }
   },
-  "signs": { "width": 4096, "high": 112, "stretch": 1.8, "font": "'Arial Black', 'Archivo Black', Impact, 'Helvetica Neue', Arial, sans-serif" },
+  "signs": { "width": 4096, "high": 92, "stretch": 1.8, "font": "'Arial Black', 'Archivo Black', Impact, 'Helvetica Neue', Arial, sans-serif" },
   "marquee": {
     "face": "#1a1b1f", "ink": "#f6bb3e", "rim": "#c8402f", "bulb": "#ffe3a0", "spacing": 0.44, "size": 0.2, "deep": 0.5,
     "tower": { "wide": 6, "high": 3.6, "y": 36.4 }, "slide": { "wide": 11.4, "high": 2.8, "over": 4.6, "ahead": 1.2 }

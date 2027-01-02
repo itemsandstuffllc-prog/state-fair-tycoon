@@ -64,6 +64,8 @@ import { ringOf } from './press.ts';
 import type { Target } from './press.ts';
 import { closed } from './shapes.ts';
 import { showcaseLamps, showcaseLights } from './showcase-plan.ts';
+import { FRONTS, shutterShape, shuttersOf } from './fronts.ts';
+import type { Shutter } from './fronts.ts';
 import { drawMats, drawStands, plainGrade } from './stands.ts';
 import type { GradeOf, OnLot } from './stands.ts';
 import { skyOf } from './sky.ts';
@@ -129,6 +131,10 @@ export class World {
   private readonly particles: Particles;
   /** Where the smoke of each outdoor stand comes out, or null on an empty lot. */
   private readonly vents: readonly (readonly [number, number, number] | null)[];
+  /** The stands, and how much of them there is without the small things, which come last. */
+  private readonly stands: { kit: BufferGeometry; plain: number };
+  /** What is down before the windows of the stands that are closed. */
+  private readonly shutters: { mesh: InstancedMesh; each: readonly (Shutter | null)[] };
   /** The second of the last picture, for the dust that rises between two. */
   private trod = 0;
   /** What only Ultra draws, from the first time that it is asked for. */
@@ -244,11 +250,14 @@ export class World {
 
     const stands = map.foodLots.flatMap((r) => standsOf(r, map)), booths = map.merchandise.flatMap((r) => boothsOf(r, map)), posts = lamps.map(([x, z]): Copy => ({ x, z, turn: 0 }));
     // The stands are a mesh of their own, so a change of grade will only build them again.
-    const kit = newParts();
-    drawStands(kit, stands, map.signs?.stands, gradeOf, onLot, EMPTY_LOT);
+    const kit = newParts(), small = newParts();
+    drawStands(kit, stands, map.signs?.stands, gradeOf, onLot, EMPTY_LOT, small);
     drawMats(kit, stands, gradeOf);
     drawBooths(kit, booths, gradeOf, stands.length);
-    const row = new Mesh(kitGeometry(kit), material('mixed', { paint: 'still' }));
+    const row = new Mesh(kitGeometry(kit, small), material('mixed', { paint: 'still' }));
+    this.stands = { kit: row.geometry, plain: (kit.solid.triangles + kit.glow.triangles + kit.glass.triangles) * 3 };
+    this.shutters = { mesh: this.copy(shutterShape(), solid, stands, false), each: shuttersOf(stands, gradeOf) };
+    this.shutters.mesh.count = 0;
     row.castShadow = row.receiveShadow = true;
     row.frustumCulled = false;
     this.scene.add(row);
@@ -257,7 +266,7 @@ export class World {
     parts.signs.colors.push(...kit.signs.colors);
     const unnumbered = parts.signs.colors.length;
     // The cards on the lots come after this and have no glow.
-    this.unlit = { bulbs: [parts.glow, kit.glow], signs: [{ points: parts.signs.points.slice(), colors: parts.signs.colors.slice() }] };
+    this.unlit = { bulbs: [parts.glow, kit.glow, small.glow], signs: [{ points: parts.signs.points.slice(), colors: parts.signs.colors.slice() }] };
     this.vents = stands.map((s, i) => { const grade = gradeOf(i); return grade === null ? null : ventOf(s, i, grade); });
     drawLotCards(parts, lotsOf(map, gradeOf));
     const { geometry, texture: painted } = signSheet(parts.signs, touch, this.renderer.capabilities.getMaxAnisotropy()), signs = new Mesh(geometry, signMaterial(painted));
@@ -542,7 +551,21 @@ export class World {
 
   /** Says which outdoor stands serve now, by lot and food. Only those that cook have smoke or steam over them. */
   cook(serving: readonly { lot: number; food: string }[]): void {
+    this.close(new Set(serving.map((s) => s.lot)));
     this.particles.cook(serving.flatMap(({ lot, food }) => { const at = this.vents[lot], plume = plumeOf(food); return at && plume ? [{ at, plume }] : []; }));
+  }
+
+  /** Lets the shutters down at all stands but the ones that serve. */
+  private close(open: ReadonlySet<number>): void {
+    const { mesh, each } = this.shutters, o = new Object3D();
+    let n = 0;
+    each.forEach((s, lot) => {
+      if (!s || open.has(lot)) return;
+      o.position.set(s.x, s.y, s.z); o.rotation.set(0, s.turn, 0); o.scale.set(s.wide * s.size, s.high * s.size, s.size); o.updateMatrix();
+      mesh.setMatrixAt(n++, o.matrix);
+    });
+    mesh.count = n;
+    mesh.instanceMatrix.needsUpdate = true;
   }
 
   /** Lets confetti fall over the food street while the parade goes by, by the share of its hour that has gone, or not at all. */
@@ -631,6 +654,7 @@ export class World {
     if (close) this.flock?.pose(this.seconds, seenBy(view, screen, s), this.from, shared.night.value > 0.5, this.still);
     else this.flock?.hide();
     this.play.pose(this.seconds, this.still, seenBy(view, screen, s));
+    this.stands.kit.setDrawRange(0, this.shown > 0 && view.height < FRONTS.near ? Infinity : this.stands.plain);
     this.signs.geometry.setDrawRange(0, this.shown > 0 && view.height < STANDS.card.near ? Infinity : this.signs.plain);
     this.lightStages();
     const start = performance.now();
