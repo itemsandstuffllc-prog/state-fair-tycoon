@@ -52,7 +52,7 @@ const SHOWS: Record<Design, (p: Parts, worn: boolean) => void> = {
     const y = F.deck, rows = 9, kernels = ['#f2c230', '#f7d350', '#eab22c'];
     for (let i = 0; i < rows; i++) { const at = (k: number): number => 0.95 * Math.sqrt(Math.max(0.02, 1 - (Math.max(0, k - 2) / 7.2) ** 2)); m.round(at(i), at(i + 1), 0.45, 0, y + 0.5 + i * 0.45, 0, [0, 1, 2, 3].map((k) => kernels[(k + i) % 3]!), 12); }
     for (let k = 0; k < 6; k++) m.at(0, y, 0, (k / 6) * 2 * Math.PI, () => {
-      const q: [Vec, Vec, Vec, Vec] = [[-0.5, 0, 0.75], [0.5, 0, 0.75], [0.62, 1.7, 1.15], [-0.62, 1.7, 1.15]], tip: Vec = [0, k % 2 ? 3.1 : 2.6, 1.75];
+      const q: [Vec, Vec, Vec, Vec] = [[-0.64, 0, 1.06], [0.64, 0, 1.06], [0.72, 1.7, 1.2], [-0.72, 1.7, 1.2]], tip: Vec = [0, k % 2 ? 3.1 : 2.6, 1.75];
       m.quad(...q, k % 2 ? '#5f9a46' : '#4f8a3c'); m.quad(q[1], q[0], q[3], q[2], '#3f7433'); m.tri(q[3], q[2], tip, '#6fae52'); m.tri(q[2], q[3], tip, '#4a8038');
     });
     for (const [x, z, turn] of [[-0.85, 1.75, 0.2], [0.85, -1.85, 0.3], [0.8, 1.7, -0.2], [-0.8, -1.8, -0.1]] as const) m.at(x, y, z, turn, () => { m.box(1, 0.5, 0.62, 0, 0, 0, '#d9b95f', '#e8cf7f'); for (const s of [-0.26, 0.26]) m.box(0.05, 0.52, 0.64, s, 0, 0, '#a5532f'); });
