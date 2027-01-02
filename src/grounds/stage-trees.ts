@@ -3,7 +3,7 @@ import { headingOf } from './camera.ts';
 import type { CameraSettings } from './camera.ts';
 import { COPIES } from './features.ts';
 import type { Copy } from './layout.ts';
-import { geometryOf } from './materials.ts';
+import { geometryOf, rounded } from './materials.ts';
 import { ROOFS, faint, fadeStep, showOf } from './roofs.ts';
 import type { RoofedStage } from './roofs.ts';
 
@@ -64,7 +64,7 @@ export class StageTrees {
       ink.set(tree.color ?? '#ffffff');
       for (const color of m.colors) { colors.push(color); of.push(k); tints.push(ink.r, ink.g, ink.b); }
     });
-    const g = geometryOf([{ points, colors }]), plain = g.getAttribute('color'), paint = new Float32Array(colors.length * 3);
+    const g = rounded(geometryOf([{ points, colors }])), plain = g.getAttribute('color'), paint = new Float32Array(colors.length * 3);
     for (let i = 0; i < colors.length; i++) paint.set([plain.getX(i) * tints[i * 3]!, plain.getY(i) * tints[i * 3 + 1]!, plain.getZ(i) * tints[i * 3 + 2]!], i * 3);
     g.setAttribute('color', new BufferAttribute(paint, 3));
     g.setAttribute('stage', new BufferAttribute(new Float32Array(of), 1));

@@ -199,6 +199,8 @@ Sign faces are drawn once into one atlas (`signX`). Signs glow more at night (em
 
 Bodies: trailer (box, corner or wrapped), food truck, built stand, canopy tent, cart. A seed picks the parts, so the same seed gives the same stand. Drawn food pictures and lettering; food toppers include corn, lemon, pretzel, cone, donut, pizza, taco and cake. Workers wear aprons behind a warm window `#e9b877`. Stands sit slightly off square.
 
+In the real game (`fronts.json`, `toppers.json`) the camera turns in quarter turns, so **a stand's name can be read from all four sides**: along the front, across the roof and on the walls, with the food it sells painted beside it. From grade 3 that food also stands on the roof. A closed stand has a pale shutter with a red sign down before its window. Workers and the bulbs along the edges are drawn only close up, and not at Low.
+
 ### The ladder (`WAYS`)
 
 "We could have dumpy looking vendors before attracting better ones"
@@ -424,7 +426,7 @@ Where water is in view, Ultra draws the fair a second time for it, so its draw c
 | Between the stands | fewer tables, benches, bins and planters in faded paint; planks, pallets, weeds | the full set, clean |
 | Over the streets | fewer strings, bulbs dead in patches, one lamp in five out, few flags | strings, pennants and flags throughout |
 | Under the rides | pads of old paving, faint line | pale pads, yellow line |
-| Stands | four grades; no mat at grade 1, plain at 2, striped at 3, tiled at 4 | the same |
+| Stands | four grades; no mat at grade 1, plain at 2, striped at 3, tiled at 4; a sheet on poles, a painted board, a shaped board with a picture, a board with a sunburst or a tower | the same |
 | Big roofs | seams, ridge caps, skylights, vents, patches of other metal, rust | the same without patches and rust |
 
 Medium leaves out flower boxes, weeds, litter, crates, bales, strings, pennants, flags and the extra lobes of the trees. Low leaves out all that stands between the stands except the round planters, and the cracks.
@@ -467,11 +469,11 @@ Foods that are not cooked have neither smoke nor steam. All of it moves slowly a
 |---|---|---|---|
 | Light levels, sun / sky | day 3.15 / 1.5, night sun 0.6 | close, set by the hour of the day; the sky's light comes from a picture | not planned |
 | Moving shadows | crowd map on High | oval patches | open |
-| Trees | many lobes, two greens, shrubs | four lobes, seven at High, two greens, no shrubs | open, with a far model |
+| Trees | many lobes, two greens, shrubs | four lobes, seven at High, soft light on the crowns, two greens, no shrubs | open, with a far model |
 | Camera | 5 steps, perspective option | continuous, flat only | not planned |
 | Gate | 2 booths, 15.4 m towers, 1.9 m letters on one edge | 4 booths, 16.5 m, 3.7 m letters on both edges, other font | not planned |
 | Parade | not shown | confetti in its hour, but no floats or marchers | open |
-| Stands | 5 bodies, 15 colour pairs, drawn lettering and pictures, a worker at the counter, scale 1.32 | 6 bodies, 8 pairs, one font, scale 1.4 | open |
+| Stands | 5 bodies, 15 colour pairs, drawn lettering and pictures, a worker at the counter, scale 1.32 | 6 bodies, 16 pairs, drawn pictures, 16 large foods, workers at the counter, one font, scale 1.4 | lettering in more fonts is open |
 | Pavilion | teal `#2a5556`, red `#7d2a26`, scales, sashes | teal `#1f5a5c`, red `#8c2f2a`, lettering, no scales or sashes | open |
 | Rides | ticket booths, low fences, signs | a pale pad with a broken line under each ride | open: the crowd must learn them first |
 | Giant slide | 5 mixed-colour lanes, 8.8 m | 10 yellow lanes, 44 by 11 by 12 m, closer to the photo | not planned |

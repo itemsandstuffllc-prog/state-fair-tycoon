@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { newParts } from '../../../src/grounds/buildings.ts';
 import type { Parts } from '../../../src/grounds/buildings.ts';
@@ -6,7 +7,9 @@ import { FOODS, foodOf } from '../../../src/grounds/foods.ts';
 import type { Food } from '../../../src/grounds/foods.ts';
 import { shapeOf, shutterShape, shuttersOf } from '../../../src/grounds/fronts.ts';
 import { standsOf } from '../../../src/grounds/layout.ts';
-import type { Model, Vec } from '../../../src/grounds/model.ts';
+import { geometryOf, rounded } from '../../../src/grounds/materials.ts';
+import { Model } from '../../../src/grounds/model.ts';
+import type { Vec } from '../../../src/grounds/model.ts';
 import { packSigns, paintsOf, spotsOf } from '../../../src/grounds/signs.ts';
 import type { SignPaint } from '../../../src/grounds/signs.ts';
 import { GRADES, drawStand, drawStands, gradesOn, standGround, standLook } from '../../../src/grounds/stands.ts';
@@ -114,6 +117,17 @@ describe('a closed stand', () => {
   });
   it('has it turned with its stand, at the front', () => { const [s] = shuttersOf([{ x: 10, z: 20, turn: Math.PI / 2, scale: 1 }], () => 3); expect(s!.x).toBeGreaterThan(10.8); expect(Math.abs(s!.z - 20)).toBeLessThan(1); });
   it('is one metre each way before it is stretched', () => { const m = shutterShape(); expect(highest(m)).toBeCloseTo(1); expect(Math.max(...m.points.filter((_, k) => k % 3 === 0))).toBeCloseTo(0.5); });
+});
+
+describe('the crowns of trees', () => {
+  it('have soft light: corners in one place share a normal of one metre, and no corner moves', () => {
+    const m = new Model(); m.ball(2, 1, 4, -3, '#5d8a3c', { rough: 0.14 }); const flat = geometryOf([m]), soft = rounded(geometryOf([m])), at = soft.getAttribute('position'), n = soft.getAttribute('normal'), old = flat.getAttribute('normal'), seen = new Map<string, string>();
+    expect([...at.array]).toEqual([...flat.getAttribute('position').array]);
+    let turned = 0;
+    for (let i = 0; i < at.count; i++) { const spot = [at.getX(i), at.getY(i), at.getZ(i)].map((v) => v.toFixed(3)).join(), way = [n.getX(i), n.getY(i), n.getZ(i)], told = way.map((v) => v.toFixed(3)).join(); expect(seen.get(spot) ?? told).toBe(told); seen.set(spot, told); expect(Math.hypot(...way)).toBeCloseTo(1); turned += Number(way[0]! * old.getX(i) + way[1]! * old.getY(i) + way[2]! * old.getZ(i) < 0.999); }
+    expect(seen.size).toBe(12); expect(turned).toBe(at.count);
+  });
+  it('have it at every tree of the grounds, those round the stages too', () => { const world = readFileSync('src/grounds/world.ts', 'utf8'); expect(world.match(/(?<!rounded\()this\.copy\(COPIES\.(oak|pine|oakLobes)\(/g)).toBe(null); expect(world.match(/this\.grove\(COPIES\./g)).toHaveLength(3); expect(readFileSync('src/grounds/stage-trees.ts', 'utf8')).toContain('rounded(geometryOf('); });
 });
 
 describe('the pictures on the signs', () => {

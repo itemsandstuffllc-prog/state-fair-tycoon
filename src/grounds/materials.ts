@@ -422,6 +422,14 @@ export function geometryOf(models: readonly Pick<Model, 'points' | 'colors'>[], 
   return g;
 }
 
+/** Makes the light run smoothly over a shape: corners in the same place share one normal. For the crowns of trees, which else look cut from stone. */
+export function rounded(g: BufferGeometry): BufferGeometry {
+  const at = g.getAttribute('position'), normal = g.getAttribute('normal'), sums = new Map<string, [number, number, number]>(), where = (i: number): string => `${at.getX(i).toFixed(3)},${at.getY(i).toFixed(3)},${at.getZ(i).toFixed(3)}`;
+  for (let i = 0; i < at.count; i++) { const key = where(i), s = sums.get(key); if (s) { s[0] += normal.getX(i); s[1] += normal.getY(i); s[2] += normal.getZ(i); } else sums.set(key, [normal.getX(i), normal.getY(i), normal.getZ(i)]); }
+  for (let i = 0; i < at.count; i++) { const s = sums.get(where(i))!, l = Math.hypot(...s) || 1; normal.setXYZ(i, s[0] / l, s[1] / l, s[2] / l); }
+  return g;
+}
+
 /** The bones of every animal in every frame, as a picture the graphics card can read. */
 export function bonesTexture({ width, height, values }: { width: number; height: number; values: Float32Array }): DataTexture {
   const texture = new DataTexture(values, width, height, RGBAFormat, FloatType);

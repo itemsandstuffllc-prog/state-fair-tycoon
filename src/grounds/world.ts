@@ -38,7 +38,7 @@ import { drawFillFine, drawFillPlain, fillLights, fillTrees, pathLayer } from '.
 import type { Rail } from './midway.ts';
 import { EFFECTS, SWITCHES, effectsOf, extrasOf, mayBlur, toneOf } from './effects.ts';
 import type { Effect, Extras, Switch } from './effects.ts';
-import { SOFT_BYTES, geometryOf, haloMaterial, hazeAt, kitGeometry, lowShade, material, setEffects, shared, signMaterial } from './materials.ts';
+import { SOFT_BYTES, geometryOf, haloMaterial, hazeAt, kitGeometry, lowShade, material, rounded, setEffects, shared, signMaterial } from './materials.ts';
 import { EMPTY_LOT } from '../labels.ts';
 import { FURNISH } from './furnish.ts';
 import type { Hung, Prop, Things } from './furnish.ts';
@@ -277,11 +277,11 @@ export class World {
     this.scene.add(signs);
     this.setAnimals(setting);
     const leaf = material('leaf');
-    this.groves = { oak: this.copy(COPIES.oak(), leaf, trees.oaks), pine: this.copy(COPIES.pine(), leaf, trees.pines) };
+    this.groves = { oak: this.grove(COPIES.oak(), leaf, trees.oaks), pine: this.grove(COPIES.pine(), leaf, trees.pines) };
     this.stageTrees = new StageTrees(roofedStages(map), { oak: trees.oaks, pine: trees.pines }, STYLE.camera);
     this.scene.add(this.stageTrees.mesh);
     // A tree that can fade before a stage keeps its plain crown.
-    const fading = new Set(this.stageTrees.trees.flatMap((q) => (q.kind === 'oak' ? [q.index] : []))), lobes = this.copy(COPIES.oakLobes(), leaf, trees.oaks.filter((_, i) => !fading.has(i)));
+    const fading = new Set(this.stageTrees.trees.flatMap((q) => (q.kind === 'oak' ? [q.index] : []))), lobes = this.grove(COPIES.oakLobes(), leaf, trees.oaks.filter((_, i) => !fading.has(i)));
     this.copy(COPIES.lamp(), solid, posts);
     const dark = scene.hung?.dark ?? new Set<number>();
     this.copy(COPIES.lampLight(), glow, posts.filter((_, i) => !dark.has(i)), false);
@@ -337,6 +337,9 @@ export class World {
     return mesh;
   }
 
+  /** Adds trees, with soft light on their crowns. */
+  private grove(model: Model, m: Material, list: readonly Copy[]): InstancedMesh { const mesh = this.copy(model, m, list); rounded(mesh.geometry); return mesh; }
+
   /** Adds one mesh with a copy of a shape for each place. Things that stand close together are left out while none is in view. */
   private copy(model: Model, m: Material, list: readonly Copy[], casts = true, together = false): InstancedMesh {
     const mesh = new InstancedMesh(geometryOf([model]), m, list.length), o = new Object3D(), c = new Color();
@@ -390,7 +393,7 @@ export class World {
     kit.frustumCulled = false;
     this.scene.add(kit);
     const trees = fillTrees(fill, worn);
-    this.copy(COPIES.oak(), material('leaf'), trees);
+    rounded(this.copy(COPIES.oak(), material('leaf'), trees).geometry);
     this.beams.add(treeBeams(trees));
     this.glowBy([fine.glow], []);
     const ground = this.add([paths.model], material('ground'), false, [paths]);
