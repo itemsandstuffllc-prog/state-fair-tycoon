@@ -68,8 +68,8 @@ describe('the realistic people of the page', () => {
     figures.count = 1; p.update(seen, 40, SUN, false, 1.1); expect(p.drawn.shown).toBe(1);
     figures.count = 2; who[1] = folk(3); p.update(seen, 40, SUN, false, 1.2);
     expect(p.drawn.shown).toBe(2);
-    // Numbers 1 and 3 are there, and 2 is gone. Nobody else is in their meshes.
-    PEOPLE.forEach((_, who) => { const mesh = p.drawn.meshOf(who, 'near'); expect(mesh.count).toBe([1, 3].filter((k) => p.drawn.meshOf(k, 'near') === mesh).length); });
+    // Numbers 1 and 3 are there, and 2 is gone. Nobody else is in their meshes, at any level of detail.
+    PEOPLE.forEach((_, who) => { const mesh = p.drawn.meshOf(who, 'near'); expect(LEVELS.reduce((n, level) => n + p.drawn.meshOf(who, level).count, 0)).toBe([1, 3].filter((k) => p.drawn.meshOf(k, 'near') === mesh).length); });
     expect(Math.floor(playOf(p, 3)[3]! / SIDE)).toBe(3 % TOGETHER);
   });
   it('takes one draw call for all strollers and balloons', () => {
@@ -79,9 +79,9 @@ describe('the realistic people of the page', () => {
   });
   it('goes over to the plainer people earlier where many more are drawn, so that a view never takes over 200,000 triangles more than it did with 6,000', () => {
     const many = LEVELS.map((level) => shapeOf(0, level).faces.length / 3), cost = (share: readonly number[]): number => share.reduce((n, s, l) => n + s * many[l]!, 0);
-    // How many people the food street showed with 6,000, from the page itself: 142 from 27 m and 302 from 54 m. Below 90 m the street fills the view.
+    // How many people the food street showed with 6,000 on the busiest night, from the page itself: 255 from 27 m and 530 from 54 m. The view comes no closer than 24 m, and below 80 m the street fills it.
     const more = CROWD.levels.high / 6000;
-    for (let h = 12; h < 90; h++) { const each = h < 40 ? 142 / 27 ** 2 : 302 / 54 ** 2, t = Math.min(1, Math.max(0, (40 - h) / 10)), before = each * h * h * (h < 30 ? many[0]! : h < 40 ? many[0]! * Math.sign(t) + many[1]! : many[1]!); expect(each * more * h * h * cost(sharesAt(h, 'high')) - before, String(h)).toBeLessThan(200_000); }
+    for (let h = 24; h < 80; h++) { const each = h < 40 ? 255 / 27 ** 2 : 530 / 54 ** 2, t = Math.min(1, Math.max(0, (40 - h) / 10)), before = each * h * h * (h < 30 ? many[0]! : h < 40 ? many[0]! * Math.sign(t) + many[1]! : many[1]!); expect(each * more * h * h * cost(sharesAt(h, 'high')) - before, String(h)).toBeLessThan(200_000); }
     for (let h = 12; h < 200; h++) for (const level of ['top', 'ultra'] as const) expect(sharesAt(h, level)).toEqual(sharesAt(h, 'high'));
   });
   it('goes over from one level of detail to the next little by little', () => {
