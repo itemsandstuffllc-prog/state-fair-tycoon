@@ -4,6 +4,7 @@ import { ACTS, SEATED, clipFor, drawFor, keepFor, walkOf } from '../crowd/acts.t
 import { BROLLIES } from '../crowd/brolly.ts';
 import type { Crowd } from '../crowd/crowd.ts';
 import type { Folk } from '../crowd/folk.ts';
+import type { Parade, Passing } from '../crowd/parade.ts';
 import { THINGS } from '../crowd/looks.ts';
 import { CROWD } from '../crowd/settings.ts';
 import type { Level } from '../crowd/settings.ts';
@@ -15,6 +16,7 @@ import { CROWD as PEOPLE } from '../people/settings.ts';
 import { floored } from '../people/skin.ts';
 import { UMBRELLA, thingShape } from './body.ts';
 import type { Seen } from './camera.ts';
+import { Marchers } from './marchers.ts';
 import { material, shared } from './materials.ts';
 import { shareAt, sizeAt } from './people.ts';
 import type { Guests } from './people.ts';
@@ -53,6 +55,7 @@ export class RealPeople implements Guests {
   private real = -1;
   private lived = 0;
   private readonly stages: StageCraft;
+  private readonly marchers: Marchers;
   private readonly things: Mesh;
   private readonly turn = { value: new Vector2(-1, 2) };
   private readonly pose: InstancedBufferAttribute;
@@ -70,8 +73,11 @@ export class RealPeople implements Guests {
     this.things = new Mesh(g, floored(material('thing', { turn: this.turn }), this.drawn.common));
     this.things.frustumCulled = false; this.things.receiveShadow = true;
     this.stages = new StageCraft(crowd, this.drawn, seed);
+    this.marchers = new Marchers(this.drawn, this.stages.next, seed);
     this.meshes = [...this.drawn.meshes, this.things, this.stages.gear];
   }
+
+  march(parade: Parade | null, now: Passing | null): void { this.marchers.join(parade, now); }
 
   /** Puts everybody who can be seen where they are and lets them do what they do. Held still, nobody goes on with their clip. Seconds are those of the day's clock, by which everybody moves. Real are the page's own, by which they make their gestures; left out, both are the same. */
   update(seen: Seen, pixels: number, sun: Vector3, still: boolean, seconds: number, real = seconds): void {
@@ -120,6 +126,7 @@ export class RealPeople implements Guests {
     for (const f of this.last) if (this.seenIn[f] !== this.picture) { drawn.hide(f); const s = this.showing[f]; if (s) s.act = -1; }
     [this.last, this.now] = [this.now, this.last];
     this.stages.update(seen, this.lived, fast, still);
+    this.marchers.update(this.lived, fast);
     // Clips run in natural time. A walk is told how fast its steps go in that time, so a foot on the ground stays put at any speed of the day.
     if (!still) drawn.advance(natural);
     drawn.draw(seen, sun, { big, shares: sharesAt(seen.height, this.level) });

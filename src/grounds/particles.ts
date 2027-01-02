@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, LinearSRGBColorSpace, Points, ShaderMaterial } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, LinearSRGBColorSpace, Points, ShaderMaterial, Vector2, Vector4 } from 'three';
 import { EFFECTS } from './effects.ts';
 import type { Copy } from './layout.ts';
 import type { Point } from './map.ts';
@@ -9,7 +9,7 @@ import { standLook } from './stands.ts';
 import type { Grade } from './stands.ts';
 import { STANDS } from './style.ts';
 
-// Smoke and steam over the food stands that serve, dust at the feet of people on dry dirt, and confetti over the food street while the parade goes by. Who serves,
+// Smoke and steam over the food stands that serve, dust at the feet of people on dry dirt, and confetti over the parade as it goes down the food street. Who serves,
 // who walks where and when the parade passes is told by the page, which has it from the simulation. All of it is one set of points, moved on the graphics card.
 
 const P = EFFECTS.particles, { dust: D, confetti: C } = P, f = (v: number): string => v.toFixed(4);
@@ -47,7 +47,7 @@ export class Particles {
   readonly mesh: Points;
   private readonly next = random(P.seed);
   private readonly stands: number;
-  private readonly own = { uTime: { value: 0 }, uNight: shared.night, uPixels: shared.pixels, uNoise: shared.noise, uParty: { value: 0 }, uMany: { value: 1 } };
+  private readonly own = { uTime: { value: 0 }, uNight: shared.night, uPixels: shared.pixels, uNoise: shared.noise, uParty: { value: 0 }, uStreet: { value: new Vector4(0, 0, 0, 1) }, uOver: { value: new Vector2() }, uMany: { value: 1 } };
   /** The next place in the ring of dust, and how many puffs rise now. */
   private puff = 0;
   private owed = 0;
@@ -58,6 +58,8 @@ export class Particles {
   constructor(stands: number, street: readonly Point[]) {
     const most = Math.max(...KINDS.map((k) => P.plumes[k].each)), n = stands * most + D.most + C.count, place = new Float32Array(n * 3), seed = new Float32Array(n * 4), kind = new Float32Array(n * 2).fill(-1), g = new BufferGeometry(), long = lengthOf(street);
     this.stands = stands * most;
+    const [a0, a1] = street[0]!, b0 = street.at(-1)!;
+    if (long > 0) this.own.uStreet.value.set(a0, a1, (b0[0] - a0) / long, (b0[1] - a1) / long);
     for (let i = 0; i < n * 4; i++) seed[i] = this.next();
     for (let i = 0; i < C.count; i++) {
       const at = n - C.count + i, { at: [x, z], along: [a, b] } = pointAlong(street, this.next() * long), off = (this.next() * 2 - 1) * C.wide;
@@ -67,11 +69,11 @@ export class Particles {
     const raw = (hex: string): string => { const c = new Color().setStyle(hex, LinearSRGBColorSpace); return `vec3(${f(c.r)}, ${f(c.g)}, ${f(c.b)})`; }, HIDE = '{ gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; return; }';
     this.mesh = new Points(g, new ShaderMaterial({
       uniforms: this.own, transparent: true, depthWrite: false,
-      vertexShader: `attribute vec4 seed; attribute vec2 kind; uniform float uTime, uNight, uPixels, uParty, uMany; varying vec4 vInk; varying vec2 vOwn;
+      vertexShader: `attribute vec4 seed; attribute vec2 kind; uniform float uTime, uNight, uPixels, uParty, uMany; uniform vec4 uStreet; uniform vec2 uOver; varying vec4 vInk; varying vec2 vOwn;
 void main() { int k = int(kind.x + .5); if (kind.x < -.5 || seed.w > uMany) ${HIDE} vec3 at = position, ink; float wide, power; vOwn = vec2(k == ${CONFETTI} ? 1. : 0., seed.y);
 if (k < ${DUST}) { ${KINDS.map((name, i) => { const q = P.plumes[name]; return `${i ? 'else ' : ''}if (k == ${i}) { float t = fract(uTime / ${f(q.lasts)} * (.8 + .4 * seed.y) + seed.x); at += vec3(${f(q.drift)} * t * t + (seed.z - .5) * .5 + sin(uTime * .7 + seed.x * 40.) * .25 * t, ${f(q.rise)} * t, ${f(q.drift * 0.4)} * t * t + (seed.y - .5) * .5); wide = mix(${f(q.from)}, ${f(q.to)}, sqrt(t)); power = ${f(q.power)} * smoothstep(0., .12, t) * (1. - t * t); ink = ${raw(q.color)}; }`; }).join('\n')} }
 else if (k == ${DUST}) { float t = (uTime - kind.y) / ${f(D.lasts)}; if (t < 0. || t >= 1.) ${HIDE} at += vec3((seed.x - .5) * t, .1 + ${f(D.rise)} * sqrt(t), (seed.z - .5) * t); wide = mix(${f(D.from)}, ${f(D.to)}, sqrt(t)); power = ${f(D.power)} * (1. - t); ink = ${raw(D.color)}; }
-else { if (uParty <= 0.) ${HIDE} float t = fract(uTime / ${f(C.lasts)} * (.75 + .5 * seed.y) + seed.x); at += vec3(sin(uTime * 1.1 + seed.z * 50.) * ${f(C.sway)}, ${f(C.high)} * (1. - t), cos(uTime * .9 + seed.y * 50.) * ${f(C.sway)}); wide = ${f(C.size)} * (.55 + .45 * abs(sin(uTime * 2. + seed.z * 30.))); power = ${f(C.power)} * uParty * smoothstep(0., .1, t) * smoothstep(1., .94, t);
+else { float on = dot(at.xz - uStreet.xy, uStreet.zw), here = uParty * smoothstep(uOver.x - ${f(C.edge)}, uOver.x, on) * smoothstep(uOver.y + ${f(C.edge)}, uOver.y, on); if (here <= 0.) ${HIDE} float t = fract(uTime / ${f(C.lasts)} * (.75 + .5 * seed.y) + seed.x); at += vec3(sin(uTime * 1.1 + seed.z * 50.) * ${f(C.sway)}, ${f(C.high)} * (1. - t), cos(uTime * .9 + seed.y * 50.) * ${f(C.sway)}); wide = ${f(C.size)} * (.55 + .45 * abs(sin(uTime * 2. + seed.z * 30.))); power = ${f(C.power)} * here * smoothstep(0., .1, t) * smoothstep(1., .94, t);
 int c = int(seed.z * ${f(C.colors.length - 0.001)}); ink = ${C.colors.slice(0, -1).map((c, i) => `c == ${i} ? ${raw(c)} : `).join('')}${raw(C.colors.at(-1)!)}; }
 gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.); vInk = vec4(ink * mix(vec3(1.), vec3(1.12, .98, .8) * ${f(P.night)}, min(1., uNight * 1.6)), power * (k < ${DUST} ? mix(1., ${f(P.thin)}, min(1., uNight * 1.6)) : 1.)); gl_PointSize = clamp(wide * uPixels, k == ${CONFETTI} ? 1.6 : 1., 220.); }`,
       // Smoke has the soft noise in it, so that it is no row of plain dots. Confetti is small squares.
@@ -92,8 +94,8 @@ gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.); vInk = vec4(ink * mi
     position!.needsUpdate = kind!.needsUpdate = true;
   }
 
-  /** Sets how much confetti is in the air, from 0 to 1. */
-  party(much: number): void { this.own.uParty.value = much; }
+  /** Sets how much confetti is in the air, from 0 to 1, and over which piece of the street: from the tail of the parade to its head, in metres along it. */
+  party(much: number, tail = 0, head = 0): void { this.own.uParty.value = much; this.own.uOver.value.set(tail, head); }
 
   /** Lets dust rise at the feet of some of those who walk, for a while of so many seconds. */
   tread(figures: { pose: Float32Array; speed: Float32Array; count: number }, wear: { data: Uint8Array; width: number; height: number }, now: number, passed: number): void {
