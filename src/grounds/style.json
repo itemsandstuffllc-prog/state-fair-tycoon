@@ -71,7 +71,7 @@
     "face": "#1a1b1f", "ink": "#f6bb3e", "rim": "#c8402f", "bulb": "#ffe3a0", "spacing": 0.44, "size": 0.2, "deep": 0.5,
     "tower": { "wide": 6, "high": 3.6, "y": 36.4 }, "slide": { "wide": 11.4, "high": 2.8, "over": 4.6, "ahead": 1.2 }
   },
-  "lamps": { "every": 30, "side": 6.2, "high": 4.6, "reach": 15 },
+  "lamps": { "every": 30, "side": 6.2, "high": 4.6, "reach": 12 },
   "roofs": {
     "seam": { "every": 2.6, "wide": 0.14, "ink": "#3c434a", "share": 0.34 },
     "cap": { "wide": 0.7, "piece": 6 },

@@ -182,6 +182,13 @@ export class StageLights {
   /** Has the whole picture sent again, after something else has been drawn into it. */
   renew(): void { this.sent = false; this.picture.clearUpdateRanges(); this.picture.needsUpdate = true; }
 
+  /** Takes over what else has been drawn into the picture since, and puts the stages that are lit on top again. */
+  redraw(): void {
+    const bytes = this.picture.image.data as Uint8Array;
+    this.dots.forEach((dots, stage) => { for (const d of dots) { d.base = bytes[d.at]!; bytes[d.at] = Math.round(255 - (255 - d.base) * d.dark ** this.up[stage]!); } });
+    this.renew();
+  }
+
   /** Sets how far the lights of a stage are up. True when that changed anything. */
   set(stage: number, up: number): boolean {
     if (this.up[stage] === up) return false;

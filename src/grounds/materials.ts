@@ -80,7 +80,7 @@ const SURFACES = {
   guest: 'diffuseColor.rgb *= mix(.7, 1., smoothstep(0., 1.1, vWorld.y)); if (vOwn.z > .085 && abs(vOwn.y - 1.625) < .04) diffuseColor.rgb *= mix(.18, 1., smoothstep(.013, .026, length(vec2(abs(vOwn.x) - .047, vOwn.y - 1.625))));',
   thing: '',
   // Everything in one: plain (0), light (1) and window (2) surfaces, told apart corner by corner. A stand or a ride then takes one draw call.
-  mixed: 'diffuseColor.rgb *= vInk; vec3 pane = diffuseColor.rgb; int part = int(vPart + .5); float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; if (part == 0) diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vOwn.x + vOwn.z * .7, vOwn.y * .8 + vOwn.z * .2) * .08).r); else if (part == 2) diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky));',
+  mixed: 'diffuseColor.rgb *= vInk; vec3 pane = diffuseColor.rgb; int part = int(vPart + .5); if (part == 3) { part = 0; diffuseColor.rgb *= .4; } float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; if (part == 0) diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vOwn.x + vOwn.z * .7, vOwn.y * .8 + vOwn.z * .2) * .08).r); else if (part == 2) diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky));',
   ground: `vec2 q = vWorld.xz; vec3 n1 = texture2D(uNoise, q / 23.).rgb, n2 = texture2D(uNoise, vec2(q.y, -q.x) / 190. + .37).rgb, n3 = texture2D(uNoise, q.yx / 5.).rgb; int kind = int(vSurface + .5); vec3 tint = diffuseColor.rgb; float px = max(fwidth(q.x), fwidth(q.y)); n3 = mix(n3, vec3(.5), clamp(px * .9 - .3, 0., 1.));
 // How the spot is worn: paved, bare, spilled on and dry. Past the edge of the map there is no picture of it.
 vec4 wear = texture2D(uWear, q / uSize + .5); float old = max(uWorn, 0.); if (uWorn < 0. || max(abs(q.x) / uSize.x, abs(q.y) / uSize.y) > .499) wear = vec4(kind == 0 ? 0. : 1., 0., 0., uWorn < 0. ? 0. : .45);
@@ -347,7 +347,8 @@ export function signMaterial(picture: Texture): MeshLambertMaterial {
   const m = new MeshLambertMaterial({ map: picture, alphaTest: 0.5, shadowSide: DoubleSide });
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { uNight: shared.night, uHaze: shared.haze, uReach: shared.reach, uGlow: shared.glow });
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; uniform vec2 uReach; uniform vec3 uGlow; uniform vec4 uHaze;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * mix(.3, .85, uNight);\n' + HAZE + '\n#include <opaque_fragment>');
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float lit; varying float vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit = lit;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit; uniform float uNight; uniform vec2 uReach; uniform vec3 uGlow; uniform vec4 uHaze;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * mix(.3 * min(1., vLit), .85 * vLit, uNight);\n' + HAZE + '\n#include <opaque_fragment>');
   };
   return m;
 }

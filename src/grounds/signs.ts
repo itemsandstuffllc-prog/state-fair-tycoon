@@ -151,6 +151,8 @@ export function signSheet(m: Model, small: boolean, sharpness: number): { geomet
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(m.points), 3));
   geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+  // How strongly a sign is lit. Those of a closed stand are off.
+  geometry.setAttribute('lit', new BufferAttribute(new Float32Array(m.colors.length).fill(1), 1));
   geometry.computeVertexNormals();
   return { geometry, texture };
 }

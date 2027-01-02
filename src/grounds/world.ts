@@ -20,7 +20,7 @@ import { glasshouseLights } from './glasshouse-plan.ts';
 import { Flock } from './flock.ts';
 import { bulbGlows, glowGeometry, lampGlows, signGlows } from './halos.ts';
 import type { Glow } from './halos.ts';
-import { addLights, groundLayers, lightField, nightLights, strip } from './ground.ts';
+import { groundLayers, lightField, nightLights, strip } from './ground.ts';
 import type { Light as Lamp } from './ground.ts';
 import { boothsOf, furnitureOf, islandsOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
@@ -65,6 +65,7 @@ import type { Target } from './press.ts';
 import { closed } from './shapes.ts';
 import { showcaseLamps, showcaseLights } from './showcase-plan.ts';
 import { FRONTS, shutterShape, shuttersOf } from './fronts.ts';
+import { StandLights } from './stand-lights.ts';
 import type { Shutter } from './fronts.ts';
 import { drawMats, drawStands, plainGrade } from './stands.ts';
 import type { GradeOf, OnLot } from './stands.ts';
@@ -125,6 +126,7 @@ export class World {
   private extras: Extras = extrasOf(0, Object.fromEntries(SWITCHES.map((s) => [s, true])) as Record<Switch, boolean>);
   /** The soft glows, those of the lamps first, and how many of them are the lamps'. What is lit waits here until the first picture is up. */
   private glows: Glow[] = [];
+  private readonly power: StandLights;
   private readonly lampCount: number;
   private unlit: { bulbs: Model[]; signs: Pick<Model, 'points' | 'colors'>[] } | null = null;
   private readonly beams: Beams;
@@ -309,7 +311,7 @@ export class World {
     this.scene.add(this.halos);
 
     const { width, height } = map.bounds.frame, columns = Math.ceil(width / LIGHT_CELL), rows = Math.ceil(height / LIGHT_CELL);
-    const field = lightField([...glasshouseLights(map), ...showcaseLights(map), ...spanLights(scene.hung, lamps, scene.worn), ...nightLights(map, lamps.filter((_, i) => !dark.has(i)), [...stands.filter((_, i) => gradeOf(i) !== null), ...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows);
+    const field = lightField([...glasshouseLights(map), ...showcaseLights(map), ...spanLights(scene.hung, lamps, scene.worn), ...nightLights(map, lamps.filter((_, i) => !dark.has(i)), [...stalls, ...booths.filter((_, i) => i % 4 === 1), ...services.filter((s) => !s.indoors).map((s) => ({ x: s.at[0], z: s.at[1] }))], rides)], { width, height }, columns, rows);
     dryInto(field, coversOf(map, gradeOf).flatMap((c) => (c.dry ? [c.dry] : [])), { width, height }, columns, rows);
     const texture = new DataTexture(field, columns, rows);
     texture.magFilter = texture.minFilter = LinearFilter;
@@ -319,6 +321,8 @@ export class World {
     const lit = roofedStages(map);
     this.stages = lit.map((s) => s.id);
     this.stageLights = new StageLights(lit, texture, { width, height });
+    this.power = new StandLights(stands, gradeOf, this.stands.kit, geometry, texture, { width, height });
+    this.close(new Set(stands.flatMap((_, i) => (gradeOf(i) === null ? [] : [i]))));
     this.beams = new Beams([...lampBeams(burning, STYLE.lamps.high), ...treeBeams([...trees.oaks, ...trees.pines]), ...stageBeams(lit)], lit.length);
     this.particles = new Particles(this.vents.length, map.foodSpine.line);
     this.scene.add(this.rain.mesh, this.beams.mesh, this.particles.mesh);
@@ -451,16 +455,17 @@ export class World {
   /** Gives lit things and signs their soft glow. */
   private glowBy(bulbs: readonly Model[], signs: readonly Pick<Model, 'points' | 'colors'>[]): void {
     this.glows.push(...bulbs.flatMap(bulbGlows), ...signs.flatMap(signGlows));
-    this.halos.geometry.dispose();
-    this.halos.geometry = glowGeometry(this.glows);
+    this.shineOn();
     this.level();
   }
 
+  /** Draws the soft glows of all that is lit now. */
+  private shineOn(): void { const { start, count } = this.halos.geometry.drawRange; this.halos.geometry.dispose(); this.halos.geometry = glowGeometry(this.power.shining(this.glows)); this.halos.geometry.setDrawRange(start, count); }
+
   /** Adds lights to the night's light on the ground. */
   private shine(lights: readonly Lamp[]): void {
-    const { width, height, data: lit } = shared.lamps.value!.image as { width: number; height: number; data: Uint8Array };
-    addLights(lit, lights, this.map.bounds.frame, width, height);
-    this.stageLights.renew();
+    this.power.add(lights);
+    this.stageLights.redraw();
   }
 
   /** Sets how much detail is drawn: 0 leaves out the cards on the lots, all that stands between the stands and the cracks in the paving, and 1 the small and hanging things. */
@@ -558,7 +563,7 @@ export class World {
     this.particles.cook(serving.flatMap(({ lot, food }) => { const at = this.vents[lot], plume = plumeOf(food); return at && plume ? [{ at, plume }] : []; }));
   }
 
-  /** Lets the shutters down at all stands but the ones that serve. */
+  /** Lets the shutters down and turns the lights off at all stands but the ones that serve. */
   private close(open: ReadonlySet<number>): void {
     const { mesh, each } = this.shutters, o = new Object3D();
     let n = 0;
@@ -569,6 +574,9 @@ export class World {
     });
     mesh.count = n;
     mesh.instanceMatrix.needsUpdate = true;
+    this.power.set(open);
+    this.stageLights.redraw();
+    this.shineOn();
   }
 
   /** Lets confetti fall over the food street while the parade goes by, by the share of its hour that has gone, or not at all. */
