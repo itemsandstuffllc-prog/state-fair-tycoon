@@ -22,7 +22,7 @@ import { bulbGlows, glowGeometry, lampGlows, signGlows } from './halos.ts';
 import type { Glow } from './halos.ts';
 import { groundLayers, lightField, nightLights, strip } from './ground.ts';
 import type { Light as Lamp } from './ground.ts';
-import { boothsOf, furnitureOf, islandsOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
+import { boothsOf, furnitureOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
 import type { Guests } from './people.ts';
@@ -49,7 +49,7 @@ import { animalsIn } from './pens.ts';
 import type { AnimalSetting } from './pens.ts';
 import { markersOf } from './places.ts';
 import { RAIN, Rain } from './rain.ts';
-import { drawFine, drawIslands, drawProps, spanLights } from './props.ts';
+import { drawFine, drawProps, spanLights } from './props.ts';
 import { drawRides } from './rides.ts';
 import { StageRoofs, roofedStages } from './roofs.ts';
 import { StageTrees } from './stage-trees.ts';
@@ -227,7 +227,6 @@ export class World {
     drawStalls(parts, stalls, map.signs?.games);
     games.push(parts.signs.colors.length);
     drawYards(parts, yardsOf(map));
-    drawIslands(parts, islandsOf(map), scene.worn);
     drawMarquees(parts, marqueesOf(map, rides));
     for (const c of parkedCarts(map)) parts.solid.at(c.x, 0, c.z, c.turn, () => drawCart(parts.solid, c));
 

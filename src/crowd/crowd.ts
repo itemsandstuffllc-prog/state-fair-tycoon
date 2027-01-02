@@ -1023,7 +1023,7 @@ export class Crowd {
     if (q && (next === p.goal || Math.hypot(q.place.at.x - x, q.place.at.z - z) < W.round) && this.toEnd(p, q, x, z)) return;
     // A knot where people stand in a line now is passed over for the one after it.
     for (let k = 0; k < 4 && next !== p.goal && this.amongLines(walks.knots[next]!.x, walks.knots[next]!.z); k++) { const on = walks.wayTo(p.goal)[next]!, to = walks.knots[on]!; if (walks.ground.roomAlong([x, z], [to.x, to.z]) < 0.3) break; next = on; }
-    if (this.hour?.sky === 'rain') next = this.anotherWay(p, next);
+    next = this.anotherWay(p, next);
     const a = walks.knots[next]!;
     // From a spot off the way, such as a seat, straight on may lead through something that stands there. Then it is back to the way first.
     if (Math.hypot(here.x - x, here.z - z) > 2 && walks.ground.roomAlong([x, z], [a.x, a.z]) < CROWD.ground.body) { p.next = p.knot; this.go(p, here.x, here.z, x, z); return; }
@@ -1034,7 +1034,7 @@ export class Crowd {
     this.go(p, a.x - (dz / long) * room, a.z + (dx / long) * room, x, z);
   }
 
-  /** In the rain people keep closer to the buildings, and with their umbrellas up a crowd that all takes the one shortest way looks like a heap. So each keeps to a side of its own, by its number, among the ways on from here that are hardly longer. */
+  /** A crowd that all takes the one shortest way looks like a heap: in the rain with its umbrellas up, and on any day where a whole street goes in between the same two stands. So each keeps to a side of its own, by its number, among the ways on from here that are hardly longer. */
   private anotherWay(p: Party, next: number): number {
     const { walks } = this, at = walks.knots[p.knot]!, to = walks.knots[next]!, far = walks.farTo(p.goal), here = far[p.knot]! + COVER.spread.detour, ways = walks.links[p.knot]!.filter((l) => l.to === next || (walks.through(l.to) && l.room > W.room && walks.knots[l.to]!.zone >= 0 && far[l.to]! < far[p.knot]! - COVER.spread.on && l.cost + far[l.to]! < here && !this.amongLines(walks.knots[l.to]!.x, walks.knots[l.to]!.z)));
     if (ways.length < 2) return next;
@@ -1047,13 +1047,14 @@ export class Crowd {
   private toEnd(p: Party, q: Queue, x: number, z: number): boolean {
     const { ground } = this.walks, end = (mine: number): Slot => this.placeIn(q.place.slots, q.folk + q.due - mine + (p.half + 0.3) / GAP);
     let tail = end(p.due ? p.folk.length : 0), by: Slot | null = null;
-    if (ground.roomAlong([x, z], [tail.x, tail.z]) <= 0.35) {
+    if (ground.roomAlong([x, z], [tail.x, tail.z]) <= Math.max(0.35, p.half)) {
       // Not in one straight piece: past the side of the head, and along the line to its end.
       by = this.besideHead(q.place, [x, z]);
       if (ground.roomAlong([x, z], [by.x, by.z]) <= 0.1 || ground.roomAlong([by.x, by.z], [tail.x, tail.z]) <= 0.2) return false;
     }
     const far = Math.hypot(tail.x - x, tail.z - z);
-    if (by) { this.go(p, by.x, by.z, x, z); p.next = -1; if (far < 1.5) return false; if (Math.hypot(by.x - x, by.z - z) > 0.5) return true; }
+    // Between the line and a fence there is room for one at a time.
+    if (by) { this.go(p, by.x, by.z, x, z); if (!p.via.length) p.file = ground.roomAlong([x, z], [by.x, by.z]) < p.half; p.next = -1; if (far < 1.5) return false; if (Math.hypot(by.x - x, by.z - z) > 0.5) return true; }
     // A few steps before the end it looks again, since others may have come first, and from there its place is kept.
     if (far > W.short * 1.5) { const k = 1 - W.short / far; this.go(p, x + (tail.x - x) * k, z + (tail.z - z) * k, x, z); p.next = -1; return true; }
     if (!p.due) { tail = end(0); p.due = true; q.due += p.folk.length; }
@@ -1134,6 +1135,8 @@ export class Crowd {
     p.t1 = p.t0 + Math.max(0.05, long / p.pace);
     if (long > 0.2) p.turn = Math.atan2(x - fromX, z - fromZ);
     p.fenced = this.inSight(fromX, fromZ) && this.fences.some((at) => nearestOn(at, [[fromX, fromZ], [x, z]]).distance < STYLE.rideReach / 2);
+    // From the far side of a wide way into a narrow one they pass close by whatever stands at the corner, one behind another.
+    p.file ||= p.fenced && this.walks.ground.roomAlong([fromX, fromZ], [x, z]) < 0.1;
   }
 
   /** Goes on to whatever comes after what a party has just finished. */
@@ -1158,7 +1161,8 @@ export class Crowd {
   /** Between zones, and on the way in and out, nobody out of sight wastes time on the road: they are put where they would come into view, or where they are going. True when that was done and the party has been seen to. */
   private skip(p: Party): boolean {
     const at = this.walks.knots[p.knot]!;
-    if ((p.bound < 0 && !p.leaving) || this.inSight(at.x, at.z)) return false;
+    // On a wide way somebody may be in sight with the middle of it out of sight.
+    if ((p.bound < 0 && !p.leaving) || this.inSight(at.x, at.z) || this.inSight(...this.spotOf(p))) return false;
     if (p.through && p.bound >= 0) { const to = p.bound; p.through = false; this.setBound(p, -1); this.moveTo(p, to); return true; }
     const across = this.beforeSight(p.knot, p.goal), end = this.walks.knots[p.goal]!, from = across >= 0 && !this.inSight(end.x, end.z) && this.byAnotherWay() ? -1 : across;
     if (from < 0 && p.leaving) { this.gone(p, 'unseen'); return true; }
@@ -1629,8 +1633,8 @@ export class Crowd {
         const drift = Math.min(1, Math.max(-1, ease.side)) * S.over, on = drift * S.every, x = m.x - m.c * on, z = m.z + m.s * on, least = p.half * 0.7 + 0.2, room = ground.roomAt(x, z);
         if (Math.abs(p.side + on) < S.most && (room > least || room > ground.roomAt(m.x, m.z)) && !this.amongLines(x, z)) p.drift = drift;
       }
-      // By a ride or a group of tents whoever has stepped aside comes back before that leads them into it.
-      if (p.side && p.fenced) { const back = -Math.sign(p.side), near = (side: number): number => Math.min(...[0, S.ahead / 2, S.ahead].map((on) => ground.roomAt(m.x + m.s * on - m.c * side, m.z + m.c * on + m.s * side))), room = near(0); if (room < p.half + S.gap && near(back * S.gap) > room) p.drift = back * S.back; }
+      // Whoever has stepped aside comes back before that leads them into a ride, a group of tents or a row of benches.
+      if (p.side) { const back = -Math.sign(p.side), near = (side: number): number => Math.min(...[0, S.ahead / 2, S.ahead].map((on) => ground.roomAt(m.x + m.s * on - m.c * side, m.z + m.c * on + m.s * side))), room = near(0); if (room < p.half + S.gap && near(back * S.gap) >= room) p.drift = back * S.back; }
       if (ease.keep < 1 && p.held >= 0) { p.keep = ease.keep; p.held += dt; if (p.held > S.patience) p.held = -S.patience * 0.5; } else p.held = p.held < 0 ? Math.min(0, p.held + dt) : Math.max(0, p.held - dt);
     }
     // Nobody is kept alive by a list that is not used any more.

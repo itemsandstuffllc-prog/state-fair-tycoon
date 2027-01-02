@@ -101,7 +101,7 @@ export function placeYards(map: GroundsMap, taken: Taken): Pen[] {
       const { at } = pointAlong([e.a, e.b], s), off = room.off + room.deep / 2, kinds = yards[mine.length % yards.length]!, small = kinds.some((k) => FARM.small.kinds.includes(k));
       const pen: Pen = { barn: b.id, x: at[0] + e.out[0] * off, z: at[1] + e.out[1] * off, turn: turnTo(e.out), wide: room.wide, deep: room.deep, yard: true, kinds, small, fits: yardFits(room.wide, room.deep, small, index) }, corners = cornersOf(pen);
       if (!corners.every((q) => fences.some((g) => inside(q, g.polygon)) && !plots.some((r) => inside(q, r)) && map.zones.some((k) => k.id === b.zone && k.polygons.some((r) => inside(q, r))))) continue;
-      if (!patchFree(pen, map, taken, STYLE.widths.path / 2 + 1)) continue;
+      if (!patchFree(pen, map, taken, STYLE.widths.path / 2 + 1) || mine.some((q) => Math.hypot(q.x - pen.x, q.z - pen.z) < room.wide + 1)) continue;
       mine.push(pen);
       index++;
       taken.area(corners, 0.5);

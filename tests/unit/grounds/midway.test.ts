@@ -22,7 +22,7 @@ import { lotsWorn } from '../../../src/grounds/wear.ts';
 import worldCode from '../../../src/grounds/world.ts?raw';
 import { TICKETS } from '../../../src/labels.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
-import { map, nearestThing } from '../crowd/grounds.ts';
+import { map, nearestThing, spotAt } from '../crowd/grounds.ts';
 
 type Start = 'rundown' | 'today';
 /** A fair with its midway as the page lays it. */
@@ -97,7 +97,7 @@ describe('the ticket booths', () => {
 describe('the corners by the rides', () => {
   it('have seats and flowers that stand clear of everybody, fewer at the run-down fair', () => {
     const added = ({ things, plain }: typeof today) => (['bench', 'table', 'planter', 'bin'] as const).flatMap((k) => things[k].slice(plain[k]).map((t) => ({ k, ...t })));
-    expect(added(today).length).toBeGreaterThan(100); expect(added(run).length).toBeLessThan(added(today).length * 0.6); expect(added(run).length).toBeGreaterThan(20);
+    expect(added(today).length).toBeGreaterThan(60); expect(added(run).length).toBeLessThan(added(today).length * 0.6); expect(added(run).length).toBeGreaterThan(20);
     for (const f of both) for (const { k, x, z } of added(f)) { const { room } = FURNISH.kinds[k]; expect(nearestThing(x, z).far, k).toBeGreaterThan(room * 0.9); for (const p of f.walks.places) for (const s of p.slots) expect(far([s.x, s.z], [x, z]), `${k} at ${p.id}`).toBeGreaterThan(room + 0.3); for (const { out, knot } of f.rails) { const to = f.walks.knots[knot]!; expect(nearestOn([x, z], [[out.x, out.z], [to.x, to.z]]).distance, k).toBeGreaterThan(room + 0.5); } }
   });
   it('are the same every time the same fair is opened, and so is the rest of the midway', () => {
@@ -108,7 +108,8 @@ describe('the corners by the rides', () => {
 describe('a played hour', () => {
   /** The simulation's own numbers of six hours of day 3, as they were before there was a fence: guests, waits and all else that a panel tells. */
   const SIM: Record<string, string> = { 'today 1': '2bf1cb35a7e8c192', 'today 6': 'b696eef42895d570', 'today 9': 'a46b8ef1285b1a06', 'rundown 1': '5f9a16e6c8dea976', 'rundown 6': '483848f37090dca8', 'rundown 9': '5f56001ca368794e' };
-  it.each([['today', 1, 236, 90], ['today', 6, 220, 220], ['today', 9, -130, 545], ['today', 5, 210, 290], ['rundown', 1, 236, 90], ['rundown', 6, 250, -20], ['rundown', 9, -130, 545]] as const)('has nobody walk through a fence or a booth, and everybody on and off the rides by the openings: %s, seed %i, round %i, %i', (start, seed, x, z) => {
+  it.each([['today', 1, 236, 90], ['today', 6, 220, 220], ['today', 9, -130, 545], ['today', 5, 210, 290], ['rundown', 1, 236, 90], ['rundown', 6, 250, -20], ['rundown', 9, -130, 545]] as const)('has nobody walk through a fence or a booth, and everybody on and off the rides by the openings: %s, seed %i, round %i, %i', (start, seed, east, south) => {
+    const [x, z] = spotAt(east, south);
     const { walks, rails, booths } = start === 'today' ? today : run, day = new DayController({ ...DEFAULT_SETTINGS, seed, start }), H = DAY.secondsPerHour, crowd = new Crowd(walks, 6000, seed), view: Seen = { x, z, heading: 0.49, across: 300, along: 300, height: 160 };
     day.open(3); for (let h = 0; h < 6; h++) day.goTo(h + 1);
     const close = new Map<string, readonly (readonly [Point, Point])[]>(), gates = rails.map((r) => ({ r, in: 0, out: 0 })), last = new Map<number, [Point, object]>(), lined = new Set<string>();

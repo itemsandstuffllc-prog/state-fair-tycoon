@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { smallPaths, yardsOf } from '../../../src/grounds/layout.ts';
+import { smallPaths, standsOf, yardsOf } from '../../../src/grounds/layout.ts';
 import { cornersOf } from '../../../src/grounds/pens.ts';
 import { closed, inside, nearestOn } from '../../../src/grounds/shapes.ts';
 import { solidsOf, standsIn } from '../../../src/crowd/ground.ts';
@@ -24,7 +24,8 @@ describe('the walking network', () => {
     expect(ids.size).toBe(walks.places.length);
   });
   it('gives every outdoor zone somewhere to eat or ride, somewhere to go in and somewhere to rest', () => {
-    for (const z of [0, 1, 2, 3]) expect(walks.places.some((p) => p.zone === z && p.kind === 'shade'), `shade ${z}`).toBe(true);
+    // The food street rests on its lawns, which come after the network (see midway-fill.test.ts).
+    for (const z of [0, 2, 3]) expect(walks.places.some((p) => p.zone === z && p.kind === 'shade'), `shade ${z}`).toBe(true);
     for (const z of [1, 2, 3]) expect(walks.places.some((p) => p.zone === z && p.kind === 'stand'), `stand ${z}`).toBe(true);
     for (const z of [0, 2, 3, 4, 5]) expect(walks.places.some((p) => p.zone === z && p.inside), `inside ${z}`).toBe(true);
   });
@@ -96,5 +97,13 @@ describe('the walking network', () => {
     expect(again.knots).toEqual(walks.knots);
     expect(again.places).toEqual(walks.places);
     expect(solidsOf(map).rings.length).toBeGreaterThan(200);
+  });
+});
+
+describe('the gaps between two stands', () => {
+  it('each have a way through where there is room, so that an avenue has more than two or three ways in', () => {
+    const { body, margin, least } = CROWD.ground, row = standsOf(map.foodLots.find((r) => r.id === 'firefly-avenue-midway-side')!, map), middles = row.slice(1).map((b, i): [number, number] => [(row[i]!.x + b.x) / 2, (row[i]!.z + b.z) / 2]);
+    const open = middles.filter(([x, z]) => walks.ground.roomAt(x, z) >= body + margin + least), through = open.filter(([x, z]) => walks.links.some((list, i) => list.some((l) => nearestOn([x, z], [[walks.knots[i]!.x, walks.knots[i]!.z], [walks.knots[l.to]!.x, walks.knots[l.to]!.z]]).distance < 1)));
+    expect(open.length).toBeGreaterThan(18); expect(through.length).toBeGreaterThan(open.length * 0.5);
   });
 });

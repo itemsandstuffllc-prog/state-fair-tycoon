@@ -61,8 +61,8 @@ export function drawFillFine(p: Parts, fill: Fill, worn: boolean): void {
 
 /** The trees: one in each planter, and a few on each lawn. */
 export function fillTrees({ trees, grass }: Fill, worn: boolean): Copy[] {
-  const next = random(FILL.seed + 2), { scale: [low, high], tints, tired } = FILL.tree, tree = (x: number, z: number, y: number, big: number): Copy => ({ x, z, y, turn: next() * 6.28, scale: (low! + next() * (high! - low!)) * big, color: pick(worn ? tired : tints, Math.floor(next() * 12)) });
-  return [...trees.map((t) => tree(t.x, t.z, I.high, 0.85)), ...grass.filter((g, i) => g.group !== grass[i - 1]?.group || i % FILL.tree.every === 0).map((g) => tree(g.x - g.r * 0.2, g.z + g.r * 0.15, FILL.kerb.high, 1.1))];
+  const next = random(FILL.seed + 2), { scale: [low, high], tints, tired, lift } = FILL.tree, tree = (x: number, z: number, y: number, big: number, under: boolean): Copy => ({ x, z, y, turn: next() * 6.28, scale: Math.min((low! + next() * (high! - low!)) * big, under ? lift.most : Infinity), color: pick(worn ? tired : tints, Math.floor(next() * 12)) });
+  return [...trees.map((t) => tree(t.x, t.z, I.high, 0.85, t.low)), ...grass.filter((g, i) => g.group !== grass[i - 1]?.group || i % FILL.tree.every === 0).map((g) => tree(g.x - g.r * 0.2, g.z + g.r * 0.15, FILL.kerb.high, 1.1, g.low))];
 }
 
 /** The paved paths and the paving under the tents, the planters and the cooling spots, as one more layer of ground. */

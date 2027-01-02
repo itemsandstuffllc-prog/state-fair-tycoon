@@ -1,5 +1,8 @@
 import { closedNames, isOpen, plainWords } from './real-names.ts';
 import type { PlaceName } from './real-names.ts';
+import { pullCloser } from './closer.ts';
+import type { Closer } from './closer.ts';
+import type { GroundsMap } from '../../src/grounds/map.ts';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Fields = { [key: string]: Json };
@@ -87,8 +90,9 @@ export function signsOf(names: NamesFile, words: SignWords): object {
 /**
  * Makes the game's own map from the source map and the names file. Every nameKey becomes an invented name.
  * Notes, sources, legends and labels are dropped. Looks says which shape a feature is drawn with, by source id.
+ * With the settings of closer.json, everything is pulled closer together than in the source map. Left out, the source's own distances stay.
  */
-export function makeGameMap(source: object, names: NamesFile, looks: Readonly<Record<string, string>> = {}, words?: SignWords): object {
+export function makeGameMap(source: object, names: NamesFile, looks: Readonly<Record<string, string>> = {}, words?: SignWords, closer?: Closer): object {
   const display = displayNames(names.places);
   const ids = replacedIds(source as Json, names);
   const swap = (id: Json): Json => (Array.isArray(id) ? id.map(swap) : typeof id === 'string' ? ids.get(id) ?? id : id);
@@ -110,5 +114,6 @@ export function makeGameMap(source: object, names: NamesFile, looks: Readonly<Re
   };
   const fair = names.fair_names.find((n) => n.recommended);
   if (!fair) throw new Error('no fair name is marked as recommended');
-  return { fair: fair.name, ...(copy(source as Json) as Fields), ...(words ? { signs: signsOf(names, words) } : {}) };
+  const map = { fair: fair.name, ...(copy(source as Json) as Fields), ...(words ? { signs: signsOf(names, words) } : {}) };
+  return closer ? pullCloser(map as unknown as GroundsMap, closer) : map;
 }

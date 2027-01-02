@@ -1,6 +1,6 @@
 import { GLASSHOUSE, glasshousesOf } from './glasshouse-plan.ts';
 import type { GroundsMap, Point } from './map.ts';
-import { dropOffOf, servicesOf, trolleyRoute, wayOut } from './layout.ts';
+import { dropOffOf, gatePlaza, servicesOf, trolleyRoute, wayOut } from './layout.ts';
 import { Model } from './model.ts';
 import { grow } from './shapes.ts';
 import { plazaBrick, plazaPale } from './showcase.ts';
@@ -64,8 +64,7 @@ export function groundLayers(map: GroundsMap): Layer[] {
   layer(SURFACE.gravel, (m) => { for (const p of map.water) m.sheet(grow(p.polygon, 2.2), 0, c.bank); });
   layer(SURFACE.water, (m) => { for (const p of map.water) m.sheet(p.polygon, 0, c.water); });
   // The brick street with a pale band down each side, and the brick plaza at the main gate.
-  const gate = map.gates.find((g) => g.main)!, out = wayOut(gate, map), half = STYLE.gate.span / 2 + 6, across: Point = [-out[1], out[0]];
-  const corner = (a: number, b: number): Point => [gate.at[0] + across[0] * a + out[0] * b, gate.at[1] + across[1] * a + out[1] * b];
+  const { half, spot: corner } = gatePlaza(map);
   const plaza = [corner(-half, -34), corner(half, -34), corner(half, 16), corner(-half, 16)];
   layer(SURFACE.brick, (m) => { strip(m, map.foodSpine.line, w.brick, c.brick); m.sheet(plaza, 0, c.brick); });
   layer(SURFACE.paved, (m) => {

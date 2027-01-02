@@ -1,7 +1,7 @@
 import { DataTexture } from 'three';
 import { describe, expect, it } from 'vitest';
 import { actOn, castAt } from '../../../src/crowd/performers.ts';
-import { spotTurn } from '../../../src/grounds/features.ts';
+import { spotTurn } from '../../../src/grounds/layout.ts';
 import { headingOf } from '../../../src/grounds/camera.ts';
 import { furnitureOf } from '../../../src/grounds/layout.ts';
 import { LIGHTS, StageLights, stageLight, stagePools } from '../../../src/grounds/lights.ts';

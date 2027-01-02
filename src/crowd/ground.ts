@@ -2,8 +2,7 @@ import { parkedCarts } from '../grounds/carts.ts';
 import { stallGround } from '../grounds/games.ts';
 import { dairyOutside } from '../grounds/dairy-plan.ts';
 import { glasshousesOf } from '../grounds/glasshouse-plan.ts';
-import furnishing from '../grounds/furnish.json';
-import { boothsOf, furnitureOf, islandsOf, servicesOf, slideOf, stallsOf, standsOf, wayOut, yardsOf } from '../grounds/layout.ts';
+import { boothsOf, furnitureOf, servicesOf, slideOf, stallsOf, standsOf, wayOut, yardsOf } from '../grounds/layout.ts';
 import type { Copy } from '../grounds/layout.ts';
 import { mainWays } from '../grounds/map.ts';
 import type { GroundsMap, Point } from '../grounds/map.ts';
@@ -102,7 +101,6 @@ export function solidsOf(map: GroundsMap, gradeOf: GradeOf = plainGrade): Solids
   for (const f of [...fences.fair, ...fences.plots]) s.lines.push({ line: panel(f), r: B.fence, what: 'fence' });
   for (const t of [...trees.oaks, ...trees.pines]) round([t.x, t.z], B.tree, 'tree');
   for (const l of lamps) round(l, B.lamp, 'lamp');
-  for (const l of islandsOf(map)) round(l, furnishing.islands.room, 'island');
   for (const c of parkedCarts(map)) round([c.x, c.z], B.cart, 'cart');
   return s;
 }

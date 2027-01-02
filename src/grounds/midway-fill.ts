@@ -1,18 +1,17 @@
-import { standsIn } from '../crowd/ground.ts';
 import { zoneIndex } from '../crowd/walk.ts';
 import type { Slot, Walks } from '../crowd/walk.ts';
 import { CROWD } from '../crowd/settings.ts';
 import { FURNISH, Quiet, hang } from './furnish.ts';
 import type { Hung, Things } from './furnish.ts';
-import { furnitureOf } from './layout.ts';
+import { furnitureOf, gatePlaza } from './layout.ts';
 import type { Copy } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
 import data from './midway-fill.json';
-import { MIDWAY } from './midway.ts';
+import { MIDWAY, emptyLots } from './midway.ts';
 import { closed, inside, nearestOn, random, turnTo } from './shapes.ts';
-import { STANDS, STYLE } from './style.ts';
+import { STYLE } from './style.ts';
 
-// The scenery that fills the open ground between the rides: groups of game tents, trees in planters, beds of grass, strings of bulbs over the walks and paved paths from
+// The scenery that fills the open ground between the rides and along the middle of the food street and inside the main gate: groups of game tents, trees in planters, beds of grass, strings of bulbs over the walks and paved paths from
 // ride to ride. Nobody can visit any of it, so the crowd only walks round it. How it looks is in midway-fill-draw.ts.
 
 /** Counts, sizes and colours of the scenery. They live in midway-fill.json. */
@@ -24,8 +23,8 @@ export interface Disc { x: number; z: number; r: number }
 export interface CoolSpot { x: number; z: number; turn: number; zone: number; nth: number }
 /** What fills the midway. */
 export interface Fill {
-  /** The tents, the trees in planters and the grass beds, each with the group it stands in. */
-  tents: (Copy & { group: number })[]; trees: (Copy & { group: number })[]; grass: (Disc & { group: number })[];
+  /** The tents, the trees in planters and the grass beds, each with the group it stands in. A low tree is under the chairlift, and stays under its chairs. */
+  tents: (Copy & { group: number })[]; trees: (Copy & { group: number; low: boolean })[]; grass: (Disc & { group: number; low: boolean })[];
   /** Grass without a kerb, which people may walk over: under the picnic tables, and where a kerb would stand in somebody's only way. */
   open: (Disc & { group: number })[];
   /** The picnic tables in their groups, and the benches beside the lawns and at the cooling spots. */
@@ -59,6 +58,12 @@ export function pathsOf(map: GroundsMap): [Point, Point][] {
   return paths;
 }
 
+/** The ground that gets scenery: the ride areas, the middle of the food street, and the brick plaza inside the main gate as far as the gate's own lines. */
+export function filledAreas(map: GroundsMap): { id: string; zone?: string | null; polygon: Point[] }[] {
+  const { half, spot } = gatePlaza(map), [near, far] = data.street.gate as [number, number];
+  return [...map.rideAreas, map.foodSpine, { id: 'main-gate', polygon: [spot(-half, -far), spot(half, -far), spot(half, -near), spot(-half, -near)] }];
+}
+
 /** Whether two straight pieces cross. */
 function cross([a, b]: readonly [Point, Point], [c, d]: readonly [Point, Point]): boolean {
   const side = (p: Point, q: Point, r: Point): number => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
@@ -70,12 +75,12 @@ function cross([a, b]: readonly [Point, Point], [c, d]: readonly [Point, Point])
  * The loose net of the crowd gives way to each group, and a group that would cut anybody off is left out. A worn fair has half as many. The same fair always gets the same.
  */
 export function plantMidway(map: GroundsMap, walks: Walks, things: Things, booths: readonly Copy[], worn: boolean): Fill {
-  const { walk, line, rooms, groups, tries, again, order, small, paths: P } = data, next = random(data.seed), { ground } = walks, quiet = new Quiet(walks, map, CROWD.ground.body, false, data.lawn.most + line), paths = pathsOf(map);
+  const { walk, line, rooms, groups, again, paths: P } = data, next = random(data.seed), { ground } = walks, areas = filledAreas(map), quiet = new Quiet(walks, map, CROWD.ground.body, false, data.lawn.most + line), paths = pathsOf(map);
   const fill: Fill = { tents: [], trees: [], grass: [], open: [], tables: [], benches: [], cool: [], poles: [], held: 0, hung: { spans: [], flags: [], dark: new Set() }, paths };
-  // The paved paths and the walkways of the map stay clear too. Those need less room than a line, so what a line has beside it is taken off.
-  for (const { way, half } of [...paths.map((way) => ({ way, half: P.wide / 2 })), ...map.walkways.map((w) => ({ way: w.line, half: (w.width ?? STYLE.widths.path) / 2 }))]) for (let i = 0; i + 1 < way.length; i++) quiet.keep(...way[i]!, ...way[i + 1]!, half + P.clear - line - FURNISH.gap);
+  // The brick of the food street, which is the parade's way, the paved paths and the walkways of the map stay clear too. Those need less room than a line, so what a line has beside it is taken off.
+  for (const { way, half } of [...paths.map((way) => ({ way, half: P.wide / 2 })), ...map.walkways.map((w) => ({ way: w.line, half: (w.width ?? STYLE.widths.path) / 2 })), { way: map.foodSpine.line, half: STYLE.widths.brick / 2 + STYLE.widths.band }]) for (let i = 0; i + 1 < way.length; i++) quiet.keep(...way[i]!, ...way[i + 1]!, half + P.clear - line - FURNISH.gap);
   // An empty lot stays empty.
-  const stood: Disc[] = [...standsIn(map).flatMap((s) => (walks.gradeOf(s.index) === null ? [{ x: s.x, z: s.z, r: FURNISH.offLot * (s.scale / STANDS.scale) }] : [])), ...booths.map((b) => ({ x: b.x, z: b.z, r: MIDWAY.booths.room })), ...(Object.keys(things) as (keyof Things)[]).flatMap((k) => (FURNISH.kinds[k].solid ? things[k].map((t) => ({ x: t.x, z: t.z, r: FURNISH.kinds[k].room })) : []))].filter((d) => map.rideAreas.some((a) => inside([d.x, d.z], a.polygon) || nearestOn([d.x, d.z], closed(a.polygon)).distance < walk * 2));
+  const stood: Disc[] = [...emptyLots(map, walks), ...booths.map((b) => ({ x: b.x, z: b.z, r: MIDWAY.booths.room })), ...(Object.keys(things) as (keyof Things)[]).flatMap((k) => (FURNISH.kinds[k].solid ? things[k].map((t) => ({ x: t.x, z: t.z, r: FURNISH.kinds[k].room })) : []))].filter((d) => areas.some((a) => inside([d.x, d.z], a.polygon) || nearestOn([d.x, d.z], closed(a.polygon)).distance < walk * 2));
   const all: Disc[] = [], put = (more: number, most = Infinity): void => { for (const d of all) ground.stand([d.x, d.z], Math.min(d.r, most) + more); };
   // Each zone has as many cooling spots as a plan can have stations there, shared out over its ride areas.
   const zoneOf = zoneIndex(map), wants = map.rideAreas.map((a, i) => { const mine = map.rideAreas.filter((b) => zoneOf(b.zone) === zoneOf(a.zone)), at = mine.indexOf(map.rideAreas[i]!); return Array.from({ length: data.cool.spots }, (_, n) => n).filter((n) => n % mine.length === at); });
@@ -83,10 +88,13 @@ export function plantMidway(map: GroundsMap, walks: Walks, things: Things, booth
     const g = { tables: [] as number[][], cool: [] as number[][], ...part } as Record<'tents' | 'trees' | 'tables' | 'cool' | 'poles', number[][]>;
     return [name, { ...g, rounds: [...g.tents.map(([u, v]) => [u!, v!, rooms.tent]), ...g.trees.map(([u, v]) => [u!, v!, rooms.tree]), ...g.tables.map(([u, v]) => [u!, v!, rooms.table]), ...g.cool.map(([u, v]) => [u!, v!, rooms.cool])] }] as const;
   }));
-  const { step, least, most: wides, rounds, long, lap, over, pole, bend, near: close, large } = data.lawn;
+  const { most: wides, rounds, long, lap, over, pole, bend, near: close, large } = data.lawn;
   walks.pave(paths);
+  const lifts = map.landmarks.flatMap((l) => (l.line ? [l.line] : [])), low = ({ x, z }: { x: number; z: number }): boolean => lifts.some((l) => nearestOn([x, z], l).distance < data.tree.lift.side);
   let group = 0;
-  for (const [index, area] of map.rideAreas.entries()) {
+  for (const [index, area] of areas.entries()) {
+    // The food street and the plaza have no game tents, and a pole on every lawn, since the lamps of the walkways stand at the stands.
+    const street = !map.rideAreas.some((a) => a.id === area.id), { order, small, tries, least, step, stay } = street ? data.street : { ...data, ...data.lawn }, spots = wants[index] ?? [], lit = street ? data.street.pole : pole;
     const xs = area.polygon.map((p) => p[0]), zs = area.polygon.map((p) => p[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), wide = Math.max(...xs) - x0, deep = Math.max(...zs) - z0;
     const count = (data.areas as Record<string, number>)[area.id] ?? 0, most = Math.round(count * (worn ? data.worn : 1));
     /** The spots that are free for a round of grass, each with how big it may be and how far everything solid is. */
@@ -114,25 +122,25 @@ export function plantMidway(map: GroundsMap, walks: Walks, things: Things, booth
           if (!more) break;
           lawn.push(more);
         }
-        // At a worn fair every other lawn is gone. A lawn in somebody's only way gets shorter until it is not.
-        const gone = worn && n % 2 === 1, held = lawn.map((d) => ({ ...d, r: d.r + bend }));
+        // At a worn fair only one lawn in a few has stayed. A lawn in somebody's only way gets shorter until it is not.
+        const gone = worn && n % stay > 0, held = lawn.map((d) => ({ ...d, r: d.r + bend }));
         while (kerb && !gone && lawn.length && !walks.giveWay(held)) { lawn.splice(-2); held.splice(-2); }
         if (!lawn.length) { spots = spots.filter((s) => Math.hypot(s.x - first.x, s.z - first.z) > step * 2.5); continue; }
         spots = spots.flatMap((s) => { if (Math.hypot(s.x - first.x, s.z - first.z) > long + wides * 2 + gap) return [s]; let r = s.r; for (const q of lawn) r = Math.min(r, Math.hypot(s.x - q.x, s.z - q.z) - q.r - gap); return r < least ? [] : [r === s.r ? s : { ...s, r }]; }).sort((p, q) => q.r - p.r);
         if (gone) continue;
         if (!kerb) { fill.open.push(...lawn.map((d) => ({ ...d, ...own }))); continue; }
         stood.push(...lawn); all.push(...lawn);
-        fill.grass.push(...lawn.map((d) => ({ ...d, ...own })));
-        if (first.r > pole) fill.poles.push([first.x, first.z]);
+        fill.grass.push(...lawn.map((d) => ({ ...d, ...own, low: low(d) })));
+        if (first.r > lit) fill.poles.push([first.x, first.z]);
       }
     };
     // A few large lawns go down first, while there is room for them.
     lay(true, free(walk, large.least, large.step), large.least, group, Math.round(count * large.share));
-    for (let n = -wants[index]!.length, missed = 0; n < most && missed < order.length + small.length; ) {
+    for (let n = -spots.length, missed = 0; n < most && missed < order.length + small.length; ) {
       const names = missed < order.length ? order : small, g = shapes.get(n < 0 ? 'cool' : names[(n + missed) % names.length]!)!;
       let best: { at: (p: readonly number[]) => Point; discs: Disc[]; turn: number } | null = null, room = walk;
       for (let t = 0; t < tries; t++) {
-        const x = x0 + next() * wide, z = z0 + next() * deep, turn = next() * Math.PI * 2;
+        const x = x0 + next() * wide, z = z0 + next() * deep, turn = street ? turnTo(nearestOn([x, z], map.foodSpine.line).along) + Math.PI / 2 : next() * Math.PI * 2;
         if (ground.roomAt(x, z) < walk || !inside([x, z], area.polygon)) continue;
         const c = Math.cos(turn), s = Math.sin(turn), at = ([u, v]: readonly number[]): Point => [x + u! * c + v! * s, z - u! * s + v! * c];
         // How wide the narrowest walk round the group would be.
@@ -145,11 +153,11 @@ export function plantMidway(map: GroundsMap, walks: Walks, things: Things, booth
       }
       if (!best || !walks.giveWay(best.discs)) { missed++; continue; }
       const { at, discs, turn } = best, own = { group: group++ };
-      const nth = wants[index]![wants[index]!.length + n++];
+      const nth = spots[spots.length + n++];
       missed = Math.max(0, missed - again);
       stood.push(...discs); all.push(...discs);
-      discs.forEach(({ x, z }, i) => { const t = g.tents.length, here = { x, z, turn, ...own }; if (i < t) fill.tents.push(here); else if (i < t + g.trees.length) fill.trees.push(here); else if (g.cool.length) fill.cool.push({ ...here, zone: zoneOf(area.zone), nth: nth! }); else fill.tables.push({ ...here, turn: turn + (i % 2) * (Math.PI / 2) }); });
-      if (g.tables.length) { const [x, z] = at([0, 0]); fill.open.push({ x, z, r: quiet.roomAt([x, z], 0, data.picnic + line) - line, ...own }); }
+      discs.forEach(({ x, z }, i) => { const t = g.tents.length, here = { x, z, turn, ...own }; if (i < t) fill.tents.push(here); else if (i < t + g.trees.length) fill.trees.push({ ...here, low: low(here) }); else if (g.cool.length) fill.cool.push({ ...here, zone: zoneOf(area.zone), nth: nth! }); else fill.tables.push({ ...here, turn: turn + (i % 2) * (Math.PI / 2) }); });
+      if (g.tables.length) { const [x, z] = at([0, 0]); for (const [p, most] of [[[x, z], data.picnic], ...discs.map((d) => [[d.x, d.z], data.picnic / 2])] as [Point, number][]) fill.open.push({ x: p[0], z: p[1], r: quiet.roomAt(p, 0, most + line) - line, ...own }); }
       fill.poles.push(...g.poles.map(at));
     }
     // The other lawns take what is left. Where a kerb would stand in somebody's only way there is grass to walk over, which may come closer.
@@ -158,7 +166,7 @@ export function plantMidway(map: GroundsMap, walks: Walks, things: Things, booth
   }
   fill.held = fill.poles.length;
   fill.poles.push(...booths.map((b): Point => [b.x, b.z]));
-  // The strings hang close over the groups, and over the lawns but not through the trees in the middle of them. Then the crowd is told to leave some room for its elbows.
+  // The strings hang close over the groups and over the lawns, and no nearer to the trees than their edges. Then the crowd is told to leave some room for its elbows.
   put(0, data.crown);
   fill.hung = hang(map, ground, worn, fill.poles);
   put(0);
