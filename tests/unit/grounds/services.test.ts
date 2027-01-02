@@ -43,6 +43,10 @@ describe('guest services', () => {
     expect(found.length).toBeGreaterThan(12);
     expect(new Set(found.map((p) => p.kind)).size).toBe(found.length);
   });
+  it('names two alike huts by the same hall by two different buildings', () => {
+    const hut = map.guestServices.find((s) => s.kind === 'restroom' && !s.building)!, twin = { ...hut, id: 'twin' }, two = placesOf({ ...map, guestServices: [...map.guestServices, twin] }).filter((p) => p.name === hut.name && p.kind.includes(', near '));
+    expect(two.some((p) => p.id === 'twin')).toBe(true); expect(new Set(two.map((p) => p.kind)).size).toBe(two.length);
+  });
 });
 
 describe('plots of land', () => {

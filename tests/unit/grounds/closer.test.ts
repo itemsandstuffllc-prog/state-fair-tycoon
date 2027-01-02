@@ -38,7 +38,8 @@ describe('the closer map', () => {
     near.buildings.forEach((a, i) => near.buildings.slice(i + 1).forEach((b) => expect(a.polygon.some((p) => inside(p, b.polygon)) || b.polygon.some((p) => inside(p, a.polygon)), `${a.id} and ${b.id}`).toBe(false)));
   });
   it('moves what is in a hall along with the hall', () => {
-    for (const s of near.guestServices) if (s.building && inside(wide.guestServices.find((q) => q.id === s.id)!.at, wide.buildings.find((b) => b.id === s.building)!.polygon)) { const ring = near.buildings.find((b) => b.id === s.building)!.polygon; expect(inside(s.at, ring) || nearestOn(s.at, closed(ring)).distance < 0.2, s.id).toBe(true); }
+    const pulled = pullCloser(wide, closer);
+    for (const s of pulled.guestServices) if (s.building && inside(wide.guestServices.find((q) => q.id === s.id)!.at, wide.buildings.find((b) => b.id === s.building)!.polygon)) { const ring = pulled.buildings.find((b) => b.id === s.building)!.polygon; expect(inside(s.at, ring) || nearestOn(s.at, closed(ring)).distance < 0.2, s.id).toBe(true); }
   });
   it('has the main gate in the fence, with the fenced ground right behind it', () => {
     const [x, y] = near.gates.find((g) => g.main)!.at, clear = (d: number): boolean => near.bounds.gatedGrounds.some((g) => inside([x + d, y - 6], g.polygon));

@@ -51,7 +51,7 @@ describe('the people through a day', () => {
   }, 60_000);
   it('follow it while the camera is on them too, though a walk across the fair takes time', () => {
     // On the closer map the small zones beside the view are partly in it, and people really have to walk over. Thirty people too many or too few in a zone of under 120 is as near as they come.
-    for (const [name, least] of [['street', 0.3], ['midway', 0.3], ['park', 0.25]] as const) {
+    for (const [name, least] of [['street', 0.25], ['midway', 0.25], ['park', 0.25]] as const) {
       const crowd = new Crowd(walks, 3000, 1);
       let worst = 0;
       run(crowd, saturday, 0, 13.9, VIEWS[name], (hour) => { if (hour > 3.5 && Math.round(hour * HOUR * 5) % 150 === 0) worst = Math.max(worst, off(crowd, 120)); });

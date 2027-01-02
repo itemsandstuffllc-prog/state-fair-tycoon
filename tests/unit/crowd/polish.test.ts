@@ -153,7 +153,7 @@ describe('the shade on a hot day', () => {
     }, 0.5);
     const mean = (list: number[]): number => sum(list) / list.length;
     // It was 82 trees, over a third of them shared, with 3.9 people under each. The closer map has room for two thirds of the trees.
-    expect(mean(trees)).toBeGreaterThan(folk(crowd.parties) * 0.0145); expect(mean(shared)).toBeLessThan(0.22); expect(mean(many)).toBeLessThan(3.6);
+    expect(mean(trees)).toBeGreaterThan(folk(crowd.parties) * 0.016); expect(mean(shared)).toBeLessThan(0.22); expect(mean(many)).toBeLessThan(3.6);
   }, 60_000);
 });
 
