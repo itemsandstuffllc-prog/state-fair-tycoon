@@ -21,6 +21,7 @@
   },
   "fields": { "lawn": [2.4, 11], "side": [0.8, 1.9], "edge": [0.2, 1.5], "wall": [0.25, 0.9], "tries": 60000 },
   "strings": { "zones": ["food-row", "midway", "painted-pony-district", "clocktower-square-district", "gate-plaza"], "least": 11, "most": 37, "room": 1, "ends": 3.4, "each": 3, "worn": 0.6, "tidy": 1, "sag": 1.15, "bulb": 0.95, "size": 0.155, "light": { "every": 9, "reach": 7, "power": 0.5, "color": [1, 0.76, 0.42] }, "pieces": 9, "pennants": 0.28, "pennant": 0.9, "dead": { "worn": 0.3, "tidy": 0 }, "patch": 5 },
+  "garlands": { "seed": 77, "least": 7, "most": 36, "each": 4, "worn": 0.5, "lift": 3.2, "stands": 6.5, "beside": 4.6, "lawn": [5, 16], "row": 36, "every": 2, "gap": 16, "ahead": 0, "room": 0.2, "gate": 95, "thick": 0.13, "light": 0.5, "glow": 1.5 },
   "islands": { "wall": 1.15, "high": 0.5, "seat": 1.72, "sides": 8 },
   "lamps": { "dead": { "worn": 5, "tidy": 0 }, "at": 1 },
   "flags": { "worn": 0.35, "tidy": 1, "wide": 0.62, "high": 1.25, "top": 3.75, "off": 0.5 },

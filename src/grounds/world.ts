@@ -20,7 +20,7 @@ import { glasshouseLights } from './glasshouse-plan.ts';
 import { Flock } from './flock.ts';
 import { bulbGlows, glowGeometry, lampGlows, signGlows } from './halos.ts';
 import type { Glow } from './halos.ts';
-import { groundLayers, lightField, nightLights, strip } from './ground.ts';
+import { SURFACE, groundLayers, lightField, nightLights, strip } from './ground.ts';
 import type { Light as Lamp } from './ground.ts';
 import { boothsOf, furnitureOf, servicesOf, stallsOf, standsOf, yardsOf, pensOf } from './layout.ts';
 import type { Copy } from './layout.ts';
@@ -33,6 +33,9 @@ import { drawRails, drawTicketBooths } from './midway-draw.ts';
 import { MIDWAY } from './midway.ts';
 import { Cooling } from './cooling.ts';
 import type { Stations } from './cooling.ts';
+import { drawGarlands, garlandLights } from './garlands.ts';
+import type { Garlands } from './garlands.ts';
+import { FILL } from './midway-fill.ts';
 import type { Fill } from './midway-fill.ts';
 import { drawFillFine, drawFillPlain, fillLights, fillTrees, pathLayer } from './midway-fill-draw.ts';
 import type { Rail } from './midway.ts';
@@ -72,7 +75,7 @@ import { drawMats, drawStands, plainGrade } from './stands.ts';
 import type { GradeOf, OnLot } from './stands.ts';
 import { skyOf } from './sky.ts';
 import { STANDS, STYLE } from './style.ts';
-import { WEAR, contactField, contactUnder, crackPicture, flawsOf, lotsWorn, padsOf, tread, wearField, withFlaws } from './wear.ts';
+import { WEAR, contactField, contactUnder, crackPicture, flawsOf, lotsWorn, padsOf, sow, tread, wearField, withFlaws } from './wear.ts';
 
 /** What a page knows of the fair's state: whether it is in poor repair, and what hangs on its lamps. */
 export interface Scenery { worn: boolean; hung?: Hung; /** All that stands on the ground, when the page has worked it out already. */ solids?: Solids }
@@ -118,7 +121,7 @@ export class World {
   /** What stands between the stands, and the small and hanging things, which only the high settings show. */
   private readonly things: { props: Mesh | null; large: number; fine: Mesh[] } = { props: null, large: 0, fine: [] };
   /** The scenery between the rides, how much of it low shows, and the paths. */
-  private fill: { kit: Mesh; large: number; ground: Mesh } | null = null;
+  private fill: { kit: Mesh; large: number; medium: number; ground: Mesh; lawns: Mesh } | null = null;
   /** The spots for cooling stations, once the scenery stands. */
   cooling: Cooling | null = null;
   private shown: 0 | 1 | 2 = 2;
@@ -395,11 +398,18 @@ export class World {
   }
 
   /** Puts up the scenery between the rides. Every level shows what the crowd walks round, in its plain form, and the trees; medium and high show the rest of it and the paths. The page calls it once, after the fences. */
-  dress(fill: Fill): void {
+  dress(fill: Fill, cuts: readonly (readonly [Point, Point])[] = [], more?: Garlands): void {
     const plain = newParts(), fine = newParts(), { worn } = this.scenery, paths = pathLayer(fill, worn);
     drawFillPlain(plain, fill, worn);
-    drawFillFine(fine, fill, worn);
-    const kit = new Mesh(kitGeometry(plain, fine), material('mixed'));
+    // Grass without a kerb is part of the ground itself, and the lawns with one get the same grass on top.
+    drawFillFine(fine, { ...fill, open: [] }, worn);
+    sow(this.map, shared.wear.value!.image.data as Uint8Array, fill, cuts, worn); shared.wear.value!.needsUpdate = true;
+    const high = newParts();
+    if (more) drawGarlands(high, more, worn);
+    const lawns = new Model(), { high: kerb, wide } = FILL.kerb, turf = material('ground');
+    for (const { x, z, r } of fill.grass) lawns.sheet(Array.from({ length: 18 }, (_, k): Point => [x + Math.sin((k * Math.PI) / 9) * (r - wide * 0.8), z + Math.cos((k * Math.PI) / 9) * (r - wide * 0.8)]), kerb + 0.085, STYLE.ground.grass);
+    turf.depthTest = turf.depthWrite = true;
+    const kit = new Mesh(kitGeometry(plain, fine, high), material('mixed'));
     kit.castShadow = kit.receiveShadow = true;
     kit.frustumCulled = false;
     this.scene.add(kit);
@@ -408,12 +418,14 @@ export class World {
     this.crowns.add(trees);
     this.beams.add(treeBeams(trees));
     this.glowBy([fine.glow], []);
+    this.glows.push(...bulbGlows(high.glow).map((g) => ({ ...g, wide: g.wide * FURNISH.garlands.glow })));
+    this.shineOn();
     const ground = this.add([paths.model], material('ground'), false, [paths]);
     ground.renderOrder = -1;
-    this.fill = { kit, large: plain.solid.triangles * 3, ground };
+    this.fill = { kit, large: plain.solid.triangles * 3, medium: [plain, fine].reduce((n, p) => n + p.solid.triangles + p.glow.triangles + p.glass.triangles, 0) * 3, ground, lawns: this.add([lawns], turf, false, [{ surface: SURFACE.grass, model: lawns }]) };
     this.cooling = new Cooling(fill.cool, worn);
     this.scene.add(this.cooling.tents, this.cooling.mist);
-    this.shine(fillLights(fill, worn));
+    this.shine([...fillLights(fill, worn), ...(more ? garlandLights(more, worn) : [])]);
     this.shadow = { x: Infinity, z: 0, reach: 0 };
     this.level();
   }
@@ -491,7 +503,7 @@ export class World {
     const { props, large } = this.things;
     if (props) { props.visible = detail > 0; props.geometry.setDrawRange(0, detail > 1 ? Infinity : large); }
     for (const mesh of this.things.fine) mesh.visible = detail > 1;
-    if (this.fill) { this.fill.ground.visible = detail > 0; this.fill.kit.geometry.setDrawRange(0, detail > 0 ? Infinity : this.fill.large); }
+    if (this.fill) { this.fill.ground.visible = this.fill.lawns.visible = detail > 0; this.fill.kit.geometry.setDrawRange(0, detail > 1 ? Infinity : detail ? this.fill.medium : this.fill.large); }
     shared.fine.value = detail > 0 ? 1 : 0;
     this.extras = extrasOf(detail, this.switches, this.deepest);
     this.halos.geometry.setDrawRange(0, this.extras.glow > 0 ? Infinity : this.lampCount);

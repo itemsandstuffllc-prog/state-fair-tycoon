@@ -103,7 +103,7 @@ describe('the scenery between the rides', () => {
   it('has nothing to press, to search for or to visit', () => {
     const targets = targetsOf(map, today.gradeOf, []);
     for (const t of today.fill.tents) expect(targets.some((q) => inside([t.x, t.z], q.ring))).toBe(false);
-    expect(main).toContain('const targets = targetsOf(map, gradeOf,'); expect(main).toContain('world.dress(plantMidway(map, walks, things, booths, worn));');
+    expect(main).toContain('const targets = targetsOf(map, gradeOf,'); expect(main).toContain('fill = plantMidway(map, walks, things, booths, worn);\n  world.dress(fill, ');
   });
 });
 
@@ -249,13 +249,13 @@ describe('a played hour', () => {
 
 describe('what it costs and when it is shown', () => {
   const drawn = ({ fill, worn }: typeof today) => { const plain = newParts(), fine = newParts(); drawFillPlain(plain, fill, worn); drawFillFine(fine, fill, worn); return { plain, fine, trees: fillTrees(fill, worn), path: pathLayer(fill, worn).model }; };
-  it('stays inside the budget, in three draw calls', () => {
+  it('stays inside the budget, in four draw calls: the last is the grass on the lawns with a kerb', () => {
     for (const f of both) { const { plain, fine, trees, path } = drawn(f); expect(fine.glass.triangles + fine.signs.triangles + fine.cover.triangles).toBe(0); expect(plain.solid.triangles + fine.solid.triangles + fine.glow.triangles + path.triangles + trees.length * 100).toBeLessThan(175_000); expect(plain.solid.triangles).toBeLessThan(60_000); }
-    const dress = worldCode.slice(worldCode.indexOf('  dress('), worldCode.indexOf('  /** Puts in what waits')); expect(dress.match(/new Mesh\(|this\.copy\(|this\.add\(/g)).toHaveLength(3);
+    const dress = worldCode.slice(worldCode.indexOf('  dress('), worldCode.indexOf('  /** Puts in what waits')); expect(dress.match(/new Mesh\(|this\.copy\(|this\.add\(/g)).toHaveLength(4);
   });
   it('shows at low what the crowd walks round, and the rest from medium up', () => {
     const level = worldCode.slice(worldCode.indexOf('  private level()'), worldCode.indexOf('  /** Turns one of the switches'));
-    expect(level).toContain('this.fill.ground.visible = detail > 0;'); expect(level).toContain('setDrawRange(0, detail > 0 ? Infinity : this.fill.large)'); expect(worldCode).toContain('kitGeometry(plain, fine)'); expect(worldCode).toContain('large: plain.solid.triangles * 3');
+    expect(level).toContain('this.fill.ground.visible = this.fill.lawns.visible = detail > 0;'); expect(level).toContain('setDrawRange(0, detail > 1 ? Infinity : detail ? this.fill.medium : this.fill.large)'); expect(worldCode).toContain('kitGeometry(plain, fine, high)'); expect(worldCode).toContain('large: plain.solid.triangles * 3');
     // Something stands on every round piece of ground in the plain form, and nothing in it is a lamp.
     const { plain } = drawn(today), p = plain.solid.points; for (const d of today.discs) expect(p.some((v, i) => i % 3 === 0 && Math.hypot(v - d.x, p[i + 2]! - d.z) < d.r)).toBe(true);
     expect(plain.glow.triangles).toBe(0);
