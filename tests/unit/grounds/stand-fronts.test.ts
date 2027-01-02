@@ -5,7 +5,7 @@ import type { Parts } from '../../../src/grounds/buildings.ts';
 import { headingOf } from '../../../src/grounds/camera.ts';
 import { FOODS, foodOf } from '../../../src/grounds/foods.ts';
 import type { Food } from '../../../src/grounds/foods.ts';
-import { shapeOf, shutterShape, shuttersOf } from '../../../src/grounds/fronts.ts';
+import { foodSpot, shapeOf, shutterShape, shuttersOf } from '../../../src/grounds/fronts.ts';
 import { standsOf } from '../../../src/grounds/layout.ts';
 import { geometryOf, rounded } from '../../../src/grounds/materials.ts';
 import { Model } from '../../../src/grounds/model.ts';
@@ -16,6 +16,7 @@ import { GRADES, drawStand, drawStands, gradesOn, standGround, standLook } from 
 import type { Grade, StandLook } from '../../../src/grounds/stands.ts';
 import { STANDS, STYLE } from '../../../src/grounds/style.ts';
 import { drawTopper } from '../../../src/grounds/toppers.ts';
+import { ventOf } from '../../../src/grounds/particles.ts';
 import { placeStands } from '../../../src/day/stand-lots.ts';
 import { openFair } from '../../../src/season-run.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
@@ -87,7 +88,36 @@ describe('the boards, and what stands on the roof', () => {
     const told = foods.map((food) => { const p = newParts(); drawTopper(p, food, [0, 0, 0], 0, 1, ['#111111', '#222222']); const xs = p.solid.points.filter((_, k) => k % 3 !== 1); expect(Math.max(...xs.map(Math.abs)), food).toBeLessThan(1.05); expect(Math.min(...p.solid.points.filter((_, k) => k % 3 === 1)), food).toBeGreaterThanOrEqual(0); expect(highest(p.solid), food).toBeGreaterThan(1.3); expect(highest(p.solid), food).toBeLessThan(2.7); expect(p.solid.triangles, food).toBeLessThan(700); return p.solid.points.map((v) => v.toFixed(2)).join(); });
     expect(new Set(told).size).toBe(foods.length);
   });
+  it('leave a slim tower on a few of the best: less than half as long as its truck, in steps, with the name on all its sides', () => {
+    for (const type of ['trailer', 'tandem', 'step']) {
+      const look = { ...standLook(5, 4), type, sign: 'hanging' }, p = drawn(look), { at: [x, top, z] } = foodSpot(look), k = STANDS.scale, near = signsIn(p.signs).filter((q) => q.corner[1] > (top - 1.9) * k);
+      for (const way of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0]] as Vec[]) expect(near.some((q) => dot(q.out, way) > 0.99 && q.paint.lines > 0), type).toBe(true);
+      const width = (from: number, to: number): number => { let a = Infinity, b = -Infinity; for (let i = 0; i < p.solid.colors.length; i++) { const [u, v, w] = at(p.solid, i); if (v / k > from && v / k < to && Math.abs(u / k - x) < 1.6 && Math.abs(w / k - z) < 1.1) { a = Math.min(a, u / k); b = Math.max(b, u / k); } } return b - a; };
+      expect(width(top - 1.5, top - 0.5), type).toBeLessThan(2.8); expect(width(top + 0.2, top + 0.4), type).toBeLessThan(1.7); expect(standGround(type).wide / k, type).toBeGreaterThan(2.8 * 1.6);
+    }
+  });
   it('have a colour of their own among their neighbours', () => { const main = copies.map((_, i) => standLook(i, 4).main); main.forEach((c, i) => expect(main.slice(i + 1, i + 12), String(i)).not.toContain(c)); });
+});
+
+describe('the other sides of the signs', () => {
+  it('carry the name too: every board is painted on both faces, and letters are on a painted board behind', () => {
+    for (const type of ['tent', 'booth']) for (const g of GRADES) { const own = signsIn(drawn({ ...standLook(3, g), type, sign: 'letters' }).signs).filter((q) => q.paint.lines === 2 && q.corner[1] > 2.9), ways = ([[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0]] as Vec[]).map((way) => own.filter((q) => dot(q.out, way) > 0.99).length); expect(ways[2], `${type} ${g}`).toBe(2); expect(ways[3], `${type} ${g}`).toBe(2); expect(ways[0], `${type} ${g}`).toBeGreaterThan(0); }
+    const behind = signsIn(drawn({ ...standLook(3, 3), type: 'booth', sign: 'letters' }).signs).filter((q) => q.paint.lines === 1 && q.out[2] < -0.99); expect(behind.length).toBe(1); expect(behind[0]!.paint.ground).toBe(standLook(3, 3).main);
+  });
+  it('can be read at a poor stand: dark words on a pale sheet', () => {
+    const light = (c: string): number => [1, 3, 5].map((k) => (parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).reduce((sum, v, k) => sum + v * [0.2126, 0.7152, 0.0722][k]!, 0);
+    for (let i = 0; i < 32; i++) for (const { paint } of signsIn(drawn(standLook(i, 1)).signs)) if (paint.lines > 0 && paint.ground && !['awning', 'sandwich', 'banner', 'hanging'].includes(standLook(i, 1).sign)) expect((light(paint.ground) + 0.05) / (light(paint.ink) + 0.05), `${i} ${paint.ink} on ${paint.ground}`).toBeGreaterThan(4);
+  });
+});
+
+describe('the smoke of a stand', () => {
+  it('rises beside its large food at all four turns of the camera, over its own roof', () => {
+    for (let i = 0; i < copies.length; i++) for (const g of [3, 4] as const) {
+      const s = copies[i]!, look = standLook(i, g), { at: [u, , v] } = foodSpot(look), k = STANDS.scale * (s.scale ?? 1), c = Math.cos(s.turn), q = Math.sin(s.turn), [x, , z] = ventOf(s, i, g), dx = x - s.x - (u * c + v * q) * k, dz = z - s.z - (v * c - u * q) * k;
+      for (let turn = 0; turn < 4; turn++) { const way = toCamera(turn), l = Math.hypot(way[0], way[2]); expect(Math.abs(dx * way[2] - dz * way[0]) / l, `${i} ${look.type} ${turn}`).toBeGreaterThan(1.15); }
+      const { wide, back, front } = standGround(look.type), a = (x - s.x) * c - (z - s.z) * q, b = (x - s.x) * q + (z - s.z) * c; expect(Math.abs(a)).toBeLessThan(wide / 2); expect(b).toBeGreaterThan(back); expect(b).toBeLessThan(front);
+    }
+  });
 });
 
 describe('what is drawn only close up', () => {

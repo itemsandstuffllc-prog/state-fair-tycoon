@@ -32,8 +32,8 @@ type Wall = { on: 'left' | 'right' | 'back'; at: number; mid: number; name?: num
 
 const B = data.board, decks = data.decks as Record<string, Deck>, rings = data.rings as Record<string, Ring>, walls = data.walls as unknown as Record<string, Wall[]>;
 
-/** The paint of a stand's name: its second colour on its main one, the other way round on a fair stand, and its main colour on a bed sheet on a poor one. */
-const inks = ({ grade, main, second }: StandLook): { ink: string; ground: string; edge: string } => (grade === 1 ? { ink: main, ground: B.cloth, edge: B.cloth } : grade === 2 ? { ink: main, ground: second, edge: main } : { ink: second, ground: main, edge: second });
+/** The paint of a stand's name: its second colour on its main one, the other way round on a fair stand, and a dark tone of its main colour on a bed sheet on a poor one. */
+const inks = ({ grade, main, second }: StandLook): { ink: string; ground: string; edge: string } => (grade === 1 ? { ink: mixColors(main, B.worn, B.dark), ground: B.cloth, edge: B.cloth } : grade === 2 ? { ink: main, ground: second, edge: main } : { ink: second, ground: main, edge: second });
 
 /** The outline of a board of a shape, from the right half of it in the data. */
 function outline(shape: Shape, wide: number, high: number): Point[] {
@@ -44,8 +44,8 @@ function outline(shape: Shape, wide: number, high: number): Point[] {
 /** The shape of a stand's board. Its front and the board across its roof differ where the grade has more than one. */
 export const shapeOf = (look: StandLook, across: boolean): Shape => { const kinds = data.kinds[look.grade - 1]!; return kinds[(look.index + Number(across)) % kinds.length] as Shape; };
 
-/** Draws a name board that stands on y = 0 and looks along +z, and along -z too where it has two sides: a sheet tied between poles at a poor stand, a painted board at a fair one, and a shaped one with a picture over the name at a good one. */
-function nameBoard(p: Parts, look: StandLook, words: string, food: Food, shape: Shape, wide: number, sides: 1 | 2): void {
+/** Draws a name board that stands on y = 0 across z: a sheet tied between poles at a poor stand, a painted board at a fair one, and a shaped one with a picture over the name at a good one. Both its sides are painted. */
+function nameBoard(p: Parts, look: StandLook, words: string, food: Food, shape: Shape, wide: number): void {
   const high = data.high[look.grade - 1]!, { ink, ground, edge } = inks(look), m = p.solid, poor = look.grade === 1, { picture, rays } = data.shapes[shape] as { picture?: number[]; rays?: number[] }, deep = poor ? 0.04 : B.deep, off = deep / 2 + 0.012;
   if (poor) { const w = wide * B.share; m.box(w, high, deep, 0, 0, 0, B.cloth); for (const s of [-1, 1]) m.box(0.08, high + 0.5, 0.08, s * (w / 2 + 0.06), -0.35, 0, B.pole); } else {
     const ring = outline(shape, wide, high);
@@ -55,17 +55,18 @@ function nameBoard(p: Parts, look: StandLook, words: string, food: Food, shape: 
     for (const s of [-1, 1]) m.box(B.leg, B.lift + 0.3, B.leg, s * wide * 0.36, -B.lift - 0.1, 0, B.iron);
   }
   const w = poor ? wide * B.share - 0.04 : wide * 0.97, name = { wide: w, high: high * 0.94, y: high * 0.03, z: 0, ink, ground, edge: ink, lines: 2, food, aspect: data.aspect };
-  if (sides === 2) bothSides(p, words, { ...name, off }); else signFace(p, words, { ...name, z: off });
-  if (picture && !poor) { const [y, size] = picture.map((v) => v * high) as [number, number], at = { wide: size, high: size, y: y - size / 2, z: 0, ink: look.main, ground: look.second, edge: look.main, lines: 0, food }; if (sides === 2) bothSides(p, words, { ...at, off }); else signFace(p, words, { ...at, z: off }); }
+  bothSides(p, words, { ...name, off });
+  if (picture && !poor) { const [y, size] = picture.map((v) => v * high) as [number, number], at = { wide: size, high: size, y: y - size / 2, z: 0, ink: look.main, ground: look.second, edge: look.main, lines: 0, food }; bothSides(p, words, { ...at, off }); }
 }
 
-/** A block on the roof with the name on all four of its sides, for a few of the best. The food stands on top of it. */
-function tower(p: Parts, look: StandLook, words: string, food: Food): void {
-  const { wide: w, high: h, deep: d, post } = data.tower, { main, second } = look, m = p.solid;
+/** A slim tower on the roof with the name on all four of its sides, for a few of the best: a ledge with bulbs, an arched crest over each side, and a step on which the food stands. */
+function tower(p: Parts, fine: Parts, look: StandLook, words: string, food: Food): void {
+  const { wide: w, high: h, deep: d, post, ledge, crest } = data.tower, [sw, sh, sd] = data.tower.step as [number, number, number], { main, second } = look, m = p.solid;
   m.box(w, h, d, 0, 0, 0, main);
   for (const x of [-1, 1]) for (const z of [-1, 1]) m.box(post, h + 0.1, post, (x * w) / 2, 0, (z * d) / 2, second);
-  for (const y of [-0.08, h]) m.box(w + 0.2, 0.16, d + 0.2, 0, y, 0, second, y > 0 ? mixColors(main, '#ffffff', 0.2) : second);
-  for (let k = 0; k < 4; k++) { const wide = k % 2 ? d : w; place(p, 0, 0, 0, (k * Math.PI) / 2, () => signFace(p, words, { wide: wide - post - 0.06, high: h - 0.18, y: 0.1, z: (k % 2 ? w : d) / 2 + 0.015, ink: k % 2 ? main : second, ground: k % 2 ? second : main, lines: 2, food })); }
+  for (const y of [-0.08, h]) m.box(w + 0.2, ledge, d + 0.2, 0, y, 0, second);
+  m.box(sw, sh, sd, 0, h + ledge, 0, main, second);
+  for (let k = 0; k < 4; k++) { const wide = k % 2 ? d : w, out = (k % 2 ? w : d) / 2, half = crest.map(([a, b]): Point => [(a! * wide) / 2, b!]); place(p, 0, 0, 0, (k * Math.PI) / 2, () => { slab(m, [...half, ...half.slice(0, -1).reverse().map(([a, b]): Point => [-a, b])], 0.08, [0, h + ledge, out], main, second); lamps(fine, [-wide / 2, h + ledge + 0.08, out + 0.17], [wide / 2, h + ledge + 0.08, out + 0.17], Math.round(wide / data.bulbs.every) * 2, 0, data.bulbs.color, B.iron, data.bulbs.size); signFace(p, words, { wide: wide - post - 0.06, high: h - 0.18, y: 0.1, z: out + 0.015, ink: k % 2 ? main : second, ground: k % 2 ? second : main, lines: 2, food }); }); }
 }
 
 /** A flag of three stripes on a pole. */
@@ -106,6 +107,13 @@ function crestOf(look: StandLook, top: string): number {
   return top === 'tin' || top === 'flat' ? booth.eave + 0.05 : booth.eave + booth.rise - 0.2;
 }
 
+/** Where the food on a stand's roof stands, or would stand at a plain one, how large it is, and the edges of the roof: left, right, back and front. */
+export function foodSpot(look: StandLook): { at: [number, number, number]; size: number; edge: [number, number, number, number] } {
+  const { type, index, grade } = look, deck = decks[type], of = (deck ?? rings[type])!, block = towerOf(look), plan = isHut(type) ? hutPlan(type, index, grade) : null, { tower: T } = data, [u, v, size] = (block ? [...block, T.food] : of.food) as [number, number, number];
+  // A roof with two peaks has the food on one of them.
+  return { at: [plan?.top === 'twin' ? ((plan.mirror ? -1 : 1) * HUTS.tent.edge) / 2 : u, block ? of.y + 0.08 + T.high + T.ledge + T.step[1]! : deck ? of.y : crestOf(look, plan!.top), v], size, edge: of.edge as [number, number, number, number] };
+}
+
 /** Whether a stand's name stands along its front on a board of this file. Trucks have that unless their name is cut out in letters. The older bodies have it where the plan says so, and where the other sign is only a board on the ground. */
 const fronted = ({ type, sign, grade }: StandLook): boolean => (isRig(type) ? grade > 1 && sign !== 'letters' : sign === 'board' || sign === 'sandwich');
 
@@ -117,22 +125,20 @@ export function drawFront(p: Parts, fine: Parts, look: StandLook, words: string)
   const { type, grade, index, main, second } = look, food = foodOf(words), deck = decks[type], ring = rings[type], block = towerOf(look), plan = isHut(type) ? hutPlan(type, index, grade) : null, side = plan?.mirror ? -1 : 1, { edge } = (deck ?? ring)!, [x0, x1, z0, z1] = edge as [number, number, number, number], y = (deck ?? ring)!.y;
   if (deck) {
     const [fx, fz, fw] = deck.front as [number, number, number], [cx, cz, cw] = deck.cross as [number, number, number], up = y + B.lift;
-    if (block) place(p, block[0]!, y + 0.08, block[1]!, 0, () => tower(p, look, words, food)); else {
-      if (fronted(look)) place(p, fx, up, fz, 0, () => nameBoard(p, look, words, food, shapeOf(look, false), fw, 2));
-      place(p, cx, up, cz, Math.PI / 2, () => nameBoard(p, look, words, food, shapeOf(look, true), cw, 2));
+    if (block) place(p, block[0]!, y + 0.08, block[1]!, 0, () => tower(p, fine, look, words, food)); else {
+      if (fronted(look)) place(p, fx, up, fz, 0, () => nameBoard(p, look, words, food, shapeOf(look, false), fw));
+      place(p, cx, up, cz, Math.PI / 2, () => nameBoard(p, look, words, food, shapeOf(look, true), cw));
     }
   } else if (ring) {
     const [sx, sz, sw] = ring.side as [number, number, number], [bz, bw] = ring.back as [number, number];
-    for (const s of [-1, 1]) place(p, s * sx, y, sz, (s * Math.PI) / 2, () => nameBoard(p, look, words, food, shapeOf(look, true), sw, 1));
-    // Over the low roof of a hut the board at the back can be read from the front too.
-    place(p, 0, y, -bz, Math.PI, () => nameBoard(p, look, words, food, shapeOf(look, false), bw, type === 'booth' ? 2 : 1));
-    if (fronted(look)) { const { roof, sign, wide } = (STANDS.types as unknown as Record<string, { roof: number; sign: number; wide: number }>)[type]!; place(p, 0, roof + B.lift, sign, 0, () => nameBoard(p, look, words, food, shapeOf(look, false), wide, 2)); }
+    for (const s of [-1, 1]) place(p, s * sx, y, sz, (s * Math.PI) / 2, () => nameBoard(p, look, words, food, shapeOf(look, true), sw));
+    place(p, 0, y, -bz, Math.PI, () => nameBoard(p, look, words, food, shapeOf(look, false), bw));
+    if (fronted(look)) { const { roof, sign, wide } = (STANDS.types as unknown as Record<string, { roof: number; sign: number; wide: number }>)[type]!; place(p, 0, roof + B.lift, sign, 0, () => nameBoard(p, look, words, food, shapeOf(look, false), wide)); }
   }
   dressWalls(p, look, words, food, side < 0);
   if (grade > 2) {
-    const [u, v, size] = (block ? [...block, data.tower.food] : (deck ?? ring)!.food) as [number, number, number];
-    // A roof with two peaks has the food on one of them.
-    drawTopper(p, food, [plan?.top === 'twin' ? (side * HUTS.tent.edge) / 2 : u, block ? y + data.tower.high + 0.16 : deck ? y : crestOf(look, plan!.top), v], index % 2 ? 0.35 : -0.35, size, [main, second]);
+    const { at, size } = foodSpot(look);
+    drawTopper(p, food, at, index % 2 ? 0.35 : -0.35, size, [main, second]);
     if (type !== 'tent') for (const x of [x0 + data.flags.in, x1 - data.flags.in]) flag(p, look, x, y, z0 + 0.1);
   }
   const next = luckOf(data.staff.seed, index), skins = CROWD.looks.skin;

@@ -11,8 +11,8 @@
   "kinds": [["plain"], ["plain", "peak"], ["raised", "arch"], ["crown", "arch", "crown"]],
   "high": [0.8, 1.1, 1.2, 0.96],
   "aspect": 3.2,
-  "board": { "deep": 0.16, "rim": 0.09, "lift": 0.3, "leg": 0.1, "iron": "#2a2c31", "cloth": "#e9e3d2", "pole": "#d9dee1", "share": 0.78 },
-  "tower": { "wide": 3.3, "high": 1.75, "deep": 2.2, "post": 0.14, "food": 0.55 },
+  "board": { "deep": 0.16, "rim": 0.09, "lift": 0.3, "leg": 0.1, "iron": "#2a2c31", "cloth": "#e9e3d2", "worn": "#1c1a1a", "dark": 0.55, "pole": "#d9dee1", "share": 0.78 },
+  "tower": { "wide": 2.5, "high": 1.3, "deep": 1.7, "post": 0.12, "ledge": 0.13, "step": [1.5, 0.34, 1], "crest": [[1, 0], [0.62, 0.12], [0.44, 0.34], [0.2, 0.46], [0, 0.5]], "food": 0.58 },
   "decks": {
     "trailer": { "y": 3.17, "front": [0, 0.42, 4.5], "cross": [2.48, -0.6, 3], "food": [0.35, -0.95, 1.15], "tower": [0.9, -0.6], "edge": [-2.24, 2.99, -1.79, 0.59] },
     "tandem": { "y": 3.06, "front": [0.42, 0.75, 4], "cross": [2.72, 0, 3.2], "food": [0.35, -0.4, 1.15], "tower": [1.1, 0], "edge": [-2.11, 2.94, -1.34, 1.34] },

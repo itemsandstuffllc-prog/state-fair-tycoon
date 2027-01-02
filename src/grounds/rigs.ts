@@ -95,7 +95,7 @@ function nameBand(r: Rig, y: number): void {
 /** A painted sheet tied down over the edge of the roof, on an old one. It hangs from its upper edge to its lower one, each told as how high and how far out, and a plain flap lies back over the roof. */
 function sheet(r: Rig, [y1, z1]: Point, [y0, z0]: Point): void {
   const { wide: w, flap, color } = data.sheet, m = (r.front + r.back) / 2 + 0.2, a = m - w / 2, b = m + w / 2, { solid, signs } = r.p, lift = 0.02;
-  signQuad(signs, [a, y0, z0 + lift], [b, y0, z0 + lift], [b, y1, z1 + lift], [a, y1, z1 + lift], { text: r.words, ink: r.main, ground: color, aspect: w / Math.hypot(y1 - y0, z1 - z0), lines: 1 });
+  signQuad(signs, [a, y0, z0 + lift], [b, y0, z0 + lift], [b, y1, z1 + lift], [a, y1, z1 + lift], { text: r.words, ink: mixColors(r.main, C.board, 0.55), ground: color, aspect: w / Math.hypot(y1 - y0, z1 - z0), lines: 1 });
   solid.quad([a, y0, z0], [b, y0, z0], [b, y1, z1], [a, y1, z1], color);
   solid.quad([a, y1, z1 + lift], [b, y1, z1 + lift], [b, y1 + lift, z1 - flap], [a, y1 + lift, z1 - flap], color);
 }

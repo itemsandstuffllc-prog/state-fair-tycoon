@@ -75,7 +75,9 @@ const SIGNS: Record<string, (p: Parts, l: StandLook, s: SignSpot, words: string)
     for (const u of [-wide / 2.4, wide / 2.4]) p.solid.box(0.12, 0.25, 0.2, x + u, s.roof - 0.1, s.sign, DARK);
     // Dark copies between the two bright faces make the letters look thick.
     for (let k = 1; k < copies; k++) signFace(p, words, { ...at, z: s.sign + deep * (k / copies - 0.5), ink: shadeOf(l) });
-    bothSides(p, words, { ...at, z: s.sign, off: deep / 2, ink: l.second });
+    signFace(p, words, { ...at, z: s.sign + deep / 2, ink: l.second });
+    // From behind, pale letters would be lost against the ground, so there they are on a painted board.
+    signFace(p, words, { ...at, wide: wide + 0.2, z: s.sign - deep / 2, back: true, ink: l.grade === 1 ? DARK : l.second, ground: l.grade === 1 ? l.second : l.main, edge: l.second });
   },
   // The name painted across the awning.
   awning: (p, l, { slope: { x, wide, back, front } }, words) => {
