@@ -3,6 +3,7 @@ import { followDay, keepAddress, planAddress, readDay, seasonAddress, stallAsked
 import { DayController } from '../day/controller.ts';
 import { setUpNews } from '../day/news.ts';
 import { servingNow } from '../day/serving.ts';
+import { SEATS, boothsOfHalls, concertNow } from '../day/halls.ts';
 import { lotsFull } from '../day/parking.ts';
 import { paradeNow, showNow, showShare } from '../day/show.ts';
 import { openSpeed } from '../day/speed.ts';
@@ -467,6 +468,7 @@ function stepAir(): void {
   const hour = `${day.day} ${day.readings.length} ${day.version} ${day.over} ${day.clock.hour > 0}`;
   if (hour !== cooked) { cooked = hour; world.cook(servingNow(day)); }
   const plan = day.state.inputs.policy.extras?.parade, share = paradeNow(day);
+  world.sing(concertNow(day));
   world.parade(share === null || moving ? share : Math.floor(share * 60) / 60, plan?.days.includes(day.day) ? { day: day.day, floats: plan.floats } : null);
 }
 
@@ -530,9 +532,9 @@ function fail(text: string): void { uncover(); get('notice').textContent = text;
 /** Builds the fair once the page has had a chance to draw. */
 function open(): void {
   try {
-    const solids = solidsOf(map, gradeOf);
+    const solids = solidsOf(map, gradeOf), booths = boothsOfHalls(day.fair, map);
     ground = new Ground(map, solids);
-    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeOf, onLot, { worn, solids, hung: hang(map, ground, worn, furnitureOf(map).lamps) });
+    world = new World(canvas, map, touch, animals, asked.settings.seed, gradeOf, onLot, { worn, solids, fills: new Map(map.buildings.map((b) => [b.id, { booths: booths.get(b.id), food: fairStands.filter((s) => s.lot?.building === b.id), seats: b.kind === 'concert hall' ? SEATS : undefined }])), hung: hang(map, ground, worn, furnitureOf(map).lamps) });
   } catch (error) {
     console.error(error);
     labels.hidden = true;

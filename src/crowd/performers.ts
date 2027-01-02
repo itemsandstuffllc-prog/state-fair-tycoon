@@ -62,8 +62,7 @@ export function performerOf(seed: number, number: number): Guest {
 export interface Performer { number: number; x: number; z: number; turn: number; high: number; speed: number }
 
 /** Everybody on a stage at an hour. They come from the back corners of the deck as the act begins, face the audience, and go back as it ends. */
-export function castAt(deck: Deck, stage: number, clock: number, seed: number): Performer[] {
-  const act = actOn(stage, clock);
+export function castAt(deck: Deck, stage: number, clock: number, seed: number, act = actOn(stage, clock)): Performer[] {
   if (!act) return [];
   const next = random(Math.imul(seed + 5, 0x85ebca6b) ^ Math.imul(act.number * 64 + stage + 1, 0x9e3779b1));
   next();

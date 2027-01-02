@@ -6,8 +6,8 @@
     "prairie-stock-center": { "pens": [["cow"]], "yards": [["cow"]] },
     "happy-hog-barn": { "pens": [["pig"]], "yards": [["pig"]] },
     "hutch-coop-pavilion": { "pens": [["duck"], ["chicken"], ["goat"], ["duck"], ["goose"], ["goat"], ["goose"], ["chicken"]], "yards": [["duck", "goose"], ["goat"], ["chicken"]] },
-    "cluck-oink-yard": { "pens": [], "yards": [["donkey", "goat"], ["chicken", "duck"], ["pig"]], "room": { "wide": 13, "deep": 9, "off": 5.4, "most": 3 } },
-    "young-sprouts-discovery-barn": { "pens": [], "yards": [["sheep", "goat"], ["chicken", "duck"]], "room": { "wide": 13, "deep": 9, "off": 5.4, "most": 2 } },
+    "cluck-oink-yard": { "pens": [["goat"], ["chicken"], ["pig"], ["duck"]], "yards": [["donkey", "goat"], ["chicken", "duck"], ["pig"]], "room": { "wide": 13, "deep": 9, "off": 5.4, "most": 3 } },
+    "young-sprouts-discovery-barn": { "pens": [["sheep"], ["chicken"], ["goat"], ["duck"]], "yards": [["sheep", "goat"], ["chicken", "duck"]], "room": { "wide": 13, "deep": 9, "off": 5.4, "most": 2 } },
     "other": { "pens": [["goat"]], "yards": [["goat"]] }
   },
   "full": 0.72,
