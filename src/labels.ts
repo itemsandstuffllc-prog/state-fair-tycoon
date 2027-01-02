@@ -271,10 +271,18 @@ export const EFFECT_LABELS = {
   low: 'With Crowd size on Low, all of these are left out.',
   surfaces: { name: 'Surface detail', tells: 'Grain in grass, paving, walls and roofs, and a shine on wet ground' },
   sky: { name: 'Light from the sky', tells: 'Light that follows the sky, and the sky in water and wet paving' },
-  shadows: { name: 'Soft shadows', tells: 'Shadows that get softer the further they fall. Needs Crowd size on High or Top' },
+  shadows: { name: 'Soft shadows', tells: 'Shadows that get softer the further they fall. Needs Crowd size on High or more' },
   contact: { name: 'Shade under things', tells: 'Soft shade on the ground round buildings, stands and tables' },
   cloth: { name: 'Light through cloth', tells: 'Tents, umbrellas and leaves that let some light through' },
   grade: { name: 'Color by hour', tells: 'Colors that shift a little with the hour, the weather and the state of the fair' },
+  particles: { name: 'Smoke and dust', tells: 'Smoke and steam over food stands that are serving, dust on dry dirt where people walk, and confetti at the parade' },
+  glow: { name: 'Soft glow', tells: 'A soft glow round bulbs and signs after dark. Needs Crowd size on High or more' },
+  beams: { name: 'Light beams', tells: 'Light under the lamps, through the trees when the sun is low, and on the stages. Needs Crowd size on High or more' },
+  ultra: 'These need Crowd size on Ultra and a strong computer.',
+  reflections: { name: 'Reflections', tells: 'The fair itself seen in the ponds and in puddles' },
+  corners: { name: 'Shade in corners', tells: 'Soft shade where things meet' },
+  rays: { name: 'Light in the haze', tells: 'Light and shadow that show in the air' },
+  blur: { name: 'Motion blur', tells: 'A light blur while the view moves. It is off whenever Motion is off or the device asks for less motion' },
 };
 
 /** The words of the choice about the news of the night, in the panel of the page's choices. */

@@ -21,6 +21,12 @@ export function showNow({ clock, readings, state }: ShownDay): SkyShow | null {
   return now.show === 'on' && now.closeHour > hour && show !== 'none' ? show : null;
 }
 
+/** How far the clock is through the hour in which the parade goes by, from 0 to 1, or null while there is none: only in its own hour, once that hour has been played and the parade went out. */
+export function paradeNow({ clock, readings, state: { now, inputs } }: ShownDay): number | null {
+  const plan = inputs.site.extras?.parade, hour = plan ? T.later.parade.times[plan.time].hour : -1;
+  return plan && now.extras?.parade && clock.hour > hour && clock.hour < hour + 1 && readings.length > hour ? clock.hour - hour : null;
+}
+
 /** How far the clock is through the show's hour, from 0 to 1. */
 export const showShare = ({ hour }: DayClock): number => Math.min(1, Math.max(0, hour - T.show.hour));
 

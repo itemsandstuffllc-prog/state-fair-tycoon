@@ -12,19 +12,33 @@ export const EFFECTS = data;
 
 /** The name of a switch in Settings. */
 export type Switch = keyof typeof data.medium;
+/** The switches of what only the level Ultra draws. */
+export const DEEP = ['reflections', 'corners', 'rays', 'blur'] as const satisfies readonly Switch[];
 /** Every switch, in the order Settings has them. */
 export const SWITCHES = data.switches as readonly Switch[];
 /** Which switches are on. */
 export type Switches = Readonly<Record<Switch, boolean>>;
-/** One thing that the shaders add: faded paint, trees in two greens, warm lamps, grain, its finer part, light from the sky's picture, the sky in shiny things, soft shadows, shade under things, light through thin things, and the colour tone. */
-export type Effect = 'PAINT' | 'GREENS' | 'LAMPS' | 'GRAIN' | 'FINE' | 'SKY' | 'MIRROR' | 'SOFT' | 'CONTACT' | 'THIN' | 'GRADE';
+/** One thing that the shaders add: faded paint, trees in two greens, warm lamps, grain, its finer part, light from the sky's picture, the sky in shiny things, soft shadows, shade under things, light through thin things, the colour tone, and the fair itself seen in water. */
+export type Effect = 'PAINT' | 'GREENS' | 'LAMPS' | 'GRAIN' | 'FINE' | 'SKY' | 'MIRROR' | 'SOFT' | 'CONTACT' | 'THIN' | 'GRADE' | 'REFLECT';
 
-/** What is drawn at a level of detail, 0 to 2, with these switches. What belongs to the fair itself, its paint, its trees and its lamps, has no switch. */
-export function effectsOf(detail: 0 | 1 | 2, on: Switches): Effect[] {
+/** What the shaders add at a level of detail, 0 to 2, with these switches, and with what only Ultra has. What belongs to the fair itself, its paint, its trees and its lamps, has no switch. */
+export function effectsOf(detail: 0 | 1 | 2, on: Switches, ultra = false): Effect[] {
   if (detail === 0) return [];
   const level = detail === 1 ? 'medium' : 'high';
-  return [...data.always[level], ...SWITCHES.flatMap((s) => (on[s] ? data[level][s] : []))] as Effect[];
+  return [...data.always[level], ...SWITCHES.flatMap((s) => (on[s] ? data[level][s] : [])), ...(ultra && on.reflections ? data.ultra.reflections : [])] as Effect[];
 }
+
+/** What is drawn on top of the fair: how much of the smoke and dust, the glow of the lights and the beams, from 0 to 1, and each of the four that only Ultra has. */
+export interface Extras { particles: number; glow: number; beams: number; reflections: boolean; corners: boolean; rays: boolean; blur: boolean }
+
+/** What is drawn on top of the fair at a level of detail, 0 to 2, with these switches, and with what only Ultra has. */
+export function extrasOf(detail: 0 | 1 | 2, on: Switches, ultra = false): Extras {
+  const much = (s: keyof typeof data.extras): number => (on[s] ? data.extras[s][detail]! : 0), deep = (s: (typeof DEEP)[number]): boolean => ultra && detail === 2 && on[s];
+  return { particles: much('particles'), glow: much('glow'), beams: much('beams'), reflections: deep('reflections'), corners: deep('corners'), rays: deep('rays'), blur: deep('blur') };
+}
+
+/** Whether the picture may be smeared by the camera's own move: only while things move, and never on a device that asks for less motion, whatever the switch of Motion says. */
+export const mayBlur = (on: boolean, moving: boolean, calm: boolean): boolean => on && moving && !calm;
 
 /** A place for each switch to be kept between visits. */
 export type SwitchKeepers = Readonly<Record<Switch, Keeper>>;
@@ -52,7 +66,7 @@ export function setUpSwitches(query: string, press: (s: Switch, on: boolean) => 
     row.append(name, ...buttons);
     return row;
   });
-  host.append(make('summary', L.title), make('p', L.low), ...rows);
+  host.append(make('summary', L.title), make('p', L.low), ...rows.slice(0, -DEEP.length), make('p', L.ultra), ...rows.slice(-DEEP.length));
   return start;
 }
 
