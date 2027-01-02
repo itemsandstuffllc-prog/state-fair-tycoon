@@ -3164,6 +3164,27 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     five times as many runs as standard, four to six, which is goal 200
     and takes the place of 151. Medium keeps the strings of bulbs. The
     Settings panel no longer moves when the numbers under it change.
+151. **Lawns, seats and cooling spots on the midway (January 1, 2027):** the
+    designer still found the midway spaced out and asked for tables,
+    benches, more grass and spots for cooling stations. Today's fair has
+    large lawns, 100 picnic tables and benches round the lawns, and 66
+    game tents, down from 79. Guests sit at the tables, on a dry day only.
+    Each of the two ride zones has two cooling spots. A misting tent
+    stands there when the plan has a station in that zone, with mist while
+    it runs, by the simulation's own rule. Without one the spot is a small
+    rest place. Walks between the groups may be four metres wide. The
+    longest way to a place is up to 87 m longer. The run-down fair has
+    about half, dry and patchy. No number of the simulation changed. The
+    stations of the other zones are not drawn yet.
+152. **Effects, graphics pass 3 (January 1, 2027):** smoke and steam over
+    food stands that sell in that hour, dust on dry dirt, confetti in the
+    parade's hour, a soft glow on bulbs and signs, and beams under lamps,
+    through trees at low sun and on stages. Each has a switch in Settings.
+    A new top level, Ultra, adds reflections, shade in corners, light in
+    the haze and motion blur, and nobody starts on it. A light switch now
+    holds the picture for under 0.2 seconds. Known: close up at today's
+    fair a picture on High takes up to 91 draw calls against a limit of
+    70, and the parade has no floats or marchers.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.
