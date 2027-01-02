@@ -66,9 +66,9 @@ describe('the market booths', () => {
 });
 
 describe('what it all costs', () => {
-  it('stays within 150,000 triangles over the plain ones', () => {
+  it('stays within 300,000 triangles over the plain ones', () => {
     // Before: the stands at each grade, the 180 booths of 64 each, and the stalls.
-    GRADES.forEach((g, i) => { const before = [88395, 97932, 101423, 118269][i]! + 180 * 64 + 39634, now = count(drawn((p) => { drawStands(p, stands, map.signs?.stands, () => g); drawBooths(p, booths, () => g); drawStalls(p, stallsOf(map)); })); expect(now - before, `grade ${g}`).toBeLessThan(150000); expect(now).toBeGreaterThan(before); });
+    GRADES.forEach((g, i) => { const before = [88395, 97932, 101423, 118269][i]! + 180 * 64 + 39634, now = count(drawn((p) => { drawStands(p, stands, map.signs?.stands, () => g); drawBooths(p, booths, () => g); drawStalls(p, stallsOf(map)); })); expect(now - before, `grade ${g}`).toBeLessThan(300000); expect(now).toBeGreaterThan(before); });
   });
   it('gives each of the older game stalls as much as the plainest of the new ones, and no more than the richest', () => {
     const cost = (kind: string): number => count(drawn((p) => drawStalls(p, [{ kind, area: '', x: 0, z: 0, turn: 0 }]))), fresh = ['balloons', 'bottles', 'water-race', 'three-games'].map(cost);

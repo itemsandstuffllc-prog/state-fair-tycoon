@@ -13,7 +13,7 @@ import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
 import { guestOf } from '../../../src/people/guests.ts';
 import { CROWD as SET } from '../../../src/people/settings.ts';
 import { PEOPLE, isChild } from '../../../src/people/library.ts';
-import { walks } from './grounds.ts';
+import { spotAt, walks } from './grounds.ts';
 
 /** How far the counts of pairs are from what two things that do not know each other would give, for each way to be free. Near one is chance. */
 function tied(pairs: readonly (readonly [string | number, string | number])[]): number {
@@ -61,7 +61,7 @@ describe('who comes to the grounds', () => {
 });
 
 describe('the realistic crowd on the grounds', () => {
-  const HOUR = DAY.secondsPerHour, seen: Seen = { x: -10, z: 80, heading: 0.49, across: 90, along: 87, height: 112 };
+  const HOUR = DAY.secondsPerHour, [x, z] = spotAt(-10, 80), seen: Seen = { x, z, heading: 0.49, across: 90, along: 87, height: 112 };
   const crowds = ((): HourCrowd[] => { const day = new DayController({ ...DEFAULT_SETTINGS, seed: 1, start: 'today' }); day.open(3); for (let h = 0; h < 14; h++) day.goTo(h + 1); return day.crowds; })();
   /** Runs a crowd from an hour to another, ten times a second. */
   const run = (crowd: Crowd, from: number, to: number, each: () => void, step = 0.1): void => { for (let t = from * HOUR; t <= to * HOUR; t += step) { crowd.advance(t / HOUR, crowds.slice(0, Math.ceil(t / HOUR)), seen); each(); } };

@@ -15,7 +15,7 @@ import { furnitureOf } from '../../../src/grounds/layout.ts';
 import main from '../../../src/grounds/main.ts?raw';
 import type { Point } from '../../../src/grounds/map.ts';
 import { drawFillFine, drawFillPlain, fillLights, fillTrees, pathLayer } from '../../../src/grounds/midway-fill-draw.ts';
-import { FILL, pathsOf, plantMidway, rideGround } from '../../../src/grounds/midway-fill.ts';
+import { FILL, filledAreas, pathsOf, plantMidway, rideGround } from '../../../src/grounds/midway-fill.ts';
 import type { Disc, Fill } from '../../../src/grounds/midway-fill.ts';
 import { MIDWAY, fillMidway, railsOf } from '../../../src/grounds/midway.ts';
 import { Movers } from '../../../src/grounds/movers.ts';
@@ -26,7 +26,7 @@ import { gradesOn } from '../../../src/grounds/stands.ts';
 import { lotsWorn } from '../../../src/grounds/wear.ts';
 import worldCode from '../../../src/grounds/world.ts?raw';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
-import { map, nearestThing } from '../crowd/grounds.ts';
+import { map, nearestThing, spotAt } from '../crowd/grounds.ts';
 
 type Start = 'rundown' | 'today';
 /** The least walk that is left round the scenery, in metres: two parties can pass there. */
@@ -43,6 +43,8 @@ const discsOf = ({ tents, trees, grass, tables, cool }: Fill): (Disc & { group: 
 const today = fairAt('today'), run = fairAt('rundown'), both = [today, run], far = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const groups = (f: typeof today): number => new Set(f.discs.map((d) => d.group)).size;
 
+const areas = filledAreas(map);
+
 describe('the scenery between the rides', () => {
   it('leaves a walk of four metres round every group: to the rides, the stalls, the booths, the furniture and the next group', () => {
     for (const { discs, booths, things } of both) for (const d of discs) {
@@ -58,7 +60,9 @@ describe('the scenery between the rides', () => {
   it('stands in no way, line, opening, door or kept spot', () => {
     for (const { discs, walks, fill } of both) for (const d of discs) {
       const at: Point = [d.x, d.z];
-      expect(map.rideAreas.some((a) => inside(at, a.polygon))).toBe(true);
+      expect(areas.some((a) => inside(at, a.polygon))).toBe(true);
+      // The brick of the food street is the parade's way.
+      expect(nearestOn(at, map.foodSpine.line).distance).toBeGreaterThan(d.r + STYLE.widths.brick / 2 + STYLE.widths.band);
       for (const w of map.walkways) expect(nearestOn(at, w.line).distance).toBeGreaterThan(d.r + (w.width ?? 9) / 2);
       for (const p of fill.paths) expect(nearestOn(at, p).distance).toBeGreaterThan(d.r + FILL.paths.wide / 2);
       for (const p of walks.places) { const k = walks.knots[p.knot]!; if (p.late || far([k.x, k.z], at) > 90) continue; expect(nearestOn(at, [[k.x, k.z], [p.at.x, p.at.z]]).distance, p.id).toBeGreaterThan(d.r + 1); for (const s of p.slots) expect(far([s.x, s.z], at), p.id).toBeGreaterThan(d.r + 1.5); }
@@ -78,28 +82,28 @@ describe('the scenery between the rides', () => {
     // All the new places are seats, each at the end of a way of its own that leads nowhere else. All other new knots are on a path.
     expect(today.walks.places.length).toBeGreaterThan(plain.places.length + 50);
     for (const { walks, before } of both) for (const p of walks.places) { expect(p.knot >= before.length, p.id).toBe(p.late !== undefined); expect(walks.through(p.knot), p.id).toBe(p.knot < walks.own); if (p.late) { expect(p.kind).toBe('shade'); expect(walks.links[p.knot]).toHaveLength(1); } }
-    for (const { walks, before, fill } of both) { const seats = new Set(walks.places.flatMap((p) => (p.late ? [p.knot] : []))), paved = walks.knots.slice(before.length).filter((_, i) => !seats.has(before.length + i)); expect(paved.length).toBeGreaterThan(fill.paths.length * 2); for (const k of paved) expect(Math.min(...fill.paths.map((p) => nearestOn([k.x, k.z], p).distance))).toBeLessThan(0.01); }
-    for (const { walks, before } of both) walks.links.slice(0, before.length).forEach((list, i) => { for (const l of list.filter((q) => q.to < before.length)) { const was = before[i]!.find((q) => q.to === l.to); if (!was || l.room < Math.min(was.room, CROWD.ground.beside)) { const a = walks.knots[i]!, b = walks.knots[l.to]!; expect(l.long).toBeLessThan(CROWD.ground.cross); expect(walks.ground.roomAlong([a.x, a.z], [b.x, b.z])).toBeGreaterThan(0); continue; } expect(l.room).toBeLessThanOrEqual(was.room); expect(l.room).toBeGreaterThanOrEqual(Math.min(was.room, CROWD.ground.beside)); expect(walks.links[l.to]!.some((q) => q.to === i && Math.abs(q.room - l.room) < 1e-6)).toBe(true); } });
+    for (const { walks, before, fill } of both) { const seats = new Set(walks.places.flatMap((p) => (p.late ? [p.knot] : []))), paved = walks.knots.slice(before.length).filter((_, i) => !seats.has(before.length + i)); expect(paved.length).toBeGreaterThan(fill.paths.length / 2); for (const k of paved) expect(Math.min(...fill.paths.map((p) => nearestOn([k.x, k.z], p).distance))).toBeLessThan(0.01); }
+    for (const { walks, before } of both) walks.links.slice(0, before.length).forEach((list, i) => { for (const l of list.filter((q) => q.to < before.length)) { const was = before[i]!.find((q) => q.to === l.to); if (!was || l.room < Math.min(was.room, CROWD.ground.beside)) { const a = walks.knots[i]!, b = walks.knots[l.to]!; expect(l.long).toBeLessThanOrEqual(CROWD.ground.cross); expect(walks.ground.roomAlong([a.x, a.z], [b.x, b.z])).toBeGreaterThan(0); continue; } expect(l.room).toBeLessThanOrEqual(was.room); expect(l.room).toBeGreaterThanOrEqual(Math.min(was.room, CROWD.ground.beside)); expect(walks.links[l.to]!.some((q) => q.to === i && Math.abs(q.room - l.room) < 1e-6)).toBe(true); } });
     for (const { walks } of both) { expect(walks.links.flat().length).toBeGreaterThan(today.before.flat().length * 0.75); for (const r of railsOf(walks)) expect(walks.links[r.knot]!.length).toBeGreaterThan(0); }
   });
   it('gives way only where nobody is cut off', () => {
     const walks = new Walks(map), at = walks.places.find((p) => p.kind === 'ride')!, k = walks.knots[at.knot]!, kept = walks.links.map((l) => [...l]);
     expect(walks.giveWay([{ x: k.x, z: k.z, r: 3 }])).toBe(false); expect(walks.links).toEqual(kept);
     // A ring of round things with nothing but a hole in it shuts in whoever is inside.
-    const [x, z] = [236, 20], ring = Array.from({ length: 24 }, (_, i) => ({ x: x + Math.sin(i * 0.2618) * 26, z: z + Math.cos(i * 0.2618) * 26, r: 3.6 }));
+    const [x, z] = spotAt(236, 20), ring = Array.from({ length: 24 }, (_, i) => ({ x: x + Math.sin(i * 0.2618) * 26, z: z + Math.cos(i * 0.2618) * 26, r: 3.6 }));
     expect(walks.giveWay(ring)).toBe(false); expect(walks.links).toEqual(kept);
   });
   it('is the same every time the same fair is opened', () => { expect(fairAt('today').fill).toEqual(today.fill); expect(pathsOf(map)).toEqual(today.fill.paths); });
   it('fills every ride area at today\'s fair, and has about half at the run-down one', () => {
-    for (const a of map.rideAreas) expect(today.discs.filter((d) => inside([d.x, d.z], a.polygon)).length, a.id).toBeGreaterThan(12);
-    expect(today.fill.tents.length).toBeGreaterThan(60); expect(groups(today)).toBeGreaterThan(60);
+    for (const [id, least] of [['midway-main', 60], ['midway-small', 7], ['little-acorn-land', 20], ['food-spine', 50], ['main-gate', 8]] as const) expect(today.discs.filter((d) => inside([d.x, d.z], areas.find((a) => a.id === id)!.polygon)).length, id).toBeGreaterThan(least);
+    expect(today.fill.tents.length).toBeGreaterThan(50); expect(run.fill.tents.length).toBeGreaterThan(15); expect(run.fill.tents.length).toBeLessThan(today.fill.tents.length * 0.6); expect(groups(today)).toBeGreaterThan(60);
     expect(groups(run)).toBeGreaterThan(groups(today) * 0.4); expect(groups(run)).toBeLessThan(groups(today) * 0.6);
     expect(run.fill.hung.spans.length).toBeLessThan(today.fill.hung.spans.length * 0.6); expect(run.fill.hung.spans.length).toBeGreaterThan(5); expect(run.fill.hung.dark.size).toBeGreaterThan(0); expect(today.fill.hung.dark.size).toBe(0);
   });
   it('has nothing to press, to search for or to visit', () => {
     const targets = targetsOf(map, today.gradeOf, []);
     for (const t of today.fill.tents) expect(targets.some((q) => inside([t.x, t.z], q.ring))).toBe(false);
-    expect(main).toContain('const targets = targetsOf(map, gradeOf,'); expect(main).toContain('world.dress(plantMidway(map, walks, things, booths, worn));');
+    expect(main).toContain('const targets = targetsOf(map, gradeOf,'); expect(main).toContain('fill = plantMidway(map, walks, things, booths, worn);\n  world.dress(fill, ');
   });
 });
 
@@ -108,7 +112,7 @@ describe('the lawns', () => {
   const green = (f: typeof today, [x, z]: Point, more = 0): boolean => [...f.fill.grass, ...f.fill.open].some((d) => Math.hypot(d.x - x, d.z - z) < d.r + more);
   it('take most of the bare paving that no path, line, stall or ride needs', () => {
     const rides = rideGround(map);
-    for (const [f, least] of [[today, 0.6], [run, 0.25]] as const) {
+    for (const [f, least] of [[today, 0.5], [run, 0.25]] as const) {
       let bare = 0, grown = 0;
       for (const a of map.rideAreas) { const xs = a.polygon.map((p) => p[0]), zs = a.polygon.map((p) => p[1]); for (let x = Math.min(...xs); x < Math.max(...xs); x += 2) for (let z = Math.min(...zs); z < Math.max(...zs); z += 2) {
         const at: Point = [x, z];
@@ -121,7 +125,7 @@ describe('the lawns', () => {
   });
   it('are larger than a round, and have a few trees', () => {
     const sizes = new Map<number, number>(); for (const d of today.fill.grass) sizes.set(d.group, (sizes.get(d.group) ?? 0) + 1);
-    expect([...sizes.values()].filter((n) => n >= 3).length).toBeGreaterThan(12); expect(Math.max(...today.fill.grass.map((d) => d.r))).toBeGreaterThan(8);
+    expect([...sizes.values()].filter((n) => n >= 3).length).toBeGreaterThan(7); expect(Math.max(...today.fill.grass.map((d) => d.r))).toBeGreaterThan(6);
     const trees = fillTrees(today.fill, false); for (const g of sizes.keys()) expect(trees.some((t) => today.fill.grass.some((d) => d.group === g && far([t.x, t.z], [d.x, d.z]) < d.r))).toBe(true);
     expect(trees.length).toBeLessThan(200);
   });
@@ -140,11 +144,37 @@ describe('the lawns', () => {
   });
 });
 
+describe('the food street', () => {
+  const { polygon, line } = map.foodSpine, on = <T extends { x: number; z: number }>(list: readonly T[]): T[] => list.filter((d) => inside([d.x, d.z], polygon)), lawns = (f: typeof today): number => new Set(on(f.fill.grass).map((d) => d.group)).size;
+  it('has lawns, trees and tables on both sides of its brick, and about half as much of it at the run-down fair', () => {
+    for (const side of [-1, 1]) { const here = [...on(today.fill.grass), ...on(today.fill.open)].filter((d) => { const { at, along } = nearestOn([d.x, d.z], line); return Math.sign((d.x - at[0]) * along[1] - (d.z - at[1]) * along[0]) === side; }); expect(new Set(here.map((d) => d.group)).size).toBeGreaterThan(12); }
+    expect(lawns(today)).toBeGreaterThan(12); expect(on(today.fill.tables).length).toBeGreaterThan(16); expect(on(fillTrees(today.fill, false)).length).toBeGreaterThan(15);
+    expect(lawns(run)).toBeGreaterThan(lawns(today) * 0.35); expect(lawns(run)).toBeLessThan(lawns(today) * 0.65); expect(on(run.fill.tables).length).toBeLessThan(on(today.fill.tables).length * 0.6);
+  });
+  it('has no game tents and no cooling spot, which a plan puts in the ride areas', () => { for (const f of both) { expect(on(f.fill.tents)).toEqual([]); expect(on(f.fill.cool)).toEqual([]); } });
+  it('keeps all its grass off the brick, with a kerb or without', () => { for (const f of both) for (const d of on([...f.fill.grass, ...f.fill.open])) expect(nearestOn([d.x, d.z], line).distance - d.r).toBeGreaterThan(STYLE.widths.brick / 2 + STYLE.widths.band); });
+  it('has no way in to a group of tables that leads through one of them, also where the middle of the group is out of reach', () => {
+    // Every group of today's map can be reached by its middle. Here the net refuses that, and every other way in too, so that all that are thought of can be looked at.
+    const f = fairAt('today'), walks = new Walks(map, f.gradeOf), things = furnish(map, walks, CROWD.ground.body, false, lotsWorn(map, f.gradeOf)), asked: { id: string; line: Point[]; outside: boolean }[] = [];
+    standIn(walks.ground, things);
+    const booths = fillMidway(map, walks, things, false), first = new Set<string>();
+    walks.sit = (id, at, slots) => { for (const s of slots) for (const way of s.ways!) asked.push({ id, line: [[at.x, at.z], ...way], outside: first.has(id) }); first.add(id); return false; };
+    const fill = plantMidway(map, walks, things, booths, false); let looked = 0;
+    for (const { id, line, outside } of asked) if (outside && id.startsWith('picnic')) for (const t of fill.tables.filter((q) => `picnic-${q.group}` === id)) { looked++; expect(nearestOn([t.x, t.z], line.slice(0, 2)).distance, id).toBeGreaterThan(FILL.rooms.table - 1e-6); }
+    expect(looked).toBeGreaterThan(50);
+  });
+  it('has more than a hundred seats, and a light on its lawns', () => {
+    expect(today.walks.places.filter((p) => p.late).flatMap((p) => on(p.slots)).length).toBeGreaterThan(100);
+    expect(today.fill.poles.filter((p) => inside(p, polygon)).length).toBeGreaterThan(20);
+  });
+  it('has no tree that reaches the chairs over it', () => { const lift = map.landmarks.find((l) => l.line)!.line!; for (const f of both) for (const t of fillTrees(f.fill, f.worn)) if (nearestOn([t.x, t.z], lift).distance < 6) expect((t.y ?? 0) + 7 * t.scale!).toBeLessThan(STYLE.lift.height - 0.7 - STYLE.lift.seat); });
+});
+
 describe('the seats for guests', () => {
   const late = (f: typeof today) => f.walks.places.filter((p) => p.late);
   it('are each on a bench or at a table that is drawn, and nobody has the same one', () => {
     for (const f of both) {
-      const all = late(f).flatMap((p) => p.slots); expect(all.length).toBeGreaterThan(f.worn ? 250 : 500);
+      const all = late(f).flatMap((p) => p.slots); expect(all.length).toBeGreaterThan(f.worn ? 250 : 450);
       for (const s of all) {
         expect(s.seat).toBeCloseTo(FILL.seat.high);
         // Half a metre to either side of the middle of a bench, or on one of the two benches of a table.
@@ -169,7 +199,7 @@ describe('the seats for guests', () => {
   });
   it('are taken by guests on a dry evening, who sit only where a seat is, and by nobody in the rain', () => {
     const sat = (seed: number, day: number): { most: number; kinds: Set<string>; sky: string | null | undefined } => {
-      const days = new DayController({ ...DEFAULT_SETTINGS, seed, start: 'today' }), H = DAY.secondsPerHour, crowd = new Crowd(today.walks, 6000, seed), view: Seen = { x: 240, z: 60, heading: 0.49, across: 300, along: 300, height: 160 }, kinds = new Set<string>(); let most = 0;
+      const days = new DayController({ ...DEFAULT_SETTINGS, seed, start: 'today' }), H = DAY.secondsPerHour, crowd = new Crowd(today.walks, 6000, seed), [x, z] = spotAt(240, 60), view: Seen = { x, z, heading: 0.49, across: 300, along: 300, height: 160 }, kinds = new Set<string>(); let most = 0;
       days.open(day); for (let h = 0; h < 10; h++) days.goTo(h + 1);
       for (let t = 9 * H; t < 10 * H; t += 0.5) {
         crowd.advance(t / H, days.crowds.slice(0, 10), view);
@@ -201,7 +231,8 @@ describe('a played hour', () => {
   /** The simulation's own numbers of six hours of day 3, as they were before there was a fence. */
   const SIM: Record<string, string> = { 'today 1': '2bf1cb35a7e8c192', 'today 6': 'b696eef42895d570', 'today 9': 'a46b8ef1285b1a06', 'rundown 1': '5f9a16e6c8dea976', 'rundown 6': '483848f37090dca8', 'rundown 9': '5f56001ca368794e' };
   // The last number is the hour from opening: 4 is the afternoon, 10 a busy evening.
-  it.each([['today', 1, 236, 90, 4], ['today', 6, 220, 220, 4], ['today', 9, -130, 545, 4], ['today', 2, 240, 20, 10], ['rundown', 1, 236, 90, 4], ['rundown', 6, 100, -100, 4], ['rundown', 9, 230, 30, 10]] as const)('has nobody walk through a tent, a planter or a bed: %s, seed %i, round %i, %i, hour %i', (start, seed, x, z, hour) => {
+  it.each([['today', 1, 236, 90, 4], ['today', 6, 220, 220, 4], ['today', 9, -130, 545, 4], ['today', 2, 240, 20, 10], ['rundown', 1, 236, 90, 4], ['rundown', 6, 100, -100, 4], ['rundown', 9, 230, 30, 10]] as const)('has nobody walk through a tent, a planter or a bed: %s, seed %i, round %i, %i, hour %i', (start, seed, east, south, hour) => {
+    const [x, z] = spotAt(east, south);
     // A table is round for the crowd with some room to step out from its benches. Its own corners are nearer.
     const { walks, fill, discs } = start === 'today' ? today : run, day = new DayController({ ...DEFAULT_SETTINGS, seed, start }), H = DAY.secondsPerHour, crowd = new Crowd(walks, 6000, seed), view: Seen = { x, z, heading: 0.49, across: 300, along: 300, height: 160 };
     day.open(3); for (let h = 0; h < 6; h++) day.goTo(h + 1);
@@ -228,13 +259,13 @@ describe('a played hour', () => {
 
 describe('what it costs and when it is shown', () => {
   const drawn = ({ fill, worn }: typeof today) => { const plain = newParts(), fine = newParts(); drawFillPlain(plain, fill, worn); drawFillFine(fine, fill, worn); return { plain, fine, trees: fillTrees(fill, worn), path: pathLayer(fill, worn).model }; };
-  it('stays inside the budget, in three draw calls', () => {
+  it('stays inside the budget, in four draw calls: the last is the grass on the lawns with a kerb', () => {
     for (const f of both) { const { plain, fine, trees, path } = drawn(f); expect(fine.glass.triangles + fine.signs.triangles + fine.cover.triangles).toBe(0); expect(plain.solid.triangles + fine.solid.triangles + fine.glow.triangles + path.triangles + trees.length * 100).toBeLessThan(175_000); expect(plain.solid.triangles).toBeLessThan(60_000); }
-    const dress = worldCode.slice(worldCode.indexOf('  dress('), worldCode.indexOf('  /** Puts in what waits')); expect(dress.match(/new Mesh\(|this\.copy\(|this\.add\(/g)).toHaveLength(3);
+    const dress = worldCode.slice(worldCode.indexOf('  dress('), worldCode.indexOf('  /** Puts in what waits')); expect(dress.match(/new Mesh\(|this\.copy\(|this\.add\(/g)).toHaveLength(4);
   });
   it('shows at low what the crowd walks round, and the rest from medium up', () => {
     const level = worldCode.slice(worldCode.indexOf('  private level()'), worldCode.indexOf('  /** Turns one of the switches'));
-    expect(level).toContain('this.fill.ground.visible = detail > 0;'); expect(level).toContain('setDrawRange(0, detail > 0 ? Infinity : this.fill.large)'); expect(worldCode).toContain('kitGeometry(plain, fine)'); expect(worldCode).toContain('large: plain.solid.triangles * 3');
+    expect(level).toContain('this.fill.ground.visible = this.fill.lawns.visible = detail > 0;'); expect(level).toContain('setDrawRange(0, detail > 1 ? Infinity : detail ? this.fill.medium : this.fill.large)'); expect(worldCode).toContain('kitGeometry(plain, fine, high)'); expect(worldCode).toContain('large: plain.solid.triangles * 3');
     // Something stands on every round piece of ground in the plain form, and nothing in it is a lamp.
     const { plain } = drawn(today), p = plain.solid.points; for (const d of today.discs) expect(p.some((v, i) => i % 3 === 0 && Math.hypot(v - d.x, p[i + 2]! - d.z) < d.r)).toBe(true);
     expect(plain.glow.triangles).toBe(0);

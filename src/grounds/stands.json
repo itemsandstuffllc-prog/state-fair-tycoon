@@ -1,7 +1,7 @@
 {
   "scale": 1.4,
   "grade": 2,
-  "room": { "wide": 9.8, "deep": 7.4, "street": 24 },
+  "room": { "wide": 9.8, "deep": 7.4, "street": 20 },
   "families": ["trailer", "truck", "tent", "booth"],
   "seed": 28,
   "mix": {
@@ -12,10 +12,10 @@
   },
   "types": {
     "trailer": { "roof": 3.12, "sign": 0.42, "hang": 2.8, "wide": 4.6, "board": [-2.6, 1.85, 0.6], "slope": { "x": 0.35, "wide": 3.4, "back": [2.96, 0.6], "front": [2.7, 1.73] } },
-    "tandem": { "board": [-2.6, 1.95, 0.55] },
-    "step": { "board": [-2.75, 1.95, 0.55] },
-    "van": { "board": [-2.6, 1.75, 0.55] },
-    "tent": { "roof": 2.6, "sign": 2.36, "hang": 2.4, "wide": 4.4, "board": [-2.89, 2.2, 0.55], "slope": { "x": 0, "wide": 3.1, "back": [3.28, 1.6], "front": [2.52, 2.54] } },
+    "tandem": { "x": 0.42, "roof": 3.1, "sign": 0.75, "wide": 4, "board": [-2.6, 1.95, 0.55] },
+    "step": { "x": 0.43, "roof": 3.28, "sign": 0.75, "wide": 3.8, "board": [-2.75, 1.95, 0.55] },
+    "van": { "x": 0.55, "roof": 2.6, "sign": 0.8, "wide": 3.1, "board": [-2.6, 1.75, 0.55] },
+    "tent": { "roof": 2.6, "sign": 2.36, "hang": 2.4, "wide": 4.4, "board": [-2.86, 2.2, 0.55], "slope": { "x": 0, "wide": 3.1, "back": [3.28, 1.6], "front": [2.52, 2.54] } },
     "booth": { "roof": 2.8, "sign": 1.02, "hang": 1.7, "wide": 3.7, "board": [-2.72, 1.85, 0.6], "slope": { "x": 0, "wide": 3.3, "back": [2.72, 1.12], "front": [2.46, 2.11] } }
   },
   "ground": {
@@ -25,12 +25,14 @@
   "card": { "wide": 0.96, "high": 0.68, "ink": "#17191d", "ground": "#fdfdf9", "near": 62 },
   "cards": { "trailer": [2.42, 0.96, 0.585], "tandem": [-1.66, 1.12, 1.35], "step": [-1.75, 1.3, 1.26], "van": [-1.58, 1.18, 1.06], "tent": [1.55, 0.5, 2.145], "booth": [1.2, 0.41, 1.03] },
   "signs": ["letters", "awning", "board", "hanging", "banner", "sandwich"],
+  "letters": { "deep": 0.22, "copies": 6 },
   "nameStep": 0.37,
-  "press": { "high": 5.4, "stall": 4, "step": 0.25, "far": 260, "near": 70, "hall": 1.25, "finger": 12, "mark": { "room": 0.6, "wide": 0.4, "share": 0.004, "color": "#ffe3a0", "power": 0.9, "over": 8.6, "size": 0.9 } },
+  "press": { "high": 5.4, "stall": 4, "step": 0.25, "far": 260, "near": 70, "hall": 1.25, "finger": 12, "mark": { "room": 0.6, "wide": 0.4, "share": 0.004, "color": "#ffe3a0", "power": 0.9, "over": 9.4, "size": 0.9 } },
   "mats": { "from": 0.42, "deep": 1.5, "share": 0.86, "tiles": 8, "high": 0.035, "pale": "#f0e9d6" },
   "empty": { "wide": 8.6, "deep": 6.2, "line": 0.08, "dashes": 4, "gap": 0.42, "peg": 0.16, "high": 0.05, "ink": "#d9d0b8", "wood": "#b98a58",
     "board": { "wide": 5.4, "high": 1.9, "low": 0.85, "thick": 0.12, "in": 0.5, "edge": 0.1, "post": 0.17, "share": 0.72, "frame": "#c96f38", "face": "#f0e6cc", "ink": "#26272b", "small": "#8a4a1f" } },
-  "pairs": [["#c8402f", "#f6efdd"], ["#e0a92e", "#c8402f"], ["#2f7f86", "#f6efdd"], ["#d8683a", "#fbe3a8"], ["#7b5aa0", "#f2c1d3"], ["#3f8a55", "#f4d35e"], ["#d65f8a", "#f6efdd"], ["#3a72a8", "#f4d35e"]],
+  "pairs": [["#b8362b", "#f8ecd2"], ["#1d7f86", "#f6f4ea"], ["#efb534", "#27407a"], ["#3a7442", "#f6e9b8"], ["#64449a", "#f4d25a"], ["#cf5f1e", "#fff0cf"], ["#c5467a", "#ffe6ec"], ["#5b3620", "#f0bf62"],
+    ["#2f7fb8", "#f4fbff"], ["#f0b23c", "#26272b"], ["#7c2236", "#f2dba6"], ["#5f7d24", "#fff3b0"], ["#2c4fa3", "#ffd94a"], ["#cf5346", "#c9efe4"], ["#0f6b5c", "#ffd057"], ["#d63a63", "#ffe08a"]],
   "bodies": ["#f3eee0", "#e9d9b0", "#cfdedb", "#f0c9a0", "#4a4d55"],
   "wood": "#b98a58",
   "faded": "#b4aea0",

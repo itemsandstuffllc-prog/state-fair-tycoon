@@ -1,0 +1,11 @@
+{
+  "sizes": { "foot": 0.5, "up": 0.22 },
+  "colors": {
+    "corn": "#f2c640", "husk": "#6d9a3e", "leaf": "#6f9f3e", "lemon": "#f4dc4a", "lemonTip": "#e4c838", "cup": "#f6f1e6", "red": "#c5372b", "ice": "#c9e6ee", "straw": "#3fa3c9", "cone": "#d59c55", "coneDark": "#bf8340", "cream": "#f7ead2", "mint": "#8fd0c5",
+    "stick": "#e9d3a0", "batter": "#c8842f", "mustard": "#f3cf3a", "bun": "#d99a48", "bunTop": "#df9f4c", "meat": "#5b3220", "cheese": "#f0c04c", "crust": "#b56c34", "bone": "#f3ead7", "roast": "#9a5229", "shell": "#eebc4c", "plate": "#fffaf0", "dough": "#d9a04e", "sugar": "#fffdf6",
+    "pink": "#f5b2c8", "rose": "#ee8fb0", "curd": "#f8de86", "pretzel": "#a8602c", "apple": "#bf3529", "caramel": "#b87a3c"
+  },
+  "pepperoni": [[-0.34, 1.25], [0.34, 1.2], [0, 0.82], [0.04, 0.42]],
+  "cloud": [[0, 1.2, 0.62, 0], [-0.44, 1, 0.42, 1], [0.44, 1, 0.42, 1], [0, 1.72, 0.42, 1]],
+  "salt": [[-0.72, 1.3], [0.72, 1.3], [-0.3, 1.45], [0.35, 1.42], [-0.3, 0.3], [0.34, 0.32]]
+}

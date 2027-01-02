@@ -80,7 +80,7 @@ const SURFACES = {
   guest: 'diffuseColor.rgb *= mix(.7, 1., smoothstep(0., 1.1, vWorld.y)); if (vOwn.z > .085 && abs(vOwn.y - 1.625) < .04) diffuseColor.rgb *= mix(.18, 1., smoothstep(.013, .026, length(vec2(abs(vOwn.x) - .047, vOwn.y - 1.625))));',
   thing: '',
   // Everything in one: plain (0), light (1) and window (2) surfaces, told apart corner by corner. A stand or a ride then takes one draw call.
-  mixed: 'diffuseColor.rgb *= vInk; vec3 pane = diffuseColor.rgb; int part = int(vPart + .5); float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; if (part == 0) diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vOwn.x + vOwn.z * .7, vOwn.y * .8 + vOwn.z * .2) * .08).r); else if (part == 2) diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky));',
+  mixed: 'diffuseColor.rgb *= vInk; vec3 pane = diffuseColor.rgb; int part = int(vPart + .5); if (part == 3) { part = 0; diffuseColor.rgb *= .4; } float sky = texture2D(uNoise, vec2(vWorld.x + vWorld.z, vWorld.y * 1.7) * .03).r; if (part == 0) diffuseColor.rgb *= mix(.68, 1., smoothstep(0., 1.8, vWorld.y)) * (.88 + .24 * texture2D(uNoise, vec2(vOwn.x + vOwn.z * .7, vOwn.y * .8 + vOwn.z * .2) * .08).r); else if (part == 2) diffuseColor.rgb = mix(vec3(.03, .055, .07), vec3(.2, .3, .36), smoothstep(.35, .7, sky));',
   ground: `vec2 q = vWorld.xz; vec3 n1 = texture2D(uNoise, q / 23.).rgb, n2 = texture2D(uNoise, vec2(q.y, -q.x) / 190. + .37).rgb, n3 = texture2D(uNoise, q.yx / 5.).rgb; int kind = int(vSurface + .5); vec3 tint = diffuseColor.rgb; float px = max(fwidth(q.x), fwidth(q.y)); n3 = mix(n3, vec3(.5), clamp(px * .9 - .3, 0., 1.));
 // How the spot is worn: paved, bare, spilled on and dry. Past the edge of the map there is no picture of it.
 vec4 wear = texture2D(uWear, q / uSize + .5); float old = max(uWorn, 0.); if (uWorn < 0. || max(abs(q.x) / uSize.x, abs(q.y) / uSize.y) > .499) wear = vec4(kind == 0 ? 0. : 1., 0., 0., uWorn < 0. ? 0. : .45);
@@ -89,7 +89,9 @@ vec3 dirt = mix(vec3(.266, .178, .08), vec3(.392, .275, .133), n5.g) * (.78 + .4
 if (kind == 0) {
   vec3 grass = mix(vec3(.062, .122, .023), vec3(.159, .262, .045), clamp(n1.r * .8 + n2.g * .6 - .2, 0., 1.));
   grass = mix(grass, vec3(.29, .29, .078), smoothstep(.5, .8, n2.r * .6 + n1.b * .4) * .4) * (.78 + .44 * n3.r);
-  grass = grass * tint * 1.1 / dot(tint, vec3(.3, .6, .1));
+  grass = grass * mix(vec3(1.), tint / dot(tint, vec3(.3, .6, .1)), .6) * 1.02;
+  // Mottled: darker, cooler patches some metres wide, and close up small tufts with a dark side.
+  grass *= mix(vec3(.63, .74, .77), vec3(1.08, 1.04, 1.), smoothstep(.36, .6, n5.r * .5 + n1.b * .3 + n4.r * .2)); grass *= mix(1., .66, smoothstep(.6, .7, n3.g * .6 + n3.b * .4)) + .22 * smoothstep(.56, .66, n3.r);
   // Dry where nobody waters it, and at a fair in poor repair faded all over, with bald spots.
   grass = mix(grass, mix(vec3(.258, .238, .061), vec3(.397, .323, .107), n3.r), smoothstep(.3, .9, wear.a + (n1.r - .5) * .7) * .7);
   grass = mix(grass, mix(vec3(.309, .25, .078), vec3(.205, .212, .054), n5.g) * (.75 + .5 * n3.b), old * .5);
@@ -98,7 +100,9 @@ if (kind == 0) {
   diffuseColor.rgb = mix(grass, dirt * .9, smoothstep(.16, .44, edge) * .75);
 } else {
   // Paving has no straight edge: dirt and grass have come in over it.
-  bool loose = kind == 1 || kind == 2 || kind == 6; if (loose && edge < .5) discard;
+  bool loose = kind == 1 || kind == 2 || kind == 6; if (loose && edge < .5 || kind == 3 && edge < .46) discard;
+  // Paths are a little greyer than their colour on the map.
+  if (kind == 1) tint = mix(tint, vec3(1.02, 1., .95) * dot(tint, vec3(.3, .6, .1)), .4);
   diffuseColor.rgb = tint * (.84 + .2 * n1.r + .14 * n3.b) * (.9 + .2 * n2.b);
   if (loose) {
     float blot = smoothstep(.56, .66, n1.r * .5 + n5.r * .34 + n3.g * .16); diffuseColor.rgb *= mix(1.06, .86, blot);
@@ -108,8 +112,8 @@ if (kind == 0) {
     diffuseColor.rgb *= 1. - old * .34 * smoothstep(.6, .68, n1.b * .55 + n4.r * .45 + (n3.r - .5) * .15);
     if (uFine > .5 && kind != 6) {
       // Cracks, here and there at a tidy fair and nearly everywhere at a worn one, where grass has come up in them.
-      float crack = texture2D(uCracks, q.yx / 29. + (n5.rb - .5) * .012).r * smoothstep(.56 - .28 * old, .72 - .24 * old, n4.b * .6 + n2.g * .4);
-      diffuseColor.rgb *= 1. - crack * mix(.3, .62, old);
+      float crack = texture2D(uCracks, q.yx / 29. + (n5.rb - .5) * .012).r * smoothstep(.44 - .16 * old, .62 - .14 * old, n4.b * .6 + n2.g * .4);
+      diffuseColor.rgb *= 1. - crack * mix(.44, .62, old);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.11, .175, .04), old * crack * smoothstep(.42, .56, n4.r + (n3.r - .5) * .4) * .8);
     }
   }
@@ -138,7 +142,7 @@ export type SurfaceName = keyof typeof SURFACES;
 
 // Lamps light whatever is near them, and less the higher up it is. They hang below the roofs, so the stronger lamps of the levels above Low leave those dark.
 const LAMP_ROOF = '\n#ifdef LID\n* (1. - .78 * smoothstep(2.9, 3.6, vWorld.y) * smoothstep(.3, .8, inverseTransformDirection(normalize(normal), viewMatrix).y))\n#endif\n';
-const LAMPLIGHT = 'outgoingLight += diffuseColor.rgb * lampOn(texture2D(uLamps, vWorld.xz / uSize + .5).rgb) * uNight * 1.7 * smoothstep(16., 1., vWorld.y)' + LAMP_ROOF + ';';
+const LAMPLIGHT = 'if (uNight > 0.) outgoingLight += diffuseColor.rgb * lampOn(texture2D(uLamps, vWorld.xz / uSize + .5).rgb) * uNight * 1.7 * smoothstep(16., 1., vWorld.y)' + LAMP_ROOF + ';';
 const LIGHT: Record<SurfaceName, string> = {
   solid: LAMPLIGHT, leaf: LAMPLIGHT, ground: LAMPLIGHT, beast: LAMPLIGHT, guest: LAMPLIGHT, thing: LAMPLIGHT,
   // Clear glass is lit by the lanterns behind it.
@@ -183,12 +187,15 @@ const MORE = `uniform vec2 uGain; uniform vec3 uDome[9], uSoft; uniform vec4 uTo
 #ifdef FX_REFLECT
 uniform sampler2D uMirror; uniform mat4 uMirrorAt;
 #endif
-// Lamps are as strong as the level has them. Above Low their colour is fuller, warm ones and cold ones alike, and their light carries further between them.
+// Lamps are as strong as the level has them. Faint light counts for less and strong light for more, so that it lies in pools with the dark of the night between them. Low has nearly the same in fewer steps. Above Low the colour of lamps is fuller, warm ones and cold ones alike.
 vec3 lampOn(vec3 c) {
 #ifdef FX_LAMPS
-float much = dot(c, vec3(.2126, .7152, .0722)); float warm = smoothstep(.1, .45, (c.g - c.b) / max(much, .001)); c = max(vec3(0.), mix(vec3(much), c, mix(1., uGain.y, warm))) * 1.4 / (much + .4); c.g -= .1 * warm * max(0., c.r - c.b);
+float much = dot(c, vec3(.2126, .7152, .0722)); float warm = smoothstep(.1, .45, (c.g - c.b) / max(much, .001)); c = max(vec3(0.), mix(vec3(much), c, mix(1., uGain.y, warm))); c.g -= .17 * warm * max(0., c.r - c.b);
+return c * uGain.x * ${EFFECTS.lamps.pool.most.toFixed(3)} * much * much / (much * much + ${(EFFECTS.lamps.pool.half ** 2).toFixed(4)});
+#else
+return c * c.g * ${EFFECTS.lamps.pool.low.toFixed(3)};
 #endif
-return c * uGain.x; }
+}
 #ifdef FX_SKY
 vec3 domeLight(vec3 d) { return max(vec3(0.), uDome[0] * .282095 + (uDome[1] * d.y + uDome[2] * d.z + uDome[3] * d.x) * .488603 + (uDome[4] * d.x * d.y + uDome[5] * d.y * d.z + uDome[7] * d.x * d.z) * 1.092548 + uDome[6] * .315392 * (3. * d.z * d.z - 1.) + uDome[8] * .546274 * (d.x * d.x - d.y * d.y)); }
 #endif
@@ -347,7 +354,8 @@ export function signMaterial(picture: Texture): MeshLambertMaterial {
   const m = new MeshLambertMaterial({ map: picture, alphaTest: 0.5, shadowSide: DoubleSide });
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { uNight: shared.night, uHaze: shared.haze, uReach: shared.reach, uGlow: shared.glow });
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; uniform vec2 uReach; uniform vec3 uGlow; uniform vec4 uHaze;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * mix(.3, .85, uNight);\n' + HAZE + '\n#include <opaque_fragment>');
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float lit; varying float vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit = lit;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit; uniform float uNight; uniform vec2 uReach; uniform vec3 uGlow; uniform vec4 uHaze;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * mix(.3 * min(1., vLit), .85 * vLit, uNight);\n' + HAZE + '\n#include <opaque_fragment>');
   };
   return m;
 }
@@ -419,6 +427,14 @@ export function geometryOf(models: readonly Pick<Model, 'points' | 'colors'>[], 
   g.setAttribute('color', new BufferAttribute(colors, size, true));
   if (layers) g.setAttribute('surface', new BufferAttribute(surface, 1));
   g.computeVertexNormals();
+  return g;
+}
+
+/** Makes the light run smoothly over a shape: corners in the same place share one normal. For the crowns of trees, which else look cut from stone. */
+export function rounded(g: BufferGeometry): BufferGeometry {
+  const at = g.getAttribute('position'), normal = g.getAttribute('normal'), sums = new Map<string, [number, number, number]>(), where = (i: number): string => `${at.getX(i).toFixed(3)},${at.getY(i).toFixed(3)},${at.getZ(i).toFixed(3)}`;
+  for (let i = 0; i < at.count; i++) { const key = where(i), s = sums.get(key); if (s) { s[0] += normal.getX(i); s[1] += normal.getY(i); s[2] += normal.getZ(i); } else sums.set(key, [normal.getX(i), normal.getY(i), normal.getZ(i)]); }
+  for (let i = 0; i < at.count; i++) { const s = sums.get(where(i))!, l = Math.hypot(...s) || 1; normal.setXYZ(i, s[0] / l, s[1] / l, s[2] / l); }
   return g;
 }
 

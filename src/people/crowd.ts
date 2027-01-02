@@ -1,4 +1,4 @@
-import { DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, PlaneGeometry, Vector2 } from 'three';
+import { DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, PlaneGeometry } from 'three';
 import type { DataTexture, Material, ShaderMaterial, Texture, Vector3 } from 'three';
 import { inView } from '../grounds/camera.ts';
 import type { Seen } from '../grounds/camera.ts';
@@ -24,7 +24,7 @@ import { SIDE, TOGETHER, bonesTexture, commonOf, geometryOf, light, pictureAt, s
 //
 //   crowd.advance(seconds);                             every picture: lets time run in everybody's clip
 //   crowd.draw(seen, sun);                              every picture: sends whoever is in view to the graphics card
-//   crowd.draw(seen, sun, { big, shares });             the same, with a say in how much larger than life they are, and with two levels of detail taking turns pixel by pixel
+//   crowd.draw(seen, sun, { big, shares });             the same, with a say in how much larger than life they are, and with a part of the people at each level of detail
 //   crowd.shadeOf(x, z, tall);                          before a draw: a shade for a thing that somebody has with them
 //
 // Places are in metres. Turn is in radians about the up axis: 0 faces south, toward +z, and a quarter turn faces east, toward +x.
@@ -50,13 +50,16 @@ export async function openWardrobe(): Promise<Wardrobe> {
 /** The level of detail for a height of the view, in metres. */
 export const levelAt = (height: number): Level => (height > CROWD.detail.tiny ? 'tiny' : height > CROWD.detail.far ? 'far' : 'near');
 
-/** How much of the pixels each level of detail takes, finest first. They add up to 1. */
+/** How many of the people each level of detail draws, finest first, as shares that add up to 1. */
 export type Shares = readonly [near: number, far: number, tiny: number];
 
-/** People of the set who are drawn together, next to each other in its list: a mesh for each level of detail, and the lists that all of them read: where each copy is, and what it plays and wears, with which of the people it is. */
-interface Kind { levels: InstancedMesh[]; matrix: InstancedBufferAttribute; play: InstancedBufferAttribute; many: number }
+/** People of the set who are drawn together at one level of detail, next to each other in its list: their mesh, and the lists that it reads: where each copy is, and what it plays and wears, with which of the people it is. */
+interface Kind { mesh: InstancedMesh; matrix: InstancedBufferAttribute; play: InstancedBufferAttribute; many: number }
 /** One guest: who they are, where they are, their clip with its second and its pace, the clip before, and how far they have gone over from it, from 0 to 1. */
 interface Shown { guest: Guest; x: number; high: number; floor: number; z: number; turn: number; clip: number; second: number; rate: number; was: number; before: number; mix: number }
+
+/** How many kinds there are at each level of detail. */
+const GROUPS = Math.ceil(PEOPLE.length / TOGETHER);
 
 const list = (room: number, each: number): InstancedBufferAttribute => new InstancedBufferAttribute(new Float32Array(room * each), each).setUsage(DynamicDrawUsage);
 
@@ -69,10 +72,9 @@ export class Crowd {
   /** True to give every guest the clothes colours they drew, false for the colours of the pictures. */
   dyed = true;
   private readonly people: (Shown | undefined)[] = [];
+  /** The kinds of the finest level first, then those of the next. */
   private readonly kinds: Kind[];
   private readonly shade: InstancedMesh;
-  /** The part of the pixels that each level takes, for everybody. */
-  private readonly turns = LEVELS.map(() => ({ value: new Vector2(-1, 2) }));
   /** The colours of the cloth and the floor under the light, for everybody and for what they carry. */
   readonly common = commonOf();
   /** Things that throw a shade in the next picture: where they are and how high. */
@@ -82,15 +84,15 @@ export class Crowd {
 
   /** Sets up an empty crowd. */
   constructor({ pictures, marks, bones }: Wardrobe) {
-    this.kinds = Array.from({ length: Math.ceil(PEOPLE.length / TOGETHER) }, (_, k): Kind => {
+    this.kinds = LEVELS.flatMap((level) => Array.from({ length: GROUPS }, (_, k): Kind => {
       const people = PEOPLE.flatMap((_p, who) => (Math.floor(who / TOGETHER) === k ? [who] : []));
-      const kind: Kind = { levels: LEVELS.map((level, l) => new InstancedMesh(geometryOf(people.map((who) => shapeOf(who, level))), skinOf(people, bones, pictures, marks, this.turns[l], this.common), 0)), matrix: list(1, 16), play: list(1, 4), many: 0 };
+      const mesh = new InstancedMesh(geometryOf(people.map((who) => shapeOf(who, level))), skinOf(people, bones, pictures, marks, this.common), 0), kind: Kind = { mesh, matrix: list(1, 16), play: list(1, 4), many: 0 };
       // The picture of the shadows does not follow what moves. A shade of their own goes with them instead.
-      for (const mesh of kind.levels) { mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.visible = false; }
+      mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.visible = false;
       this.widen(kind, 64);
-      this.meshes.push(...kind.levels);
+      this.meshes.push(mesh);
       return kind;
-    });
+    }));
     this.shade = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shadeMaterial(), 0);
     this.shade.instanceMatrix = list(64, 16);
     this.shade.frustumCulled = false;
@@ -99,16 +101,16 @@ export class Crowd {
   }
 
   /** The mesh that draws a person of the set at a level of detail. */
-  meshOf(who: number, level: Level): InstancedMesh { return this.kinds[Math.floor(who / TOGETHER)]!.levels[LEVELS.indexOf(level)]!; }
+  meshOf(who: number, level: Level): InstancedMesh { return this.kinds[LEVELS.indexOf(level) * GROUPS + Math.floor(who / TOGETHER)]!.mesh; }
   /** What draws the shade of everybody. */
   get shades(): InstancedMesh { return this.shade; }
 
   /** Makes room for more copies in one mesh. */
   private widen(kind: Kind, room: number): void {
-    const { matrix, play } = kind;
+    const { mesh, matrix, play } = kind;
     kind.matrix = list(room, 16); kind.play = list(room, 4);
     kind.matrix.array.set(matrix.array); kind.play.array.set(play.array);
-    for (const mesh of kind.levels) { mesh.instanceMatrix = kind.matrix; mesh.geometry.setAttribute('play', kind.play); }
+    mesh.instanceMatrix = kind.matrix; mesh.geometry.setAttribute('play', kind.play);
   }
 
   /** Lets a guest in under a number, or changes who has it. They are not seen until they are put somewhere. */
@@ -156,8 +158,7 @@ export class Crowd {
     // From high up a crowd is mostly shade, so there it is paler.
     const { pale, power } = CROWD.shade, up = Math.min(1, Math.max(0, (seen.height - pale.from) / (pale.to - pale.from)));
     (this.shade.material as ShaderMaterial).uniforms.uPower!.value = Math.min(1, power * far.shade * (1 - up * (1 - pale.least)));
-    let n = 0, from = 0;
-    shares.forEach((share, l) => { this.turns[l]!.value.set(from <= 0 ? -1 : from, from + share >= 0.999 ? 2 : from + share); from += share; });
+    let n = 0;
     for (const k of this.kinds) k.many = 0;
     for (const h of this.held.values()) h.many = 0;
     const room = this.people.length + this.things.length / 3;
@@ -166,7 +167,9 @@ export class Crowd {
     const lay = (x: number, z: number, far: number, w: number, floor = 0): void => { const l = far / 0.84, h = n++ * 16, mid = far / 2; shades[h] = ca * w; shades[h + 2] = -sa * w; shades[h + 5] = 1; shades[h + 8] = sa * l; shades[h + 10] = ca * l; shades[h + 12] = x + sa * mid; shades[h + 13] = floor + 0.02; shades[h + 14] = z + ca * mid; shades[h + 15] = 1; };
     for (const p of this.people) {
       if (!p || p.clip < 0 || !inView(seen, p, 2.4 * big)) continue;
-      const { who, top, bottom } = p.guest, size = p.guest.size * big, broad = size * far.wide, k = this.kinds[Math.floor(who / TOGETHER)]!, m = k.many++;
+      // Between two levels of detail the people of each mesh go over at a height of their own, so nobody is ever drawn twice and no draw call is added.
+      const turn = ((Math.floor(p.guest.who / TOGETHER) + 0.5) * 0.618034) % 1, level = turn < shares[0] ? 0 : turn < shares[0] + shares[1] || shares[2] <= 0 ? 1 : 2;
+      const { who, top, bottom } = p.guest, size = p.guest.size * big, broad = size * far.wide, k = this.kinds[level * GROUPS + Math.floor(who / TOGETHER)]!, m = k.many++;
       if (m >= k.play.count) this.widen(k, m * 2);
       const s = Math.sin(p.turn) * broad, c = Math.cos(p.turn) * broad, o = m * 16, a = k.matrix.array as Float32Array, q = k.play.array as Float32Array, t = p.mix, row = rowOf(who, p.clip, p.second);
       a[o] = c; a[o + 2] = -s; a[o + 5] = size; a[o + 8] = s; a[o + 10] = c; a[o + 12] = p.x; a[o + 13] = p.high; a[o + 14] = p.z; a[o + 15] = 1;
@@ -185,7 +188,7 @@ export class Crowd {
     for (let i = 0; i < this.things.length; i += 3) lay(this.things[i]!, this.things[i + 1]!, this.things[i + 2]! * slant, wide * big);
     this.things.length = 0;
     for (const k of this.kinds) {
-      k.levels.forEach((mesh, l) => { mesh.visible = shares[l]! > 0 && k.many > 0; mesh.count = k.many; });
+      k.mesh.visible = k.many > 0; k.mesh.count = k.many;
       if (k.many) { send(k.matrix, k.many); send(k.play, k.many); }
     }
     for (const h of this.held.values()) { h.mesh.count = h.many; h.mesh.visible = h.many > 0; if (h.many) { send(h.matrix, h.many); send(h.play, h.many); } }

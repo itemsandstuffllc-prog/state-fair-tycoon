@@ -2,7 +2,7 @@ import { DAY } from '../day/settings.ts';
 import { doorSide, sideFacing } from '../grounds/buildings.ts';
 import { dairyDoor } from '../grounds/dairy-plan.ts';
 import { stallGround } from '../grounds/games.ts';
-import { dropOffOf, furnitureOf, servicesOf, slideOf, smallPaths, stallsOf, trolleyStop, wayOut, yardsOf } from '../grounds/layout.ts';
+import { dropOffOf, furnitureOf, servicesOf, slideOf, smallPaths, spotTurn, stallsOf, standsOf, trolleyStop, wayOut, yardsOf } from '../grounds/layout.ts';
 import { mainWays } from '../grounds/map.ts';
 import type { GroundsMap, Point } from '../grounds/map.ts';
 import { doorsOf, isOpenBarn } from '../grounds/pens.ts';
@@ -188,6 +188,14 @@ export class Walks {
     for (let i = ways; i < this.knots.length; i++) for (const k of this.about(this.knots[i]!.x, this.knots[i]!.z, G.link)) this.link(i, k);
     // Ways that run side by side or cross each other are joined where the ground between them is clear.
     for (let i = 0; i < ways; i++) { const p = this.knots[i]!; let done = 0; for (const k of this.about(p.x, p.z, G.cross)) if (k !== i && done < 3 && this.hops(i, k, 4) > 4 && this.link(i, k)) done++; }
+    // A way through every gap between two stands that has a way on either side, so that a whole street does not squeeze through two or three of them.
+    for (const row of map.foodLots) standsOf(row, map).forEach((b, i, all) => {
+      const a = all[i - 1], at: Point = a ? [(a.x + b.x) / 2, (a.z + b.z) / 2] : [0, 0];
+      if (!a || ground.roomAt(at[0], at[1]) < G.body + G.margin + G.least) return;
+      const clear = this.about(at[0], at[1], G.link).filter((k) => ground.roomAlong(at, [this.knots[k]!.x, this.knots[k]!.z]) >= G.body + G.margin + G.least), side = (k: number): number => Math.sign((this.knots[k]!.x - at[0]) * (b.z - a.z) - (this.knots[k]!.z - at[1]) * (b.x - a.x)), ends = [1, -1].map((s) => clear.find((k) => side(k) === s));
+      if (ends[0] === undefined || ends[1] === undefined || this.about(at[0], at[1], 1.5).length) return;
+      const me = this.knot(at); for (const k of ends) this.link(me, k!);
+    });
   }
 
   /** A way over the plaza of every showcase hall, from the walkway to its front door, and a loose net over the rest of it. It is laid after the others, so that it moves none of them. */
@@ -438,7 +446,7 @@ export class Walks {
     const birds = map.attractions.find((a) => a.look === 'mesh-house');
     if (birds) { const way = mainWays(map).map((w) => nearestOn(birds.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, spot = ahead(birds.at[0], birds.at[1], turnTo([way[0] - birds.at[0], way[1] - birds.at[1]]), 5.4 + stand + 0.4); this.add('hall', birds.id, zoneOf(birds.zone), spot, [spot], { inside: true }); }
     for (const s of map.stages) {
-      const size = P.stages, to = nearest(s.at), turn = turnTo([to[0] - s.at[0], to[1] - s.at[1]]);
+      const size = P.stages, turn = spotTurn(map, s);
       if (s.look === 'amphitheater') { const way = mainWays(map).map((w) => nearestOn(s.at, w.line)).reduce((a, b) => (b.distance < a.distance ? b : a)).at, look = turnTo([way[0] - s.at[0], way[1] - s.at[1]]), deck: Point = [s.at[0] - Math.sin(look) * 10, s.at[1] - Math.cos(look) * 10], side = this.wayIn(deck, look), back = ahead(deck[0], deck[1], look + side, P.benches.aisle.out + 0.6); this.add('stage', s.id, zoneOf(s.zone), back, this.seating(deck, look, size.amphitheater, side), { fill: P.audience.amphitheater, deck: { x: deck[0], z: deck[1], turn: look, high: 1.1, wide: 14, deep: 8 } }); this.shorten([back.x, back.z]); }
       else if (s.look === 'timber-stage' || s.look === 'gazebo') { const r = s.look === 'gazebo' ? 6.5 : 10, spots = this.audience(s.at, turn, r, size[s.look], s.look === 'gazebo' ? 2.6 : 5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots, { fill: P.audience[s.look], deck: s.look === 'gazebo' ? { x: s.at[0], z: s.at[1], turn, high: 0.9, wide: 7, deep: 6 } : { x: s.at[0], z: s.at[1], turn, high: 0.8, wide: 6, deep: 6 } }); }
       else if (s.building && map.buildings.find((b) => b.id === s.building)?.kind === 'stage') { const b = map.buildings.find((q) => q.id === s.building)!, box = boxOf(b.polygon), side = sideFacing(box, doorSide(b, map)), [long, deep] = side % 2 ? [box.width, box.length] : [box.length, box.width], face = box.turn + [0, Math.PI / 2, Math.PI, -Math.PI / 2][side]!, spots = this.audience(centroid(b.polygon), face, (side % 2 ? box.length : box.width) / 2 + 3, size.stage, 1.5), first = spots[0]; if (first) this.add('stage', s.id, zoneOf(s.zone), first, spots, { fill: P.audience.stage, deck: { x: box.x, z: box.z, turn: face, high: 1.3, wide: long * 0.8, deep: deep * 0.8 } }); }

@@ -3185,6 +3185,40 @@ Questions 37, 38 and 40 were answered on December 27. Question 39 has no default
     holds the picture for under 0.2 seconds. Known: close up at today's
     fair a picture on High takes up to 91 draw calls against a limit of
     70, and the parade has no floats or marchers.
+153. **The fair pulled closer together (January 2, 2027):** the designer
+    wants the game to look like the original style test. The map kept the
+    distances of a real site, so most of the picture was bare ground. The
+    build step now shrinks the distances to about 70 percent
+    (`tools/map/closer.json`). Stands, rides and people keep their size,
+    and halls shrink less than the ground. The source map is unchanged,
+    and nothing on it is lost. The food street and the gate have lawns,
+    trees, tables and strings of bulbs. The midway has 52 game tents, 66
+    before, on a third less ground. Foot traffic past the game stalls is
+    measured on the source map, so no number of the simulation changed.
+154. **Stand fronts (January 2, 2027):** every food stand shows its name
+    to the camera at all four turns, with the food it sells painted on
+    it. From grade 3 a large food stands on the roof. A closed stand has
+    its shutter down and its lights off. At night an open stand has lit
+    boards and a warm pool of light before it, and lamps reach 12 m, 15
+    before. Game stalls have their names on all sides. Trees are rounder
+    up close on High.
+155. **A crowd, grass and strings like the style test's (January 2, 2027):**
+    High draws up to 12,000 guests, 6,000 before, and Top and Ultra
+    13,500. At the busiest hour about 1,000 are in view on the food
+    street. Small days stay emptier in the same proportion, and Low and
+    Medium are unchanged. Lawns are part of the ground picture, with
+    frayed edges and worn tracks. 51 more strings of bulbs hang over the
+    food street and the gate from High up. Known: guests bunch more at
+    12,000 than the old limit for 6,000 allowed, at the same walking pace
+    and without jams. The gate takes up to 8 more draw calls.
+156. **The night of the style test (January 2, 2027):** the ground between
+    the lamps is dark, and light lies in warm pools before stands, under
+    lamps and round each ride, where the midway had a pink wash. Every
+    kind of ride has rows of bulbs, with gaps and dead ones at the
+    run-down fair. They drift slowly and stand still with Motion off. The
+    funhouse has a striped roof and painted sides. Known: the walks of
+    the midway and the plaza inside the gate are dark, and Low takes 1.4
+    percent more graphics time on the midway at night.
 
 **Guessed numbers that need real figures.** Any of these, from the fair
 or a public records request, improves the model right away.

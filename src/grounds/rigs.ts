@@ -7,11 +7,11 @@ import type { Point } from './map.ts';
 import { flat, hull, lean, oval, rod, slab } from './pieces.ts';
 import data from './rigs.json';
 import { random } from './shapes.ts';
-import { bothSides, signFace, signQuad } from './signs.ts';
+import { signFace, signQuad } from './signs.ts';
 import type { StandLook } from './stands.ts';
 
 // Food trucks in two bodies, and a food trailer on two axles. All are drawn round their own middle with the serving window toward +z and the driver's end toward -x.
-// Grade 1 is a plain old one with rust and a painted sheet for a sign. From grade 2 a name band runs along the roofline. From grade 3 pictures of the food cover the sides, and grade 4 adds a sign on the roof with a light bar.
+// Grade 1 is a plain old one with rust and a painted sheet for a sign. From grade 2 a name band runs along the roofline. From grade 3 pictures of the food cover the sides, and grade 4 has a light bar on its roof. The boards up there and on its ends are in fronts.ts.
 
 /** The measures and colours of the trucks and the trailer. They live in rigs.json. */
 export const RIGS = data;
@@ -63,6 +63,8 @@ export function inside(r: Rig, y: number): void {
 function hatchAndShelf(r: Rig, y: number, shelf: number, cover: string, under: string, top: string = C.steel): void {
   const { p, side: z, left, right } = r, w = right - left + 0.2, m = (left + right) / 2, d = 0.95, rise = 0.24;
   lean(p.solid, [w, 0.06, d], [m, y + rise / 2, z + d / 2], cover, { back: -Math.atan2(rise, d) });
+  // Stripes on the cover, and a cut edge of cloth along it. An old one has neither.
+  if (!r.tired) { const n = Math.round(w / 0.42) | 1, u = w / n; for (let k = 0; k < n; k++) { const a = m - w / 2 + u * k, c = k % 2 ? under : cover, lift = 0.045; if (k % 2) p.solid.quad([a, y + rise + lift, z + d], [a + u, y + rise + lift, z + d], [a + u, y + lift, z], [a, y + lift, z], c); flat(p.solid, [[0, 0.03], [0.1 * u, -0.16], [0.5 * u, -0.27], [0.9 * u, -0.16], [u, 0.03]], [a, y + rise, z + d * 1.02], c); } }
   p.solid.quad([m - w / 2 + 0.05, y - 0.045, z + 0.03], [m + w / 2 - 0.05, y - 0.045, z + 0.03], [m + w / 2 - 0.05, y + rise - 0.045, z + d - 0.03], [m - w / 2 + 0.05, y + rise - 0.045, z + d - 0.03], under);
   box(p, w + 0.03, 0.1, 0.05, m, y + rise, z + d * 0.98, C.steel);
   for (const s of [-1, 1]) p.solid.bar([m + s * (w / 2 - 0.07), y - 0.62, z + 0.02], [m + s * (w / 2 - 0.07), y + rise * 0.7, z + d * 0.72], 0.045, C.metal);
@@ -93,18 +95,9 @@ function nameBand(r: Rig, y: number): void {
 /** A painted sheet tied down over the edge of the roof, on an old one. It hangs from its upper edge to its lower one, each told as how high and how far out, and a plain flap lies back over the roof. */
 function sheet(r: Rig, [y1, z1]: Point, [y0, z0]: Point): void {
   const { wide: w, flap, color } = data.sheet, m = (r.front + r.back) / 2 + 0.2, a = m - w / 2, b = m + w / 2, { solid, signs } = r.p, lift = 0.02;
-  signQuad(signs, [a, y0, z0 + lift], [b, y0, z0 + lift], [b, y1, z1 + lift], [a, y1, z1 + lift], { text: r.words, ink: r.main, ground: color, aspect: w / Math.hypot(y1 - y0, z1 - z0), lines: 1 });
+  signQuad(signs, [a, y0, z0 + lift], [b, y0, z0 + lift], [b, y1, z1 + lift], [a, y1, z1 + lift], { text: r.words, ink: mixColors(r.main, C.board, 0.55), ground: color, aspect: w / Math.hypot(y1 - y0, z1 - z0), lines: 1 });
   solid.quad([a, y0, z0], [b, y0, z0], [b, y1, z1], [a, y1, z1], color);
   solid.quad([a, y1, z1 + lift], [b, y1, z1 + lift], [b, y1 + lift, z1 - flap], [a, y1 + lift, z1 - flap], color);
-}
-
-/** A box sign on a frame on the roof, the same on both faces. */
-function roofSign(r: Rig, wide: number, high: number, y: number, z: number): void {
-  const { p } = r, m = (r.front + r.back) / 2 + 0.1;
-  for (const s of [-1, 1]) { box(p, 0.09, 0.5, 0.09, m + s * wide * 0.34, y + 0.15, z, C.iron); p.solid.bar([m + s * wide * 0.34, y + 0.42, z], [m + s * wide * 0.34, y - 0.05, z - 0.55], 0.05, C.iron); }
-  p.solid.box(wide + 0.16, high + 0.16, 0.2, m, y + 0.34, z, r.second);
-  p.solid.box(wide, high, 0.28, m, y + 0.42, z, r.main);
-  bothSides(p, r.words, { wide: wide - 0.06, high: high - 0.06, x: m, y: y + 0.45, z, off: 0.15, ink: r.second, ground: r.main, lines: 2 });
 }
 
 /** A bar of lamps on two arms that lights a sign from its foot. It stays low, because the camera looks down and a bar over the sign would cover the name. */
@@ -210,10 +203,11 @@ const DRAW: Record<RigKind, (r: Rig) => void> = {
     const well = wrap || tired ? C.steel : r.second;
     wheels(r, [xa + 0.42], 0.47, C.hub, well);
     wheels(r, [xb - (wrap ? 1.2 : 0.95)], 0.47, C.hub, well, 0.5);
-    hatches(r, look.grade === 4 ? 2 : 3, rf + 0.16);
+    // The food and the boards of a better one take the room of its hatches.
+    hatches(r, wrap ? 0 : 3, rf + 0.16);
     p.solid.round(0.2, 0.25, 0.7, xb - 0.2, 0, f + 0.27, C.bin, 7);
     if (tired) { rust(r); sheet(r, [rf + 0.2, f + 0.06], [rf - 0.42, f + 0.08]); }
-    if (look.grade === 4) { roofSign(r, 4.2, 1.15, rf + 0.18, 0.75); lightBar(r, 4.2, rf + 0.2, 0.75); }
+    if (look.grade === 4) lightBar(r, 4.2, rf + 0.2, 0.75);
   },
   // A small old van with round shoulders and ribbed sides, light on top and coloured below.
   van: (r) => {
@@ -256,11 +250,9 @@ const DRAW: Record<RigKind, (r: Rig) => void> = {
     menu(r, (x1 + xb) / 2 + 0.03, 1.5, f + 0.06, 0.56, 0.74);
     p.solid.round(0.2, 0.17, 0.16, xb - 0.42, ty + 0.44, 0, C.steel, 7);
     if (tired) { rust(r); sheet(r, [ty + 0.58, f - 0.5], [ty + 0.14, f + 0.08]); return; }
-    place(p, 0, 0, -f, Math.PI, () => { signFace(p, r.words, { wide: 2.3, high: 0.5, x: -m - 0.1, y: 1.5, z: 0.02, ink: r.main, ground: C.cream, lines: 1 }); paintFood(p.solid, r.food, -xb + 0.5, 0.98, 0.03, 0.34); });
+    place(p, 0, 0, -f, Math.PI, () => paintFood(p.solid, r.food, -xb + 0.5, 0.98, 0.03, 0.34));
     if (look.grade === 2) signFace(p, r.words, { wide: 2.3, high: 0.42, x: m - 0.1, y: 0.86, z: f + 0.03, ink: r.main, ground: low, lines: 1 });
-    // The better ones carry a sign on the roof that is wider than the cab.
-    else roofSign(r, 3.9, look.grade === 4 ? 1.15 : 0.95, ty + 0.44, 0.1);
-    if (look.grade === 4) lightBar(r, 3.9, ty + 0.5, 0.1);
+    if (look.grade === 4) lightBar(r, 3.2, ty + 0.5, 0.65);
   },
   // A box trailer on two axles close together, held level by a leg at each corner.
   tandem: (r) => {
@@ -304,8 +296,8 @@ const DRAW: Record<RigKind, (r: Rig) => void> = {
     for (let k = 0; k < 3; k++) box(p, 0.62, 0.03, 0.92, ax, rf + 0.18 + k * 0.07, -0.45, C.metal);
     p.solid.round(0.07, 0.07, 0.4, xb - 0.35, rf + 0.08, -0.95, C.metal, 6);
     if (!tired) for (const x of [xa + 0.16, xb - 0.16]) { rod(p.solid, [x, 2.86, f + 0.05], [x, 2.8, f + 0.26], 0.08, C.steel, { end: 0.13, cap: C.light, sides: 7 }); p.glow.box(0.12, 0.12, 0.02, x, 2.73, f + 0.27, C.light); }
-    if (tired) sheet(r, [rf + 0.12, f + 0.05], [rf - 0.4, f + 0.07]);
-    if (look.grade === 4) { roofSign(r, 4, 1.15, rf + 0.08, 0.75); lightBar(r, 4, rf + 0.1, 0.75); }
+    if (tired) sheet(r, [rf + 0.24, f + 0.05], [rf - 0.4, f + 0.07]);
+    if (look.grade === 4) lightBar(r, 4, rf + 0.1, 0.75);
   },
 };
 

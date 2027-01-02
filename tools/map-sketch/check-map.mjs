@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks assets/data/ohio/map.json. Prints counts, then every problem found.
+// Checks assets/data/ohio/map.json, and the game's own map that is pulled closer together from it. Prints counts, then every problem found.
 // Usage: node tools/map-sketch/check-map.mjs   (exit code 1 if anything fails)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,8 +9,10 @@ import { runnerImport } from 'vite';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const map = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/ohio/map.json'), 'utf8'));
 const note = fs.readFileSync(path.join(root, 'docs/research/notes/design/ohio_map_layout.md'), 'utf8');
+const game = JSON.parse(fs.readFileSync(path.join(root, 'src/grounds/map.json'), 'utf8'));
 const problems = [];
-const bad = (msg) => problems.push(msg);
+let where = '';
+const bad = (msg) => problems.push(where + msg);
 const EDGE = 2; // meters of slack for points rounded onto a shared edge
 
 const edges = (ring) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
@@ -80,6 +82,13 @@ for (const line of section.split('\n')) {
   if (!legend.has(`${district}-${row[1]}`)) bad(`legend entry missing: ${district} ${row[1]}`);
 }
 
+const load = async (file) => (await runnerImport(path.join(root, file), { root, configFile: false, logLevel: 'error' })).module;
+const layout = await load('src/grounds/layout.ts'), { sceneMap } = await load('src/grounds/map.ts');
+const sum = (list, kind) => list.filter((f) => !kind || f.kind === kind).reduce((n, f) => n + f.count, 0);
+const want = (label, got, expected) => { console.log(`${label}: ${got}`); if (got !== expected) bad(`${label}: ${got}, expected ${expected}`); };
+
+/** What holds for both maps: nothing overlaps, everything is in its place and off the walkways, and the counts. */
+function checkGround(map) {
 // Buildings, zones, everything inside its zone.
 const zoneById = Object.fromEntries(map.zones.map((z) => [z.id, z]));
 const B = map.buildings;
@@ -120,8 +129,7 @@ for (const s of [...map.transport.shuttles, map.transport.trolley]) {
 
 // Food stands and outdoor services keep off the walkways. The rule and the spots come from the game's own layout code,
 // and its sizes from src/grounds/style.json and stands.json, so this check and the page cannot drift apart.
-const load = async (file) => (await runnerImport(path.join(root, file), { root, configFile: false, logLevel: 'error' })).module;
-const layout = await load('src/grounds/layout.ts'), scene = (await load('src/grounds/map.ts')).sceneMap(map);
+const scene = sceneMap(map);
 for (const row of scene.foodLots) {
   const spots = layout.mapSpots(row, scene), on = spots.flatMap((s, i) => (layout.standOnWay(s.at, s.turn, scene) ? [i + 1] : []));
   if (on.length) bad(`${row.id}: ${on.length} of ${spots.length} stands on or too close to a walkway, counted along the line: ${on.join(', ')}`);
@@ -131,8 +139,6 @@ for (const s of huts) if (layout.hutOnWay(s.at, scene)) bad(`${s.id} is on or to
 console.log(`checked against the walkways: ${scene.foodLots.reduce((n, r) => n + layout.mapSpots(r, scene).length, 0)} outdoor stands, ${huts.length} outdoor services`);
 
 // Counts.
-const sum = (list, kind) => list.filter((f) => !kind || f.kind === kind).reduce((n, f) => n + f.count, 0);
-const want = (label, got, expected) => { console.log(`${label}: ${got}`); if (got !== expected) bad(`${label}: ${got}, expected ${expected}`); };
 want('zones', map.zones.length, 7);
 want('gates', map.gates.length, 8);
 want('food lots', sum(map.foodLots), 134);
@@ -142,10 +148,17 @@ want('  indoor', sum(map.foodLots, 'indoor'), 14);
 want('outdoor booths', sum(map.merchandise, 'outdoor'), 180);
 want('indoor booths', sum(map.merchandise, 'indoor'), 220);
 want('parcels', map.parcels.length, 8);
+}
+checkGround(map);
+console.log('\nThe game\'s map, pulled closer together:');
+where = 'closer map: ';
+checkGround(game);
+for (const list of ['buildings', 'landmarks', 'rideAreas', 'stages', 'attractions', 'guestServices', 'walkways', 'water']) want(list, game[list].length, map[list].length);
+console.log('');
 const ring = map.bounds.site.polygon;
 const acres = Math.abs(edges(ring).reduce((s, [a, b]) => s + a[0] * b[1] - b[0] * a[1], 0)) / 2 / 4046.86;
 console.log(`site outline: ${acres.toFixed(0)} acres`);
-console.log(`buildings ${B.length}, landmarks ${map.landmarks.length}, ride areas ${map.rideAreas.length}, stages ${map.stages.length}, attractions ${map.attractions.length}, guest services ${map.guestServices.length}, features ${ids.size}`);
+console.log(`buildings ${map.buildings.length}, landmarks ${map.landmarks.length}, ride areas ${map.rideAreas.length}, stages ${map.stages.length}, attractions ${map.attractions.length}, guest services ${map.guestServices.length}, features ${ids.size}`);
 console.log(`legend entries covered: ${entries - problems.filter((p) => p.startsWith('legend')).length} of ${entries}`);
 console.log(problems.length ? `\n${problems.length} problem(s):\n- ${problems.join('\n- ')}` : '\nNo problems found.');
 process.exit(problems.length ? 1 : 0);

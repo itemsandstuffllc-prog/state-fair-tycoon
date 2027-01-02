@@ -1,7 +1,7 @@
 import { BufferAttribute, Mesh, MeshDepthMaterial, RGBADepthPacking } from 'three';
 import type { BufferGeometry, MeshLambertMaterial } from 'three';
 import type { View } from './camera.ts';
-import { spotTurn } from './features.ts';
+import { spotTurn } from './layout.ts';
 import type { GroundsMap, Point } from './map.ts';
 import { geometryOf, material } from './materials.ts';
 import type { Model } from './model.ts';

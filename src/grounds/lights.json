@@ -1,16 +1,16 @@
 {
   "sets": {
     "rainbow": ["#ff4040", "#ff9a2a", "#ffe64a", "#3fe86a", "#38c0ff", "#8f5cff", "#ff55c0"],
-    "violet": ["#a24dff", "#ff4db4", "#5583ff"],
-    "amber": ["#ffa31f", "#ff5232", "#ffc83a"],
-    "aqua": ["#2fe0d8", "#48ea84", "#38a8ff"],
+    "violet": ["#ff4db4", "#ff86d0", "#b763ff"],
+    "amber": ["#ffb347", "#ff8a4a", "#ffd072"],
+    "aqua": ["#2fe0d8", "#5ff0c8", "#3fc4f0"],
     "warm": ["#ffd27a"]
   },
   "steps": 16,
   "drift": 48,
   "wave": 6,
   "dip": 0.22,
-  "thick": 0.24,
+  "bulbs": { "every": 0.62, "size": 0.2, "glow": 0.62, "gone": 0.3, "out": 0.3, "seed": 31 },
   "stage": {
     "lead": 0.06, "tail": 0.05, "dark": 0.18, "color": [1, 0.76, 0.42],
     "spots": {

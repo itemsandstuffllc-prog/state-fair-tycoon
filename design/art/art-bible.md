@@ -128,6 +128,8 @@ Posts are 4.4 m, `#26282d` with a `#e2ad3a` cap. Globe `#ffe9b8`, glow `#ffc46b`
 
 Add worn dirt tracks across lawns and dirt aprons in front of stands. Darken solid surfaces near the ground (to 0.6 at the base, clear by 1.6 m) with light grain.
 
+In the real game lawns on paving and brick are part of the ground itself (`lawn` in `wear.json`): mottled greens with small tufts, a frayed edge with a rim of dirt, and bare tracks where the ways of people cross them, dry and patchy at a run-down fair. Never lay a flat green shape on the paving. Paths are a little greyer than sand, with fine cracks at a tidy fair too.
+
 Plants (`tree`, `fullPlants`, `simplePlants`):
 
 | Plant | Colours |
@@ -135,6 +137,7 @@ Plants (`tree`, `fullPlants`, `simplePlants`):
 | Broad crowns | `#4c7331`, `#416729`, `#477030`, `#3d6227`, `#4a7431`, `#5d8a3c`, `#567f38` |
 | Trunk / birch trunk | `#6d5442` / `#e6e3da` |
 | Birch leaves | `#7f9f45`, `#8fae50`, `#88a84a`, `#9abb5a` |
+| Round crowns in the real game (`crowns.json`, High and up, close up only) | `#355a24` low to `#7aa54c` at the top |
 | Bushes / blossom | `#4d7a34`, `#5a8a3b` / `#e79ab4`, `#f2c1cf` |
 | Tufts / weeds | `#a39a52`, `#8a8d45` / `#7f9446`, `#99954c`, `#6a8638` |
 | Pot flowers (`BLOOM`) | `#d8402f`, `#f2c230`, `#e77fa4`, `#f4f0e2`, `#a678d0` |
@@ -199,6 +202,10 @@ Sign faces are drawn once into one atlas (`signX`). Signs glow more at night (em
 
 Bodies: trailer (box, corner or wrapped), food truck, built stand, canopy tent, cart. A seed picks the parts, so the same seed gives the same stand. Drawn food pictures and lettering; food toppers include corn, lemon, pretzel, cone, donut, pizza, taco and cake. Workers wear aprons behind a warm window `#e9b877`. Stands sit slightly off square.
 
+In the real game (`fronts.json`, `toppers.json`) the camera turns in quarter turns, so **a stand's name can be read from all four sides**: along the front, across the roof and on the walls, with the food it sells painted beside it. From grade 3 that food also stands on the roof. A closed stand has a pale shutter with a red sign down before its window, and **its boards, bulbs, window and pool of light are out**, by day and at night. Workers and the bulbs along the edges are drawn only close up, and not at Low. Towers are slim and stepped under an arched crest. Steam and smoke rise beside the large food on the roof, never through it.
+
+At night the fronts are the brightest thing in a row: an open stand has lit boards and a warm pool on the ground before its counter, weaker at the poor grades, and the ground between is darker. For that the lamps reach 11 m and the strings of bulbs 7 m. **Light lies in pools.** Faint lamplight counts for less and strong light for more (`lamps.pool` in `effects.json`, at every level), so the ground between two lamps stays the blue grey of the night. Never lay a wide tint over an area. More strings of bulbs hang from High up (`garlands` in `furnish.json`): along the lawns on both sides of the food street, over the walks to poles between the stands, and inside the gate. They keep 3 m off the chairlift and off the stands, and throw half the light of older strings.
+
 ### The ladder (`WAYS`)
 
 "We could have dumpy looking vendors before attracting better ones"
@@ -225,6 +232,8 @@ Some vendors override a slot. A restored fair has 19 food stands and 4 games (`V
 | Prize Patch | striped awning, prizes fill the front |
 | Duck Pond | painted trailer, pond trough of ducks |
 
+In the real game (`games.json`) a stall's name can be read from all four sides too, its boards are lit and it has a pool of light like an open stand. Bulbs run along the edges of its roof, and a large round bear sits on some roofs.
+
 Plush colours: `#f0557a`, `#3fb6c9`, `#f6c22f`, `#7ac74f`, `#9a63d1`, `#f58a34`, `#f4f0ea`, `#4a7be0`.
 
 ### Ticket booths (`booth`)
@@ -244,7 +253,9 @@ Tall blue `#24507a`, yellow `#f2c230` sign box on all four sides with TICKETS in
 
 **Slide rule:** no outside stairs. Riders enter at ground level and face north going down.
 
-**Lights (`tube`):** strips in five sets: rainbow; violet, pink and blue; amber and red; aqua and green; still warm white. Hex values are not set (computed in the shader). Colours drift slowly and brightness waves are never faster than one in two seconds, even at fast game speed. By day, rides show small pale lamps `#d9d0ba`. Stands, barn and slide also get outlines.
+**Lights (`tube`):** strips in five sets: rainbow; violet, pink and blue; amber and red; aqua and green; still warm white. Hex values are not set (computed in the shader). Colours drift slowly and brightness waves are never faster than one in two seconds, even at fast game speed. By day, rides show small pale lamps `#d9d0ba`. Stands, barn and slide also get outlines. In the real game (`lights.json`) every kind of ride, each row of game tents and the slide have rows of round bulbs along their edges, spokes and ridges, mostly warm white, pink and teal. From far off a row runs together into a line. At a run-down fair three pieces in ten are gone, and three bulbs in ten of the rest are out. Each ride has one warm pool round it, a quarter wider than its ground.
+
+**Funhouse:** a striped gable roof, diamonds on both ends and behind, a painted sun on the back, and two small round towers, so that it is never a plain box from any side.
 
 **Chairlift (`LIFT`, `chairlift`, `HOOD`):** "is entered from ground level, there's a slope up and down." Cable at 10.6 m, 2.7 m at stations. 26 two-seat chairs on one bent arm, hard canopies mixed `#2f7d50`, `#c4362d`, `#ecb92f`, `#2f70b4`, a panel on the back. Towers blue `#2a5c92` with red `#b5302a` crossarms. Stations are open pens with a black chain-link fence, gate, cones, floodlights and five crew. Speed 1.5 m/s. Riders are real guests.
 
@@ -339,6 +350,8 @@ He asked for "animations to live stock". Cow, pig, sheep, goat and horse are sim
 
 Defaults: High on desktop, Medium on touch, Low on software rendering.
 
+People drawn at most in the real game (`levels` in `crowd.json`): Low 1,500, Medium 3,000, High 12,000, Top and Ultra 13,500. More than that and the shade on a hot day has no room for its share. From High up people go over to plainer shapes sooner (`draw.people.many`), mesh by mesh, so that nobody is drawn twice.
+
 ### Measured frame costs
 
 Latest pass (7): Radeon RX 5500, Chrome, 1920 by 900, restored, no theme, flat. Times are ms. GPU is shadow plus main.
@@ -424,7 +437,7 @@ Where water is in view, Ultra draws the fair a second time for it, so its draw c
 | Between the stands | fewer tables, benches, bins and planters in faded paint; planks, pallets, weeds | the full set, clean |
 | Over the streets | fewer strings, bulbs dead in patches, one lamp in five out, few flags | strings, pennants and flags throughout |
 | Under the rides | pads of old paving, faint line | pale pads, yellow line |
-| Stands | four grades; no mat at grade 1, plain at 2, striped at 3, tiled at 4 | the same |
+| Stands | four grades; no mat at grade 1, plain at 2, striped at 3, tiled at 4; a sheet on poles, a painted board, a shaped board with a picture, a board with a sunburst or a tower | the same |
 | Big roofs | seams, ridge caps, skylights, vents, patches of other metal, rust | the same without patches and rust |
 
 Medium leaves out flower boxes, weeds, litter, crates, bales, strings, pennants, flags and the extra lobes of the trees. Low leaves out all that stands between the stands except the round planters, and the cracks.
@@ -467,17 +480,17 @@ Foods that are not cooked have neither smoke nor steam. All of it moves slowly a
 |---|---|---|---|
 | Light levels, sun / sky | day 3.15 / 1.5, night sun 0.6 | close, set by the hour of the day; the sky's light comes from a picture | not planned |
 | Moving shadows | crowd map on High | oval patches | open |
-| Trees | many lobes, two greens, shrubs | four lobes, seven at High, two greens, no shrubs | open, with a far model |
+| Trees | many lobes, two greens, shrubs | four lobes, seven at High, soft light on the crowns, two greens, no shrubs | open, with a far model |
 | Camera | 5 steps, perspective option | continuous, flat only | not planned |
 | Gate | 2 booths, 15.4 m towers, 1.9 m letters on one edge | 4 booths, 16.5 m, 3.7 m letters on both edges, other font | not planned |
 | Parade | not shown | confetti in its hour, but no floats or marchers | open |
-| Stands | 5 bodies, 15 colour pairs, drawn lettering and pictures, a worker at the counter, scale 1.32 | 6 bodies, 8 pairs, one font, scale 1.4 | open |
+| Stands | 5 bodies, 15 colour pairs, drawn lettering and pictures, a worker at the counter, scale 1.32 | 6 bodies, 16 pairs, drawn pictures, 16 large foods, workers at the counter, one font, scale 1.4 | lettering in more fonts is open |
 | Pavilion | teal `#2a5556`, red `#7d2a26`, scales, sashes | teal `#1f5a5c`, red `#8c2f2a`, lettering, no scales or sashes | open |
 | Rides | ticket booths, low fences, signs | a pale pad with a broken line under each ride | open: the crowd must learn them first |
 | Giant slide | 5 mixed-colour lanes, 8.8 m | 10 yellow lanes, 44 by 11 by 12 m, closer to the photo | not planned |
 | Chairlift canopies | as in section 9 | `#3f8a55`, `#c8402f`, `#e0b13a`, `#3a72a8` | not planned |
 | Lamps | 4.4 m, strength 1.25 | 4.6 m, reach 15, strength 1.7 at Low, 1.43 and warmer above it | close |
-| Density | a small corner, about 150 m | the whole map, 1,027 by 1,800 m, so open paving stays open | the map |
+| Density | a small corner, about 150 m | the whole map, pulled to about 70 percent of the site's distances (758 by 1,182 m). Halls and barns shrink less, stands, rides and people not at all. Lawns, trees, tables and strings of bulbs fill the midway, the middle of the food street and the plaza inside the main gate. The brick of the street stays clear. Land round the halls stays open | the map |
 
 **Still missing:** theme days, states of repair between run-down and restored, the test's fonts.
 

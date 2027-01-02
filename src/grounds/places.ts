@@ -46,9 +46,11 @@ export function placesOf(map: GroundsMap, fair: readonly NamedStand[] | ((index:
   let number = 0;
   if (gradeOf) for (const row of map.foodLots) for (const s of standsOf(row, map)) { const i = number++, sign = standName(i, gradeOf(i), map.signs?.stands ?? []); if (sign) add({ id: `${row.id}-${i + 1}`, name: spokenSign(sign), zone: row.zone ?? null }, 'Food stand', [s.x, s.z], 60); }
   stallsOf(map).forEach((s, i) => { const mine = games?.find((g) => g.id === s.id), name = games ? mine?.name : stallName(s.kind, map.signs?.games); if (name) add({ id: `stall-${i + 1}`, name, zone: map.rideAreas.find((a) => a.id === s.area)?.zone ?? null }, 'Game stand', [s.x, s.z], 60, undefined, mine ? { stall: s.id } : {}); });
-  const services = servicesOf(map), beside = (at: Point): string => map.buildings.map((b) => ({ name: b.name, far: Math.hypot(centroid(b.polygon)[0] - at[0], centroid(b.polygon)[1] - at[1]) })).reduce((a, b) => (b.far < a.far ? b : a)).name;
+  const services = servicesOf(map), told = new Set<string>();
+  /** The nearest building that no other hut of that name goes by. */
+  const beside = ({ at, name }: { at: Point; name: string }): string => { const near = map.buildings.map((b) => ({ name: b.name, far: Math.hypot(centroid(b.polygon)[0] - at[0], centroid(b.polygon)[1] - at[1]) })).filter((b) => !told.has(`${name}|${b.name}`)).reduce((a, b) => (b.far < a.far ? b : a)).name; told.add(`${name}|${near}`); return near; };
   // Huts that share a name and a zone are told apart by the building they are near.
-  for (const f of services) add(f, 'Guest service', f.at, 60, buildingName.get(f.building ?? '') ?? (services.filter((s) => !s.indoors && s.name === f.name && s.zone === f.zone).length > 1 ? `near ${beside(f.at)}` : undefined));
+  for (const f of services) add(f, 'Guest service', f.at, 60, buildingName.get(f.building ?? '') ?? (services.filter((s) => !s.indoors && s.name === f.name && s.zone === f.zone).length > 1 ? `near ${beside(f)}` : undefined));
   const stop = dropOffOf(map), trolley = map.transport?.trolley;
   if (stop) add(stop, 'Shuttle stop', stop.at, 60);
   if (trolley) add(trolley, 'Tractor ride', trolleyStop(map)!, 90);

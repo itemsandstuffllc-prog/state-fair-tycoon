@@ -1,0 +1,7 @@
+{
+  "note": "The round crowns that the leaf trees in view get over their plain ones on High: up to what view height, how many trees at most, and the tufts on them in metres: how many, how large, how far out and up from the middle of the crown, and their colours from the lowest to the highest. Loose leaves stand a little off the tufts: how many on each, how large, and how far out.",
+  "near": 80, "most": 44, "soft": 0.35,
+  "middle": 4.2,
+  "tufts": { "many": 15, "size": [0.9, 1.3], "wide": 2.3, "high": 1.75, "low": "#355a24", "top": "#7aa54c", "rough": 0.18, "tall": 0.88 },
+  "leaves": { "each": 10, "size": 0.3, "out": [1, 1.28] }
+}

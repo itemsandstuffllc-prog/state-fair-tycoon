@@ -3,12 +3,18 @@ import { withPlots } from '../../../src/grounds/layout.ts';
 import { readMap, sceneMap } from '../../../src/grounds/map.ts';
 import type { Point } from '../../../src/grounds/map.ts';
 import { closed, inside, nearestOn } from '../../../src/grounds/shapes.ts';
+import source from '../../../assets/data/ohio/map.json';
+import closer from '../../../tools/map/closer.json';
+import { shrink } from '../../../tools/map/closer.ts';
 import { solidsOf } from '../../../src/crowd/ground.ts';
 import { Walks } from '../../../src/crowd/walk.ts';
 
 /** The real map, its network, and a plain way to ask what is in the way at a spot, worked out from the outlines and not from the network's own cells. */
 export const map = withPlots(sceneMap(readMap(data)));
 export const walks = new Walks(map);
+
+/** Where a spot of the source map, in scene units, lies on the closer one. The tests name places by where they are on the source map. */
+export const spotAt = (x: number, z: number): Point => { const { width, height } = source.bounds.frame, now = map.bounds.frame; return [shrink(x + width / 2, closer.east) - now.width / 2, now.height / 2 - shrink(height / 2 - z, closer.north)]; };
 
 type Thing = { what: string; far: (p: Point) => number; box: [number, number, number, number] };
 const solids = solidsOf(map), boxOf = (ring: readonly Point[], by: number): Thing['box'] => { const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]); return [Math.min(...xs) - by, Math.min(...zs) - by, Math.max(...xs) + by, Math.max(...zs) + by]; };

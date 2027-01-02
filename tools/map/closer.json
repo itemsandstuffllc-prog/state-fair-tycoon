@@ -1,0 +1,13 @@
+{
+  "note": "How close the game's map stands to the source map. East and north are lists of [from, share]: from that source metre on, a distance shrinks to this share. Things of a fixed size that stand close together need the higher shares. Buildings shrink less than the distances, as far as they fit, and the small ones not at all.",
+  "east": [[0, 0.55], [110, 0.8], [234, 0.64], [276, 0.92], [372, 0.64], [425, 1], [447, 0.5], [488, 0.85], [518, 1], [554, 0.64], [657, 1], [841, 0.5], [1010, 0.6]],
+  "north": [[0, 0.6], [54, 0.7], [119, 1], [143, 0.7], [235, 1], [310, 0.7], [355, 0.95], [389, 1], [412, 0.8], [459, 1], [502, 0.56], [576, 1], [605, 0.665], [1034, 1], [1053, 0.52], [1476, 0.55], [1620, 0.55]],
+  "beside": 25,
+  "rows": { "snack-street-west-side": [-3, 0, 0.1], "snack-street-east-side": [0, 0, 0.5], "clocktower-square-paths": [-0.6, 11.2, 0.9], "little-acorn-land-edge": [0, 1] },
+  "move": { "488,1620": [13, 0], "488,1152": [-3, 0], "475,432": [-2, 0], "412.5,447": [-4, 14], "603,378": [-10, 0], "475,639": [-9, 0], "781.7,289.6": [0.1, 0.1], "768,364": [-10, 0], "506,1053": [2, 0], "495,954": [11.5, 0], "511,846": [-2.7, 0], "516,720": [-7.4, 0], "511,612": [-3.8, 0], "471,1053": [-4, 0], "462,792": [-6.4, 0], "441,943": [-2, 0], "441,720": [-2, 0], "447,936": [-3, 0], "447,720": [-3, 0] },
+  "buildings": {
+    "most": 0.85, "small": 45, "least": 0.5, "step": 0.01, "move": 12, "every": 3,
+    "own": { "prairie-stock-center": 0.78 },
+    "room": { "way": 8, "stand": 6, "building": 9, "spot": 9, "street": 9, "route": 4, "area": 1, "fence": 4 }
+  }
+}

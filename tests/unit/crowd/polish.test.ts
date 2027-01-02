@@ -13,7 +13,7 @@ import type { Seen } from '../../../src/grounds/camera.ts';
 import { inside } from '../../../src/grounds/shapes.ts';
 import { SHOWCASE, showcasesOf } from '../../../src/grounds/showcase-plan.ts';
 import { DEFAULT_SETTINGS } from '../../../src/settings.ts';
-import { map, walks } from './grounds.ts';
+import { map, spotAt, walks } from './grounds.ts';
 
 // The polish pass on how guests behave: the theater before a show, a day opened in its middle, the children's places, the midway, hot days, the rain on the food street and the plaza umbrella.
 
@@ -108,7 +108,7 @@ describe("the children's places and the midway", () => {
     for (const hour of [5, 11]) {
       const crowd = start(), { queues } = crowd as unknown as Inner, rides = [...queues.values()].filter((q) => q.place.kind === 'ride' && q.place.zone === 2);
       let at = 0, times = 0;
-      run(crowd, saturday, hour - 1.5, hour, seenAt(231, 110, 170), (h) => {
+      run(crowd, saturday, hour - 1.5, hour, seenAt(...spotAt(231, 110), 170), (h) => {
         for (const q of rides) if (q.minutes <= 4) expect(q.folk, q.place.id).toBeLessThanOrEqual(Math.max(q.most, 12) + 6);
         if (h < hour - 0.4) return;
         times++; at += sum(rides.map((q) => q.folk)) + folk(crowd.parties.filter((p) => p.zone === 2 && p.doing === 'stay' && p.busy === 'board'));
@@ -142,7 +142,8 @@ describe('the shade on a hot day', () => {
     }
   }, 60_000);
   it('has few trees that more than one party shares, and more trees in use', () => {
-    const crowd = start(), trees: number[] = [], shared: number[] = [], many: number[] = [];
+    // With 10,000 people, which these numbers are for. More of them have the same trees, so more trees are shared.
+    const crowd = start(10_000), trees: number[] = [], shared: number[] = [], many: number[] = [];
     let n = 0;
     run(crowd, hot, 3.5, 5.5, null, (hour) => {
       if (hour < 4 || ++n % 10) return;
@@ -152,15 +153,15 @@ describe('the shade on a hot day', () => {
       trees.push(lists.length); shared.push(lists.filter((l) => l.length > 1).length / lists.length); many.push(folk(lists.flat()) / lists.length);
     }, 0.5);
     const mean = (list: number[]): number => sum(list) / list.length;
-    // It was 82 trees, over a third of them shared, with 3.9 people under each.
-    expect(mean(trees)).toBeGreaterThan(folk(crowd.parties) * 0.0185); expect(mean(shared)).toBeLessThan(0.22); expect(mean(many)).toBeLessThan(3.6);
+    // It was 82 trees, over a third of them shared, with 3.9 people under each. The closer map has room for two thirds of the trees.
+    expect(mean(trees)).toBeGreaterThan(folk(crowd.parties) * 0.016); expect(mean(shared)).toBeLessThan(0.22); expect(mean(many)).toBeLessThan(3.6);
   }, 60_000);
 });
 
 describe('the food street in the rain', () => {
   const covers = walks.places.flatMap((p, i) => (p.dry ? [{ p, i }] : []));
   it('has no more people under a cover than it has room for, and nobody who waits in the open by a full one', () => {
-    for (const [from, seen] of [[2.6, seenAt(-30, 100, 110)], [3.6, seenAt(-43, 85, 50)]] as const) {
+    for (const [from, seen] of [[2.6, seenAt(...spotAt(-30, 100), 110)], [3.6, seenAt(...spotAt(-43, 85), 50)]] as const) {
       const crowd = start(), { taken } = crowd as unknown as Inner, wet = new Map<number, number>();
       let under = 0, longest = 0;
       run(crowd, rain, from, from + 0.6, seen, () => {
@@ -176,7 +177,7 @@ describe('the food street in the rain', () => {
     }
   }, 60_000);
   it('has no heap of people in it', () => {
-    for (const seen of [seenAt(-30, 100, 110), seenAt(-43, 85, 50)]) {
+    for (const seen of [seenAt(...spotAt(-30, 100), 110), seenAt(...spotAt(-43, 85), 50)]) {
       const crowd = start(), most: number[] = [];
       let n = 0;
       run(crowd, rain, 2, 4.2, seen, (hour) => {

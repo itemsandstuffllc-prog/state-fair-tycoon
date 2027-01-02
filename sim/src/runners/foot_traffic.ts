@@ -1,6 +1,7 @@
 /**
  * Addendum 15: how the foot traffic past each game stall follows from the map. It reads where the page draws the stalls and prints the number of each beside the one
  * in `games.traffic` in src/tunables.ts. Run it again when a stall, a path, a wristband hut or a row of food stands has moved, and copy the new numbers over.
+ * It measures on the source map's own distances. The map that the page draws is pulled closer together (tools/map/closer.json), which is a matter of looks and changes no number here.
  * Only this script and its test look at the page's code. The simulation itself plays by the numbers alone.
  * Usage: node src/runners/foot_traffic.ts
  */
@@ -33,13 +34,14 @@ export const PASSING = {
 /** What a stall's number is made of. */
 export interface Passing { id: string; kind: string; toWalk: number; behind: boolean; toHut: number; ride: string; toRide: number; walk: number; hut: number; rides: number; traffic: number }
 
-/** The page's own layout of the grounds, read with its code. */
+/** The page's own layout of the grounds, read with its code, over the source map before it is pulled closer. */
 export async function readPage(): Promise<Page> {
   // The page's code takes its data files in without saying what they are, as its bundler lets it.
   const hooks = registerHooks({ load: (url, context, next) => (url.endsWith('.json') ? { format: 'module', source: `export default ${readFileSync(fileURLToPath(url), 'utf8')}`, shortCircuit: true } : next(url, context)) });
   try {
-    const at = (file: string) => new URL(`../../../src/grounds/${file}`, import.meta.url), code = async (file: string) => (await import(at(file).href)) as Record<string, any>;
-    const [layout, maps, style] = [await code('layout.ts'), await code('map.ts'), await code('style.ts')], map = maps.sceneMap(maps.readMap(JSON.parse(readFileSync(at('map.json'), 'utf8'))));
+    const root = new URL('../../../', import.meta.url), at = (file: string) => new URL(`src/grounds/${file}`, root), read = (file: string) => JSON.parse(readFileSync(new URL(file, root), 'utf8')), code = async (file: string) => (await import(at(file).href)) as Record<string, any>;
+    const [layout, maps, style] = [await code('layout.ts'), await code('map.ts'), await code('style.ts')], { makeGameMap } = (await import(new URL('tools/map/game-map.ts', root).href)) as Record<string, any>;
+    const map = maps.sceneMap(maps.readMap(makeGameMap(read('assets/data/ohio/map.json'), read('assets/data/ohio/names.json'), read('tools/map/looks.json'))));
     return {
       map, stalls: layout.stallPlacesOf(map), stands: map.foodLots.flatMap((r: unknown) => layout.standsOf(r, map)), huts: layout.servicesOf(map).filter((s: { kind: string }) => s.kind === 'ride-credits'),
       rides: layout.ridesOf(map, layout.takenGround(map)).map((r: { kind: string; at: Point }) => ({ ...r, room: style.STYLE.rideRoom[r.kind] })), nearest: layout.nearestWay,

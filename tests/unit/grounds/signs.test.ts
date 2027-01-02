@@ -27,10 +27,11 @@ describe('stand signs', () => {
     kinds.slice(1).forEach((k, i) => expect(k).not.toBe(kinds[i]));
     expect(new Set(kinds)).toEqual(new Set(['letters', 'awning', 'board', 'hanging', 'banner', 'sandwich']));
   });
-  it('puts the name on every kind of sign, and bulbs on none', () => {
+  it('puts the name on every kind of sign, and bulbs on none but the towers of the best trucks', () => {
     for (const type of Object.keys(STANDS.types)) {
       const lights = STANDS.signs.map((sign) => { const p = newParts(); drawStand(p, { ...standLook(0, 4), type, sign }, 1, 'Test Name'); expect(paintsOf(p.signs).every((q) => q.includes('TEST NAME')), `${type} ${sign}`).toBe(true); expect(p.signs.triangles, `${type} ${sign}`).toBeGreaterThan(0); return p.glow.triangles; });
-      expect(new Set(lights).size, type).toBe(1);
+      const towers = ['trailer', 'tandem', 'step'].includes(type) ? ['hanging', 'banner'] : [], plain = new Set(lights.filter((_, k) => !towers.includes(STANDS.signs[k]!)));
+      expect(plain.size, type).toBe(1); STANDS.signs.forEach((sign, k) => { if (towers.includes(sign)) expect(lights[k], `${type} ${sign}`).toBeGreaterThan([...plain][0]!); });
     }
   });
   it('writes the names from the map', () => {

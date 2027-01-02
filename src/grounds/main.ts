@@ -44,7 +44,8 @@ import type { Place } from './places.ts';
 import { boxOf, centroid, inside } from './shapes.ts';
 import { ClosingShow } from './show.ts';
 import { STANDS, STYLE } from './style.ts';
-import { lotsWorn, tracksOf } from './wear.ts';
+import { garlandsOf } from './garlands.ts';
+import { cutsOf, lotsWorn, tracksOf } from './wear.ts';
 import { World } from './world.ts';
 import type { Cost } from './world.ts';
 import data from './map.json';
@@ -150,7 +151,8 @@ function layNetwork(): void {
   const booths = fillMidway(map, walks, things, worn);
   world.settle(map, things, tracksOf(walks));
   world.raise(railsOf(walks), booths);
-  world.dress(plantMidway(map, walks, things, booths, worn));
+  const fill = plantMidway(map, walks, things, booths, worn);
+  world.dress(fill, cutsOf(walks, fill.open), garlandsOf(map, walks, fill, worn));
   stale = true;
 }
 
