@@ -116,6 +116,10 @@ describe('a closed stand', () => {
     });
   });
   it('has it turned with its stand, at the front', () => { const [s] = shuttersOf([{ x: 10, z: 20, turn: Math.PI / 2, scale: 1 }], () => 3); expect(s!.x).toBeGreaterThan(10.8); expect(Math.abs(s!.z - 20)).toBeLessThan(1); });
+  it('has it down at every stand but the ones that serve, and the small things of a front are drawn only near and above Low', () => {
+    const world = readFileSync('src/grounds/world.ts', 'utf8');
+    expect(world).toContain('this.close(new Set(serving.map((s) => s.lot)));'); expect(world).toContain('if (!s || open.has(lot)) return;'); expect(world).toContain('setDrawRange(0, this.shown > 0 && view.height < FRONTS.near ? Infinity : this.stands.plain)');
+  });
   it('is one metre each way before it is stretched', () => { const m = shutterShape(); expect(highest(m)).toBeCloseTo(1); expect(Math.max(...m.points.filter((_, k) => k % 3 === 0))).toBeCloseTo(0.5); });
 });
 
