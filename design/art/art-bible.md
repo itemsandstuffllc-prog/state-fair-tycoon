@@ -135,7 +135,7 @@ Plants (`tree`, `fullPlants`, `simplePlants`):
 | Broad crowns | `#4c7331`, `#416729`, `#477030`, `#3d6227`, `#4a7431`, `#5d8a3c`, `#567f38` |
 | Trunk / birch trunk | `#6d5442` / `#e6e3da` |
 | Birch leaves | `#7f9f45`, `#8fae50`, `#88a84a`, `#9abb5a` |
-| Round crowns in the real game (`crowns.json`, High and up, close up only) | `#44702f` low to `#719c48` at the top |
+| Round crowns in the real game (`crowns.json`, High and up, close up only) | `#355a24` low to `#7aa54c` at the top |
 | Bushes / blossom | `#4d7a34`, `#5a8a3b` / `#e79ab4`, `#f2c1cf` |
 | Tufts / weeds | `#a39a52`, `#8a8d45` / `#7f9446`, `#99954c`, `#6a8638` |
 | Pot flowers (`BLOOM`) | `#d8402f`, `#f2c230`, `#e77fa4`, `#f4f0e2`, `#a678d0` |

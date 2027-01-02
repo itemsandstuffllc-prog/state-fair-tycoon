@@ -92,8 +92,8 @@ describe('the boards, and what stands on the roof', () => {
     for (const type of ['trailer', 'tandem', 'step']) {
       const look = { ...standLook(5, 4), type, sign: 'hanging' }, p = drawn(look), { at: [x, top, z] } = foodSpot(look), k = STANDS.scale, near = signsIn(p.signs).filter((q) => q.corner[1] > (top - 1.9) * k);
       for (const way of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0]] as Vec[]) expect(near.some((q) => dot(q.out, way) > 0.99 && q.paint.lines > 0), type).toBe(true);
-      const width = (from: number, to: number): number => { let a = Infinity, b = -Infinity; for (let i = 0; i < p.solid.colors.length; i++) { const [u, v, w] = at(p.solid, i); if (v / k > from && v / k < to && Math.abs(u / k - x) < 1.6 && Math.abs(w / k - z) < 1.1) { a = Math.min(a, u / k); b = Math.max(b, u / k); } } return b - a; };
-      expect(width(top - 1.5, top - 0.5), type).toBeLessThan(2.8); expect(width(top + 0.2, top + 0.4), type).toBeLessThan(1.7); expect(standGround(type).wide / k, type).toBeGreaterThan(2.8 * 1.6);
+      const width = (from: number, to: number): number => { let a = Infinity, b = -Infinity; for (let i = 0; i < p.solid.colors.length; i++) { const [u, v, w] = at(p.solid, i); if (p.solid.colors[i] === look.main && v / k > from && v / k < to && Math.abs(u / k - x) < 2.1 && Math.abs(w / k - z) < 0.95) { a = Math.min(a, u / k); b = Math.max(b, u / k); } } return b - a; };
+      expect(width(top - 0.9, top - 0.4), type).toBeGreaterThan(2); expect(width(top - 0.9, top - 0.4), type).toBeLessThan(2.8); expect(width(top + 0.2, top + 0.4), type).toBeLessThan(1.7); expect(standGround(type).wide / k, type).toBeGreaterThan(2.8 * 1.6);
     }
   });
   it('have a colour of their own among their neighbours', () => { const main = copies.map((_, i) => standLook(i, 4).main); main.forEach((c, i) => expect(main.slice(i + 1, i + 12), String(i)).not.toContain(c)); });
